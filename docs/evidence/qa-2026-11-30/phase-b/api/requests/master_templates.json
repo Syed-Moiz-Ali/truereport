@@ -1,0 +1,37 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/templates",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+      "code": "TPL-30-GCC",
+      "name": "Comprehensive 30-Point GCC Standard",
+      "description": "Full 6-category, 30-item inspection package.",
+      "status": "ACTIVE",
+      "currentPublishedVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+      "versionCount": 1,
+      "currentVersionNo": 1,
+      "versions": [
+        {
+          "id": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+          "versionNo": 1,
+          "status": "PUBLISHED",
+          "publishedAt": "2026-11-30T13:16:19"
+        }
+      ],
+      "categories": [],
+      "translations": {
+        "description": {
+          "en": "Full 6-category, 30-item inspection package."
+        },
+        "name": {
+          "en": "Comprehensive 30-Point GCC Standard"
+        }
+      },
+      "nameEn": "Comprehensive 30-Point GCC Standard",
+      "descriptionEn": "Full 6-category, 30-item inspection package."
+    }
+  ]
+}

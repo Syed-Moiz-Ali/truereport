@@ -1,0 +1,3 @@
+SELECT id, version_no, snapshot_hash, created_at FROM platform_report_versions WHERE job_id=%s
+-- result:
+(('01a22d28-1ca5-74db-9619-516eae08a5a3', 1, '02c41984aaee3a93ebc11d964d3cd08692042e39f6fff24b6f23200114937616', datetime.datetime(2026, 11, 30, 15, 52, 13, 221240)),)

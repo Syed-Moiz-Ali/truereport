@@ -47,6 +47,7 @@ public class AuthService {
     private final SecretCipher secretCipher;
     private final AuditService auditService;
     private final RefreshTokenRevoker refreshTokenRevoker;
+    private final LoginFailureRecorder failureRecorder;
     private final boolean adminTotpRequired;
     private final SecureRandom random = new SecureRandom();
 
@@ -62,6 +63,7 @@ public class AuthService {
                        SecretCipher secretCipher,
                        AuditService auditService,
                        RefreshTokenRevoker refreshTokenRevoker,
+                       LoginFailureRecorder failureRecorder,
                        @org.springframework.beans.factory.annotation.Value(
                                "${truereport.auth.admin-totp.required:false}")
                        boolean adminTotpRequired) {
@@ -77,6 +79,7 @@ public class AuthService {
         this.secretCipher = secretCipher;
         this.auditService = auditService;
         this.refreshTokenRevoker = refreshTokenRevoker;
+        this.failureRecorder = failureRecorder;
         this.adminTotpRequired = adminTotpRequired;
     }
 
@@ -90,8 +93,7 @@ public class AuthService {
             throw ApiException.unauthorized("AUTH_INVALID_CREDENTIALS", "Invalid credentials");
         }
         if (user.getStatus() != UserStatus.ACTIVE || !passwordEncoder.matches(password, user.getPasswordHash())) {
-            user.recordLoginFailure(now);
-            users.save(user);
+            failureRecorder.recordPasswordFailure(user.getId(), now);
             auditService.recordAuth(user.getId(), "LOGIN_FAILED", "INVALID_CREDENTIALS");
             throw ApiException.unauthorized("AUTH_INVALID_CREDENTIALS", "Invalid credentials");
         }
@@ -143,8 +145,7 @@ public class AuthService {
             auditService.recordAuth(user.getId(), "TOTP_RECOVERY_SUCCEEDED", null);
             return completeLogin(user);
         }
-        user.recordTotpFailure(now);
-        users.save(user);
+        failureRecorder.recordTotpFailure(user.getId(), now);
         auditService.recordAuth(user.getId(), "TOTP_FAILED", "INVALID_CODE");
         throw ApiException.unauthorized("AUTH_2FA_INVALID", "Invalid authentication code");
     }

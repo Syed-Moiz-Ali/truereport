@@ -3,6 +3,7 @@ package com.truereport.technician;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.media.EvidenceContentInspector;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
@@ -10,7 +11,9 @@ import com.truereport.shared.idempotency.IdempotencyService;
 import com.truereport.shared.outbox.OutboxService;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
+import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.time.WallClockTimes;
+import com.truereport.shared.web.PageValidator;
 import com.truereport.shared.uuid.UuidV7;
 import com.truereport.technician.TechnicianStore.AssessmentRow;
 import com.truereport.technician.TechnicianStore.ChecklistRow;
@@ -37,6 +40,7 @@ import com.truereport.technician.api.TechnicianDtos.ChecklistDto;
 import com.truereport.technician.api.TechnicianDtos.ChecklistItemDto;
 import com.truereport.technician.api.TechnicianDtos.CompleteDto;
 import com.truereport.technician.api.TechnicianDtos.CompleteRequest;
+import com.truereport.technician.api.TechnicianDtos.ConflictDetailDto;
 import com.truereport.technician.api.TechnicianDtos.ConflictDto;
 import com.truereport.technician.api.TechnicianDtos.EvidenceCompleteRequest;
 import com.truereport.technician.api.TechnicianDtos.EvidenceDto;
@@ -64,6 +68,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -82,6 +88,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
+import javax.imageio.ImageIO;
 
 @Service
 public class TechnicianInspectionService {
@@ -120,6 +128,7 @@ public class TechnicianInspectionService {
 
     private final TechnicianStore store;
     private final FieldAuditService audit;
+    private final com.truereport.media.VehiclePhotoStore vehiclePhotos;
     private final OutboxService outbox;
     private final IdempotencyService idempotency;
     private final ObjectStorage storage;
@@ -134,7 +143,8 @@ public class TechnicianInspectionService {
                                        @Value("${truereport.evidence.allow-file-source:true}")
                                        boolean allowFileSource,
                                        com.truereport.shared.i18n.ContentTranslationService contentTranslations,
-                                       com.truereport.shared.i18n.RequestLanguageContext languageContext) {
+                                       com.truereport.shared.i18n.RequestLanguageContext languageContext,
+                                       com.truereport.media.VehiclePhotoStore vehiclePhotos) {
         this.store = store;
         this.audit = audit;
         this.outbox = outbox;
@@ -144,6 +154,7 @@ public class TechnicianInspectionService {
         this.allowFileSource = allowFileSource;
         this.contentTranslations = contentTranslations;
         this.languageContext = languageContext;
+        this.vehiclePhotos = vehiclePhotos;
     }
 
     // ------------------------------------------------------------------ jobs
@@ -156,8 +167,9 @@ public class TechnicianInspectionService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_FILTER",
                     "error.status.invalid", "Invalid job status filter");
         }
-        int safePage = Math.max(0, page);
-        int safeSize = Math.min(100, Math.max(1, size));
+        PageValidator.ValidatedPage paging = PageValidator.validate(page, size);
+        int safePage = paging.page();
+        int safeSize = paging.size();
         List<JobRow> rows = store.listJobs(workshopId, caller.userId().toString(), filter,
                 safePage * safeSize, safeSize);
         long total = store.countJobs(workshopId, caller.userId().toString(), filter);
@@ -316,6 +328,27 @@ public class TechnicianInspectionService {
     }
 
     @Transactional(readOnly = true)
+    public List<ConflictDetailDto> syncConflicts(CurrentUser caller, String jobId) {
+        JobRow job = requireJob(caller, jobId);
+        return store.conflicts(job.id(), true).stream().map(this::conflictDetail).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ConflictDetailDto syncConflict(CurrentUser caller, String jobId, String itemCode) {
+        JobRow job = requireJob(caller, jobId);
+        return store.conflicts(job.id(), true).stream()
+                .filter(row -> row.itemCode().equals(itemCode))
+                .findFirst().map(this::conflictDetail)
+                .orElseThrow(ApiException::notFound);
+    }
+
+    private ConflictDetailDto conflictDetail(ConflictRow row) {
+        return new ConflictDetailDto(row.itemCode(), row.clientRevision(),
+                row.serverRevision(), row.state(),
+                InstantTimes.formatUtc(row.createdAt()));
+    }
+
+    @Transactional(readOnly = true)
     public SummaryDto summary(CurrentUser caller, String jobId) {
         JobRow job = requireJob(caller, jobId);
         List<ItemRow> items = store.items(job.templateVersionId());
@@ -349,7 +382,8 @@ public class TechnicianInspectionService {
         }
         return new SummaryDto(job.id(), job.status(), assessed, items.size(), score.score(),
                 score.grade(), score.capApplied(), score.capReason(), blockers, warnings,
-                conflictRows.stream().map(this::conflictDto).toList());
+                conflictRows.stream().map(this::conflictDto).toList(),
+                vehiclePhotos.findReady(job.id()).isPresent());
     }
 
     @Transactional(readOnly = true)
@@ -390,24 +424,33 @@ public class TechnicianInspectionService {
         JobRow job = requireJob(caller, jobId);
         requireEditable(job);
         List<FieldIssue> issues = new ArrayList<>();
-        if (request == null || isBlank(request.signerName())) {
-            issues.add(issue("signerName", "REQUIRED", "error.technician.signatureInvalid"));
-        }
-        if (request == null || isBlank(request.deviceId())) {
-            issues.add(issue("deviceId", "REQUIRED", "error.technician.signatureInvalid"));
-        }
-        if (request == null || isBlank(request.signatureBase64())) {
-            issues.add(issue("signatureBase64", "REQUIRED", "error.technician.signatureInvalid"));
+        for (SignatureRules.Violation violation : SignatureRules.checkRequest(
+                request == null ? null : request.signerName(),
+                request == null ? null : request.deviceId(),
+                request == null ? null : request.mime(),
+                request == null ? null : request.signatureBase64())) {
+            issues.add(issue(violation.field(), violation.code(),
+                    "error.technician.signatureInvalid"));
         }
         if (!issues.isEmpty()) {
             throw ApiException.validation("SIGNATURE_INVALID", "Signature is invalid", issues);
         }
-        byte[] bytes;
+        byte[] bytes = switch (SignatureRules.decode(request.signatureBase64())) {
+            case SignatureRules.Decoded.Ok ok -> ok.bytes();
+            case SignatureRules.Decoded.Rejected rejected -> throw ApiException.validation(
+                    "SIGNATURE_INVALID", "Signature is invalid",
+                    List.of(issue("signatureBase64", rejected.code(),
+                            "error.technician.signatureInvalid")));
+        };
         try {
-            bytes = Base64.getDecoder().decode(request.signatureBase64());
-        } catch (IllegalArgumentException exception) {
+            if (ImageIO.read(new ByteArrayInputStream(bytes)) == null) {
+                throw ApiException.validation("SIGNATURE_INVALID", "Signature is invalid",
+                        List.of(issue("signatureBase64", "IMAGE_INVALID",
+                                "error.technician.signatureInvalid")));
+            }
+        } catch (IOException exception) {
             throw ApiException.validation("SIGNATURE_INVALID", "Signature is invalid",
-                    List.of(issue("signatureBase64", "BASE64_INVALID",
+                    List.of(issue("signatureBase64", "IMAGE_INVALID",
                             "error.technician.signatureInvalid")));
         }
         String method = isBlank(request.method()) ? "DRAWN"
@@ -426,7 +469,8 @@ public class TechnicianInspectionService {
         store.updateSignaturePresent(jobId);
         audit.record(caller, "JOB_SIGNED", "JOB", jobId, null,
                 Map.of("signatureHash", hash, "method", method), null, null);
-        return new SignatureDto(jobId, request.signerName().trim(), signedAt.toString(),
+        return new SignatureDto(jobId, request.signerName().trim(),
+                InstantTimes.formatUtc(signedAt),
                 request.deviceId().trim(), method, hash);
     }
 
@@ -585,7 +629,7 @@ public class TechnicianInspectionService {
         }
         if ("VIDEO".equals(type)) {
             Long duration = request.durationMs();
-            if (duration == null || duration < 15_000 || duration > 30_000) {
+            if (duration == null || duration < 5_000 || duration > 10_000) {
                 issues.add(issue("durationMs", "DURATION_INVALID",
                         "error.technician.videoDuration"));
             }
@@ -634,6 +678,21 @@ public class TechnicianInspectionService {
             throw ApiException.validation("EVIDENCE_HASH_MISMATCH", "Evidence hash mismatch",
                     List.of(issue("content", "HASH_MISMATCH",
                             "error.technician.evidenceInvalid")));
+        }
+        EvidenceContentInspector.Kind kind = switch (evidence.type()) {
+            case "VIDEO" -> EvidenceContentInspector.Kind.VIDEO;
+            case "DOCUMENT" -> EvidenceContentInspector.Kind.DOCUMENT;
+            default -> EvidenceContentInspector.Kind.PHOTO;
+        };
+        List<String> contentProblems =
+                EvidenceContentInspector.inspect(kind, evidence.mime(), bytes);
+        if (!contentProblems.isEmpty()) {
+            throw ApiException.validation("EVIDENCE_CONTENT_REJECTED",
+                    "Evidence content does not match its declared type",
+                    contentProblems.stream()
+                            .map(problem -> issue("content", "CONTENT_NOT_ALLOWED",
+                                    "error.technician.evidenceInvalid"))
+                            .toList());
         }
         storage.put(evidence.storageKey(), bytes, evidence.mime());
         store.markEvidenceUploaded(evidenceId);
@@ -1523,7 +1582,7 @@ public class TechnicianInspectionService {
     }
 
     private static String str(LocalDateTime value) {
-        return value == null ? null : value.toString();
+        return InstantTimes.formatUtc(value);
     }
 
     private static String trimToNull(String value) {

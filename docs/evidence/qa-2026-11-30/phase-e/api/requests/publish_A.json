@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "publish",
+  "status": 200,
+  "request": {
+    "pdfDownloadEnabled": true
+  },
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "status": "ACTIVE",
+    "publicUrl": "http://localhost:8080/r/uyi1zEzXFgBBR5LsJOXQmyYaV1ouYXoOVec_pQ-Z364",
+    "token": "REDACTED",
+    "qrUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/qr",
+    "pdfDownloadEnabled": true,
+    "activatedAt": "2026-11-30T15:52:13.298408"
+  }
+}

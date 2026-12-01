@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/workshops/not-a-uuid/hierarchy",
+  "status": 400,
+  "request": null,
+  "response": {
+    "detail": "Failed to convert 'workshopId' with value: 'not-a-uuid'",
+    "instance": "/api/v1/platform/workshops/not-a-uuid/hierarchy",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

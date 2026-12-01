@@ -1,0 +1,111 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/master/items/01a22b6b-40b8-7580-ada9-0699cd1b289f/draft",
+  "status": 200,
+  "request": {},
+  "response": {
+    "item": {
+      "id": "01a22b6b-40b8-7580-ada9-0699cd1b289f",
+      "stableCode": "ENG-OIL-01",
+      "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Engine Oil Condition & Level",
+      "instruction": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Optical Refractometer / Dipstick",
+      "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 1,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Engine Oil Condition & Level"
+        },
+        "instruction": {
+          "en": "Inspect Engine Oil Condition & Level and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+        }
+      },
+      "labelEn": "Engine Oil Condition & Level",
+      "standardSpecEn": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+    },
+    "versions": [
+      {
+        "id": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+        "versionNo": 2,
+        "status": "DRAFT",
+        "resultOptions": [
+          "NO_ISSUE_OBSERVED",
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "severityPolicy": "{}",
+        "applicability": "{}",
+        "reasonCodes": [],
+        "noteRequirement": "OPTIONAL",
+        "evidenceRequirement": "REQUIRED_MIN_N",
+        "minPhotos": 1,
+        "equipmentIds": [],
+        "publishedAt": "",
+        "label": "Engine Oil Condition & Level",
+        "instruction": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+        "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+        "translations": {
+          "label": {
+            "en": "Engine Oil Condition & Level"
+          },
+          "instruction": {
+            "en": "Inspect Engine Oil Condition & Level and record the condition with evidence."
+          },
+          "standardSpec": {
+            "en": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+          }
+        },
+        "labelEn": "Engine Oil Condition & Level",
+        "instructionEn": "Inspect Engine Oil Condition & Level and record the condition with evidence."
+      },
+      {
+        "id": "01a22b6b-40b8-71dd-a008-156a23c22ccc",
+        "versionNo": 1,
+        "status": "PUBLISHED",
+        "resultOptions": [
+          "NO_ISSUE_OBSERVED",
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "severityPolicy": "{}",
+        "applicability": "{}",
+        "reasonCodes": [],
+        "noteRequirement": "OPTIONAL",
+        "evidenceRequirement": "REQUIRED_MIN_N",
+        "minPhotos": 1,
+        "equipmentIds": [],
+        "publishedAt": "2026-11-30T07:46:18.936683",
+        "label": "Engine Oil Condition & Level",
+        "instruction": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+        "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+        "translations": {
+          "label": {
+            "en": "Engine Oil Condition & Level"
+          },
+          "instruction": {
+            "en": "Inspect Engine Oil Condition & Level and record the condition with evidence."
+          },
+          "standardSpec": {
+            "en": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+          }
+        },
+        "labelEn": "Engine Oil Condition & Level",
+        "instructionEn": "Inspect Engine Oil Condition & Level and record the condition with evidence."
+      }
+    ]
+  }
+}

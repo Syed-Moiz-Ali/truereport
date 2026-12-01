@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/disable",
+  "status": 200,
+  "request": {
+    "reason": "QA disposable disable test"
+  },
+  "response": {
+    "userId": "01a22b74-1024-79ae-a037-5884771f58ff",
+    "displayName": "QA Admin C",
+    "email": "qa.adminC+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "WORKSHOP_ADMIN",
+    "status": "DISABLED",
+    "workshopId": "01a22b74-0fbe-7301-9bf4-ea39ebd2b9b8",
+    "primary": true
+  }
+}

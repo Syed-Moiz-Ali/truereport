@@ -162,7 +162,7 @@ class _SheetHeader extends ConsumerWidget {
     final statuses = ref.watch(statusesProvider('document')).value;
     final finalized = report.finalizedAt.trim().isEmpty
         ? ''
-        : WorkshopClock.formatInstant(
+        : WorkshopClock.formatInstantWithZone(
             context,
             report.finalizedAt,
             fallback: report.finalizedAt,

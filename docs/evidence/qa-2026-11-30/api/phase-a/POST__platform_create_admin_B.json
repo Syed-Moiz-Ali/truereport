@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users",
+  "status": 200,
+  "request": {
+    "email": "qa.adminB+20261130074618@truereport.test"
+  },
+  "response": {
+    "userId": "01a22b6b-4449-716b-8e70-7697d3e699cf",
+    "displayName": "QA Workshop Admin B",
+    "email": "qa.adminB+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "WORKSHOP_ADMIN",
+    "status": "ACTIVE",
+    "workshopId": "01a22b6b-43f3-7e5c-96c0-e178ec947097",
+    "primary": true
+  },
+  "extra": null
+}

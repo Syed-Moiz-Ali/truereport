@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "webhook-badsig",
+  "status": 401,
+  "request": null,
+  "response": {
+    "detail": "Webhook signature is invalid",
+    "instance": "/api/v1/delivery/webhooks/fake",
+    "status": 401,
+    "title": "Unauthorized",
+    "type": "https://truereport.example/problems/webhook_signature_invalid",
+    "code": "WEBHOOK_SIGNATURE_INVALID",
+    "messageKey": "error.webhook.signature",
+    "messageEn": "Webhook signature is invalid",
+    "traceId": "07eb914f-2034-4c23-88f2-94672a49b2b3"
+  }
+}

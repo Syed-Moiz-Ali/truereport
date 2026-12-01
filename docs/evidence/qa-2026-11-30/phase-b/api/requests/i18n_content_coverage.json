@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/content/coverage",
+  "status": 400,
+  "request": null,
+  "response": {
+    "detail": "Required parameter 'lang' is not present.",
+    "instance": "/api/v1/platform/i18n/content/coverage",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

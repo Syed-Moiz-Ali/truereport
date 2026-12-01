@@ -77,7 +77,7 @@ public class DeliveryService {
                            @Value("${truereport.delivery.rate-limit-per-hour:10}") int rateLimitPerHour,
                            @Value("${truereport.delivery.email-max-attachment-bytes:10485760}")
                            long emailMaxAttachmentBytes,
-                           @Value("${truereport.report.public-base-url:http://localhost:8080}")
+                           @Value("${truereport.report.public-base-url:}")
                            String publicBaseUrl) {
         this.requests = requests;
         this.attempts = attempts;

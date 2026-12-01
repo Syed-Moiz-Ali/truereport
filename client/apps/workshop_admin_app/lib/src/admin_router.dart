@@ -25,6 +25,9 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/signin',
     refreshListenable: refresh,
+    // QB-6: unknown routes render an explicit 404 with a way home instead of
+    // an indefinite blank loader.
+    errorBuilder: (context, state) => _NotFoundPage(location: state.uri.path),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       if (auth.isLoading && !auth.hasError) {
@@ -34,12 +37,19 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       // an error state; trusting it left the app on a protected screen while
       // every request 401'd instead of returning to sign-in.
       final session = auth.hasError ? null : auth.value;
-      final location = state.matchedLocation;
+      // Use the actual path: for unknown routes matchedLocation is empty,
+      // which would otherwise hide the 404 behind a home redirect.
+      final location = state.uri.path;
       if (session == null) {
         return location == '/signin' ? null : '/signin';
       }
       if (session.role == Role.workshopAdmin) {
-        return location == '/workshop' ? null : '/workshop';
+        // Signed-in landing stays on the workshop home; unknown paths fall
+        // through to the 404 below (QB-6) instead of being swallowed.
+        if (location == '/signin' || location == '/') {
+          return '/workshop';
+        }
+        return null;
       }
       return location == '/unauthorized' ? null : '/unauthorized';
     },
@@ -79,6 +89,36 @@ class _UnauthorizedPage extends ConsumerWidget {
               label: t(WorkshopAdminKeys.signOut),
               onPressed: () =>
                   ref.read(authControllerProvider.notifier).signOut(),
+              variant: AppButtonVariant.tonal,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// QB-6 404: unknown workshop route with a way home.
+class _NotFoundPage extends StatelessWidget {
+  const _NotFoundPage({required this.location});
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    return AppScaffold(
+      appBar: AppBar(title: Text(t(WorkshopAdminKeys.appTitle))),
+      body: Center(
+        child: Padding(
+          padding: EdgeInsetsDirectional.all(context.spacing.lg),
+          child: EmptyState(
+            title: '404',
+            body: '${t(CommonKeys.emptyTitle)}\n$location',
+            icon: Icons.search_off_outlined,
+            action: AppButton(
+              label: t(CommonKeys.buttonBack),
+              onPressed: () => context.go('/workshop'),
               variant: AppButtonVariant.tonal,
             ),
           ),

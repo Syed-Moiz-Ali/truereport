@@ -1,0 +1,194 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/dashboard",
+  "status": 200,
+  "request": null,
+  "response": {
+    "days": 14,
+    "generatedAt": "2026-11-30T12:02:17.167478200",
+    "today": {
+      "date": "2026-11-30",
+      "created": 2,
+      "published": 0
+    },
+    "trend": [
+      {
+        "date": "2026-11-17",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-18",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-19",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-20",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-21",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-22",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-23",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-24",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-25",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-26",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-27",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-28",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-29",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-30",
+        "created": 2,
+        "published": 0
+      }
+    ],
+    "workshops": {
+      "total": 4,
+      "active": 4,
+      "disabled": 0,
+      "createdInRange": 4,
+      "top": [
+        {
+          "id": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+          "name": "QA Workshop",
+          "jobs": 2
+        }
+      ]
+    },
+    "staff": {
+      "admins": 4,
+      "technicians": 5,
+      "createdInRange": 9
+    },
+    "jobs": {
+      "total": 2,
+      "active": 2,
+      "pendingReview": 0,
+      "published": 0,
+      "publishedInRange": 0,
+      "byStatus": {
+        "DRAFT": 1,
+        "ASSIGNED": 1
+      }
+    },
+    "config": {
+      "templates": 1,
+      "templateVersions": 1,
+      "categories": 6,
+      "items": 30,
+      "languagesLive": 4,
+      "languagesTranslating": 0,
+      "languagesReview": 0,
+      "languagesDraft": 0
+    },
+    "reports": {
+      "versions": 0,
+      "published": 0,
+      "documents": 0,
+      "readyDocuments": 0,
+      "failedDocuments": 0,
+      "exportBytes": 0,
+      "activeLinks": 0,
+      "revokedLinks": 0
+    },
+    "activity": [
+      {
+        "at": "2026-11-30T13:32:16",
+        "actor": "Platform Admin",
+        "action": "WORKSHOP_REGISTERED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c"
+      },
+      {
+        "at": "2026-11-30T13:32:16",
+        "actor": "Platform Admin",
+        "action": "WORKSHOP_UPDATED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c"
+      },
+      {
+        "at": "2026-11-30T13:32:16",
+        "actor": "Platform Admin",
+        "action": "AUDIT_EVENTS_EXPORTED",
+        "entityType": "AUDIT_EVENT",
+        "entityId": "export"
+      },
+      {
+        "at": "2026-11-30T13:32:16",
+        "actor": "Platform Admin",
+        "action": "AUDIT_EVENTS_EXPORTED",
+        "entityType": "AUDIT_EVENT",
+        "entityId": "export"
+      },
+      {
+        "at": "2026-11-30T13:32:16",
+        "actor": "Platform Admin",
+        "action": "WORKSHOP_DEACTIVATED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c"
+      },
+      {
+        "at": "2026-11-30T13:32:16",
+        "actor": "Platform Admin",
+        "action": "WORKSHOP_REACTIVATED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c"
+      },
+      {
+        "at": "2026-11-30T13:27:07",
+        "actor": "Platform Admin",
+        "action": "OPTION_SET_UPDATED",
+        "entityType": "OPTION_SET",
+        "entityId": "01a22b6b-407a-7a01-90e7-5534c895f12f"
+      },
+      {
+        "at": "2026-11-30T13:27:07",
+        "actor": "Platform Admin",
+        "action": "OPTION_VALUE_CREATED",
+        "entityType": "OPTION_VALUE",
+        "entityId": "01a22b75-2502-7c29-b3ea-297a810f1294"
+      }
+    ]
+  }
+}

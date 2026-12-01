@@ -1,0 +1,12 @@
+{
+  "headless": false,
+  "engine": "chromium",
+  "errors": [
+    "Failed to load resource: the server responded with a status of 401 ()"
+  ],
+  "failed": [],
+  "body_len": 6930,
+  "looks_like_report": true,
+  "public_shot": true,
+  "error_analysis": "Single console 401 is /favicon.ico (verified: direct GET /favicon.ico -> 401; page itself 200, all report resources 200). No product defect in report flow; logged as cosmetic follow-up (serve favicon or return 404). No code changed (test-only gate)."
+}

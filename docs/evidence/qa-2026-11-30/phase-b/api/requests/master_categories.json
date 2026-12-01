@@ -1,0 +1,104 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/categories",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22b6b-40b5-74a2-8798-116909e51b01",
+      "slug": "CAT-ENG",
+      "status": "ACTIVE",
+      "sortOrder": 1,
+      "name": "Powertrain & Mechanical",
+      "itemCount": 6,
+      "code": "CAT-ENG",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Powertrain & Mechanical"
+        }
+      },
+      "nameEn": "Powertrain & Mechanical"
+    },
+    {
+      "id": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+      "slug": "CAT-SUS",
+      "status": "ACTIVE",
+      "sortOrder": 2,
+      "name": "Suspension, Steering & Underbody",
+      "itemCount": 5,
+      "code": "CAT-SUS",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Suspension, Steering & Underbody"
+        }
+      },
+      "nameEn": "Suspension, Steering & Underbody"
+    },
+    {
+      "id": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+      "slug": "CAT-BRK",
+      "status": "ACTIVE",
+      "sortOrder": 3,
+      "name": "Braking Systems & Tyres",
+      "itemCount": 5,
+      "code": "CAT-BRK",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Braking Systems & Tyres"
+        }
+      },
+      "nameEn": "Braking Systems & Tyres"
+    },
+    {
+      "id": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+      "slug": "CAT-ELE",
+      "status": "ACTIVE",
+      "sortOrder": 4,
+      "name": "Electrical, Battery & Diagnostics",
+      "itemCount": 5,
+      "code": "CAT-ELE",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Electrical, Battery & Diagnostics"
+        }
+      },
+      "nameEn": "Electrical, Battery & Diagnostics"
+    },
+    {
+      "id": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+      "slug": "CAT-BOD",
+      "status": "ACTIVE",
+      "sortOrder": 5,
+      "name": "Body, Glass & Interior",
+      "itemCount": 5,
+      "code": "CAT-BOD",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Body, Glass & Interior"
+        }
+      },
+      "nameEn": "Body, Glass & Interior"
+    },
+    {
+      "id": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+      "slug": "CAT-ROA",
+      "status": "ACTIVE",
+      "sortOrder": 6,
+      "name": "Road Test & Dynamic Performance",
+      "itemCount": 4,
+      "code": "CAT-ROA",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Road Test & Dynamic Performance"
+        }
+      },
+      "nameEn": "Road Test & Dynamic Performance"
+    }
+  ]
+}

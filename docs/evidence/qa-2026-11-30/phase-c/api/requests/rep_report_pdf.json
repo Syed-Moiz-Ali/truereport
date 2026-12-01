@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/report/pdf",
+  "status": 409,
+  "request": null,
+  "response": {
+    "detail": "The report PDF is not ready",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/report/pdf",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/report_not_ready",
+    "code": "REPORT_NOT_READY",
+    "messageKey": "error.report.notReady",
+    "messageEn": "The report PDF is not ready",
+    "traceId": "c59ec3be-e19a-41f7-a0f3-1bd187f327f8"
+  }
+}

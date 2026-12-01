@@ -62,7 +62,7 @@ void main() {
         expect(queueDayKey(job), yesterday);
         expect(
           queueSlotLabel(job),
-          '09:00',
+          '09:00 GST',
           reason: 'the row prints the appointment time, not the late start',
         );
 

@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/qr",
+  "status": 406,
+  "request": null,
+  "response": {
+    "detail": "Acceptable representations: [image/png].",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/qr",
+    "status": 406,
+    "title": "Not Acceptable"
+  }
+}

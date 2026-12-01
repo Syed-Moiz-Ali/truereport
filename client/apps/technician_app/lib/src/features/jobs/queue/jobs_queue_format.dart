@@ -46,7 +46,8 @@ String queueTimeLabel(JobSummary job) {
     return '';
   }
   // Western digits for times, matching the app's Arabic digit convention.
-  return _format('HH:mm', 'en').format(moment);
+  // Explicit zone label: the wall clock is Asia/Dubai, never UTC.
+  return "${_format('HH:mm', 'en').format(moment)} GST";
 }
 
 /// Appointment time of a job: the scheduled hour, falling back to the start
@@ -54,12 +55,13 @@ String queueTimeLabel(JobSummary job) {
 /// is due, not when the technician happened to open it.
 ///
 /// Reads [queueMoment] so the label and the day bucket can never disagree.
+/// Explicit `GST` suffix: Asia/Dubai wall clock, never UTC.
 String queueSlotLabel(JobSummary job) {
   final moment = queueMoment(job);
   if (moment == null) {
     return '';
   }
-  return _format('HH:mm', 'en').format(moment);
+  return "${_format('HH:mm', 'en').format(moment)} GST";
 }
 
 /// Vehicle identity for a queue row: make + model + year, falling back to the

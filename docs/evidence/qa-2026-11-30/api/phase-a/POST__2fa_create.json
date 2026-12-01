@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/technicians",
+  "status": 200,
+  "request": {
+    "email": "qa.2fa+20261130074618@truereport.test"
+  },
+  "response": {
+    "userId": "01a22b6d-8748-7d3a-82c5-59a53db2671c",
+    "displayName": "2FA Tech",
+    "email": "qa.2fa+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "TECHNICIAN",
+    "status": "ACTIVE",
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "primary": true
+  }
+}

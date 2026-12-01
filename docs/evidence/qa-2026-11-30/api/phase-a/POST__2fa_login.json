@@ -1,0 +1,29 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "request": {
+    "email": "qa.2fa+20261130074618@truereport.test"
+  },
+  "response": {
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJxYS4yZmErMjAyNjExMzAwNzQ2MThAdHJ1ZXJlcG9ydC50ZXN0IiwiYXVkIjoidHJ1ZXJlcG9ydC1hcGkiLCJ1aWQiOiIwMWEyMmI2ZC04NzQ4LTdkM2EtODJjNS01OWE1M2RiMjY3MWMiLCJyb2xlIjoiVEVDSE5JQ0lBTiIsIndpZCI6IjAxYTIyYjZiLTQyMmUtN2NiYy1iODFiLTZiZjJjN2IwYzMyYSIsInB1cnBvc2UiOiJhY2Nlc3MiLCJpc3MiOiJ0cnVlcmVwb3J0IiwiZXhwIjoxNzk2NjI5NzI4LCJpYXQiOjE3OTYwMjQ5MjgsInNpZCI6IjAxYTIyYjZkLTg3OTktNzA1Mi05NDcwLTdiNTFhMGM2MjIyOSJ9.AZPpVNgb58tj1M6cytZtD7G4G1SF4giFMLpAK1q6Llg",
+    "refreshToken": "7jdktj9gNtUlCCtWqAWcAeqMgrVIP1XOJFBOWjMNwpA",
+    "tokenType": "Bearer",
+    "expiresInSeconds": 604800,
+    "user": {
+      "id": "01a22b6d-8748-7d3a-82c5-59a53db2671c",
+      "email": "qa.2fa+20261130074618@truereport.test",
+      "displayName": "2FA Tech",
+      "platformAdmin": false,
+      "totpEnabled": false
+    },
+    "memberships": [
+      {
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "workshopName": "QA Workshop",
+        "role": "TECHNICIAN"
+      }
+    ],
+    "requiresTwoFactor": false
+  }
+}

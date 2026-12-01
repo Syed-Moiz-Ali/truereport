@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/workshops",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+      "name": "QA Workshop",
+      "status": "ACTIVE",
+      "contactEmail": "qa.workshop@truereport.test",
+      "memberCount": 4
+    },
+    {
+      "id": "01a22b6b-43f3-7e5c-96c0-e178ec947097",
+      "name": "QA Workshop B",
+      "status": "ACTIVE",
+      "contactEmail": "qa.workshopB@truereport.test",
+      "memberCount": 2
+    }
+  ]
+}

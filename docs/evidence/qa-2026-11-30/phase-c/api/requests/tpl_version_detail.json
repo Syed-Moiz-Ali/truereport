@@ -1,0 +1,295 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/template-versions/01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+  "status": 200,
+  "request": null,
+  "response": {
+    "versionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "templateId": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+    "code": "TPL-30-GCC",
+    "nameEn": "Comprehensive 30-Point GCC Standard",
+    "versionNo": 1,
+    "status": "PUBLISHED",
+    "items": [
+      {
+        "itemVersionId": "01a22b6b-40b8-71dd-a008-156a23c22ccc",
+        "stableCode": "ENG-OIL-01",
+        "labelEn": "Engine Oil Condition & Level",
+        "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "categoryNameEn": "Powertrain & Mechanical",
+        "safetyCritical": false,
+        "sortOrder": 1
+      },
+      {
+        "itemVersionId": "01a22b6b-4105-7bbc-abac-1c5286ffc08d",
+        "stableCode": "SUS-FRT-01",
+        "labelEn": "Front Shocks, Struts & Springs",
+        "categoryId": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+        "categoryNameEn": "Suspension, Steering & Underbody",
+        "safetyCritical": true,
+        "sortOrder": 1
+      },
+      {
+        "itemVersionId": "01a22b6b-4136-7da5-bc5b-81de66b0d1cf",
+        "stableCode": "BRK-PAD-01",
+        "labelEn": "Brake Pad Thickness (All 4 Corners)",
+        "categoryId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+        "categoryNameEn": "Braking Systems & Tyres",
+        "safetyCritical": true,
+        "measurementUnit": "MM",
+        "sortOrder": 1
+      },
+      {
+        "itemVersionId": "01a22b6b-417b-763a-86b8-a200fb566806",
+        "stableCode": "ELE-BAT-01",
+        "labelEn": "Battery Health & CCA",
+        "categoryId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+        "categoryNameEn": "Electrical, Battery & Diagnostics",
+        "safetyCritical": true,
+        "measurementUnit": "PERCENT",
+        "sortOrder": 1
+      },
+      {
+        "itemVersionId": "01a22b6b-41b5-7dca-becf-b564e1049083",
+        "stableCode": "BOD-PNT-01",
+        "labelEn": "Paint Thickness & Body Panel Integrity",
+        "categoryId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+        "categoryNameEn": "Body, Glass & Interior",
+        "safetyCritical": false,
+        "measurementUnit": "UM",
+        "sortOrder": 1
+      },
+      {
+        "itemVersionId": "01a22b6b-41e9-70ef-8f30-a2af1efa146b",
+        "stableCode": "ROA-STR-01",
+        "labelEn": "Cold Start, Cranking & Idle Smoothness",
+        "categoryId": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+        "categoryNameEn": "Road Test & Dynamic Performance",
+        "safetyCritical": false,
+        "measurementUnit": "RPM",
+        "sortOrder": 1
+      },
+      {
+        "itemVersionId": "01a22b6b-40cd-7ca8-ab8b-969463a6a1ba",
+        "stableCode": "ENG-FLT-01",
+        "labelEn": "Engine Air Filter & Intake System",
+        "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "categoryNameEn": "Powertrain & Mechanical",
+        "safetyCritical": false,
+        "sortOrder": 2
+      },
+      {
+        "itemVersionId": "01a22b6b-410e-7b6a-b31f-c82643223542",
+        "stableCode": "SUS-REA-01",
+        "labelEn": "Rear Dampers & Linkages",
+        "categoryId": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+        "categoryNameEn": "Suspension, Steering & Underbody",
+        "safetyCritical": true,
+        "sortOrder": 2
+      },
+      {
+        "itemVersionId": "01a22b6b-414b-7e55-a6a3-ea26bfe4aac7",
+        "stableCode": "BRK-ROT-01",
+        "labelEn": "Brake Disc Rotors & Runout",
+        "categoryId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+        "categoryNameEn": "Braking Systems & Tyres",
+        "safetyCritical": true,
+        "measurementUnit": "MM",
+        "sortOrder": 2
+      },
+      {
+        "itemVersionId": "01a22b6b-4187-796f-90b7-d784db4e42ee",
+        "stableCode": "ELE-ALT-01",
+        "labelEn": "Alternator Charging Voltage & Diode Ripple",
+        "categoryId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+        "categoryNameEn": "Electrical, Battery & Diagnostics",
+        "safetyCritical": true,
+        "measurementUnit": "V",
+        "sortOrder": 2
+      },
+      {
+        "itemVersionId": "01a22b6b-41c2-7881-909e-52b153ddff97",
+        "stableCode": "BOD-GLS-01",
+        "labelEn": "Windshield, Windows & Mirror Glass",
+        "categoryId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+        "categoryNameEn": "Body, Glass & Interior",
+        "safetyCritical": false,
+        "sortOrder": 2
+      },
+      {
+        "itemVersionId": "01a22b6b-41f6-7a67-861d-007d51bc7408",
+        "stableCode": "ROA-TRN-01",
+        "labelEn": "Transmission Shift Quality & Clutch Engagement",
+        "categoryId": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+        "categoryNameEn": "Road Test & Dynamic Performance",
+        "safetyCritical": false,
+        "sortOrder": 2
+      },
+      {
+        "itemVersionId": "01a22b6b-40da-7bb9-ab2c-a38fa706bb88",
+        "stableCode": "TRN-FLU-01",
+        "labelEn": "Transmission Fluid & Drivetrain Health",
+        "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "categoryNameEn": "Powertrain & Mechanical",
+        "safetyCritical": false,
+        "sortOrder": 3
+      },
+      {
+        "itemVersionId": "01a22b6b-4118-7197-a940-b5d1f3faf8d4",
+        "stableCode": "STR-RCK-01",
+        "labelEn": "Steering Rack, Tie Rods & Boots",
+        "categoryId": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+        "categoryNameEn": "Suspension, Steering & Underbody",
+        "safetyCritical": true,
+        "sortOrder": 3
+      },
+      {
+        "itemVersionId": "01a22b6b-4156-7187-b163-4976dc8f2f6a",
+        "stableCode": "BRK-HYD-01",
+        "labelEn": "Brake Fluid Moisture & Hydraulic Lines",
+        "categoryId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+        "categoryNameEn": "Braking Systems & Tyres",
+        "safetyCritical": true,
+        "measurementUnit": "PERCENT",
+        "sortOrder": 3
+      },
+      {
+        "itemVersionId": "01a22b6b-4198-7eb6-8e53-4e4f2ff7f93a",
+        "stableCode": "OBD-SCN-01",
+        "labelEn": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+        "categoryId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+        "categoryNameEn": "Electrical, Battery & Diagnostics",
+        "safetyCritical": false,
+        "sortOrder": 3
+      },
+      {
+        "itemVersionId": "01a22b6b-41c9-79f2-b4e2-ec55fc6d727d",
+        "stableCode": "INT-AC-01",
+        "labelEn": "Air Conditioning & Climate Performance",
+        "categoryId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+        "categoryNameEn": "Body, Glass & Interior",
+        "safetyCritical": false,
+        "measurementUnit": "DEG_C",
+        "sortOrder": 3
+      },
+      {
+        "itemVersionId": "01a22b6b-41fe-7605-8c8d-a4e70809f0c4",
+        "stableCode": "ROA-ALN-01",
+        "labelEn": "Steering Centering, Tracking & Drift",
+        "categoryId": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+        "categoryNameEn": "Road Test & Dynamic Performance",
+        "safetyCritical": false,
+        "sortOrder": 3
+      },
+      {
+        "itemVersionId": "01a22b6b-40e5-7c5b-8bae-bbea997cdc67",
+        "stableCode": "ENG-CLT-01",
+        "labelEn": "Cooling System, Radiator & Hoses",
+        "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "categoryNameEn": "Powertrain & Mechanical",
+        "safetyCritical": true,
+        "sortOrder": 4
+      },
+      {
+        "itemVersionId": "01a22b6b-4122-7f53-8e0f-8347a1c4c248",
+        "stableCode": "SUS-CTL-01",
+        "labelEn": "Control Arms & Ball Joints",
+        "categoryId": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+        "categoryNameEn": "Suspension, Steering & Underbody",
+        "safetyCritical": true,
+        "sortOrder": 4
+      },
+      {
+        "itemVersionId": "01a22b6b-4163-7c12-938c-33e260b98209",
+        "stableCode": "TYRE-SET-01",
+        "labelEn": "Tyre Tread Depth (FL, FR, RL, RR)",
+        "categoryId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+        "categoryNameEn": "Braking Systems & Tyres",
+        "safetyCritical": true,
+        "measurementUnit": "MM",
+        "sortOrder": 4
+      },
+      {
+        "itemVersionId": "01a22b6b-41a2-7a56-930c-c6df9d0d3cdc",
+        "stableCode": "ELE-LGT-01",
+        "labelEn": "Exterior & Interior Lighting Systems",
+        "categoryId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+        "categoryNameEn": "Electrical, Battery & Diagnostics",
+        "safetyCritical": false,
+        "sortOrder": 4
+      },
+      {
+        "itemVersionId": "01a22b6b-41d7-784e-aba2-7dbeba2e9ed2",
+        "stableCode": "INT-SFT-01",
+        "labelEn": "Seat Belts, Airbags & Restraint Systems",
+        "categoryId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+        "categoryNameEn": "Body, Glass & Interior",
+        "safetyCritical": true,
+        "sortOrder": 4
+      },
+      {
+        "itemVersionId": "01a22b6b-4208-7155-8ab9-592842e18867",
+        "stableCode": "ROA-BRK-01",
+        "labelEn": "Dynamic Emergency Braking & ABS Cycling",
+        "categoryId": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+        "categoryNameEn": "Road Test & Dynamic Performance",
+        "safetyCritical": true,
+        "sortOrder": 4
+      },
+      {
+        "itemVersionId": "01a22b6b-40ef-735f-bfc3-fd1cf6006b1d",
+        "stableCode": "ENG-BEL-01",
+        "labelEn": "Drive Belts, Pulleys & Tensioners",
+        "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "categoryNameEn": "Powertrain & Mechanical",
+        "safetyCritical": false,
+        "sortOrder": 5
+      },
+      {
+        "itemVersionId": "01a22b6b-412c-7bb1-9b61-2bf3f2438aac",
+        "stableCode": "BOD-UND-01",
+        "labelEn": "Chassis Rails, Subframe & Floor Pan",
+        "categoryId": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+        "categoryNameEn": "Suspension, Steering & Underbody",
+        "safetyCritical": true,
+        "sortOrder": 5
+      },
+      {
+        "itemVersionId": "01a22b6b-4171-7145-9b1c-515460779bb9",
+        "stableCode": "TYRE-CND-01",
+        "labelEn": "Tyre Age (DOT), Sidewall & Structural Integrity",
+        "categoryId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+        "categoryNameEn": "Braking Systems & Tyres",
+        "safetyCritical": true,
+        "sortOrder": 5
+      },
+      {
+        "itemVersionId": "01a22b6b-41ac-7f30-81ed-5117c8fc80d5",
+        "stableCode": "ELE-INF-01",
+        "labelEn": "Infotainment, Cameras, Radar & ADAS Sensors",
+        "categoryId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+        "categoryNameEn": "Electrical, Battery & Diagnostics",
+        "safetyCritical": false,
+        "sortOrder": 5
+      },
+      {
+        "itemVersionId": "01a22b6b-41df-7ac2-b7b4-6fca6d812b35",
+        "stableCode": "INT-ROF-01",
+        "labelEn": "Sunroof, Weatherstripping & Cabin Seals",
+        "categoryId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+        "categoryNameEn": "Body, Glass & Interior",
+        "safetyCritical": false,
+        "sortOrder": 5
+      },
+      {
+        "itemVersionId": "01a22b6b-40fb-76c6-8915-a11b154f48aa",
+        "stableCode": "ENG-EXH-01",
+        "labelEn": "Exhaust System, Catalytic Converter & Emissions",
+        "categoryId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "categoryNameEn": "Powertrain & Mechanical",
+        "safetyCritical": false,
+        "sortOrder": 6
+      }
+    ]
+  }
+}

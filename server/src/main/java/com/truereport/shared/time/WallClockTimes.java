@@ -12,6 +12,12 @@ import java.time.format.DateTimeParseException;
  * instants (for example {@code DateTime.now().toUtc().toIso8601String()}).
  * A naive value is returned unchanged; an instant is converted to Dubai wall
  * time. Never store a UTC {@link LocalDateTime} for a client timestamp.</p>
+ *
+ * <p>Scope note (remediation QA-A1): job, report, dashboard and audit
+ * timestamps now follow the UTC-instant contract in
+ * {@link InstantTimes} (stored UTC, emitted with {@code Z}). This helper
+ * remains only for evidence capture timestamps, which are intentionally
+ * stored as the device-reported wall clock.</p>
  */
 public final class WallClockTimes {
 

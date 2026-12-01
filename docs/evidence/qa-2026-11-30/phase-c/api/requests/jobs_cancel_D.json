@@ -1,0 +1,40 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs/01a22bdf-0a85-7e49-8a17-ca664c1e2383/cancel",
+  "status": 200,
+  "request": {
+    "reason": "QA cleanup"
+  },
+  "response": {
+    "id": "01a22bdf-0a85-7e49-8a17-ca664c1e2383",
+    "reference": "JOB-B3008C0E",
+    "status": "CANCELLED",
+    "reviewStatus": "NOT_SUBMITTED",
+    "publicationStatus": "UNPUBLISHED",
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "templateNameEn": "Comprehensive 30-Point GCC Standard",
+    "templateVersionNo": 1,
+    "customerName": "QA Consent",
+    "customerPhone": "+971500000011",
+    "vehicleVin": "1HGBH41JXMN109186",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "LC",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-CONS",
+    "odometerValue": 10000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "cancelledAt": "2026-11-30T09:52:47.306827",
+    "cancelledBy": "01a22b6b-42b2-7688-8aff-396581259baa",
+    "cancelReason": "QA cleanup",
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": false,
+    "createdAt": "2026-11-30T09:52:47.237476",
+    "updatedAt": "2026-11-30T09:52:47.306827",
+    "version": 3,
+    "allowedActions": []
+  }
+}

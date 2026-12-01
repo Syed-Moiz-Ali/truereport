@@ -1,0 +1,35 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs",
+  "status": 422,
+  "request": {
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "customerName": "QA B Job",
+    "customerPhone": "+971500000010",
+    "customerEmail": "qa.c@truereport.test",
+    "vehicleVin": "1HGBH41JXMN109186",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Land Cruiser",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-B100",
+    "odometerValue": 15000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "scheduledAt": "2026-12-15T10:00:00Z",
+    "assignedTechnicianId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+    "consentGranted": true
+  },
+  "response": {
+    "detail": "The technician is not active in this workshop.",
+    "instance": "/api/v1/workshop/jobs",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/technician_not_found",
+    "code": "TECHNICIAN_NOT_FOUND",
+    "messageKey": "error.job.technicianNotActive",
+    "messageEn": "The technician is not active in this workshop.",
+    "traceId": "1a5c0c7e-76d8-4719-a153-1b1a3ee49a4e"
+  }
+}

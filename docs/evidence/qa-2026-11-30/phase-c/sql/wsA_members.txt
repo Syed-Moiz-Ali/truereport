@@ -1,0 +1,3 @@
+SELECT member_role, status, COUNT(*) FROM workshop_memberships WHERE workshop_id=UNHEX(REPLACE(%s,'-','')) GROUP BY member_role, status
+-- result:
+(('TECHNICIAN', 'ACTIVE', 10), ('WORKSHOP_ADMIN', 'ACTIVE', 2))

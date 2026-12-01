@@ -39,7 +39,9 @@ Fill `.env`:
   ```powershell
   openssl rand -base64 32
   ```
-- `PUBLIC_BASE_URL`, `CORS_ALLOWED_ORIGINS`
+- `PUBLIC_BASE_URL` — **required**, the public HTTPS origin customers open
+  (e.g. `https://api.your-domain.com`). The container refuses to start without
+  it; there is no localhost fallback. `CORS_ALLOWED_ORIGINS`
 - `LIBRETRANSLATE_LANGUAGES` — must match the languages that are LIVE in the
   product. Current default: `en,es,fr`.
 

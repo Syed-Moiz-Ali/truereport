@@ -129,12 +129,14 @@ class ApiClient {
   ///
   /// Spring's resource server rejects an invalid token even on `permitAll`
   /// routes, so sending stale credentials to public endpoints would otherwise
-  /// make language bootstrap and sign-in unrecoverable.
+  /// make language bootstrap and sign-in unrecoverable. NOTE: logout is NOT
+  /// anonymous — it requires authentication so the server actually revokes
+  /// the session (a token-less call always 401s and leaves the refresh
+  /// token live server-side).
   static bool isAnonymousPath(String path) {
     final normalized = path.split('?').first;
     return normalized.startsWith('/api/v1/i18n/') ||
         normalized == '/api/v1/auth/login' ||
-        normalized == '/api/v1/auth/logout' ||
         normalized == '/api/v1/auth/refresh' ||
         normalized == '/api/v1/auth/2fa/verify' ||
         normalized.startsWith('/r/') ||

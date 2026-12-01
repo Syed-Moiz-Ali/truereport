@@ -1,0 +1,21 @@
+{
+  "status": 404,
+  "request": {
+    "idempotencyKey": "qa-sync-004",
+    "itemCode": "NOPE-01",
+    "baseVersion": 0,
+    "clientRevision": 104,
+    "resultCode": "NO_ISSUE_OBSERVED"
+  },
+  "response": {
+    "detail": "The inspection item was not found.",
+    "instance": "/api/v1/technician/jobs/01a22cac-91d9-7df0-9118-b5acedcec2c0/sync",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/item_not_found",
+    "code": "ITEM_NOT_FOUND",
+    "messageKey": "error.technician.itemNotFound",
+    "messageEn": "The inspection item was not found.",
+    "traceId": "0f3006fd-2944-4e23-823c-2d2a9bbc9bfa"
+  }
+}

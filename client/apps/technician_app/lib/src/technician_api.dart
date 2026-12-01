@@ -40,6 +40,11 @@ abstract class TechnicianApi {
 
   Future<SyncResult> sync(String jobId, SyncRequest request);
 
+  /// Open server-side sync conflicts for a job (QD-4). Used to confirm the
+  /// server state on the conflicts screen; the local outbox stays the source
+  /// of truth offline, so callers must tolerate failures.
+  Future<List<ServerConflict>> syncConflicts(String jobId);
+
   Future<Evidence> cleanInitEvidence(
     String jobId,
     String itemCode,
@@ -199,6 +204,18 @@ class HttpTechnicianApi implements TechnicianApi {
       body: request.toJson(),
     );
     return SyncResult.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<ServerConflict>> syncConflicts(String jobId) async {
+    final data = await _api.getDynamic(
+      _endpoints.technicianSyncConflicts(jobId),
+    );
+    final list = data as List<dynamic>;
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(ServerConflict.fromJson)
+        .toList(growable: false);
   }
 
   @override

@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/config-health/TEMPLATE",
+  "status": 200,
+  "request": null,
+  "response": {
+    "healthy": true,
+    "checks": [
+      {
+        "code": "TEMPLATE_ITEMS",
+        "severity": "OK",
+        "messageEn": "All active template versions contain items",
+        "affected": 0,
+        "references": [],
+        "labelKey": "health.check.templateItems.label",
+        "descriptionKey": "health.check.templateItems.description",
+        "tone": "success",
+        "status": "OK"
+      }
+    ]
+  }
+}

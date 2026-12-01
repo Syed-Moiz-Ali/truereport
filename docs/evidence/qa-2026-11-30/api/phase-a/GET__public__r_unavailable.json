@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/r/unavailable",
+  "status": 200,
+  "request": null,
+  "response": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow, noarchive\">\n  <meta name=\"referrer\" content=\"no-referrer\">\n  <title>Vehicle inspection report</title>\n  "
+}

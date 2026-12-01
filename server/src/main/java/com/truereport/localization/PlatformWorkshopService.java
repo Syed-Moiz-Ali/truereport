@@ -62,6 +62,7 @@ public class PlatformWorkshopService {
         String contactEmail = request.contactEmail() == null
                 ? null : request.contactEmail().trim();
         if (contactEmail != null && !contactEmail.isBlank()) {
+            ensureContactEmailUnique(contactEmail, null);
             workshop.setContactEmail(contactEmail);
         }
         workshops.save(workshop);
@@ -101,6 +102,7 @@ public class PlatformWorkshopService {
                 changed = true;
             }
             if (request.contactEmail() != null && !request.contactEmail().isBlank()) {
+                ensureContactEmailUnique(request.contactEmail().trim(), workshop.getId());
                 workshop.setContactEmail(request.contactEmail().trim());
                 changed = true;
             }
@@ -138,8 +140,21 @@ public class PlatformWorkshopService {
         return toDto(workshop);
     }
 
-    private WorkshopDto toDto(Workshop workshop) {
-        long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
+    /**
+     * D3: workshop contact email is unique (names may repeat). Existing
+     * duplicates predate this rule and are grandfathered; new writes collide
+     * with a 409 instead of silently duplicating.
+     */
+    private void ensureContactEmailUnique(String email, UUID selfId) {
+        boolean taken = workshops.findByContactEmailIgnoreCase(email).stream()
+                .anyMatch(existing -> selfId == null || !existing.getId().equals(selfId));
+        if (taken) {
+            throw ApiException.conflict("WORKSHOP_EMAIL_EXISTS",
+                    "Another workshop already uses this contact email");
+        }
+    }
+
+    private WorkshopDto toDto(Workshop workshop) {        long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
         return new WorkshopDto(workshop.getId(), workshop.getName(), workshop.getStatus(),
                 workshop.getContactEmail(), count);
     }

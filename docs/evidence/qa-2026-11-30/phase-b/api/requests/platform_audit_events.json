@@ -1,0 +1,63 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/audit-events",
+  "status": 200,
+  "request": null,
+  "response": {
+    "items": [
+      {
+        "id": "01a22b79-dcd1-792f-b92f-828807be4608",
+        "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "actorRole": "PLATFORM_ADMIN",
+        "action": "WORKSHOP_REGISTERED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c",
+        "occurredAt": "2026-11-30T13:32:16",
+        "metadataJson": "{\"name\":\"QA Workshop C\",\"status\":\"ACTIVE\",\"branchName\":\"QA Bay C\",\"contactEmail\":\"qa.workshopC@truereport.test\"}"
+      },
+      {
+        "id": "01a22b79-dcea-7fa8-85a1-9c2399ae116c",
+        "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "actorRole": "PLATFORM_ADMIN",
+        "action": "WORKSHOP_UPDATED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c",
+        "occurredAt": "2026-11-30T13:32:16",
+        "metadataJson": "{\"name\":\"QA Workshop C Renamed\",\"status\":\"ACTIVE\"}"
+      },
+      {
+        "id": "01a22b75-24d6-7412-862d-9cfb9e69e7f7",
+        "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "actorRole": "PLATFORM_ADMIN",
+        "action": "OPTION_SET_UPDATED",
+        "entityType": "OPTION_SET",
+        "entityId": "01a22b6b-407a-7a01-90e7-5534c895f12f",
+        "occurredAt": "2026-11-30T13:27:07",
+        "metadataJson": "{\"id\":\"01a22b6b-407a-7a01-90e7-5534c895f12f\",\"code\":\"ISSUE_TYPE\",\"name\":\"Issue Type\",\"status\":\"ACTIVE\",\"sortOrder\":1,\"setKind\":\"CHECKLIST\",\"domainKey\":null,\"codeLocked\":false,\"valuesCount\":16,\"values\":[{\"id\":\"01a22b6b-407b-71c7-a22e-c231066b2793\",\"code\":\"WORN\",\"label\":\"Worn\",\"status\":\"ACTIVE\",\"sortOrder\":1,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Worn\"}},\"labelEn\":\"Worn\",\"labelAr\":\"Worn\",\"labelKey\":\"option.issueType.worn\"},{\"id\":\"01a22b6b-407d-7920-aa58-a58883bc9f5a\",\"code\":\"CRACKED\",\"label\":\"Cracked\",\"status\":\"ACTIVE\",\"sortOrder\":2,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Cracked\"}},\"labelEn\":\"Cracked\",\"labelAr\":\"Cracked\",\"labelKey\":\"option.issueType.cracked\"},{\"id\":\"01a22b6b-407e-700c-9216-25a7465e5bad\",\"code\":\"LEAKING\",\"label\":\"Leaking\",\"status\":\"ACTIVE\",\"sortOrder\":3,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Leaking\"}},\"labelEn\":\"Leaking\",\"labelAr\":\"Leaking\",\"labelKey\":\"option.issueType.leaking\"},{\"id\":\"01a22b6b-407f-770c-8741-9f5be2b50b70\",\"code\":\"BENT\",\"label\":\"Bent\",\"status\":\"ACTIVE\",\"sortOrder\":4,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Bent\"}},\"labelEn\":\"Bent\",\"labelAr\":\"Bent\",\"labelKey\":\"option.issueType.bent\"},{\"id\":\"01a22b6b-4080-7bae-9db1-c5bb036a78cd\",\"code\":\"LOOSE\",\"label\":\"Loose\",\"status\":\"ACTIVE\",\"sortOrder\":5,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Loose\"}},\"labelEn\":\"Loose\",\"labelAr\":\"Loose\",\"labelKey\":\"option.issueType.loose\"},{\"id\":\"01a22b6b-4081-7f30-a3f6-77cd69b98d0a\",\"code\":\"CORRODED\",\"label\":\"Corroded\",\"status\":\"ACTIVE\",\"sortOrder\":6,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Corroded\"}},\"labelEn\":\"Corroded\",\"labelAr\":\"Corroded\",\"labelKey\":\"option.issueType.corroded\"},{\"id\":\"01a22b6b-4081-7fc5-8a3b-ab6a0913bc29\",\"code\":\"MISSING\",\"label\":\"Missing\",\"status\":\"ACTIVE\",\"sortOrder\":7,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Missing\"}},\"labelEn\":\"Missing\",\"labelAr\":\"Missing\",\"labelKey\":\"option.issueType.missing\"},{\"id\":\"01a22b6b-4082-7ab6-870e-6b8657a2432b\",\"code\":\"NOISY\",\"label\":\"Noisy\",\"status\":\"ACTIVE\",\"sortOrder\":8,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Noisy\"}},\"labelEn\":\"Noisy\",\"labelAr\":\"Noisy\",\"labelKey\":\"option.issueType.noisy\"},{\"id\":\"01a22b6b-4082-7f73-b6b8-550fb1f8eff8\",\"code\":\"CONTAMINATED\",\"label\":\"Contaminated\",\"status\":\"ACTIVE\",\"sortOrder\":9,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Contaminated\"}},\"labelEn\":\"Contaminated\",\"labelAr\":\"Contaminated\",\"labelKey\":\"option.issueType.contaminated\"},{\"id\":\"01a22b6b-4083-736c-8bda-94a10c9dd841\",\"code\":\"DAMAGED\",\"label\":\"Damaged\",\"status\":\"ACTIVE\",\"sortOrder\":10,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Damaged\"}},\"labelEn\":\"Damaged\",\"labelAr\":\"Damaged\",\"labelKey\":\"option.issueType.damaged\"},{\"id\":\"01a22b6b-4084-7d0c-9558-429830c2c1ad\",\"code\":\"SEIZED\",\"label\":\"Seized\",\"status\":\"ACTIVE\",\"sortOrder\":11,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Seized\"}},\"labelEn\":\"Seized\",\"labelAr\":\"Seized\",\"labelKey\":\"option.issueType.seized\"},{\"id\":\"01a22b6b-4085-71b9-ab4b-dd6c3f1e8c7f\",\"code\":\"MISALIGNED\",\"label\":\"Misaligned\",\"status\":\"ACTIVE\",\"sortOrder\":12,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Misaligned\"}},\"labelEn\":\"Misaligned\",\"labelAr\":\"Misaligned\",\"labelKey\":\"option.issueType.misaligned\"},{\"id\":\"01a22b6b-4085-7b06-9475-6db4bbd12cb4\",\"code\":\"WORN_OUT\",\"label\":\"Worn out\",\"status\":\"ACTIVE\",\"sortOrder\":13,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Worn out\"}},\"labelEn\":\"Worn out\",\"labelAr\":\"Worn out\",\"labelKey\":\"option.issueType.wornOut\"},{\"id\":\"01a22b6b-4086-7fe5-847e-2b3746cc035a\",\"code\":\"ACTIVE_DTC\",\"label\":\"Active DTC\",\"status\":\"ACTIVE\",\"sortOrder\":14,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Active DTC\"}},\"labelEn\":\"Active DTC\",\"labelAr\":\"Active DTC\",\"labelKey\":\"option.issueType.activeDtc\"},{\"id\":\"01a22b6b-4086-7412-b344-ae989acba5db\",\"code\":\"HISTORICAL_DTC\",\"label\":\"Historical DTC\",\"status\":\"ACTIVE\",\"sortOrder\":15,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"Historical DTC\"}},\"labelEn\":\"Historical DTC\",\"labelAr\":\"Historical DTC\",\"labelKey\":\"option.issueType.historicalDtc\"},{\"id\":\"01a22b6b-4086-7173-99aa-d6dd5c1128da\",\"code\":\"NO_FAULT\",\"label\":\"No fault\",\"status\":\"ACTIVE\",\"sortOrder\":16,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"No fault\"}},\"labelEn\":\"No fault\",\"labelAr\":\"No fault\",\"labelKey\":\"option.issueType.noFault\"}],\"translations\":{\"name\":{\"en\":\"Issue Type\"}},\"nameEn\":\"Issue Type\",\"nameAr\":\"Issue Type\"}"
+      },
+      {
+        "id": "01a22b75-2508-7daa-afb6-d9dca363ee7e",
+        "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "actorRole": "PLATFORM_ADMIN",
+        "action": "OPTION_VALUE_CREATED",
+        "entityType": "OPTION_VALUE",
+        "entityId": "01a22b75-2502-7c29-b3ea-297a810f1294",
+        "occurredAt": "2026-11-30T13:27:07",
+        "metadataJson": "{\"id\":\"01a22b75-2502-7c29-b3ea-297a810f1294\",\"code\":\"QA-V-001\",\"label\":\"QA Value 1\",\"status\":\"ACTIVE\",\"sortOrder\":0,\"metadataJson\":null,\"translations\":{\"label\":{\"en\":\"QA Value 1\"}},\"labelEn\":\"QA Value 1\",\"labelAr\":\"QA Value 1\",\"labelKey\":\"option.issueType.qaV001\"}"
+      },
+      {
+        "id": "01a22b74-948a-701f-9425-adaa2a2387da",
+        "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "actorRole": "PLATFORM_ADMIN",
+        "action": "MASTER_ITEM_DRAFT_CREATED",
+        "entityType": "MASTER_ITEM",
+        "entityId": "01a22b6b-40b8-7580-ada9-0699cd1b289f",
+        "occurredAt": "2026-11-30T13:26:30",
+        "metadataJson": "{\"version\":\"2\"}"
+      }
+    ],
+    "total": 81,
+    "page": 0,
+    "size": 5
+  }
+}

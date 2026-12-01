@@ -145,6 +145,10 @@ class ApiEndpoints {
   String technicianCleanComplete(String id) =>
       '$_root/technician/jobs/$id/complete';
   String technicianCleanSync(String id) => '$_root/technician/jobs/$id/sync';
+  String technicianSyncConflicts(String id) =>
+      '$_root/technician/jobs/$id/sync/conflicts';
+  String technicianSyncConflict(String jobId, String itemCode) =>
+      '$_root/technician/jobs/$jobId/sync/conflicts/$itemCode';
   String technicianCleanEvidenceInit(String jobId, String itemCode) =>
       '$_root/technician/jobs/$jobId/items/$itemCode/evidence/init';
   String technicianCleanEvidence(

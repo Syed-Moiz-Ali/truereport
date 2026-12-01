@@ -1,0 +1,251 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/platform/master/option-sets/01a22b6b-407a-7a01-90e7-5534c895f12f",
+  "status": 200,
+  "request": {
+    "name": "Issue Type",
+    "sortOrder": 1
+  },
+  "response": {
+    "id": "01a22b6b-407a-7a01-90e7-5534c895f12f",
+    "code": "ISSUE_TYPE",
+    "name": "Issue Type",
+    "status": "ACTIVE",
+    "sortOrder": 1,
+    "setKind": "CHECKLIST",
+    "codeLocked": false,
+    "valuesCount": 16,
+    "values": [
+      {
+        "id": "01a22b6b-407b-71c7-a22e-c231066b2793",
+        "code": "WORN",
+        "label": "Worn",
+        "status": "ACTIVE",
+        "sortOrder": 1,
+        "translations": {
+          "label": {
+            "en": "Worn"
+          }
+        },
+        "labelEn": "Worn",
+        "labelKey": "option.issueType.worn"
+      },
+      {
+        "id": "01a22b6b-407d-7920-aa58-a58883bc9f5a",
+        "code": "CRACKED",
+        "label": "Cracked",
+        "status": "ACTIVE",
+        "sortOrder": 2,
+        "translations": {
+          "label": {
+            "en": "Cracked"
+          }
+        },
+        "labelEn": "Cracked",
+        "labelKey": "option.issueType.cracked"
+      },
+      {
+        "id": "01a22b6b-407e-700c-9216-25a7465e5bad",
+        "code": "LEAKING",
+        "label": "Leaking",
+        "status": "ACTIVE",
+        "sortOrder": 3,
+        "translations": {
+          "label": {
+            "en": "Leaking"
+          }
+        },
+        "labelEn": "Leaking",
+        "labelKey": "option.issueType.leaking"
+      },
+      {
+        "id": "01a22b6b-407f-770c-8741-9f5be2b50b70",
+        "code": "BENT",
+        "label": "Bent",
+        "status": "ACTIVE",
+        "sortOrder": 4,
+        "translations": {
+          "label": {
+            "en": "Bent"
+          }
+        },
+        "labelEn": "Bent",
+        "labelKey": "option.issueType.bent"
+      },
+      {
+        "id": "01a22b6b-4080-7bae-9db1-c5bb036a78cd",
+        "code": "LOOSE",
+        "label": "Loose",
+        "status": "ACTIVE",
+        "sortOrder": 5,
+        "translations": {
+          "label": {
+            "en": "Loose"
+          }
+        },
+        "labelEn": "Loose",
+        "labelKey": "option.issueType.loose"
+      },
+      {
+        "id": "01a22b6b-4081-7f30-a3f6-77cd69b98d0a",
+        "code": "CORRODED",
+        "label": "Corroded",
+        "status": "ACTIVE",
+        "sortOrder": 6,
+        "translations": {
+          "label": {
+            "en": "Corroded"
+          }
+        },
+        "labelEn": "Corroded",
+        "labelKey": "option.issueType.corroded"
+      },
+      {
+        "id": "01a22b6b-4081-7fc5-8a3b-ab6a0913bc29",
+        "code": "MISSING",
+        "label": "Missing",
+        "status": "ACTIVE",
+        "sortOrder": 7,
+        "translations": {
+          "label": {
+            "en": "Missing"
+          }
+        },
+        "labelEn": "Missing",
+        "labelKey": "option.issueType.missing"
+      },
+      {
+        "id": "01a22b6b-4082-7ab6-870e-6b8657a2432b",
+        "code": "NOISY",
+        "label": "Noisy",
+        "status": "ACTIVE",
+        "sortOrder": 8,
+        "translations": {
+          "label": {
+            "en": "Noisy"
+          }
+        },
+        "labelEn": "Noisy",
+        "labelKey": "option.issueType.noisy"
+      },
+      {
+        "id": "01a22b6b-4082-7f73-b6b8-550fb1f8eff8",
+        "code": "CONTAMINATED",
+        "label": "Contaminated",
+        "status": "ACTIVE",
+        "sortOrder": 9,
+        "translations": {
+          "label": {
+            "en": "Contaminated"
+          }
+        },
+        "labelEn": "Contaminated",
+        "labelKey": "option.issueType.contaminated"
+      },
+      {
+        "id": "01a22b6b-4083-736c-8bda-94a10c9dd841",
+        "code": "DAMAGED",
+        "label": "Damaged",
+        "status": "ACTIVE",
+        "sortOrder": 10,
+        "translations": {
+          "label": {
+            "en": "Damaged"
+          }
+        },
+        "labelEn": "Damaged",
+        "labelKey": "option.issueType.damaged"
+      },
+      {
+        "id": "01a22b6b-4084-7d0c-9558-429830c2c1ad",
+        "code": "SEIZED",
+        "label": "Seized",
+        "status": "ACTIVE",
+        "sortOrder": 11,
+        "translations": {
+          "label": {
+            "en": "Seized"
+          }
+        },
+        "labelEn": "Seized",
+        "labelKey": "option.issueType.seized"
+      },
+      {
+        "id": "01a22b6b-4085-71b9-ab4b-dd6c3f1e8c7f",
+        "code": "MISALIGNED",
+        "label": "Misaligned",
+        "status": "ACTIVE",
+        "sortOrder": 12,
+        "translations": {
+          "label": {
+            "en": "Misaligned"
+          }
+        },
+        "labelEn": "Misaligned",
+        "labelKey": "option.issueType.misaligned"
+      },
+      {
+        "id": "01a22b6b-4085-7b06-9475-6db4bbd12cb4",
+        "code": "WORN_OUT",
+        "label": "Worn out",
+        "status": "ACTIVE",
+        "sortOrder": 13,
+        "translations": {
+          "label": {
+            "en": "Worn out"
+          }
+        },
+        "labelEn": "Worn out",
+        "labelKey": "option.issueType.wornOut"
+      },
+      {
+        "id": "01a22b6b-4086-7fe5-847e-2b3746cc035a",
+        "code": "ACTIVE_DTC",
+        "label": "Active DTC",
+        "status": "ACTIVE",
+        "sortOrder": 14,
+        "translations": {
+          "label": {
+            "en": "Active DTC"
+          }
+        },
+        "labelEn": "Active DTC",
+        "labelKey": "option.issueType.activeDtc"
+      },
+      {
+        "id": "01a22b6b-4086-7412-b344-ae989acba5db",
+        "code": "HISTORICAL_DTC",
+        "label": "Historical DTC",
+        "status": "ACTIVE",
+        "sortOrder": 15,
+        "translations": {
+          "label": {
+            "en": "Historical DTC"
+          }
+        },
+        "labelEn": "Historical DTC",
+        "labelKey": "option.issueType.historicalDtc"
+      },
+      {
+        "id": "01a22b6b-4086-7173-99aa-d6dd5c1128da",
+        "code": "NO_FAULT",
+        "label": "No fault",
+        "status": "ACTIVE",
+        "sortOrder": 16,
+        "translations": {
+          "label": {
+            "en": "No fault"
+          }
+        },
+        "labelEn": "No fault",
+        "labelKey": "option.issueType.noFault"
+      }
+    ],
+    "translations": {
+      "name": {
+        "en": "Issue Type"
+      }
+    },
+    "nameEn": "Issue Type"
+  }
+}

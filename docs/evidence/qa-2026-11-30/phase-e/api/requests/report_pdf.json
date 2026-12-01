@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "report/pdf",
+  "status": 200,
+  "request": null,
+  "response": {
+    "bytes": "<544721b:application/pdf>",
+    "contentType": "application/pdf",
+    "disposition": "attachment; filename=\"inspection-report.pdf\""
+  }
+}

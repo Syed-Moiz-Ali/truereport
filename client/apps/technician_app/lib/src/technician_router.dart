@@ -56,6 +56,10 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/signin',
     refreshListenable: refresh,
+    // QB-6: unknown routes render an explicit 404 with a way home instead of
+    // an indefinite blank loader.
+    errorBuilder: (context, state) =>
+        _TechnicianNotFoundPage(location: state.uri.path),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       return technicianRedirect(
@@ -152,6 +156,37 @@ class _TechnicianUnauthorizedPage extends ConsumerWidget {
               label: t(TechnicianKeys.signOut),
               onPressed: () =>
                   ref.read(authControllerProvider.notifier).signOut(),
+              variant: AppButtonVariant.tonal,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// QB-6 404: unknown technician route. Offers a way home instead of a blank
+/// loader; keeps the bad path in the message for support.
+class _TechnicianNotFoundPage extends StatelessWidget {
+  const _TechnicianNotFoundPage({required this.location});
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    return AppScaffold(
+      appBar: AppBar(title: Text(t(TechnicianKeys.technicianHomeTitle))),
+      body: Center(
+        child: Padding(
+          padding: EdgeInsetsDirectional.all(context.spacing.lg),
+          child: EmptyState(
+            title: '404',
+            body: '${t(CommonKeys.emptyTitle)}\n$location',
+            icon: Icons.search_off_outlined,
+            action: AppButton(
+              label: t(CommonKeys.buttonBack),
+              onPressed: () => context.go('/jobs'),
               variant: AppButtonVariant.tonal,
             ),
           ),

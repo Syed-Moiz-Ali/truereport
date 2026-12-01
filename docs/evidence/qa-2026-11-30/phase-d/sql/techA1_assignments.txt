@@ -1,0 +1,3 @@
+SELECT COUNT(*) FROM platform_job_assignments WHERE technician_id=%s AND unassigned_at IS NULL
+-- result:
+((13,),)

@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "option-sets/values/retire",
+  "status": 200,
+  "request": {
+    "reason": "QA cleanup"
+  },
+  "response": {
+    "id": "01a22b75-2502-7c29-b3ea-297a810f1294",
+    "code": "QA-V-001",
+    "label": "QA Value 1",
+    "status": "RETIRED",
+    "sortOrder": 0,
+    "translations": {
+      "label": {
+        "en": "QA Value 1"
+      }
+    },
+    "labelEn": "QA Value 1",
+    "labelKey": "option.issueType.qaV001"
+  }
+}

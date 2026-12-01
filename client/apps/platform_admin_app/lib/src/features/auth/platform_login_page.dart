@@ -65,7 +65,10 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
         setState(() => _challengeToken = result.challengeToken);
       } else {
         TextInput.finishAutofillContext();
-        context.go('/workshops');
+        // QB-2: a fresh sign-in always lands on the dashboard home, matching
+        // the signed-in /signin redirect. Per-destination deep links still work
+        // because only the post-login hop is pinned here.
+        context.go('/dashboard');
       }
     } on AppFailure catch (failure) {
       if (!mounted) {

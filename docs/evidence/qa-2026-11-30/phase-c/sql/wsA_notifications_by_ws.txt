@@ -1,0 +1,3 @@
+SELECT workshop_id, COUNT(*) FROM platform_notifications GROUP BY workshop_id
+-- result:
+(('01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a', 60), ('01a22b6b-43f3-7e5c-96c0-e178ec947097', 1))

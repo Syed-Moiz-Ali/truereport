@@ -1,0 +1,94 @@
+{
+  "status": 200,
+  "response": {
+    "items": [
+      {
+        "id": "01a22d3a-24d2-78d8-bda7-a63a74ad6e28",
+        "actorUserId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "actorRole": "WORKSHOP_ADMIN",
+        "action": "JOB_REJECTED",
+        "entityType": "JOB",
+        "entityId": "01a22d1f-cc5b-7023-9a93-fb0dfc9ae2fa",
+        "occurredAt": "2026-11-30T21:41:54",
+        "reasonCode": "QA reject E: brake photo blurry",
+        "metadataJson": "{\"status\":\"REJECTED\"}"
+      },
+      {
+        "id": "01a22d39-e5ee-71f9-ac03-06bd3dc8de51",
+        "actorUserId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "actorRole": "WORKSHOP_ADMIN",
+        "action": "PUBLIC_LINK_ROTATED",
+        "entityType": "JOB",
+        "entityId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "occurredAt": "2026-11-30T21:41:38"
+      },
+      {
+        "id": "01a22d39-e621-7592-8f62-27165a3a00aa",
+        "actorUserId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "actorRole": "WORKSHOP_ADMIN",
+        "action": "PUBLIC_LINK_REVOKED",
+        "entityType": "JOB",
+        "entityId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "occurredAt": "2026-11-30T21:41:38",
+        "reasonCode": "QA revoke E",
+        "metadataJson": "{\"publicationStatus\":\"REVOKED\"}"
+      },
+      {
+        "id": "01a22d29-3602-75d4-b8a3-7d3431c55a1a",
+        "actorUserId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+        "actorRole": "TECHNICIAN",
+        "action": "JOB_SIGNED",
+        "entityType": "JOB",
+        "entityId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+        "occurredAt": "2026-11-30T21:23:25",
+        "metadataJson": "{\"method\":\"DRAWN\",\"signatureHash\":\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\"}"
+      },
+      {
+        "id": "01a22d29-361e-7663-bb93-e1b966019093",
+        "actorUserId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+        "actorRole": "TECHNICIAN",
+        "action": "JOB_SIGNED",
+        "entityType": "JOB",
+        "entityId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+        "occurredAt": "2026-11-30T21:23:25",
+        "metadataJson": "{\"method\":\"DRAWN\",\"signatureHash\":\"1929b467a647c59838013658d0d2adc18fda022863e109fd9af27f05154f8fa0\"}"
+      },
+      {
+        "id": "01a22d29-3675-71cf-bf95-ba10f23a4cf0",
+        "actorUserId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+        "actorRole": "TECHNICIAN",
+        "action": "JOB_SIGNED",
+        "entityType": "JOB",
+        "entityId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+        "occurredAt": "2026-11-30T21:23:25",
+        "metadataJson": "{\"method\":\"DRAWN\",\"signatureHash\":\"d82a6eb095e5dd1b31965bf577c42601d8c771ee27160327d29ac98478901098\"}"
+      },
+      {
+        "id": "01a22d29-3289-7c8b-93fe-f74315fae2df",
+        "actorUserId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "actorRole": "WORKSHOP_ADMIN",
+        "action": "JOB_CREATED",
+        "entityType": "JOB",
+        "entityId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+        "occurredAt": "2026-11-30T21:23:24",
+        "metadataJson": "{\"status\":\"ASSIGNED\",\"reference\":\"JOB-09B60E11\",\"templateVersionId\":\"01a22b6b-4212-761f-9cab-d4e9ebadde0a\"}"
+      },
+      {
+        "id": "01a22d28-1cbf-7e27-b7a8-ed1b77e247cb",
+        "actorUserId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "actorRole": "WORKSHOP_ADMIN",
+        "action": "JOB_APPROVED",
+        "entityType": "JOB",
+        "entityId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "occurredAt": "2026-11-30T21:22:13",
+        "metadataJson": "{\"status\":\"APPROVED\",\"score\":100,\"grade\":\"A\"}"
+      },
+      {
+        "id": "01a22d28-1cf6-7b4a-996d-f878b962a576",
+        "actorUserId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "actorRole": "WORKSHOP_ADMIN",
+        "action": "JOB_PUBLISHED",
+        "entityType": "JOB",
+        "entityId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "occurredAt": "2026-11-30T21:22:13",
+        "metadataJson": "{\"status\":\"PUBLISHED\",

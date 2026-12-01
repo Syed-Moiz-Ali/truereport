@@ -15,6 +15,17 @@ String? _stringOrNull(dynamic value) {
   return text.isEmpty ? null : text;
 }
 
+List<String> _stringListOrEmpty(dynamic value) {
+  if (value is! List) {
+    return const <String>[];
+  }
+  return value
+      .whereType<String>()
+      .map((item) => item.trim())
+      .where((item) => item.isNotEmpty)
+      .toList();
+}
+
 int _int(dynamic value, {int fallback = 0}) {
   if (value is int) {
     return value;
@@ -259,6 +270,7 @@ class CleanJob {
     required this.updatedAt,
     required this.version,
     this.allowedActions = const <JobAction>[],
+    this.warnings = const <String>[],
   });
 
   final String id;
@@ -303,6 +315,7 @@ class CleanJob {
   final String? updatedAt;
   final int? version;
   final List<JobAction> allowedActions;
+  final List<String> warnings;
 
   CleanJob copyWith({
     String? id,
@@ -347,6 +360,7 @@ class CleanJob {
     String? updatedAt,
     int? version,
     List<JobAction>? allowedActions,
+    List<String>? warnings,
   }) => CleanJob(
     id: id ?? this.id,
     reference: reference ?? this.reference,
@@ -391,6 +405,7 @@ class CleanJob {
     updatedAt: updatedAt ?? this.updatedAt,
     version: version ?? this.version,
     allowedActions: allowedActions ?? this.allowedActions,
+    warnings: warnings ?? this.warnings,
   );
 
   factory CleanJob.fromJson(Map<String, dynamic> json) => CleanJob(
@@ -436,6 +451,7 @@ class CleanJob {
     updatedAt: _stringOrNull(json['updatedAt']),
     version: _intOrNull(json['version']),
     allowedActions: JobAction.parseList(json['allowedActions']),
+    warnings: _stringListOrEmpty(json['warnings']),
   );
 }
 

@@ -1,0 +1,64 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/content/units",
+  "status": 200,
+  "request": null,
+  "response": {
+    "lang": "es",
+    "total": 4529,
+    "page": 0,
+    "size": 5,
+    "items": [
+      {
+        "entityType": "CATEGORY",
+        "entityId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+        "field": "name",
+        "sourceText": "Body, Glass & Interior",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": false
+      },
+      {
+        "entityType": "CATEGORY",
+        "entityId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+        "field": "name",
+        "sourceText": "Braking Systems & Tyres",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": false
+      },
+      {
+        "entityType": "CATEGORY",
+        "entityId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+        "field": "name",
+        "sourceText": "Electrical, Battery & Diagnostics",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": false
+      },
+      {
+        "entityType": "CATEGORY",
+        "entityId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+        "field": "name",
+        "sourceText": "Powertrain & Mechanical",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": false
+      },
+      {
+        "entityType": "CATEGORY",
+        "entityId": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+        "field": "name",
+        "sourceText": "Road Test & Dynamic Performance",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": false
+      }
+    ]
+  }
+}

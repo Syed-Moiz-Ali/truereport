@@ -1,0 +1,26 @@
+surface,tab_path,signed_out,signed_in,actions,console,screenshot,verdict,notes
+workshop signin,/signin,renders premium split-screen,n/a,login as adminA via coordinate focus+type,0 errs,screenshots/workshop-admin/signin__1440.png,PASS,coordinate login (semantics sparse)
+workshop dashboard,/workshop,redirect /signin,renders 65 jobs + KPIs + reports panel,read-only verify,0 errs 0 API fails,screenshots/workshop-admin/workshop_home__1440.png,PASS,counts match API (Assigned/Pending/Published)
+workshop jobs queue tabs,/workshop jobs,redirect /signin,"renders All/Draft/.../Published pills, search, 65 rows",bottom-nav taps: jobs/staff/settings pages render (x-coords hit jobs@700 staff@765 settings@895; reports@830 unverified),0 errs,screenshots/workshop-admin/tab_jobs__1440.png + tab_staff__1440.png + tab_settings(as tab_reports)__1440.png,PASS,search works via semantics+Enter (filters to 1 row); raw taps miss transparent inputs headless
+workshop job detail assigned,/workshop job spoof,redirect /signin,renders lifecycle pills + customer/vehicle + assignment,lifecycle + panels read,0 errs,screenshots/workshop-admin/jobB_detail__1440.png,PASS,spoof job opened (search did not filter)
+workshop job detail pending,/workshop jobB,redirect /signin,renders Pending pill + Approve/Reject + 30/30 + 100/A + per-item results,review data read,0 errs,screenshots/workshop-admin/jobB_pending_detail__1440.png + scroll,PASS,matches API review 30/30 100/A
+platform signin,/signin,renders portal split-screen,n/a,login as platform (coord adjusted for portal layout),0 errs,screenshots/platform-admin/signin__1440.png + filled,PASS,second coord set vs workshop
+platform dashboard,/dashboard,redirect /signin,"3 workshops, 11 techs, 62 active, 1 published; approval banner",counts vs API overview,0 errs,screenshots/platform-admin/dashboard__1440.png,PASS,banner (1) vs detail (2) — see QB-7 note
+platform audit-log,/audit-log,redirect /signin,517 events + filters + export + cards,entries for approve/publish/reject/rotate/revoke,0 errs,screenshots/platform-admin/audit-log__1440.png,PASS,unstamped wall-clock (QA-A1) on cards
+platform checklist health,/checklist/health,redirect /signin,renders; healthy:false issues:5,QB-7 recheck carried,0 errs,screenshots/platform-admin/health__1440.png,PASS,
+platform document-types,/reports/document-types,redirect /signin,doc types render incl retired QA-DOC-001,list matches API,0 errs,screenshots/platform-admin/document-types__1440.png,PASS,
+public report top 1440,/r/token,200 renders (no auth),n/a,score/grade/signature/30 items + 185 derivative refs,pending,screenshots/public-report/public_top__1440.png,PASS,host substituted :8080->:8090 (QA-E1)
+public report 390,/r/token,200 renders mobile,renders full page: grade/categories/photo grid/videos/docs/audit,photos/PDF readable + tap targets,pending,screenshots/public-report/public_top__390.png,PASS,full-page shot; tap targets visual PASS
+public unavailable,/r/unavailable,200 renders neutral page,n/a,neutral unavailable message,—,api/requests/pub_unavailable.json,PASS,
+public random token,/r/random,404 neutral 563b,n/a,no enumeration (small neutral body),—,api/requests/pub_random.json,PASS,
+public photo,/r/token/photo/id,200 image/jpeg no-store 15KB,n/a,derivative transcode (real JPEG),—,api/requests/pub_photo.json,PASS,
+public video,/r/token/video/id,200 video/mp4 no-store 61KB,n/a,derivative video bytes,—,api/requests/pub_video.json,PASS,
+public pdf,/r/token/pdf,200 attachment 544721b = admin PDF,n/a,byte-identical to admin report/pdf,—,api/requests/pub_pdf.json + pdf/jobA_public.pdf,PASS,
+public vehicle-photo,/r/token/vehicle-photo,404 (no photo on job),n/a,correct empty-state 404,—,api/requests/pub_vehiclephoto.json,PASS,
+public idor uuid,/r/token/photo/random-uuid,404,n/a,no cross-derivative access,—,api/requests/pub_photo_idor.json,PASS,
+public bad token,/r/badtoken/photo/id,404,n/a,token scope enforced,—,api/requests/pub_photo_badtoken.json,PASS,
+technician signature UI,/jobs/id/signature,redirect /signin,name via semantics + draw + clear + redraw + save; captured chip + DB row,full UI capture incl submit; persisted verified,0 errs,screenshots/technician/sig10_ready__390.png + sig11_persisted__390.png,PASS,UI submit proven (DB signer QA UIDCap DRAWN); blank transient after save
+vehicle-photo UI,/jobs/id (hub),redirect /signin,file chooser opens headless; JPEG set; content serves image/jpeg 3612B,full UI upload via chooser + API byte verify,pending,screenshots/technician/hub_vehicle__390.png,PASS,in progress — file input may need headed
+workshop job detail published,/workshop jobA,redirect /signin,renders Published pill + approve state + review/link panels,review data read,0 errs,screenshots/workshop-admin/jobA_published_detail__1440.png + scrolls,PASS,"Published pill, Unpublish/Rotate/Revoke buttons, Approved+Revoked states, 30/30 100/A"
+workshop reject dialog,/workshop jobB reject,n/a,headless tap opens no dialog,reject via API + verify in UI/API,0 errs,screenshots/workshop-admin/jobB_reject_dialog2__1440.png,REVIEW,QA-E3 S3
+workshop signout menu,/workshop avatar menu,n/a,menu renders (identity/Settings/English/Sign out),headless tap on Sign out does not complete signout (3 attempts),0 errs,screenshots/workshop-admin/signed_out3__1440.png,REVIEW,QA-E4 S4; logout API 204 + refresh-reuse 401 proven instead

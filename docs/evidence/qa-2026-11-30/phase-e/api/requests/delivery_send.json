@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "deliveries",
+  "status": 403,
+  "request": {
+    "channel": "EMAIL"
+  },
+  "response": {
+    "detail": "Real recipients are disabled; only configured test recipients are allowed",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/deliveries",
+    "status": 403,
+    "title": "Forbidden",
+    "type": "https://truereport.example/problems/recipient_not_allowed",
+    "code": "RECIPIENT_NOT_ALLOWED",
+    "messageKey": "error.delivery.recipientNotAllowed",
+    "messageEn": "Real recipients are disabled; only configured test recipients are allowed",
+    "traceId": "0d4fa2db-498a-4d4e-8757-4e844abf6be4"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/qr",
+  "status": 409,
+  "request": null,
+  "response": {
+    "detail": "The public link is not active.",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/qr",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/link_not_active",
+    "code": "LINK_NOT_ACTIVE",
+    "messageKey": "error.job.linkNotActive",
+    "messageEn": "The public link is not active.",
+    "traceId": "471edb0c-7c48-48dd-95be-30addf1b8769"
+  }
+}

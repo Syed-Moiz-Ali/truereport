@@ -1,0 +1,25 @@
+{
+  "publicLink": [
+    405,
+    {
+      "detail": "Method 'POST' is not supported.",
+      "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/public-link",
+      "status": 405,
+      "title": "Method Not Allowed"
+    }
+  ],
+  "report": [
+    404,
+    {
+      "detail": "Not found.",
+      "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/report",
+      "status": 404,
+      "title": "Not Found",
+      "type": "https://truereport.example/problems/not_found",
+      "code": "NOT_FOUND",
+      "messageKey": "error.notFound",
+      "messageEn": "Not found.",
+      "traceId": "0c6d7dd6-d153-4a01-a7ce-906570a13b8e"
+    }
+  ]
+}

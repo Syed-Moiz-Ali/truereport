@@ -1,0 +1,9 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/dashboard",
+  "status": 200,
+  "request": null,
+  "response": {
+    "generatedAt": "2026-11-30T11:48:48.816367"
+  }
+}

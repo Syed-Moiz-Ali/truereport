@@ -838,6 +838,7 @@
     "commonPrevious": {},
     "commonNext": {},
     "jobsEmpty": {},
+    "jobsDuplicateVinWarning": {},
     "jobsCreateTitle": {},
     "jobsCreateStepCustomer": {},
     "jobsCreateStepVehicle": {},

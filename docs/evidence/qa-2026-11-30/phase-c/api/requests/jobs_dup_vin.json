@@ -1,0 +1,79 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs",
+  "status": 201,
+  "request": {
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "customerName": "QA Customer C",
+    "customerPhone": "+971500000010",
+    "customerEmail": "qa.c@truereport.test",
+    "vehicleVin": "1HGBH41JXMN109186",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Land Cruiser",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-2003",
+    "odometerValue": 15000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "scheduledAt": "2026-12-15T10:00:00Z",
+    "assignedTechnicianId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+    "consentGranted": true
+  },
+  "response": {
+    "id": "01a22bde-7b1d-7e66-a9e7-786ffbf4374c",
+    "reference": "JOB-F75FD6E4",
+    "status": "ASSIGNED",
+    "reviewStatus": "NOT_SUBMITTED",
+    "publicationStatus": "UNPUBLISHED",
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "templateNameEn": "Comprehensive 30-Point GCC Standard",
+    "templateVersionNo": 1,
+    "assignedTechnicianId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+    "assignedTechnicianName": "QA Technician",
+    "customerName": "QA Customer C",
+    "customerPhone": "+971500000010",
+    "customerEmail": "qa.c@truereport.test",
+    "vehicleVin": "1HGBH41JXMN109186",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Land Cruiser",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-2003",
+    "odometerValue": 15000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "scheduledAt": "2026-12-15T14:00",
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": false,
+    "createdAt": "2026-11-30T09:52:10.526571",
+    "updatedAt": "2026-11-30T09:52:10.526571",
+    "version": 0,
+    "allowedActions": [
+      {
+        "code": "ASSIGN",
+        "labelKey": "jobsAssignTechnician",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ]
+  }
+}

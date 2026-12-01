@@ -1,0 +1,193 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/items/01a22b6b-40b8-7580-ada9-0699cd1b289f/versions/01a22b6b-40b8-71dd-a008-156a23c22ccc/config",
+  "status": 200,
+  "request": null,
+  "response": {
+    "metadata": {
+      "itemId": "01a22b6b-40b8-7580-ada9-0699cd1b289f",
+      "sensorTool": "Optical Refractometer / Dipstick",
+      "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 1,
+      "translations": {
+        "standardSpec": {
+          "en": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+        }
+      },
+      "standardSpecEn": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+    },
+    "evidenceRules": [
+      {
+        "resultCode": "ATTENTION_RECOMMENDED",
+        "minPhotos": 1,
+        "minVideos": 1,
+        "minNotesChars": 15,
+        "requiredEvidenceType": "PHOTO"
+      },
+      {
+        "resultCode": "DEFECT_FOUND",
+        "minPhotos": 2,
+        "minVideos": 1,
+        "minNotesChars": 15,
+        "requiredEvidenceType": "PHOTO"
+      },
+      {
+        "resultCode": "NO_ISSUE_OBSERVED",
+        "minPhotos": 1,
+        "minVideos": 1,
+        "minNotesChars": 0,
+        "requiredEvidenceType": "PHOTO"
+      }
+    ],
+    "issueFields": [
+      {
+        "id": "01a22b6b-40c2-7d6a-a95d-8b81d1a27c6d",
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "inputType": "SELECT",
+        "optionSetCode": "ISSUE_TYPE",
+        "required": false,
+        "requiredForStatuses": [
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "decimalPlaces": 0,
+        "allowMultiple": false,
+        "allowFreeText": false,
+        "sortOrder": 1,
+        "allowedValues": [],
+        "translations": {
+          "label": {
+            "en": "Issue Type"
+          }
+        },
+        "labelEn": "Issue Type"
+      },
+      {
+        "id": "01a22b6b-40c6-73a1-a3c0-8c915774c1a2",
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "inputType": "SELECT",
+        "optionSetCode": "LOCATION",
+        "required": false,
+        "requiredForStatuses": [
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "decimalPlaces": 0,
+        "allowMultiple": false,
+        "allowFreeText": false,
+        "sortOrder": 2,
+        "allowedValues": [],
+        "translations": {
+          "label": {
+            "en": "Location"
+          }
+        },
+        "labelEn": "Location"
+      },
+      {
+        "id": "01a22b6b-40c8-7a0e-a3a7-9355e1cc13f9",
+        "fieldCode": "COMPONENT",
+        "label": "Component",
+        "inputType": "SELECT",
+        "optionSetCode": "COMPONENT",
+        "required": false,
+        "requiredForStatuses": [
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "decimalPlaces": 0,
+        "dependsOnFieldCode": "LOCATION",
+        "dependsOnValueCode": "FRONT_LEFT",
+        "allowMultiple": false,
+        "allowFreeText": false,
+        "sortOrder": 3,
+        "allowedValues": [],
+        "translations": {
+          "label": {
+            "en": "Component"
+          }
+        },
+        "labelEn": "Component"
+      },
+      {
+        "id": "01a22b6b-40c9-7cc0-aa7d-76dc74c0e580",
+        "fieldCode": "SEVERITY",
+        "label": "Severity",
+        "inputType": "SELECT",
+        "optionSetCode": "SEVERITY",
+        "required": false,
+        "requiredForStatuses": [
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "decimalPlaces": 0,
+        "allowMultiple": false,
+        "allowFreeText": false,
+        "sortOrder": 5,
+        "allowedValues": [],
+        "translations": {
+          "label": {
+            "en": "Severity"
+          }
+        },
+        "labelEn": "Severity"
+      },
+      {
+        "id": "01a22b6b-40ca-7081-831e-41debd3b5765",
+        "fieldCode": "ACTION",
+        "label": "Recommended Action",
+        "inputType": "SELECT",
+        "optionSetCode": "ACTION",
+        "required": false,
+        "requiredForStatuses": [
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "decimalPlaces": 0,
+        "dependsOnFieldCode": "SEVERITY",
+        "dependsOnValueCode": "MODERATE",
+        "allowMultiple": false,
+        "allowFreeText": false,
+        "sortOrder": 6,
+        "allowedValues": [],
+        "translations": {
+          "label": {
+            "en": "Recommended Action"
+          }
+        },
+        "labelEn": "Recommended Action"
+      },
+      {
+        "id": "01a22b6b-40cb-79af-8fb2-e3990caa1586",
+        "fieldCode": "URGENCY",
+        "label": "Urgency",
+        "inputType": "SELECT",
+        "optionSetCode": "URGENCY",
+        "required": false,
+        "requiredForStatuses": [
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "decimalPlaces": 0,
+        "dependsOnFieldCode": "SEVERITY",
+        "dependsOnValueCode": "MODERATE",
+        "allowMultiple": false,
+        "allowFreeText": false,
+        "sortOrder": 7,
+        "allowedValues": [],
+        "translations": {
+          "label": {
+            "en": "Urgency"
+          }
+        },
+        "labelEn": "Urgency"
+      }
+    ],
+    "measurementBands": []
+  }
+}

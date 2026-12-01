@@ -1,0 +1,195 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/content/coverage",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "entityType": "CATEGORY",
+      "field": "description",
+      "total": 0,
+      "translated": 0,
+      "missing": 0,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "CATEGORY",
+      "field": "name",
+      "total": 6,
+      "translated": 0,
+      "missing": 6,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "DOCUMENT_TYPE",
+      "field": "name",
+      "total": 6,
+      "translated": 1,
+      "missing": 5,
+      "stale": 0,
+      "pendingReview": 1,
+      "blocked": 1,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "DROPDOWN",
+      "field": "label",
+      "total": 0,
+      "translated": 0,
+      "missing": 0,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "DROPDOWN_VALUE",
+      "field": "label",
+      "total": 0,
+      "translated": 0,
+      "missing": 0,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "EQUIPMENT",
+      "field": "label",
+      "total": 0,
+      "translated": 0,
+      "missing": 0,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ISSUE_FIELD",
+      "field": "label",
+      "total": 196,
+      "translated": 0,
+      "missing": 196,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "field": "instruction",
+      "total": 31,
+      "translated": 0,
+      "missing": 31,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "field": "label",
+      "total": 31,
+      "translated": 0,
+      "missing": 31,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "field": "standardSpec",
+      "total": 31,
+      "translated": 0,
+      "missing": 31,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": true
+    },
+    {
+      "entityType": "OPTION_SET",
+      "field": "label",
+      "total": 0,
+      "translated": 0,
+      "missing": 0,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "OPTION_SET",
+      "field": "name",
+      "total": 7,
+      "translated": 0,
+      "missing": 7,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "OPTION_VALUE",
+      "field": "label",
+      "total": 76,
+      "translated": 0,
+      "missing": 76,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "REASON",
+      "field": "label",
+      "total": 0,
+      "translated": 0,
+      "missing": 0,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "TEMPLATE",
+      "field": "description",
+      "total": 1,
+      "translated": 0,
+      "missing": 1,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "TEMPLATE",
+      "field": "name",
+      "total": 1,
+      "translated": 0,
+      "missing": 1,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "UI_MESSAGE",
+      "field": "value",
+      "total": 4143,
+      "translated": 0,
+      "missing": 4143,
+      "stale": 0,
+      "pendingReview": 0,
+      "blocked": 0,
+      "safetyCritical": false
+    }
+  ]
+}

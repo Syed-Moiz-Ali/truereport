@@ -1,0 +1,112 @@
+{
+  "method": "GET",
+  "path": "report",
+  "status": 200,
+  "request": null,
+  "response": {
+    "reportId": "01a22d28-1ca5-74db-9619-516eae08a5a3",
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "reportNumber": "JOB-752364E6",
+    "version": 1,
+    "generationStatus": "READY",
+    "attempts": 0,
+    "reportReady": true,
+    "pdfReady": true,
+    "pdfDownloadEnabled": true,
+    "linkState": "ACTIVE",
+    "consentState": "GRANTED",
+    "finalizedAt": "2026-11-30T13:25:27.653837",
+    "snapshotHash": "02c41984aaee3a93ebc11d964d3cd08692042e39f6fff24b6f23200114937616",
+    "activeLinkCount": 1,
+    "content": {
+      "reportNumber": "JOB-752364E6",
+      "reportVersion": 1,
+      "finalizedAt": "2026-11-30T13:25:27.653837",
+      "publishedAt": "",
+      "vehicle": {
+        "make": "Toyota",
+        "model": "Land Cruiser",
+        "year": 2024,
+        "vinMasked": "****9186",
+        "odometerValue": 12000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL"
+      },
+      "inspection": {
+        "scope": "Inspection",
+        "templateVersionNo": 1,
+        "dateTime": "2026-11-30T13:25:27.653837"
+      },
+      "workshop": {
+        "name": "QA Workshop",
+        "branch": "QA Bay"
+      },
+      "technician": {
+        "displayName": "QA Technician"
+      },
+      "customerName": "QA C***",
+      "coverage": {
+        "total": 30,
+        "applicable": 30,
+        "completed": 30,
+        "notApplicable": 0,
+        "notChecked": 0,
+        "couldNotVerify": 0
+      },
+      "summary": {
+        "findingsCount": 0,
+        "safetyCriticalCount": 0,
+        "passedCount": 30,
+        "coveragePercent": 100.0
+      },
+      "score": 100,
+      "gradeCode": "A",
+      "safetyCapApplied": false,
+      "keyFindings": [],
+      "categories": [
+        {
+          "labelEn": "Powertrain & Mechanical",
+          "label": "Powertrain & Mechanical",
+          "items": [
+            {
+              "stableCode": "ENG-OIL-01",
+              "labelEn": "Engine Oil Condition & Level",
+              "instructionEn": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+              "label": "Engine Oil Condition & Level",
+              "instruction": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+              "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+              "resultCode": "NO_ISSUE_OBSERVED",
+              "note": "",
+              "noteLanguage": "en",
+              "reasonCode": "",
+              "reasonText": "",
+              "evidenceIds": [
+                "01a22c95-1101-7020-8d93-a3ce05815f47",
+                "01a22c95-129a-770e-a0bb-cb10cccdecfa"
+              ],
+              "measurements": []
+            },
+            {
+              "stableCode": "ENG-FLT-01",
+              "labelEn": "Engine Air Filter & Intake System",
+              "instructionEn": "Inspect Engine Air Filter & Intake System and record the condition with evidence.",
+              "label": "Engine Air Filter & Intake System",
+              "instruction": "Inspect Engine Air Filter & Intake System and record the condition with evidence.",
+              "standardSpec": "Clean filter pleats; intact housing seals; clean MAF housing.",
+              "resultCode": "NO_ISSUE_OBSERVED",
+              "note": "",
+              "noteLanguage": "en",
+              "reasonCode": "",
+              "reasonText": "",
+              "evidenceIds": [
+                "01a22c95-1d31-7733-b98e-093be24837ad",
+                "01a22c95-1ec9-7ff4-9d0d-214c0deacbda"
+              ],
+              "measurements": []
+            },
+            {
+              "stableCode": "TRN-FLU-01",
+              "labelEn": "Transmission Fluid & Drivetrain Health",
+              "instructionEn": "Inspect Transmission Fluid & Drivetrain Health and record the condition with evidence.",
+              "label": "Transmission Fluid & Drivetrai

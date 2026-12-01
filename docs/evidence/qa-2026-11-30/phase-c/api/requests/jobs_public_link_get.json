@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/public-link",
+  "status": 200,
+  "request": null,
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "status": "PENDING",
+    "qrUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/qr",
+    "pdfDownloadEnabled": false
+  }
+}

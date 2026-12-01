@@ -47,6 +47,7 @@ import com.truereport.jobs.api.WorkshopJobDtos.JobDto;
 import com.truereport.jobs.api.WorkshopJobDtos.JobPageDto;
 import com.truereport.jobs.api.WorkshopJobDtos.JobStatusCountsDto;
 import com.truereport.jobs.api.WorkshopJobDtos.NotificationDto;
+import com.truereport.jobs.api.WorkshopJobDtos.PatchJobRequest;
 import com.truereport.jobs.api.WorkshopJobDtos.PublishChecklistDto;
 import com.truereport.jobs.api.WorkshopJobDtos.PublishJobRequest;
 import com.truereport.jobs.api.WorkshopJobDtos.PublicLinkDto;
@@ -65,7 +66,9 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.idempotency.IdempotencyService;
 import com.truereport.shared.outbox.OutboxService;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.time.WallClockTimes;
+import com.truereport.shared.web.PageValidator;
 import com.truereport.shared.uuid.UuidV7;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
@@ -168,7 +171,7 @@ public class WorkshopJobAdminService {
                                       com.truereport.shared.i18n.TranslationReviewGate reviewGate,
                                       com.truereport.shared.i18n.LanguageCatalog languageCatalog,
                                       com.truereport.shared.i18n.ContentTranslationService contentTranslations,
-                                      @Value("${truereport.report.public-base-url:http://localhost:8080}")
+                                      @Value("${truereport.report.public-base-url:}")
                                       String publicBaseUrl) {
         this.store = store;
         this.memberships = memberships;
@@ -223,8 +226,9 @@ public class WorkshopJobAdminService {
                                String search, String from, String to) {
         String workshopId = requireWorkshop(caller);
         String filter = validateStatus(status);
-        int safePage = Math.max(0, page);
-        int safeSize = Math.min(100, Math.max(1, size));
+        PageValidator.ValidatedPage paging = PageValidator.validate(page, size);
+        int safePage = paging.page();
+        int safeSize = paging.size();
         LocalDateTime fromDate = parseDate(from, true);
         LocalDateTime toDate = parseDate(to, false);
         List<JobRow> rows = store.listJobs(workshopId, filter, search, fromDate, toDate,
@@ -362,7 +366,7 @@ public class WorkshopJobAdminService {
                         row.reference()))
                 .toList();
 
-        return new WorkshopDashboardDto(window, WallClockTimes.dubaiNow().toString(),
+        return new WorkshopDashboardDto(window, InstantTimes.formatUtc(LocalDateTime.now(ZoneOffset.UTC)),
                 todayFlow, trend, new TurnaroundDto(averageMinutes, turnarounds),
                 quality, staff, customers, reports, activity);
     }
@@ -436,6 +440,60 @@ public class WorkshopJobAdminService {
         JobDto dto = jobDto(created, caller);
         storeIdempotent(actorId, endpoint, idempotencyKey, 201, dto);
         return dto;
+    }
+
+    @Transactional
+    public JobDto patch(CurrentUser caller, String jobId, PatchJobRequest request) {
+        String workshopId = requireWorkshop(caller);
+        JobRow job = requireJob(workshopId, jobId);
+        if (!EDITABLE_STATUSES.contains(job.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "JOB_NOT_EDITABLE",
+                    "error.job.statusInvalid",
+                    "Customer and vehicle details can only be edited before finalization");
+        }
+        if (request == null) {
+            throw ApiException.validation("JOB_VALIDATION_FAILED", "Job validation failed",
+                    List.of(field("request", "REQUEST_REQUIRED")));
+        }
+        checkVersion(job, request.version());
+        String customerName = orKeep(request.customerName(), job.customerName());
+        String customerPhone = orKeep(request.customerPhone(), job.customerPhone());
+        String customerEmail = orKeep(request.customerEmail(), job.customerEmail());
+        String vehicleVin = orKeep(request.vehicleVin(), job.vehicleVin());
+        String vehicleMake = orKeep(request.vehicleMake(), job.vehicleMake());
+        String vehicleModel = orKeep(request.vehicleModel(), job.vehicleModel());
+        Integer vehicleYear = request.vehicleYear() != null ? request.vehicleYear() : job.vehicleYear();
+        String vehiclePlate = orKeep(request.vehiclePlate(), job.vehiclePlate());
+        Integer odometerValue = request.odometerValue() != null ? request.odometerValue() : job.odometerValue();
+        String odometerUnit = orKeep(request.odometerUnit(), job.odometerUnit());
+        String transmission = orKeep(request.transmission(), job.transmission());
+        String fuelType = orKeep(request.fuelType(), job.fuelType());
+        String preferredLanguage = request.preferredLanguage() != null
+                ? request.preferredLanguage() : job.preferredLanguage();
+        List<FieldIssue> issues = validateVehicle(customerName, customerPhone,
+                customerEmail, vehicleVin, vehicleMake,
+                vehicleModel, vehicleYear, vehiclePlate,
+                odometerValue, odometerUnit, transmission,
+                fuelType, preferredLanguage);
+        if (issues.size() > 0) {
+            throw ApiException.validation("JOB_VALIDATION_FAILED", "Job validation failed", issues);
+        }
+        int updated = store.updateCustomerVehicle(job, customerName.trim(),
+                customerPhone.trim(), trimToNull(customerEmail),
+                vehicleVin.trim().toUpperCase(Locale.ROOT),
+                vehicleMake.trim(), vehicleModel.trim(),
+                vehicleYear, vehiclePlate.trim().toUpperCase(Locale.ROOT),
+                odometerValue, odometerUnit.trim().toUpperCase(Locale.ROOT),
+                transmission.trim().toUpperCase(Locale.ROOT),
+                fuelType.trim().toUpperCase(Locale.ROOT),
+                normalizeLanguage(preferredLanguage), job.version());
+        if (updated == 0) {
+            throw ApiException.versionConflict("The job was modified by someone else");
+        }
+        JobRow updatedRow = requireJob(workshopId, jobId);
+        audit.record(caller, "JOB_UPDATED", "JOB", jobId, job, updatedRow, null, null);
+        outbox.publish("JOB", jobId, "JOB_UPDATED", Map.of("jobId", jobId));
+        return jobDto(updatedRow, caller);
     }
 
     @Transactional
@@ -1265,7 +1323,17 @@ public class WorkshopJobAdminService {
                 job.approvedBy(), job.cancelledBy(), job.cancelReason(), job.score(),
                 job.gradeCode(), job.safetyCapApplied(), job.safetyCapReason(),
                 job.consentGranted(), job.signaturePresent(), str(job.createdAt()),
-                str(job.updatedAt()), job.version(), allowedActions(job, caller));
+                str(job.updatedAt()), job.version(), allowedActions(job, caller),
+                duplicateVinWarnings(job));
+    }
+
+    private List<String> duplicateVinWarnings(JobRow job) {
+        if (job.vehicleVin() == null || job.vehicleVin().isBlank()) {
+            return List.of();
+        }
+        long others = store.countOtherJobsWithVin(job.workshopId(),
+                job.vehicleVin().trim().toUpperCase(java.util.Locale.ROOT), job.id());
+        return others > 0 ? List.of("DUPLICATE_VIN") : List.of();
     }
 
     private TemplateItemDto templateItemDto(TemplateItemRow item) {
@@ -1562,7 +1630,7 @@ public class WorkshopJobAdminService {
         try {
             if (value.trim().length() == 10) {
                 LocalDate date = LocalDate.parse(value.trim());
-                return startOfDay ? date.atStartOfDay() : date.atTime(23, 59, 59);
+                return InstantTimes.dubaiDayBoundUtc(date, startOfDay);
             }
             return parseDateTime(value);
         } catch (DateTimeParseException exception) {
@@ -1576,11 +1644,15 @@ public class WorkshopJobAdminService {
             return null;
         }
         try {
-            return WallClockTimes.parse(value);
+            return InstantTimes.parseStoredUtc(value);
         } catch (DateTimeParseException exception) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "SCHEDULE_INVALID",
                     "error.job.scheduleInvalid", "Scheduled time is invalid");
         }
+    }
+
+    private String orKeep(String incoming, String existing) {
+        return incoming == null ? existing : incoming;
     }
 
     private String normalizeLanguage(String value) {
@@ -1589,7 +1661,7 @@ public class WorkshopJobAdminService {
     }
 
     private static String str(LocalDateTime value) {
-        return value == null ? null : value.toString();
+        return InstantTimes.formatUtc(value);
     }
 
     private static String trimToNull(String value) {

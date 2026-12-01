@@ -7,4 +7,6 @@ import java.util.UUID;
 
 public interface WorkshopRepository extends JpaRepository<Workshop, UUID> {
     List<Workshop> findAllByOrderByNameAsc();
+
+    List<Workshop> findByContactEmailIgnoreCase(String contactEmail);
 }

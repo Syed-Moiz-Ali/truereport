@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/reference/enums/FUEL_TYPE",
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "Not found.",
+    "instance": "/api/v1/reference/enums/FUEL_TYPE",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/not_found",
+    "code": "NOT_FOUND",
+    "messageKey": "error.notFound",
+    "messageEn": "Not found.",
+    "traceId": "3f95c0f7-11c8-4091-929a-3d25c4cba112"
+  }
+}

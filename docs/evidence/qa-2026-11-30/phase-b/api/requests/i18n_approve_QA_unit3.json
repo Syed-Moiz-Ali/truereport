@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "response": {
+    "entityType": "DOCUMENT_TYPE",
+    "entityId": "01a22b74-12e1-7958-98ad-1fa04f9fb034",
+    "field": "name",
+    "lang": "es",
+    "body": "[[es]] QA Disposable Doc Renamed",
+    "origin": "MACHINE",
+    "status": "REVIEWED",
+    "provider": "fake",
+    "sourceText": "QA Disposable Doc Renamed",
+    "safetyCritical": false
+  }
+}

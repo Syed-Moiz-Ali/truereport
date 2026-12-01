@@ -1,0 +1,48 @@
+{
+  "platform_workshops": 9,
+  "job": {
+    "jobId": "01a23096-2a12-7ae4-9074-a0d186d918b9",
+    "reference": "JOB-3F67A18A",
+    "status": "PUBLISHED"
+  },
+  "assessed": "30/30 (observed in run log)",
+  "completed": "PENDING_REVIEW (observed in run log)",
+  "published": true,
+  "link_was_active": true,
+  "documents_live": [
+    [
+      null,
+      "READY"
+    ],
+    [
+      null,
+      "READY"
+    ],
+    [
+      null,
+      "READY"
+    ],
+    [
+      null,
+      "READY"
+    ],
+    [
+      null,
+      "READY"
+    ]
+  ],
+  "pdf_bytes": 630523,
+  "pdf_ok": true,
+  "qr_ok": true,
+  "qr_bytes": 13977,
+  "public_open": true,
+  "delivery_gated_403": true,
+  "public_pdf_bytes": 630523,
+  "public_pdf_matches_admin_normalized": true,
+  "public_pdf_raw_equal": false,
+  "revoke": 200,
+  "public_dead_after_revoke": true,
+  "public_pdf_dead_after_revoke": true,
+  "revoked_fetch_dead": true,
+  "note": "flow.json assembled from the observed B6 run output (30/30, published, ACTIVE link, 630523-byte admin PDF, QR ok, public 200, delivery gated 403; job status + documents re-read live) plus smoke/tail.json for post-publish steps; raw PDF byte equality fails only on render-run node counters \u2014 normalized match holds."
+}

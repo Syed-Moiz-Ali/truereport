@@ -136,7 +136,10 @@ truereport:
     email-max-attachment-bytes: ${DELIVERY_EMAIL_MAX_ATTACHMENT_BYTES:10485760}
     worker-delay-ms: ${DELIVERY_WORKER_DELAY_MS:2000}
   report:
-    public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+    # Required. Public host customers open links/QR/PDFs on. No localhost default:
+    # the app fails fast at startup when blank (QA-E1). Local dev: http://localhost:8090.
+    # Deploy: the public HTTPS origin (e.g. https://reports.example.com).
+    public-base-url: ${PUBLIC_BASE_URL:}
     chrome-path: ${CHROME_PATH:}
     worker-delay-ms: ${REPORT_WORKER_DELAY_MS:2000}
   dev:

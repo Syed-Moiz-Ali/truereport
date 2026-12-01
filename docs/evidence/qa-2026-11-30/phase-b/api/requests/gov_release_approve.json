@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/releases/01a22b7a-cfb4-76ef-afd9-f0074bd53652/approve",
+  "status": 409,
+  "request": {},
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/releases/01a22b7a-cfb4-76ef-afd9-f0074bd53652/approve",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/maker_checker_self_approval",
+    "code": "MAKER_CHECKER_SELF_APPROVAL",
+    "messageKey": "error.conflict",
+    "traceId": "b8d613f9-6211-489a-a266-4e10ae020cb6"
+  }
+}

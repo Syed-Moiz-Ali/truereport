@@ -1,0 +1,28 @@
+{
+  "status": 200,
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "status": "IN_PROGRESS",
+    "itemsAssessed": 28,
+    "itemsTotal": 30,
+    "safetyCapApplied": false,
+    "blockers": [
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BRK-PAD-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "TYRE-SET-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "SIGNATURE_MISSING",
+        "messageEn": "Technician signature is missing"
+      }
+    ],
+    "warnings": [],
+    "conflicts": []
+  }
+}

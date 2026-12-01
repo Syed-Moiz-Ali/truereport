@@ -1,0 +1,1 @@
+HAR not recorded: Playwright recordHar not enabled in QA harness; network evidence via api/requests JSON + timings in perf/api_p50p95.json.

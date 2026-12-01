@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "webhook-badjson",
+  "status": 400,
+  "request": null,
+  "response": {
+    "detail": "Webhook payload is invalid",
+    "instance": "/api/v1/delivery/webhooks/fake",
+    "status": 400,
+    "title": "Bad Request",
+    "type": "https://truereport.example/problems/webhook_invalid",
+    "code": "WEBHOOK_INVALID",
+    "messageKey": "error.webhook.invalid",
+    "messageEn": "Webhook payload is invalid",
+    "traceId": "3e48d3ce-b110-4a4d-9598-ca038cc4caab"
+  }
+}

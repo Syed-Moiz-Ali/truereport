@@ -85,6 +85,35 @@ String reviewFieldLabel(String field) {
   return spaced[0].toUpperCase() + spaced.substring(1);
 }
 
+/// Bulk-approve button copy (QB-8): "{eligible} eligible, {skipped}
+/// safety-critical skipped" via the additive
+/// `bulkApproveCount[Ui]WithSkipped` keys. Falls back to the legacy
+/// "Approve all {count}" copy when the bundle predates the new keys.
+String bulkApproveCountLabel(
+  UiMessageStrings strings, {
+  required bool uiText,
+  required int eligible,
+  required int skipped,
+}) {
+  if (skipped > 0) {
+    final withSkipped = uiText
+        ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUiWithSkipped
+        : PlatformAdminKeys.pageTranslationReviewBulkApproveCountWithSkipped;
+    if (strings.resolveFlatKey(withSkipped.key) != null) {
+      return strings.tArgsKey(withSkipped, <String, Object?>{
+        'eligible': eligible,
+        'skipped': skipped,
+      });
+    }
+  }
+  return strings.tArgsKey(
+    uiText
+        ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUi
+        : PlatformAdminKeys.pageTranslationReviewBulkApproveCount,
+    <String, Object?>{'count': eligible},
+  );
+}
+
 /// Phase D review queue: `/configuration/translations`.
 ///
 /// Direction C "Triage Desk": the queue is a rail, the selected string is one
@@ -831,14 +860,15 @@ class _TriageDesk extends StatelessWidget {
       );
     }
     if (pendingNonSafety > 0) {
+      final skipped = summary?.safetyCriticalPendingReview ?? 0;
       headerActions.add(
         PlatformSecondaryButton(
           key: const Key('translation-review-bulk-approve'),
-          label: strings.tArgsKey(
-            scope == ReviewScope.interfaceText
-                ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUi
-                : PlatformAdminKeys.pageTranslationReviewBulkApproveCount,
-            <String, Object?>{'count': pendingNonSafety},
+          label: bulkApproveCountLabel(
+            strings,
+            uiText: scope == ReviewScope.interfaceText,
+            eligible: pendingNonSafety,
+            skipped: skipped,
           ),
           icon: Icons.done_all_rounded,
           isLoading: bulkBusy,

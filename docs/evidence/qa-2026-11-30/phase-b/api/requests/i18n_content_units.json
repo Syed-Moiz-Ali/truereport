@@ -1,0 +1,30 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/content/units",
+  "status": 422,
+  "request": null,
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/i18n/content/units",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/language_unknown",
+    "code": "LANGUAGE_UNKNOWN",
+    "messageKey": "error.validation.failed",
+    "traceId": "dba40b23-361d-4927-9e5c-8ce36435520e",
+    "errors": [
+      {
+        "field": "lang",
+        "code": "LANGUAGE_UNKNOWN",
+        "messageKey": "error.locale.invalid"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "lang",
+        "code": "LANGUAGE_UNKNOWN",
+        "messageKey": "error.locale.invalid"
+      }
+    ]
+  }
+}

@@ -712,6 +712,7 @@
   "commonOf": "of",
   "commonPrevious": "Previous",
   "commonNext": "Next",
+  "jobsDuplicateVinWarning": "This VIN is already on another job in this workshop. Repeats are allowed - please verify it is the same vehicle.",
   "jobsEmpty": "No jobs found",
   "jobsCreateTitle": "Create job",
   "jobsCreateStepCustomer": "Customer",

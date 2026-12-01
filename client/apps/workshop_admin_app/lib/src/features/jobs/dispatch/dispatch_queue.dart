@@ -335,7 +335,10 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
 
   Widget _row(CleanJob job, JobsQueueActions actions, bool wide) {
     final ws = context.ws;
-    final scheduled = WorkshopClock.formatInstant(context, job.scheduledAt);
+    final scheduled = WorkshopClock.formatInstantWithZone(
+      context,
+      job.scheduledAt,
+    );
     final vehicle = [
       [job.vehicleMake, job.vehicleModel].where((v) => v.isNotEmpty).join(' '),
       if (job.vehicleYear != null) '${job.vehicleYear}',

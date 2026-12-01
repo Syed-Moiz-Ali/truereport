@@ -89,7 +89,7 @@ void main() {
         startedAt: '2026-03-12T10:05:00',
       );
 
-      expect(queueSlotLabel(job), '09:30');
+      expect(queueSlotLabel(job), '09:30 GST');
     });
 
     test('falls back to the start time when there is no schedule', () {
@@ -98,7 +98,7 @@ void main() {
         startedAt: '2026-03-12T10:05:00',
       );
 
-      expect(queueSlotLabel(job), '10:05');
+      expect(queueSlotLabel(job), '10:05 GST');
     });
 
     test('is empty when the job has no time at all', () {
@@ -108,7 +108,7 @@ void main() {
     test('prints offset timestamps on the Dubai wall clock', () {
       final job = jobSummary(scheduledAt: '2026-03-12T05:30:00Z');
 
-      expect(queueSlotLabel(job), '09:30');
+      expect(queueSlotLabel(job), '09:30 GST');
     });
   });
 

@@ -1,0 +1,15 @@
+{
+ "logout": 204,
+ "refreshReuse": 401,
+ "body": {
+  "detail": "Authentication is required.",
+  "instance": "/api/v1/auth/refresh",
+  "status": 401,
+  "title": "Unauthorized",
+  "type": "https://truereport.example/problems/auth_refresh_reused",
+  "code": "AUTH_REFRESH_REUSED",
+  "messageKey": "error.unauthorized",
+  "messageEn": "Authentication is required.",
+  "traceId": "3775e477-b907-43c7-860a-34e052b53c47"
+ }
+}

@@ -1,0 +1,50 @@
+surface,tab_path,signed_out,signed_in,actions,console,screenshot,verdict,notes
+/signin,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/signin_out__390.png,PASS,out
+/jobs,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_items_ENG-OIL-01_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/summary,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_summary_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_signature_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/completed,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_completed_out__390.png,PASS,out
+/profile,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/profile_out__390.png,PASS,out
+/sync,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_out__390.png,PASS,out
+/sync/conflicts/x,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_conflicts_x_out__390.png,PASS,out
+/unauthorized,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/unauthorized_out__390.png,PASS,out
+/nope-xyz,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/nope-xyz_out__390.png,PASS,out
+/signin,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/signin_out__390.png,PASS,out
+/jobs,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_items_ENG-OIL-01_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/summary,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_summary_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_signature_out__390.png,PASS,out
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/completed,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_completed_out__390.png,PASS,out
+/profile,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/profile_out__390.png,PASS,out
+/sync,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_out__390.png,PASS,out
+/sync/conflicts/x,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_conflicts_x_out__390.png,PASS,out
+/unauthorized,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/unauthorized_out__390.png,PASS,out
+/nope-xyz,,/signin,,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/nope-xyz_out__390.png,PASS,out
+/jobs,,,/jobs,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_in__390.png,PASS,in
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1,,,/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1,,error: Failed to load resource: the server responded with a status of 404 (),docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_in__390.png,REVIEW,in
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01,,,/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_items_ENG-OIL-01_in__390.png,PASS,in
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/summary,,,/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/summary,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_summary_in__390.png,PASS,in
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature,,,/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_signature_in__390.png,PASS,in
+/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/completed,,,/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/completed,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/jobs_01a22b6b-869c-766f-9b6a-b62b271ba2d1_completed_in__390.png,PASS,in
+/profile,,,/profile,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/profile_in__390.png,PASS,in
+/sync,,,/sync,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_in__390.png,PASS,in
+/sync/conflicts/x,,,/sync/conflicts/x,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_conflicts_x_in__390.png,PASS,in
+/unauthorized,,,/unauthorized,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/unauthorized_in__390.png,PASS,in
+/nope-xyz,,,/nope-xyz,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/nope-xyz_in__390.png,PASS,in
+/signin,,,/jobs,,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/signin_in__390.png,PASS,in
+item page,/jobs/:id/items/:itemCode,,/jobs/.../items/ENG-OIL-01,"result options, score 100, evidence 1/1·1/1, gate message",,jobs_..._items_ENG-OIL-01_in__390.png,PASS,
+summary,/jobs/:id/summary,,same,"100/A, 30/30, signature captured, no conflicts",,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/x,PASS,file jobs_..._summary_in__390.png
+signature view-only,/jobs/:id/signature,,same,view-only notice on completed job,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/x,PASS,file jobs_..._signature_in__390.png
+completed,/jobs/:id/completed,,same,renders (pending screenshot review),,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/x,REVIEW,verify file
+profile,/profile,,/profile,"identity, Sync=Synced, Language, Sign out",,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/profile_in__390.png,PASS,
+sync empty,/sync,,/sync,empty state + saved-safely note,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_in__390.png,PASS,
+sync/conflicts/:id,/sync/conflicts/x,,stays (route exists; no API),,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/sync_conflicts_x_in__390.png,REVIEW,no dedicated API (QD-4),
+unauthorized UI,/unauthorized,,/unauthorized,lock + message + Sign out,,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/unauthorized_in__390.png,PASS,tech wrong-role lands here
+unknown path,/nope-xyz,,/nope-xyz,"stays, no blank-loader hang (recheck QB-6)",,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/nope-xyz_in__390.png,PASS,
+768 set,various,,various,"jobs/job/item/summary/signature/profile/sync, 0 errs except vehicle-photo 404",1 console warning set,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/tablet_jobs__768.png,PASS,detail/review re-render missing (gap)
+offline UI,/jobs/:id/items/* offline,,n/a,result select works offline; Save advances locally; reload offline impossible (no SW); post-reconnect DB unchanged (queue replay unproven),,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/offc_after_save0__390.png,REVIEW,QD-5; API sync proven separately
+vehicle photo,API only,,n/a,init/upload(hash-verified)/complete/get(bytes match)/delete→404,,docs/evidence/qa-2026-11-30/phase-d/api/requests/vp_init.json,PASS,UI file-picker unavailable headless
+offline queue UI,/sync offline,,n/a,sync screen reachable offline; pending count not asserted (session ended),,docs/evidence/qa-2026-11-30/phase-d/screenshots/technician/off2_sync_state__390.png,REVIEW,see QD-5

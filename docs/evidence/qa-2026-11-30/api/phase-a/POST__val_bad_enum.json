@@ -1,0 +1,144 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs",
+  "status": 422,
+  "request": {
+    "templateVersionId": "00000000-0000-0000-0000-000000000000",
+    "customerName": "x"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/workshop/jobs",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/job_validation_failed",
+    "code": "JOB_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "9f9f3f04-a693-4a97-ab17-a312d9c5c4ba",
+    "errors": [
+      {
+        "field": "customerPhone",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleVin",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleMake",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleModel",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleYear",
+        "code": "YEAR_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehiclePlate",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "odometerValue",
+        "code": "ODOMETER_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "odometerUnit",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "transmission",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "fuelType",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "customerPhone",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleVin",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleMake",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleModel",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehicleYear",
+        "code": "YEAR_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "vehiclePlate",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "odometerValue",
+        "code": "ODOMETER_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "odometerUnit",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "transmission",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "fuelType",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ]
+  }
+}

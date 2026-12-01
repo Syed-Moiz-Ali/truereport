@@ -1,0 +1,16 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/assignments",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22b6b-86a3-743c-9a26-947eeeb5cdea",
+      "technicianId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+      "technicianName": "QA Technician",
+      "assignedBy": "01a22b6b-42b2-7688-8aff-396581259baa",
+      "assignedAt": "2026-11-30T07:46:36.835182",
+      "reason": "Created with assignment"
+    }
+  ]
+}

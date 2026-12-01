@@ -1,0 +1,47 @@
+{
+  "method": "PUT",
+  "path": "item",
+  "status": 422,
+  "request": {
+    "resultCode": "NO_ISSUE_OBSERVED"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/evidence_rule_not_met",
+    "code": "EVIDENCE_RULE_NOT_MET",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "bb086bb8-5c4d-4215-b4dc-94ea6c173643",
+    "errors": [
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_TYPE_REQUIRED",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_TYPE_REQUIRED",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ]
+  }
+}

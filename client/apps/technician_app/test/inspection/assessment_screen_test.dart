@@ -13,7 +13,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_item.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_mark_prompt.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_results.dart';
@@ -404,6 +403,10 @@ class _FakeApi implements TechnicianApi {
 
   @override
   Future<void> deleteVehiclePhoto(String jobId) => throw UnimplementedError();
+
+  @override
+  Future<List<ServerConflict>> syncConflicts(String jobId) =>
+      throw UnimplementedError();
 }
 
 void main() {

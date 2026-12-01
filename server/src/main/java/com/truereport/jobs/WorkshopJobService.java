@@ -13,6 +13,7 @@ import com.truereport.jobs.api.JobCreateRequest;
 import com.truereport.jobs.api.JobDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.uuid.UuidV7;
 import com.truereport.templates.TemplateVersionInfo;
 import com.truereport.templates.WorkshopTemplateService;
@@ -154,7 +155,7 @@ public class WorkshopJobService {
         try {
             scheduledAt = request.scheduledAt() == null || request.scheduledAt().isBlank()
                     ? null
-                    : LocalDateTime.parse(request.scheduledAt());
+                    : InstantTimes.parseStoredUtc(request.scheduledAt());
         } catch (DateTimeParseException exception) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "SCHEDULE_INVALID",
                     "error.job.scheduleInvalid", "Scheduled time is invalid");
@@ -249,8 +250,8 @@ public class WorkshopJobService {
         requireJob(workshopId, jobId);
         return assignments.findByJobIdOrderByAssignedAtDesc(jobId).stream()
                 .map(value -> new JobAssignmentDto(value.getId(), value.getTechnicianId(),
-                        value.getAssignedBy(), value.getAssignedAt().toString(),
-                        value.getUnassignedAt() == null ? "" : value.getUnassignedAt().toString(),
+                        value.getAssignedBy(), fmt(value.getAssignedAt()),
+                        fmt(value.getUnassignedAt()),
                         value.getReason()))
                 .toList();
     }
@@ -287,8 +288,12 @@ public class WorkshopJobService {
                 || contains(job.getVehiclePlate(), query);
     }
 
-    private String reference(UUID workshopId) {
-        for (int attempt = 0; attempt < 20; attempt++) {
+    private static String fmt(LocalDateTime value) {
+        String formatted = InstantTimes.formatUtc(value);
+        return formatted == null ? "" : formatted;
+    }
+
+    private String reference(UUID workshopId) {        for (int attempt = 0; attempt < 20; attempt++) {
             String candidate = "JOB-" + UuidV7.generate().toString()
                     .replace("-", "").substring(24, 32).toUpperCase();
             if (!jobs.existsByWorkshopIdAndReference(workshopId, candidate)) {
@@ -312,16 +317,16 @@ public class WorkshopJobService {
                 job.getTemplateVersionId(), template == null ? "" : template.templateName(),
                 template == null ? null : template.versionNo(),
                 job.getAssignedTechnicianId(), technicianName,
-                job.getScheduledAt() == null ? "" : job.getScheduledAt().toString(),
+                fmt(job.getScheduledAt()),
                 job.getCustomerName(), job.getCustomerPhone(), job.getCustomerEmail(),
                 job.getVehicleMake(), job.getVehicleModel(), job.getVehicleYear(),
                 job.getVehicleVin(), job.getVehiclePlate(), job.getVehicleType(),
                 job.getOdometerValue(), job.getOdometerUnit(), job.getScope(),
-                job.getStartedAt() == null ? "" : job.getStartedAt().toString(),
-                job.getReadyAt() == null ? "" : job.getReadyAt().toString(),
-                job.getFinalizedAt() == null ? "" : job.getFinalizedAt().toString(),
-                job.getCreatedAt() == null ? "" : job.getCreatedAt().toString(),
-                job.getUpdatedAt() == null ? "" : job.getUpdatedAt().toString());
+                fmt(job.getStartedAt()),
+                fmt(job.getReadyAt()),
+                fmt(job.getFinalizedAt()),
+                fmt(job.getCreatedAt()),
+                fmt(job.getUpdatedAt()));
     }
 
     private boolean contains(String value, String query) {

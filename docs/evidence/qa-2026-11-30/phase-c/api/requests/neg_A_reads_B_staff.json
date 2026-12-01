@@ -1,0 +1,57 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/staff",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "userId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+      "displayName": "QA Technician",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22b6b-43c7-7ea8-bd15-67d3f5259e4f",
+      "displayName": "QA Technician Two",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22b6c-a705-791f-98df-ed1052470443",
+      "displayName": "Lifecycle Tech",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22b6d-8748-7d3a-82c5-59a53db2671c",
+      "displayName": "2FA Tech",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22bde-787a-7c7a-87fd-100e7fad95c5",
+      "displayName": "QA Staff C",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22b6b-42b2-7688-8aff-396581259baa",
+      "displayName": "QA Workshop Admin",
+      "emailMasked": "q***@truereport.test",
+      "role": "WORKSHOP_ADMIN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22b74-1024-79ae-a037-5884771f58ff",
+      "displayName": "QA Admin C",
+      "emailMasked": "q***@truereport.test",
+      "role": "WORKSHOP_ADMIN",
+      "status": "ACTIVE"
+    }
+  ]
+}

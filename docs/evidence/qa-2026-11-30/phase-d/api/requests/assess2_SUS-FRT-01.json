@@ -1,0 +1,43 @@
+{
+  "assess": 200,
+  "body": {
+    "id": "01a22c95-14da-774e-a72f-bb8149005106",
+    "itemCode": "SUS-FRT-01",
+    "itemVersionId": "01a22b6b-4105-7bbc-abac-1c5286ffc08d",
+    "resultCode": "NO_ISSUE_OBSERVED",
+    "score": 100,
+    "suggestedResultCode": "NO_ISSUE_OBSERVED",
+    "suggestedScore": 100,
+    "bandResultCode": "NO_ISSUE_OBSERVED",
+    "state": "COMPLETE",
+    "clientRevision": 2,
+    "serverRevision": 1,
+    "version": 0,
+    "issueValues": [],
+    "measurements": [],
+    "evidence": [
+      {
+        "id": "01a22c95-1321-7191-9a2c-818e7bbc4029",
+        "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "itemCode": "SUS-FRT-01",
+        "type": "PHOTO",
+        "status": "VERIFIED",
+        "mime": "image/jpeg",
+        "bytes": 15041,
+        "sha256": "b209c56d4878308d7ddbcd9f350df2e0dab80f09e5cb09dfc8803626cef740c4",
+        "capturedAt": "2026-11-30T14:00",
+        "captureSource": "CAMERA",
+        "width": 1280,
+        "height": 720,
+        "captionEn": "QA SUS-FRT-01 PHOTO",
+        "posterAvailable": false,
+        "qualityStatus": "PASS",
+        "contentUrl": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/SUS-FRT-01/evidence/01a22c95-1321-7191-9a2c-818e7bbc4029/content",
+        "createdAt": "2026-11-30T13:11:36.993590"
+      },
+      {
+        "id": "01a22c95-149d-73d3-9e39-1c91d1a20618",
+        "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "itemCode": "SUS-FRT-01",
+        "type": "VIDEO",
+        "status": "

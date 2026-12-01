@@ -1,0 +1,21 @@
+{
+  "catalog_probe": 401,
+  "registry": [
+    [
+      "en",
+      "LIVE"
+    ],
+    [
+      "es",
+      "LIVE"
+    ],
+    [
+      "fr",
+      "LIVE"
+    ],
+    [
+      "de",
+      "LIVE"
+    ]
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "approve",
+  "status": 200,
+  "request": {
+    "reason": "QA approve E"
+  },
+  "response": {
+    "id": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "reference": "JOB-752364E6",
+    "status": "APPROVED",
+    "reviewStatus": "APPROVED",
+    "publicationStatus": "UNPUBLISHED",
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "templateNameEn": "Comprehensive 30-Point GCC Standard",
+    "templateVersionNo": 1,
+    "assignedTechnicianId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+    "assignedTechnicianName": "QA Technician",
+    "customerName": "QA Customer",
+    "customerPhone": "+971500000001",
+    "customerEmail": "qa.customer@truereport.test",
+    "vehicleVin": "1HGBH41JXMN109186",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Land Cruiser",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-1001",
+    "odometerValue": 12000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "startedAt": "2026-11-30T13:11:36.933278",
+    "completedAt": "2026-11-30T13:25:27.653837",
+    "approvedAt": "2026-11-30T15:52:13.227738",
+    "approvedBy": "01a22b6b-42b2-7688-8aff-396581259baa",
+    "score": 100,
+    "gradeCode": "A",
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": true,
+    "createdAt": "2026-11-30T07:46:36.833180",
+    "updatedAt": "2026-11-30T15:52:13.227738",
+    "version": 33,
+    "allowedActions": [
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "PUBLISH",
+        "labelKey": "jobsPublishNow",
+        "tone": "success",
+        "dangerous": false,
+        "requiresConsent": true
+      }
+    ]
+  }
+}

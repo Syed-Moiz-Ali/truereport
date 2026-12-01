@@ -2,6 +2,7 @@ package com.truereport.reports;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.text.CustomerNames;
+import com.truereport.shared.time.InstantTimes;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -802,7 +803,7 @@ public class ReportViewMapper {
             return "";
         }
         try {
-            LocalDateTime date = LocalDateTime.parse(value);
+            LocalDateTime date = InstantTimes.parseLenientUtc(value);
             Locale locale = ReportMessages.locale(language);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", locale);
             return date.atOffset(ZoneOffset.ofHours(4)).format(formatter) + " GST";

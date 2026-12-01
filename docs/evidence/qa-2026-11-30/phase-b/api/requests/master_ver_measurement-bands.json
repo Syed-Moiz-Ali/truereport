@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/items/01a22b6b-40b8-7580-ada9-0699cd1b289f/versions/01a22b6b-40b8-71dd-a008-156a23c22ccc/measurement-bands",
+  "status": 200,
+  "request": null,
+  "response": []
+}

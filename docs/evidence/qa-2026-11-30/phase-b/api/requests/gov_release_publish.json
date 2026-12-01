@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/releases/01a22b7a-cfb4-76ef-afd9-f0074bd53652/publish",
+  "status": 409,
+  "request": {},
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/releases/01a22b7a-cfb4-76ef-afd9-f0074bd53652/publish",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/release_transition_invalid",
+    "code": "RELEASE_TRANSITION_INVALID",
+    "messageKey": "error.conflict",
+    "traceId": "d8175a13-a44b-437f-a842-deb89dc0a8a2"
+  }
+}

@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -366,6 +367,36 @@ public class PlatformJobStore {
                 SELECT COUNT(*) FROM platform_jobs WHERE workshop_id = ? AND reference = ?
                 """, Integer.class, workshopId, reference);
         return count != null && count > 0;
+    }
+
+    /**
+     * D2: VINs may repeat across jobs over time, so this never blocks creation.
+     * Callers surface a {@code DUPLICATE_VIN} warning when the count is positive.
+     *
+     * <p> VINs are stored with randomized AES-GCM encryption, so the match
+     * cannot run in SQL; candidates are decrypted and compared in memory.
+     * Workshop job lists are small and creation is infrequent, which keeps
+     * this scan negligible.
+     */
+    public long countOtherJobsWithVin(String workshopId, String vin, String excludeJobId) {
+        List<String> encrypted = jdbc.query("""
+                SELECT vehicle_vin FROM platform_jobs
+                WHERE workshop_id = ? AND vehicle_vin IS NOT NULL AND id <> ?
+                """, (rs, row) -> rs.getString("vehicle_vin"), workshopId, excludeJobId);
+        String wanted = vin == null ? "" : vin.trim().toUpperCase(Locale.ROOT);
+        long matches = 0;
+        for (String stored : encrypted) {
+            String plain;
+            try {
+                plain = pii.decrypt(stored);
+            } catch (RuntimeException ignored) {
+                continue;
+            }
+            if (plain != null && plain.trim().toUpperCase(Locale.ROOT).equals(wanted)) {
+                matches++;
+            }
+        }
+        return matches;
     }
 
     public String insertJob(JobRow job) {

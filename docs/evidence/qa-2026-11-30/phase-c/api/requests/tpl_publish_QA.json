@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/templates/01a22bdf-0985-7e90-9035-aa324988514f/publish",
+  "status": 422,
+  "request": {},
+  "response": {
+    "detail": "A template must contain at least one item",
+    "instance": "/api/v1/workshop/templates/01a22bdf-0985-7e90-9035-aa324988514f/publish",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/template_empty",
+    "code": "TEMPLATE_EMPTY",
+    "messageKey": "error.template.empty",
+    "messageEn": "A template must contain at least one item",
+    "traceId": "8f6a2e5e-7508-4773-a3f7-9d5b8df1c711"
+  }
+}

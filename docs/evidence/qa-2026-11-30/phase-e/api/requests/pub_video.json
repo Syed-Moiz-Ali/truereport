@@ -1,0 +1,13 @@
+{
+  "path": "video",
+  "status": 200,
+  "headers": {
+    "Content-Type": "video/mp4",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer"
+  },
+  "bodyHead": "\u0000\u0000\u0000 ftypisom\u0000\u0000\u0002\u0000isomiso2avc1mp41\u0000\u0000\u0000\bfree\u0000\u0000\ufffd>mdat\u0000\u0000\u0002\ufffd\u0006\u0005\ufffd\ufffd\ufffd\ufffdE\ufffd\ufffd\ufffdH\ufffd\ufffd,\ufffd \ufffd#\ufffd\ufffdx264 - core 165 r3223 0480cb0 - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: caba"
+}

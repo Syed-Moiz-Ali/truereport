@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence",
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "Job not found.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/job_not_found",
+    "code": "JOB_NOT_FOUND",
+    "messageKey": "error.job.notFound",
+    "messageEn": "Job not found.",
+    "traceId": "99a8229f-aa0b-4e4a-958e-953c3e7e6fd3"
+  }
+}

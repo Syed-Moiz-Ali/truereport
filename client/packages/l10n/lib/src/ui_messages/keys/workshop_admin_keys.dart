@@ -838,6 +838,9 @@ abstract final class WorkshopAdminKeys {
   static const jobsDocumentsTitle = UiMessageKey.workshopAdmin(
     'jobsDocumentsTitle',
   );
+  static const jobsDuplicateVinWarning = UiMessageKey.workshopAdmin(
+    'jobsDuplicateVinWarning',
+  );
   static const jobsEmpty = UiMessageKey.workshopAdmin('jobsEmpty');
   static const jobsEmptyFirstUseBody = UiMessageKey.workshopAdmin(
     'jobsEmptyFirstUseBody',

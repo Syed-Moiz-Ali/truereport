@@ -1,0 +1,12 @@
+[
+  {
+    "a": "workshop_renders",
+    "ok": true,
+    "d": "/workshop"
+  },
+  {
+    "a": "sem_labels_workshop",
+    "ok": false,
+    "d": "1: ['Main navigation']"
+  }
+]

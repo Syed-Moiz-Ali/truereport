@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 
@@ -37,9 +36,11 @@ class WizardFormState {
 
   void startImmediately() => scheduledAt = null;
 
-  String? get scheduledAtIso => scheduledAt == null
-      ? null
-      : DateFormat("yyyy-MM-dd'T'HH:mm:ss").format(scheduledAt!);
+  /// The operator picks a wall time in the device locale; the wire carries the
+  /// real instant in UTC (`toIso8601String` on the UTC value ends in `Z`), so
+  /// the server stores the same moment no matter which timezone the device
+  /// uses. Null starts immediately (DRAFT); a value creates a SCHEDULED job.
+  String? get scheduledAtIso => scheduledAt?.toUtc().toIso8601String();
 
   void dispose() {
     for (final controller in [

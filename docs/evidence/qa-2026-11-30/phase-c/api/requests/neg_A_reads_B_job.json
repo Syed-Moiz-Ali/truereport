@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22bdf-65b6-7b35-ad9b-0c23f0655d56",
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "Job not found.",
+    "instance": "/api/v1/workshop/jobs/01a22bdf-65b6-7b35-ad9b-0c23f0655d56",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/job_not_found",
+    "code": "JOB_NOT_FOUND",
+    "messageKey": "error.job.notFound",
+    "messageEn": "Job not found.",
+    "traceId": "f7ff9306-d25f-4608-ba98-7394e528c175"
+  }
+}

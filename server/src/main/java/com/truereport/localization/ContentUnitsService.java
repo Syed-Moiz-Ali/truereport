@@ -10,6 +10,7 @@ import com.truereport.shared.i18n.ContentTranslationStore;
 import com.truereport.shared.i18n.ContentTranslationStore.RegistryField;
 import com.truereport.shared.i18n.ContentTranslationStore.TranslationRow;
 import com.truereport.shared.i18n.LanguageCatalog;
+import com.truereport.shared.web.PageValidator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,7 +44,6 @@ public class ContentUnitsService {
     private static final List<String> GROUP_ORDER = TranslationFieldRegistry.GROUP_ORDER;
     private static final String ALL = "all";
     private static final String MISSING = "missing";
-    private static final int MAX_SIZE = 200;
 
     private static final Comparator<ContentSourceCatalog.Source> SOURCE_ORDER =
             Comparator.comparing(ContentSourceCatalog.Source::text,
@@ -73,8 +73,9 @@ public class ContentUnitsService {
         String type = resolveEntityType(entityType);
         String mode = normalizeFilter(filter);
         String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        int safeSize = Math.min(MAX_SIZE, Math.max(1, size));
-        int safePage = Math.max(0, page);
+        PageValidator.ValidatedPage paging = PageValidator.validate(page, size);
+        int safeSize = paging.size();
+        int safePage = paging.page();
 
         List<ContentUnitDto> units = collect(type, target, mode, needle);
         int total = units.size();

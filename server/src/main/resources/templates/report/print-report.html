@@ -1736,7 +1736,7 @@ table.checklist tr:nth-child(even) td {
 
   <div class="photo-grid">
     <div th:each="photo : ${r.vehicleShowcase}" class="photo-cell avoid-break">
-      <img th:src="${photo.imageUrl}" th:alt="${photo.title}" loading="eager">
+      <img th:src="${photo.dataUri != null ? photo.dataUri : photo.imageUrl}" th:alt="${photo.title}" loading="eager">
       <div class="photo-caption" th:text="${photo.title}">Photo caption</div>
     </div>
   </div>

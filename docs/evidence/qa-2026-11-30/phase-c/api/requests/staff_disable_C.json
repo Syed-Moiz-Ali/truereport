@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/01a22bde-787a-7c7a-87fd-100e7fad95c5/disable",
+  "status": 200,
+  "request": {
+    "reason": "QA C disable"
+  },
+  "response": {
+    "userId": "01a22bde-787a-7c7a-87fd-100e7fad95c5",
+    "displayName": "QA Staff C",
+    "email": "qa.staffC+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "TECHNICIAN",
+    "status": "DISABLED",
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "primary": true
+  }
+}

@@ -418,6 +418,7 @@
   "jobsDocumentsTitle" : "Documents",
   "jobsDocumentType" : "Type de document",
   "jobSearch" : "Recherche d'emplois",
+  "jobsDuplicateVinWarning": "Ce VIN figure déjà sur un autre dossier de cet atelier. Les répétitions sont autorisées - veuillez vérifier qu'il s'agit du même véhicule.",
   "jobsEmpty" : "Aucun emploi trouvé",
   "jobsEmptyFirstUseBody" : "Créez la première tâche pour démarrer la file d'attente.",
   "jobsEmptyFirstUseTitle" : "Pas encore d'emploi",

@@ -1,0 +1,64 @@
+{
+  "response": [
+    {
+      "entityType": "ITEM",
+      "entityId": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+      "field": "instruction",
+      "lang": "es",
+      "body": "[[es]] Inspect Engine Oil Condition and Level and record the condition with evidence.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+      "field": "label",
+      "lang": "es",
+      "body": "[[es]] Engine Oil Condition and Level",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "Engine Oil Condition & Level",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+      "field": "standardSpec",
+      "lang": "es",
+      "body": "[[es]] Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "OPTION_SET",
+      "entityId": "01a22b6b-407a-7a01-90e7-5534c895f12f",
+      "field": "name",
+      "lang": "es",
+      "body": "[[es]] Issue Type",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "Issue Type",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "OPTION_VALUE",
+      "entityId": "01a22b75-2502-7c29-b3ea-297a810f1294",
+      "field": "label",
+      "lang": "es",
+      "body": "[[es]] QA Value 1",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "QA Value 1",
+      "safetyCritical": false
+    }
+  ]
+}

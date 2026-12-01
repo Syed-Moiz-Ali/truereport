@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users",
+  "status": 400,
+  "request": {
+    "email": "qa.platform2@truereport.test"
+  },
+  "response": {
+    "detail": "Invalid request content.",
+    "instance": "/api/v1/platform/users",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

@@ -1086,6 +1086,7 @@ class Summary {
     required this.safetyCapReason,
     required this.blockers,
     required this.warnings,
+    this.hasVehiclePhoto = false,
   });
 
   final String jobId;
@@ -1098,6 +1099,7 @@ class Summary {
   final String? safetyCapReason;
   final List<Blocker> blockers;
   final List<Blocker> warnings;
+  final bool hasVehiclePhoto;
 
   factory Summary.fromJson(Map<String, dynamic> json) => Summary(
     jobId: _string(json['jobId']),
@@ -1110,6 +1112,7 @@ class Summary {
     safetyCapReason: _stringOrNull(json['safetyCapReason']),
     blockers: _blockers(json['blockers']),
     warnings: _blockers(json['warnings']),
+    hasVehiclePhoto: _bool(json['hasVehiclePhoto']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -1121,6 +1124,7 @@ class Summary {
     'gradeCode': gradeCode,
     'safetyCapApplied': safetyCapApplied,
     'safetyCapReason': safetyCapReason,
+    'hasVehiclePhoto': hasVehiclePhoto,
     'blockers': blockers.map((value) => value.toJson()).toList(growable: false),
     'warnings': warnings.map((value) => value.toJson()).toList(growable: false),
   };
@@ -1658,6 +1662,33 @@ class SyncResult {
   };
 
   bool get hasConflicts => conflicts.isNotEmpty;
+}
+
+/// Server-side view of an open sync conflict (QD-4 conflict-detail endpoint).
+/// The local outbox record stays the source of truth; this only confirms the
+/// server state while online.
+class ServerConflict {
+  const ServerConflict({
+    required this.itemCode,
+    this.clientRevision,
+    this.serverRevision,
+    required this.state,
+    this.createdAt,
+  });
+
+  final String itemCode;
+  final int? clientRevision;
+  final int? serverRevision;
+  final String state;
+  final String? createdAt;
+
+  factory ServerConflict.fromJson(Map<String, dynamic> json) => ServerConflict(
+    itemCode: _string(json['itemCode']),
+    clientRevision: _intOrNull(json['clientRevision']),
+    serverRevision: _intOrNull(json['serverRevision']),
+    state: _string(json['state']),
+    createdAt: _stringOrNull(json['createdAt']),
+  );
 }
 
 /// Inline field error returned by the localized ProblemDetails payload.

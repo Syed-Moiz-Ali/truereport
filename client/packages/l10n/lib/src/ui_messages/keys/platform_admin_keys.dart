@@ -2426,6 +2426,14 @@ abstract final class PlatformAdminKeys {
       UiMessageKey.platformAdmin('page.translationReview.bulkApproveCount');
   static const pageTranslationReviewBulkApproveCountUi =
       UiMessageKey.platformAdmin('page.translationReview.bulkApproveCountUi');
+  static const pageTranslationReviewBulkApproveCountWithSkipped =
+      UiMessageKey.platformAdmin(
+        'page.translationReview.bulkApproveCountWithSkipped',
+      );
+  static const pageTranslationReviewBulkApproveCountUiWithSkipped =
+      UiMessageKey.platformAdmin(
+        'page.translationReview.bulkApproveCountUiWithSkipped',
+      );
   static const pageTranslationReviewBulkApproveEmpty =
       UiMessageKey.platformAdmin('page.translationReview.bulkApproveEmpty');
   static const pageTranslationReviewBulkApproveTitle =

@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/technicians",
+  "status": 200,
+  "request": {
+    "email": "qa.staffC+20261130074618@truereport.test",
+    "displayName": "QA Staff C",
+    "initialPassword": "QaTest#2026!"
+  },
+  "response": {
+    "userId": "01a22bde-787a-7c7a-87fd-100e7fad95c5",
+    "displayName": "QA Staff C",
+    "email": "qa.staffC+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "TECHNICIAN",
+    "status": "ACTIVE",
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "primary": true
+  }
+}

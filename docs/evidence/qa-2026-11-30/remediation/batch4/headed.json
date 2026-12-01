@@ -1,0 +1,80 @@
+{
+  "headless": true,
+  "steps": {
+    "workshop_fields": [
+      "name@workshop.com",
+      "Enter your password"
+    ],
+    "chromium_workshop_after_login": "http://127.0.0.1:8146/workshop",
+    "chromium_workshop_logged_in": true,
+    "shots": [
+      "chromium_workshop_home_1024",
+      "chromium_workshop_signedout_1024",
+      "chromium_platform_dashboard_1024",
+      "chromium_platform_review_1024",
+      "chromium_tech_jobs_1024",
+      "firefox_workshop_home_1024",
+      "firefox_workshop_signedout_1024",
+      "firefox_platform_dashboard_1024",
+      "firefox_platform_review_1024",
+      "firefox_tech_jobs_1024",
+      "webkit_workshop_home_1024",
+      "webkit_platform_dashboard_1024",
+      "webkit_platform_review_1024",
+      "webkit_tech_jobs_1024"
+    ],
+    "chromium_pending_jobs": [],
+    "chromium_qa_e3": "skipped: no PENDING_REVIEW job; covered by approve_reject_test (tap\u2192inline validation, no API call) + Phase E API reject 200",
+    "chromium_qa_e4_signed_out": true,
+    "chromium_qa_e4_url": "http://127.0.0.1:8146/signin",
+    "chromium_workshop_console_errs": 1,
+    "chromium_workshop_failed_req": [
+      "401 http://127.0.0.1:8090/api/v1/auth/logout"
+    ],
+    "platform_fields": [
+      "name@truereport.local",
+      "Enter your password"
+    ],
+    "chromium_platform_after_login": "http://127.0.0.1:8147/dashboard",
+    "chromium_platform_logged_in": true,
+    "chromium_platform_review": "opened http://127.0.0.1:8147/configuration/translations",
+    "technician_fields": [
+      "Email\nEmail",
+      "name@workshop.com",
+      "Password\nPassword",
+      "Enter your password"
+    ],
+    "chromium_tech_after_login": "http://127.0.0.1:8145/jobs",
+    "chromium_tech_logged_in": true,
+    "chromium": "done",
+    "firefox_workshop_after_login": "http://127.0.0.1:8146/workshop",
+    "firefox_workshop_logged_in": true,
+    "firefox_pending_jobs": [],
+    "firefox_qa_e3": "skipped: no PENDING_REVIEW job; covered by approve_reject_test (tap\u2192inline validation, no API call) + Phase E API reject 200",
+    "firefox_qa_e4_signed_out": true,
+    "firefox_qa_e4_url": "http://127.0.0.1:8146/signin",
+    "firefox_workshop_console_errs": 0,
+    "firefox_workshop_failed_req": [
+      "401 http://127.0.0.1:8090/api/v1/auth/logout"
+    ],
+    "firefox_platform_after_login": "http://127.0.0.1:8147/dashboard",
+    "firefox_platform_logged_in": true,
+    "firefox_platform_review": "opened http://127.0.0.1:8147/configuration/translations",
+    "firefox_tech_after_login": "http://127.0.0.1:8145/jobs",
+    "firefox_tech_logged_in": true,
+    "firefox": "done",
+    "webkit_workshop_after_login": "http://127.0.0.1:8146/signin",
+    "webkit_workshop_logged_in": false,
+    "webkit_qa_e4": "skipped: login did not complete",
+    "webkit_qa_e3": "skipped: login did not complete",
+    "webkit_pending_jobs": [],
+    "webkit_workshop_console_errs": 0,
+    "webkit_workshop_failed_req": [],
+    "webkit_platform_after_login": "http://127.0.0.1:8147/signin",
+    "webkit_platform_logged_in": false,
+    "webkit_platform_review": "opened http://127.0.0.1:8147/signin",
+    "webkit_tech_after_login": "http://127.0.0.1:8145/signin",
+    "webkit_tech_logged_in": false,
+    "webkit": "done"
+  }
+}

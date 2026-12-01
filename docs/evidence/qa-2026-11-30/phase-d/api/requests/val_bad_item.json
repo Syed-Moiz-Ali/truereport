@@ -1,0 +1,19 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/NOPE-01",
+  "status": 409,
+  "request": {
+    "resultCode": "NO_ISSUE_OBSERVED"
+  },
+  "response": {
+    "detail": "The job cannot be changed in its current state.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/NOPE-01",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_editable",
+    "code": "JOB_NOT_EDITABLE",
+    "messageKey": "error.job.statusInvalid",
+    "messageEn": "The job cannot be changed in its current state.",
+    "traceId": "7a60e057-92c9-4c03-b4a9-0944ca8d3761"
+  }
+}

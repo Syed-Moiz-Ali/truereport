@@ -35,7 +35,7 @@ const _header = WorkspaceHeader(
   plate: 'AUD-354626',
   statusLabel: 'Scheduled',
   statusTone: StatusTone.info,
-  slotLabel: '09:30',
+  slotLabel: '09:30 GST',
   done: 15,
   total: 30,
 );
@@ -231,7 +231,7 @@ void main() {
       expect(find.text('AUD-354626'), findsOneWidget);
       expect(find.text('TR-2026-0412'), findsOneWidget);
       expect(find.text('Scheduled'), findsOneWidget);
-      expect(find.text('09:30'), findsOneWidget);
+      expect(find.text('09:30 GST'), findsOneWidget);
       // One LTR run per count: top bar "15/30", run sheet "15 / 30".
       expect(find.text('15/30'), findsOneWidget);
       expect(find.text('15 / 30'), findsOneWidget);

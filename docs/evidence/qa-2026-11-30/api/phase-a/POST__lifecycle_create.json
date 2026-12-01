@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/technicians",
+  "status": 200,
+  "request": {
+    "email": "qa.lifecycle"
+  },
+  "response": {
+    "userId": "01a22b6c-a705-791f-98df-ed1052470443",
+    "displayName": "Lifecycle Tech",
+    "email": "qa.lifecycle+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "TECHNICIAN",
+    "status": "ACTIVE",
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "primary": true
+  }
+}

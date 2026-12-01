@@ -21,7 +21,12 @@ import 'queue/queue_model.dart';
 /// Behaviour is unchanged: the same providers, offline queue, sync service,
 /// search, status filter, job routes and pull-to-refresh.
 class TechnicianJobsCleanPage extends ConsumerStatefulWidget {
-  const TechnicianJobsCleanPage({super.key});
+  const TechnicianJobsCleanPage({super.key, this.now});
+
+  /// Pinned clock for deterministic screenshots. Production passes nothing
+  /// and the page reads the wall clock; tests pin a fixed instant so the
+  /// "next at" slot and the header date never drift with the real clock.
+  final DateTime? now;
 
   @override
   ConsumerState<TechnicianJobsCleanPage> createState() =>
@@ -167,7 +172,7 @@ class _TechnicianJobsCleanPageState
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final now = DateTime.now();
+    final now = widget.now ?? DateTime.now();
 
     ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
       if (next.value == true && previous?.value != true) {

@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/technicians",
+  "status": 403,
+  "request": {
+    "email": "x@y.zz",
+    "displayName": "X",
+    "initialPassword": "QaTest#2026!"
+  },
+  "response": {
+    "type": "https://truereport.example/problems/forbidden",
+    "title": "Forbidden",
+    "status": 403,
+    "detail": "Request denied",
+    "instance": "/api/v1/workshop/technicians",
+    "properties": {
+      "code": "FORBIDDEN",
+      "messageKey": "error.forbidden",
+      "traceId": null
+    }
+  }
+}

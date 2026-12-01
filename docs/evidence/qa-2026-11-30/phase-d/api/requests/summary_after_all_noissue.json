@@ -1,0 +1,171 @@
+{
+  "method": "GET",
+  "path": "summary",
+  "status": 200,
+  "request": null,
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "status": "ASSIGNED",
+    "itemsAssessed": 0,
+    "itemsTotal": 30,
+    "safetyCapApplied": false,
+    "blockers": [
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ENG-OIL-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "SUS-FRT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BRK-PAD-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ELE-BAT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BOD-PNT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ROA-STR-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ENG-FLT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "SUS-REA-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BRK-ROT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ELE-ALT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BOD-GLS-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ROA-TRN-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "TRN-FLU-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "STR-RCK-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BRK-HYD-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "OBD-SCN-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "INT-AC-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ROA-ALN-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ENG-CLT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "SUS-CTL-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "TYRE-SET-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ELE-LGT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "INT-SFT-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ROA-BRK-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ENG-BEL-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "BOD-UND-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "TYRE-CND-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ELE-INF-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "INT-ROF-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "ITEM_NOT_ASSESSED",
+        "itemCode": "ENG-EXH-01",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "code": "SIGNATURE_MISSING",
+        "messageEn": "Technician signature is missing"
+      }
+    ],
+    "warnings": [],
+    "conflicts": []
+  }
+}

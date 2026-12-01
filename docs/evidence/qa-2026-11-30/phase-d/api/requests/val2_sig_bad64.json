@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "path": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/signature",
+  "status": 422,
+  "request": {
+    "signerName": "T",
+    "deviceId": "D",
+    "method": "DRAWN",
+    "signatureBase64": "!!!",
+    "mime": "image/png"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/signature",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/signature_invalid",
+    "code": "SIGNATURE_INVALID",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "e92a5f4a-5350-426f-b17e-b943c904c2e5",
+    "errors": [
+      {
+        "field": "signatureBase64",
+        "code": "BASE64_INVALID",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "signatureBase64",
+        "code": "BASE64_INVALID",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ]
+  }
+}

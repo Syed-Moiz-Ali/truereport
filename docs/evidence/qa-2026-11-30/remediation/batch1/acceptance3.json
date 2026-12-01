@@ -1,0 +1,17 @@
+{
+ "QC-1": {
+  "validDuringLock": 401
+ },
+ "QA-A1-Z": {
+  "sent": "2026-12-20T10:00:00Z",
+  "readback": "2026-12-20T10:00:00Z"
+ },
+ "QA-A1-naive": {
+  "sent": "2026-12-20T14:00:00",
+  "readback": "2026-12-20T10:00:00Z"
+ },
+ "QB-7": {
+  "title": "Namespaces missing EN/AR content",
+  "card": "Namespaces missing EN/AR content"
+ }
+}

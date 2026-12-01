@@ -7,6 +7,7 @@ import com.truereport.technician.api.TechnicianDtos.AssessmentRequest;
 import com.truereport.technician.api.TechnicianDtos.ChecklistDto;
 import com.truereport.technician.api.TechnicianDtos.CompleteDto;
 import com.truereport.technician.api.TechnicianDtos.CompleteRequest;
+import com.truereport.technician.api.TechnicianDtos.ConflictDetailDto;
 import com.truereport.technician.api.TechnicianDtos.EvidenceCompleteRequest;
 import com.truereport.technician.api.TechnicianDtos.EvidenceDto;
 import com.truereport.technician.api.TechnicianDtos.EvidenceInitRequest;
@@ -109,6 +110,19 @@ public class TechnicianInspectionController {
     public SyncResult sync(JwtAuthenticationToken authentication, @PathVariable String id,
                            @RequestBody SyncRequest request) {
         return service.sync(currentUserService.require(authentication), id, request);
+    }
+
+    @GetMapping("/jobs/{id}/sync/conflicts")
+    public List<ConflictDetailDto> syncConflicts(JwtAuthenticationToken authentication,
+                                                 @PathVariable String id) {
+        return service.syncConflicts(currentUserService.require(authentication), id);
+    }
+
+    @GetMapping("/jobs/{id}/sync/conflicts/{itemCode}")
+    public ConflictDetailDto syncConflict(JwtAuthenticationToken authentication,
+                                          @PathVariable String id,
+                                          @PathVariable String itemCode) {
+        return service.syncConflict(currentUserService.require(authentication), id, itemCode);
     }
 
     @PostMapping("/jobs/{id}/items/{itemCode}/evidence/init")

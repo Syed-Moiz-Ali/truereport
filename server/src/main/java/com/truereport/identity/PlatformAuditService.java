@@ -3,6 +3,8 @@ package com.truereport.identity;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.identity.api.AuditEventDto;
 import com.truereport.identity.api.AuditEventPageDto;
+import com.truereport.shared.time.InstantTimes;
+import com.truereport.shared.web.PageValidator;
 import jakarta.persistence.EntityManager;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -50,8 +52,9 @@ public class PlatformAuditService {
     public AuditEventPageDto page(String action, String entityType, String actor,
                                   String dateFrom, String dateTo, String search,
                                   String sort, int page, int size) {
-        int safeSize = Math.max(1, Math.min(size, 200));
-        int safePage = Math.max(0, page);
+        PageValidator.ValidatedPage paging = PageValidator.validate(page, size);
+        int safeSize = paging.size();
+        int safePage = paging.page();
         List<AuditEventDto> all = query(action, entityType, actor, dateFrom,
                 dateTo, search, sort);
         int from = Math.min(all.size(), safePage * safeSize);
@@ -222,7 +225,7 @@ public class PlatformAuditService {
     }
 
     private static String time(LocalDateTime value) {
-        return value == null ? null : value.toString();
+        return InstantTimes.formatUtc(value);
     }
 
     private static UUID parseUuid(String value) {

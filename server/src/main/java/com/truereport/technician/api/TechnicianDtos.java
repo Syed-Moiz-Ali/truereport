@@ -119,7 +119,8 @@ public final class TechnicianDtos {
     public record SummaryDto(
             String jobId, String status, int itemsAssessed, int itemsTotal, Integer score,
             String gradeCode, boolean safetyCapApplied, String safetyCapReason,
-            List<BlockerDto> blockers, List<BlockerDto> warnings, List<ConflictDto> conflicts) {
+            List<BlockerDto> blockers, List<BlockerDto> warnings, List<ConflictDto> conflicts,
+            boolean hasVehiclePhoto) {
     }
 
     public record BlockerDto(
@@ -174,5 +175,15 @@ public final class TechnicianDtos {
     public record ConflictDto(
             String itemCode, Long clientRevision, Long serverRevision, String serverPayloadJson,
             String clientPayloadJson) {
+    }
+
+    /**
+     * Server-side view of an open sync conflict (additive, QD-4). The
+     * technician app keys its local outbox by id; this endpoint lets the
+     * conflicts screen confirm the server state per item while online.
+     */
+    public record ConflictDetailDto(
+            String itemCode, Long clientRevision, Long serverRevision, String state,
+            String createdAt) {
     }
 }

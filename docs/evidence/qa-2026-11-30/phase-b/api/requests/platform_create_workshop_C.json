@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/workshops",
+  "status": 201,
+  "request": {
+    "name": "QA Workshop C",
+    "branchName": "QA Bay C",
+    "contactEmail": "qa.workshopC@truereport.test",
+    "timezone": "Asia/Dubai"
+  },
+  "response": {
+    "id": "01a22b79-dcd1-7e4f-bf24-36641a600a8c",
+    "name": "QA Workshop C",
+    "status": "ACTIVE",
+    "contactEmail": "qa.workshopC@truereport.test",
+    "memberCount": 0
+  }
+}

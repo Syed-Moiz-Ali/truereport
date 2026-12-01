@@ -1,0 +1,48 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/items/ENG-OIL-01",
+  "status": 422,
+  "request": {
+    "resultCode": "BOGUS",
+    "baseVersion": 0
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/items/ENG-OIL-01",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/item_validation_failed",
+    "code": "ITEM_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "7839e2c3-9c90-4d30-9282-7bf0f31d75b1",
+    "errors": [
+      {
+        "field": "resultCode",
+        "code": "RESULT_NOT_ALLOWED",
+        "messageKey": "error.technician.resultNotAllowed",
+        "messageEn": "The result is not allowed for this item."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "resultCode",
+        "code": "RESULT_NOT_ALLOWED",
+        "messageKey": "error.technician.resultNotAllowed",
+        "messageEn": "The result is not allowed for this item."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ]
+  }
+}

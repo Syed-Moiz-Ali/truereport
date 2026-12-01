@@ -1,0 +1,14 @@
+{
+  "method": "GET",
+  "path": "vehicle-photo",
+  "status": 200,
+  "request": null,
+  "response": {
+    "id": "01a22ca4-9ccd-77cc-a8c8-dcf77a5a2839",
+    "status": "READY",
+    "mime": "image/jpeg",
+    "bytes": 15029,
+    "sha256": "e9356cbb8562a99d52dc121b9ca0f404398ce5d5ce8901adc226060f898213ac",
+    "capturedAt": "2026-11-30T14:00"
+  }
+}

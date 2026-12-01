@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "path": "content review",
+  "status": 422,
+  "request": {
+    "lang": "es",
+    "decision": "APPROVE"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/i18n/content/DOCUMENT_TYPE/01a22b74-12e1-7958-98ad-1fa04f9fb034/name/review",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/review_action_invalid",
+    "code": "REVIEW_ACTION_INVALID",
+    "messageKey": "error.validation.failed",
+    "traceId": "26255d79-6468-4c05-9fd6-8c9565776912",
+    "errors": [
+      {
+        "field": "action",
+        "code": "INVALID",
+        "messageKey": "error.field.invalid"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "action",
+        "code": "INVALID",
+        "messageKey": "error.field.invalid"
+      }
+    ]
+  }
+}

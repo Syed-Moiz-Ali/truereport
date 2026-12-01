@@ -183,7 +183,9 @@ class _DispatchJobDetailState extends ConsumerState<DispatchJobDetail> {
 
   Widget _body(BuildContext context, CleanJob job) {
     final ws = context.ws;
+    final t = UiStrings.of(context);
     final banner = _banner;
+    final duplicateVin = job.warnings.contains('DUPLICATE_VIN');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -196,6 +198,20 @@ class _DispatchJobDetailState extends ConsumerState<DispatchJobDetail> {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text(banner, style: ws.meta.copyWith(color: ws.danger)),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (duplicateVin) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: ws.warningSoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              t(WorkshopAdminKeys.jobsDuplicateVinWarning),
+              style: ws.meta.copyWith(color: ws.warning),
+            ),
           ),
           const SizedBox(height: 14),
         ],

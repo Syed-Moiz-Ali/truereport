@@ -5,8 +5,9 @@ import 'package:workshop_admin_app/src/workshop_digits.dart';
 
 /// Humanized schedule for a ledger row.
 ///
-/// Today reads "Today, 9:00 AM"; any other day reads "Wed, 25 Nov · 4:20 PM".
-/// The wall-clock rule is [WorkshopClock]'s (naive values are already Dubai
+/// Today reads "Today, 9:00 AM GST"; any other day reads
+/// "Wed, 25 Nov · 4:20 PM GST". The wall-clock rule is [WorkshopClock]'s
+/// (naive values are already Dubai
 /// wall time); this file only chooses how to say it. Returns an empty string
 /// when the server sent nothing, so the caller can omit the element instead of
 /// printing a placeholder.
@@ -25,9 +26,13 @@ String dashboardSchedule(
       wall.year == now.year && wall.month == now.month && wall.day == now.day;
   final time = DateFormat.jm(locale).format(wall);
   if (sameDay) {
-    return pinDigits(todayTemplate.replaceAll('{date}', time));
+    return pinDigits(
+      '${todayTemplate.replaceAll('{date}', time)} ${WorkshopClock.zoneLabel}',
+    );
   }
-  return pinDigits('${DateFormat.MMMEd(locale).format(wall)} · $time');
+  return pinDigits(
+    '${DateFormat.MMMEd(locale).format(wall)} · $time ${WorkshopClock.zoneLabel}',
+  );
 }
 
 /// `reference · customer · technician · schedule`, omitting empty parts.
@@ -80,6 +85,7 @@ String dashboardJobTitle({
   final vehicle = '$make $model'.trim();
   return vehicle.isEmpty ? customer : vehicle;
 }
+
 /// Compact byte size for export volume: "820 KB", "24.6 MB".
 String dashboardBytes(int bytes) {
   if (bytes < 1024) {

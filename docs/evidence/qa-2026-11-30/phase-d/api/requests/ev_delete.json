@@ -1,0 +1,7 @@
+{
+  "method": "DELETE",
+  "path": "evidence",
+  "status": 204,
+  "request": null,
+  "response": null
+}

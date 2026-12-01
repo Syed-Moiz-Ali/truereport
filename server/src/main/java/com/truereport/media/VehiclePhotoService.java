@@ -147,8 +147,15 @@ public class VehiclePhotoService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<VehiclePhotoDto> get(CurrentUser caller, String jobId) {
-        JobRow job = requireJob(caller, jobId);
+    public boolean hasUsablePhoto(String jobId) {
+        return photos.find(jobId)
+                .filter(row -> Set.of("UPLOADED", "READY").contains(row.status()))
+                .filter(row -> row.storageKey() != null && !row.storageKey().isBlank())
+                .isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<VehiclePhotoDto> get(CurrentUser caller, String jobId) {        JobRow job = requireJob(caller, jobId);
         return photos.find(job.id()).map(row -> new VehiclePhotoDto(
                 row.id(), row.status(), row.mime(), row.bytes(), row.sha256(),
                 row.capturedAt() == null ? null : row.capturedAt().toString()));

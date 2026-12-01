@@ -13,7 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
 import 'package:technician_app/src/features/jobs/technician_jobs_clean_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
@@ -75,9 +74,25 @@ const Map<String, String> _bundle = <String, String>{
   'roleTechnician': 'Technician',
 };
 
+/// Fixed shift day + pinned clock so goldens never drift with the wall
+/// clock or the host time zone. Fixtures land on this Dubai day; the page
+/// clock is pinned so "next at" is always the 15:00 slot and the header date
+/// is always Tue 1 Dec. The pin is computed in stamp-space (naive stamps and
+/// the Dubai wall shift cancel out whatever the host zone is).
+final DateTime _fixedDay = DateTime(2026, 12, 1);
+
+DateTime get _pinnedNow {
+  final off = DateTime.now().timeZoneOffset;
+  return DateTime.utc(
+    2026,
+    12,
+    1,
+  ).add(const Duration(hours: 14) - const Duration(hours: 4) - off);
+}
+
 /// Dubai "today", so the sample jobs always bucket into the Today tab.
 String _stamp(int hour, int minute) {
-  final day = DateFormat('yyyy-MM-dd').format(queueTodayKey());
+  final day = DateFormat('yyyy-MM-dd').format(_fixedDay);
   final hh = hour.toString().padLeft(2, '0');
   final mm = minute.toString().padLeft(2, '0');
   return '${day}T$hh:$mm:00';
@@ -189,7 +204,7 @@ Future<void> _shot(
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        home: const TechnicianJobsCleanPage(),
+        home: TechnicianJobsCleanPage(now: _pinnedNow),
       ),
     ),
   );

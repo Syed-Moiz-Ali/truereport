@@ -1,0 +1,7 @@
+{
+  "method": "DELETE",
+  "path": "vehicle-photo",
+  "status": 204,
+  "request": null,
+  "response": null
+}

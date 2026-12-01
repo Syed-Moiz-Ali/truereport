@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/sync/sync_providers.dart';
+import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
@@ -104,6 +105,20 @@ class _TechnicianConflictPageState
             conflict.clientPayloadJson,
             conflict.serverPayloadJson,
           );
+          // Server confirmation while online (QD-4). The local outbox record
+          // above stays authoritative; a missing server row (offline, or
+          // resolved server-side) simply adds no note.
+          ServerConflict? serverRecord;
+          ref.watch(serverConflictsProvider(conflict.jobId)).whenData((rows) {
+            for (final row in rows) {
+              if (row.itemCode == conflict.itemCode) {
+                serverRecord = row;
+              }
+            }
+          });
+          // Copied to a final local so the null check below promotes: a
+          // variable assigned inside the whenData closure never promotes.
+          final ServerConflict? serverNote = serverRecord;
           return ConflictBoard(
             header: ConflictHeaderData(
               title: title,
@@ -152,6 +167,15 @@ class _TechnicianConflictPageState
                 tone: StatusTone.neutral,
                 icon: Icons.check_circle_outline_rounded,
               ),
+              if (serverNote != null)
+                ConflictNoteData(
+                  message:
+                      '${t(TechnicianKeys.technicianConflictServer)}: '
+                      '${serverNote.state}'
+                      '${serverNote.serverRevision == null ? '' : ' · rev ${serverNote.serverRevision}'}',
+                  tone: StatusTone.neutral,
+                  icon: Icons.cloud_done_outlined,
+                ),
             ],
             actionLabel: actionLabel,
             busy: _busy,

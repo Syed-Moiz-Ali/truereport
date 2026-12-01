@@ -3,12 +3,13 @@ import 'package:intl/intl.dart' hide TextDirection;
 
 /// The single time policy for every timestamp this app displays.
 ///
-/// The wire rule is documented in `docs/api/contracts.md` section 3: a
-/// user-picked schedule is stored as a **naive `LocalDateTime`**
-/// (`2026-11-18T10:00`, no offset) while machine-generated instants may arrive
-/// with an offset (`2026-11-18T06:00Z`). Treating every naive value as UTC —
-/// what this app used to do — published a job the user scheduled at 10:00 as
-/// 14:00.
+/// Wire rule (`docs/api/contracts.md`, timezone section):
+///
+/// * the server stores UTC instants and emits ISO-8601 **with an offset**
+///   (`2026-11-18T10:00Z`); legacy rows may still arrive offset-less, in
+///   which case the value is already a Dubai wall time;
+/// * a create/update request sends a real instant with an offset
+///   (`scheduledAtIso` renders UTC with `Z`).
 ///
 /// One documented rule, used everywhere:
 ///
@@ -22,6 +23,10 @@ import 'package:intl/intl.dart' hide TextDirection;
 /// formatting reads the fields). Never call [DateTime.toLocal] or
 /// [DateTime.toUtc] on the result.
 ///
+/// Scheduled/appointment times render with an explicit zone label via
+/// [formatInstantWithZone] (`10:00 GST`); other timestamps keep the bare
+/// [formatInstant] form.
+///
 /// The rule is explicitly testable in `test/workshop_clock_test.dart`:
 /// `2026-11-18T10:00` renders 10:00 and `2026-11-18T06:00Z` renders 10:00.
 abstract final class WorkshopClock {
@@ -31,6 +36,10 @@ abstract final class WorkshopClock {
 
   /// Asia/Dubai is UTC+4 all year (no daylight saving).
   static const Duration dubaiOffset = Duration(hours: 4);
+
+  /// Explicit zone label appended to scheduled/appointment times so a wall
+  /// clock is never read as UTC. Dubai has no DST, so the label is constant.
+  static const String zoneLabel = 'GST';
 
   /// True when [raw] carries an explicit UTC offset.
   static bool hasOffset(String raw) => _offsetSuffix.hasMatch(raw.trim());
@@ -76,6 +85,21 @@ abstract final class WorkshopClock {
     }
     final locale = Localizations.localeOf(context).toString();
     return DateFormat.yMd(locale).add_Hm().format(wall);
+  }
+
+  /// Scheduled/appointment variant of [formatInstant] with an explicit zone
+  /// label (`10:00 GST`) so a Dubai wall clock is never read as UTC.
+  /// Same fallback contract as [formatInstant].
+  static String formatInstantWithZone(
+    BuildContext context,
+    String? raw, {
+    String fallback = '',
+  }) {
+    final formatted = formatInstant(context, raw, fallback: fallback);
+    if (formatted.isEmpty || identical(formatted, fallback)) {
+      return formatted;
+    }
+    return '$formatted $zoneLabel';
   }
 
   /// Locale-aware date only (`yMd`); same fallback contract as

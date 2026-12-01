@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "path": "complete",
+  "status": 422,
+  "request": null,
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/complete",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/completion_blocked",
+    "code": "COMPLETION_BLOCKED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "2f76c774-b453-4b44-86e7-0e3a6b131e9b",
+    "errors": [
+      {
+        "field": "SIGNATURE_MISSING",
+        "code": "SIGNATURE_MISSING",
+        "messageKey": "error.technician.completionBlocked",
+        "messageEn": "Technician signature is missing"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "SIGNATURE_MISSING",
+        "code": "SIGNATURE_MISSING",
+        "messageKey": "error.technician.completionBlocked",
+        "messageEn": "Technician signature is missing"
+      }
+    ]
+  }
+}

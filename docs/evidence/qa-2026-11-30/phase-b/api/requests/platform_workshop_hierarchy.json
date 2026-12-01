@@ -1,0 +1,78 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/workshops/01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a/hierarchy",
+  "status": 200,
+  "request": null,
+  "response": {
+    "id": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "name": "QA Workshop",
+    "branchName": "QA Bay",
+    "status": "ACTIVE",
+    "contactEmail": "qa.workshop@truereport.test",
+    "memberCount": 6,
+    "admins": [
+      {
+        "userId": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "displayName": "QA Workshop Admin",
+        "email": "qa.admin+20261130074618@truereport.test",
+        "emailMasked": "q***@truereport.test",
+        "role": "WORKSHOP_ADMIN",
+        "status": "ACTIVE",
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "primary": true
+      },
+      {
+        "userId": "01a22b74-1024-79ae-a037-5884771f58ff",
+        "displayName": "QA Admin C",
+        "email": "qa.adminC+20261130074618@truereport.test",
+        "emailMasked": "q***@truereport.test",
+        "role": "WORKSHOP_ADMIN",
+        "status": "ACTIVE",
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "primary": true
+      }
+    ],
+    "technicians": [
+      {
+        "userId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+        "displayName": "QA Technician",
+        "email": "qa.tech+20261130074618a@truereport.test",
+        "emailMasked": "q***@truereport.test",
+        "role": "TECHNICIAN",
+        "status": "ACTIVE",
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "primary": true
+      },
+      {
+        "userId": "01a22b6b-43c7-7ea8-bd15-67d3f5259e4f",
+        "displayName": "QA Technician Two",
+        "email": "qa.tech+20261130074618b@truereport.test",
+        "emailMasked": "q***@truereport.test",
+        "role": "TECHNICIAN",
+        "status": "ACTIVE",
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "primary": true
+      },
+      {
+        "userId": "01a22b6c-a705-791f-98df-ed1052470443",
+        "displayName": "Lifecycle Tech",
+        "email": "qa.lifecycle+20261130074618@truereport.test",
+        "emailMasked": "q***@truereport.test",
+        "role": "TECHNICIAN",
+        "status": "ACTIVE",
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "primary": true
+      },
+      {
+        "userId": "01a22b6d-8748-7d3a-82c5-59a53db2671c",
+        "displayName": "2FA Tech",
+        "email": "qa.2fa+20261130074618@truereport.test",
+        "emailMasked": "q***@truereport.test",
+        "role": "TECHNICIAN",
+        "status": "ACTIVE",
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "primary": true
+      }
+    ]
+  }
+}

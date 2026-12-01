@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/publish",
+  "status": 409,
+  "request": {
+    "reason": "QA negative"
+  },
+  "response": {
+    "detail": "The job is not in a publishable state.",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/publish",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_approved",
+    "code": "JOB_NOT_APPROVED",
+    "messageKey": "error.job.publishState",
+    "messageEn": "The job is not in a publishable state.",
+    "traceId": "8666a16e-0462-465a-97fd-000fef6effb6"
+  }
+}

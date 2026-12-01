@@ -2,6 +2,7 @@ package com.truereport.shared.i18n;
 
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
+import com.truereport.shared.web.PageValidator;
 import com.truereport.shared.i18n.ContentTranslationStore.RegistryField;
 import com.truereport.shared.i18n.ContentTranslationStore.ReviewRow;
 import com.truereport.shared.i18n.ContentTranslationStore.StateCount;
@@ -67,8 +68,9 @@ public class ContentReviewService {
         String status = normalizeState(state);
         String type = entityType == null || entityType.isBlank()
                 ? null : ContentSourceCatalog.canonicalEntityType(entityType);
-        int safeSize = Math.min(100, Math.max(1, size));
-        int safePage = Math.max(0, page);
+        PageValidator.ValidatedPage paging = PageValidator.validate(page, size);
+        int safeSize = paging.size();
+        int safePage = paging.page();
         return translations.reviewQueue(target, status, type, safeSize, safePage * safeSize)
                 .stream().map(row -> toItem(row)).toList();
     }

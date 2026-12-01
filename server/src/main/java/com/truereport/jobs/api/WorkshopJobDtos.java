@@ -99,7 +99,8 @@ public final class WorkshopJobDtos {
             String createdAt,
             String updatedAt,
             int version,
-            List<AllowedActionDto> allowedActions
+            List<AllowedActionDto> allowedActions,
+            List<String> warnings
     ) {
     }
 
@@ -148,6 +149,29 @@ public final class WorkshopJobDtos {
     }
 
     public record UpdateJobRequest(
+            String customerName,
+            String customerPhone,
+            String customerEmail,
+            String vehicleVin,
+            String vehicleMake,
+            String vehicleModel,
+            Integer vehicleYear,
+            String vehiclePlate,
+            Integer odometerValue,
+            String odometerUnit,
+            String transmission,
+            String fuelType,
+            String preferredLanguage,
+            Integer version
+    ) {
+    }
+
+    /**
+     * Partial update (D6): every field is optional and only provided fields
+     * change. Absent version skips the optimistic-lock check; a provided
+     * version must match. PUT keeps its full-replace contract.
+     */
+    public record PatchJobRequest(
             String customerName,
             String customerPhone,
             String customerEmail,

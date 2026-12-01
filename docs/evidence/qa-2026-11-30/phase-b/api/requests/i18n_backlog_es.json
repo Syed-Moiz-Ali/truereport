@@ -1,0 +1,5366 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/languages/es/backlog",
+  "status": 200,
+  "request": null,
+  "response": {
+    "language": {
+      "code": "es",
+      "status": "LIVE"
+    },
+    "totalRequired": 530,
+    "approvedCount": 0,
+    "coveragePercent": 0,
+    "groups": [
+      {
+        "entityType": "CATEGORY",
+        "total": 6,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "CATEGORY",
+            "entityId": "01a22b6b-40b5-74a2-8798-116909e51b01",
+            "entityCode": "CAT-ENG",
+            "field": "name",
+            "defaultText": "Powertrain & Mechanical",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "CATEGORY",
+            "entityId": "01a22b6b-40b5-7fdd-8a6a-05e9d77a2d0d",
+            "entityCode": "CAT-SUS",
+            "field": "name",
+            "defaultText": "Suspension, Steering & Underbody",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "CATEGORY",
+            "entityId": "01a22b6b-40b5-714f-9ba4-3185a026dbad",
+            "entityCode": "CAT-BRK",
+            "field": "name",
+            "defaultText": "Braking Systems & Tyres",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "CATEGORY",
+            "entityId": "01a22b6b-40b6-7ae4-81c6-89e4187dceb9",
+            "entityCode": "CAT-ELE",
+            "field": "name",
+            "defaultText": "Electrical, Battery & Diagnostics",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "CATEGORY",
+            "entityId": "01a22b6b-40b6-79aa-ba23-5f12993f7a9a",
+            "entityCode": "CAT-BOD",
+            "field": "name",
+            "defaultText": "Body, Glass & Interior",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "CATEGORY",
+            "entityId": "01a22b6b-40b6-7af3-bc0c-7fad09aa7818",
+            "entityCode": "CAT-ROA",
+            "field": "name",
+            "defaultText": "Road Test & Dynamic Performance",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          }
+        ]
+      },
+      {
+        "entityType": "ITEM",
+        "total": 93,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+            "entityCode": "ENG-OIL-01",
+            "field": "label",
+            "defaultText": "Engine Oil Condition & Level",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+            "entityCode": "ENG-OIL-01",
+            "field": "instruction",
+            "defaultText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b74-9469-7ddd-932e-cdad30770aa1",
+            "entityCode": "ENG-OIL-01",
+            "field": "standardSpec",
+            "defaultText": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40b8-71dd-a008-156a23c22ccc",
+            "entityCode": "ENG-OIL-01",
+            "field": "label",
+            "defaultText": "Engine Oil Condition & Level",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40b8-71dd-a008-156a23c22ccc",
+            "entityCode": "ENG-OIL-01",
+            "field": "instruction",
+            "defaultText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40b8-71dd-a008-156a23c22ccc",
+            "entityCode": "ENG-OIL-01",
+            "field": "standardSpec",
+            "defaultText": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40cd-7ca8-ab8b-969463a6a1ba",
+            "entityCode": "ENG-FLT-01",
+            "field": "label",
+            "defaultText": "Engine Air Filter & Intake System",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40cd-7ca8-ab8b-969463a6a1ba",
+            "entityCode": "ENG-FLT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Engine Air Filter & Intake System and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40cd-7ca8-ab8b-969463a6a1ba",
+            "entityCode": "ENG-FLT-01",
+            "field": "standardSpec",
+            "defaultText": "Clean filter pleats; intact housing seals; clean MAF housing.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40da-7bb9-ab2c-a38fa706bb88",
+            "entityCode": "TRN-FLU-01",
+            "field": "label",
+            "defaultText": "Transmission Fluid & Drivetrain Health",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40da-7bb9-ab2c-a38fa706bb88",
+            "entityCode": "TRN-FLU-01",
+            "field": "instruction",
+            "defaultText": "Inspect Transmission Fluid & Drivetrain Health and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40da-7bb9-ab2c-a38fa706bb88",
+            "entityCode": "TRN-FLU-01",
+            "field": "standardSpec",
+            "defaultText": "Pink/red or clear fluid; no burnt odour; no gear shudder.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40e5-7c5b-8bae-bbea997cdc67",
+            "entityCode": "ENG-CLT-01",
+            "field": "label",
+            "defaultText": "Cooling System, Radiator & Hoses",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40e5-7c5b-8bae-bbea997cdc67",
+            "entityCode": "ENG-CLT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Cooling System, Radiator & Hoses and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40e5-7c5b-8bae-bbea997cdc67",
+            "entityCode": "ENG-CLT-01",
+            "field": "standardSpec",
+            "defaultText": "Holds 15 psi for 5 minutes; clean coolant; flexible hoses.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40ef-735f-bfc3-fd1cf6006b1d",
+            "entityCode": "ENG-BEL-01",
+            "field": "label",
+            "defaultText": "Drive Belts, Pulleys & Tensioners",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40ef-735f-bfc3-fd1cf6006b1d",
+            "entityCode": "ENG-BEL-01",
+            "field": "instruction",
+            "defaultText": "Inspect Drive Belts, Pulleys & Tensioners and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40ef-735f-bfc3-fd1cf6006b1d",
+            "entityCode": "ENG-BEL-01",
+            "field": "standardSpec",
+            "defaultText": "No cracks; no pulley chirp; tensioner aligned.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40fb-76c6-8915-a11b154f48aa",
+            "entityCode": "ENG-EXH-01",
+            "field": "label",
+            "defaultText": "Exhaust System, Catalytic Converter & Emissions",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40fb-76c6-8915-a11b154f48aa",
+            "entityCode": "ENG-EXH-01",
+            "field": "instruction",
+            "defaultText": "Inspect Exhaust System, Catalytic Converter & Emissions and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-40fb-76c6-8915-a11b154f48aa",
+            "entityCode": "ENG-EXH-01",
+            "field": "standardSpec",
+            "defaultText": "No exhaust leaks; catalyst delta temperature above 50 C.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4105-7bbc-abac-1c5286ffc08d",
+            "entityCode": "SUS-FRT-01",
+            "field": "label",
+            "defaultText": "Front Shocks, Struts & Springs",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4105-7bbc-abac-1c5286ffc08d",
+            "entityCode": "SUS-FRT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Front Shocks, Struts & Springs and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4105-7bbc-abac-1c5286ffc08d",
+            "entityCode": "SUS-FRT-01",
+            "field": "standardSpec",
+            "defaultText": "No hydraulic weeping; rebound dampens in 1.5 cycles; unbroken coil.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-410e-7b6a-b31f-c82643223542",
+            "entityCode": "SUS-REA-01",
+            "field": "label",
+            "defaultText": "Rear Dampers & Linkages",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-410e-7b6a-b31f-c82643223542",
+            "entityCode": "SUS-REA-01",
+            "field": "instruction",
+            "defaultText": "Inspect Rear Dampers & Linkages and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-410e-7b6a-b31f-c82643223542",
+            "entityCode": "SUS-REA-01",
+            "field": "standardSpec",
+            "defaultText": "Bushings intact; no clunking; symmetrical ride height.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4118-7197-a940-b5d1f3faf8d4",
+            "entityCode": "STR-RCK-01",
+            "field": "label",
+            "defaultText": "Steering Rack, Tie Rods & Boots",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4118-7197-a940-b5d1f3faf8d4",
+            "entityCode": "STR-RCK-01",
+            "field": "instruction",
+            "defaultText": "Inspect Steering Rack, Tie Rods & Boots and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4118-7197-a940-b5d1f3faf8d4",
+            "entityCode": "STR-RCK-01",
+            "field": "standardSpec",
+            "defaultText": "Tie rod play below 0.5 mm; boots sealed; power assist normal.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4122-7f53-8e0f-8347a1c4c248",
+            "entityCode": "SUS-CTL-01",
+            "field": "label",
+            "defaultText": "Control Arms & Ball Joints",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4122-7f53-8e0f-8347a1c4c248",
+            "entityCode": "SUS-CTL-01",
+            "field": "instruction",
+            "defaultText": "Inspect Control Arms & Ball Joints and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4122-7f53-8e0f-8347a1c4c248",
+            "entityCode": "SUS-CTL-01",
+            "field": "standardSpec",
+            "defaultText": "Joint play below 1.0 mm; rubber boots intact.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-412c-7bb1-9b61-2bf3f2438aac",
+            "entityCode": "BOD-UND-01",
+            "field": "label",
+            "defaultText": "Chassis Rails, Subframe & Floor Pan",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-412c-7bb1-9b61-2bf3f2438aac",
+            "entityCode": "BOD-UND-01",
+            "field": "instruction",
+            "defaultText": "Inspect Chassis Rails, Subframe & Floor Pan and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-412c-7bb1-9b61-2bf3f2438aac",
+            "entityCode": "BOD-UND-01",
+            "field": "standardSpec",
+            "defaultText": "Zero structural deformation; no frame straightening marks.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4136-7da5-bc5b-81de66b0d1cf",
+            "entityCode": "BRK-PAD-01",
+            "field": "label",
+            "defaultText": "Brake Pad Thickness (All 4 Corners)",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4136-7da5-bc5b-81de66b0d1cf",
+            "entityCode": "BRK-PAD-01",
+            "field": "instruction",
+            "defaultText": "Inspect Brake Pad Thickness (All 4 Corners) and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4136-7da5-bc5b-81de66b0d1cf",
+            "entityCode": "BRK-PAD-01",
+            "field": "standardSpec",
+            "defaultText": "Friction material above 3.0 mm (above 25% remaining).",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-414b-7e55-a6a3-ea26bfe4aac7",
+            "entityCode": "BRK-ROT-01",
+            "field": "label",
+            "defaultText": "Brake Disc Rotors & Runout",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-414b-7e55-a6a3-ea26bfe4aac7",
+            "entityCode": "BRK-ROT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-414b-7e55-a6a3-ea26bfe4aac7",
+            "entityCode": "BRK-ROT-01",
+            "field": "standardSpec",
+            "defaultText": "Above minimum thickness; lateral runout below 0.05 mm.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4156-7187-b163-4976dc8f2f6a",
+            "entityCode": "BRK-HYD-01",
+            "field": "label",
+            "defaultText": "Brake Fluid Moisture & Hydraulic Lines",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4156-7187-b163-4976dc8f2f6a",
+            "entityCode": "BRK-HYD-01",
+            "field": "instruction",
+            "defaultText": "Inspect Brake Fluid Moisture & Hydraulic Lines and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4156-7187-b163-4976dc8f2f6a",
+            "entityCode": "BRK-HYD-01",
+            "field": "standardSpec",
+            "defaultText": "Fluid moisture below 2.0%; steel lines free of rust.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4163-7c12-938c-33e260b98209",
+            "entityCode": "TYRE-SET-01",
+            "field": "label",
+            "defaultText": "Tyre Tread Depth (FL, FR, RL, RR)",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4163-7c12-938c-33e260b98209",
+            "entityCode": "TYRE-SET-01",
+            "field": "instruction",
+            "defaultText": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4163-7c12-938c-33e260b98209",
+            "entityCode": "TYRE-SET-01",
+            "field": "standardSpec",
+            "defaultText": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4171-7145-9b1c-515460779bb9",
+            "entityCode": "TYRE-CND-01",
+            "field": "label",
+            "defaultText": "Tyre Age (DOT), Sidewall & Structural Integrity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4171-7145-9b1c-515460779bb9",
+            "entityCode": "TYRE-CND-01",
+            "field": "instruction",
+            "defaultText": "Inspect Tyre Age (DOT), Sidewall & Structural Integrity and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4171-7145-9b1c-515460779bb9",
+            "entityCode": "TYRE-CND-01",
+            "field": "standardSpec",
+            "defaultText": "Age below 5 years (GCC strict below 2 years); zero sidewall bulges.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-417b-763a-86b8-a200fb566806",
+            "entityCode": "ELE-BAT-01",
+            "field": "label",
+            "defaultText": "Battery Health & CCA",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-417b-763a-86b8-a200fb566806",
+            "entityCode": "ELE-BAT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Battery Health & CCA and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-417b-763a-86b8-a200fb566806",
+            "entityCode": "ELE-BAT-01",
+            "field": "standardSpec",
+            "defaultText": "State of health at least 80%; resting voltage at least 12.6 V.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4187-796f-90b7-d784db4e42ee",
+            "entityCode": "ELE-ALT-01",
+            "field": "label",
+            "defaultText": "Alternator Charging Voltage & Diode Ripple",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4187-796f-90b7-d784db4e42ee",
+            "entityCode": "ELE-ALT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Alternator Charging Voltage & Diode Ripple and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4187-796f-90b7-d784db4e42ee",
+            "entityCode": "ELE-ALT-01",
+            "field": "standardSpec",
+            "defaultText": "Idle charging 13.8-14.5 V; ripple below 0.5 V.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4198-7eb6-8e53-4e4f2ff7f93a",
+            "entityCode": "OBD-SCN-01",
+            "field": "label",
+            "defaultText": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4198-7eb6-8e53-4e4f2ff7f93a",
+            "entityCode": "OBD-SCN-01",
+            "field": "instruction",
+            "defaultText": "Inspect Diagnostic Trouble Codes (OBD-II Full Scan) and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4198-7eb6-8e53-4e4f2ff7f93a",
+            "entityCode": "OBD-SCN-01",
+            "field": "standardSpec",
+            "defaultText": "Zero active or pending powertrain DTCs.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41a2-7a56-930c-c6df9d0d3cdc",
+            "entityCode": "ELE-LGT-01",
+            "field": "label",
+            "defaultText": "Exterior & Interior Lighting Systems",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41a2-7a56-930c-c6df9d0d3cdc",
+            "entityCode": "ELE-LGT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Exterior & Interior Lighting Systems and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41a2-7a56-930c-c6df9d0d3cdc",
+            "entityCode": "ELE-LGT-01",
+            "field": "standardSpec",
+            "defaultText": "All lights function; correct beam aiming; clear lenses.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41ac-7f30-81ed-5117c8fc80d5",
+            "entityCode": "ELE-INF-01",
+            "field": "label",
+            "defaultText": "Infotainment, Cameras, Radar & ADAS Sensors",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41ac-7f30-81ed-5117c8fc80d5",
+            "entityCode": "ELE-INF-01",
+            "field": "instruction",
+            "defaultText": "Inspect Infotainment, Cameras, Radar & ADAS Sensors and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41ac-7f30-81ed-5117c8fc80d5",
+            "entityCode": "ELE-INF-01",
+            "field": "standardSpec",
+            "defaultText": "360 camera active; parking sensors trigger; touchscreen responsive.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41b5-7dca-becf-b564e1049083",
+            "entityCode": "BOD-PNT-01",
+            "field": "label",
+            "defaultText": "Paint Thickness & Body Panel Integrity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41b5-7dca-becf-b564e1049083",
+            "entityCode": "BOD-PNT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Paint Thickness & Body Panel Integrity and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41b5-7dca-becf-b564e1049083",
+            "entityCode": "BOD-PNT-01",
+            "field": "standardSpec",
+            "defaultText": "Factory paint 90-150 um; uniform readings across panels.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41c2-7881-909e-52b153ddff97",
+            "entityCode": "BOD-GLS-01",
+            "field": "label",
+            "defaultText": "Windshield, Windows & Mirror Glass",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41c2-7881-909e-52b153ddff97",
+            "entityCode": "BOD-GLS-01",
+            "field": "instruction",
+            "defaultText": "Inspect Windshield, Windows & Mirror Glass and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41c2-7881-909e-52b153ddff97",
+            "entityCode": "BOD-GLS-01",
+            "field": "standardSpec",
+            "defaultText": "Zero cracks in driver line of sight; OEM glass stamps match.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41c9-79f2-b4e2-ec55fc6d727d",
+            "entityCode": "INT-AC-01",
+            "field": "label",
+            "defaultText": "Air Conditioning & Climate Performance",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41c9-79f2-b4e2-ec55fc6d727d",
+            "entityCode": "INT-AC-01",
+            "field": "instruction",
+            "defaultText": "Inspect Air Conditioning & Climate Performance and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41c9-79f2-b4e2-ec55fc6d727d",
+            "entityCode": "INT-AC-01",
+            "field": "standardSpec",
+            "defaultText": "Vent temperature at most 7 C after five minutes.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41d7-784e-aba2-7dbeba2e9ed2",
+            "entityCode": "INT-SFT-01",
+            "field": "label",
+            "defaultText": "Seat Belts, Airbags & Restraint Systems",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41d7-784e-aba2-7dbeba2e9ed2",
+            "entityCode": "INT-SFT-01",
+            "field": "instruction",
+            "defaultText": "Inspect Seat Belts, Airbags & Restraint Systems and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41d7-784e-aba2-7dbeba2e9ed2",
+            "entityCode": "INT-SFT-01",
+            "field": "standardSpec",
+            "defaultText": "Belts lock on yank; pretensioners active; airbag covers uncut.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41df-7ac2-b7b4-6fca6d812b35",
+            "entityCode": "INT-ROF-01",
+            "field": "label",
+            "defaultText": "Sunroof, Weatherstripping & Cabin Seals",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41df-7ac2-b7b4-6fca6d812b35",
+            "entityCode": "INT-ROF-01",
+            "field": "instruction",
+            "defaultText": "Inspect Sunroof, Weatherstripping & Cabin Seals and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41df-7ac2-b7b4-6fca6d812b35",
+            "entityCode": "INT-ROF-01",
+            "field": "standardSpec",
+            "defaultText": "Seals supple; drains unclogged; sunroof glides smoothly.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41e9-70ef-8f30-a2af1efa146b",
+            "entityCode": "ROA-STR-01",
+            "field": "label",
+            "defaultText": "Cold Start, Cranking & Idle Smoothness",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41e9-70ef-8f30-a2af1efa146b",
+            "entityCode": "ROA-STR-01",
+            "field": "instruction",
+            "defaultText": "Inspect Cold Start, Cranking & Idle Smoothness and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41e9-70ef-8f30-a2af1efa146b",
+            "entityCode": "ROA-STR-01",
+            "field": "standardSpec",
+            "defaultText": "Quick start; smooth idle 650-750 RPM; no smoke.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41f6-7a67-861d-007d51bc7408",
+            "entityCode": "ROA-TRN-01",
+            "field": "label",
+            "defaultText": "Transmission Shift Quality & Clutch Engagement",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41f6-7a67-861d-007d51bc7408",
+            "entityCode": "ROA-TRN-01",
+            "field": "instruction",
+            "defaultText": "Inspect Transmission Shift Quality & Clutch Engagement and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41f6-7a67-861d-007d51bc7408",
+            "entityCode": "ROA-TRN-01",
+            "field": "standardSpec",
+            "defaultText": "Smooth upshifts and downshifts; no flare; instant torque.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41fe-7605-8c8d-a4e70809f0c4",
+            "entityCode": "ROA-ALN-01",
+            "field": "label",
+            "defaultText": "Steering Centering, Tracking & Drift",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41fe-7605-8c8d-a4e70809f0c4",
+            "entityCode": "ROA-ALN-01",
+            "field": "instruction",
+            "defaultText": "Inspect Steering Centering, Tracking & Drift and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-41fe-7605-8c8d-a4e70809f0c4",
+            "entityCode": "ROA-ALN-01",
+            "field": "standardSpec",
+            "defaultText": "Tracks straight for 100 m; steering wheel level.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4208-7155-8ab9-592842e18867",
+            "entityCode": "ROA-BRK-01",
+            "field": "label",
+            "defaultText": "Dynamic Emergency Braking & ABS Cycling",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4208-7155-8ab9-592842e18867",
+            "entityCode": "ROA-BRK-01",
+            "field": "instruction",
+            "defaultText": "Inspect Dynamic Emergency Braking & ABS Cycling and record the condition with evidence.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ITEM",
+            "entityId": "01a22b6b-4208-7155-8ab9-592842e18867",
+            "entityCode": "ROA-BRK-01",
+            "field": "standardSpec",
+            "defaultText": "Straight-line stop; no pedal pulsation; ABS pulses.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          }
+        ]
+      },
+      {
+        "entityType": "OPTION_SET",
+        "total": 32,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-40a0-79ae-ac3d-d754769696bb",
+            "entityCode": "ACTION",
+            "field": "name",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-40ab-7d62-939e-5258afae0781",
+            "entityCode": "CAUSE",
+            "field": "name",
+            "defaultText": "Likely Cause",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "c8ae1585-7b48-44dd-aad7-fe2720e86dd2",
+            "entityCode": "CHECKLIST_STATUS",
+            "field": "name",
+            "defaultText": "Checklist Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-4091-7e81-bf8c-f4f55a5ba203",
+            "entityCode": "COMPONENT",
+            "field": "name",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-409a-7b73-8b29-756f86ab6bf5",
+            "entityCode": "CONDITION",
+            "field": "name",
+            "defaultText": "Condition",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "a61c4de1-2c24-4909-a5f9-8a469cc964ae",
+            "entityCode": "CONSENT_STATUS",
+            "field": "name",
+            "defaultText": "Consent Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "f32276d7-febd-4088-a373-e1417cd3973d",
+            "entityCode": "CONTENT_TYPE",
+            "field": "name",
+            "defaultText": "Content Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "d4afdf21-7895-4952-a789-db03aa2d0cdf",
+            "entityCode": "DELIVERY_STATUS",
+            "field": "name",
+            "defaultText": "Delivery Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "497a0824-5549-4c7f-a3fe-910bde10c1fa",
+            "entityCode": "DOCUMENT_STATUS",
+            "field": "name",
+            "defaultText": "Document Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "cfc58232-6d60-4009-9293-d7a464f931a7",
+            "entityCode": "DOCUMENT_TYPE_STATUS",
+            "field": "name",
+            "defaultText": "Document Type Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "ee02ef03-00d8-436c-9bb2-84a83f4d5bc0",
+            "entityCode": "EVIDENCE_STATUS",
+            "field": "name",
+            "defaultText": "Evidence Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "8398aefa-913c-4ecf-8204-584e02c295e6",
+            "entityCode": "EVIDENCE_TYPE",
+            "field": "name",
+            "defaultText": "Evidence Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "c92b8fdd-3f8e-4754-b7e2-78787909e969",
+            "entityCode": "GRADE",
+            "field": "name",
+            "defaultText": "Grade",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "647f1ee3-4565-4bd6-8705-c3c5f6dd5c5d",
+            "entityCode": "HEALTH_STATUS",
+            "field": "name",
+            "defaultText": "Health Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "8e9d8aaf-039c-42b1-900f-c3ce655d7d2d",
+            "entityCode": "INPUT_TYPE",
+            "field": "name",
+            "defaultText": "Input Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-407a-7a01-90e7-5534c895f12f",
+            "entityCode": "ISSUE_TYPE",
+            "field": "name",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "bbf03bd4-852a-468d-beb8-bdcca52cbcc8",
+            "entityCode": "JOB_STATUS",
+            "field": "name",
+            "defaultText": "Job Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-4087-7fe8-b09e-baea67662632",
+            "entityCode": "LOCATION",
+            "field": "name",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "e19e9075-6424-4562-ac11-7a9fc4a14831",
+            "entityCode": "MEASUREMENT_DIRECTION",
+            "field": "name",
+            "defaultText": "Measurement Direction",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "d488f918-d05a-4604-a94e-7d0b40983f9d",
+            "entityCode": "PLATFORM_CHIP_STATUS",
+            "field": "name",
+            "defaultText": "Platform Chip Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "af8d366f-2163-439c-88f5-4c051a92d32b",
+            "entityCode": "PUBLICATION_STATUS",
+            "field": "name",
+            "defaultText": "Publication Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "787d8e93-a34c-44fe-a069-a356338bf8aa",
+            "entityCode": "RESULT",
+            "field": "name",
+            "defaultText": "Result",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "16f3ce87-e4a3-4804-aa87-c27b17155e13",
+            "entityCode": "REVIEW_STATUS",
+            "field": "name",
+            "defaultText": "Review Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "5e9e6abc-453f-44e8-86ae-aaf9130890f7",
+            "entityCode": "ROLE",
+            "field": "name",
+            "defaultText": "Role",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "10eb0983-4b66-4bd0-8a4a-702459329895",
+            "entityCode": "SEVERITY",
+            "field": "name",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "7983ebac-995e-4889-9c97-8d2c2b66bccb",
+            "entityCode": "SYNC_STATUS",
+            "field": "name",
+            "defaultText": "Sync Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "f5fc4e83-8db4-4e2e-9693-d8f3d632d421",
+            "entityCode": "TEMPLATE_STATUS",
+            "field": "name",
+            "defaultText": "Template Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "dac318ef-deb8-44be-9d16-432c75c124ad",
+            "entityCode": "TRANSLATION_STATUS",
+            "field": "name",
+            "defaultText": "Translation Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "2e8d06fb-705a-4a64-976c-3f52d83b5b2f",
+            "entityCode": "UNIT",
+            "field": "name",
+            "defaultText": "Unit",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "01a22b6b-40a6-7b45-921f-03a960a4c7cf",
+            "entityCode": "URGENCY",
+            "field": "name",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "918db48e-4e4c-4aba-9006-cc1717b9aa52",
+            "entityCode": "WORKSHOP_STATUS",
+            "field": "name",
+            "defaultText": "Workshop Status",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_SET",
+            "entityId": "5e5e3377-c609-4cad-92c4-0ce8930b9f38",
+            "entityCode": "YES_NO",
+            "field": "name",
+            "defaultText": "Yes / No",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          }
+        ]
+      },
+      {
+        "entityType": "OPTION_VALUE",
+        "total": 196,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a3-7629-9a54-6cc250d94297",
+            "entityCode": "ACTION.ADJUST",
+            "field": "label",
+            "defaultText": "Adjust",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a5-7a34-9744-35b39a3e79d8",
+            "entityCode": "ACTION.ALIGN",
+            "field": "label",
+            "defaultText": "Align",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a6-7c5d-bde0-d6f3d53e5b19",
+            "entityCode": "ACTION.CALIBRATE",
+            "field": "label",
+            "defaultText": "Calibrate",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a3-753a-9d04-24ba955cbf9a",
+            "entityCode": "ACTION.CLEAN",
+            "field": "label",
+            "defaultText": "Clean",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a4-794f-ba3e-d28ec8fd76e4",
+            "entityCode": "ACTION.FLUSH",
+            "field": "label",
+            "defaultText": "Flush",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a2-78ad-8fa8-d544e75270aa",
+            "entityCode": "ACTION.MONITOR",
+            "field": "label",
+            "defaultText": "Monitor",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a4-73cd-be6f-6850aaa7d9ee",
+            "entityCode": "ACTION.RECHARGE",
+            "field": "label",
+            "defaultText": "Recharge",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a2-7880-ae1a-d1df088882b5",
+            "entityCode": "ACTION.REPAIR",
+            "field": "label",
+            "defaultText": "Repair",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a1-7d45-aea0-3878c01fefd7",
+            "entityCode": "ACTION.REPLACE",
+            "field": "label",
+            "defaultText": "Replace",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40af-7edc-b175-75d60478e574",
+            "entityCode": "CAUSE.AGE",
+            "field": "label",
+            "defaultText": "Age",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40b0-7332-b8d9-757e55d99aca",
+            "entityCode": "CAUSE.CONTAMINATION",
+            "field": "label",
+            "defaultText": "Contamination",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40ac-71ee-b5c0-5f3e8b7d06c2",
+            "entityCode": "CAUSE.CORROSION",
+            "field": "label",
+            "defaultText": "Corrosion",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40ae-7d5f-a964-ac1308c8f3c0",
+            "entityCode": "CAUSE.ELECTRICAL_FAULT",
+            "field": "label",
+            "defaultText": "Electrical fault",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40ac-7cf8-9d62-8beab990fb4f",
+            "entityCode": "CAUSE.IMPACT",
+            "field": "label",
+            "defaultText": "Impact",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40af-7e53-89e4-942887341cb1",
+            "entityCode": "CAUSE.IMPROPER_REPAIR",
+            "field": "label",
+            "defaultText": "Improper repair",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40ad-722f-a654-5dc808aca850",
+            "entityCode": "CAUSE.LEAK",
+            "field": "label",
+            "defaultText": "Leak",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40ac-7d4a-adfc-8fc76434a3df",
+            "entityCode": "CAUSE.WEAR",
+            "field": "label",
+            "defaultText": "Wear",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ee0-7028-84b7-8024357751c8",
+            "entityCode": "CHECKLIST_STATUS.ACTIVE",
+            "field": "label",
+            "defaultText": "Active",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ee3-77dd-8ba0-1ecdbd6756d7",
+            "entityCode": "CHECKLIST_STATUS.DRAFT",
+            "field": "label",
+            "defaultText": "Draft",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eee-76ce-9504-a547ef90e9ec",
+            "entityCode": "CHECKLIST_STATUS.IN_REVIEW",
+            "field": "label",
+            "defaultText": "In review",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ef2-7f5e-9c80-8ba9d8074047",
+            "entityCode": "CHECKLIST_STATUS.PENDING",
+            "field": "label",
+            "defaultText": "In review",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ee5-7121-abc6-8f2bff684fe2",
+            "entityCode": "CHECKLIST_STATUS.PUBLISHED",
+            "field": "label",
+            "defaultText": "Published",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ee8-7882-8215-bbfb0758dade",
+            "entityCode": "CHECKLIST_STATUS.RETIRED",
+            "field": "label",
+            "defaultText": "Retired",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eea-7f11-aee6-b7a2cd068424",
+            "entityCode": "CHECKLIST_STATUS.REVIEW",
+            "field": "label",
+            "defaultText": "In review",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4097-7f96-8105-a6898f559ebc",
+            "entityCode": "COMPONENT.ALTERNATOR",
+            "field": "label",
+            "defaultText": "Alternator",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4094-7ec8-b92c-886c77874899",
+            "entityCode": "COMPONENT.BALL_JOINT",
+            "field": "label",
+            "defaultText": "Ball Joint",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4097-7c55-9102-bfd11a63e6de",
+            "entityCode": "COMPONENT.BATTERY",
+            "field": "label",
+            "defaultText": "Battery",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4095-7041-a9f2-f9226e823821",
+            "entityCode": "COMPONENT.BELT",
+            "field": "label",
+            "defaultText": "Belt",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4093-70e3-ad5b-7625c72678b1",
+            "entityCode": "COMPONENT.BUSHING",
+            "field": "label",
+            "defaultText": "Bushing",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4092-7846-bfa6-17c8b547cfc1",
+            "entityCode": "COMPONENT.CALIPER",
+            "field": "label",
+            "defaultText": "Caliper",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4099-7515-b1d6-9bf824cbf284",
+            "entityCode": "COMPONENT.FILTER",
+            "field": "label",
+            "defaultText": "Filter",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4093-7e7e-8649-aeb395c387c9",
+            "entityCode": "COMPONENT.FLUID",
+            "field": "label",
+            "defaultText": "Fluid",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4099-76b9-91a6-0fe783fef42e",
+            "entityCode": "COMPONENT.GLASS",
+            "field": "label",
+            "defaultText": "Glass",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4093-7cac-a00a-f29621a846d3",
+            "entityCode": "COMPONENT.HOSE",
+            "field": "label",
+            "defaultText": "Hose",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4098-79eb-a1e5-c83186016f3f",
+            "entityCode": "COMPONENT.LAMP",
+            "field": "label",
+            "defaultText": "Lamp",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4091-7b75-bbb0-e87a1aec93b4",
+            "entityCode": "COMPONENT.PAD",
+            "field": "label",
+            "defaultText": "Brake Pad",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4096-7332-af87-2cc77c27c808",
+            "entityCode": "COMPONENT.PULLEY",
+            "field": "label",
+            "defaultText": "Pulley",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4092-7743-bd62-81703f9bfef4",
+            "entityCode": "COMPONENT.ROTOR",
+            "field": "label",
+            "defaultText": "Rotor",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409a-79a8-a022-9384da82e1f1",
+            "entityCode": "COMPONENT.SEAL",
+            "field": "label",
+            "defaultText": "Seal",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4098-77cb-8cec-a173a11db293",
+            "entityCode": "COMPONENT.SENSOR",
+            "field": "label",
+            "defaultText": "Sensor",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4094-7648-b970-467bddb7f04f",
+            "entityCode": "COMPONENT.SPRING",
+            "field": "label",
+            "defaultText": "Spring",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4094-7d34-89fb-af94ea3fdc62",
+            "entityCode": "COMPONENT.STRUT",
+            "field": "label",
+            "defaultText": "Strut",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409f-752d-bf51-660f0efb6755",
+            "entityCode": "CONDITION.ELECTRICAL",
+            "field": "label",
+            "defaultText": "Electrical",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409b-761c-9caf-a10e01a55785",
+            "entityCode": "CONDITION.INNER",
+            "field": "label",
+            "defaultText": "Inner",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409d-7bc0-acd6-b19454a15121",
+            "entityCode": "CONDITION.LOWER",
+            "field": "label",
+            "defaultText": "Lower",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409f-71d8-906b-b74624493733",
+            "entityCode": "CONDITION.MECHANICAL",
+            "field": "label",
+            "defaultText": "Mechanical",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409c-7b7c-bf8e-6bd039be6713",
+            "entityCode": "CONDITION.OUTER",
+            "field": "label",
+            "defaultText": "Outer",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409e-79f9-b0b0-a4e74c47633a",
+            "entityCode": "CONDITION.STRUCTURAL",
+            "field": "label",
+            "defaultText": "Structural",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409e-7a7a-bc8f-2f6faf891d11",
+            "entityCode": "CONDITION.SURFACE",
+            "field": "label",
+            "defaultText": "Surface",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-409d-71b3-b67d-adac4118aad5",
+            "entityCode": "CONDITION.UPPER",
+            "field": "label",
+            "defaultText": "Upper",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f19-72a4-8f76-6354548e0ad5",
+            "entityCode": "CONSENT_STATUS.GRANTED",
+            "field": "label",
+            "defaultText": "Granted",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f1c-7660-b7f0-a8553ad423e0",
+            "entityCode": "CONSENT_STATUS.NOT_GRANTED",
+            "field": "label",
+            "defaultText": "Public-link consent is not recorded.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f87-73a2-8f65-a123e548a68b",
+            "entityCode": "CONTENT_TYPE.CATEGORY",
+            "field": "label",
+            "defaultText": "Category",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f9f-7315-8516-7f80a194d0dd",
+            "entityCode": "CONTENT_TYPE.DOCUMENT_TYPE",
+            "field": "label",
+            "defaultText": "Document type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fa1-7d7d-a6ff-819eab8d2321",
+            "entityCode": "CONTENT_TYPE.ISSUE_FIELD",
+            "field": "label",
+            "defaultText": "Issue fields",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f89-799a-ae29-abcfa4e488d2",
+            "entityCode": "CONTENT_TYPE.ITEM",
+            "field": "label",
+            "defaultText": "Item",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f8c-7412-ba10-51bfae453c36",
+            "entityCode": "CONTENT_TYPE.OPTION_SET",
+            "field": "label",
+            "defaultText": "Option set",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f9a-7632-9a33-b560d5f53c74",
+            "entityCode": "CONTENT_TYPE.OPTION_VALUE",
+            "field": "label",
+            "defaultText": "Option value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f9c-7f80-addb-8a346c6add03",
+            "entityCode": "CONTENT_TYPE.TEMPLATE",
+            "field": "label",
+            "defaultText": "Template",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f18-7cdb-a60c-4dd29521b4dd",
+            "entityCode": "DELIVERY_STATUS.DEAD_LETTER",
+            "field": "label",
+            "defaultText": "Dead letter",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f11-73e0-a170-27c68d4ed752",
+            "entityCode": "DELIVERY_STATUS.DELIVERED",
+            "field": "label",
+            "defaultText": "Delivered",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f13-7555-83c5-d1c0cec9664f",
+            "entityCode": "DELIVERY_STATUS.FAILED",
+            "field": "label",
+            "defaultText": "Failed",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f0d-7ee3-ab47-b6fd355ac1d0",
+            "entityCode": "DELIVERY_STATUS.QUEUED",
+            "field": "label",
+            "defaultText": "Queued",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f16-7a2f-9e13-98e7b395130f",
+            "entityCode": "DELIVERY_STATUS.RETRY_PENDING",
+            "field": "label",
+            "defaultText": "Retry pending",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f0f-79c9-a8cb-c06492816ee7",
+            "entityCode": "DELIVERY_STATUS.SENT",
+            "field": "label",
+            "defaultText": "Sent",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e85-7133-8d44-a5cd290a4d78",
+            "entityCode": "DOCUMENT_STATUS.FAILED",
+            "field": "label",
+            "defaultText": "Failed",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e7f-7ec9-90d7-b67561772901",
+            "entityCode": "DOCUMENT_STATUS.PENDING",
+            "field": "label",
+            "defaultText": "Pending",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e83-7f1c-9e52-d66ed3073c45",
+            "entityCode": "DOCUMENT_STATUS.READY",
+            "field": "label",
+            "defaultText": "Ready",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f29-777f-bf93-39a30d9c4d38",
+            "entityCode": "DOCUMENT_TYPE_STATUS.ACTIVE",
+            "field": "label",
+            "defaultText": "Active",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f2c-779e-9075-7597f00260f6",
+            "entityCode": "DOCUMENT_TYPE_STATUS.DRAFT",
+            "field": "label",
+            "defaultText": "Draft",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f39-7a4e-a5a1-4441465f21d9",
+            "entityCode": "DOCUMENT_TYPE_STATUS.RETIRED",
+            "field": "label",
+            "defaultText": "Retired",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ead-741c-94dc-34d6797d5d33",
+            "entityCode": "EVIDENCE_STATUS.DELETED",
+            "field": "label",
+            "defaultText": "Deleted",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ea6-723b-b782-de42d61c3e2e",
+            "entityCode": "EVIDENCE_STATUS.PENDING",
+            "field": "label",
+            "defaultText": "Pending",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ea9-75ed-89ca-b4f895d841f9",
+            "entityCode": "EVIDENCE_STATUS.UPLOADED",
+            "field": "label",
+            "defaultText": "Uploaded",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eab-7741-aad6-3f4fdc2838fe",
+            "entityCode": "EVIDENCE_STATUS.VERIFIED",
+            "field": "label",
+            "defaultText": "Verified",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f85-72ad-8e75-e9c88b986441",
+            "entityCode": "EVIDENCE_TYPE.DOCUMENT",
+            "field": "label",
+            "defaultText": "Document",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f82-7f42-a5d3-9002bc0ccc2c",
+            "entityCode": "EVIDENCE_TYPE.PHOTO",
+            "field": "label",
+            "defaultText": "Photos",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f83-7217-99f2-b95dba8189d8",
+            "entityCode": "EVIDENCE_TYPE.VIDEO",
+            "field": "label",
+            "defaultText": "Video",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f56-74f0-8bda-26a834170ca0",
+            "entityCode": "GRADE.A",
+            "field": "label",
+            "defaultText": "A",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f58-79fe-9899-a6c50bfc5d3d",
+            "entityCode": "GRADE.B",
+            "field": "label",
+            "defaultText": "B",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f5a-76ad-9198-886eac8fcd34",
+            "entityCode": "GRADE.C",
+            "field": "label",
+            "defaultText": "C",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f5c-78bf-b8c2-7f245ff65a42",
+            "entityCode": "GRADE.D",
+            "field": "label",
+            "defaultText": "D",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f05-793c-9495-ffef4ef96492",
+            "entityCode": "HEALTH_STATUS.ERROR",
+            "field": "label",
+            "defaultText": "Error",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f01-7591-847e-915893937d58",
+            "entityCode": "HEALTH_STATUS.HEALTHY",
+            "field": "label",
+            "defaultText": "Healthy",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f07-7399-b0d2-fdc9c273e3e0",
+            "entityCode": "HEALTH_STATUS.OK",
+            "field": "label",
+            "defaultText": "Healthy",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f09-7ab1-a2ed-c78cf3770975",
+            "entityCode": "HEALTH_STATUS.UNHEALTHY",
+            "field": "label",
+            "defaultText": "Error",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f03-7b17-8534-48cf3a8cf481",
+            "entityCode": "HEALTH_STATUS.WARNING",
+            "field": "label",
+            "defaultText": "Warning",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fa8-7602-b13b-9abeeb55700b",
+            "entityCode": "INPUT_TYPE.BOOLEAN",
+            "field": "label",
+            "defaultText": "Boolean",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fa5-7303-adff-b39e9a138124",
+            "entityCode": "INPUT_TYPE.MULTI_SELECT",
+            "field": "label",
+            "defaultText": "Multi-select",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fa7-75ac-9e95-894330ce2ece",
+            "entityCode": "INPUT_TYPE.NUMBER",
+            "field": "label",
+            "defaultText": "Number",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fa2-7738-a69f-60e37ff19d3a",
+            "entityCode": "INPUT_TYPE.SELECT",
+            "field": "label",
+            "defaultText": "Select",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fab-7aa6-b1db-391c9a8ed3b9",
+            "entityCode": "INPUT_TYPE.TEXT",
+            "field": "label",
+            "defaultText": "Text",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4086-7fe5-847e-2b3746cc035a",
+            "entityCode": "ISSUE_TYPE.ACTIVE_DTC",
+            "field": "label",
+            "defaultText": "Active DTC",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-407f-770c-8741-9f5be2b50b70",
+            "entityCode": "ISSUE_TYPE.BENT",
+            "field": "label",
+            "defaultText": "Bent",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4082-7f73-b6b8-550fb1f8eff8",
+            "entityCode": "ISSUE_TYPE.CONTAMINATED",
+            "field": "label",
+            "defaultText": "Contaminated",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4081-7f30-a3f6-77cd69b98d0a",
+            "entityCode": "ISSUE_TYPE.CORRODED",
+            "field": "label",
+            "defaultText": "Corroded",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-407d-7920-aa58-a58883bc9f5a",
+            "entityCode": "ISSUE_TYPE.CRACKED",
+            "field": "label",
+            "defaultText": "Cracked",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4083-736c-8bda-94a10c9dd841",
+            "entityCode": "ISSUE_TYPE.DAMAGED",
+            "field": "label",
+            "defaultText": "Damaged",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4086-7412-b344-ae989acba5db",
+            "entityCode": "ISSUE_TYPE.HISTORICAL_DTC",
+            "field": "label",
+            "defaultText": "Historical DTC",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-407e-700c-9216-25a7465e5bad",
+            "entityCode": "ISSUE_TYPE.LEAKING",
+            "field": "label",
+            "defaultText": "Leaking",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4080-7bae-9db1-c5bb036a78cd",
+            "entityCode": "ISSUE_TYPE.LOOSE",
+            "field": "label",
+            "defaultText": "Loose",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4085-71b9-ab4b-dd6c3f1e8c7f",
+            "entityCode": "ISSUE_TYPE.MISALIGNED",
+            "field": "label",
+            "defaultText": "Misaligned",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4081-7fc5-8a3b-ab6a0913bc29",
+            "entityCode": "ISSUE_TYPE.MISSING",
+            "field": "label",
+            "defaultText": "Missing",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4086-7173-99aa-d6dd5c1128da",
+            "entityCode": "ISSUE_TYPE.NO_FAULT",
+            "field": "label",
+            "defaultText": "No fault",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4082-7ab6-870e-6b8657a2432b",
+            "entityCode": "ISSUE_TYPE.NOISY",
+            "field": "label",
+            "defaultText": "Noisy",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4084-7d0c-9558-429830c2c1ad",
+            "entityCode": "ISSUE_TYPE.SEIZED",
+            "field": "label",
+            "defaultText": "Seized",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-407b-71c7-a22e-c231066b2793",
+            "entityCode": "ISSUE_TYPE.WORN",
+            "field": "label",
+            "defaultText": "Worn",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4085-7b06-9475-6db4bbd12cb4",
+            "entityCode": "ISSUE_TYPE.WORN_OUT",
+            "field": "label",
+            "defaultText": "Worn out",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e5c-723d-b2e9-c3cc5e467449",
+            "entityCode": "JOB_STATUS.APPROVED",
+            "field": "label",
+            "defaultText": "Approved",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e47-7f31-b4d5-0a4a1587a097",
+            "entityCode": "JOB_STATUS.ASSIGNED",
+            "field": "label",
+            "defaultText": "Assigned",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e64-753f-a4dd-1d0a5376df9a",
+            "entityCode": "JOB_STATUS.CANCELLED",
+            "field": "label",
+            "defaultText": "Cancelled",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e1f-7290-ac89-cee060252682",
+            "entityCode": "JOB_STATUS.DRAFT",
+            "field": "label",
+            "defaultText": "Draft",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e4a-7367-905d-23a6dff26e33",
+            "entityCode": "JOB_STATUS.IN_PROGRESS",
+            "field": "label",
+            "defaultText": "In progress",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e4d-7e35-8784-73ea265137be",
+            "entityCode": "JOB_STATUS.PENDING_REVIEW",
+            "field": "label",
+            "defaultText": "Pending review",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e5f-7d23-96ff-88416f938ac1",
+            "entityCode": "JOB_STATUS.PUBLISHED",
+            "field": "label",
+            "defaultText": "Published",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e62-761c-9c76-63a60b0ff3a4",
+            "entityCode": "JOB_STATUS.REJECTED",
+            "field": "label",
+            "defaultText": "Rejected",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e3b-777b-b96f-303776ef2399",
+            "entityCode": "JOB_STATUS.SCHEDULED",
+            "field": "label",
+            "defaultText": "Scheduled",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408e-78d6-bac6-912c1c337f8b",
+            "entityCode": "LOCATION.CABIN",
+            "field": "label",
+            "defaultText": "Cabin",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408e-7e0d-999d-00b7af0ce150",
+            "entityCode": "LOCATION.ENGINE_BAY",
+            "field": "label",
+            "defaultText": "Engine Bay",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408f-7813-b704-0411f2a902e4",
+            "entityCode": "LOCATION.EXTERIOR",
+            "field": "label",
+            "defaultText": "Exterior",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408a-7446-ace4-599c2e1adba1",
+            "entityCode": "LOCATION.FRONT",
+            "field": "label",
+            "defaultText": "Front",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4087-799c-9746-635289d7b7a0",
+            "entityCode": "LOCATION.FRONT_LEFT",
+            "field": "label",
+            "defaultText": "Front Left",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4088-744d-ab1a-050909541352",
+            "entityCode": "LOCATION.FRONT_RIGHT",
+            "field": "label",
+            "defaultText": "Front Right",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408b-7e2b-aba1-d89ea703625b",
+            "entityCode": "LOCATION.LEFT",
+            "field": "label",
+            "defaultText": "Left",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408b-704c-9f73-669c83e59109",
+            "entityCode": "LOCATION.REAR",
+            "field": "label",
+            "defaultText": "Rear",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4088-7471-9225-f60e060a816c",
+            "entityCode": "LOCATION.REAR_LEFT",
+            "field": "label",
+            "defaultText": "Rear Left",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4089-7dc5-bf82-a90e0e552d64",
+            "entityCode": "LOCATION.REAR_RIGHT",
+            "field": "label",
+            "defaultText": "Rear Right",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408d-747d-835c-03feddb2f7e5",
+            "entityCode": "LOCATION.RIGHT",
+            "field": "label",
+            "defaultText": "Right",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-408d-7186-996d-7b8f720fc1be",
+            "entityCode": "LOCATION.UNDERBODY",
+            "field": "label",
+            "defaultText": "Underbody",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-4090-728d-8be5-9699c9b3532e",
+            "entityCode": "LOCATION.WHEEL_ARCH",
+            "field": "label",
+            "defaultText": "Wheel Arch",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fad-7c48-97a3-098663d89536",
+            "entityCode": "MEASUREMENT_DIRECTION.HIGHER_IS_BETTER",
+            "field": "label",
+            "defaultText": "Higher is better",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8fae-7523-9741-bcf6f611a5e0",
+            "entityCode": "MEASUREMENT_DIRECTION.LOWER_IS_BETTER",
+            "field": "label",
+            "defaultText": "Lower is better",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f0b-794b-adaa-71f3b5b6b128",
+            "entityCode": "PLATFORM_CHIP_STATUS.DISABLED",
+            "field": "label",
+            "defaultText": "Disabled",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e7c-7a82-b9c5-00c62d54f2ea",
+            "entityCode": "PUBLICATION_STATUS.ACTIVE",
+            "field": "label",
+            "defaultText": "Active",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e79-76c1-a6b8-8f2499b34ae5",
+            "entityCode": "PUBLICATION_STATUS.PENDING_CONSENT",
+            "field": "label",
+            "defaultText": "Pending consent",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e73-76f4-91ff-eb3747c10f70",
+            "entityCode": "PUBLICATION_STATUS.PUBLISHED",
+            "field": "label",
+            "defaultText": "Published",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e77-7812-ae24-a5acf6c145ab",
+            "entityCode": "PUBLICATION_STATUS.REVOKED",
+            "field": "label",
+            "defaultText": "Revoked",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e72-7f87-aa0e-aa01683f0cbc",
+            "entityCode": "PUBLICATION_STATUS.UNPUBLISHED",
+            "field": "label",
+            "defaultText": "Not published",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f4d-76f9-972f-858781aa574f",
+            "entityCode": "RESULT.ATTENTION_RECOMMENDED",
+            "field": "label",
+            "defaultText": "Attention recommended",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f55-7b31-b3ac-1c766b613aa5",
+            "entityCode": "RESULT.COULD_NOT_VERIFY",
+            "field": "label",
+            "defaultText": "Could not verify",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f4e-7f37-95d6-7319a75f37d7",
+            "entityCode": "RESULT.DEFECT_FOUND",
+            "field": "label",
+            "defaultText": "Defect found",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f4b-7abf-9036-d8e66947edc0",
+            "entityCode": "RESULT.NO_ISSUE_OBSERVED",
+            "field": "label",
+            "defaultText": "No issue observed",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f53-74b8-a0e8-ec4e4e92ebfd",
+            "entityCode": "RESULT.NOT_APPLICABLE",
+            "field": "label",
+            "defaultText": "Not applicable",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f51-7b5f-8ebe-9748d62461ee",
+            "entityCode": "RESULT.NOT_CHECKED",
+            "field": "label",
+            "defaultText": "Not checked",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e6c-7e22-a8e4-3acfe0ce32b1",
+            "entityCode": "REVIEW_STATUS.APPROVED",
+            "field": "label",
+            "defaultText": "Approved",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e67-7259-8f39-02fd9ad50ce3",
+            "entityCode": "REVIEW_STATUS.NOT_SUBMITTED",
+            "field": "label",
+            "defaultText": "Not submitted",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e6a-7e85-9626-50d26888d844",
+            "entityCode": "REVIEW_STATUS.PENDING_REVIEW",
+            "field": "label",
+            "defaultText": "Pending review",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e6f-7c58-ad44-45d5590e0f5b",
+            "entityCode": "REVIEW_STATUS.REJECTED",
+            "field": "label",
+            "defaultText": "Rejected",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f3c-72be-b681-b89ec9d02461",
+            "entityCode": "ROLE.PLATFORM_ADMIN",
+            "field": "label",
+            "defaultText": "Platform Admin",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f40-7c70-9cd9-240cef53bb06",
+            "entityCode": "ROLE.TECHNICIAN",
+            "field": "label",
+            "defaultText": "Technician",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f3e-7306-8632-83952f4422cb",
+            "entityCode": "ROLE.WORKSHOP_ADMIN",
+            "field": "label",
+            "defaultText": "Workshop Admin",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f47-7ea7-ae32-068b5f55c4dd",
+            "entityCode": "SEVERITY.MAJOR",
+            "field": "label",
+            "defaultText": "Major",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f43-777c-88ae-045c6e18a4d1",
+            "entityCode": "SEVERITY.MINOR",
+            "field": "label",
+            "defaultText": "Minor",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f45-7191-900d-befd1a1d07d0",
+            "entityCode": "SEVERITY.MODERATE",
+            "field": "label",
+            "defaultText": "Moderate",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f49-71b2-90df-4c95d2ea43e3",
+            "entityCode": "SEVERITY.SAFETY_CRITICAL",
+            "field": "label",
+            "defaultText": "Safety critical",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ea2-79bf-83cc-15e346602e8c",
+            "entityCode": "SYNC_STATUS.CONFLICT",
+            "field": "label",
+            "defaultText": "Conflict",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ea4-78f8-8979-0f2be83801eb",
+            "entityCode": "SYNC_STATUS.FAILED",
+            "field": "label",
+            "defaultText": "Failed",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e8d-71d0-bf55-a83176cfd3b6",
+            "entityCode": "SYNC_STATUS.OFFLINE",
+            "field": "label",
+            "defaultText": "Offline",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e8a-768e-bbe3-67af259d2eb7",
+            "entityCode": "SYNC_STATUS.ONLINE",
+            "field": "label",
+            "defaultText": "Online",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e9c-752d-a33e-15bc61b4e769",
+            "entityCode": "SYNC_STATUS.PENDING",
+            "field": "label",
+            "defaultText": "Pending sync",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8e9f-71c2-be46-54aec9fdcd12",
+            "entityCode": "SYNC_STATUS.SYNCING",
+            "field": "label",
+            "defaultText": "Syncing",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eaf-75c9-a263-f467be46d1bb",
+            "entityCode": "TEMPLATE_STATUS.DRAFT",
+            "field": "label",
+            "defaultText": "Draft",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eb1-7679-9897-9b64f89c3838",
+            "entityCode": "TEMPLATE_STATUS.PENDING_APPROVAL",
+            "field": "label",
+            "defaultText": "Pending approval",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eb4-7743-8f53-733cdf98e1f2",
+            "entityCode": "TEMPLATE_STATUS.PUBLISHED",
+            "field": "label",
+            "defaultText": "Published",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eb5-7a74-a50e-912eefa8617a",
+            "entityCode": "TEMPLATE_STATUS.RETIRED",
+            "field": "label",
+            "defaultText": "Retired",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f1e-7a28-94e9-afe077475b67",
+            "entityCode": "TRANSLATION_STATUS.DRAFT",
+            "field": "label",
+            "defaultText": "Draft",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f25-754a-95d0-17e090d2592a",
+            "entityCode": "TRANSLATION_STATUS.LIVE",
+            "field": "label",
+            "defaultText": "Live",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f28-75c4-8a14-080f40b0e49c",
+            "entityCode": "TRANSLATION_STATUS.RETIRED",
+            "field": "label",
+            "defaultText": "Retired",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f23-7fcb-a787-e4d2aed6b5da",
+            "entityCode": "TRANSLATION_STATUS.REVIEW",
+            "field": "label",
+            "defaultText": "In review",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f20-7f2d-8626-ad6dfa8fbad1",
+            "entityCode": "TRANSLATION_STATUS.TRANSLATING",
+            "field": "label",
+            "defaultText": "Translating",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f76-700e-98ef-1b6155b74bfe",
+            "entityCode": "UNIT.A",
+            "field": "label",
+            "defaultText": "A",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f7d-7b61-8f08-6dff31c33866",
+            "entityCode": "UNIT.BAR",
+            "field": "label",
+            "defaultText": "bar",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f77-7446-aa12-c8ea0acb9c4b",
+            "entityCode": "UNIT.CCA",
+            "field": "label",
+            "defaultText": "CCA",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f72-7eef-80cd-8f5525d0bcd3",
+            "entityCode": "UNIT.DEG_C",
+            "field": "label",
+            "defaultText": "C",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f7f-7fe0-8256-4eef8a9a05ee",
+            "entityCode": "UNIT.KM",
+            "field": "label",
+            "defaultText": "km",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f5f-7fd5-8a30-b291ceae41ce",
+            "entityCode": "UNIT.MM",
+            "field": "label",
+            "defaultText": "mm",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f7c-7b4d-9c95-7fa42e2c5d17",
+            "entityCode": "UNIT.NM",
+            "field": "label",
+            "defaultText": "Nm",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f74-7388-9f31-076441937239",
+            "entityCode": "UNIT.PERCENT",
+            "field": "label",
+            "defaultText": "%",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f70-7f52-8655-806be84e2845",
+            "entityCode": "UNIT.PSI",
+            "field": "label",
+            "defaultText": "psi",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f79-7b3d-a6c8-543832c0743f",
+            "entityCode": "UNIT.RPM",
+            "field": "label",
+            "defaultText": "rpm",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f6c-7449-b17a-bcec9f20db89",
+            "entityCode": "UNIT.UM",
+            "field": "label",
+            "defaultText": "um",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8f6e-7bc3-80c0-f672f6772986",
+            "entityCode": "UNIT.V",
+            "field": "label",
+            "defaultText": "V",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a7-7a59-9578-acf18867808e",
+            "entityCode": "URGENCY.IMMEDIATE",
+            "field": "label",
+            "defaultText": "Immediate",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40aa-79b1-94ce-22dc2bd36f4b",
+            "entityCode": "URGENCY.MONITOR",
+            "field": "label",
+            "defaultText": "Monitor",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a9-73b2-9e54-924b52095bc2",
+            "entityCode": "URGENCY.NEXT_SERVICE",
+            "field": "label",
+            "defaultText": "Next service",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40a8-7e06-923b-ac6639e29225",
+            "entityCode": "URGENCY.WITHIN_7_DAYS",
+            "field": "label",
+            "defaultText": "Within 7 days",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8eb8-706b-ba1a-aef5a62825e6",
+            "entityCode": "WORKSHOP_STATUS.ACTIVE",
+            "field": "label",
+            "defaultText": "Active",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ed8-7d6b-ab71-f7a4e64998e1",
+            "entityCode": "WORKSHOP_STATUS.DEPOT_HUB",
+            "field": "label",
+            "defaultText": "Depot hub",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ed9-7d60-8bc4-67c74983a75f",
+            "entityCode": "WORKSHOP_STATUS.DISABLED",
+            "field": "label",
+            "defaultText": "Disabled",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8edb-7308-819b-35222927bdfd",
+            "entityCode": "WORKSHOP_STATUS.DRAFT",
+            "field": "label",
+            "defaultText": "Draft",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ec4-7211-b631-9766dd4d3fa5",
+            "entityCode": "WORKSHOP_STATUS.INACTIVE",
+            "field": "label",
+            "defaultText": "Inactive",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ede-7e37-a2c6-7f68163a43ed",
+            "entityCode": "WORKSHOP_STATUS.PUBLISHED",
+            "field": "label",
+            "defaultText": "Published",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ed5-7f95-ba91-1c325321e9c6",
+            "entityCode": "WORKSHOP_STATUS.RETIRED",
+            "field": "label",
+            "defaultText": "Retired",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b62-8ec6-78ef-9a0c-1667e4c29f76",
+            "entityCode": "WORKSHOP_STATUS.STANDBY",
+            "field": "label",
+            "defaultText": "Standby",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40b4-7f36-920d-8859fc78213c",
+            "entityCode": "YES_NO.NO",
+            "field": "label",
+            "defaultText": "No",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "OPTION_VALUE",
+            "entityId": "01a22b6b-40b3-7caa-89b1-cffbd46e45f4",
+            "entityCode": "YES_NO.YES",
+            "field": "label",
+            "defaultText": "Yes",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          }
+        ]
+      },
+      {
+        "entityType": "TEMPLATE",
+        "total": 2,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "TEMPLATE",
+            "entityId": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+            "entityCode": "TPL-30-GCC",
+            "field": "name",
+            "defaultText": "Comprehensive 30-Point GCC Standard",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "TEMPLATE",
+            "entityId": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+            "entityCode": "TPL-30-GCC",
+            "field": "description",
+            "defaultText": "Full 6-category, 30-item inspection package.",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          }
+        ]
+      },
+      {
+        "entityType": "DOCUMENT_TYPE",
+        "total": 5,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "DOCUMENT_TYPE",
+            "entityId": "01a22b6b-4211-74b7-b6c2-fe23734d6d78",
+            "entityCode": "BATTERY_HEALTH",
+            "field": "name",
+            "defaultText": "Battery Health & Conductance Test",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "DOCUMENT_TYPE",
+            "entityId": "01a22b6b-4210-7dc4-bbdb-7975880fd3b0",
+            "entityCode": "ELECTRICAL_DIAGNOSTICS",
+            "field": "name",
+            "defaultText": "Electrical Diagnostics Report",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "DOCUMENT_TYPE",
+            "entityId": "01a22b6b-4211-7803-980a-91035ba61e1d",
+            "entityCode": "POST_ROAD_TEST",
+            "field": "name",
+            "defaultText": "Post-Road Test Performance",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "DOCUMENT_TYPE",
+            "entityId": "01a22b6b-4211-737d-bee4-b9732ca4bbca",
+            "entityCode": "PRE_TEST_DRIVE",
+            "field": "name",
+            "defaultText": "Pre-Test Drive Inspection",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          },
+          {
+            "entityType": "DOCUMENT_TYPE",
+            "entityId": "01a22b6b-4211-77e3-95a6-09534398e5ef",
+            "entityCode": "TYRE_ALIGNMENT",
+            "field": "name",
+            "defaultText": "Tyre Alignment & Laser Wear Analysis",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "ACTIVE"
+          }
+        ]
+      },
+      {
+        "entityType": "ISSUE_FIELD",
+        "total": 196,
+        "approved": 0,
+        "items": [
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c8-7305-8f98-b14ca56b76fe",
+            "entityCode": "BOD-GLS-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c7-7998-b460-994ceee22186",
+            "entityCode": "BOD-GLS-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c5-75da-a666-1761446f45e1",
+            "entityCode": "BOD-GLS-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c6-7c00-b21c-f27f95e5a162",
+            "entityCode": "BOD-GLS-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c7-7ff1-af42-75c6ff51ce2a",
+            "entityCode": "BOD-GLS-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c9-7f08-bf0f-74cf35703faf",
+            "entityCode": "BOD-GLS-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c0-7900-a7ab-f625ccadc13a",
+            "entityCode": "BOD-PNT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41bc-770a-bddf-8f81988307e7",
+            "entityCode": "BOD-PNT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41ba-79fd-8b9b-79f72e3f0af5",
+            "entityCode": "BOD-PNT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41bb-706c-9781-881f23080e54",
+            "entityCode": "BOD-PNT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41bc-7164-b939-ab5f8e9b2eeb",
+            "entityCode": "BOD-PNT-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41bf-7b7e-a2dc-6a37f1855c95",
+            "entityCode": "BOD-PNT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41c1-734a-876d-d7e5cfa32a02",
+            "entityCode": "BOD-PNT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4132-782b-a44a-0d388fa1f676",
+            "entityCode": "BOD-UND-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4130-7cb0-8357-08280a0a04fa",
+            "entityCode": "BOD-UND-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-412f-7f5a-80d6-6427628b3a54",
+            "entityCode": "BOD-UND-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4130-7a34-9d1e-6944bb24e10c",
+            "entityCode": "BOD-UND-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4131-75e0-9d73-bfe7e494f4d3",
+            "entityCode": "BOD-UND-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4134-7317-85e5-1d10ae9eeaba",
+            "entityCode": "BOD-UND-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4161-7e93-992c-838d2531f2b3",
+            "entityCode": "BRK-HYD-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-415f-721a-9137-d056b42d3599",
+            "entityCode": "BRK-HYD-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-415b-7d11-bd57-cdde73593bab",
+            "entityCode": "BRK-HYD-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-415e-759e-be15-cc6291d8bd81",
+            "entityCode": "BRK-HYD-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4160-7c10-89bc-c54915f46ea3",
+            "entityCode": "BRK-HYD-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4161-78c4-9293-c8234851b802",
+            "entityCode": "BRK-HYD-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4162-735d-bda5-f85e03c22555",
+            "entityCode": "BRK-HYD-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4149-7999-9f64-3b42e2e170ca",
+            "entityCode": "BRK-PAD-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4143-7e51-9433-ff692c9cc22e",
+            "entityCode": "BRK-PAD-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-413e-7c74-a54b-77090d4c5804",
+            "entityCode": "BRK-PAD-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-413f-79fa-a5b5-489e3dee0db2",
+            "entityCode": "BRK-PAD-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4147-7025-aad4-1fa1a5803cb6",
+            "entityCode": "BRK-PAD-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4148-7d01-a885-05a0a61b4d32",
+            "entityCode": "BRK-PAD-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4149-742a-b46b-5abf20daa95d",
+            "entityCode": "BRK-PAD-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4155-7c91-9b7a-aa50296c1f14",
+            "entityCode": "BRK-ROT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4153-7ebf-90dd-84551d4f3a11",
+            "entityCode": "BRK-ROT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4150-7a7c-bf23-71347488b7c8",
+            "entityCode": "BRK-ROT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4151-71da-a473-4c733730f178",
+            "entityCode": "BRK-ROT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4153-7ac6-bbce-01d3736b5efc",
+            "entityCode": "BRK-ROT-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4154-7bdd-ac00-6c7dbf751c95",
+            "entityCode": "BRK-ROT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4155-7f9f-a4c6-da7383e6354e",
+            "entityCode": "BRK-ROT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4196-708c-adc2-3e41cd67b6f8",
+            "entityCode": "ELE-ALT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4192-7c3b-b743-e3c0f88e763a",
+            "entityCode": "ELE-ALT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-418c-7a91-9ae6-742d57423bd5",
+            "entityCode": "ELE-ALT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-418d-7011-ba0e-075082641f5b",
+            "entityCode": "ELE-ALT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4193-7e39-941a-ad2302e94af5",
+            "entityCode": "ELE-ALT-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4195-7ceb-aacc-8a87f7a88654",
+            "entityCode": "ELE-ALT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4197-7c5a-9e00-30bd4bfb2448",
+            "entityCode": "ELE-ALT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4185-7dcd-9b64-056ffbce31f0",
+            "entityCode": "ELE-BAT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4181-752a-bc5b-672efc8bc63f",
+            "entityCode": "ELE-BAT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-417f-708f-8b2d-4a4f0021e598",
+            "entityCode": "ELE-BAT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4180-7080-a975-f51907be3170",
+            "entityCode": "ELE-BAT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4182-7d04-83f5-84fe3fb7602b",
+            "entityCode": "ELE-BAT-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4184-7e1d-9567-8cd6206e2c85",
+            "entityCode": "ELE-BAT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4186-7fa3-8293-7c44744e7fdb",
+            "entityCode": "ELE-BAT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41b3-7107-bef3-55fb8ebae8e0",
+            "entityCode": "ELE-INF-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41b0-73d1-85d5-8199bac1acba",
+            "entityCode": "ELE-INF-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41af-7b68-b8b2-8e8e8c34552f",
+            "entityCode": "ELE-INF-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41b0-7ddd-a6a7-617e8fbdf0c8",
+            "entityCode": "ELE-INF-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41b2-7657-9b2b-f22f4574d803",
+            "entityCode": "ELE-INF-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41b4-7acf-b3ab-0bcf0f64b8c3",
+            "entityCode": "ELE-INF-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41aa-7ffe-98a7-df9c42e2be86",
+            "entityCode": "ELE-LGT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41a8-719e-bb53-967a6cd965d1",
+            "entityCode": "ELE-LGT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41a4-76e4-936f-f6a9c0873639",
+            "entityCode": "ELE-LGT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41a6-7cce-9c1e-af55ff11b5f2",
+            "entityCode": "ELE-LGT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41a9-7d4e-b57e-0227fcf490c6",
+            "entityCode": "ELE-LGT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41aa-7b24-b3f6-1107e9108b7f",
+            "entityCode": "ELE-LGT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40f9-77d3-b00b-30d066dc1da3",
+            "entityCode": "ENG-BEL-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40f7-74cd-8ee9-6cb70596585e",
+            "entityCode": "ENG-BEL-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40f4-7016-ba47-68b5dbec7d79",
+            "entityCode": "ENG-BEL-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40f5-7d7f-a034-38da616e8d0b",
+            "entityCode": "ENG-BEL-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40f8-7e4b-8df1-8092516d4f92",
+            "entityCode": "ENG-BEL-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40fa-76c9-9361-bbc00e4a6910",
+            "entityCode": "ENG-BEL-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40ed-744f-93c1-becbeeb3eda5",
+            "entityCode": "ENG-CLT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e9-771b-9c51-8bcb8bb1f3d0",
+            "entityCode": "ENG-CLT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e7-7e35-b4d1-4995715acb38",
+            "entityCode": "ENG-CLT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e8-7838-9ae5-b79cb382b452",
+            "entityCode": "ENG-CLT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40eb-7857-ba77-12137fc2b548",
+            "entityCode": "ENG-CLT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40ee-73cc-91e9-cd7fab1bf341",
+            "entityCode": "ENG-CLT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4101-71d4-aecd-fd864d309d1d",
+            "entityCode": "ENG-EXH-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4100-745d-8490-0f7775dac3b5",
+            "entityCode": "ENG-EXH-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40fe-7648-a399-8dea3cafb3a3",
+            "entityCode": "ENG-EXH-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40ff-7151-b43e-10973cd66e28",
+            "entityCode": "ENG-EXH-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4100-7a49-95ea-f2fdb091fb67",
+            "entityCode": "ENG-EXH-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4103-77bd-a96c-58c607d002c3",
+            "entityCode": "ENG-EXH-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40d7-7c47-8458-f08e056f4c45",
+            "entityCode": "ENG-FLT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40d3-753b-8aab-9e48113d7cdd",
+            "entityCode": "ENG-FLT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40d0-735a-8aaf-f15fb7d5daa7",
+            "entityCode": "ENG-FLT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40d1-738f-a50f-4300eb1d1448",
+            "entityCode": "ENG-FLT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40d5-7e47-8cde-5829697ff805",
+            "entityCode": "ENG-FLT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40d8-78ee-a4fc-469adf57bacc",
+            "entityCode": "ENG-FLT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b74-9481-71e4-b4ef-35e7b53ae646",
+            "entityCode": "ENG-OIL-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40ca-7081-831e-41debd3b5765",
+            "entityCode": "ENG-OIL-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40c8-7a0e-a3a7-9355e1cc13f9",
+            "entityCode": "ENG-OIL-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b74-947e-7cf5-b8c7-5cf184c28ff3",
+            "entityCode": "ENG-OIL-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40c2-7d6a-a95d-8b81d1a27c6d",
+            "entityCode": "ENG-OIL-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b74-947b-7b09-8fa7-797e21965fa5",
+            "entityCode": "ENG-OIL-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40c6-73a1-a3c0-8c915774c1a2",
+            "entityCode": "ENG-OIL-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b74-947d-724c-a9b5-018dff672a91",
+            "entityCode": "ENG-OIL-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40c9-7cc0-aa7d-76dc74c0e580",
+            "entityCode": "ENG-OIL-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b74-947f-7209-85df-ce064b37bfda",
+            "entityCode": "ENG-OIL-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40cb-79af-8fb2-e3990caa1586",
+            "entityCode": "ENG-OIL-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b74-9482-7a55-bdab-4e7a945f230a",
+            "entityCode": "ENG-OIL-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "DRAFT"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d4-7774-9281-cf78ef306d14",
+            "entityCode": "INT-AC-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d2-746e-8641-ecc90cd1abd7",
+            "entityCode": "INT-AC-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41cf-7432-810d-37039d907da9",
+            "entityCode": "INT-AC-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d0-7674-a3bb-e7e392d8f508",
+            "entityCode": "INT-AC-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d3-7579-9430-5d82ab82a86f",
+            "entityCode": "INT-AC-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d3-767d-ad8b-32c42910579b",
+            "entityCode": "INT-AC-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d5-7b8f-a96b-4a5ccd6bc24b",
+            "entityCode": "INT-AC-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41e7-7ba4-a18d-79f56287d178",
+            "entityCode": "INT-ROF-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41e5-7d5e-94cc-95890611d90e",
+            "entityCode": "INT-ROF-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41e2-7b92-a9f5-ca871a1af832",
+            "entityCode": "INT-ROF-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41e4-7035-ae3a-5b8ad0c062e6",
+            "entityCode": "INT-ROF-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41e6-7ca9-a75e-b9c43ae640f0",
+            "entityCode": "INT-ROF-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41e7-7927-a3cf-7200ffeb080a",
+            "entityCode": "INT-ROF-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41dd-7054-ae8f-44a473134de3",
+            "entityCode": "INT-SFT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41db-7a50-873b-5f976d4c861e",
+            "entityCode": "INT-SFT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41d9-7a4a-b4b1-578e38cf90f8",
+            "entityCode": "INT-SFT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41da-7857-843b-d5945d1d033a",
+            "entityCode": "INT-SFT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41dc-7ebb-b297-23d90381e6d2",
+            "entityCode": "INT-SFT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41de-7838-9189-d27e1ab9bc1d",
+            "entityCode": "INT-SFT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-419f-7e11-8b06-0b4c8b7258f4",
+            "entityCode": "OBD-SCN-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-419e-70d6-a237-2a19f2ddd289",
+            "entityCode": "OBD-SCN-01.DTC_CODE",
+            "field": "label",
+            "defaultText": "DTC Code",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-419d-7357-9380-5978aeaaa509",
+            "entityCode": "OBD-SCN-01.DTC_COUNT",
+            "field": "label",
+            "defaultText": "DTC Count",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-419b-7b44-864e-794bd57b5895",
+            "entityCode": "OBD-SCN-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-419c-7c00-83a9-00ac8028de4a",
+            "entityCode": "OBD-SCN-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-419e-7b48-bd67-6361aacfa9cb",
+            "entityCode": "OBD-SCN-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41a1-7071-9208-554637dc5098",
+            "entityCode": "OBD-SCN-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4205-7342-9616-121fecf63756",
+            "entityCode": "ROA-ALN-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4204-7d09-8216-9c8daa10a912",
+            "entityCode": "ROA-ALN-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4200-7b06-b72d-dd76c03d65a9",
+            "entityCode": "ROA-ALN-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4202-7a4b-9e99-2c09311a90eb",
+            "entityCode": "ROA-ALN-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4205-7527-a228-456b3a2f53ad",
+            "entityCode": "ROA-ALN-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4206-716c-a810-5ec448c8d5e5",
+            "entityCode": "ROA-ALN-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-420e-7b1b-bc47-96166a077c95",
+            "entityCode": "ROA-BRK-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-420c-75d0-b3cd-6a2ffca8d87c",
+            "entityCode": "ROA-BRK-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-420a-79f4-86fe-ca67e196696b",
+            "entityCode": "ROA-BRK-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-420b-723a-913d-4dcef9f5b39a",
+            "entityCode": "ROA-BRK-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-420d-7a45-9505-f0d4f5cd6ca6",
+            "entityCode": "ROA-BRK-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-420f-7ad6-8885-739ba9edc0bd",
+            "entityCode": "ROA-BRK-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f3-70ba-b08f-21641c4a34b4",
+            "entityCode": "ROA-STR-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f1-7f8c-9090-67edbc851160",
+            "entityCode": "ROA-STR-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41ee-76ab-b74a-9627aaa0ac8f",
+            "entityCode": "ROA-STR-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f0-7dd7-a13d-f85e77b68588",
+            "entityCode": "ROA-STR-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f2-76b0-a4b0-43ec83ac726f",
+            "entityCode": "ROA-STR-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f2-7e30-9f07-8373d0fce25a",
+            "entityCode": "ROA-STR-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f4-7fdf-935c-942a61fd01b4",
+            "entityCode": "ROA-STR-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41fc-76db-a866-347ead0ef9f2",
+            "entityCode": "ROA-TRN-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41fa-7027-b1c0-4811034b032a",
+            "entityCode": "ROA-TRN-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f8-712f-ae1a-f483436d72e3",
+            "entityCode": "ROA-TRN-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41f9-7e8e-a144-bd8b621d7d68",
+            "entityCode": "ROA-TRN-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41fb-76fe-8370-69c1c061e13c",
+            "entityCode": "ROA-TRN-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-41fd-7a66-b48f-625186a702a1",
+            "entityCode": "ROA-TRN-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-411f-7a3b-9a9a-f36851363b6b",
+            "entityCode": "STR-RCK-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-411d-7a08-a3e1-bfc07a0e5c42",
+            "entityCode": "STR-RCK-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-411c-77d7-a574-72e3ccf9be7d",
+            "entityCode": "STR-RCK-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-411d-7974-b95d-a32624262092",
+            "entityCode": "STR-RCK-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-411e-77a8-8a70-878f961a4132",
+            "entityCode": "STR-RCK-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4120-7cc9-963e-63305cb2e648",
+            "entityCode": "STR-RCK-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-412a-7ce7-8b36-1de3564c02a6",
+            "entityCode": "SUS-CTL-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4128-734c-8750-6b4011996b19",
+            "entityCode": "SUS-CTL-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4125-7c7d-948c-7ec1c1ab13ab",
+            "entityCode": "SUS-CTL-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4127-7bab-b347-fbe454b08f05",
+            "entityCode": "SUS-CTL-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4129-7ce8-b4af-a485738cbde3",
+            "entityCode": "SUS-CTL-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-412b-736c-9a89-558b46dceee9",
+            "entityCode": "SUS-CTL-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-410b-7e33-b93b-c01f3d129fde",
+            "entityCode": "SUS-FRT-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-410a-7a30-b36d-17e02210b0a0",
+            "entityCode": "SUS-FRT-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4107-73d5-b601-26cf52a58912",
+            "entityCode": "SUS-FRT-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4109-7291-8688-c0d8d8567372",
+            "entityCode": "SUS-FRT-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-410b-7bc1-a627-4626dc7a0d48",
+            "entityCode": "SUS-FRT-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-410c-7083-8b1d-d449574bd12b",
+            "entityCode": "SUS-FRT-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4116-70d7-ad4b-4357d7d0268b",
+            "entityCode": "SUS-REA-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4113-7ab2-8653-4071feb81e71",
+            "entityCode": "SUS-REA-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4111-7547-846a-8db56441e23c",
+            "entityCode": "SUS-REA-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4112-73ac-8611-73e4fe77606d",
+            "entityCode": "SUS-REA-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4114-717c-a7dd-2c5c5525f894",
+            "entityCode": "SUS-REA-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4117-738b-8080-9fe2a7f0ac87",
+            "entityCode": "SUS-REA-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e2-72c6-9ce2-b4b9c60f5df1",
+            "entityCode": "TRN-FLU-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e0-7b1b-98b2-1e8dbb83be74",
+            "entityCode": "TRN-FLU-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40dd-7ced-a06c-52c978b3d5b7",
+            "entityCode": "TRN-FLU-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40df-7e50-9cbb-367d78d08f83",
+            "entityCode": "TRN-FLU-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e1-7cdc-928f-711c36c5870b",
+            "entityCode": "TRN-FLU-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-40e3-73f5-b04e-361b52d63c40",
+            "entityCode": "TRN-FLU-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4179-7ab0-b0c3-ae6d749554fc",
+            "entityCode": "TYRE-CND-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4177-7e91-9008-c8de84907c93",
+            "entityCode": "TYRE-CND-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4174-7b71-8d42-2822054ffd19",
+            "entityCode": "TYRE-CND-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4175-7da2-a72d-4b111fcd6002",
+            "entityCode": "TYRE-CND-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4178-786b-b494-f203e51e4562",
+            "entityCode": "TYRE-CND-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4179-7ab3-9d10-feb5d6f4c08f",
+            "entityCode": "TYRE-CND-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-416f-7f06-a4b6-8d49b475c72d",
+            "entityCode": "TYRE-SET-01.ACTION",
+            "field": "label",
+            "defaultText": "Recommended Action",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-416c-74ec-af64-502ac0f10c87",
+            "entityCode": "TYRE-SET-01.COMPONENT",
+            "field": "label",
+            "defaultText": "Component",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4168-7ecd-902c-1952e44b83e8",
+            "entityCode": "TYRE-SET-01.ISSUE_TYPE",
+            "field": "label",
+            "defaultText": "Issue Type",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-416a-789d-8fe3-3bb3c941e4e2",
+            "entityCode": "TYRE-SET-01.LOCATION",
+            "field": "label",
+            "defaultText": "Location",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-416d-7499-96f2-6baa03bbf3ff",
+            "entityCode": "TYRE-SET-01.MEASUREMENT",
+            "field": "label",
+            "defaultText": "Measured Value",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-416e-7c59-94e6-796215bbc2c6",
+            "entityCode": "TYRE-SET-01.SEVERITY",
+            "field": "label",
+            "defaultText": "Severity",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          },
+          {
+            "entityType": "ISSUE_FIELD",
+            "entityId": "01a22b6b-4170-797d-8744-f4c575aedcf9",
+            "entityCode": "TYRE-SET-01.URGENCY",
+            "field": "label",
+            "defaultText": "Urgency",
+            "text": null,
+            "status": "MISSING",
+            "contentStatus": "PUBLISHED"
+          }
+        ]
+      }
+    ]
+  }
+}

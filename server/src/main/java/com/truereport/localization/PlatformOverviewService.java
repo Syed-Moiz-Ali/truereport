@@ -12,6 +12,7 @@ import com.truereport.localization.api.OverviewDtos.RecentActivityDto;
 import com.truereport.localization.api.OverviewDtos.ReportsSummaryDto;
 import com.truereport.localization.api.OverviewDtos.StaffSummaryDto;
 import com.truereport.localization.api.OverviewDtos.WorkshopsSummaryDto;
+import com.truereport.shared.time.InstantTimes;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -107,7 +108,7 @@ public class PlatformOverviewService {
                         string(row.get("entity_type")),
                         string(row.get("entity_id")),
                         string(row.get("actor_user_id")),
-                        string(row.get("occurred_at"))));
+                        activityTime(row.get("occurred_at"))));
             }
             return result;
         } catch (RuntimeException ex) {
@@ -136,13 +137,30 @@ public class PlatformOverviewService {
         return new AlertFacts(!healthy, languageCodes, failedDocuments, unpublished);
     }
 
+    private static String activityTime(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof java.time.LocalDateTime dateTime) {
+            return InstantTimes.formatUtc(dateTime);
+        }
+        if (value instanceof java.sql.Timestamp timestamp) {
+            return InstantTimes.formatUtc(timestamp.toLocalDateTime());
+        }
+        try {
+            return InstantTimes.formatUtc(InstantTimes.parseLenientUtc(value.toString()));
+        } catch (RuntimeException exception) {
+            return value.toString();
+        }
+    }
+
     private List<AlertDto> alerts(AlertFacts facts) {
         List<AlertDto> alerts = new ArrayList<>();
         if (facts.checklistIncomplete()) {
             alerts.add(new AlertDto(
                     "warning",
-                    "Checklist configuration needs attention",
-                    "One or more configuration health checks are failing. Review the checklist health console.",
+                    "Namespaces missing EN/AR content",
+                    "Some namespaces are missing English or Arabic content. Review the checklist health console for details; configuration health checks are reported separately.",
                     "/checklist/health",
                     "dashboard.alert.checklist.title",
                     "dashboard.alert.checklist.body",

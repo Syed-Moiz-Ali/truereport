@@ -1,5 +1,6 @@
 import 'package:auth/auth.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
@@ -122,16 +123,49 @@ final evidenceCaptureServiceProvider = Provider<EvidenceCaptureService>(
   (ref) => EvidenceCaptureService(),
 );
 
-/// The job's single report-cover photo, or null when the server answers 404.
+/// The job's single report-cover photo, or null when the server has none.
+///
+/// The summary already tells us whether a photo exists (QD-3), so jobs
+/// without one never fire a request that can only 404. The 404-to-null
+/// mapping below stays as the offline/delete-race fallback.
 final vehiclePhotoProvider = FutureProvider.autoDispose
-    .family<VehiclePhoto?, String>((ref, jobId) {
+    .family<VehiclePhoto?, String>((ref, jobId) async {
+      try {
+        final summary = await ref.watch(
+          technicianSummaryProvider(jobId).future,
+        );
+        if (!summary.hasVehiclePhoto) {
+          return null;
+        }
+      } catch (_) {
+        // Offline or summary unavailable: fall through to the direct fetch,
+        // which still maps a missing photo to null.
+      }
       return ref.watch(technicianApiProvider).getVehiclePhoto(jobId);
     });
 
-/// Bytes for the hub thumbnail. Only read when [vehiclePhotoProvider] has one.
+/// Bytes for the hub thumbnail. Gated on [vehiclePhotoProvider] (QD-3/QD-6):
+/// jobs without a photo never fire the content request, and a 404 (delete
+/// race) maps to empty so the console stays quiet. Only a real photo renders
+/// bytes; missing stays as the placeholder icon.
 final vehiclePhotoContentProvider = FutureProvider.autoDispose
-    .family<List<int>, String>((ref, jobId) {
-      return ref.watch(technicianApiProvider).vehiclePhotoContent(jobId);
+    .family<List<int>, String>((ref, jobId) async {
+      final photo = await ref.watch(vehiclePhotoProvider(jobId).future);
+      if (photo == null) {
+        return const <int>[];
+      }
+      try {
+        return await ref
+            .watch(technicianApiProvider)
+            .vehiclePhotoContent(jobId);
+      } on AppFailure catch (error) {
+        // 404 here only means the photo vanished between the metadata and
+        // content reads (delete race); stay quiet and show the placeholder.
+        if (error.statusCode == 404) {
+          return const <int>[];
+        }
+        rethrow;
+      }
     });
 
 final technicianSummaryProvider = FutureProvider.autoDispose

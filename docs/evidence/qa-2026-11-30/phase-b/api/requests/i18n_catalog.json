@@ -1,0 +1,323 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/languages/catalog",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "code": "ar",
+      "name": "Arabic",
+      "nativeName": "\u0627\u0644\u0639\u0631\u0628\u064a\u0629",
+      "direction": "rtl",
+      "added": false
+    },
+    {
+      "code": "bg",
+      "name": "Bulgarian",
+      "nativeName": "\u0411\u044a\u043b\u0433\u0430\u0440\u0441\u043a\u0438",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "bn",
+      "name": "Bengali",
+      "nativeName": "\u09ac\u09be\u0982\u09b2\u09be",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ca",
+      "name": "Catalan",
+      "nativeName": "Catal\u00e0",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "cs",
+      "name": "Czech",
+      "nativeName": "\u010ce\u0161tina",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "da",
+      "name": "Danish",
+      "nativeName": "Dansk",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "de",
+      "name": "German",
+      "nativeName": "Deutsch",
+      "direction": "ltr",
+      "added": true
+    },
+    {
+      "code": "el",
+      "name": "Greek",
+      "nativeName": "\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "nativeName": "English",
+      "direction": "ltr",
+      "added": true
+    },
+    {
+      "code": "es",
+      "name": "Spanish",
+      "nativeName": "Espa\u00f1ol",
+      "direction": "ltr",
+      "added": true
+    },
+    {
+      "code": "et",
+      "name": "Estonian",
+      "nativeName": "Eesti",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "fa",
+      "name": "Persian",
+      "nativeName": "\u0641\u0627\u0631\u0633\u06cc",
+      "direction": "rtl",
+      "added": false
+    },
+    {
+      "code": "fi",
+      "name": "Finnish",
+      "nativeName": "Suomi",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "fr",
+      "name": "French",
+      "nativeName": "Fran\u00e7ais",
+      "direction": "ltr",
+      "added": true
+    },
+    {
+      "code": "he",
+      "name": "Hebrew",
+      "nativeName": "\u05e2\u05d1\u05e8\u05d9\u05ea",
+      "direction": "rtl",
+      "added": false
+    },
+    {
+      "code": "hi",
+      "name": "Hindi",
+      "nativeName": "\u0939\u093f\u0928\u094d\u0926\u0940",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "hr",
+      "name": "Croatian",
+      "nativeName": "Hrvatski",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "hu",
+      "name": "Hungarian",
+      "nativeName": "Magyar",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "id",
+      "name": "Indonesian",
+      "nativeName": "Bahasa Indonesia",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "it",
+      "name": "Italian",
+      "nativeName": "Italiano",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ja",
+      "name": "Japanese",
+      "nativeName": "\u65e5\u672c\u8a9e",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ko",
+      "name": "Korean",
+      "nativeName": "\ud55c\uad6d\uc5b4",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "lt",
+      "name": "Lithuanian",
+      "nativeName": "Lietuvi\u0173",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "lv",
+      "name": "Latvian",
+      "nativeName": "Latvie\u0161u",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ms",
+      "name": "Malay",
+      "nativeName": "Bahasa Melayu",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "nl",
+      "name": "Dutch",
+      "nativeName": "Nederlands",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "no",
+      "name": "Norwegian",
+      "nativeName": "Norsk",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "pl",
+      "name": "Polish",
+      "nativeName": "Polski",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese",
+      "nativeName": "Portugu\u00eas",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "pt-BR",
+      "name": "Portuguese (Brazil)",
+      "nativeName": "Portugu\u00eas (Brasil)",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ro",
+      "name": "Romanian",
+      "nativeName": "Rom\u00e2n\u0103",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ru",
+      "name": "Russian",
+      "nativeName": "\u0420\u0443\u0441\u0441\u043a\u0438\u0439",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "sk",
+      "name": "Slovak",
+      "nativeName": "Sloven\u010dina",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "sl",
+      "name": "Slovenian",
+      "nativeName": "Sloven\u0161\u010dina",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "sr",
+      "name": "Serbian",
+      "nativeName": "\u0421\u0440\u043f\u0441\u043a\u0438",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "sv",
+      "name": "Swedish",
+      "nativeName": "Svenska",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "sw",
+      "name": "Swahili",
+      "nativeName": "Kiswahili",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ta",
+      "name": "Tamil",
+      "nativeName": "\u0ba4\u0bae\u0bbf\u0bb4\u0bcd",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "th",
+      "name": "Thai",
+      "nativeName": "\u0e44\u0e17\u0e22",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "tr",
+      "name": "Turkish",
+      "nativeName": "T\u00fcrk\u00e7e",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "uk",
+      "name": "Ukrainian",
+      "nativeName": "\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "ur",
+      "name": "Urdu",
+      "nativeName": "\u0627\u0631\u062f\u0648",
+      "direction": "rtl",
+      "added": false
+    },
+    {
+      "code": "vi",
+      "name": "Vietnamese",
+      "nativeName": "Ti\u1ebfng Vi\u1ec7t",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "zh",
+      "name": "Chinese (Simplified)",
+      "nativeName": "\u7b80\u4f53\u4e2d\u6587",
+      "direction": "ltr",
+      "added": false
+    },
+    {
+      "code": "zh-Hant",
+      "name": "Chinese (Traditional)",
+      "nativeName": "\u7e41\u9ad4\u4e2d\u6587",
+      "direction": "ltr",
+      "added": false
+    }
+  ]
+}

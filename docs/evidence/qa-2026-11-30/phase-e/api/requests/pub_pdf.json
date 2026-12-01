@@ -1,0 +1,14 @@
+{
+  "path": "pdf",
+  "status": 200,
+  "headers": {
+    "Content-Type": "application/pdf",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Disposition": "attachment; filename=\"inspection-report.pdf\""
+  },
+  "bodyHead": "%PDF-1.4\n%\ufffd\ufffd\ufffd\ufffd\n1 0 obj\n<</Title (Vehicle inspection report)\n/Creator (Mozilla/5.0 \\(Windows NT 10.0; Win64; x64\\) AppleWebKit/537.36 \\(KHTML, like Gecko\\) HeadlessChrome/158.0.0.0 Safari/537.36)\n/Prod"
+}

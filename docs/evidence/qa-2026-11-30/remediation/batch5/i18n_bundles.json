@@ -1,0 +1,154 @@
+{
+  "clients": {
+    "platform_admin": {
+      "en": {
+        "status": 200,
+        "keys": 2688,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": []
+      },
+      "es": {
+        "status": 200,
+        "keys": 2688,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": []
+      },
+      "fr": {
+        "status": 200,
+        "keys": 2688,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": []
+      },
+      "de": {
+        "status": 200,
+        "keys": 2688,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": []
+      }
+    },
+    "workshop_admin": {
+      "en": {
+        "status": 200,
+        "keys": 3014,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.workshop_admin.dashDecisionWaiting",
+          "catalogs.workshop_admin.dashFloorTotal",
+          "catalogs.workshop_admin.dashJobsCount",
+          "catalogs.workshop_admin.technicianDetectedCount",
+          "catalogs.workshop_admin.technicianSyncAttempts"
+        ]
+      },
+      "es": {
+        "status": 200,
+        "keys": 3014,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.workshop_admin.dashDecisionWaiting",
+          "catalogs.workshop_admin.dashFloorTotal",
+          "catalogs.workshop_admin.dashJobsCount",
+          "catalogs.workshop_admin.technicianDetectedCount",
+          "catalogs.workshop_admin.technicianSyncAttempts"
+        ]
+      },
+      "fr": {
+        "status": 200,
+        "keys": 3014,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.workshop_admin.dashDecisionWaiting",
+          "catalogs.workshop_admin.dashFloorTotal",
+          "catalogs.workshop_admin.dashJobsCount",
+          "catalogs.workshop_admin.technicianDetectedCount",
+          "catalogs.workshop_admin.technicianSyncAttempts"
+        ]
+      },
+      "de": {
+        "status": 200,
+        "keys": 3014,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.workshop_admin.dashDecisionWaiting",
+          "catalogs.workshop_admin.dashFloorTotal",
+          "catalogs.workshop_admin.dashJobsCount",
+          "catalogs.workshop_admin.technicianDetectedCount",
+          "catalogs.workshop_admin.technicianSyncAttempts"
+        ]
+      }
+    },
+    "technician": {
+      "en": {
+        "status": 200,
+        "keys": 3250,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.technician.dashDecisionWaiting",
+          "catalogs.technician.dashFloorTotal",
+          "catalogs.technician.technicianBlockersToResolve",
+          "catalogs.technician.technicianDetectedCount",
+          "catalogs.technician.technicianSummaryReviewItems"
+        ]
+      },
+      "es": {
+        "status": 200,
+        "keys": 3250,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.technician.dashDecisionWaiting",
+          "catalogs.technician.dashFloorTotal",
+          "catalogs.technician.technicianDetectedCount",
+          "catalogs.technician.technicianSummaryReviewItems",
+          "catalogs.technician.technicianSyncAttempts"
+        ]
+      },
+      "fr": {
+        "status": 200,
+        "keys": 3250,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.technician.dashDecisionWaiting",
+          "catalogs.technician.dashFloorTotal",
+          "catalogs.technician.technicianDetectedCount",
+          "catalogs.technician.technicianSummaryReviewItems",
+          "catalogs.technician.technicianSyncAttempts"
+        ]
+      },
+      "de": {
+        "status": 200,
+        "keys": 3250,
+        "missing_vs_en": 0,
+        "empty": 0,
+        "leaked": [],
+        "rawish": [
+          "catalogs.technician.dashDecisionWaiting",
+          "catalogs.technician.dashFloorTotal",
+          "catalogs.technician.technicianBlockersToResolve",
+          "catalogs.technician.technicianDetectedCount",
+          "catalogs.technician.technicianSummaryReviewItems"
+        ]
+      }
+    }
+  }
+}

@@ -29,6 +29,15 @@ DateTime? dubaiWallTime(String? raw) => WorkshopClock.wallTime(raw);
 String formatInstant(BuildContext context, String? raw) =>
     WorkshopClock.formatInstant(context, raw, fallback: raw?.trim() ?? '');
 
+/// Scheduled/appointment variant with an explicit zone label (`10:00 GST`);
+/// falls back to the raw value when unparseable.
+String formatInstantWithZone(BuildContext context, String? raw) =>
+    WorkshopClock.formatInstantWithZone(
+      context,
+      raw,
+      fallback: raw?.trim() ?? '',
+    );
+
 /// Locale-aware integer formatting, Western digits.
 String formatNumber(BuildContext context, num value) {
   final locale = Localizations.localeOf(context).toString();

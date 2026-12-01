@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users",
+  "status": 200,
+  "request": {
+    "email": "qa.adminC2+20261130074618@truereport.test",
+    "displayName": "QA Admin C2",
+    "temporaryPassword": "QaTest#2026!",
+    "role": "WORKSHOP_ADMIN",
+    "workshopId": "01a22b74-0fbe-7301-9bf4-ea39ebd2b9b8"
+  },
+  "response": {
+    "userId": "01a22b75-23ad-7cf5-95a9-487e5d2e6854",
+    "displayName": "QA Admin C2",
+    "email": "qa.adminC2+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "WORKSHOP_ADMIN",
+    "status": "ACTIVE",
+    "workshopId": "01a22b74-0fbe-7301-9bf4-ea39ebd2b9b8",
+    "primary": true
+  }
+}

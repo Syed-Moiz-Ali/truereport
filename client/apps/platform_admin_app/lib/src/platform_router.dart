@@ -1,5 +1,5 @@
 import 'package:auth/auth.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -203,6 +203,10 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/signin',
     refreshListenable: refresh,
+    // QB-6: unknown routes render an explicit 404 with a way home instead of
+    // an indefinite blank loader.
+    errorBuilder: (context, state) =>
+        _PlatformNotFoundPage(location: state.uri.path),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       if (auth.isLoading && !auth.hasError) {
@@ -234,5 +238,39 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
 
 final platformRouter = GoRouter(
   initialLocation: '/signin',
+  errorBuilder: (context, state) =>
+      _PlatformNotFoundPage(location: state.uri.path),
   routes: _buildRoutes(),
 );
+
+/// QB-6 404: unknown platform route with a way home.
+class _PlatformNotFoundPage extends StatelessWidget {
+  const _PlatformNotFoundPage({required this.location});
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('TrueReport')),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('404', style: TextStyle(fontSize: 32)),
+              const SizedBox(height: 8),
+              Text('Page not found\n$location', textAlign: TextAlign.center),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => context.go('/dashboard'),
+                child: const Text('Back to dashboard'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

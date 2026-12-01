@@ -712,6 +712,7 @@
   "commonOf" : "de",
   "commonPrevious" : "Anterior",
   "commonNext" : "Siguiente",
+  "jobsDuplicateVinWarning": "Este VIN ya está en otro trabajo de este taller. Se permiten repeticiones; verifique que sea el mismo vehículo.",
   "jobsEmpty" : "No hay empleos encontrados",
   "jobsCreateTitle" : "Crear trabajo",
   "jobsCreateStepCustomer" : "Cliente",

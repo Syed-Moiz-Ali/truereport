@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/items/01a22b6b-40b8-7580-ada9-0699cd1b289f/versions/01a22b6b-40b8-71dd-a008-156a23c22ccc/evidence-rules",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "resultCode": "ATTENTION_RECOMMENDED",
+      "minPhotos": 1,
+      "minVideos": 1,
+      "minNotesChars": 15,
+      "requiredEvidenceType": "PHOTO"
+    },
+    {
+      "resultCode": "DEFECT_FOUND",
+      "minPhotos": 2,
+      "minVideos": 1,
+      "minNotesChars": 15,
+      "requiredEvidenceType": "PHOTO"
+    },
+    {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "minPhotos": 1,
+      "minVideos": 1,
+      "minNotesChars": 0,
+      "requiredEvidenceType": "PHOTO"
+    }
+  ]
+}

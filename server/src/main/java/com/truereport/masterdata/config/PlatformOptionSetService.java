@@ -164,8 +164,19 @@ public class PlatformOptionSetService {
         if (set.codeLocked()) {
             throw codesLocked();
         }
-        OptionValueDto existing = repository.findValue(valueId).orElseThrow(ApiException::notFound);
-        if (repository.valueInUse(valueId)) {
+        // QB-3 additive alias (D6): the path segment accepts either the value
+        // ID (kept) or its code. Codes are resolved within the set so
+        // `/values/QA-V-001/retire` works alongside `/values/{id}/retire`.
+        OptionValueDto existing = repository.findValue(valueId).orElse(null);
+        if (existing == null && valueId != null) {
+            existing = repository.findValueByCode(setId, valueId.trim().toUpperCase(Locale.ROOT))
+                    .orElse(null);
+        }
+        if (existing == null) {
+            throw ApiException.notFound();
+        }
+        String resolvedId = existing.id();
+        if (repository.valueInUse(resolvedId)) {
             if (replacementCode == null || replacementCode.isBlank()) {
                 throw ApiException.conflict("OPTION_IN_USE",
                         "Option value is in use; provide a replacement code before retiring");
@@ -173,11 +184,11 @@ public class PlatformOptionSetService {
             OptionValueDto replacement = repository.findValueByCode(setId, replacementCode)
                     .orElseThrow(() -> ApiException.unprocessable("OPTION_REPLACEMENT_NOT_FOUND",
                             "Replacement option value was not found"));
-            repository.replaceInUse(valueId, replacement.id());
+            repository.replaceInUse(resolvedId, replacement.id());
         }
-        repository.retireValue(valueId);
-        OptionValueDto updated = repository.findValue(valueId).orElse(existing);
-        audit.record(actor, "OPTION_VALUE_RETIRED", "OPTION_VALUE", valueId, existing, updated, null, http);
+        repository.retireValue(resolvedId);
+        OptionValueDto updated = repository.findValue(resolvedId).orElse(existing);
+        audit.record(actor, "OPTION_VALUE_RETIRED", "OPTION_VALUE", resolvedId, existing, updated, null, http);
         return updated;
     }
 

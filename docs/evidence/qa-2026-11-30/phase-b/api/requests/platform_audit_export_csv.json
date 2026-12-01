@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/audit-events/export",
+  "status": 200,
+  "request": null,
+  "response": "id,action,entityType,entityId,actorRole,occurredAt,reasonCode,metadataJson\n01a22b79-dcd1-792f-b92f-828807be4608,WORKSHOP_REGISTERED,WORKSHOP,01a22b79-dcd1-7e4f-bf24-36641a600a8c,PLATFORM_ADMIN,2026-11-30T13:32:16,,\"{\"\"name\"\":\"\"QA Workshop C\"\",\"\"status\"\":\"\"ACTIVE\"\",\"\"branchName\"\":\"\"QA Bay C\"\",\"\"contactEmail\"\":\"\"qa.workshopC@truereport.test\"\"}\"\n01a22b79-dcea-7fa8-85a1-9c2399ae116c,WORKSHOP_UPDATED,W"
+}

@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/reactivate",
+  "status": 409,
+  "request": {
+    "reason": "QA disposable reactivate test"
+  },
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/reactivate",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/account_not_disabled",
+    "code": "ACCOUNT_NOT_DISABLED",
+    "messageKey": "error.conflict",
+    "traceId": "355aa0cf-8d9b-42c5-8373-031ffd2173ae"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "method": "GET",
+  "path": "/api/v1/reference/statuses/job",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "code": "DRAFT",
+      "labelKey": "status.draft",
+      "tone": "neutral",
+      "icon": "circle",
+      "order": 1,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "SCHEDULED",
+        "CANCELLED"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "SCHEDULED",
+      "labelKey": "statusScheduled",
+      "tone": "info",
+      "icon": "circle",
+      "order": 2,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "ASSIGNED",
+        "CANCELLED"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "ASSIGNED",
+      "labelKey": "statusAssigned",
+      "tone": "info",
+      "icon": "circle",
+      "order": 3,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "IN_PROGRESS",
+        "CANCELLED"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "IN_PROGRESS",
+      "labelKey": "statusInProgress",
+      "tone": "warning",
+      "icon": "circle",
+      "order": 4,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "PENDING_REVIEW",
+        "CANCELLED"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "PENDING_REVIEW",
+      "labelKey": "jobsStatusPendingReview",
+      "tone": "warning",
+      "icon": "circle",
+      "order": 5,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "APPROVED",
+        "REJECTED"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "APPROVED",
+      "labelKey": "jobsStatusApproved",
+      "tone": "success",
+      "icon": "circle",
+      "order": 6,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "PUBLISHED"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "PUBLISHED",
+      "labelKey": "jobsStatusPublished",
+      "tone": "success",
+      "icon": "circle",
+      "order": 7,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "REJECTED",
+      "labelKey": "jobsStatusRejected",
+      "tone": "danger",
+      "icon": "circle",
+      "order": 8,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [
+        "IN_PROGRESS"
+      ],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "CANCELLED",
+      "labelKey": "statusCancelled",
+      "tone": "neutral",
+      "icon": "circle",
+      "order": 9,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [],
+      "version": 0,
+      "status": "PUBLISHED"
+    }
+  ]
+}

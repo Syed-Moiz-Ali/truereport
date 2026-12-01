@@ -24,6 +24,7 @@ import com.truereport.reports.api.RevokeLinkRequest;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
+import com.truereport.shared.time.InstantTimes;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -86,7 +87,7 @@ public class ReportService {
                          ObjectStorage storage,
                          AuditService auditService,
                          ObjectMapper objectMapper,
-                         @Value("${truereport.report.public-base-url:http://localhost:8080}") String publicBaseUrl) {
+                         @Value("${truereport.report.public-base-url:}") String publicBaseUrl) {
         this.reports = reports;
         this.versions = versions;
         this.generationJobs = generationJobs;
@@ -126,7 +127,7 @@ public class ReportService {
         ReportVersion version = versions.save(new ReportVersion(
                 report.getId(), report.getWorkshopId(), 1, snapshot.reportNumber(),
                 finalSnapshotHash, snapshotJson, hash(snapshotJson),
-                LocalDateTime.parse(snapshot.finalizedAt())));
+                InstantTimes.parseLenientUtc(snapshot.finalizedAt())));
         generationJobs.save(new ReportGenerationJob(version.getId()));
         links.save(new PublicShareLink(report.getWorkshopId(), version.getId()));
     }
@@ -176,8 +177,8 @@ public class ReportService {
                 ? "PENDING_CONSENT"
                 : ("PENDING".equals(link.status()) ? "PENDING_CONSENT" : link.status());
         String finalizedAt = job.completedAt() != null
-                ? job.completedAt().toString()
-                : version.createdAt().toString();
+                ? InstantTimes.formatUtc(job.completedAt())
+                : InstantTimes.formatUtc(version.createdAt());
         ReportSnapshot content = withLanguage(parseSnapshotJson(version.snapshotJson()),
                 job.preferredLanguage());
         return new ReportAdminDto(

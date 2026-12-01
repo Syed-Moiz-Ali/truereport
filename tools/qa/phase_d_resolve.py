@@ -1,0 +1,67 @@
+"""Resolve with correct baseVersion=1."""
+
+import json, urllib.request, urllib.error, pymysql
+
+BASE = "http://127.0.0.1:8090"
+
+
+def call(method, path, token=None, body=None):
+    import json as j
+
+    url = BASE + path
+    data = j.dumps(body).encode() if body is not None else None
+    h = {"Accept": "application/json", "Content-Type": "application/json"}
+    if token:
+        h["Authorization"] = "Bearer " + token
+    r = urllib.request.Request(url, data=data, headers=h, method=method)
+    try:
+        with urllib.request.urlopen(r, timeout=30) as resp:
+            b = resp.read().decode()
+            return resp.status, (j.loads(b) if b.strip() else None)
+    except urllib.error.HTTPError as e:
+        b = e.read().decode()
+        try:
+            return e.code, j.loads(b)
+        except:
+            return e.code, b[:400]
+
+
+def login(e, pw):
+    s, b = call("POST", "/api/v1/auth/login", body={"email": e, "password": pw})
+    return b.get("accessToken")
+
+
+fix = json.load(open("docs/evidence/qa-2026-11-30/fixtures.json"))
+tok = login(fix["techA1"]["email"], "QaTest#2026!")
+off = json.load(open("docs/evidence/qa-2026-11-30/phase-d/offline_job2.json"))["id"]
+m = {
+    "idempotencyKey": "qa-sync-106",
+    "itemCode": "ENG-OIL-01",
+    "baseVersion": 1,
+    "clientRevision": 306,
+    "resultCode": "NO_ISSUE_OBSERVED",
+}
+s, b = call(
+    "POST",
+    f"/api/v1/technician/jobs/{off}/sync",
+    token=tok,
+    body={"clientRevision": 306, "mutations": [m]},
+)
+print("resolve:", s, json.dumps(b, default=str)[:400])
+open("docs/evidence/qa-2026-11-30/phase-d/api/requests/sync_resolve2.json", "w").write(
+    json.dumps({"status": s, "request": m, "response": b}, indent=2, default=str)[:2000]
+)
+c = pymysql.connect(
+    host="localhost", user="truereport", password="truereport123", db="truereport"
+)
+cur = c.cursor()
+cur.execute(
+    "SELECT item_code, state FROM platform_sync_conflicts WHERE job_id=%s", (off,)
+)
+print("conflict rows after resolve:", cur.fetchall())
+s, b = call("GET", f"/api/v1/technician/jobs/{off}/summary", token=tok)
+print(
+    "summary:",
+    s,
+    json.dumps(b.get("blockers"), default=str)[:300] if isinstance(b, dict) else b,
+)

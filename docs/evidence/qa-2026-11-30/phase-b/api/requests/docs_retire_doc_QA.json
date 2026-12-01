@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/document-types/01a22b74-12e1-7958-98ad-1fa04f9fb034/retire",
+  "status": 200,
+  "request": null,
+  "response": {
+    "id": "01a22b74-12e1-7958-98ad-1fa04f9fb034",
+    "code": "QA-DOC-001",
+    "name": "QA Disposable Doc Renamed",
+    "status": "RETIRED",
+    "required": false,
+    "sortOrder": 0,
+    "translations": {
+      "name": {
+        "en": "QA Disposable Doc Renamed"
+      }
+    },
+    "nameEn": "QA Disposable Doc Renamed"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "No static resource api/v1/technician/jobs/01a22cac-91d9-7df0-9118-b5acedcec2c0/sync/conflicts/x.",
+    "instance": "/api/v1/technician/jobs/01a22cac-91d9-7df0-9118-b5acedcec2c0/sync/conflicts/x",
+    "status": 404,
+    "title": "Not Found"
+  }
+}

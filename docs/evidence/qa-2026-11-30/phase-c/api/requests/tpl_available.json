@@ -1,0 +1,16 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/template-versions/available",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "versionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+      "templateId": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+      "code": "TPL-30-GCC",
+      "nameEn": "Comprehensive 30-Point GCC Standard",
+      "versionNo": 1,
+      "itemCount": 30
+    }
+  ]
+}

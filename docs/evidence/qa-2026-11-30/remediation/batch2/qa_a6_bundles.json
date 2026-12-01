@@ -1,0 +1,45 @@
+{
+ "/api/v1/i18n/ui-messages/workshop_admin/bundle": {
+  "status": 200,
+  "bytes": 117272,
+  "flags": {
+   "has_secret_word": true,
+   "has_email": true,
+   "has_jwt_like": false,
+   "has_mysql": false
+  }
+ },
+ "/api/v1/i18n/ui-messages/technician/bundle": {
+  "status": 200,
+  "bytes": 130251,
+  "flags": {
+   "has_secret_word": true,
+   "has_email": true,
+   "has_jwt_like": false,
+   "has_mysql": false
+  }
+ },
+ "/api/v1/i18n/ui-messages/platform_admin/bundle": {
+  "status": 200,
+  "bytes": 145127,
+  "flags": {
+   "has_secret_word": true,
+   "has_email": true,
+   "has_jwt_like": false,
+   "has_mysql": false
+  }
+ },
+ "/api/v1/i18n/ui-messages/workshop_admin/manifest": {
+  "status": 200,
+  "bytes": 534,
+  "flags": {
+   "has_secret_word": false,
+   "has_email": false,
+   "has_jwt_like": false,
+   "has_mysql": false
+  }
+ },
+ "/api/v1/i18n/ui-messages/common/bundle": {
+  "status": 404
+ }
+}

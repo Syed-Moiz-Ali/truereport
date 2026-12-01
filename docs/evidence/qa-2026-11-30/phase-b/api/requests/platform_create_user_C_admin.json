@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users",
+  "status": 409,
+  "request": {
+    "email": "qa.adminC+20261130074618@truereport.test",
+    "displayName": "QA Admin C",
+    "temporaryPassword": "QaTest#2026!",
+    "role": "WORKSHOP_ADMIN",
+    "workshopId": "01a22b79-dcd1-7e4f-bf24-36641a600a8c"
+  },
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/users",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/idempotency_key_reused",
+    "code": "IDEMPOTENCY_KEY_REUSED",
+    "messageKey": "error.conflict",
+    "traceId": "4513c906-1d3f-49ce-92c7-decfeae520bb"
+  }
+}

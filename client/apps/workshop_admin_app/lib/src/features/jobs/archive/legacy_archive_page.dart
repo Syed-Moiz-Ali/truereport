@@ -314,7 +314,7 @@ class _ArchiveRow extends StatelessWidget {
     final t = UiStrings.of(context);
     final vehicle = '${job.vehicleMake} ${job.vehicleModel}'.trim();
     final plate = job.vehiclePlate?.trim() ?? '';
-    final schedule = pinDigits(formatInstant(context, job.scheduledAt));
+    final schedule = pinDigits(formatInstantWithZone(context, job.scheduledAt));
     final scheduleText = schedule.isEmpty
         ? t(WorkshopAdminKeys.commonNotAvailable)
         : schedule;
