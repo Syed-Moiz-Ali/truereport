@@ -1,0 +1,583 @@
+====================================================================================================
+{
+ "itemCode": "BRK-PAD-01",
+ "itemVersionId": "01a2310d-dcdc-7d01-af44-d0846a54c5dc",
+ "categoryCode": "CAT-BRK",
+ "sortOrder": 1,
+ "labelEn": "Brake Pad Thickness (All 4 Corners)",
+ "instructionEn": "Inspect Brake Pad Thickness (All 4 Corners) and record the condition with evidence.",
+ "standardSpecEn": "Friction material above 3.0 mm (above 25% remaining).",
+ "measurementUnit": "MM",
+ "sensorTool": "Digital Vernier Brake Gauge",
+ "safetyCritical": true,
+ "multiPoint": true,
+ "multiPointIndexes": [
+  "FL",
+  "FR",
+  "RL",
+  "RR"
+ ],
+ "allowFreeTextNote": false,
+ "noteRequirement": "OPTIONAL",
+ "resultOptions": [
+  "NO_ISSUE_OBSERVED",
+  "ATTENTION_RECOMMENDED",
+  "DEFECT_FOUND"
+ ],
+ "scoreBands": [],
+ "evidenceRules": [
+  {
+   "resultCode": "ATTENTION_RECOMMENDED",
+   "minPhotos": 1,
+   "minVideos": 1,
+   "minNotesChars": 15,
+   "requiredEvidenceType": "PHOTO"
+  },
+  {
+   "resultCode": "DEFECT_FOUND",
+   "minPhotos": 2,
+   "minVideos": 1,
+   "minNotesChars": 15,
+   "requiredEvidenceType": "PHOTO"
+  },
+  {
+   "resultCode": "NO_ISSUE_OBSERVED",
+   "minPhotos": 1,
+   "minVideos": 1,
+   "minNotesChars": 0,
+   "requiredEvidenceType": "PHOTO"
+  }
+ ],
+ "issueFields": [
+  {
+   "fieldCode": "ISSUE_TYPE",
+   "labelEn": "Issue Type",
+   "inputType": "SELECT",
+   "optionSetCode": "ISSUE_TYPE",
+   "options": [
+    {
+     "code": "WORN",
+     "labelEn": "Worn",
+     "sortOrder": 1,
+     "labelKey": "option.issueType.worn"
+    },
+    {
+     "code": "CRACKED",
+     "labelEn": "Cracked",
+     "sortOrder": 2,
+     "labelKey": "option.issueType.cracked"
+    },
+    {
+     "code": "LEAKING",
+     "labelEn": "Leaking",
+     "sortOrder": 3,
+     "labelKey": "option.issueType.leaking"
+    },
+    {
+     "code": "BENT",
+     "labelEn": "Bent",
+     "sortOrder": 4,
+     "labelKey": "option.issueType.bent"
+    },
+    {
+     "code": "LOOSE",
+     "labelEn": "Loose",
+     "sortOrder": 5,
+     "labelKey": "option.issueType.loose"
+    },
+    {
+     "code": "CORRODED",
+     "labelEn": "Corroded",
+     "sortOrder": 6,
+     "labelKey": "option.issueType.corroded"
+    },
+    {
+     "code": "MISSING",
+     "labelEn": "Missing",
+     "sortOrder": 7,
+     "labelKey": "option.issueType.missing"
+    },
+    {
+     "code": "NOISY",
+     "labelEn": "Noisy",
+     "sortOrder": 8,
+     "labelKey": "option.issueType.noisy"
+    },
+    {
+     "code": "CONTAMINATED",
+     "labelEn": "Contaminated",
+     "sortOrder": 9,
+     "labelKey": "option.issueType.contaminated"
+    },
+    {
+     "code": "DAMAGED",
+     "labelEn": "Damaged",
+     "sortOrder": 10,
+     "labelKey": "option.issueType.damaged"
+    },
+    {
+     "code": "SEIZED",
+     "labelEn": "Seized",
+     "sortOrder": 11,
+     "labelKey": "option.issueType.seized"
+    },
+    {
+     "code": "MISALIGNED",
+     "labelEn": "Misaligned",
+     "sortOrder": 12,
+     "labelKey": "option.issueType.misaligned"
+    },
+    {
+     "code": "WORN_OUT",
+     "labelEn": "Worn out",
+     "sortOrder": 13,
+     "labelKey": "option.issueType.wornOut"
+    },
+    {
+     "code": "ACTIVE_DTC",
+     "labelEn": "Active DTC",
+     "sortOrder": 14,
+     "labelKey": "option.issueType.activeDtc"
+    },
+    {
+     "code": "HISTORICAL_DTC",
+     "labelEn": "Historical DTC",
+     "sortOrder": 15,
+     "labelKey": "option.issueType.historicalDtc"
+    },
+    {
+     "code": "NO_FAULT",
+     "labelEn": "No fault",
+     "sortOrder": 16,
+     "labelKey": "option.issueType.noFault"
+    }
+   ],
+   "allowedOptionCodes": [
+    "WORN",
+    "CRACKED",
+    "LEAKING",
+    "BENT",
+    "LOOSE",
+    "CORRODED",
+    "MISSING",
+    "NOISY",
+    "CONTAMINATED",
+    "DAMAGED",
+    "SEIZED",
+    "MISALIGNED",
+    "WORN_OUT",
+    "ACTIVE_DTC",
+    "HISTORICAL_DTC",
+    "NO_FAULT"
+   ],
+   "required": false,
+   "requiredForStatuses": [
+    "ATTENTION_RECOMMENDED",
+    "DEFECT_FOUND"
+   ],
+   "decimalPlaces": 0,
+   "allowMultiple": false,
+   "allowFreeText": false,
+   "sortOrder": 1
+  },
+  {
+   "fieldCode": "LOCATION",
+   "labelEn": "Location",
+   "inputType": "MULTI_SELECT",
+   "optionSetCode": "LOCATION",
+   "options": [
+    {
+     "code": "FRONT_LEFT",
+     "labelEn": "Front Left",
+     "sortOrder": 1,
+     "labelKey": "option.location.frontLeft"
+    },
+    {
+     "code"
+====================================================================================================
+{
+ "itemCode": "TYRE-SET-01",
+ "itemVersionId": "01a2310d-dd04-7f81-9eef-9708db405c7e",
+ "categoryCode": "CAT-BRK",
+ "sortOrder": 4,
+ "labelEn": "Tyre Tread Depth (FL, FR, RL, RR)",
+ "instructionEn": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+ "standardSpecEn": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm.",
+ "measurementUnit": "MM",
+ "sensorTool": "Digital Tread Depth Gauge",
+ "safetyCritical": true,
+ "multiPoint": true,
+ "multiPointIndexes": [
+  "FL",
+  "FR",
+  "RL",
+  "RR"
+ ],
+ "allowFreeTextNote": false,
+ "noteRequirement": "OPTIONAL",
+ "resultOptions": [
+  "NO_ISSUE_OBSERVED",
+  "ATTENTION_RECOMMENDED",
+  "DEFECT_FOUND"
+ ],
+ "scoreBands": [],
+ "evidenceRules": [
+  {
+   "resultCode": "ATTENTION_RECOMMENDED",
+   "minPhotos": 1,
+   "minVideos": 1,
+   "minNotesChars": 15,
+   "requiredEvidenceType": "PHOTO"
+  },
+  {
+   "resultCode": "DEFECT_FOUND",
+   "minPhotos": 2,
+   "minVideos": 1,
+   "minNotesChars": 15,
+   "requiredEvidenceType": "PHOTO"
+  },
+  {
+   "resultCode": "NO_ISSUE_OBSERVED",
+   "minPhotos": 1,
+   "minVideos": 1,
+   "minNotesChars": 0,
+   "requiredEvidenceType": "PHOTO"
+  }
+ ],
+ "issueFields": [
+  {
+   "fieldCode": "ISSUE_TYPE",
+   "labelEn": "Issue Type",
+   "inputType": "SELECT",
+   "optionSetCode": "ISSUE_TYPE",
+   "options": [
+    {
+     "code": "WORN",
+     "labelEn": "Worn",
+     "sortOrder": 1,
+     "labelKey": "option.issueType.worn"
+    },
+    {
+     "code": "CRACKED",
+     "labelEn": "Cracked",
+     "sortOrder": 2,
+     "labelKey": "option.issueType.cracked"
+    },
+    {
+     "code": "LEAKING",
+     "labelEn": "Leaking",
+     "sortOrder": 3,
+     "labelKey": "option.issueType.leaking"
+    },
+    {
+     "code": "BENT",
+     "labelEn": "Bent",
+     "sortOrder": 4,
+     "labelKey": "option.issueType.bent"
+    },
+    {
+     "code": "LOOSE",
+     "labelEn": "Loose",
+     "sortOrder": 5,
+     "labelKey": "option.issueType.loose"
+    },
+    {
+     "code": "CORRODED",
+     "labelEn": "Corroded",
+     "sortOrder": 6,
+     "labelKey": "option.issueType.corroded"
+    },
+    {
+     "code": "MISSING",
+     "labelEn": "Missing",
+     "sortOrder": 7,
+     "labelKey": "option.issueType.missing"
+    },
+    {
+     "code": "NOISY",
+     "labelEn": "Noisy",
+     "sortOrder": 8,
+     "labelKey": "option.issueType.noisy"
+    },
+    {
+     "code": "CONTAMINATED",
+     "labelEn": "Contaminated",
+     "sortOrder": 9,
+     "labelKey": "option.issueType.contaminated"
+    },
+    {
+     "code": "DAMAGED",
+     "labelEn": "Damaged",
+     "sortOrder": 10,
+     "labelKey": "option.issueType.damaged"
+    },
+    {
+     "code": "SEIZED",
+     "labelEn": "Seized",
+     "sortOrder": 11,
+     "labelKey": "option.issueType.seized"
+    },
+    {
+     "code": "MISALIGNED",
+     "labelEn": "Misaligned",
+     "sortOrder": 12,
+     "labelKey": "option.issueType.misaligned"
+    },
+    {
+     "code": "WORN_OUT",
+     "labelEn": "Worn out",
+     "sortOrder": 13,
+     "labelKey": "option.issueType.wornOut"
+    },
+    {
+     "code": "ACTIVE_DTC",
+     "labelEn": "Active DTC",
+     "sortOrder": 14,
+     "labelKey": "option.issueType.activeDtc"
+    },
+    {
+     "code": "HISTORICAL_DTC",
+     "labelEn": "Historical DTC",
+     "sortOrder": 15,
+     "labelKey": "option.issueType.historicalDtc"
+    },
+    {
+     "code": "NO_FAULT",
+     "labelEn": "No fault",
+     "sortOrder": 16,
+     "labelKey": "option.issueType.noFault"
+    }
+   ],
+   "allowedOptionCodes": [
+    "WORN",
+    "CRACKED",
+    "LEAKING",
+    "BENT",
+    "LOOSE",
+    "CORRODED",
+    "MISSING",
+    "NOISY",
+    "CONTAMINATED",
+    "DAMAGED",
+    "SEIZED",
+    "MISALIGNED",
+    "WORN_OUT",
+    "ACTIVE_DTC",
+    "HISTORICAL_DTC",
+    "NO_FAULT"
+   ],
+   "required": false,
+   "requiredForStatuses": [
+    "ATTENTION_RECOMMENDED",
+    "DEFECT_FOUND"
+   ],
+   "decimalPlaces": 0,
+   "allowMultiple": false,
+   "allowFreeText": false,
+   "sortOrder": 1
+  },
+  {
+   "fieldCode": "LOCATION",
+   "labelEn": "Location",
+   "inputType": "MULTI_SELECT",
+   "optionSetCode": "LOCATION",
+   "options": [
+    {
+     "code": "FRONT_LEFT",
+     "labelEn": "Front Left",
+     "sortOrder": 1,
+     "labelKey": "option.location.frontLeft"
+    },
+    {
+    
+====================================================================================================
+{
+ "itemCode": "TYRE-CND-01",
+ "itemVersionId": "01a2310d-dd12-7de1-b7f6-f4568547227a",
+ "categoryCode": "CAT-BRK",
+ "sortOrder": 5,
+ "labelEn": "Tyre Age (DOT), Sidewall & Structural Integrity",
+ "instructionEn": "Inspect Tyre Age (DOT), Sidewall & Structural Integrity and record the condition with evidence.",
+ "standardSpecEn": "Age below 5 years (GCC strict below 2 years); zero sidewall bulges.",
+ "sensorTool": "Visual DOT Inspection",
+ "safetyCritical": true,
+ "multiPoint": false,
+ "multiPointIndexes": [],
+ "allowFreeTextNote": false,
+ "noteRequirement": "OPTIONAL",
+ "resultOptions": [
+  "NO_ISSUE_OBSERVED",
+  "ATTENTION_RECOMMENDED",
+  "DEFECT_FOUND"
+ ],
+ "scoreBands": [],
+ "evidenceRules": [
+  {
+   "resultCode": "ATTENTION_RECOMMENDED",
+   "minPhotos": 1,
+   "minVideos": 1,
+   "minNotesChars": 15,
+   "requiredEvidenceType": "PHOTO"
+  },
+  {
+   "resultCode": "DEFECT_FOUND",
+   "minPhotos": 2,
+   "minVideos": 1,
+   "minNotesChars": 15,
+   "requiredEvidenceType": "PHOTO"
+  },
+  {
+   "resultCode": "NO_ISSUE_OBSERVED",
+   "minPhotos": 1,
+   "minVideos": 1,
+   "minNotesChars": 0,
+   "requiredEvidenceType": "PHOTO"
+  }
+ ],
+ "issueFields": [
+  {
+   "fieldCode": "ISSUE_TYPE",
+   "labelEn": "Issue Type",
+   "inputType": "SELECT",
+   "optionSetCode": "ISSUE_TYPE",
+   "options": [
+    {
+     "code": "WORN",
+     "labelEn": "Worn",
+     "sortOrder": 1,
+     "labelKey": "option.issueType.worn"
+    },
+    {
+     "code": "CRACKED",
+     "labelEn": "Cracked",
+     "sortOrder": 2,
+     "labelKey": "option.issueType.cracked"
+    },
+    {
+     "code": "LEAKING",
+     "labelEn": "Leaking",
+     "sortOrder": 3,
+     "labelKey": "option.issueType.leaking"
+    },
+    {
+     "code": "BENT",
+     "labelEn": "Bent",
+     "sortOrder": 4,
+     "labelKey": "option.issueType.bent"
+    },
+    {
+     "code": "LOOSE",
+     "labelEn": "Loose",
+     "sortOrder": 5,
+     "labelKey": "option.issueType.loose"
+    },
+    {
+     "code": "CORRODED",
+     "labelEn": "Corroded",
+     "sortOrder": 6,
+     "labelKey": "option.issueType.corroded"
+    },
+    {
+     "code": "MISSING",
+     "labelEn": "Missing",
+     "sortOrder": 7,
+     "labelKey": "option.issueType.missing"
+    },
+    {
+     "code": "NOISY",
+     "labelEn": "Noisy",
+     "sortOrder": 8,
+     "labelKey": "option.issueType.noisy"
+    },
+    {
+     "code": "CONTAMINATED",
+     "labelEn": "Contaminated",
+     "sortOrder": 9,
+     "labelKey": "option.issueType.contaminated"
+    },
+    {
+     "code": "DAMAGED",
+     "labelEn": "Damaged",
+     "sortOrder": 10,
+     "labelKey": "option.issueType.damaged"
+    },
+    {
+     "code": "SEIZED",
+     "labelEn": "Seized",
+     "sortOrder": 11,
+     "labelKey": "option.issueType.seized"
+    },
+    {
+     "code": "MISALIGNED",
+     "labelEn": "Misaligned",
+     "sortOrder": 12,
+     "labelKey": "option.issueType.misaligned"
+    },
+    {
+     "code": "WORN_OUT",
+     "labelEn": "Worn out",
+     "sortOrder": 13,
+     "labelKey": "option.issueType.wornOut"
+    },
+    {
+     "code": "ACTIVE_DTC",
+     "labelEn": "Active DTC",
+     "sortOrder": 14,
+     "labelKey": "option.issueType.activeDtc"
+    },
+    {
+     "code": "HISTORICAL_DTC",
+     "labelEn": "Historical DTC",
+     "sortOrder": 15,
+     "labelKey": "option.issueType.historicalDtc"
+    },
+    {
+     "code": "NO_FAULT",
+     "labelEn": "No fault",
+     "sortOrder": 16,
+     "labelKey": "option.issueType.noFault"
+    }
+   ],
+   "allowedOptionCodes": [
+    "WORN",
+    "CRACKED",
+    "LEAKING",
+    "BENT",
+    "LOOSE",
+    "CORRODED",
+    "MISSING",
+    "NOISY",
+    "CONTAMINATED",
+    "DAMAGED",
+    "SEIZED",
+    "MISALIGNED",
+    "WORN_OUT",
+    "ACTIVE_DTC",
+    "HISTORICAL_DTC",
+    "NO_FAULT"
+   ],
+   "required": false,
+   "requiredForStatuses": [
+    "ATTENTION_RECOMMENDED",
+    "DEFECT_FOUND"
+   ],
+   "decimalPlaces": 0,
+   "allowMultiple": false,
+   "allowFreeText": false,
+   "sortOrder": 1
+  },
+  {
+   "fieldCode": "LOCATION",
+   "labelEn": "Location",
+   "inputType": "SELECT",
+   "optionSetCode": "LOCATION",
+   "options": [
+    {
+     "code": "FRONT_LEFT",
+     "labelEn": "Front Left",
+     "sortOrder": 1,
+     "labelKey": "option.location.frontLeft"
+    },
+    {
+     "code": "FRONT_RIGHT",
+     "labelEn"

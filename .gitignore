@@ -2,8 +2,9 @@
 .env
 .env.*
 !.env.example
-# Shared backend url is not a secret: one .env for every app lives in auth.
-!client/packages/auth/.env
+# Shared backend url is not a secret: one app.env for every app lives in auth.
+# (Named app.env — not .env — so static web hosts deploy it: dotfiles 404.)
+!client/packages/auth/app.env
 *.pem
 *.key
 

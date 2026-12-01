@@ -10,7 +10,7 @@ import 'package:technician_app/src/technician_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Shared backend url: packages/auth/.env (same for every app).
+  // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   // Material's own copy (date pickers, dialogs) is localized per locale.
   await initializeDateFormatting();

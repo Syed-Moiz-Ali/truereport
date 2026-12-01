@@ -102,6 +102,9 @@ ChecklistItem _item({
   List<String>? resultOptions,
   Assessment? assessment,
   List<EvidenceRule>? evidenceRules,
+  bool? allowFreeTextNote,
+  String? noteRequirement,
+  List<IssueField>? issueFields,
 }) {
   final seed = fixtures.inspectionItems().firstWhere(
     (value) => value.itemCode == 'brake_pads_front',
@@ -122,12 +125,12 @@ ChecklistItem _item({
     safetyCritical: seed.safetyCritical,
     multiPoint: seed.multiPoint,
     multiPointIndexes: seed.multiPointIndexes,
-    allowFreeTextNote: seed.allowFreeTextNote,
-    noteRequirement: seed.noteRequirement,
+    allowFreeTextNote: allowFreeTextNote ?? seed.allowFreeTextNote,
+    noteRequirement: noteRequirement ?? seed.noteRequirement,
     resultOptions: resultOptions ?? const ['PASS', 'ADVISORY', 'FAIL', 'NA'],
     scoreBands: seed.scoreBands,
     evidenceRules: evidenceRules ?? seed.evidenceRules,
-    issueFields: seed.issueFields,
+    issueFields: issueFields ?? seed.issueFields,
     measurementBands: seed.measurementBands,
     assessment: assessment,
   );
@@ -407,6 +410,41 @@ class _FakeApi implements TechnicianApi {
   @override
   Future<List<ServerConflict>> syncConflicts(String jobId) =>
       throw UnimplementedError();
+}
+
+class _SavingFakeApi extends _FakeApi {
+  final List<AssessmentRequest> saved = [];
+
+  @override
+  Future<Assessment> saveAssessment(
+    String jobId,
+    String itemCode,
+    AssessmentRequest request, {
+    String? idempotencyKey,
+  }) async {
+    saved.add(request);
+    return Assessment(
+      id: 'as-1',
+      itemCode: itemCode,
+      itemVersionId: 'iv-1',
+      resultCode: request.resultCode,
+      severityCode: null,
+      score: null,
+      suggestedResultCode: null,
+      suggestedScore: null,
+      bandResultCode: null,
+      state: null,
+      clientRevision: request.clientRevision,
+      serverRevision: 1,
+      notesEn: request.notesEn,
+      notesAr: request.notesAr,
+      reasonCode: request.reasonCode,
+      version: 1,
+      issueValues: request.issueValues,
+      measurements: request.measurements,
+      evidence: const [],
+    );
+  }
 }
 
 void main() {
@@ -718,6 +756,119 @@ void main() {
       // The unreachable API fails and the failure surfaces inline instead
       // of losing the answer or hanging on a spinner.
       expect(find.text('Action failed. Try again.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('structured-no-notes', () {
+    IssueField issueTypeField() => const IssueField(
+      fieldCode: 'ISSUE_TYPE',
+      labelEn: 'Issue type',
+      labelAr: '',
+      inputType: 'SELECT',
+      optionSetCode: 'ISSUE_TYPE',
+      options: [
+        IssueOption(
+          code: 'WORN',
+          labelEn: 'Worn',
+          labelAr: '',
+          sortOrder: 1,
+        ),
+      ],
+      allowedOptionCodes: ['WORN'],
+      required: false,
+      requiredForStatuses: ['DEFECT_FOUND'],
+      minValue: null,
+      maxValue: null,
+      decimalPlaces: 0,
+      unitSetCode: null,
+      dependsOnFieldCode: null,
+      dependsOnValueCode: null,
+      allowMultiple: false,
+      allowFreeText: false,
+      sortOrder: 1,
+    );
+
+    ChecklistItem structuredItem() => _item(
+      resultOptions: const ['DEFECT_FOUND'],
+      allowFreeTextNote: false,
+      noteRequirement: null,
+      issueFields: [issueTypeField()],
+      evidenceRules: const [
+        EvidenceRule(
+          resultCode: 'DEFECT_FOUND',
+          minPhotos: 2,
+          minVideos: 1,
+          minNotesChars: 0,
+          requiredEvidenceType: null,
+        ),
+      ],
+    );
+
+    testWidgets('no notes box, selector renders, submit succeeds', (
+      tester,
+    ) async {
+      final api = _SavingFakeApi();
+      final item = structuredItem();
+      final checklist = _checklist(item: item);
+      final evidence = [
+        _evidence(type: 'PHOTO'),
+        _evidence(type: 'PHOTO', id: 'ev-3'),
+        _evidence(type: 'VIDEO', id: 'ev-2'),
+      ];
+      await tester.pumpWidget(
+        _scope(
+          child: _host(_page(checklist)),
+          checklist: checklist,
+          evidence: evidence,
+          extra: [technicianApiProvider.overrideWith((ref) => api)],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Notes'), findsNothing);
+
+      await tester.tap(find.text('Defect Found'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Worn'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Worn'), findsOneWidget);
+      expect(find.text('Notes'), findsNothing);
+
+      await tester.tap(find.widgetWithText(AppFilterChip, 'Worn'));
+      await tester.pumpAndSettle();
+      final chip = tester.widget<AppFilterChip>(find.widgetWithText(AppFilterChip, 'Worn'));
+      await tester.scrollUntilVisible(
+        find.text('Save & finish'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final measFields = find.byType(EditableText);
+      for (var i = 0; i < measFields.evaluate().length; i++) {
+        await tester.enterText(measFields.at(i), '2.5');
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save & finish'));
+      await tester.pumpAndSettle();
+      final texts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().toList();
+      // Field edits arm autosave, so the manual submit is not necessarily
+      // the only save: every save must carry structured values, no notes.
+      expect(api.saved, isNotEmpty);
+      for (final request in api.saved) {
+        expect(request.notesEn, isNull);
+        expect(request.notesAr, isNull);
+      }
+      expect(
+        api.saved.last.issueValues.where(
+          (value) => value.optionValueCode == 'WORN',
+        ),
+        hasLength(1),
+      );
+      expect(find.text('Notes'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

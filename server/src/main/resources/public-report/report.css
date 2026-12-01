@@ -2129,6 +2129,37 @@ details[open] .accordion-arrow {
   opacity: 1;
 }
 
+.dialog-thumbs-strip {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.dialog-thumb {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dialog-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dialog-thumb-active {
+  border-color: #10B981;
+}
+
 .media-video-wrapper {
   position: relative;
   width: 100%;
@@ -2260,48 +2291,101 @@ details[open] .accordion-arrow {
   align-items: center;
 }
 
-.wireframe-art {
+/* Top-view inspection map (shared staff-app artwork). The raster base is
+   static; the overlay hit-regions tint from real inspection status. */
+.vehicle-map-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   width: 100%;
-  max-width: 680px;
-  padding: 20px;
 }
 
-.car-wireframe-svg {
+.vehicle-map-figure {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+}
+
+.vehicle-map-base {
   width: 100%;
   height: auto;
   display: block;
+  border-radius: var(--radius-lg);
 }
 
-.car-body-path {
-  fill: #F1F4FA;
-  stroke: #4B5563;
-  stroke-width: 4;
-  stroke-linejoin: round;
+.vehicle-map-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-.car-wheel-rim {
-  fill: #E5E7EB;
-  stroke: #1F2937;
-  stroke-width: 6;
+.vehicle-map-part {
+  fill: #3b82f6;
+  fill-opacity: 0;
+  stroke: transparent;
+  stroke-width: 2;
+  outline: none;
 }
 
-.car-wheel-hub {
-  fill: #9CA3AF;
-  stroke: #1F2937;
-  stroke-width: 3;
+.vehicle-map-part.map-part-good {
+  fill: #16a34a;
+  fill-opacity: 0.28;
+  stroke: #15803d;
 }
 
-.car-window {
-  fill: #DCE7F5;
-  stroke: #4B5563;
-  stroke-width: 3;
+.vehicle-map-part.map-part-attention {
+  fill: #f59e0b;
+  fill-opacity: 0.34;
+  stroke: #d97706;
 }
 
-.car-panel-line {
-  stroke: #9CA3AF;
-  stroke-width: 2.5;
-  stroke-dasharray: 4, 3;
+.vehicle-map-part.map-part-defect {
+  fill: #ef4444;
+  fill-opacity: 0.34;
+  stroke: #dc2626;
 }
+
+.vehicle-map-part.has-zone-link {
+  cursor: pointer;
+}
+
+.vehicle-map-part.has-zone-link:hover,
+.vehicle-map-part.map-part-selected {
+  stroke-width: 5;
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.8));
+}
+
+.vehicle-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: var(--surface-low);
+  border-radius: var(--radius-pill);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.legend-good { background: #16a34a; }
+.legend-attention { background: #f59e0b; }
+.legend-defect { background: #ef4444; }
 
 .wireframe-legend {
   display: flex;
@@ -3869,6 +3953,16 @@ html[dir="rtl"] .key-finding-interactive-card:hover .key-finding-cta-hint .hint-
   font-variant-numeric: tabular-nums;
 }
 
+.wheel-matrix-box-wide {
+  grid-column: 1 / -1;
+}
+
+.video-thumbnail-placeholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #0B0F19 0%, #1F2937 100%);
+}
+
 .wheel-defect-alert-bar {
   display: flex;
   align-items: flex-start;
@@ -3890,57 +3984,6 @@ html[dir="rtl"] .key-finding-interactive-card:hover .key-finding-cta-hint .hint-
 /* ==========================================================================
    Interactive Exterior Damage Map Zones
    ========================================================================== */
-.zone-svg-hotspot {
-  cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
-  outline: none;
-}
-
-.zone-svg-hotspot:hover,
-.zone-svg-hotspot.is-active-pin {
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.8));
-  transform: scale(1.15);
-}
-
-.zone-svg-hotspot.damage-marker-group:hover,
-.zone-svg-hotspot.damage-marker-group.is-active-pin {
-  filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.9));
-}
-
-.zone-svg-hotspot.damage-marker-group {
-  animation: radarDamagePulse 2.8s infinite ease-in-out;
-  transform-origin: center;
-}
-
-@keyframes radarDamagePulse {
-  0%, 100% {
-    filter: drop-shadow(0 0 3px rgba(239, 68, 68, 0.4));
-  }
-  50% {
-    filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.9));
-  }
-}
-
-.hotspot-base {
-  fill: #10B981;
-  stroke: #FFFFFF;
-  stroke-width: 2.5;
-  transition: fill 0.2s ease;
-}
-
-.zone-svg-hotspot:hover .hotspot-base,
-.zone-svg-hotspot.is-active-pin .hotspot-base {
-  fill: #059669;
-}
-
-.hotspot-text {
-  fill: #FFFFFF;
-  font-size: 11px;
-  font-weight: 800;
-  font-family: monospace;
-  pointer-events: none;
-}
-
 .damage-zone-bar {
   display: flex;
   flex-wrap: wrap;
@@ -4491,110 +4534,6 @@ html[dir="rtl"] .key-finding-interactive-card:hover .key-finding-cta-hint .hint-
   font-size: 0.84rem;
   color: var(--on-variant);
   line-height: 1.45;
-}
-
-/* Documents Center Section Styling */
-.documents-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-  gap: 20px;
-  margin-top: 16px;
-}
-
-@media (max-width: 640px) {
-  .documents-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-}
-
-.doc-item-card {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 24px;
-  border-radius: var(--radius-xl);
-  background: #FFFFFF;
-  border: 1px solid var(--outline);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.doc-item-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
-  border-color: rgba(16, 185, 129, 0.5);
-}
-
-.doc-icon-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-lg);
-  flex-shrink: 0;
-}
-
-.doc-icon-wrap svg {
-  width: 32px;
-  height: 32px;
-}
-
-.doc-icon-electric { background: #FEF3C7; color: #D97706; }
-.doc-icon-battery { background: #E0F2FE; color: #0284C7; }
-.doc-icon-predrive { background: #F3E8FF; color: #7C3AED; }
-.doc-icon-postdrive { background: #DCFCE7; color: #16A34A; }
-.doc-icon-tire { background: #F1F5F9; color: #334155; }
-
-.doc-info-col {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.doc-title {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--on-surface);
-  line-height: 1.35;
-  word-break: normal;
-  overflow-wrap: break-word;
-}
-
-.doc-desc {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--on-variant);
-  font-weight: 600;
-  line-height: 1.45;
-  word-break: normal;
-  overflow-wrap: break-word;
-}
-
-.doc-actions-col {
-  flex-shrink: 0;
-}
-
-.doc-download-btn {
-  padding: 10px 18px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--outline);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-.doc-download-btn:hover {
-  background: #E8F8F2;
-  color: #006C49;
-  border-color: rgba(16, 185, 129, 0.4);
 }
 
 /* Print Optimization */

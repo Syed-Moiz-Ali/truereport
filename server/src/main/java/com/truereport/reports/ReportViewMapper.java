@@ -5,6 +5,7 @@ import com.truereport.shared.text.CustomerNames;
 import com.truereport.shared.time.InstantTimes;
 import org.springframework.stereotype.Component;
 
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -102,6 +103,7 @@ public class ReportViewMapper {
         root.put("attentionCount", attentionCount);
         root.put("defectCount", defectCount);
         root.put("passRate", passRate);
+        root.put("grade", firstNonBlank(snapshot.gradeCode(), derivedGrade(passRate)));
         root.put("totalEvaluated", evaluated);
         root.put("coverage", coverage(snapshot.coverage(), language));
         // The previous demo sections were hardcoded stock photos, tyre/brake
@@ -144,8 +146,11 @@ public class ReportViewMapper {
         catSummary.put("checklistSummaryText", passCat + " " + bullet + " " + attnCat);
         catSummary.put("servicesText", passCat + " " + bullet + " " + attnCat);
         root.put("categoriesSummary", catSummary);
-        root.put("tyreAssemblies", tyreAssemblies(snapshot, byEvidence, token));
-        root.put("damageZones", damageZones(snapshot, byEvidence, token));
+        List<Map<String, Object>> assemblies = tyreAssemblies(snapshot, byEvidence, token, language);
+        root.put("tyreAssemblies", assemblies);
+        List<Map<String, Object>> zones = damageZones(snapshot, byEvidence, token);
+        root.put("damageZones", zones);
+        root.put("damageMapParts", damageMapParts(assemblies, zones));
         root.put("inspectorSummary", List.of());
         root.put("inspectionVideos", videos(snapshot, byEvidence, token));
         List<Map<String, Object>> showcase = vehicleShowcase(snapshot, byEvidence, language, token);
@@ -155,7 +160,8 @@ public class ReportViewMapper {
         root.put("showcaseMechanical", showcase.stream().filter(i -> "mechanical".equals(i.get("category"))).toList());
         root.put("showcaseImperfections", showcase.stream().filter(i -> "imperfections".equals(i.get("category"))).toList());
         root.put("showcaseUnderbody", showcase.stream().filter(i -> "underbody".equals(i.get("category"))).toList());
-        root.put("keyFindings", items(snapshot.keyFindings(), byEvidence, language, false, token));
+        root.put("keyFindings", withCategory(snapshot.categories(), items(snapshot.keyFindings(),
+                byEvidence, language, false, token)));
         root.put("notChecked", notChecked(snapshot.notChecked(), language));
         root.put("limitations", limitations());
         root.put("disclaimer", disclaimer());
@@ -259,7 +265,7 @@ public class ReportViewMapper {
         catSummaryEn.put("servicesText", summaryText);
         root.put("categoriesSummary", catSummaryEn);
         List<Map<String, Object>> printShowcase = vehicleShowcase(snapshot, byEvidence, language, null);
-        root.put("tyreAssemblies", tyreAssemblies(snapshot, byEvidence, null));
+        root.put("tyreAssemblies", tyreAssemblies(snapshot, byEvidence, null, language));
         root.put("damageZones", damageZones(snapshot, byEvidence, null));
         root.put("inspectorSummary", List.of());
         root.put("inspectionVideos", List.of());
@@ -477,16 +483,22 @@ public class ReportViewMapper {
             String measuredSpec = measurementSummary(item);
             map.put("diagnosticMetric", measuredSpec);
             map.put("measuredSpec", measuredSpec);
-            map.put("hasVideo", false);
-            map.put("videoUrl", null);
-            map.put("videoDuration", null);
-            map.put("videoCaption", "");
 
             List<Map<String, Object>> itemPhotos =
                     photos(item.evidenceIds(), derivatives, language, bilingual);
             map.put("photos", itemPhotos);
             map.put("partPhoto", itemPhotos.isEmpty() ? null
                     : photoUrl(token, itemPhotos.get(0).get("id")));
+            map.put("photoUrls", photoUrls(itemPhotos, token));
+            map.put("photoUrlsJson", photoUrlsJson(itemPhotos, token));
+
+            List<Map<String, Object>> itemVideoList = itemVideos(item, derivatives, token);
+            map.put("hasVideo", !itemVideoList.isEmpty());
+            map.put("videoUrl", itemVideoList.isEmpty() ? null : itemVideoList.get(0).get("videoUrl"));
+            map.put("videoDuration", "");
+            map.put("videoCaption", item.note() == null || item.note().isBlank()
+                    ? item.reasonText() : item.note());
+            map.put("videoUrlsJson", videoUrlsJson(itemVideoList));
             map.put("measurements", item.measurements().stream().map(measurement -> {
                 Map<String, Object> value = new LinkedHashMap<>();
                 value.put("fieldCode", measurement.fieldCode());
@@ -509,28 +521,15 @@ public class ReportViewMapper {
         List<Map<String, Object>> result = new ArrayList<>();
         for (ReportSnapshot.Category category : snapshot.categories()) {
             for (ReportSnapshot.ItemSnapshot item : category.items()) {
-                for (String raw : item.evidenceIds()) {
-                    UUID evidenceId;
-                    try {
-                        evidenceId = UUID.fromString(raw);
-                    } catch (RuntimeException ignored) {
-                        continue;
-                    }
-                    EvidenceDerivative derivative = byEvidence.get(evidenceId);
-                    if (derivative == null || derivative.getMime() == null
-                            || !derivative.getMime().startsWith("video/")) {
-                        continue;
-                    }
-                    Map<String, Object> video = new LinkedHashMap<>();
-                    video.put("id", derivative.getId());
-                    video.put("title", display(item.label(), item.labelEn()));
-                    video.put("category", display(category.label(), category.labelEn()));
-                    video.put("videoUrl", videoUrl(token, derivative.getId()));
-                    video.put("thumbnailUrl", firstPhotoUrl(item, byEvidence, token));
-                    video.put("duration", "");
-                    video.put("caption", item.note() == null || item.note().isBlank()
+                for (Map<String, Object> video : itemVideos(item, byEvidence, token)) {
+                    Map<String, Object> entry = new LinkedHashMap<>(video);
+                    entry.put("title", display(item.label(), item.labelEn()));
+                    entry.put("category", display(category.label(), category.labelEn()));
+                    entry.put("thumbnailUrl", firstPhotoUrl(item, byEvidence, token));
+                    entry.put("duration", "");
+                    entry.put("caption", item.note() == null || item.note().isBlank()
                             ? item.reasonText() : item.note());
-                    result.add(video);
+                    result.add(entry);
                 }
             }
         }
@@ -542,6 +541,94 @@ public class ReportViewMapper {
             return null;
         }
         return "/r/" + token + "/video/" + derivativeId;
+    }
+
+    /** Every PUBLIC_FULL video derivative attached to one item, token-scoped. */
+    private List<Map<String, Object>> itemVideos(ReportSnapshot.ItemSnapshot item,
+                                                 Map<UUID, EvidenceDerivative> derivatives,
+                                                 String token) {
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (String raw : item.evidenceIds()) {
+            UUID evidenceId;
+            try {
+                evidenceId = UUID.fromString(raw);
+            } catch (RuntimeException ignored) {
+                continue;
+            }
+            EvidenceDerivative derivative = derivatives.get(evidenceId);
+            if (derivative == null || derivative.getMime() == null
+                    || !derivative.getMime().startsWith("video/")) {
+                continue;
+            }
+            Map<String, Object> video = new LinkedHashMap<>();
+            video.put("id", derivative.getId());
+            video.put("videoUrl", videoUrl(token, derivative.getId()));
+            result.add(video);
+        }
+        return result;
+    }
+
+    private List<String> photoUrls(List<Map<String, Object>> itemPhotos, String token) {
+        List<String> urls = new ArrayList<>();
+        for (Map<String, Object> photo : itemPhotos) {
+            String url = photoUrl(token, photo.get("id"));
+            if (url != null) {
+                urls.add(url);
+            }
+        }
+        return urls;
+    }
+
+    private String photoUrlsJson(List<Map<String, Object>> itemPhotos, String token) {
+        try {
+            return objectMapper.writeValueAsString(photoUrls(itemPhotos, token));
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    private String videoUrlsJson(List<Map<String, Object>> itemVideoList) {
+        List<String> urls = new ArrayList<>();
+        for (Map<String, Object> video : itemVideoList) {
+            Object url = video.get("videoUrl");
+            if (url != null) {
+                urls.add(url.toString());
+            }
+        }
+        try {
+            return objectMapper.writeValueAsString(urls);
+        } catch (Exception e) {
+            return "[]";
+        }
+    }
+
+    /**
+     * Key findings carry no category in the snapshot; resolve each item's
+     * owning category so the page never shows a hardcoded category label.
+     */
+    private List<Map<String, Object>> withCategory(List<ReportSnapshot.Category> categories,
+                                                    List<Map<String, Object>> keyFindings) {
+        Map<String, String> codeToCategory = new LinkedHashMap<>();
+        for (ReportSnapshot.Category category : categories) {
+            String label = display(category.label(), category.labelEn());
+            for (ReportSnapshot.ItemSnapshot item : category.items()) {
+                codeToCategory.putIfAbsent(item.stableCode(), label);
+            }
+        }
+        for (Map<String, Object> finding : keyFindings) {
+            Object code = finding.get("stableCode");
+            finding.put("category",
+                    codeToCategory.getOrDefault(code == null ? "" : code.toString(), ""));
+        }
+        return keyFindings;
+    }
+
+    /** Grade bands mirror the scoring guide on the page (A 90+, B 80+, C 65+, D below). */
+    private static String derivedGrade(int passRate) {
+        if (passRate >= 90) return "A";
+        if (passRate >= 80) return "B";
+        if (passRate >= 65) return "C";
+        return "D";
     }
 
     private List<Map<String, Object>> photos(List<String> evidenceIds,
@@ -654,6 +741,7 @@ public class ReportViewMapper {
                                                       Map<UUID, EvidenceDerivative> byEvidence,
                                                       String language, String token) {
         List<Map<String, Object>> result = new ArrayList<>();
+        java.util.Set<UUID> seen = new java.util.LinkedHashSet<>();
         for (ReportSnapshot.Category category : snapshot.categories()) {
             for (ReportSnapshot.ItemSnapshot item : category.items()) {
                 for (String raw : item.evidenceIds()) {
@@ -666,6 +754,10 @@ public class ReportViewMapper {
                     EvidenceDerivative derivative = byEvidence.get(evidenceId);
                     if (derivative == null || derivative.getMime() == null
                             || !derivative.getMime().startsWith("image/")) {
+                        continue;
+                    }
+                    if (!seen.add(derivative.getId() != null ? derivative.getId()
+                            : derivative.getEvidenceAssetId())) {
                         continue;
                     }
                     Map<String, Object> photo = new LinkedHashMap<>();
@@ -696,9 +788,9 @@ public class ReportViewMapper {
 
     private List<Map<String, Object>> tyreAssemblies(ReportSnapshot snapshot,
                                                      Map<UUID, EvidenceDerivative> byEvidence,
-                                                     String token) {
+                                                     String token, String language) {
         String[] positions = {"FL", "FR", "RL", "RR"};
-        String[] labels = {"Front Left", "Front Right", "Rear Left", "Rear Right"};
+        String[] labelKeys = {"frontLeft", "frontRight", "rearLeft", "rearRight"};
         List<Map<String, Object>> result = new ArrayList<>();
         for (ReportSnapshot.Category category : snapshot.categories()) {
             for (ReportSnapshot.ItemSnapshot item : category.items()) {
@@ -717,14 +809,19 @@ public class ReportViewMapper {
                             ? ("NO_ISSUE_OBSERVED".equals(item.resultCode()) ? 100
                             : ("ATTENTION_RECOMMENDED".equals(item.resultCode()) ? 70 : 40))
                             : measurement.score();
+                    String positionLabel = ReportMessages.label(language, labelKeys[i]);
+                    List<Map<String, Object>> itemPhotos =
+                            photos(item.evidenceIds(), byEvidence, language, false);
+                    List<Map<String, Object>> itemVideoList = itemVideos(item, byEvidence, token);
                     Map<String, Object> tyre = new LinkedHashMap<>();
                     tyre.put("id", "tyre-" + positions[i].toLowerCase(Locale.ROOT));
                     tyre.put("posCode", positions[i]);
-                    tyre.put("position", labels[i]);
-                    tyre.put("title", display(item.label(), item.labelEn()) + " " + labels[i]);
+                    tyre.put("stableCode", item.stableCode());
+                    tyre.put("position", positionLabel);
+                    tyre.put("title", display(item.label(), item.labelEn()) + " " + positionLabel);
                     tyre.put("category", display(category.label(), category.labelEn()));
                     tyre.put("status", tyreStatus(item.resultCode()));
-                    tyre.put("statusLabel", ReportMessages.result(snapshotLanguage(snapshot),
+                    tyre.put("statusLabel", ReportMessages.result(language,
                             item.resultCode()));
                     tyre.put("statusClass", "NO_ISSUE_OBSERVED".equals(item.resultCode())
                             ? "badge-pass" : "badge-attention");
@@ -732,22 +829,119 @@ public class ReportViewMapper {
                     tyre.put("scoreText", score + "/100");
                     String value = measurement.numericValue() == null ? ""
                             : measurement.numericValue().stripTrailingZeros().toPlainString();
-                    tyre.put("treadDepth", value + (measurement.unitCode() == null
-                            ? "" : " " + measurement.unitCode()));
+                    tyre.put("treadDepth", value + (measurement.numericValue() == null
+                            || measurement.unitCode() == null ? "" : " " + measurement.unitCode()));
+                    // Kept (empty) for the print template, which addresses these keys:
+                    // SpringEL fails on missing map keys (EL1008E). The public
+                    // page no longer renders these cells at all.
                     tyre.put("pressure", "");
                     tyre.put("brakePad", "");
+                    tyre.put("diagnosticSensor", "");
                     tyre.put("measuredSpec", measurementSummary(item));
                     tyre.put("standardSpec", "");
-                    tyre.put("diagnosticSensor", "");
                     tyre.put("technicianNote", item.note());
                     tyre.put("imageUrl", firstPhotoUrl(item, byEvidence, token));
-                    tyre.put("videoUrl", null);
+                    tyre.put("photoUrls", photoUrls(itemPhotos, token));
+                    tyre.put("photoUrlsJson", photoUrlsJson(itemPhotos, token));
+                    tyre.put("videoUrl", itemVideoList.isEmpty() ? null
+                            : itemVideoList.get(0).get("videoUrl"));
+                    tyre.put("videoUrlsJson", videoUrlsJson(itemVideoList));
                     tyre.put("videoCaption", "");
                     result.add(tyre);
                 }
             }
         }
         return result;
+    }
+
+    /**
+     * Top-view damage map parts. Geometry comes from the shared mapping asset
+     * ({@code public-report/vehicle-map.json}, copied from the staff app
+     * vehicle maps). Only wheel positions carry inspection status — tyre
+     * measurements are positional (FL/FR/RL/RR). Every other panel is
+     * CLEAN/neutral: the snapshot has no per-panel position data and the map
+     * must not invent it. Wheels additionally link to their damage-zone panel
+     * when that exact item is a zone (same stableCode).
+     */
+    private List<Map<String, Object>> damageMapParts(
+            List<Map<String, Object>> assemblies,
+            List<Map<String, Object>> zones) {
+        Map<String, String> posToStatus = new LinkedHashMap<>();
+        Map<String, String> posToZone = new LinkedHashMap<>();
+        java.util.Set<String> zoneIds = new java.util.HashSet<>();
+        for (Map<String, Object> zone : zones) {
+            zoneIds.add(String.valueOf(zone.get("id")));
+        }
+        for (Map<String, Object> a : assemblies) {
+            String pos = String.valueOf(a.get("posCode"));
+            posToStatus.put(pos, String.valueOf(a.get("status")));
+            Object code = a.get("stableCode");
+            if (code != null && zoneIds.contains(code.toString())) {
+                posToZone.put(pos, code.toString());
+            }
+        }
+        Map<String, String> wheelPos = Map.of(
+                "front_left_wheel", "FL", "front_right_wheel", "FR",
+                "rear_left_wheel", "RL", "rear_right_wheel", "RR");
+        List<Map<String, Object>> parts = new ArrayList<>();
+        for (Map<String, String> geo : mapPartGeometry()) {
+            String id = geo.get("id");
+            String status = "CLEAN";
+            String zoneId = null;
+            String wheel = wheelPos.get(id);
+            if (wheel != null && posToStatus.containsKey(wheel)) {
+                String assembly = posToStatus.get(wheel);
+                status = "DEFECT_FOUND".equals(assembly) ? "DEFECT"
+                        : ("ATTENTION".equals(assembly) ? "ATTENTION" : "GOOD");
+                zoneId = posToZone.get(wheel);
+            }
+            Map<String, Object> part = new LinkedHashMap<>();
+            part.put("id", id);
+            part.put("label", geo.get("label"));
+            part.put("path", geo.get("path"));
+            part.put("status", status);
+            part.put("zoneId", zoneId);
+            parts.add(part);
+        }
+        return parts;
+    }
+
+    private static volatile List<Map<String, String>> vehicleMapGeometry;
+
+    private List<Map<String, String>> mapPartGeometry() {
+        List<Map<String, String>> cached = vehicleMapGeometry;
+        if (cached != null) {
+            return cached;
+        }
+        synchronized (ReportViewMapper.class) {
+            if (vehicleMapGeometry != null) {
+                return vehicleMapGeometry;
+            }
+            try (InputStream in = getClass()
+                    .getResourceAsStream("/public-report/vehicle-map.json")) {
+                if (in == null) {
+                    return List.of();
+                }
+                Map<?, ?> doc = objectMapper.readValue(in, Map.class);
+                Object rawParts = doc.get("parts");
+                List<Map<String, String>> loaded = new ArrayList<>();
+                if (rawParts instanceof List<?> list) {
+                    for (Object o : list) {
+                        if (o instanceof Map<?, ?> m) {
+                            Map<String, String> g = new LinkedHashMap<>();
+                            g.put("id", String.valueOf(m.get("id")));
+                            g.put("label", String.valueOf(m.get("label")));
+                            g.put("path", String.valueOf(m.get("svgPath")));
+                            loaded.add(g);
+                        }
+                    }
+                }
+                vehicleMapGeometry = List.copyOf(loaded);
+                return vehicleMapGeometry;
+            } catch (Exception e) {
+                return List.of();
+            }
+        }
     }
 
     private String tyreStatus(String resultCode) {
@@ -789,8 +983,15 @@ public class ReportViewMapper {
                 zone.put("note", item.note().isBlank() ? item.reasonText() : item.note());
                 zone.put("score", "DEFECT_FOUND".equals(item.resultCode()) ? 40
                         : ("ATTENTION_RECOMMENDED".equals(item.resultCode()) ? 70 : 100));
+                List<Map<String, Object>> zonePhotos =
+                        photos(item.evidenceIds(), byEvidence, snapshotLanguage(snapshot), false);
+                List<Map<String, Object>> zoneVideoList = itemVideos(item, byEvidence, token);
                 zone.put("imageUrl", firstPhotoUrl(item, byEvidence, token));
-                zone.put("videoUrl", null);
+                zone.put("photoUrls", photoUrls(zonePhotos, token));
+                zone.put("photoUrlsJson", photoUrlsJson(zonePhotos, token));
+                zone.put("videoUrl", zoneVideoList.isEmpty() ? null
+                        : zoneVideoList.get(0).get("videoUrl"));
+                zone.put("videoUrlsJson", videoUrlsJson(zoneVideoList));
                 zone.put("videoCaption", "");
                 result.add(zone);
             }

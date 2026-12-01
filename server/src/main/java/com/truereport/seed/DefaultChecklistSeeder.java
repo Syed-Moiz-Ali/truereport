@@ -238,18 +238,28 @@ public class DefaultChecklistSeeder {
     }
 
     private void seedBandsAndRules(ItemSeed item, String versionId) {
+        itemConfig.replaceEvidenceRules(versionId, evidenceRulesFor(item.code()));
+    }
 
+    /**
+     * Evidence rules for a seeded item. Structured issue fields carry the
+     * finding — free-text notes stay disabled
+     * ({@code allow_free_text_note = FALSE}), so no rule may demand note
+     * characters: that combination makes ATTENTION/DEFECT unsubmittable
+     * (NOTES_NOT_ALLOWED vs NOTES_MIN_LENGTH). See FIX S2.
+     */
+    static List<EvidenceRuleDto> evidenceRulesFor(String itemCode) {
         List<EvidenceRuleDto> rules = new ArrayList<>(List.of(
                 new EvidenceRuleDto("NO_ISSUE_OBSERVED", 1, 1, 0, "PHOTO", null, null),
-                new EvidenceRuleDto("ATTENTION_RECOMMENDED", 1, 1, 15, "PHOTO", null, null),
-                new EvidenceRuleDto("DEFECT_FOUND", 2, 1, 15, "PHOTO", null, null)));
-        if ("OBD-SCN-01".equals(item.code())) {
+                new EvidenceRuleDto("ATTENTION_RECOMMENDED", 1, 1, 0, "PHOTO", null, null),
+                new EvidenceRuleDto("DEFECT_FOUND", 2, 1, 0, "PHOTO", null, null)));
+        if ("OBD-SCN-01".equals(itemCode)) {
             rules = new ArrayList<>(List.of(
                     new EvidenceRuleDto("NO_ISSUE_OBSERVED", 1, 1, 0, "PHOTO", null, null),
-                    new EvidenceRuleDto("ATTENTION_RECOMMENDED", 1, 1, 15, "DOCUMENT", null, null),
-                    new EvidenceRuleDto("DEFECT_FOUND", 2, 1, 15, "DOCUMENT", null, null)));
+                    new EvidenceRuleDto("ATTENTION_RECOMMENDED", 1, 1, 0, "DOCUMENT", null, null),
+                    new EvidenceRuleDto("DEFECT_FOUND", 2, 1, 0, "DOCUMENT", null, null)));
         }
-        itemConfig.replaceEvidenceRules(versionId, rules);
+        return rules;
     }
 
     private void seedMeasurementBands(ItemSeed item, String versionId) {

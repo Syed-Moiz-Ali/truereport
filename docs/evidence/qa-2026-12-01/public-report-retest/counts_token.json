@@ -1,0 +1,27 @@
+{
+  "token_start": "tYUC_NLDLU2SUDntC3gD0ZiaONuFNyJcxIwwbjfN8hY",
+  "page_photo_ids": 31,
+  "page_video_ids": 30,
+  "pii_clean": true,
+  "random_token": 404,
+  "tampered": [
+    404,
+    404,
+    404,
+    404
+  ],
+  "unknown_derivative_404": true,
+  "es_has_keys": true,
+  "es_novideos": true,
+  "fr_keys": 3,
+  "fr_partial": true,
+  "lang_param_ok": true,
+  "doc_types": 5,
+  "audit_job_published": true,
+  "rotated": true,
+  "old_dead": true,
+  "new_token_works": true,
+  "revoke_kills_all": true,
+  "tls": "BLOCKED-no-listener",
+  "tls-alt": "BLOCKED-no-listener"
+}

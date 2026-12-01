@@ -12,7 +12,7 @@ import 'src/web_url_strategy_stub.dart'
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Shared backend url: packages/auth/.env (same for every app).
+  // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   // Material's own copy (date pickers, dialogs) is localized per locale; the
   // symbols must exist before the app can render a non-English locale.

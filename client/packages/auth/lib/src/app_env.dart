@@ -4,7 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Single shared environment for every TrueReport app.
 ///
-/// The base URL lives in ONE `.env` file: `packages/auth/.env`.
+/// The base URL lives in ONE env file: `packages/auth/app.env`.
 /// All apps (technician, workshop admin, platform admin) resolve the backend
 /// through here, so there is exactly one URL to change.
 ///
@@ -52,11 +52,11 @@ abstract final class AppEnv {
     _loaded = true;
     try {
       // Bundled inside an app the file lives under packages/auth/;
-      // running inside the auth package itself it is just .env.
+      // running inside the auth package itself it is just app.env.
       try {
-        await dotenv.load(fileName: 'packages/auth/.env');
+        await dotenv.load(fileName: 'packages/auth/app.env');
       } on Object {
-        await dotenv.load(fileName: '.env');
+        await dotenv.load(fileName: 'app.env');
       }
       final envUrl = dotenv.env['API_BASE_URL']?.trim();
       if (envUrl != null && envUrl.isNotEmpty) _baseUrl = envUrl;
@@ -80,7 +80,7 @@ abstract final class AppEnv {
     if (isProduction && isLocalBackend) {
       throw StateError(
         'AppEnv: prod build still points at the dev backend ($_baseUrl). '
-        'Set API_BASE_URL in packages/auth/.env or pass '
+        'Set API_BASE_URL in packages/auth/app.env or pass '
         '--dart-define=API_BASE_URL=https://api.example.com',
       );
     }

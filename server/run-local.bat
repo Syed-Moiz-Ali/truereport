@@ -57,6 +57,8 @@ if %ERRORLEVEL% NEQ 0 (
 
 REM ---- backend env (same as Docker/prod, testing values) ----
 set DB_URL=jdbc:mysql://localhost:3306/truereport?useSSL=false^&allowPublicKeyRetrieval=true^&serverTimezone=UTC^&characterEncoding=utf8
+set PUBLIC_BASE_URL=http://localhost:8080
+set CORS_ALLOWED_ORIGINS=http://localhost:*,http://127.0.0.1:*,https://*.mycoding73.workers.dev
 set DEV_SEED_ENABLED=true
 set MANAGEMENT_HEALTH_MAIL_ENABLED=false
 set SPRING_PROFILES_ACTIVE=dev

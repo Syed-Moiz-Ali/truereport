@@ -3,6 +3,8 @@
 var currentPartImg = '';
 var currentPartCaption = '';
 var currentPartNote = '';
+var currentPartPhotos = [];
+var currentPartPhotoIndex = 0;
 
 function openPartDialog(el) {
   var dialog = document.getElementById('part-detail-dialog');
@@ -19,8 +21,19 @@ function openPartDialog(el) {
   var standard = el.getAttribute('data-standard') || '';
   var note = el.getAttribute('data-note') || '';
   var img = el.getAttribute('data-img') || '';
+  var photosRaw = el.getAttribute('data-photos') || '';
+  var photos = [];
+  if (photosRaw) {
+    try {
+      var parsed = JSON.parse(photosRaw);
+      if (Array.isArray(parsed)) photos = parsed.filter(Boolean);
+    } catch (e) {
+      photos = [];
+    }
+  }
+  if (!photos.length && img) photos = [img];
   var video = el.getAttribute('data-video') || '';
-  var videoCaption = el.getAttribute('data-video-caption') || '';
+  var videoCaption = el.getAttribute('data-video-caption') || el.getAttribute('data-caption') || '';
 
   if (!passFail) {
     if (statusCode === 'DEFECT_FOUND' || statusCode === 'DEFECT' || statusCode === 'FAIL') {
@@ -32,7 +45,9 @@ function openPartDialog(el) {
     }
   }
 
-  currentPartImg = img;
+  currentPartPhotos = photos;
+  currentPartPhotoIndex = 0;
+  currentPartImg = photos.length ? photos[0] : '';
   currentPartCaption = title + (status ? ' - ' + status : '');
   currentPartNote = note;
 
@@ -93,23 +108,33 @@ function openPartDialog(el) {
   if (noteEl) noteEl.textContent = note;
 
   if (imgEl) {
-    imgEl.src = img || '';
+    imgEl.src = currentPartImg || '';
     imgEl.alt = title;
   }
+  renderPartThumbs(title);
 
+  var photoBox = document.getElementById('dialog-photo-box');
+  if (photoBox) {
+    photoBox.style.display = currentPartImg ? '' : 'none';
+  }
+
+  var videoBox = document.getElementById('dialog-video-box');
   if (videoEl) {
     try {
       videoEl.pause();
       if (video) {
         videoEl.src = video;
-        videoEl.style.display = 'block';
         videoEl.load();
       } else {
-        videoEl.style.display = 'none';
+        videoEl.removeAttribute('src');
+        videoEl.load();
       }
     } catch (e) {
       console.warn('Video load error', e);
     }
+  }
+  if (videoBox) {
+    videoBox.style.display = video ? '' : 'none';
   }
 
   if (videoCapEl) videoCapEl.textContent = videoCaption;
@@ -153,6 +178,41 @@ function closePartDialog() {
 function openPhotoFromDialog() {
   if (!currentPartImg) return;
   openLightboxDirect(currentPartImg, currentPartCaption, currentPartNote);
+}
+
+function renderPartThumbs(title) {
+  var strip = document.getElementById('dialog-part-thumbs');
+  if (!strip) return;
+  strip.textContent = '';
+  if (currentPartPhotos.length < 2) {
+    strip.style.display = 'none';
+    return;
+  }
+  strip.style.display = '';
+  currentPartPhotos.forEach(function (src, i) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dialog-thumb' + (i === currentPartPhotoIndex ? ' dialog-thumb-active' : '');
+    btn.setAttribute('role', 'listitem');
+    btn.setAttribute('aria-label', (title || '') + ' - photo ' + (i + 1));
+    var thumb = document.createElement('img');
+    thumb.loading = 'lazy';
+    thumb.src = src;
+    thumb.alt = '';
+    btn.appendChild(thumb);
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      currentPartPhotoIndex = i;
+      currentPartImg = src;
+      var main = document.getElementById('dialog-part-img');
+      if (main) main.src = src;
+      Array.prototype.forEach.call(strip.children, function (child, j) {
+        child.className = 'dialog-thumb' + (j === i ? ' dialog-thumb-active' : '');
+      });
+    });
+    strip.appendChild(btn);
+  });
 }
 
 var currentGalleryIndex = 0;
@@ -284,7 +344,7 @@ document.addEventListener('click', function (e) {
     return;
   }
 
-  var partTrigger = e.target.closest('[data-action="open-part-dialog"], .check-row-item, .card-inspect-btn, .action-dialog-btn, .key-finding-interactive-card, .tyre-modern-card');
+  var partTrigger = e.target.closest('[data-action="open-part-dialog"], [data-action="open-video-dialog"], .check-row-item, .card-inspect-btn, .action-dialog-btn, .key-finding-interactive-card, .tyre-modern-card, .video-card');
   if (partTrigger) {
     e.preventDefault();
     openPartDialog(partTrigger);
@@ -352,7 +412,7 @@ document.addEventListener('keydown', function (e) {
     }
   } else if (e.key === 'Enter' || e.key === ' ') {
     var active = document.activeElement;
-    if (active && active.matches('[data-action="open-part-dialog"], .check-row-item, .card-inspect-btn, .action-dialog-btn, .key-finding-interactive-card, .tyre-modern-card')) {
+    if (active && active.matches('[data-action="open-part-dialog"], [data-action="open-video-dialog"], .check-row-item, .card-inspect-btn, .action-dialog-btn, .key-finding-interactive-card, .tyre-modern-card, .video-card')) {
       e.preventDefault();
       openPartDialog(active);
     } else if (active && active.matches('.gallery-masonry-card, .gallery-photo-card')) {
@@ -483,11 +543,12 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
 
-    allHotspots.forEach(function (spot) {
-      if (spot.getAttribute('data-zone-target') === zoneId) {
-        spot.classList.add('is-active-pin');
+    var allMapParts = document.querySelectorAll('.vehicle-map-part[data-zone-id]');
+    allMapParts.forEach(function (part) {
+      if (part.getAttribute('data-zone-id') === zoneId) {
+        part.classList.add('map-part-selected');
       } else {
-        spot.classList.remove('is-active-pin');
+        part.classList.remove('map-part-selected');
       }
     });
 
@@ -500,6 +561,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  var allHotspots = document.querySelectorAll('.zone-svg-hotspot');
+  allHotspots.forEach(function (spot) {
+    spot.classList.remove('is-active-pin');
+  });
+
   var damageZoneBtns = document.querySelectorAll('.damage-zone-btn');
   damageZoneBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -508,17 +574,15 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  var damageHotspots = document.querySelectorAll('.zone-svg-hotspot');
-  damageHotspots.forEach(function (spot) {
-    spot.addEventListener('click', function () {
-      var zoneId = spot.getAttribute('data-zone-target');
-      selectDamageZone(zoneId);
+  var mapParts = document.querySelectorAll('.vehicle-map-part[data-zone-id]');
+  mapParts.forEach(function (part) {
+    part.addEventListener('click', function () {
+      selectDamageZone(part.getAttribute('data-zone-id'));
     });
-    spot.addEventListener('keydown', function (e) {
+    part.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        var zoneId = spot.getAttribute('data-zone-target');
-        selectDamageZone(zoneId);
+        selectDamageZone(part.getAttribute('data-zone-id'));
       }
     });
   });
