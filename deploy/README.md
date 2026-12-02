@@ -42,8 +42,8 @@ Fill `.env`:
 - `PUBLIC_BASE_URL` — **required**, the public HTTPS origin customers open
   (e.g. `https://api.your-domain.com`). The container refuses to start without
   it; there is no localhost fallback. `CORS_ALLOWED_ORIGINS`
-- `LIBRETRANSLATE_LANGUAGES` — must match the languages that are LIVE in the
-  product. Current default: `en,es,fr`.
+- `LIBRETRANSLATE_LANGUAGES` — must cover the languages that are LIVE in
+  the product. Current default: `en,es,fr,ar,de`.
 
 ## 2. Start
 
@@ -96,7 +96,7 @@ reach the container — check `docker compose config`.
 | Rebuild after code changes | `docker compose up -d --build api` |
 | Backup database | `docker compose exec db mysqldump -u root -p truereport > backup.sql` |
 | Backup uploaded evidence | copy the `truereport-storage` volume |
-| Add a language | add it to `LIBRETRANSLATE_LANGUAGES`, make it LIVE in the app, then `docker compose up -d libretranslate` |
+| Add a language | make it LIVE in Platform Admin, add it to `LIBRETRANSLATE_LANGUAGES`, then `docker compose up -d libretranslate` (jobs queued before the model exists resume on their own) |
 
 ## Using an existing MySQL
 

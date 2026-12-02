@@ -387,14 +387,6 @@ public class DefaultChecklistSeeder {
                 "SELECT", "SEVERITY", null, false,
                 List.of("ATTENTION_RECOMMENDED", "DEFECT_FOUND"), null, null, 0,
                 null, null, false, false, 5, List.of()));
-        fields.add(field(null, "ACTION", "Recommended Action", "Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡ Ø§Ù„Ù…ÙˆØµÙ‰ Ø¨Ù‡",
-                "SELECT", "ACTION", null, false,
-                List.of("ATTENTION_RECOMMENDED", "DEFECT_FOUND"), null, null, 0,
-                "SEVERITY", "MODERATE", false, false, 6, List.of()));
-        fields.add(field(null, "URGENCY", "Urgency", "Ø§Ù„Ø£ÙˆÙ„ÙˆÙŠØ©",
-                "SELECT", "URGENCY", null, false,
-                List.of("ATTENTION_RECOMMENDED", "DEFECT_FOUND"), null, null, 0,
-                "SEVERITY", "MODERATE", false, false, 7, List.of()));
         itemConfig.replaceIssueFields(versionId, fields);
     }
 

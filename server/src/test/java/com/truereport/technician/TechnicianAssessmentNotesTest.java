@@ -191,7 +191,7 @@ class TechnicianAssessmentNotesTest {
             if (allowed.isEmpty()) {
                 continue;
             }
-            // ACTION/URGENCY unlock only when SEVERITY is MODERATE (dependency).
+            // Pick a stable severity value for the structured payload.
             String pick = allowed.get(0);
             if (code.equals("SEVERITY") && allowed.contains("MODERATE")) {
                 pick = "MODERATE";

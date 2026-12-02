@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_item.dart';
@@ -59,6 +60,7 @@ const Map<String, String> _bundle = <String, String>{
   'technicianCaptionsAr': 'Caption (Arabic)',
   'technicianSaveAndNext': 'Save & next',
   'technicianSaveAndFinish': 'Save & finish',
+  'commonPrevious': 'Previous',
   'commonBack': 'Back',
   'addPhoto': 'Add photo',
   'addVideo': 'Add video',
@@ -99,6 +101,10 @@ Assessment _answer(String itemCode, String itemVersionId) => Assessment(
 
 /// The fixture brake-pads item with overridable contract bits.
 ChecklistItem _item({
+  String? itemCode,
+  String? labelEn,
+  String? itemVersionId,
+  int? sortOrder,
   List<String>? resultOptions,
   Assessment? assessment,
   List<EvidenceRule>? evidenceRules,
@@ -110,11 +116,11 @@ ChecklistItem _item({
     (value) => value.itemCode == 'brake_pads_front',
   );
   return ChecklistItem(
-    itemCode: seed.itemCode,
-    itemVersionId: seed.itemVersionId,
+    itemCode: itemCode ?? seed.itemCode,
+    itemVersionId: itemVersionId ?? 'iv-${itemCode ?? seed.itemCode}',
     categoryCode: seed.categoryCode,
-    sortOrder: seed.sortOrder,
-    labelEn: seed.labelEn,
+    sortOrder: sortOrder ?? seed.sortOrder,
+    labelEn: labelEn ?? seed.labelEn,
     labelAr: seed.labelAr,
     instructionEn: seed.instructionEn,
     instructionAr: seed.instructionAr,
@@ -138,6 +144,7 @@ ChecklistItem _item({
 
 Checklist _checklist({
   ChecklistItem? item,
+  List<ChecklistItem>? items,
   String status = 'SCHEDULED',
   int completed = 0,
 }) {
@@ -147,7 +154,7 @@ Checklist _checklist({
     job: base.job,
     pinned: base.pinned,
     categories: base.categories,
-    items: [one],
+    items: items ?? [one],
     progress: ChecklistProgress(completed: completed, total: 30),
     serverRevision: base.serverRevision,
   );
@@ -180,6 +187,7 @@ ProviderScope _scope({
   required Widget child,
   required Checklist checklist,
   List<Evidence> evidence = const [],
+  bool evidenceForEveryItem = false,
   List<Override> extra = const [],
   OfflineStore? store,
 }) {
@@ -187,10 +195,15 @@ ProviderScope _scope({
     overrides: [
       technicianChecklistProvider('job-1001')
           .overrideWith((ref) async => checklist),
-      technicianEvidenceListProvider((
-        jobId: 'job-1001',
-        itemCode: 'brake_pads_front',
-      )).overrideWith((ref) async => evidence),
+      if (evidenceForEveryItem)
+        technicianEvidenceListProvider.overrideWith(
+          (ref, query) async => evidence,
+        )
+      else
+        technicianEvidenceListProvider((
+          jobId: 'job-1001',
+          itemCode: 'brake_pads_front',
+        )).overrideWith((ref) async => evidence),
       enumsProvider('result').overrideWith((ref) async => <ReferenceRecord>[]),
       enumsProvider('evidence-type')
           .overrideWith((ref) async => <ReferenceRecord>[]),
@@ -768,12 +781,7 @@ void main() {
       inputType: 'SELECT',
       optionSetCode: 'ISSUE_TYPE',
       options: [
-        IssueOption(
-          code: 'WORN',
-          labelEn: 'Worn',
-          labelAr: '',
-          sortOrder: 1,
-        ),
+        IssueOption(code: 'WORN', labelEn: 'Worn', labelAr: '', sortOrder: 1),
       ],
       allowedOptionCodes: ['WORN'],
       required: false,
@@ -840,7 +848,6 @@ void main() {
 
       await tester.tap(find.widgetWithText(AppFilterChip, 'Worn'));
       await tester.pumpAndSettle();
-      final chip = tester.widget<AppFilterChip>(find.widgetWithText(AppFilterChip, 'Worn'));
       await tester.scrollUntilVisible(
         find.text('Save & finish'),
         200,
@@ -854,7 +861,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save & finish'));
       await tester.pumpAndSettle();
-      final texts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().toList();
       // Field edits arm autosave, so the manual submit is not necessarily
       // the only save: every save must carry structured values, no notes.
       expect(api.saved, isNotEmpty);
@@ -871,6 +877,264 @@ void main() {
       expect(find.text('Notes'), findsNothing);
       expect(tester.takeException(), isNull);
     });
+  });
+
+  group('no-issue hides details, severity follows the verdict', () {
+    IssueField severityField() => const IssueField(
+      fieldCode: 'SEVERITY',
+      labelEn: 'Severity',
+      labelAr: '',
+      inputType: 'SELECT',
+      optionSetCode: 'SEVERITY',
+      options: [
+        IssueOption(code: 'MINOR', labelEn: 'Minor', labelAr: '', sortOrder: 1),
+        IssueOption(
+          code: 'MODERATE',
+          labelEn: 'Moderate',
+          labelAr: '',
+          sortOrder: 2,
+        ),
+        IssueOption(code: 'MAJOR', labelEn: 'Major', labelAr: '', sortOrder: 3),
+        IssueOption(
+          code: 'SAFETY_CRITICAL',
+          labelEn: 'Critical',
+          labelAr: '',
+          sortOrder: 4,
+        ),
+      ],
+      allowedOptionCodes: ['MINOR', 'MODERATE', 'MAJOR', 'SAFETY_CRITICAL'],
+      required: false,
+      requiredForStatuses: ['ATTENTION_RECOMMENDED', 'DEFECT_FOUND'],
+      minValue: null,
+      maxValue: null,
+      decimalPlaces: 0,
+      unitSetCode: null,
+      dependsOnFieldCode: null,
+      dependsOnValueCode: null,
+      allowMultiple: false,
+      allowFreeText: false,
+      sortOrder: 1,
+    );
+
+    ChecklistItem severityItem() => _item(
+      resultOptions: const [
+        'NO_ISSUE_OBSERVED',
+        'ATTENTION_RECOMMENDED',
+        'DEFECT_FOUND',
+      ],
+      allowFreeTextNote: false,
+      noteRequirement: null,
+      issueFields: [severityField()],
+      evidenceRules: const [
+        EvidenceRule(
+          resultCode: 'DEFECT_FOUND',
+          minPhotos: 1,
+          minVideos: 0,
+          minNotesChars: 0,
+          requiredEvidenceType: null,
+        ),
+        EvidenceRule(
+          resultCode: 'ATTENTION_RECOMMENDED',
+          minPhotos: 1,
+          minVideos: 0,
+          minNotesChars: 0,
+          requiredEvidenceType: null,
+        ),
+      ],
+    );
+
+    testWidgets('no-issue hides the issue section', (tester) async {
+      final checklist = _checklist(item: severityItem());
+      await tester.pumpWidget(
+        _scope(
+          child: _host(_page(checklist)),
+          checklist: checklist,
+          evidence: const [],
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Severity'), findsOneWidget);
+      await tester.tap(find.text('No Issue Observed'));
+      await tester.pumpAndSettle();
+      expect(find.text('Severity'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('attention offers minor severities, defect offers major ones', (
+      tester,
+    ) async {
+      final api = _SavingFakeApi();
+      final item = severityItem();
+      final checklist = _checklist(item: item);
+      final evidence = [
+        _evidence(type: 'PHOTO'),
+        _evidence(type: 'PHOTO', id: 'ev-2'),
+        _evidence(type: 'VIDEO', id: 'ev-3'),
+      ];
+      await tester.pumpWidget(
+        _scope(
+          child: _host(_page(checklist)),
+          checklist: checklist,
+          evidence: evidence,
+          extra: [technicianApiProvider.overrideWith((ref) => api)],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Future<void> tapVisible(String label) async {
+        await tester.scrollUntilVisible(
+          find.text(label),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        // Prefer the semantics node: the label text may also render inside
+        // the (off-screen) footer button, and text lookup grabs that first.
+        final sem = find.bySemanticsLabel(label);
+        if (sem.evaluate().isNotEmpty) {
+          await tester.tap(sem.first);
+        } else {
+          await tester.tap(find.text(label));
+        }
+        await tester.pumpAndSettle();
+      }
+
+      await tapVisible('Attention Recommended');
+      expect(find.text('Minor'), findsOneWidget);
+      expect(find.text('Moderate'), findsOneWidget);
+      expect(find.text('Major'), findsNothing);
+      expect(find.text('Critical'), findsNothing);
+
+      await tapVisible('Moderate');
+      await tapVisible('Defect Found');
+      expect(find.text('Major'), findsOneWidget);
+      expect(find.text('Critical'), findsOneWidget);
+      expect(find.text('Minor'), findsNothing);
+      expect(find.text('Moderate'), findsNothing);
+
+      await tester.tap(find.widgetWithText(AppFilterChip, 'Major'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AppFilterChip>(find.widgetWithText(AppFilterChip, 'Major'))
+            .selected,
+        isTrue,
+      );
+      // The attention pick auto-saved and raised a confirmation snackbar over
+      // the footer; let it expire so the primary action is tappable.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save & finish'));
+      await tester.pumpAndSettle();
+
+      expect(api.saved, isNotEmpty);
+      for (final request in api.saved) {
+        expect(request.notesEn, isNull);
+      }
+      // The final saved assessment must carry MAJOR (the selected verdict's
+      // chosen value); earlier autosaves may still hold the previous pick.
+      expect(
+        api.saved.last.issueValues.where((v) => v.optionValueCode == 'MAJOR'),
+        isNotEmpty,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('navigation', () {
+    testWidgets(
+      'auto-save stays put; Save & next moves on; Previous goes back',
+      (tester) async {
+        ChecklistItem stepOne() => _item(
+          itemCode: 'item-1',
+          labelEn: 'First item',
+          sortOrder: 1,
+          resultOptions: const ['NO_ISSUE_OBSERVED'],
+          allowFreeTextNote: false,
+          noteRequirement: null,
+          evidenceRules: const [
+            EvidenceRule(
+              resultCode: 'NO_ISSUE_OBSERVED',
+              minPhotos: 1,
+              minVideos: 1,
+              minNotesChars: 0,
+              requiredEvidenceType: null,
+            ),
+          ],
+        );
+        ChecklistItem stepTwo() => _item(
+          itemCode: 'item-2',
+          labelEn: 'Second item',
+          sortOrder: 2,
+          resultOptions: const ['NO_ISSUE_OBSERVED'],
+          allowFreeTextNote: false,
+          noteRequirement: null,
+          evidenceRules: const [
+            EvidenceRule(
+              resultCode: 'NO_ISSUE_OBSERVED',
+              minPhotos: 1,
+              minVideos: 1,
+              minNotesChars: 0,
+              requiredEvidenceType: null,
+            ),
+          ],
+        );
+
+        final checklist = _checklist(items: [stepOne(), stepTwo()]);
+        final api = _SavingFakeApi();
+        final router = GoRouter(
+          initialLocation: '/jobs/job-1001/items/item-1',
+          routes: [
+            GoRoute(
+              path: '/jobs/:jobId/items/:itemCode',
+              builder: (context, state) => TechnicianItemPage(
+                jobId: state.pathParameters['jobId']!,
+                itemCode: state.pathParameters['itemCode']!,
+              ),
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          _scope(
+            child: MaterialApp.router(
+              theme: AppTheme.light,
+              routerConfig: router,
+            ),
+            checklist: checklist,
+            evidenceForEveryItem: true,
+            evidence: [
+              _evidence(type: 'PHOTO'),
+              _evidence(type: 'VIDEO', id: 'ev-2'),
+            ],
+            extra: [technicianApiProvider.overrideWith((ref) => api)],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('First item'), findsOneWidget);
+        await tester.tap(find.text('No Issue Observed'));
+        await tester.pumpAndSettle();
+
+        // The auto-save persists the answer but must not move the technician.
+        expect(api.saved, isNotEmpty);
+        expect(find.text('First item'), findsOneWidget);
+        expect(find.text('Second item'), findsNothing);
+
+        await tester.tap(find.text('Save & next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Second item'), findsOneWidget);
+        expect(find.text('First item'), findsNothing);
+        expect(find.text('Previous'), findsOneWidget);
+
+        // Let the "Item saved" confirmation clear the footer before tapping.
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Previous'));
+        await tester.pumpAndSettle();
+        expect(find.text('First item'), findsOneWidget);
+        expect(find.text('Second item'), findsNothing);
+      },
+    );
   });
 
   group('read-only', () {
@@ -1440,6 +1704,25 @@ void main() {
       );
       await tester.tap(find.text('Add photo'));
       expect(added, isTrue);
+    });
+
+    testWidgets('previous action calls through', (tester) async {
+      var wentBack = false;
+      await tester.pumpWidget(
+        _host(
+          ItemFooter(
+            primaryLabel: 'Save & next',
+            onPrimary: () {},
+            previousLabel: 'Previous',
+            onPrevious: () => wentBack = true,
+          ),
+        ),
+      );
+
+      expect(find.text('Previous'), findsOneWidget);
+      expect(find.text('Save & next'), findsOneWidget);
+      await tester.tap(find.text('Previous'));
+      expect(wentBack, isTrue);
     });
   });
 }

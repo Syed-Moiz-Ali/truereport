@@ -8,7 +8,7 @@ User=libretranslate
 Group=libretranslate
 WorkingDirectory=/opt/libretranslate
 Environment=HOME=/opt/libretranslate
-ExecStart=/opt/libretranslate/venv/bin/libretranslate --host 127.0.0.1 --port 5000 --load-only en,es,fr
+ExecStart=/opt/libretranslate/venv/bin/libretranslate --host 127.0.0.1 --port 5000 --load-only en,es,fr,ar,de
 Restart=always
 RestartSec=5
 # First model download can take time.

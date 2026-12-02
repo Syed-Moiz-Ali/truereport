@@ -384,13 +384,15 @@ class FieldworkNotes extends StatelessWidget {
   }
 }
 
-/// The pinned action bar: primary outcome (or Back when read-only) and an
-/// optional secondary that moves on without saving.
+/// The pinned action bar: primary outcome (or Back when read-only), an
+/// optional Previous step and an optional secondary action.
 class ItemFooter extends StatelessWidget {
   const ItemFooter({
     required this.primaryLabel,
     required this.onPrimary,
     this.saving = false,
+    this.previousLabel,
+    this.onPrevious,
     this.secondaryLabel,
     this.onSecondary,
     super.key,
@@ -399,13 +401,19 @@ class ItemFooter extends StatelessWidget {
   final String primaryLabel;
   final VoidCallback? onPrimary;
   final bool saving;
+  final String? previousLabel;
+  final VoidCallback? onPrevious;
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
+    final previous = previousLabel;
+    final previousAction = onPrevious;
     final secondary = secondaryLabel;
     final secondaryAction = onSecondary;
+    final hasPrevious = previous != null && previousAction != null;
+    final hasSecondary = secondary != null && secondaryAction != null;
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) > 1.2 ||
         MediaQuery.sizeOf(context).width < 360;
@@ -426,16 +434,26 @@ class ItemFooter extends StatelessWidget {
           constraints: const BoxConstraints(
             maxWidth: FieldworkMetrics.focusMaxWidth,
           ),
-          child: !stacked && secondary != null && secondaryAction != null
+          child: !stacked && (hasPrevious || hasSecondary)
               ? Row(
                   children: [
+                    if (hasPrevious) ...[
+                      FieldworkButton(
+                        label: previous,
+                        variant: FieldworkButtonVariant.ghost,
+                        onPressed: previousAction,
+                      ),
+                      const SizedBox(width: 10),
+                    ],
                     Expanded(child: primary),
-                    const SizedBox(width: 10),
-                    FieldworkButton(
-                      label: secondary,
-                      variant: FieldworkButtonVariant.ghost,
-                      onPressed: secondaryAction,
-                    ),
+                    if (hasSecondary) ...[
+                      const SizedBox(width: 10),
+                      FieldworkButton(
+                        label: secondary,
+                        variant: FieldworkButtonVariant.ghost,
+                        onPressed: secondaryAction,
+                      ),
+                    ],
                   ],
                 )
               : Column(
@@ -443,7 +461,17 @@ class ItemFooter extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     primary,
-                    if (secondary != null && secondaryAction != null) ...[
+                    if (hasPrevious) ...[
+                      const SizedBox(height: 8),
+                      FieldworkButton(
+                        label: previous,
+                        variant: FieldworkButtonVariant.ghost,
+                        height: FieldworkMetrics.secondaryHeight,
+                        expand: true,
+                        onPressed: previousAction,
+                      ),
+                    ],
+                    if (hasSecondary) ...[
                       const SizedBox(height: 8),
                       FieldworkButton(
                         label: secondary,

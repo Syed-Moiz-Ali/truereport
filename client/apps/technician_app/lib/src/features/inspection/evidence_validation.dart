@@ -1,7 +1,7 @@
 /// Server-aligned evidence validation shared by capture and the upload queue.
 ///
 /// These rules mirror `TechnicianInspectionService` exactly: photo mimes do not
-/// include PNG, photos must be at least 640x480, videos 15-30 seconds, and photo
+/// include PNG, photos must be at least 640x480, videos 5-10 seconds, and photo
 /// and video sources are camera or local file. Keeping them pure makes them
 /// testable without a camera, a browser, or a server.
 library;
@@ -67,14 +67,17 @@ const Set<String> documentMimes = <String>{
 };
 
 const int maxPhotoBytes = 20 * 1024 * 1024;
-const int maxVideoBytes = 50 * 1024 * 1024;
+// Kept under the 16 MB request-body limit of Microsoft Dev Tunnels so videos
+// captured on a phone can also be uploaded while testing through a tunnel.
+// The server itself still accepts up to 50 MB per object.
+const int maxVideoBytes = 15 * 1024 * 1024;
 const int maxDocumentBytes = 20 * 1024 * 1024;
 
 const int minPhotoWidth = 640;
 const int minPhotoHeight = 480;
 
-const int minVideoDurationMs = 15000;
-const int maxVideoDurationMs = 30000;
+const int minVideoDurationMs = 5000;
+const int maxVideoDurationMs = 10000;
 
 bool isSha256Hex(String value) => RegExp(r'^[0-9a-f]{64}$').hasMatch(value);
 

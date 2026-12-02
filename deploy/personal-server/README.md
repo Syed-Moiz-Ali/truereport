@@ -34,8 +34,12 @@ sudo systemctl enable --now libretranslate
 sudo systemctl status libretranslate
 ```
 
-Models download to `/opt/libretranslate/.local/share/argos-translate` on the first
-translation. Keep that directory on the server (back it up occasionally).
+Models download on first start for the `--load-only` list (about 100 MB per
+pair) and persist in `/opt/libretranslate/.local/share/argos-translate`.
+Adding a language later: install both directions
+(`/opt/libretranslate/venv/bin/argospm install translate-en_XX` and
+`translate-XX_en`), add it to `--load-only`, and restart the service —
+queued jobs for it resume on their own.
 
 Verify:
 
@@ -166,7 +170,7 @@ Expected translation:
 | `I18N_TRANSLATION_PROVIDER` | `libretranslate` |
 | `LIBRETRANSLATE_URL` | `http://127.0.0.1:5000` |
 | `LIBRETRANSLATE_TIMEOUT` | `30s` |
-| `LIBRETRANSLATE_LANGUAGES` / `--load-only` | `en,es,fr` (must match LIVE languages) |
+| `LIBRETRANSLATE_LANGUAGES` / `--load-only` | `en,es,fr,ar,de` (must cover LIVE languages) |
 
 If `fr` is not actually live in the product, remove it from the load list so the
 worker does not queue French jobs.

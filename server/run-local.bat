@@ -64,8 +64,9 @@ set MANAGEMENT_HEALTH_MAIL_ENABLED=false
 set SPRING_PROFILES_ACTIVE=dev
 
 REM ---- LibreTranslate (content translation) ----
+REM Runs locally on :5000, but the backend talks to it through the tunnel URL.
 set I18N_TRANSLATION_PROVIDER=libretranslate
-set LIBRETRANSLATE_URL=http://localhost:5000
+set LIBRETRANSLATE_URL=https://56zk48dj-5000.inc1.devtunnels.ms
 set LIBRETRANSLATE_TIMEOUT=30s
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\tools\ensure-libretranslate.ps1"
 if errorlevel 1 (

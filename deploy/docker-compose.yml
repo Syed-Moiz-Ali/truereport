@@ -36,8 +36,12 @@ services:
     image: libretranslate/libretranslate:v1.10.0
     restart: unless-stopped
     environment:
-      # Keep this in sync with the languages that are LIVE in the product.
-      LT_LOAD_ONLY: ${LIBRETRANSLATE_LANGUAGES:-en,es,fr}
+      # Languages the translator loads at startup. Must cover every LIVE
+      # language in the product: adding a language here + making it LIVE in
+      # Platform Admin is the whole procedure (models persist in the volume,
+      # downloaded once). Jobs for a language with no model stay queued with
+      # "language not installed" and resume after the model is added.
+      LT_LOAD_ONLY: ${LIBRETRANSLATE_LANGUAGES:-en,es,fr,ar,de}
     volumes:
       # Persist downloaded Argos models across restarts/redeploys.
       - libretranslate-models:/home/libretranslate/.local:rw

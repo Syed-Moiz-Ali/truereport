@@ -89,6 +89,7 @@ class TechnicianItemPage extends ConsumerWidget {
             done: checklist.completed,
             total: checklist.total,
             nextItemCode: _nextItem(checklist, item)?.itemCode,
+            previousItemCode: _previousItem(checklist, item)?.itemCode,
           );
         },
       ),
@@ -115,33 +116,39 @@ class TechnicianItemPage extends ConsumerWidget {
     return '${t(TechnicianKeys.technicianSessionItemOf, {'number': item.sortOrder, 'total': checklist.total}).toUpperCase()} · ${category.nameFor(language)}';
   }
 
-  /// The next stop after this item: the next unanswered item in the same
-  /// section, then the next unanswered item anywhere in the job.
+  /// The next stop after this item: the next item in checklist order.
+  /// Navigation is explicit (Save & next), so it must not skip answered items.
   ChecklistItem? _nextItem(Checklist checklist, ChecklistItem current) {
+    final ordered = _orderedItems(checklist);
+    final index = ordered.indexWhere(
+      (value) => value.itemCode == current.itemCode,
+    );
+    if (index < 0 || index >= ordered.length - 1) {
+      return null;
+    }
+    return ordered[index + 1];
+  }
+
+  /// The previous item in checklist order, if this is not the first item.
+  ChecklistItem? _previousItem(Checklist checklist, ChecklistItem current) {
+    final ordered = _orderedItems(checklist);
+    final index = ordered.indexWhere(
+      (value) => value.itemCode == current.itemCode,
+    );
+    if (index <= 0) {
+      return null;
+    }
+    return ordered[index - 1];
+  }
+
+  List<ChecklistItem> _orderedItems(Checklist checklist) {
     final categories = [...checklist.categories]
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    final ordered = <ChecklistItem>[
+    return <ChecklistItem>[
       for (final category in categories)
         ...[...checklist.itemsForCategory(category.code)]
           ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder)),
     ];
-    if (ordered.isEmpty) {
-      return null;
-    }
-    final start = ordered.indexWhere(
-      (value) => value.itemCode == current.itemCode,
-    );
-    final from = start < 0 ? -1 : start;
-    for (var step = 1; step <= ordered.length; step++) {
-      final candidate = ordered[(from + step) % ordered.length];
-      if (candidate.itemCode == current.itemCode) {
-        break;
-      }
-      if (candidate.assessment?.resultCode == null) {
-        return candidate;
-      }
-    }
-    return null;
   }
 }
 
@@ -177,6 +184,7 @@ class _AssessmentForm extends ConsumerStatefulWidget {
     required this.done,
     required this.total,
     this.nextItemCode,
+    this.previousItemCode,
     super.key,
   });
 
@@ -189,6 +197,7 @@ class _AssessmentForm extends ConsumerStatefulWidget {
   final int done;
   final int total;
   final String? nextItemCode;
+  final String? previousItemCode;
 
   @override
   ConsumerState<_AssessmentForm> createState() => _AssessmentFormState();
@@ -373,6 +382,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       _scoreManuallyEdited = false;
       if (changed) {
         _autoSaveArmed = true;
+        _pruneStaleSelections();
       }
       final band = scoreBandForResult(item, code);
       if (band != null) {
@@ -393,10 +403,49 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
           field.fieldCode == 'LOCATION');
   List<String?> _indexesFor(IssueField field) =>
       _isIndexed(field) ? item.multiPointIndexes.cast<String?>() : [null];
+
+  /// Drops selected option codes the newly chosen result no longer offers
+  /// (e.g. a MAJOR severity kept after switching back to an attention
+  /// verdict). Keeps saved assessments consistent with the visible chips.
+  void _pruneStaleSelections() {
+    for (final field in item.issueFields) {
+      final offered = _optionsFor(field).map((option) => option.code).toSet();
+      for (final index in _indexesFor(field)) {
+        final current = _optionValues[field.fieldCode]?[index];
+        if (current != null &&
+            current.isNotEmpty &&
+            !offered.contains(current)) {
+          _optionValues[field.fieldCode]!.remove(index);
+        }
+        _multiValues[field.fieldCode]?[index]?.retainAll(offered);
+      }
+    }
+  }
+
   List<IssueOption> _optionsFor(IssueField field) {
     final options = field.options
         .where((option) => field.isAllowed(option.code))
         .toList(growable: false);
+    if (field.fieldCode == 'SEVERITY') {
+      // Attention findings are minor; defects are major. Filtering here
+      // (rather than in master data) keeps one shared option set while the
+      // technician only ever sees the applicable half.
+      const minor = {'MINOR', 'MODERATE'};
+      const major = {'MAJOR', 'SAFETY_CRITICAL'};
+      final Set<String>? wanted = _result == 'ATTENTION_RECOMMENDED'
+          ? minor
+          : _result == 'DEFECT_FOUND'
+          ? major
+          : null;
+      if (wanted != null) {
+        final filtered = options
+            .where((option) => wanted.contains(option.code))
+            .toList();
+        if (filtered.isNotEmpty) {
+          return filtered;
+        }
+      }
+    }
     if (field.inputType == 'BOOLEAN' && options.isEmpty) {
       return const [
         IssueOption(code: 'YES', labelEn: '', labelAr: '', sortOrder: 0),
@@ -430,6 +479,22 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
   bool _requiredFor(IssueField field) => field.requiredForStatuses.isEmpty
       ? field.required
       : field.requiredForStatuses.contains(_result);
+
+  /// Issue details only make sense once a problem exists: a clean verdict
+  /// needs no issue breakdown. Fields that explicitly require NO_ISSUE still
+  /// show, so master data stays in charge.
+  bool get _showIssueDetails {
+    if (_result == null || _result!.isEmpty) {
+      return true;
+    }
+    if (_result != 'NO_ISSUE_OBSERVED') {
+      return true;
+    }
+    return item.issueFields.any(
+      (field) => field.requiredForStatuses.contains('NO_ISSUE_OBSERVED'),
+    );
+  }
+
   bool _isMissing(IssueField field, String? index) {
     if (!_requiredFor(field)) {
       return false;
@@ -538,7 +603,11 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         .putIfAbsent(index, () => TextEditingController());
   }
 
-  Future<void> _save(List<Evidence> evidence, {bool advance = false}) async {
+  Future<void> _save(
+    List<Evidence> evidence, {
+    bool advance = false,
+    bool silent = false,
+  }) async {
     final t = UiStrings.of(context);
     setState(() {
       _showValidation = true;
@@ -581,7 +650,12 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         _saving = false;
         _saved = true;
       });
-      showAppSnackBar(context, message: t(TechnicianKeys.technicianItemSaved));
+      if (!silent) {
+        showAppSnackBar(
+          context,
+          message: t(TechnicianKeys.technicianItemSaved),
+        );
+      }
       if (advance) {
         _advanceToNext();
       }
@@ -598,10 +672,12 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
           _saving = false;
           _saved = true;
         });
-        showAppSnackBar(
-          context,
-          message: t(TechnicianKeys.technicianOfflineQueued),
-        );
+        if (!silent) {
+          showAppSnackBar(
+            context,
+            message: t(TechnicianKeys.technicianOfflineQueued),
+          );
+        }
         if (advance) {
           _advanceToNext();
         }
@@ -623,8 +699,8 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
   }
 
-  /// Moves to the next unanswered item, or leaves the item when this was the
-  /// last one — the footer's primary action.
+  /// Moves to the next item in checklist order, or leaves the item when this
+  /// was the last one — the footer's primary action.
   void _advanceToNext() {
     if (!mounted) {
       return;
@@ -636,6 +712,20 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
     context.pushReplacement(
       '/jobs/${widget.jobId}/items/${Uri.encodeComponent(next)}',
+    );
+  }
+
+  /// Goes back one item without saving. Valid edits were already auto-saved.
+  void _goToPrevious() {
+    if (!mounted) {
+      return;
+    }
+    final previous = widget.previousItemCode;
+    if (previous == null) {
+      return;
+    }
+    context.pushReplacement(
+      '/jobs/${widget.jobId}/items/${Uri.encodeComponent(previous)}',
     );
   }
 
@@ -1025,8 +1115,9 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     final showNotes = !readOnly && item.allowFreeTextNote && minNotes > 0;
 
     // Auto-save through the existing path as soon as the chosen result's
-    // rule is met, then advance. A pre-answered item opened for review
-    // never fires on mount: only this session's choices arm it.
+    // rule is met. It never moves on: only the footer's Save & next does.
+    // A pre-answered item opened for review never fires on mount: only this
+    // session's choices arm it.
     if (!readOnly &&
         !_saving &&
         _autoSaveArmed &&
@@ -1047,7 +1138,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
                 )
                 .value ??
             evidence;
-        _save(fresh, advance: true);
+        _save(fresh, silent: true);
       });
     }
 
@@ -1150,7 +1241,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
             icon: Icons.check_circle_outline,
           ),
         ?_measurementZone(t),
-        if (item.issueFields.isNotEmpty)
+        if (item.issueFields.isNotEmpty && _showIssueDetails)
           IssueChipsSection(
             item: item,
             result: _result,
@@ -1248,10 +1339,12 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
             ? () => Navigator.of(context).maybePop()
             : () => _save(evidence, advance: true),
         saving: _saving && !readOnly,
-        secondaryLabel: readOnly || nextItemCode == null
+        previousLabel: readOnly || widget.previousItemCode == null
             ? null
-            : t(TechnicianKeys.technicianSessionNext),
-        onSecondary: readOnly || nextItemCode == null ? null : _advanceToNext,
+            : t(TechnicianKeys.commonPrevious),
+        onPrevious: readOnly || widget.previousItemCode == null
+            ? null
+            : _goToPrevious,
       ),
     );
   }

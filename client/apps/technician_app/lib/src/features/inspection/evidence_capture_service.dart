@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
+import 'package:technician_app/src/features/inspection/video_compression.dart';
 import 'package:technician_app/src/features/inspection/video_duration_probe.dart';
 
 /// Where a photo/video came from. The server stores this as CAMERA or FILE.
@@ -18,6 +19,7 @@ typedef VideoDurationProbe = Future<Duration?> Function(String path);
 typedef ImageSizeDecoder = Future<({int width, int height})?> Function(
   List<int> bytes,
 );
+typedef VideoCompressor = Future<Uint8List?> Function(String path);
 
 class EvidenceCaptureException implements Exception {
   const EvidenceCaptureException(this.failure);
@@ -54,13 +56,16 @@ class EvidenceCaptureService {
     ImagePicker? picker,
     VideoDurationProbe? durationProbe,
     ImageSizeDecoder? imageSizeDecoder,
+    VideoCompressor? videoCompressor,
   }) : _picker = picker ?? ImagePicker(),
        _durationProbe = durationProbe ?? probeVideoDuration,
-       _imageSizeDecoder = imageSizeDecoder ?? decodeImageSize;
+       _imageSizeDecoder = imageSizeDecoder ?? decodeImageSize,
+       _videoCompressor = videoCompressor ?? compressVideoForUpload;
 
   final ImagePicker _picker;
   final VideoDurationProbe _durationProbe;
   final ImageSizeDecoder _imageSizeDecoder;
+  final VideoCompressor _videoCompressor;
 
   ImageSource _imageSource(EvidenceSource source) =>
       source == EvidenceSource.camera
@@ -123,7 +128,22 @@ class EvidenceCaptureService {
     if (file == null) {
       return null;
     }
-    final bytes = await file.readAsBytes();
+    final originalBytes = await file.length();
+    Uint8List bytes;
+    var mime = _mimeFor(file, 'video/mp4');
+    // A 10s phone clip can exceed the 16 MB dev-tunnel request limit. Re-encode
+    // down to 720p/540p/480p only when the clip is over the upload cap.
+    if (originalBytes > maxVideoBytes) {
+      final compressed = await _videoCompressor(file.path);
+      if (compressed != null && compressed.isNotEmpty) {
+        bytes = compressed;
+        mime = 'video/mp4';
+      } else {
+        bytes = await file.readAsBytes();
+      }
+    } else {
+      bytes = await file.readAsBytes();
+    }
     final duration = await _durationProbe(file.path);
     String? poster;
     if (capturePoster) {
@@ -135,7 +155,7 @@ class EvidenceCaptureService {
     final captured = CapturedEvidence(
       type: 'VIDEO',
       bytes: bytes,
-      mime: _mimeFor(file, 'video/mp4'),
+      mime: mime,
       capturedAt: DateTime.now().toUtc().toIso8601String(),
       captureSource: source.wire,
       durationMs: duration?.inMilliseconds,

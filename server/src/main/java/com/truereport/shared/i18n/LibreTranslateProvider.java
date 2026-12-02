@@ -142,17 +142,26 @@ public class LibreTranslateProvider implements TranslationProvider {
         if (status == 200) {
             return parse(response.body(), texts.size());
         }
+        String responseBody = response.body();
         long retryAfter = retryAfterSeconds(response);
         if (status == 429) {
             throw new TranslationProviderException(
-                    "LibreTranslate rate limited (429): " + response.body(), true, retryAfter, null);
+                    "LibreTranslate rate limited (429): " + responseBody, true, retryAfter, null);
         }
         if (status >= 500) {
             throw new TranslationProviderException("LibreTranslate server error (" + status
-                    + "): " + response.body(), true, retryAfter, null);
+                    + "): " + responseBody, true, retryAfter, null);
+        }
+        if (status == 400 && isMissingModel(responseBody)) {
+            // The translator has no Argos model for this pair (e.g. a language
+            // that went LIVE before its model was installed). This is an ops
+            // state, not bad data: retry with backoff so a model installed
+            // moments later lets the batch succeed without a manual retry.
+            throw new TranslationProviderException("LibreTranslate language not installed ("
+                    + status + "): " + responseBody, true, 0, null);
         }
         throw new TranslationProviderException("LibreTranslate rejected the request (" + status
-                + "): " + response.body(), false, 0, null);
+                + "): " + responseBody, false, 0, null);
     }
 
     private List<String> parse(String body, int expected) {
@@ -189,6 +198,20 @@ public class LibreTranslateProvider implements TranslationProvider {
         for (int index = 0; index < texts.size(); index++) {
             result.put(texts.get(index), translated.get(index));
         }
+    }
+
+    /**
+     * True when LibreTranslate says it cannot serve the pair because no Argos
+     * model is installed ({@code 400 {"error":"ar is not supported"}}).
+     * Installing the model (or restarting the translator after installing it)
+     * makes the same request succeed, so this must retry, not fail forever.
+     */
+    private static boolean isMissingModel(String responseBody) {
+        if (responseBody == null) {
+            return false;
+        }
+        String body = responseBody.toLowerCase(java.util.Locale.ROOT);
+        return body.contains("not supported") || body.contains("unknown language");
     }
 
     private static long retryAfterSeconds(HttpResponse<String> response) {

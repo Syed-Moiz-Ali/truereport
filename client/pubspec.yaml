@@ -16,6 +16,7 @@ workspace:
   - packages/reference_data
   - packages/domain
   - packages/auth
+  - packages/video_compress
 
 dev_dependencies:
   melos: 8.10.0

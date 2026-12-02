@@ -1,8 +1,13 @@
 # Runs LibreTranslate locally on http://127.0.0.1:5000 for the content
 # translation worker.
 #
-# First run installs the package into tools/.libretranslate-venv and downloads
-# the en/es/fr language models (several hundred MB, one time).
+# First run installs the package into tools/.libretranslate-venv.
+# New languages need their Argos model installed once, then a restart:
+#   tools/.libretranslate-venv/Scripts/argospm.exe install translate-en_XX
+#   tools/.libretranslate-venv/Scripts/argospm.exe install translate-XX_en
+#   (restart this script)
+# No --load-only flag so every installed model is loaded; no per-language
+# edit needed here beyond the one-time model install above.
 #
 # Then start the backend with:
 #   $env:I18N_TRANSLATION_PROVIDER = 'libretranslate'
@@ -41,4 +46,4 @@ if (-not (Test-Path $exe)) {
 }
 
 Write-Host "Starting LibreTranslate on http://127.0.0.1:5000 (models download on first use) ..."
-& $exe --host 127.0.0.1 --port 5000 --load-only en,es,fr
+& $exe --host 127.0.0.1 --port 5000
