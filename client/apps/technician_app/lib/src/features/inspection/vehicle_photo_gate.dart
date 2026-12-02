@@ -112,6 +112,11 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
       );
       await api.completeVehiclePhoto(widget.jobId, photo.id);
       if (!mounted) return;
+      // The photo provider short-circuits on the cached summary
+      // (hasVehiclePhoto). Without refreshing it, the provider keeps
+      // returning null and the gate reopens in a loop after a successful
+      // upload — the technician never reaches the next screen.
+      ref.invalidate(technicianSummaryProvider(widget.jobId));
       ref.invalidate(vehiclePhotoProvider(widget.jobId));
       ref.invalidate(vehiclePhotoContentProvider(widget.jobId));
       setState(() {
