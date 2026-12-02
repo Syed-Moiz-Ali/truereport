@@ -12,9 +12,11 @@ import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_flow
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_header.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_kpis.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_lifecycle.dart';
+import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_quality.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_reports.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_staff.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_states.dart';
+import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_templates.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_creation_wizard_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_detail_page.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
@@ -152,6 +154,7 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
                               DashboardKpis(
                                 counts: snapshot!,
                                 compact: compact,
+                                onOpenQueue: widget.onOpenQueue,
                               ),
                               const SizedBox(height: 16),
                               if (insights.hasError)
@@ -188,36 +191,82 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
                                       const SizedBox(width: 16),
                                       Expanded(
                                         flex: 4,
-                                        child: DashboardReportsCard(
-                                          reports: data.reports,
-                                          onOpenQueue:
-                                              widget.onOpenQueue ?? () {},
+                                        child: DashboardQualityCard(
+                                          quality: data.quality,
+                                          turnaround: data.turnaround,
+                                          days: _days,
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 16),
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        flex: 7,
-                                        child: showDecisions
-                                            ? decisions
-                                            : const SizedBox.shrink(),
-                                      ),
-                                      if (showDecisions)
+                                  if (showDecisions) ...[
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(flex: 7, child: decisions),
                                         const SizedBox(width: 16),
-                                      Expanded(
-                                        flex: showDecisions ? 5 : 12,
-                                        child: DashboardComposition(
-                                          counts: snapshot,
-                                          statuses: statuses,
+                                        Expanded(
+                                          flex: 5,
+                                          child: DashboardComposition(
+                                            counts: snapshot,
+                                            statuses: statuses,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          flex: 7,
+                                          child: DashboardTemplatesCard(
+                                            templates: data.topTemplates,
+                                            days: _days,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          flex: 5,
+                                          child: DashboardReportsCard(
+                                            reports: data.reports,
+                                            onOpenQueue:
+                                                widget.onOpenQueue ?? () {},
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ] else ...[
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Expanded(
+                                          flex: 6,
+                                          child: DashboardComposition(
+                                            counts: snapshot,
+                                            statuses: statuses,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 16),
+                                        Expanded(
+                                          flex: 6,
+                                          child: DashboardTemplatesCard(
+                                            templates: data.topTemplates,
+                                            days: _days,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 16),
+                                    DashboardReportsCard(
+                                      reports: data.reports,
+                                      onOpenQueue: widget.onOpenQueue ?? () {},
+                                    ),
+                                  ],
                                   const SizedBox(height: 16),
                                   Row(
                                     crossAxisAlignment:
@@ -274,9 +323,10 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
                                         setState(() => _days = days),
                                   ),
                                   const SizedBox(height: 16),
-                                  DashboardReportsCard(
-                                    reports: data.reports,
-                                    onOpenQueue: widget.onOpenQueue ?? () {},
+                                  DashboardQualityCard(
+                                    quality: data.quality,
+                                    turnaround: data.turnaround,
+                                    days: _days,
                                   ),
                                   const SizedBox(height: 16),
                                   if (showDecisions) ...[
@@ -286,6 +336,16 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
                                   DashboardComposition(
                                     counts: snapshot,
                                     statuses: statuses,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  DashboardTemplatesCard(
+                                    templates: data.topTemplates,
+                                    days: _days,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  DashboardReportsCard(
+                                    reports: data.reports,
+                                    onOpenQueue: widget.onOpenQueue ?? () {},
                                   ),
                                   const SizedBox(height: 16),
                                   DashboardStaffCard(

@@ -27,10 +27,12 @@ import com.truereport.jobs.api.WorkshopDashboardDtos.ActivityDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.CustomerLoadDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.CustomerSummaryDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.DailyFlowDto;
+import com.truereport.jobs.api.WorkshopDashboardDtos.GradeCountDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.QualityDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.ReportSummaryDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.StaffLoadDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.StaffSummaryDto;
+import com.truereport.jobs.api.WorkshopDashboardDtos.TemplateUsageDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.TurnaroundDto;
 import com.truereport.jobs.api.WorkshopDashboardDtos.WorkshopDashboardDto;
 import com.truereport.jobs.api.WorkshopJobDtos.AllowedActionDto;
@@ -328,12 +330,31 @@ public class WorkshopJobAdminService {
                 ? null
                 : Math.round((double) totalMinutes / turnarounds);
 
+        LocalDateTime previousFrom = fromDay.minusDays(window).atStartOfDay();
+        long previousCreated = store.countCreatedBetween(workshopId, previousFrom, from);
+        long previousPublished = store.countPublishedBetween(workshopId, previousFrom, from);
+
         QualityRow qualityRow = store.quality(workshopId, from);
+        int safetyCappedJobs = store.safetyCapCount(workshopId, from);
+        Map<String, Long> gradeMap = new LinkedHashMap<>();
+        for (String grade : GRADE_ORDER) {
+            gradeMap.put(grade, 0L);
+        }
+        for (PlatformJobStore.GradeCountRow row : store.gradeCounts(workshopId, from)) {
+            if (row.grade() != null) {
+                gradeMap.merge(row.grade().toUpperCase(Locale.ROOT), row.count(), Long::sum);
+            }
+        }
+        List<GradeCountDto> grades = gradeMap.entrySet().stream()
+                .map(entry -> new GradeCountDto(entry.getKey(), entry.getValue()))
+                .toList();
         QualityDto quality = new QualityDto(
                 qualityRow.averageScore() == null
                         ? null
                         : (int) Math.round(qualityRow.averageScore()),
-                qualityRow.scoredJobs());
+                qualityRow.scoredJobs(),
+                safetyCappedJobs,
+                grades);
 
         List<WorkshopMembership> activeStaff =
                 memberships.findByWorkshopIdAndStatusOrderByRoleAsc(
@@ -380,6 +401,16 @@ public class WorkshopJobAdminService {
                 reportCounts.failedDocuments(), reportCounts.exportBytes(),
                 reportCounts.activeLinks(), reportCounts.revokedLinks());
 
+        String lang = languageContext.activeLanguage();
+        List<TemplateUsageDto> topTemplates = store.topTemplates(workshopId, from, 5).stream()
+                .map(row -> new TemplateUsageDto(
+                        row.templateId(),
+                        dynamicTranslations.resolve("TEMPLATE", row.templateId(), "name", lang,
+                                row.name()),
+                        row.jobs(),
+                        row.published()))
+                .toList();
+
         List<ActivityDto> activity = store.recentActivity(workshopId, 8).stream()
                 .map(row -> new ActivityDto(row.jobId(), str(row.occurredAt()),
                         displayName(row.actorId()), row.fromStatus(), row.toStatus(),
@@ -387,8 +418,9 @@ public class WorkshopJobAdminService {
                 .toList();
 
         return new WorkshopDashboardDto(window, InstantTimes.formatUtc(LocalDateTime.now(ZoneOffset.UTC)),
-                todayFlow, trend, new TurnaroundDto(averageMinutes, turnarounds),
-                quality, staff, customers, reports, activity);
+                todayFlow, previousCreated, previousPublished, trend,
+                new TurnaroundDto(averageMinutes, turnarounds),
+                quality, staff, customers, reports, topTemplates, activity);
     }
 
     @Transactional(readOnly = true)

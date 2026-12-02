@@ -17,7 +17,23 @@ public final class WorkshopDashboardDtos {
     public record TurnaroundDto(Long averageMinutes, int sampleSize) {
     }
 
-    public record QualityDto(Integer averageScore, int scoredJobs) {
+    public record GradeCountDto(String grade, long count) {
+    }
+
+    public record QualityDto(
+            Integer averageScore,
+            int scoredJobs,
+            int safetyCappedJobs,
+            List<GradeCountDto> grades
+    ) {
+    }
+
+    public record TemplateUsageDto(
+            String templateId,
+            String name,
+            long jobs,
+            long published
+    ) {
     }
 
     public record StaffLoadDto(String id, String name, long openJobs, long completed) {
@@ -58,12 +74,15 @@ public final class WorkshopDashboardDtos {
             int days,
             String generatedAt,
             DailyFlowDto today,
+            long previousCreated,
+            long previousPublished,
             List<DailyFlowDto> trend,
             TurnaroundDto turnaround,
             QualityDto quality,
             StaffSummaryDto staff,
             CustomerSummaryDto customers,
             ReportSummaryDto reports,
+            List<TemplateUsageDto> topTemplates,
             List<ActivityDto> activity
     ) {
     }

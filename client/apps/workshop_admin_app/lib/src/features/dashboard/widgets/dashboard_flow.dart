@@ -35,6 +35,7 @@ class _DashboardFlowCardState extends State<DashboardFlowCard> {
   int? _pinned;
   bool _showCreated = true;
   bool _showPublished = true;
+  bool _lineMode = false;
 
   int? get _active => _hovered ?? _pinned;
 
@@ -84,6 +85,11 @@ class _DashboardFlowCardState extends State<DashboardFlowCard> {
               ),
               if (!compactHeader) ...[
                 const SizedBox(width: 12),
+                _ChartModeToggle(
+                  lineMode: _lineMode,
+                  onChanged: (value) => setState(() => _lineMode = value),
+                ),
+                const SizedBox(width: 8),
                 _RangeControl(
                   days: widget.days,
                   onChanged: widget.onDaysChanged,
@@ -167,6 +173,7 @@ class _DashboardFlowCardState extends State<DashboardFlowCard> {
                   trend: trend,
                   showCreated: _showCreated,
                   showPublished: _showPublished,
+                  lineMode: _lineMode,
                   hovered: _active,
                   onHover: (index) => setState(() => _hovered = index),
                   onSelect: (index) => setState(() {
@@ -184,12 +191,23 @@ class _DashboardFlowCardState extends State<DashboardFlowCard> {
                     label: t(WorkshopAdminKeys.dashFlowCreated),
                     value: NumberFormat.decimalPattern(locale)
                         .format(totalCreated),
+                    deltaText: _deltaLabel(
+                      totalCreated,
+                      widget.data.previousCreated,
+                    ),
+                    deltaPositive: totalCreated >= widget.data.previousCreated,
                     color: _createdColor(ws),
                   ),
                   _FooterStat(
                     label: t(WorkshopAdminKeys.dashFlowPublished),
                     value: NumberFormat.decimalPattern(locale)
                         .format(totalPublished),
+                    deltaText: _deltaLabel(
+                      totalPublished,
+                      widget.data.previousPublished,
+                    ),
+                    deltaPositive:
+                        totalPublished >= widget.data.previousPublished,
                     color: ws.success,
                   ),
                   if (widget.data.turnaround.averageMinutes != null)
@@ -224,6 +242,7 @@ class _Chart extends StatelessWidget {
     required this.trend,
     required this.showCreated,
     required this.showPublished,
+    required this.lineMode,
     required this.hovered,
     required this.onHover,
     required this.onSelect,
@@ -232,6 +251,7 @@ class _Chart extends StatelessWidget {
   final List<DashboardFlow> trend;
   final bool showCreated;
   final bool showPublished;
+  final bool lineMode;
   final int? hovered;
   final ValueChanged<int?> onHover;
   final ValueChanged<int> onSelect;
@@ -331,27 +351,41 @@ class _Chart extends StatelessWidget {
                               ),
                             ),
                             Positioned.fill(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  for (
-                                    var index = 0;
-                                    index < trend.length;
-                                    index++
-                                  )
-                                    Expanded(
-                                      child: _DayBars(
-                                        day: trend[index],
+                              child: lineMode
+                                  ? CustomPaint(
+                                      painter: _AreaChartPainter(
+                                        trend: trend,
                                         maxValue: maxValue,
-                                        barWidth: barWidth,
-                                        height: _height,
                                         showCreated: showCreated,
                                         showPublished: showPublished,
-                                        highlighted: active == index,
+                                        createdColor: _createdColor(ws),
+                                        publishedColor: ws.success,
+                                        activeIndex: active,
+                                        crosshairColor: ws.border,
                                       ),
+                                    )
+                                  : Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        for (
+                                          var index = 0;
+                                          index < trend.length;
+                                          index++
+                                        )
+                                          Expanded(
+                                            child: _DayBars(
+                                              day: trend[index],
+                                              maxValue: maxValue,
+                                              barWidth: barWidth,
+                                              height: _height,
+                                              showCreated: showCreated,
+                                              showPublished: showPublished,
+                                              highlighted: active == index,
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                ],
-                              ),
                             ),
                             if (active != null && active < trend.length)
                               Positioned(
@@ -714,15 +748,20 @@ class _FooterStat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    this.deltaText,
+    this.deltaPositive = true,
   });
 
   final String label;
   final String value;
   final Color color;
+  final String? deltaText;
+  final bool deltaPositive;
 
   @override
   Widget build(BuildContext context) {
     final ws = context.ws;
+    final badgeColor = deltaPositive ? ws.success : ws.danger;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -743,18 +782,226 @@ class _FooterStat extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          style: ws.body.copyWith(
-            fontSize: 20,
-            height: 26 / 20,
-            fontWeight: FontWeight.w800,
-            color: ws.ink,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              value,
+              style: ws.body.copyWith(
+                fontSize: 20,
+                height: 26 / 20,
+                fontWeight: FontWeight.w800,
+                color: ws.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            if (deltaText != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(DashboardShape.pill),
+                ),
+                child: Text(
+                  deltaText!,
+                  style: ws.meta.copyWith(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: badgeColor,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );
+  }
+}
+
+String? _deltaLabel(int current, int previous) {
+  if (previous <= 0) {
+    return current > 0 ? '+$current' : null;
+  }
+  final pct = (((current - previous) / previous) * 100).round();
+  return pct >= 0 ? '+$pct%' : '$pct%';
+}
+
+class _ChartModeToggle extends StatelessWidget {
+  const _ChartModeToggle({required this.lineMode, required this.onChanged});
+
+  final bool lineMode;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ws = context.ws;
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: ws.canvas,
+        borderRadius: BorderRadius.circular(DashboardShape.pill),
+        border: Border.all(color: ws.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ModeBtn(
+            icon: Icons.bar_chart_rounded,
+            selected: !lineMode,
+            onTap: () => onChanged(false),
+            tooltip: 'Bar chart',
+          ),
+          _ModeBtn(
+            icon: Icons.show_chart_rounded,
+            selected: lineMode,
+            onTap: () => onChanged(true),
+            tooltip: 'Area trend',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeBtn extends StatelessWidget {
+  const _ModeBtn({
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final ws = context.ws;
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(DashboardShape.pill),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? ws.surface : Colors.transparent,
+            borderRadius: BorderRadius.circular(DashboardShape.pill),
+          ),
+          child: Icon(
+            icon,
+            size: 16,
+            color: selected ? ws.accent : ws.muted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AreaChartPainter extends CustomPainter {
+  _AreaChartPainter({
+    required this.trend,
+    required this.maxValue,
+    required this.showCreated,
+    required this.showPublished,
+    required this.createdColor,
+    required this.publishedColor,
+    required this.activeIndex,
+    required this.crosshairColor,
+  });
+
+  final List<DashboardFlow> trend;
+  final int maxValue;
+  final bool showCreated;
+  final bool showPublished;
+  final Color createdColor;
+  final Color publishedColor;
+  final int? activeIndex;
+  final Color crosshairColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (trend.isEmpty || maxValue <= 0) return;
+
+    final colW = size.width / trend.length;
+    List<Offset> pointsFor(int Function(DashboardFlow d) pick) {
+      return [
+        for (var i = 0; i < trend.length; i++)
+          Offset(
+            (i + 0.5) * colW,
+            size.height - (pick(trend[i]) / maxValue) * (size.height - 14),
+          ),
+      ];
+    }
+
+    void drawSeries(List<Offset> pts, Color color) {
+      if (pts.isEmpty) return;
+      final line = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (var i = 0; i < pts.length - 1; i++) {
+        final midX = (pts[i].dx + pts[i + 1].dx) / 2;
+        line.cubicTo(midX, pts[i].dy, midX, pts[i + 1].dy, pts[i + 1].dx, pts[i + 1].dy);
+      }
+
+      final fill = Path.from(line)
+        ..lineTo(pts.last.dx, size.height)
+        ..lineTo(pts.first.dx, size.height)
+        ..close();
+
+      final fillPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0.0)],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      canvas.drawPath(fill, fillPaint);
+
+      final strokePaint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(line, strokePaint);
+
+      final dotPaint = Paint()..color = color;
+      for (var i = 0; i < pts.length; i++) {
+        final r = activeIndex == i ? 4.5 : 2.5;
+        canvas.drawCircle(pts[i], r, dotPaint);
+      }
+    }
+
+    if (activeIndex != null && activeIndex! < trend.length) {
+      final x = (activeIndex! + 0.5) * colW;
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        Paint()
+          ..color = crosshairColor
+          ..strokeWidth = 1.2,
+      );
+    }
+
+    if (showCreated) {
+      drawSeries(pointsFor((d) => d.created), createdColor);
+    }
+    if (showPublished) {
+      drawSeries(pointsFor((d) => d.published), publishedColor);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _AreaChartPainter oldDelegate) {
+    return oldDelegate.trend != trend ||
+        oldDelegate.maxValue != maxValue ||
+        oldDelegate.showCreated != showCreated ||
+        oldDelegate.showPublished != showPublished ||
+        oldDelegate.activeIndex != activeIndex;
   }
 }
 

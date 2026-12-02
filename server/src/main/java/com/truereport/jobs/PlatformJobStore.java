@@ -123,6 +123,12 @@ public class PlatformJobStore {
     public record QualityRow(Double averageScore, int scoredJobs) {
     }
 
+    public record GradeCountRow(String grade, long count) {
+    }
+
+    public record TemplateUsageRow(String templateId, String name, long jobs, long published) {
+    }
+
     public record AssignedCountRow(String technicianId, long count) {
     }
 
@@ -264,6 +270,59 @@ public class PlatformJobStore {
                     rs.getInt("scored"));
         }, workshopId, from);
         return row == null ? new QualityRow(null, 0) : row;
+    }
+
+    public long countCreatedBetween(String workshopId, LocalDateTime from, LocalDateTime to) {
+        return nz(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_jobs
+                WHERE workshop_id = ? AND created_at >= ? AND created_at < ?
+                """, Long.class, workshopId, from, to));
+    }
+
+    public long countPublishedBetween(String workshopId, LocalDateTime from, LocalDateTime to) {
+        return nz(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_jobs
+                WHERE workshop_id = ? AND published_at IS NOT NULL
+                  AND published_at >= ? AND published_at < ?
+                """, Long.class, workshopId, from, to));
+    }
+
+    public List<GradeCountRow> gradeCounts(String workshopId, LocalDateTime from) {
+        return jdbc.query("""
+                SELECT grade_code, COUNT(*) AS c
+                FROM platform_jobs
+                WHERE workshop_id = ? AND grade_code IS NOT NULL
+                  AND published_at IS NOT NULL AND published_at >= ?
+                GROUP BY grade_code
+                """, (rs, i) -> new GradeCountRow(rs.getString("grade_code"), rs.getLong("c")),
+                workshopId, from);
+    }
+
+    public int safetyCapCount(String workshopId, LocalDateTime from) {
+        return (int) nz(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_jobs
+                WHERE workshop_id = ? AND safety_cap_applied = TRUE
+                  AND published_at IS NOT NULL AND published_at >= ?
+                """, Long.class, workshopId, from));
+    }
+
+    public List<TemplateUsageRow> topTemplates(String workshopId, LocalDateTime from, int limit) {
+        return jdbc.query("""
+                SELECT t.id AS template_id, t.name,
+                       COUNT(*) AS jobs,
+                       COALESCE(SUM(CASE WHEN j.published_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS published
+                FROM platform_jobs j
+                JOIN platform_template_versions v ON v.id = j.template_version_id
+                JOIN platform_templates t ON t.id = v.template_id
+                WHERE j.workshop_id = ? AND j.created_at >= ?
+                GROUP BY t.id, t.name
+                ORDER BY jobs DESC, t.name ASC
+                LIMIT ?
+                """, (rs, i) -> new TemplateUsageRow(
+                rs.getString("template_id"),
+                rs.getString("name"),
+                rs.getLong("jobs"),
+                rs.getLong("published")), workshopId, from, limit);
     }
 
     public List<AssignedCountRow> openJobsByTechnician(String workshopId) {

@@ -971,14 +971,31 @@ class DashboardTurnaround {
       );
 }
 
+class DashboardGradeCount {
+  const DashboardGradeCount({required this.grade, required this.count});
+
+  final String grade;
+  final int count;
+
+  factory DashboardGradeCount.fromJson(Map<String, dynamic> json) =>
+      DashboardGradeCount(
+        grade: _string(json['grade']),
+        count: _int(json['count']),
+      );
+}
+
 class DashboardQuality {
   const DashboardQuality({
     required this.averageScore,
     required this.scoredJobs,
+    this.safetyCappedJobs = 0,
+    this.grades = const <DashboardGradeCount>[],
   });
 
   final int? averageScore;
   final int scoredJobs;
+  final int safetyCappedJobs;
+  final List<DashboardGradeCount> grades;
 
   factory DashboardQuality.fromJson(Map<String, dynamic> json) =>
       DashboardQuality(
@@ -986,6 +1003,33 @@ class DashboardQuality {
             ? null
             : _int(json['averageScore']),
         scoredJobs: _int(json['scoredJobs']),
+        safetyCappedJobs: _int(json['safetyCappedJobs']),
+        grades: _list(json['grades'])
+            .whereType<Map<String, dynamic>>()
+            .map(DashboardGradeCount.fromJson)
+            .toList(growable: false),
+      );
+}
+
+class DashboardTemplateUsage {
+  const DashboardTemplateUsage({
+    required this.templateId,
+    required this.name,
+    required this.jobs,
+    required this.published,
+  });
+
+  final String templateId;
+  final String name;
+  final int jobs;
+  final int published;
+
+  factory DashboardTemplateUsage.fromJson(Map<String, dynamic> json) =>
+      DashboardTemplateUsage(
+        templateId: _string(json['templateId']),
+        name: _string(json['name']),
+        jobs: _int(json['jobs']),
+        published: _int(json['published']),
       );
 }
 
@@ -1136,24 +1180,30 @@ class WorkshopDashboard {
     required this.days,
     required this.generatedAt,
     required this.today,
+    this.previousCreated = 0,
+    this.previousPublished = 0,
     required this.trend,
     required this.turnaround,
     required this.quality,
     required this.staff,
     required this.customers,
     required this.reports,
+    this.topTemplates = const <DashboardTemplateUsage>[],
     required this.activity,
   });
 
   final int days;
   final String generatedAt;
   final DashboardFlow today;
+  final int previousCreated;
+  final int previousPublished;
   final List<DashboardFlow> trend;
   final DashboardTurnaround turnaround;
   final DashboardQuality quality;
   final DashboardStaff staff;
   final DashboardCustomers customers;
   final DashboardReports reports;
+  final List<DashboardTemplateUsage> topTemplates;
   final List<DashboardActivity> activity;
 
   factory WorkshopDashboard.fromJson(Map<String, dynamic> json) =>
@@ -1161,6 +1211,8 @@ class WorkshopDashboard {
         days: _int(json['days']),
         generatedAt: _string(json['generatedAt']),
         today: DashboardFlow.fromJson(_map(json['today'])),
+        previousCreated: _int(json['previousCreated']),
+        previousPublished: _int(json['previousPublished']),
         trend: _list(json['trend'])
             .whereType<Map<String, dynamic>>()
             .map(DashboardFlow.fromJson)
@@ -1170,6 +1222,10 @@ class WorkshopDashboard {
         staff: DashboardStaff.fromJson(_map(json['staff'])),
         customers: DashboardCustomers.fromJson(_map(json['customers'])),
         reports: DashboardReports.fromJson(_map(json['reports'])),
+        topTemplates: _list(json['topTemplates'])
+            .whereType<Map<String, dynamic>>()
+            .map(DashboardTemplateUsage.fromJson)
+            .toList(growable: false),
         activity: _list(json['activity'])
             .whereType<Map<String, dynamic>>()
             .map(DashboardActivity.fromJson)
