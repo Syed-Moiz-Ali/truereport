@@ -57,6 +57,7 @@ class TemplateDetailsStep extends StatelessWidget {
                   label: t(WorkshopAdminKeys.serviceType),
                   hint: t(WorkshopAdminKeys.serviceType),
                   enabled: enabled,
+                  required: true,
                 );
                 final vehicle = _field(
                   context,

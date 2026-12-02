@@ -38,6 +38,7 @@ class TemplatePublishStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final ws = context.ws;
+    final canPublish = hasDraft && itemCount > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -69,6 +70,13 @@ class TemplatePublishStep extends StatelessWidget {
                 name,
                 style: ws.sectionTitle.copyWith(fontSize: 22, color: ws.ink),
               ),
+              if (hasDraft && itemCount == 0) ...[
+                const SizedBox(height: 6),
+                Text(
+                  t(WorkshopAdminKeys.noItems),
+                  style: ws.meta.copyWith(color: ws.muted),
+                ),
+              ],
               const SizedBox(height: 16),
               Wrap(
                 spacing: 10,
@@ -79,7 +87,7 @@ class TemplatePublishStep extends StatelessWidget {
                       label: t(WorkshopAdminKeys.publishTemplate),
                       icon: Icons.publish_outlined,
                       loading: busy,
-                      onPressed: busy ? null : onPublish,
+                      onPressed: busy || !canPublish ? null : onPublish,
                     ),
                   TemplatePillButton(
                     label: t(WorkshopAdminKeys.preview),

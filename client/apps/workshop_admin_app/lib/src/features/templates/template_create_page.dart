@@ -6,11 +6,11 @@ import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
 import 'package:workshop_admin_app/src/models.dart';
 
-/// Create a template — a full page, not a dialog.
+/// Create a template — only its name.
 ///
-/// Same payload as the dialog it replaces: trimmed name, description, service
-/// type and vehicle type via `createTemplate`. Name is required; the other
-/// three are optional and default to the values the dialog pre-filled.
+/// Service type, vehicle type and description are edited exactly once in the
+/// builder's Details step. Creating the record first gives the builder a stable
+/// id; the defaults below keep the template valid until Details is saved.
 class TemplateCreatePage extends ConsumerStatefulWidget {
   const TemplateCreatePage({super.key});
 
@@ -21,18 +21,12 @@ class TemplateCreatePage extends ConsumerStatefulWidget {
 class _TemplateCreatePageState extends ConsumerState<TemplateCreatePage> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _description = TextEditingController();
-  final _serviceType = TextEditingController(text: 'FULL');
-  final _vehicleType = TextEditingController(text: 'CAR');
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
     _name.dispose();
-    _description.dispose();
-    _serviceType.dispose();
-    _vehicleType.dispose();
     super.dispose();
   }
 
@@ -50,9 +44,8 @@ class _TemplateCreatePageState extends ConsumerState<TemplateCreatePage> {
           .read(adminApiProvider)
           .createTemplate(
             name: _name.text.trim(),
-            description: _description.text.trim(),
-            serviceType: _serviceType.text.trim(),
-            vehicleType: _vehicleType.text.trim(),
+            serviceType: 'FULL',
+            vehicleType: 'CAR',
           );
       if (mounted) {
         Navigator.of(context).pop<TemplateDetail>(created);
@@ -120,7 +113,7 @@ class _TemplateCreatePageState extends ConsumerState<TemplateCreatePage> {
                 padding: ws.pagePadding(width),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 760),
+                    constraints: const BoxConstraints(maxWidth: 560),
                     child: Form(
                       key: _formKey,
                       autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -158,58 +151,12 @@ class _TemplateCreatePageState extends ConsumerState<TemplateCreatePage> {
                                   controller: _name,
                                   label: t(WorkshopAdminKeys.templateName),
                                   hint: t(WorkshopAdminKeys.templateName),
-                                  textInputAction: TextInputAction.next,
+                                  textInputAction: TextInputAction.done,
+                                  onFieldSubmitted: (_) => _submit(),
                                   validator: (value) =>
                                       (value == null || value.trim().isEmpty)
                                       ? t(WorkshopAdminKeys.requiredField)
                                       : null,
-                                ),
-                                const SizedBox(height: 14),
-                                LayoutBuilder(
-                                  builder: (context, c) {
-                                    final service = WorkshopTextField(
-                                      controller: _serviceType,
-                                      label: t(WorkshopAdminKeys.serviceType),
-                                      hint: t(WorkshopAdminKeys.serviceType),
-                                    );
-                                    final vehicle = WorkshopTextField(
-                                      controller: _vehicleType,
-                                      label: t(WorkshopAdminKeys.vehicleType),
-                                      hint: t(WorkshopAdminKeys.vehicleType),
-                                    );
-                                    if (c.maxWidth < 520) {
-                                      return Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          service,
-                                          const SizedBox(height: 14),
-                                          vehicle,
-                                        ],
-                                      );
-                                    }
-                                    return Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Expanded(child: service),
-                                        const SizedBox(width: 14),
-                                        Expanded(child: vehicle),
-                                      ],
-                                    );
-                                  },
-                                ),
-                                const SizedBox(height: 14),
-                                WorkshopTextField(
-                                  controller: _description,
-                                  label: t(
-                                    WorkshopAdminKeys.templateDescription,
-                                  ),
-                                  hint: t(
-                                    WorkshopAdminKeys.templateDescription,
-                                  ),
-                                  textInputAction: TextInputAction.done,
-                                  onFieldSubmitted: (_) => _submit(),
                                 ),
                                 if (_error != null) ...[
                                   const SizedBox(height: 10),
@@ -240,7 +187,7 @@ class _TemplateCreatePageState extends ConsumerState<TemplateCreatePage> {
               ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
+                  constraints: const BoxConstraints(maxWidth: 560),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [

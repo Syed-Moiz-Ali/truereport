@@ -52,6 +52,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
   bool _initialized = false;
   bool _busy = false;
   bool _autoDraftTried = false;
+  bool _hasDraft = false;
 
   @override
   void dispose() {
@@ -193,11 +194,11 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                               items.value ?? const [],
                             ),
                             _ => TemplatePublishStep(
-                              name: loaded.name,
+                              name: _name.text.trim().isEmpty
+                                  ? loaded.name
+                                  : _name.text.trim(),
                               status: loaded.status,
-                              itemCount: _selected.isEmpty
-                                  ? loaded.draft?.items.length ?? 0
-                                  : _selected.length,
+                              itemCount: _publishItemCount(loaded),
                               versions: loaded.versions,
                               busy: _busy,
                               hasDraft: loaded.draft != null,
@@ -276,10 +277,15 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       return;
     }
     _initialized = true;
+    _hasDraft = template.draft != null;
     _name.text = template.name;
     _description.text = template.description ?? '';
-    _serviceType.text = template.serviceType;
-    _vehicleType.text = template.vehicleType ?? '';
+    _serviceType.text = template.serviceType.isNotEmpty
+        ? template.serviceType
+        : 'FULL';
+    _vehicleType.text = (template.vehicleType ?? '').isNotEmpty
+        ? template.vehicleType!
+        : 'CAR';
     _selected
       ..clear()
       ..addAll(
@@ -291,6 +297,24 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
 
   bool _contains(String versionId) =>
       _selected.any((item) => item.masterItemVersionId == versionId);
+
+  /// The item count the Publish step should show: the editable draft when one
+  /// exists, otherwise the currently published version.
+  int _publishItemCount(TemplateDetail template) {
+    if (template.draft != null) {
+      return _selected.length;
+    }
+    final currentId = template.currentPublishedVersionId;
+    if (currentId == null) {
+      return 0;
+    }
+    for (final version in template.versions) {
+      if (version.id == currentId) {
+        return version.itemCount;
+      }
+    }
+    return 0;
+  }
 
   void _add(PublishedItem item) {
     if (_contains(item.versionId)) {
@@ -313,7 +337,10 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     });
   }
 
-  void _goTo(int step) {
+  Future<void> _goTo(int step) async {
+    if (_busy || step == _step) {
+      return;
+    }
     // Validate only when leaving the details step: the Form is unmounted on
     // the other steps, so its state is null there.
     if (_step == 0 && step > 0) {
@@ -322,7 +349,27 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
         return;
       }
     }
-    setState(() => _step = step.clamp(0, 2));
+    final target = step.clamp(0, 2);
+    // Moving forward persists the draft, so the Publish step reads the same
+    // name and item count the user just edited instead of stale server data.
+    if (target > _step && _hasDraft) {
+      setState(() => _busy = true);
+      try {
+        await _saveDraft();
+      } on Object {
+        if (mounted) {
+          _notify(UiStrings.of(context)(WorkshopAdminKeys.actionFailed));
+        }
+        return;
+      } finally {
+        if (mounted) {
+          setState(() => _busy = false);
+        }
+      }
+    }
+    if (mounted) {
+      setState(() => _step = target);
+    }
   }
 
   Future<void> _saveDraftWithFeedback() async {
@@ -373,6 +420,11 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     final t = UiStrings.of(context);
     if (!(_formKey.currentState?.validate() ?? true)) {
       setState(() => _step = 0);
+      return;
+    }
+    if (_selected.isEmpty) {
+      _notify(t(WorkshopAdminKeys.noItems));
+      setState(() => _step = 1);
       return;
     }
     setState(() => _busy = true);

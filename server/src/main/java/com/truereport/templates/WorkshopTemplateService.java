@@ -69,7 +69,16 @@ public class WorkshopTemplateService {
                     TemplateVersion current = template.getCurrentPublishedVersionId() == null
                             ? null
                             : versions.findById(template.getCurrentPublishedVersionId()).orElse(null);
-                    long itemCount = current == null ? 0 : items.countByTemplateVersionId(current.getId());
+                    // Unpublished templates have no current published version; show
+                    // the item count of their latest draft so the index does not
+                    // read "0 items" after a successful draft save.
+                    TemplateVersion counted = current != null
+                            ? current
+                            : versions.findFirstByTemplateIdOrderByVersionNoDesc(template.getId())
+                                    .orElse(null);
+                    long itemCount = counted == null
+                            ? 0
+                            : items.countByTemplateVersionId(counted.getId());
                     return new TemplateSummaryDto(template.getId(), template.getName(),
                             template.getServiceType(), template.getVehicleType(), template.getStatus(),
                             current == null ? null : current.getVersionNo(), itemCount,
