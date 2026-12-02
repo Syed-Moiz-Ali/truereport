@@ -1,0 +1,76 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:platform_admin_app/src/platform_config_models.dart';
+
+void main() {
+  group('PlatformTemplate models', () {
+    test('parses summary, versions, categories, and items cleanly', () {
+      final summary = PlatformTemplateSummary.fromJson(const <String, dynamic>{
+        'id': 'tpl-1',
+        'code': 'STD-FULL',
+        'name': 'Full Inspection',
+        'description': 'Standard workflow',
+        'status': 'ACTIVE',
+        'currentPublishedVersionId': 'ver-1',
+        'versionCount': 2,
+        'currentVersionNo': 1,
+        'versions': <dynamic>[
+          <String, dynamic>{
+            'id': 'ver-2',
+            'versionNo': 2,
+            'status': 'PENDING_APPROVAL',
+            'publishedAt': null,
+          },
+          <String, dynamic>{
+            'id': 'ver-1',
+            'versionNo': 1,
+            'status': 'PUBLISHED',
+            'publishedAt': '2026-12-01T10:00:00Z',
+          },
+        ],
+        'categories': <dynamic>[],
+      });
+
+      expect(summary.isRetired, isFalse);
+      expect(summary.pendingApprovalVersion?.id, 'ver-2');
+      expect(summary.draftVersion, isNull);
+      expect(summary.currentVersionNo, 1);
+
+      final version = PlatformTemplateVersion.fromJson(const <String, dynamic>{
+        'id': 'ver-2',
+        'templateId': 'tpl-1',
+        'versionNo': 2,
+        'status': 'DRAFT',
+        'categoryCount': 1,
+        'itemCount': 1,
+        'categories': <dynamic>[
+          <String, dynamic>{
+            'categoryId': 'cat-1',
+            'categoryCode': 'ENGINE',
+            'name': 'Engine',
+            'sortOrder': 0,
+            'itemCount': 1,
+            'includedCount': 1,
+            'included': true,
+            'items': <dynamic>[
+              <String, dynamic>{
+                'id': 'ti-1',
+                'itemId': 'item-1',
+                'itemVersionId': 'iv-1',
+                'itemCode': 'ENG-OIL-01',
+                'label': 'Engine Oil Level',
+                'categoryId': 'cat-1',
+                'sortOrder': 0,
+                'included': true,
+                'itemStatus': 'ACTIVE',
+              },
+            ],
+          },
+        ],
+      });
+
+      expect(version.isDraft, isTrue);
+      expect(version.categories.single.items.single.itemId, 'item-1');
+      expect(version.categories.single.items.single.itemVersionId, 'iv-1');
+    });
+  });
+}

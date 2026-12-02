@@ -237,6 +237,25 @@ final configReleasesProvider = FutureProvider.autoDispose<List<ConfigRelease>>(
   (ref) => ref.watch(platformConfigApiProvider).releases(),
 );
 
+final masterTemplatesProvider =
+    FutureProvider.autoDispose<List<PlatformTemplateSummary>>(
+      (ref) => ref.watch(platformConfigApiProvider).masterTemplates(),
+    );
+
+final masterTemplateDetailProvider = FutureProvider.autoDispose
+    .family<PlatformTemplateSummary, String>(
+      (ref, id) => ref.watch(platformConfigApiProvider).masterTemplate(id),
+    );
+
+typedef MasterTemplateVersionKey = ({String templateId, String versionId});
+
+final masterTemplateVersionProvider = FutureProvider.autoDispose
+    .family<PlatformTemplateVersion, MasterTemplateVersionKey>(
+      (ref, key) => ref
+          .watch(platformConfigApiProvider)
+          .masterTemplateVersion(key.templateId, key.versionId),
+    );
+
 final impactProvider = FutureProvider.autoDispose
     .family<ImpactAnalysis, ImpactKey>(
       (ref, key) => ref
@@ -265,6 +284,10 @@ class PlatformConfigActions {
     _ref.invalidate(configHealthProvider);
     _ref.invalidate(configReleasesProvider);
     _ref.invalidate(impactProvider);
+    _ref.invalidate(masterTemplatesProvider);
+    _ref.invalidate(masterTemplateDetailProvider);
+    _ref.invalidate(masterTemplateVersionProvider);
+    _ref.invalidate(overviewProvider);
   }
 
   /// Registry + coverage + readiness after a language registry write.
@@ -497,6 +520,106 @@ class PlatformConfigActions {
 
   Future<ConfigRelease> transitionRelease(String id, String action) async {
     final result = await _api.transitionRelease(id, action);
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> createMasterTemplate({
+    required String code,
+    required String name,
+    String? description,
+  }) async {
+    final result = await _api.createMasterTemplate(
+      code: code,
+      name: name,
+      description: description,
+    );
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> updateMasterTemplate(
+    String id, {
+    required String name,
+    String? description,
+  }) async {
+    final result = await _api.updateMasterTemplate(
+      id,
+      name: name,
+      description: description,
+    );
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> createMasterTemplateDraft(String id) async {
+    final result = await _api.createMasterTemplateDraft(id);
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateVersion> replaceMasterTemplateCategories(
+    String templateId,
+    String versionId,
+    List<Map<String, dynamic>> categories,
+  ) async {
+    final result = await _api.replaceMasterTemplateCategories(
+      templateId,
+      versionId,
+      categories,
+    );
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateVersion> replaceMasterTemplateItems(
+    String templateId,
+    String versionId,
+    List<Map<String, dynamic>> items,
+  ) async {
+    final result = await _api.replaceMasterTemplateItems(
+      templateId,
+      versionId,
+      items,
+    );
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> publishMasterTemplate(
+    String templateId,
+    String versionId,
+  ) async {
+    final result = await _api.publishMasterTemplate(templateId, versionId);
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> approveMasterTemplate(
+    String templateId,
+    String versionId,
+  ) async {
+    final result = await _api.approveMasterTemplate(templateId, versionId);
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> rejectMasterTemplate(
+    String templateId,
+    String versionId, {
+    String? reason,
+  }) async {
+    final result = await _api.rejectMasterTemplate(
+      templateId,
+      versionId,
+      reason: reason,
+    );
+    _invalidateAll();
+    return result;
+  }
+
+  Future<PlatformTemplateSummary> retireMasterTemplate(String templateId) async {
+    final result = await _api.retireMasterTemplate(templateId);
     _invalidateAll();
     return result;
   }

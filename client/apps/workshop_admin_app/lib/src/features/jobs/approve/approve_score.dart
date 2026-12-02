@@ -136,11 +136,7 @@ class _FindingRow extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                localizedText(
-                  context,
-                  en: finding.labelEn,
-                  ar: finding.labelAr,
-                ),
+                finding.label,
                 style: ws.bodyStrong.copyWith(color: ws.ink),
               ),
               SizedBox(height: spacing.xxs),

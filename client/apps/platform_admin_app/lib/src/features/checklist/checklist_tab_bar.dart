@@ -12,6 +12,7 @@ enum ChecklistTab {
   items('/checklist/items', 'items', Icons.checklist_rounded),
   categories('/checklist/categories', 'categories', Icons.folder_outlined),
   issueOptions('/checklist/option-sets', 'issue-options', Icons.tune_rounded),
+  templates('/checklist/templates', 'templates', Icons.view_list_outlined),
   health('/checklist/health', 'health', Icons.health_and_safety_outlined);
 
   const ChecklistTab(this.route, this.key, this.icon);
@@ -28,6 +29,8 @@ enum ChecklistTab {
         return strings(PlatformAdminKeys.tabChecklistItems);
       case ChecklistTab.issueOptions:
         return strings(PlatformAdminKeys.tabChecklistIssueOptions);
+      case ChecklistTab.templates:
+        return strings(PlatformAdminKeys.tabChecklistTemplates);
       case ChecklistTab.health:
         return strings(PlatformAdminKeys.tabChecklistHealth);
     }
@@ -68,6 +71,11 @@ class ChecklistTabBar extends ConsumerWidget {
         ?.value
         .where((set) => set.isChecklistCatalog)
         .length;
+    final templatesCount = ref
+        .watch(masterTemplatesProvider)
+        .asData
+        ?.value
+        .length;
     final healthData = ref.watch(configHealthProvider).asData?.value;
     final healthIssueCount = healthData?.checks.where((c) => !c.ok).length;
 
@@ -79,6 +87,8 @@ class ChecklistTabBar extends ConsumerWidget {
           return categoriesCount;
         case ChecklistTab.issueOptions:
           return optionsCount;
+        case ChecklistTab.templates:
+          return templatesCount;
         case ChecklistTab.health:
           return healthIssueCount;
       }

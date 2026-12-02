@@ -8,12 +8,10 @@ import 'package:workshop_admin_app/src/models.dart';
 class TemplateSelectedItem {
   const TemplateSelectedItem({
     required this.masterItemVersionId,
-    required this.categoryLabelEn,
-    required this.categoryLabelAr,
-    required this.labelEn,
-    required this.labelAr,
-    required this.instructionEn,
-    required this.instructionAr,
+    this.categoryId = '',
+    required this.categoryLabel,
+    required this.label,
+    required this.instruction,
     required this.versionNo,
     required this.noteRequirement,
     required this.evidenceRequirement,
@@ -21,12 +19,10 @@ class TemplateSelectedItem {
   });
 
   final String masterItemVersionId;
-  final String categoryLabelEn;
-  final String categoryLabelAr;
-  final String labelEn;
-  final String labelAr;
-  final String instructionEn;
-  final String instructionAr;
+  final String categoryId;
+  final String categoryLabel;
+  final String label;
+  final String instruction;
   final int versionNo;
   final String noteRequirement;
   final String evidenceRequirement;
@@ -35,12 +31,10 @@ class TemplateSelectedItem {
   factory TemplateSelectedItem.fromView(TemplateItemView item) =>
       TemplateSelectedItem(
         masterItemVersionId: item.masterItemVersionId,
-        categoryLabelEn: item.categoryLabelEn,
-        categoryLabelAr: item.categoryLabelAr,
-        labelEn: item.labelEn,
-        labelAr: item.labelAr,
-        instructionEn: item.instructionEn,
-        instructionAr: item.instructionAr,
+        categoryId: item.categoryId,
+        categoryLabel: item.categoryLabel,
+        label: item.label,
+        instruction: item.instruction,
         versionNo: item.versionNo,
         noteRequirement: item.noteRequirement,
         evidenceRequirement: item.evidenceRequirement,
@@ -49,22 +43,17 @@ class TemplateSelectedItem {
 
   factory TemplateSelectedItem.fromPublished(PublishedItem item) {
     final en = item.version.translation('en');
-    final ar = item.version.translation('ar');
+    final resolvedLabel = en.label.isNotEmpty ? en.label : item.labelEn;
     return TemplateSelectedItem(
       masterItemVersionId: item.versionId,
-      categoryLabelEn: item.categoryLabelEn,
-      categoryLabelAr: item.categoryLabelAr,
-      labelEn: en.label,
-      labelAr: ar.label,
-      instructionEn: en.instruction,
-      instructionAr: ar.instruction,
+      categoryId: item.categoryId,
+      categoryLabel: item.categoryLabelEn,
+      label: resolvedLabel,
+      instruction: en.instruction,
       versionNo: item.version.versionNo,
       noteRequirement: item.version.noteRequirement,
       evidenceRequirement: item.version.evidenceRequirement,
       stableCode: item.stableCode,
     );
   }
-
-  String label(bool arabic) => arabic ? labelAr : labelEn;
-  String category(bool arabic) => arabic ? categoryLabelAr : categoryLabelEn;
 }

@@ -88,13 +88,12 @@ public class PlatformTemplateController {
     }
 
     @PutMapping("/{id}/versions/{versionId}/items")
-    public TemplateSummaryDto replaceItems(JwtAuthenticationToken authentication,
+    public TemplateVersionDto replaceItems(JwtAuthenticationToken authentication,
                                            @PathVariable String id,
                                            @PathVariable String versionId,
                                            @RequestBody TemplateItemsRequest request) {
         List<TemplateItemRequest> items = request == null ? List.of() : request.items();
-        service.replaceItems(currentUserService.require(authentication), id, versionId, items);
-        return service.detail(id);
+        return service.replaceItems(currentUserService.require(authentication), id, versionId, items);
     }
 
     @PostMapping("/{id}/versions/{versionId}/publish")

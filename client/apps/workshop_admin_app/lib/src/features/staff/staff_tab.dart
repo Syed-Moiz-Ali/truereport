@@ -10,6 +10,7 @@ import 'package:workshop_admin_app/src/features/staff/staff_role_filters.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_roster_row.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
 import 'package:workshop_admin_app/src/models.dart';
+import 'package:workshop_admin_app/src/shared/list_chrome.dart';
 
 /// The staff module front door: page header, pill filters, one table surface.
 ///
@@ -29,6 +30,7 @@ class _StaffTabState extends ConsumerState<StaffTab> {
 
   /// '' = every role, otherwise a C0 role code.
   String _role = '';
+  bool _gridView = true;
 
   @override
   void dispose() {
@@ -113,30 +115,27 @@ class _StaffTabState extends ConsumerState<StaffTab> {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: WorkshopSearchField(
-                        key: const Key('staff-search'),
-                        controller: _search,
-                        hint: t(WorkshopAdminKeys.search),
-                        semanticLabel: t(WorkshopAdminKeys.search),
-                        onChanged: (_) => setState(() {}),
-                      ),
+                  WorkshopFilterToolbar(
+                    searchController: _search,
+                    searchKey: const Key('staff-search'),
+                    searchHint: t(WorkshopAdminKeys.search),
+                    onSearchChanged: (_) => setState(() {}),
+                    showViewToggle: width >= 680,
+                    gridView: _gridView,
+                    gridTooltip: t(WorkshopAdminKeys.templateViewGrid),
+                    listTooltip: t(WorkshopAdminKeys.templateViewList),
+                    onViewModeChanged: (v) => setState(() => _gridView = v),
+                    filters: StaffRoleFilters(
+                      counts: members == null ? null : _counts(members),
+                      selected: _role,
+                      onSelected: (value) => setState(() => _role = value),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  StaffRoleFilters(
-                    counts: members == null ? null : _counts(members),
-                    selected: _role,
-                    onSelected: (value) => setState(() => _role = value),
                   ),
                   const SizedBox(height: 18),
                   staff.when(
                     loading: () => const StaffRosterSkeleton(),
                     error: (error, _) => _errorSurface,
-                    data: (loaded) => _roster(loaded, wide),
+                    data: (loaded) => _roster(loaded, wide, width),
                   ),
                   const SizedBox(height: 28),
                 ],
@@ -208,7 +207,7 @@ class _StaffTabState extends ConsumerState<StaffTab> {
     'WORKSHOP_ADMIN': members.where((m) => m.role == 'WORKSHOP_ADMIN').length,
   };
 
-  Widget _roster(List<StaffMember> members, bool wide) {
+  Widget _roster(List<StaffMember> members, bool wide, double width) {
     final visible = _visible(members);
     if (members.isEmpty) {
       return _EmptyRoster(onCreate: _create);
@@ -220,6 +219,9 @@ class _StaffTabState extends ConsumerState<StaffTab> {
           _role = '';
         }),
       );
+    }
+    if (_gridView && width >= 680) {
+      return _grid(visible, width);
     }
     final ws = context.ws;
     final t = UiStrings.of(context);
@@ -267,6 +269,79 @@ class _StaffTabState extends ConsumerState<StaffTab> {
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _grid(List<StaffMember> visible, double width) {
+    final cols = width >= 1060 ? 3 : 2;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 14.0;
+        final cardWidth =
+            (constraints.maxWidth - spacing * (cols - 1)) / cols;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final member in visible)
+              SizedBox(
+                width: cardWidth,
+                child: _staffCard(member),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _staffCard(StaffMember member) {
+    final ws = context.ws;
+    final roleLabel = staffRoleLabel(ref, member.role);
+    return WorkshopHoverCard(
+      onTap: () => _open(member),
+      child: Container(
+        key: Key('staff-${member.userId}'),
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                StaffMonogram(name: member.displayName, size: 40),
+                const Spacer(),
+                StaffStatusDot(status: member.status, pill: true),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              member.displayName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ws.cardTitle.copyWith(color: ws.ink, fontSize: 16),
+            ),
+            const SizedBox(height: 8),
+            WorkshopMetaTag(label: roleLabel),
+            const SizedBox(height: 14),
+            Divider(height: 1, color: ws.border),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    member.emailMasked,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ws.meta.copyWith(color: ws.muted, fontSize: 12),
+                  ),
+                ),
+                Icon(Icons.arrow_forward_rounded, size: 17, color: ws.muted),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

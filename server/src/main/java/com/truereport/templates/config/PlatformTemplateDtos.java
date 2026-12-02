@@ -19,11 +19,7 @@ public final class PlatformTemplateDtos {
             Integer currentVersionNo,
             List<TemplateVersionSummaryDto> versions,
             List<TemplateCategoryDto> categories,
-            Map<String, Map<String, String>> translations,
-            String nameEn,
-            String nameAr,
-            String descriptionEn,
-            String descriptionAr
+            Map<String, Map<String, String>> translations
     ) {
     }
 
@@ -57,9 +53,7 @@ public final class PlatformTemplateDtos {
             int includedCount,
             boolean included,
             List<TemplateItemDto> items,
-            Map<String, Map<String, String>> translations,
-            String nameEn,
-            String nameAr
+            Map<String, Map<String, String>> translations
     ) {
     }
 
@@ -73,9 +67,7 @@ public final class PlatformTemplateDtos {
             int sortOrder,
             boolean included,
             String itemStatus,
-            Map<String, Map<String, String>> translations,
-            String labelEn,
-            String labelAr
+            Map<String, Map<String, String>> translations
     ) {
     }
 
@@ -83,22 +75,14 @@ public final class PlatformTemplateDtos {
             String code,
             String name,
             String description,
-            Map<String, Map<String, String>> translations,
-            String nameEn,
-            String nameAr,
-            String descriptionEn,
-            String descriptionAr
+            Map<String, Map<String, String>> translations
     ) {
     }
 
     public record UpdateTemplateRequest(
             String name,
             String description,
-            Map<String, Map<String, String>> translations,
-            String nameEn,
-            String nameAr,
-            String descriptionEn,
-            String descriptionAr
+            Map<String, Map<String, String>> translations
     ) {
     }
 

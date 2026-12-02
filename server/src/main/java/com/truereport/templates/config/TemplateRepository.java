@@ -50,13 +50,19 @@ public class TemplateRepository {
                 SELECT id, code, name, description, status,
                        current_published_version_id
                 FROM platform_templates
-                WHERE (? = FALSE OR (status = 'ACTIVE'
+                WHERE scope = 'PLATFORM'
+                  AND (? = FALSE OR (status = 'ACTIVE'
                        AND current_published_version_id IS NOT NULL))
                 ORDER BY code
                 """, templateRowMapper(), publishedOnly);
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Map<String, List<TemplateVersionSummaryDto>> versionsByTemplate =
+                versionsByTemplateIds(rows.stream().map(TemplateRow::id).toList());
         List<TemplateSummaryDto> result = new ArrayList<>(rows.size());
         for (TemplateRow row : rows) {
-            result.add(toSummary(row));
+            result.add(toSummary(row, versionsByTemplate.getOrDefault(row.id(), List.of())));
         }
         return result;
     }
@@ -66,12 +72,12 @@ public class TemplateRepository {
                 SELECT id, code, name, description, status,
                        current_published_version_id
                 FROM platform_templates
-                WHERE id = ?
+                WHERE id = ? AND scope = 'PLATFORM'
                 """, templateRowMapper(), id);
         if (rows.isEmpty()) {
             return Optional.empty();
         }
-        TemplateSummaryDto base = toSummary(rows.get(0));
+        TemplateSummaryDto base = toSummary(rows.get(0), versions(id));
         String versionId = base.currentPublishedVersionId();
         if (versionId == null && !base.versions().isEmpty()) {
             versionId = base.versions().get(0).id();
@@ -82,8 +88,7 @@ public class TemplateRepository {
         return Optional.of(new TemplateSummaryDto(base.id(), base.code(), base.name(),
                 base.description(), base.status(), base.currentPublishedVersionId(),
                 base.versionCount(), base.currentVersionNo(), base.versions(), grouped,
-                base.translations(), base.nameEn(), base.nameAr(),
-                base.descriptionEn(), base.descriptionAr()));
+                base.translations()));
     }
 
     public boolean codeExists(String code) {
@@ -97,9 +102,9 @@ public class TemplateRepository {
         String id = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_templates
-                    (id, code, name, description, status,
+                    (id, code, name, description, status, scope,
                      current_published_version_id, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, 'ACTIVE', NULL,
+                VALUES (?, ?, ?, ?, 'DRAFT', 'PLATFORM', NULL,
                         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, id, code, name, description);
         translations.saveOverlays("TEMPLATE", id, fieldTranslations, "APPROVED");
@@ -112,17 +117,38 @@ public class TemplateRepository {
                 UPDATE platform_templates
                 SET name = COALESCE(?, name), description = COALESCE(?, description),
                     updated_at = CURRENT_TIMESTAMP, version = version + 1
-                WHERE id = ?
+                WHERE id = ? AND scope = 'PLATFORM'
                 """, name, description, id);
         translations.saveOverlays("TEMPLATE", id, fieldTranslations, "APPROVED");
     }
 
-    public void retireTemplate(String id) {
+    public void retireTemplate(String id, String actorId) {
         jdbc.update("""
                 UPDATE platform_templates
                 SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP, version = version + 1
-                WHERE id = ?
+                WHERE id = ? AND scope = 'PLATFORM'
                 """, id);
+        jdbc.update("""
+                UPDATE platform_change_requests
+                SET status = 'REJECTED', decided_by = ?, decided_at = CURRENT_TIMESTAMP,
+                    reason = COALESCE(reason, 'Template retired')
+                WHERE entity_type = 'TEMPLATE_VERSION'
+                  AND status = 'PENDING'
+                  AND entity_id IN (SELECT id FROM platform_template_versions WHERE template_id = ?)
+                """, actorId, id);
+        jdbc.update("""
+                UPDATE platform_template_versions
+                SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP
+                WHERE template_id = ? AND status <> 'RETIRED'
+                """, id);
+    }
+
+    public void retirePriorPublishedVersions(String templateId, String activeVersionId) {
+        jdbc.update("""
+                UPDATE platform_template_versions
+                SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP
+                WHERE template_id = ? AND id <> ? AND status = 'PUBLISHED'
+                """, templateId, activeVersionId);
     }
 
     public void setCurrentPublishedVersion(String templateId, String versionId) {
@@ -130,7 +156,7 @@ public class TemplateRepository {
                 UPDATE platform_templates
                 SET current_published_version_id = ?, updated_at = CURRENT_TIMESTAMP,
                     version = version + 1
-                WHERE id = ?
+                WHERE id = ? AND scope = 'PLATFORM'
                 """, versionId, templateId);
     }
 
@@ -138,7 +164,7 @@ public class TemplateRepository {
         jdbc.update("""
                 UPDATE platform_templates
                 SET status = ?, updated_at = CURRENT_TIMESTAMP, version = version + 1
-                WHERE id = ?
+                WHERE id = ? AND scope = 'PLATFORM'
                 """, status, templateId);
     }
 
@@ -252,8 +278,6 @@ public class TemplateRepository {
                     String name = rs.getString("category_name");
                     Map<String, Map<String, String>> fields = translations.view(
                             "CATEGORY", categoryId, Map.of("name", name == null ? "" : name));
-                    String nameAr = translations.resolve("CATEGORY", categoryId, "name", "ar",
-                            name == null ? "" : name);
                     return new TemplateCategoryDto(
                             categoryId,
                             rs.getString("category_code"),
@@ -263,9 +287,7 @@ public class TemplateRepository {
                             includedCount,
                             rs.getBoolean("included"),
                             categoryItems,
-                            fields,
-                            name,
-                            nameAr);
+                            fields);
                 }, templateVersionId);
     }
 
@@ -339,8 +361,6 @@ public class TemplateRepository {
             Map<String, Map<String, String>> fields = translations.view(
                     "ITEM", rs.getString("item_version_id"),
                     Map.of("label", label == null ? "" : label));
-            String labelAr = translations.resolve("ITEM", rs.getString("item_version_id"),
-                    "label", "ar", label == null ? "" : label);
             return new TemplateItemDto(
                     rs.getString("id"),
                     rs.getString("item_id"),
@@ -351,9 +371,7 @@ public class TemplateRepository {
                     rs.getInt("sort_order"),
                     rs.getBoolean("included"),
                     rs.getString("item_status"),
-                    fields,
-                    label,
-                    labelAr);
+                    fields);
         }, templateVersionId);
     }
 
@@ -414,17 +432,6 @@ public class TemplateRepository {
                     itemCategories.get(itemVersionId), sortOrder, included);
             index++;
         }
-
-        jdbc.update("""
-                DELETE FROM platform_template_categories tc
-                WHERE tc.template_version_id = ?
-                  AND NOT EXISTS (
-                      SELECT 1 FROM platform_template_items ti
-                      WHERE ti.template_version_id = tc.template_version_id
-                        AND ti.category_id = tc.category_id
-                        AND ti.included = TRUE
-                  )
-                """, templateVersionId);
     }
 
     public void copyItems(String fromVersionId, String toVersionId) {
@@ -520,8 +527,30 @@ public class TemplateRepository {
 
     // ----------------------------------------------------------------- helpers
 
-    private TemplateSummaryDto toSummary(TemplateRow row) {
-        List<TemplateVersionSummaryDto> versions = versions(row.id());
+    private Map<String, List<TemplateVersionSummaryDto>> versionsByTemplateIds(
+            List<String> templateIds) {
+        if (templateIds.isEmpty()) {
+            return Map.of();
+        }
+        String placeholders = String.join(",",
+                java.util.Collections.nCopies(templateIds.size(), "?"));
+        Map<String, List<TemplateVersionSummaryDto>> grouped = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT template_id, id, version_no, status, published_at
+                FROM platform_template_versions
+                WHERE template_id IN (%s)
+                ORDER BY template_id, version_no DESC
+                """.formatted(placeholders), rs -> {
+            String templateId = rs.getString("template_id");
+            grouped.computeIfAbsent(templateId, ignored -> new ArrayList<>())
+                    .add(new TemplateVersionSummaryDto(
+                            rs.getString("id"), rs.getInt("version_no"), rs.getString("status"),
+                            timestampString(rs, "published_at")));
+        }, templateIds.toArray());
+        return grouped;
+    }
+
+    private TemplateSummaryDto toSummary(TemplateRow row, List<TemplateVersionSummaryDto> versions) {
         Integer currentVersionNo = null;
         if (row.currentPublishedVersionId() != null) {
             for (TemplateVersionSummaryDto version : versions) {
@@ -537,8 +566,7 @@ public class TemplateRepository {
         return new TemplateSummaryDto(row.id(), row.code(), row.name(),
                 row.description(), row.status(), row.currentPublishedVersionId(),
                 versions.size(), currentVersionNo, versions, List.of(),
-                templateTranslations(row), row.name(), row.nameAr(),
-                row.description(), row.descriptionAr());
+                templateTranslations(row));
     }
 
     private Map<String, Map<String, String>> templateTranslations(TemplateRow row) {
@@ -576,18 +604,13 @@ public class TemplateRepository {
     }
 
     private RowMapper<TemplateRow> templateRowMapper() {
-        return (rs, i) -> {
-            String id = rs.getString("id");
-            String name = rs.getString("name");
-            String description = rs.getString("description");
-            String nameAr = translations.resolve("TEMPLATE", id, "name", "ar",
-                    name == null ? "" : name);
-            String descriptionAr = translations.resolve("TEMPLATE", id, "description", "ar",
-                    description == null ? "" : description);
-            return new TemplateRow(id, rs.getString("code"), name, description, nameAr,
-                    descriptionAr, rs.getString("status"),
-                    rs.getString("current_published_version_id"));
-        };
+        return (rs, i) -> new TemplateRow(
+                rs.getString("id"),
+                rs.getString("code"),
+                rs.getString("name"),
+                rs.getString("description"),
+                rs.getString("status"),
+                rs.getString("current_published_version_id"));
     }
 
     private RowMapper<VersionRow> versionRowMapper() {
@@ -624,8 +647,6 @@ public class TemplateRepository {
             String code,
             String name,
             String description,
-            String nameAr,
-            String descriptionAr,
             String status,
             String currentPublishedVersionId
     ) {

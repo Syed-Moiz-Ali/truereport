@@ -1,15 +1,20 @@
 package com.truereport.templates;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.audit.AuditService;
+import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.MasterContentService;
 import com.truereport.masterdata.api.ItemVersionDto;
 import com.truereport.masterdata.api.PublishedItemDto;
-import com.truereport.masterdata.api.TranslationDto;
 import com.truereport.shared.error.ApiException;
+import com.truereport.shared.i18n.RequestLanguageContext;
+import com.truereport.shared.i18n.TranslationReviewGate;
+import com.truereport.shared.jdbc.JdbcTime;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.uuid.UuidV7;
+import com.truereport.templates.api.TemplateCategoryRequest;
+import com.truereport.templates.api.TemplateCategoryViewDto;
 import com.truereport.templates.api.TemplateCreateRequest;
 import com.truereport.templates.api.TemplateDetailDto;
 import com.truereport.templates.api.TemplateDraftRequest;
@@ -20,225 +25,323 @@ import com.truereport.templates.api.TemplateVersionOptionDto;
 import com.truereport.templates.api.TemplateVersionSummaryDto;
 import com.truereport.templates.api.TemplateVersionViewDto;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class WorkshopTemplateService {
 
-    private final WorkshopTemplateRepository templates;
-    private final TemplateVersionRepository versions;
-    private final TemplateItemRepository items;
+    private static final String SCOPE_PLATFORM = "PLATFORM";
+    private static final String SCOPE_WORKSHOP = "WORKSHOP";
+
+    private final JdbcTemplate jdbc;
     private final MasterContentService masterContent;
+    private final DynamicContentTranslations translations;
     private final AuditService auditService;
     private final ObjectMapper objectMapper;
-    private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
+    private final TranslationReviewGate reviewGate;
+    private final RequestLanguageContext languageContext;
 
-    public WorkshopTemplateService(WorkshopTemplateRepository templates,
-                                   TemplateVersionRepository versions,
-                                   TemplateItemRepository items,
+    public WorkshopTemplateService(JdbcTemplate jdbc,
                                    MasterContentService masterContent,
+                                   DynamicContentTranslations translations,
                                    AuditService auditService,
                                    ObjectMapper objectMapper,
-                                   com.truereport.shared.i18n.TranslationReviewGate reviewGate) {
-        this.templates = templates;
-        this.versions = versions;
-        this.items = items;
+                                   TranslationReviewGate reviewGate,
+                                   RequestLanguageContext languageContext) {
+        this.jdbc = jdbc;
         this.masterContent = masterContent;
+        this.translations = translations;
         this.auditService = auditService;
         this.objectMapper = objectMapper;
         this.reviewGate = reviewGate;
+        this.languageContext = languageContext;
     }
 
     @Transactional(readOnly = true)
     public List<TemplateSummaryDto> list(CurrentUser caller) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        return templates.findByWorkshopIdOrderByUpdatedAtDesc(workshopId).stream()
-                .map(template -> {
-                    TemplateVersion current = template.getCurrentPublishedVersionId() == null
-                            ? null
-                            : versions.findById(template.getCurrentPublishedVersionId()).orElse(null);
-                    // Unpublished templates have no current published version; show
-                    // the item count of their latest draft so the index does not
-                    // read "0 items" after a successful draft save.
-                    TemplateVersion counted = current != null
-                            ? current
-                            : versions.findFirstByTemplateIdOrderByVersionNoDesc(template.getId())
-                                    .orElse(null);
-                    long itemCount = counted == null
-                            ? 0
-                            : items.countByTemplateVersionId(counted.getId());
-                    return new TemplateSummaryDto(template.getId(), template.getName(),
-                            template.getServiceType(), template.getVehicleType(), template.getStatus(),
-                            current == null ? null : current.getVersionNo(), itemCount,
-                            template.getUpdatedAt() == null ? "" : template.getUpdatedAt().toString());
-                })
-                .toList();
+        return list(caller, false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<TemplateSummaryDto> list(CurrentUser caller, boolean includePlatform) {
+        String workshopId = requireWorkshopAdmin(caller).toString();
+        List<TemplateRow> rows = jdbc.query("""
+                SELECT id, code, scope, workshop_id, name, description,
+                       service_type, vehicle_type, status, current_published_version_id, updated_at
+                FROM platform_templates
+                WHERE (scope = 'WORKSHOP' AND workshop_id = ?)
+                   OR (? = TRUE AND scope = 'PLATFORM' AND status = 'ACTIVE'
+                       AND current_published_version_id IS NOT NULL)
+                ORDER BY CASE WHEN scope = 'PLATFORM' THEN 0 ELSE 1 END, updated_at DESC, code
+                """, TEMPLATE_MAPPER, workshopId, includePlatform);
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        Map<String, List<VersionRow>> versionsByTemplate =
+                versionsByTemplateIds(rows.stream().map(TemplateRow::id).toList());
+        List<String> countedVersionIds = new ArrayList<>();
+        for (TemplateRow row : rows) {
+            List<VersionRow> vList = versionsByTemplate.getOrDefault(row.id(), List.of());
+            String versionId = row.currentPublishedVersionId() != null
+                    ? row.currentPublishedVersionId()
+                    : (vList.isEmpty() ? null : vList.get(0).id());
+            if (versionId != null) {
+                countedVersionIds.add(versionId);
+            }
+        }
+        Map<String, Integer> itemCounts = itemCountsByVersionIds(countedVersionIds);
+        return rows.stream().map(row -> {
+            List<VersionRow> vList = versionsByTemplate.getOrDefault(row.id(), List.of());
+            VersionRow current = findVersionInList(vList, row.currentPublishedVersionId());
+            VersionRow counted = current != null ? current : (vList.isEmpty() ? null : vList.get(0));
+            long itemCount = counted == null ? 0L : itemCounts.getOrDefault(counted.id(), 0);
+            return new TemplateSummaryDto(
+                    UUID.fromString(row.id()),
+                    row.code(),
+                    row.scope(),
+                    row.name(),
+                    defaultServiceType(row.serviceType()),
+                    row.vehicleType(),
+                    apiStatus(row.status()),
+                    current == null ? null : current.versionNo(),
+                    itemCount,
+                    row.updatedAt() == null ? "" : row.updatedAt());
+        }).toList();
     }
 
     @Transactional(readOnly = true)
     public TemplateDetailDto detail(CurrentUser caller, UUID templateId) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        WorkshopTemplate template = requireTemplate(workshopId, templateId);
-        List<TemplateVersion> versionList = versions.findByTemplateIdOrderByVersionNoDesc(templateId);
-        TemplateVersion draft = versionList.stream()
-                .filter(version -> version.getStatus().equals("DRAFT"))
-                .findFirst().orElse(null);
-        return new TemplateDetailDto(template.getId(), template.getName(), template.getDescription(),
-                template.getServiceType(), template.getVehicleType(), template.getStatus(),
-                template.getCurrentPublishedVersionId(),
-                versionList.stream().map(this::summary).toList(),
-                draft == null ? null : view(draft));
+        TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
+        return buildDetail(template);
     }
 
     @Transactional
     public TemplateDetailDto create(CurrentUser caller, TemplateCreateRequest request) {
         UUID workshopId = requireWorkshopAdmin(caller);
         String name = request.name().trim();
-        if (templates.findByWorkshopIdAndName(workshopId, name).isPresent()) {
-            throw ApiException.conflict("TEMPLATE_NAME_EXISTS", "Template name already exists");
+        assertUniqueWorkshopName(workshopId.toString(), name, null);
+        String templateId = UuidV7.generate().toString();
+        String code = workshopCode(templateId);
+        String versionId = UuidV7.generate().toString();
+        String serviceType = request.serviceType().trim();
+        String vehicleType = trimToNull(request.vehicleType());
+        jdbc.update("""
+                INSERT INTO platform_templates
+                    (id, code, name, description, status, current_published_version_id,
+                     scope, workshop_id, service_type, vehicle_type, created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, 'DRAFT', NULL, 'WORKSHOP', ?, ?, ?,
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, templateId, code, name, trimToNull(request.description()),
+                workshopId.toString(), serviceType, vehicleType);
+        jdbc.update("""
+                INSERT INTO platform_template_versions
+                    (id, template_id, version_no, status, published_at, published_by,
+                     created_at, updated_at)
+                VALUES (?, ?, 1, 'DRAFT', NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, versionId, templateId);
+        audit(caller, workshopId, "TEMPLATE_CREATED", UUID.fromString(templateId),
+                Map.of("name", name));
+        return detail(caller, UUID.fromString(templateId));
+    }
+
+    @Transactional
+    public TemplateDetailDto cloneTemplate(CurrentUser caller, UUID sourceTemplateId) {
+        UUID workshopId = requireWorkshopAdmin(caller);
+        TemplateRow source = requireReadableTemplate(workshopId.toString(), sourceTemplateId.toString());
+        String sourceVersionId = source.currentPublishedVersionId();
+        if (sourceVersionId == null) {
+            sourceVersionId = latestVersion(source.id()).map(VersionRow::id).orElse(null);
         }
-        WorkshopTemplate template = templates.save(new WorkshopTemplate(
-                workshopId, name, trimToNull(request.description()), request.serviceType().trim(),
-                trimToNull(request.vehicleType()), caller.userId()));
-        versions.save(new TemplateVersion(template.getId(), workshopId, 1));
-        audit(caller, workshopId, "TEMPLATE_CREATED", template.getId(),
-                Map.of("name", template.getName()));
-        return detail(caller, template.getId());
+        String baseName = source.name() + " (Copy)";
+        String candidateName = uniqueWorkshopName(workshopId.toString(), baseName);
+        String newTemplateId = UuidV7.generate().toString();
+        String newVersionId = UuidV7.generate().toString();
+        jdbc.update("""
+                INSERT INTO platform_templates
+                    (id, code, name, description, status, current_published_version_id,
+                     scope, workshop_id, service_type, vehicle_type, created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, 'DRAFT', NULL, 'WORKSHOP', ?, ?, ?,
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, newTemplateId, workshopCode(newTemplateId), candidateName, source.description(),
+                workshopId.toString(), defaultServiceType(source.serviceType()), source.vehicleType());
+        jdbc.update("""
+                INSERT INTO platform_template_versions
+                    (id, template_id, version_no, status, published_at, published_by,
+                     created_at, updated_at)
+                VALUES (?, ?, 1, 'DRAFT', NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, newVersionId, newTemplateId);
+        if (sourceVersionId != null) {
+            copyVersionStructure(sourceVersionId, newVersionId);
+        }
+        audit(caller, workshopId, "TEMPLATE_CLONED", UUID.fromString(newTemplateId),
+                Map.of("sourceTemplateId", sourceTemplateId.toString(), "name", candidateName));
+        return detail(caller, UUID.fromString(newTemplateId));
     }
 
     @Transactional
     public TemplateDetailDto createDraft(CurrentUser caller, UUID templateId) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        WorkshopTemplate template = requireTemplate(workshopId, templateId);
-        if (template.getStatus().equals("RETIRED")) {
+        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        if ("RETIRED".equals(template.status())) {
             throw ApiException.conflict("TEMPLATE_RETIRED", "Retired templates cannot be edited");
         }
-        TemplateVersion latest = versions.findFirstByTemplateIdOrderByVersionNoDesc(templateId)
+        VersionRow latest = latestVersion(template.id())
                 .orElseThrow(() -> ApiException.conflict("TEMPLATE_NO_VERSION", "Template has no version"));
-        if (latest.getStatus().equals("DRAFT")) {
+        if ("DRAFT".equals(latest.status())) {
             throw ApiException.conflict("TEMPLATE_DRAFT_EXISTS", "A draft already exists");
         }
-        TemplateVersion draft = versions.save(new TemplateVersion(
-                templateId, workshopId, latest.getVersionNo() + 1));
-        for (TemplateItem item : items.findByTemplateVersionIdOrderBySortOrderAsc(latest.getId())) {
-            items.save(new TemplateItem(draft.getId(), workshopId, item.getMasterItemVersionId(),
-                    item.getSortOrder(), item.isIncluded(), item.getOverridesJson(),
-                    item.getEffectiveRulesJson()));
-        }
-        audit(caller, workshopId, "TEMPLATE_DRAFT_CREATED", draft.getId(),
-                Map.of("templateId", templateId.toString(),
-                        "version", Integer.toString(draft.getVersionNo())));
+        String draftId = UuidV7.generate().toString();
+        int nextNo = latest.versionNo() + 1;
+        jdbc.update("""
+                INSERT INTO platform_template_versions
+                    (id, template_id, version_no, status, published_at, published_by,
+                     created_at, updated_at)
+                VALUES (?, ?, ?, 'DRAFT', NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, draftId, template.id(), nextNo);
+        copyVersionStructure(latest.id(), draftId);
+        audit(caller, workshopId, "TEMPLATE_DRAFT_CREATED", UUID.fromString(draftId),
+                Map.of("templateId", templateId.toString(), "version", Integer.toString(nextNo)));
         return detail(caller, templateId);
     }
 
     @Transactional
     public TemplateDetailDto saveDraft(CurrentUser caller, UUID templateId, TemplateDraftRequest request) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        WorkshopTemplate template = requireTemplate(workshopId, templateId);
-        if (template.getStatus().equals("RETIRED")) {
+        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        if ("RETIRED".equals(template.status())) {
             throw ApiException.conflict("TEMPLATE_RETIRED", "Retired templates cannot be edited");
         }
-        TemplateVersion draft = versions.findByTemplateIdOrderByVersionNoDesc(templateId).stream()
-                .filter(version -> version.getStatus().equals("DRAFT"))
-                .findFirst()
+        VersionRow draft = latestVersion(template.id())
+                .filter(v -> "DRAFT".equals(v.status()))
                 .orElseThrow(() -> ApiException.conflict("TEMPLATE_DRAFT_REQUIRED",
                         "Create a draft before saving template changes"));
-        String name = request.name().trim();
-        templates.findByWorkshopIdAndName(workshopId, name)
-                .filter(existing -> !existing.getId().equals(templateId))
-                .ifPresent(existing -> {
-                    throw ApiException.conflict("TEMPLATE_NAME_EXISTS", "Template name already exists");
-                });
-        template.setName(name);
-        template.setDescription(trimToNull(request.description()));
-        template.setServiceType(request.serviceType().trim());
-        template.setVehicleType(trimToNull(request.vehicleType()));
-        templates.save(template);
 
-        List<TemplateItemRequest> requests = request.items() == null ? List.of() : request.items();
-        Set<UUID> seen = new HashSet<>();
-        List<PreparedItem> prepared = new ArrayList<>();
+        String name = request.name().trim();
+        assertUniqueWorkshopName(workshopId.toString(), name, template.id());
+        jdbc.update("""
+                UPDATE platform_templates
+                SET name = ?, description = ?, service_type = ?, vehicle_type = ?,
+                    updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE id = ? AND scope = 'WORKSHOP' AND workshop_id = ?
+                """, name, trimToNull(request.description()), request.serviceType().trim(),
+                trimToNull(request.vehicleType()), template.id(), workshopId.toString());
+
+        List<TemplateItemRequest> itemRequests = request.items() == null ? List.of() : request.items();
+        Set<UUID> seenItems = new HashSet<>();
+        List<PreparedItem> preparedItems = new ArrayList<>();
         int index = 0;
-        for (TemplateItemRequest itemRequest : requests) {
-            if (!seen.add(itemRequest.masterItemVersionId())) {
+        for (TemplateItemRequest itemReq : itemRequests) {
+            if (!seenItems.add(itemReq.masterItemVersionId())) {
                 throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "DUPLICATE_TEMPLATE_ITEM",
                         "error.template.duplicateItem", "A master item version can only appear once");
             }
-            if (itemRequest.overrides() != null && !itemRequest.overrides().isEmpty()) {
-                throw weakens();
-            }
-            if (itemRequest.noteRequirement() != null
-                    || itemRequest.evidenceRequirement() != null
-                    || itemRequest.minPhotos() != null) {
-                throw weakens();
-            }
             PublishedItemDto published;
             try {
-                published = masterContent.publishedItem(itemRequest.masterItemVersionId());
+                published = masterContent.publishedItem(itemReq.masterItemVersionId());
             } catch (ApiException exception) {
                 if (exception.status() == HttpStatus.NOT_FOUND) {
-                    throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "MASTER_ITEM_NOT_AVAILABLE",
-                            "error.masterItem.notAvailable",
+                    throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_ITEM_RETIRED",
+                            "error.template.itemRetired",
                             "Only approved, published master item versions can be added");
                 }
                 throw exception;
             }
-            int sortOrder = itemRequest.sortOrder() == null ? index : itemRequest.sortOrder();
-            prepared.add(new PreparedItem(published, sortOrder));
+            int sortOrder = itemReq.sortOrder() == null ? index : itemReq.sortOrder();
+            preparedItems.add(new PreparedItem(published, sortOrder));
             index++;
         }
-        prepared.sort(Comparator.comparingInt(PreparedItem::sortOrder));
-        items.deleteByTemplateVersionId(draft.getId());
-        items.flush();
-        for (PreparedItem preparedItem : prepared) {
-            items.save(new TemplateItem(draft.getId(), workshopId,
-                    preparedItem.published().versionId(), preparedItem.sortOrder(), true, "{}",
-                    snapshot(preparedItem.published())));
+
+        // Persist categories cleanly (explicit categories if given, plus any categories from selected items).
+        LinkedHashMap<String, CategorySpec> categoriesToSave = new LinkedHashMap<>();
+        if (request.categories() != null) {
+            int catIndex = 0;
+            for (TemplateCategoryRequest catReq : request.categories()) {
+                String catId = catReq.categoryId().toString();
+                if (!categoryExists(catId)) {
+                    throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
+                            "TEMPLATE_CATEGORY_NOT_FOUND", "error.template.categoryNotFound",
+                            "Category " + catId + " does not exist");
+                }
+                boolean included = catReq.included() == null || catReq.included();
+                int sortOrder = catReq.sortOrder() == null ? catIndex : catReq.sortOrder();
+                categoriesToSave.put(catId, new CategorySpec(catId, sortOrder, included));
+                catIndex++;
+            }
         }
-        audit(caller, workshopId, "TEMPLATE_DRAFT_SAVED", draft.getId(),
+        int nextCatOrder = categoriesToSave.size();
+        for (PreparedItem item : preparedItems) {
+            String catId = item.published().categoryId().toString();
+            if (!categoriesToSave.containsKey(catId)) {
+                categoriesToSave.put(catId, new CategorySpec(catId, nextCatOrder++, true));
+            }
+        }
+
+        jdbc.update("DELETE FROM platform_template_items WHERE template_version_id = ?", draft.id());
+        jdbc.update("DELETE FROM platform_template_categories WHERE template_version_id = ?", draft.id());
+
+        for (CategorySpec cat : categoriesToSave.values()) {
+            jdbc.update("""
+                    INSERT INTO platform_template_categories
+                        (id, template_version_id, category_id, sort_order, included)
+                    VALUES (?, ?, ?, ?, ?)
+                    """, UuidV7.generate().toString(), draft.id(), cat.categoryId(),
+                    cat.sortOrder(), cat.included());
+        }
+        for (PreparedItem item : preparedItems) {
+            jdbc.update("""
+                    INSERT INTO platform_template_items
+                        (id, template_version_id, item_version_id, category_id, sort_order, included)
+                    VALUES (?, ?, ?, ?, ?, TRUE)
+                    """, UuidV7.generate().toString(), draft.id(),
+                    item.published().versionId().toString(),
+                    item.published().categoryId().toString(), item.sortOrder());
+        }
+
+        audit(caller, workshopId, "TEMPLATE_DRAFT_SAVED", UUID.fromString(draft.id()),
                 Map.of("templateId", templateId.toString(),
-                        "itemCount", Integer.toString(prepared.size())));
+                        "itemCount", Integer.toString(preparedItems.size())));
         return detail(caller, templateId);
     }
 
     @Transactional
     public TemplateDetailDto publish(CurrentUser caller, UUID templateId) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        WorkshopTemplate template = requireTemplate(workshopId, templateId);
-        if (template.getStatus().equals("RETIRED")) {
+        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        if ("RETIRED".equals(template.status())) {
             throw ApiException.conflict("TEMPLATE_RETIRED", "Retired templates cannot be published");
         }
-        TemplateVersion draft = versions.findByTemplateIdOrderByVersionNoDesc(templateId).stream()
-                .filter(version -> version.getStatus().equals("DRAFT"))
-                .findFirst()
+        VersionRow draft = latestVersion(template.id())
+                .filter(v -> "DRAFT".equals(v.status()))
                 .orElseThrow(() -> ApiException.conflict("TEMPLATE_DRAFT_REQUIRED",
                         "There is no draft to publish"));
-        List<TemplateItem> templateItems = items.findByTemplateVersionIdOrderBySortOrderAsc(draft.getId());
-        if (templateItems.isEmpty()) {
+
+        List<String> itemVersionIds = jdbc.queryForList("""
+                SELECT item_version_id FROM platform_template_items
+                WHERE template_version_id = ? AND included = TRUE
+                ORDER BY sort_order
+                """, String.class, draft.id());
+        if (itemVersionIds.isEmpty()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_EMPTY",
                     "error.template.empty", "A template must contain at least one item");
         }
-        reviewGate.assertTemplatePublish(templateItems.stream()
-                .filter(TemplateItem::isIncluded)
-                .map(TemplateItem::getMasterItemVersionId)
-                .filter(java.util.Objects::nonNull)
-                .map(UUID::toString)
-                .toList());
-        for (TemplateItem item : templateItems) {
+        reviewGate.assertTemplatePublish(itemVersionIds);
+        for (String itemVersionId : itemVersionIds) {
             try {
-                masterContent.publishedItem(item.getMasterItemVersionId());
+                masterContent.publishedItem(UUID.fromString(itemVersionId));
             } catch (ApiException exception) {
                 if (exception.status() == HttpStatus.NOT_FOUND) {
                     throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "MASTER_ITEM_NOT_AVAILABLE",
@@ -248,91 +351,78 @@ public class WorkshopTemplateService {
                 throw exception;
             }
         }
-        draft.publish(caller.userId(), now());
-        versions.save(draft);
-        template.setStatus("PUBLISHED");
-        template.setCurrentPublishedVersionId(draft.getId());
-        templates.save(template);
-        audit(caller, workshopId, "TEMPLATE_PUBLISHED", draft.getId(),
+
+        // Direct publish on workshop templates (retires prior published versions cleanly).
+        jdbc.update("""
+                UPDATE platform_template_versions
+                SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP
+                WHERE template_id = ? AND id <> ? AND status = 'PUBLISHED'
+                """, template.id(), draft.id());
+        jdbc.update("""
+                UPDATE platform_template_versions
+                SET status = 'PUBLISHED', published_by = ?, published_at = CURRENT_TIMESTAMP,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """, caller.userId().toString(), draft.id());
+        jdbc.update("""
+                UPDATE platform_templates
+                SET status = 'ACTIVE', current_published_version_id = ?,
+                    updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE id = ?
+                """, draft.id(), template.id());
+
+        audit(caller, workshopId, "TEMPLATE_PUBLISHED", UUID.fromString(draft.id()),
                 Map.of("templateId", templateId.toString(),
-                        "version", Integer.toString(draft.getVersionNo()),
-                        "itemCount", Integer.toString(templateItems.size())));
+                        "version", Integer.toString(draft.versionNo()),
+                        "itemCount", Integer.toString(itemVersionIds.size())));
         return detail(caller, templateId);
     }
 
     @Transactional
     public TemplateDetailDto retire(CurrentUser caller, UUID templateId) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        WorkshopTemplate template = requireTemplate(workshopId, templateId);
-        template.setStatus("RETIRED");
-        templates.save(template);
+        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        jdbc.update("""
+                UPDATE platform_templates
+                SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE id = ?
+                """, template.id());
+        jdbc.update("""
+                UPDATE platform_template_versions
+                SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP
+                WHERE template_id = ? AND status <> 'RETIRED'
+                """, template.id());
         audit(caller, workshopId, "TEMPLATE_RETIRED", templateId,
-                Map.of("name", template.getName()));
+                Map.of("name", template.name()));
         return detail(caller, templateId);
-    }
-
-    @Transactional(readOnly = true)
-    public TemplateVersionViewDto pinnedVersion(UUID workshopId, UUID versionId) {
-        TemplateVersion version = versions.findByIdAndWorkshopId(versionId, workshopId)
-                .orElseThrow(ApiException::notFound);
-        return view(version);
-    }
-
-    public TemplateVersionInfo requirePublishedVersionInfo(UUID workshopId, UUID versionId) {
-        TemplateVersion version = versions.findByIdAndWorkshopId(versionId, workshopId)
-                .filter(found -> found.getStatus().equals("PUBLISHED"))
-                .orElseThrow(ApiException::notFound);
-        WorkshopTemplate template = templates.findById(version.getTemplateId())
-                .orElseThrow(ApiException::notFound);
-        if (template.getStatus().equals("RETIRED")) {
-            throw ApiException.notFound();
-        }
-        return new TemplateVersionInfo(version.getId(), template.getId(), template.getName(),
-                version.getVersionNo(), template.getServiceType(), template.getVehicleType());
-    }
-
-    @Transactional(readOnly = true)
-    public List<TemplateVersionOptionDto> publishedVersionsForWorkshop(UUID workshopId) {
-        return versions.findByWorkshopIdAndStatusOrderByPublishedAtDesc(workshopId, "PUBLISHED").stream()
-                .map(version -> Map.entry(version, templates.findById(version.getTemplateId()).orElse(null)))
-                .filter(entry -> entry.getValue() != null && !entry.getValue().getStatus().equals("RETIRED"))
-                .map(entry -> new TemplateVersionOptionDto(entry.getKey().getId(), entry.getKey().getTemplateId(),
-                        entry.getValue().getName(), entry.getKey().getVersionNo(),
-                        entry.getValue().getServiceType(), entry.getValue().getVehicleType()))
-                .toList();
     }
 
     @Transactional(readOnly = true)
     public TemplateVersionViewDto versionView(CurrentUser caller, UUID templateId, UUID versionId) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        requireTemplate(workshopId, templateId);
-        TemplateVersion version = versions.findByIdAndWorkshopId(versionId, workshopId)
-                .filter(found -> found.getTemplateId().equals(templateId))
+        TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
+        VersionRow version = findVersionForTemplate(template.id(), versionId.toString())
                 .orElseThrow(ApiException::notFound);
-        return view(version);
+        return versionView(version);
     }
 
     @Transactional(readOnly = true)
     public TemplateVersionViewDto preview(CurrentUser caller, UUID templateId, UUID versionId) {
         UUID workshopId = requireWorkshopAdmin(caller);
-        WorkshopTemplate template = requireTemplate(workshopId, templateId);
-        TemplateVersion version;
+        TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
+        VersionRow version;
         if (versionId != null) {
-            version = versions.findByIdAndWorkshopId(versionId, workshopId)
-                    .filter(found -> found.getTemplateId().equals(templateId))
+            version = findVersionForTemplate(template.id(), versionId.toString())
                     .orElseThrow(ApiException::notFound);
         } else {
-            version = versions.findByTemplateIdOrderByVersionNoDesc(templateId).stream()
-                    .filter(found -> found.getStatus().equals("DRAFT"))
-                    .findFirst()
-                    .orElseGet(() -> template.getCurrentPublishedVersionId() == null
-                            ? null
-                            : versions.findById(template.getCurrentPublishedVersionId()).orElse(null));
+            List<VersionRow> vList = versions(template.id());
+            version = vList.stream().filter(v -> "DRAFT".equals(v.status())).findFirst()
+                    .orElseGet(() -> findVersionInList(vList, template.currentPublishedVersionId()));
             if (version == null) {
                 throw ApiException.notFound();
             }
         }
-        return view(version);
+        return versionView(version);
     }
 
     @Transactional(readOnly = true)
@@ -341,30 +431,326 @@ public class WorkshopTemplateService {
     }
 
     @Transactional(readOnly = true)
-    public TemplateVersionInfo versionInfo(UUID workshopId, UUID versionId) {
-        TemplateVersion version = versions.findByIdAndWorkshopId(versionId, workshopId)
-                .filter(found -> found.getStatus().equals("PUBLISHED"))
-                .orElseThrow(ApiException::notFound);
-        WorkshopTemplate template = templates.findById(version.getTemplateId())
-                .orElseThrow(ApiException::notFound);
-        return new TemplateVersionInfo(version.getId(), template.getId(), template.getName(),
-                version.getVersionNo(), template.getServiceType(), template.getVehicleType());
+    public List<TemplateVersionOptionDto> publishedVersionsForWorkshop(UUID workshopId) {
+        return jdbc.query("""
+                SELECT v.id AS version_id, v.template_id, t.scope, t.name, v.version_no,
+                       t.service_type, t.vehicle_type
+                FROM platform_template_versions v
+                JOIN platform_templates t ON t.id = v.template_id
+                WHERE v.status = 'PUBLISHED' AND t.status = 'ACTIVE'
+                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
+                  AND (t.current_published_version_id IS NULL OR t.current_published_version_id = v.id)
+                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0 ELSE 1 END, v.published_at DESC, t.name
+                """, (rs, i) -> new TemplateVersionOptionDto(
+                UUID.fromString(rs.getString("version_id")),
+                UUID.fromString(rs.getString("template_id")),
+                rs.getString("scope"),
+                rs.getString("name"),
+                rs.getInt("version_no"),
+                defaultServiceType(rs.getString("service_type")),
+                rs.getString("vehicle_type")), workshopId.toString());
     }
 
-    public void requirePublishedVersion(UUID workshopId, UUID versionId) {
-        TemplateVersion version = versions.findByIdAndWorkshopId(versionId, workshopId)
-                .filter(found -> found.getStatus().equals("PUBLISHED"))
+    public TemplateVersionInfo requirePublishedVersionInfo(UUID workshopId, UUID versionId) {
+        return loadVersionInfo(workshopId, versionId, true);
+    }
+
+    @Transactional(readOnly = true)
+    public TemplateVersionInfo versionInfo(UUID workshopId, UUID versionId) {
+        return loadVersionInfo(workshopId, versionId, false);
+    }
+
+    private TemplateVersionInfo loadVersionInfo(UUID workshopId, UUID versionId, boolean activeOnly) {
+        return jdbc.query("""
+                SELECT v.id AS version_id, v.template_id, t.name, v.version_no,
+                       t.service_type, t.vehicle_type, t.status AS template_status,
+                       v.status AS version_status
+                FROM platform_template_versions v
+                JOIN platform_templates t ON t.id = v.template_id
+                WHERE v.id = ?
+                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
+                """, (rs, i) -> {
+            String tStatus = rs.getString("template_status");
+            String vStatus = rs.getString("version_status");
+            if (activeOnly && (!"PUBLISHED".equals(vStatus) || !"ACTIVE".equals(tStatus))) {
+                return null;
+            }
+            return new TemplateVersionInfo(
+                    UUID.fromString(rs.getString("version_id")),
+                    UUID.fromString(rs.getString("template_id")),
+                    rs.getString("name"),
+                    rs.getInt("version_no"),
+                    defaultServiceType(rs.getString("service_type")),
+                    rs.getString("vehicle_type"));
+        }, versionId.toString(), workshopId.toString()).stream()
+                .filter(java.util.Objects::nonNull)
+                .findFirst()
                 .orElseThrow(ApiException::notFound);
-        WorkshopTemplate template = templates.findById(version.getTemplateId())
+    }
+
+    // ----------------------------------------------------------------- helpers
+
+    private TemplateDetailDto buildDetail(TemplateRow template) {
+        List<VersionRow> vList = versions(template.id());
+        Map<String, Integer> itemCounts = itemCountsByVersionIds(
+                vList.stream().map(VersionRow::id).toList());
+        VersionRow draft = SCOPE_WORKSHOP.equals(template.scope())
+                ? vList.stream().filter(v -> "DRAFT".equals(v.status())).findFirst().orElse(null)
+                : null;
+        return new TemplateDetailDto(
+                UUID.fromString(template.id()),
+                template.code(),
+                template.scope(),
+                template.name(),
+                template.description(),
+                defaultServiceType(template.serviceType()),
+                template.vehicleType(),
+                apiStatus(template.status()),
+                template.currentPublishedVersionId() == null
+                        ? null : UUID.fromString(template.currentPublishedVersionId()),
+                vList.stream().map(v -> new TemplateVersionSummaryDto(
+                        UUID.fromString(v.id()), v.versionNo(), v.status(),
+                        v.publishedAt() == null ? "" : v.publishedAt(),
+                        itemCounts.getOrDefault(v.id(), 0))).toList(),
+                draft == null ? null : versionView(draft));
+    }
+
+    private TemplateVersionViewDto versionView(VersionRow version) {
+        String lang = languageContext.activeLanguage();
+        List<TemplateCategoryViewDto> categories = jdbc.query("""
+                SELECT tc.category_id, c.code AS category_code, c.name AS category_name,
+                       tc.sort_order, tc.included
+                FROM platform_template_categories tc
+                JOIN platform_categories c ON c.id = tc.category_id
+                WHERE tc.template_version_id = ?
+                ORDER BY tc.sort_order, c.sort_order, c.code
+                """, (rs, i) -> {
+            String catId = rs.getString("category_id");
+            String sourceName = rs.getString("category_name");
+            String name = translations.resolve("CATEGORY", catId, "name", lang,
+                    sourceName == null ? "" : sourceName);
+            return new TemplateCategoryViewDto(
+                    UUID.fromString(catId),
+                    rs.getString("category_code"),
+                    name,
+                    rs.getInt("sort_order"),
+                    rs.getBoolean("included"));
+        }, version.id());
+
+        List<ItemLinkRow> itemLinks = jdbc.query("""
+                SELECT ti.item_version_id, ti.category_id, ti.sort_order
+                FROM platform_template_items ti
+                LEFT JOIN platform_template_categories tc
+                       ON tc.template_version_id = ti.template_version_id
+                      AND tc.category_id = ti.category_id
+                WHERE ti.template_version_id = ? AND ti.included = TRUE
+                  AND (tc.id IS NULL OR tc.included = TRUE)
+                ORDER BY COALESCE(tc.sort_order, 2147483647), ti.sort_order, ti.id
+                """, (rs, i) -> new ItemLinkRow(
+                rs.getString("item_version_id"),
+                rs.getString("category_id"),
+                rs.getInt("sort_order")), version.id());
+
+        List<TemplateItemViewDto> itemViews = new ArrayList<>(itemLinks.size());
+        for (ItemLinkRow link : itemLinks) {
+            PublishedItemDto published = masterContent.publishedItem(
+                    UUID.fromString(link.itemVersionId()));
+            ItemVersionDto v = published.version();
+            String categoryLabel = translations.resolve("CATEGORY",
+                    published.categoryId().toString(), "name", lang,
+                    published.categoryLabelEn());
+            String label = translations.resolve("ITEM",
+                    published.versionId().toString(), "label", lang, v.labelEn());
+            String instruction = translations.resolve("ITEM",
+                    published.versionId().toString(), "instruction", lang, v.instructionEn());
+            itemViews.add(new TemplateItemViewDto(
+                    published.versionId(),
+                    published.categoryId(),
+                    link.sortOrder(),
+                    published.stableCode(),
+                    categoryLabel,
+                    label,
+                    instruction,
+                    v.versionNo(),
+                    v.resultOptions(),
+                    v.severityPolicy(),
+                    v.applicability(),
+                    v.reasonCodes(),
+                    v.noteRequirement(),
+                    v.evidenceRequirement(),
+                    v.minPhotos(),
+                    v.equipmentIds(),
+                    v.guideImageId(),
+                    published.sampleData()));
+        }
+        return new TemplateVersionViewDto(
+                UUID.fromString(version.id()),
+                version.versionNo(),
+                version.status(),
+                version.publishedAt() == null ? "" : version.publishedAt(),
+                categories,
+                itemViews);
+    }
+
+    private void copyVersionStructure(String fromVersionId, String toVersionId) {
+        jdbc.update("""
+                INSERT INTO platform_template_categories
+                    (id, template_version_id, category_id, sort_order, included)
+                SELECT UUID(), ?, category_id, sort_order, included
+                FROM platform_template_categories
+                WHERE template_version_id = ?
+                """, toVersionId, fromVersionId);
+        jdbc.update("""
+                INSERT INTO platform_template_items
+                    (id, template_version_id, item_version_id, category_id, sort_order, included)
+                SELECT UUID(), ?, item_version_id, category_id, sort_order, included
+                FROM platform_template_items
+                WHERE template_version_id = ?
+                """, toVersionId, fromVersionId);
+    }
+
+    private TemplateRow requireOwnedTemplate(String workshopId, String templateId) {
+        TemplateRow row = requireReadableTemplate(workshopId, templateId);
+        if (!SCOPE_WORKSHOP.equals(row.scope())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "PLATFORM_TEMPLATE_READ_ONLY",
+                    "error.template.readOnly", "Standard platform templates cannot be edited by a workshop");
+        }
+        return row;
+    }
+
+    private TemplateRow requireReadableTemplate(String workshopId, String templateId) {
+        return jdbc.query("""
+                SELECT id, code, scope, workshop_id, name, description,
+                       service_type, vehicle_type, status, current_published_version_id, updated_at
+                FROM platform_templates
+                WHERE id = ?
+                  AND ((scope = 'WORKSHOP' AND workshop_id = ?)
+                       OR (scope = 'PLATFORM' AND status = 'ACTIVE'
+                           AND current_published_version_id IS NOT NULL))
+                """, TEMPLATE_MAPPER, templateId, workshopId).stream()
+                .findFirst()
                 .orElseThrow(ApiException::notFound);
-        if (template.getStatus().equals("RETIRED")) {
-            throw ApiException.notFound();
+    }
+
+    private void assertUniqueWorkshopName(String workshopId, String name, String excludeTemplateId) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_templates
+                WHERE scope = 'WORKSHOP' AND workshop_id = ? AND LOWER(name) = LOWER(?)
+                  AND (? IS NULL OR id <> ?)
+                """, Integer.class, workshopId, name, excludeTemplateId, excludeTemplateId);
+        if (count != null && count > 0) {
+            throw ApiException.conflict("TEMPLATE_NAME_EXISTS", "Template name already exists");
         }
     }
 
-    private WorkshopTemplate requireTemplate(UUID workshopId, UUID templateId) {
-        return templates.findByIdAndWorkshopId(templateId, workshopId)
-                .orElseThrow(ApiException::notFound);
+    private String uniqueWorkshopName(String workshopId, String baseName) {
+        String candidate = baseName.length() > 200 ? baseName.substring(0, 200) : baseName;
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_templates
+                WHERE scope = 'WORKSHOP' AND workshop_id = ? AND LOWER(name) = LOWER(?)
+                """, Integer.class, workshopId, candidate);
+        if (count == null || count == 0) {
+            return candidate;
+        }
+        for (int n = 2; n < 50; n++) {
+            String suffix = " " + n;
+            String trimmed = baseName.length() + suffix.length() > 200
+                    ? baseName.substring(0, 200 - suffix.length()) : baseName;
+            candidate = trimmed + suffix;
+            Integer existing = jdbc.queryForObject("""
+                    SELECT COUNT(*) FROM platform_templates
+                    WHERE scope = 'WORKSHOP' AND workshop_id = ? AND LOWER(name) = LOWER(?)
+                    """, Integer.class, workshopId, candidate);
+            if (existing == null || existing == 0) {
+                return candidate;
+            }
+        }
+        return candidate;
+    }
+
+    private boolean categoryExists(String categoryId) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_categories WHERE id = ?", Integer.class, categoryId);
+        return count != null && count > 0;
+    }
+
+    private List<VersionRow> versions(String templateId) {
+        return jdbc.query("""
+                SELECT id, template_id, version_no, status, published_at
+                FROM platform_template_versions
+                WHERE template_id = ?
+                ORDER BY version_no DESC
+                """, VERSION_MAPPER, templateId);
+    }
+
+    private Optional<VersionRow> latestVersion(String templateId) {
+        return versions(templateId).stream().findFirst();
+    }
+
+    private Optional<VersionRow> findVersionForTemplate(String templateId, String versionId) {
+        return jdbc.query("""
+                SELECT id, template_id, version_no, status, published_at
+                FROM platform_template_versions
+                WHERE id = ? AND template_id = ?
+                """, VERSION_MAPPER, versionId, templateId).stream().findFirst();
+    }
+
+    private Map<String, List<VersionRow>> versionsByTemplateIds(List<String> templateIds) {
+        if (templateIds.isEmpty()) {
+            return Map.of();
+        }
+        String placeholders = String.join(",", java.util.Collections.nCopies(templateIds.size(), "?"));
+        Map<String, List<VersionRow>> result = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT id, template_id, version_no, status, published_at
+                FROM platform_template_versions
+                WHERE template_id IN (%s)
+                ORDER BY template_id, version_no DESC
+                """.formatted(placeholders), rs -> {
+            String templateId = rs.getString("template_id");
+            LocalDateTime published = JdbcTime.localDateTime(rs, "published_at");
+            result.computeIfAbsent(templateId, ignored -> new ArrayList<>())
+                    .add(new VersionRow(rs.getString("id"), templateId,
+                            rs.getInt("version_no"), rs.getString("status"),
+                            published == null ? null : published.toString()));
+        }, templateIds.toArray());
+        return result;
+    }
+
+    private Map<String, Integer> itemCountsByVersionIds(List<String> versionIds) {
+        if (versionIds.isEmpty()) {
+            return Map.of();
+        }
+        String placeholders = String.join(",", java.util.Collections.nCopies(versionIds.size(), "?"));
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT template_version_id, COUNT(*) AS total
+                FROM platform_template_items
+                WHERE template_version_id IN (%s) AND included = TRUE
+                GROUP BY template_version_id
+                """.formatted(placeholders), rs -> {
+            counts.put(rs.getString("template_version_id"), rs.getInt("total"));
+        }, versionIds.toArray());
+        return counts;
+    }
+
+    private static VersionRow findVersionInList(List<VersionRow> versions, String versionId) {
+        if (versionId == null) {
+            return null;
+        }
+        return versions.stream().filter(v -> versionId.equals(v.id())).findFirst().orElse(null);
+    }
+
+    private static String workshopCode(String uuid) {
+        return "WS-" + uuid.replace("-", "").toUpperCase();
+    }
+
+    private static String apiStatus(String dbStatus) {
+        return "ACTIVE".equals(dbStatus) ? "PUBLISHED" : dbStatus;
+    }
+
+    private static String defaultServiceType(String value) {
+        return value == null || value.isBlank() ? "FULL" : value;
     }
 
     private UUID requireWorkshopAdmin(CurrentUser caller) {
@@ -374,119 +760,16 @@ public class WorkshopTemplateService {
         return caller.workshopId();
     }
 
-    private TemplateVersionSummaryDto summary(TemplateVersion version) {
-        return new TemplateVersionSummaryDto(version.getId(), version.getVersionNo(), version.getStatus(),
-                version.getPublishedAt() == null ? "" : version.getPublishedAt().toString(),
-                items.countByTemplateVersionId(version.getId()));
-    }
-
-    private TemplateVersionViewDto view(TemplateVersion version) {
-        return new TemplateVersionViewDto(version.getId(), version.getVersionNo(), version.getStatus(),
-                version.getPublishedAt() == null ? "" : version.getPublishedAt().toString(),
-                items.findByTemplateVersionIdOrderBySortOrderAsc(version.getId()).stream()
-                        .map(this::view).toList());
-    }
-
-    private TemplateItemViewDto view(TemplateItem item) {
-        JsonNode node = parse(item.getEffectiveRulesJson());
-        return new TemplateItemViewDto(
-                item.getMasterItemVersionId(),
-                item.getSortOrder(),
-                text(node, "stableCode"),
-                text(node, "categoryLabelEn"),
-                text(node, "categoryLabelAr"),
-                text(node, "labelEn"),
-                text(node, "labelAr"),
-                text(node, "instructionEn"),
-                text(node, "instructionAr"),
-                node.path("versionNo").asInt(0),
-                strings(node, "resultOptions"),
-                text(node, "severityPolicy"),
-                text(node, "applicability"),
-                strings(node, "reasonCodes"),
-                text(node, "noteRequirement"),
-                text(node, "evidenceRequirement"),
-                node.path("minPhotos").asInt(0),
-                uuids(node, "equipmentIds"),
-                text(node, "guideImageId").isBlank() ? null : UUID.fromString(text(node, "guideImageId")),
-                node.path("sampleData").asBoolean(false));
-    }
-
-    private String snapshot(PublishedItemDto item) {
-        ItemVersionDto version = item.version();
-        Map<String, Object> snapshot = new LinkedHashMap<>();
-        snapshot.put("itemId", item.itemId().toString());
-        snapshot.put("masterItemVersionId", item.versionId().toString());
-        snapshot.put("versionNo", version.versionNo());
-        snapshot.put("stableCode", item.stableCode());
-        snapshot.put("categoryId", item.categoryId().toString());
-        snapshot.put("categoryLabelEn", item.categoryLabelEn());
-        snapshot.put("categoryLabelAr", item.categoryLabelAr());
-        snapshot.put("labelEn", version.labelEn());
-        snapshot.put("labelAr", version.labelAr());
-        snapshot.put("instructionEn", version.instructionEn());
-        snapshot.put("instructionAr", version.instructionAr());
-        snapshot.put("resultOptions", version.resultOptions());
-        snapshot.put("severityPolicy", version.severityPolicy());
-        snapshot.put("applicability", version.applicability());
-        snapshot.put("reasonCodes", version.reasonCodes());
-        snapshot.put("noteRequirement", version.noteRequirement());
-        snapshot.put("evidenceRequirement", version.evidenceRequirement());
-        snapshot.put("minPhotos", version.minPhotos());
-        snapshot.put("equipmentIds", version.equipmentIds().stream().map(UUID::toString).toList());
-        snapshot.put("guideImageId", version.guideImageId() == null ? "" : version.guideImageId().toString());
-        snapshot.put("sampleData", item.sampleData());
-        return json(snapshot);
-    }
-
-    private JsonNode parse(String value) {
-        try {
-            return objectMapper.readTree(value == null || value.isBlank() ? "{}" : value);
-        } catch (JsonProcessingException exception) {
-            return objectMapper.createObjectNode();
-        }
-    }
-
-    private String text(JsonNode node, String field) {
-        return node.path(field).asText("");
-    }
-
-    private List<String> strings(JsonNode node, String field) {
-        List<String> result = new ArrayList<>();
-        JsonNode array = node.path(field);
-        if (array.isArray()) {
-            array.forEach(value -> result.add(value.asText()));
-        }
-        return result;
-    }
-
-    private List<UUID> uuids(JsonNode node, String field) {
-        return strings(node, field).stream().filter(value -> !value.isBlank()).map(UUID::fromString).toList();
-    }
-
     private String json(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Unable to serialize template snapshot", exception);
+            throw new IllegalStateException("Unable to serialize template metadata", exception);
         }
     }
 
     private String trimToNull(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.trim();
-    }
-
-    private LocalDateTime now() {
-        return LocalDateTime.now(ZoneOffset.UTC);
-    }
-
-    private ApiException weakens() {
-        return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_WEAKENS_SAFETY_RULE",
-                "error.template.weakensSafetyRule",
-                "Workshop overrides cannot change or weaken a master safety rule");
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private void audit(CurrentUser actor, UUID workshopId, String action, UUID entityId,
@@ -495,7 +778,62 @@ public class WorkshopTemplateService {
                 null, json(metadata));
     }
 
+    private static final RowMapper<TemplateRow> TEMPLATE_MAPPER = (rs, i) -> {
+        LocalDateTime updated = JdbcTime.localDateTime(rs, "updated_at");
+        return new TemplateRow(
+                rs.getString("id"),
+                rs.getString("code"),
+                rs.getString("scope"),
+                rs.getString("workshop_id"),
+                rs.getString("name"),
+                rs.getString("description"),
+                rs.getString("service_type"),
+                rs.getString("vehicle_type"),
+                rs.getString("status"),
+                rs.getString("current_published_version_id"),
+                updated == null ? "" : updated.toString());
+    };
+
+    private static final RowMapper<VersionRow> VERSION_MAPPER = (rs, i) -> {
+        LocalDateTime published = JdbcTime.localDateTime(rs, "published_at");
+        return new VersionRow(
+                rs.getString("id"),
+                rs.getString("template_id"),
+                rs.getInt("version_no"),
+                rs.getString("status"),
+                published == null ? null : published.toString());
+    };
+
+    private record TemplateRow(
+            String id,
+            String code,
+            String scope,
+            String workshopId,
+            String name,
+            String description,
+            String serviceType,
+            String vehicleType,
+            String status,
+            String currentPublishedVersionId,
+            String updatedAt
+    ) {
+    }
+
+    private record VersionRow(
+            String id,
+            String templateId,
+            int versionNo,
+            String status,
+            String publishedAt
+    ) {
+    }
+
+    private record ItemLinkRow(String itemVersionId, String categoryId, int sortOrder) {
+    }
+
+    private record CategorySpec(String categoryId, int sortOrder, boolean included) {
+    }
+
     private record PreparedItem(PublishedItemDto published, int sortOrder) {
     }
 }
-

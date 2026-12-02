@@ -17,6 +17,8 @@ import 'features/master_library/option_sets_screen.dart';
 import 'features/reference/reference_transitions_screen.dart';
 import 'features/governance/config_health_screen.dart';
 import 'features/settings/platform_profile_screen.dart';
+import 'features/templates/template_builder_screen.dart';
+import 'features/templates/templates_screen.dart';
 import 'features/workshops/workshop_detail_screen.dart';
 import 'features/workshops/workshops_screen.dart';
 import 'features/workshops/workshop_form.dart';
@@ -109,6 +111,19 @@ List<RouteBase> _buildRoutes() {
       path: '/checklist/option-sets',
       builder: (context, state) =>
           OptionSetsScreen(initialTab: state.uri.queryParameters['tab']),
+    ),
+    GoRoute(
+      path: '/checklist/templates',
+      builder: (context, state) => const TemplatesScreen(),
+      routes: [
+        GoRoute(
+          path: ':id',
+          builder: (context, state) => TemplateBuilderScreen(
+            templateId: state.pathParameters['id']!,
+            initialVersionId: state.uri.queryParameters['versionId'],
+          ),
+        ),
+      ],
     ),
     GoRoute(
       path: '/checklist/health',

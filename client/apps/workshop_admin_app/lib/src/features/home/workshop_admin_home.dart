@@ -2,6 +2,7 @@ import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/features/dashboard/dashboard_tab.dart';
 import 'package:workshop_admin_app/src/features/jobs/jobs_tab.dart';
@@ -10,44 +11,46 @@ import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
 
-/// Exposes the shell's section selector to descendants.
-class WorkshopNavigationScope extends InheritedWidget {
-  const WorkshopNavigationScope({
-    required this.select,
-    required super.child,
-    super.key,
-  });
+/// The shell's destinations.
+///
+/// Each one is a real route, not an index inside widget state: the address
+/// bar, browser Back/Forward and a cold reload all resolve to the same tab,
+/// and switching tabs cannot be swallowed by a stale in-place stack.
+enum WorkshopSection {
+  overview('overview'),
+  jobs('jobs'),
+  staff('staff'),
+  templates('templates'),
+  settings('settings');
 
-  final ValueChanged<int> select;
+  const WorkshopSection(this.slug);
 
-  static WorkshopNavigationScope? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<WorkshopNavigationScope>();
+  /// Path segment under `/workshop`.
+  final String slug;
 
-  @override
-  bool updateShouldNotify(WorkshopNavigationScope oldWidget) =>
-      select != oldWidget.select;
-}
+  /// Canonical location for this tab.
+  String get location => '/workshop/$slug';
 
-/// Workshop Admin shell host.
-class WorkshopAdminHomePage extends ConsumerStatefulWidget {
-  const WorkshopAdminHomePage({super.key});
-
-  @override
-  ConsumerState<WorkshopAdminHomePage> createState() =>
-      _WorkshopAdminHomePageState();
-}
-
-class _WorkshopAdminHomePageState extends ConsumerState<WorkshopAdminHomePage> {
-  int _selectedIndex = 0;
-
-  void _select(int index) {
-    if (index == _selectedIndex) {
-      return;
+  static WorkshopSection fromSlug(String? slug) {
+    for (final section in values) {
+      if (section.slug == slug) return section;
     }
-    setState(() => _selectedIndex = index);
+    return WorkshopSection.overview;
+  }
+}
+
+/// Workshop Admin shell host for one routed section.
+class WorkshopAdminHomePage extends ConsumerWidget {
+  const WorkshopAdminHomePage({required this.section, super.key});
+
+  final WorkshopSection section;
+
+  void _open(BuildContext context, WorkshopSection next) {
+    if (next == section) return;
+    context.go(next.location);
   }
 
-  void _openNotifications() {
+  void _openNotifications(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const WorkshopNotificationsPage(),
@@ -56,7 +59,7 @@ class _WorkshopAdminHomePageState extends ConsumerState<WorkshopAdminHomePage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final session = ref.watch(authControllerProvider).value;
     final displayName = session?.user.displayName.trim() ?? '';
@@ -101,115 +104,72 @@ class _WorkshopAdminHomePageState extends ConsumerState<WorkshopAdminHomePage> {
       ),
     ];
 
-    return WorkshopNavigationScope(
-      select: _select,
-      child: WorkshopAppShell(
-        workshopName: workshopName,
-        sectionLabel: destinations[_selectedIndex].label,
-        selectedIndex: _selectedIndex,
-        onSelected: _select,
-        destinations: destinations,
-        accountInitials: _initials(accountName),
-        accountName: accountName,
-        accountEmail: email,
-        onSettings: () => _select(4),
-        onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
-        onToggleLanguage: () {
-          final selection = ref.read(
-            languageSelectionProvider(UiMessageClients.workshopAdmin),
-          );
-          final languages =
-              selection.manifest?.languages ?? const <UiMessageLanguage>[];
-          if (languages.length < 2) return;
-          final currentIndex = languages.indexWhere(
-            (l) => l.code == selection.activeLanguage,
-          );
-          final next = languages[(currentIndex + 1) % languages.length];
-          ref
-              .read(
-                languageSelectionProvider(
-                  UiMessageClients.workshopAdmin,
-                ).notifier,
-              )
-              .useLanguage(next.code);
-        },
-        languageLabel: () {
-          final selection = ref.watch(
-            languageSelectionProvider(UiMessageClients.workshopAdmin),
-          );
-          return selection.manifest
-                  ?.languageFor(selection.activeLanguage)
-                  ?.displayName ??
-              t(WorkshopAdminKeys.languageEnglish);
-        }(),
-        moreLabel: t(WorkshopAdminKeys.navMore),
-        navigationLabel: t(WorkshopAdminKeys.navMain),
-        signOutLabel: t(WorkshopAdminKeys.signOut),
-        settingsLabel: t(WorkshopAdminKeys.settings),
-        notificationsAction: WorkshopIconButton(
-          key: const Key('workshop-notifications'),
-          icon: Icons.notifications_none,
-          semanticLabel: t(WorkshopAdminKeys.jobsNotificationsTab),
-          onPressed: _openNotifications,
-        ),
-        child: _SectionHost(
-          index: _selectedIndex,
-          children: [
-            DashboardTab(
-              onOpenQueue: () => _select(1),
-              onOpenStaff: () => _select(2),
-            ),
-            const JobsTab(),
-            const StaffTab(),
-            const TemplatesTab(),
-            const WorkshopSettingsPage(),
-          ],
-        ),
+    return WorkshopAppShell(
+      workshopName: workshopName,
+      sectionLabel: destinations[section.index].label,
+      selectedIndex: section.index,
+      onSelected: (index) => _open(context, WorkshopSection.values[index]),
+      destinations: destinations,
+      accountInitials: _initials(accountName),
+      accountName: accountName,
+      accountEmail: email,
+      onSettings: () => _open(context, WorkshopSection.settings),
+      onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
+      onToggleLanguage: () {
+        final selection = ref.read(
+          languageSelectionProvider(UiMessageClients.workshopAdmin),
+        );
+        final languages =
+            selection.manifest?.languages ?? const <UiMessageLanguage>[];
+        if (languages.length < 2) return;
+        final currentIndex = languages.indexWhere(
+          (l) => l.code == selection.activeLanguage,
+        );
+        final next = languages[(currentIndex + 1) % languages.length];
+        ref
+            .read(
+              languageSelectionProvider(UiMessageClients.workshopAdmin)
+                  .notifier,
+            )
+            .useLanguage(next.code);
+      },
+      languageLabel: () {
+        final selection = ref.watch(
+          languageSelectionProvider(UiMessageClients.workshopAdmin),
+        );
+        return selection.manifest
+                ?.languageFor(selection.activeLanguage)
+                ?.displayName ??
+            t(WorkshopAdminKeys.languageEnglish);
+      }(),
+      moreLabel: t(WorkshopAdminKeys.navMore),
+      navigationLabel: t(WorkshopAdminKeys.navMain),
+      signOutLabel: t(WorkshopAdminKeys.signOut),
+      settingsLabel: t(WorkshopAdminKeys.settings),
+      notificationsAction: WorkshopIconButton(
+        key: const Key('workshop-notifications'),
+        icon: Icons.notifications_none,
+        semanticLabel: t(WorkshopAdminKeys.jobsNotificationsTab),
+        onPressed: () => _openNotifications(context),
       ),
+      child: _section(context),
     );
   }
-}
 
-/// Mounts a section the first time it is visited, then keeps it alive.
-///
-/// The previous `IndexedStack` built all six sections on app open, so all six
-/// provider families fetched before the admin had seen anything (audit S4).
-/// Lazy mounting keeps the same "state survives tab switches" behaviour but
-/// costs one build per section actually used.
-class _SectionHost extends StatefulWidget {
-  const _SectionHost({required this.index, required this.children});
-
-  final int index;
-  final List<Widget> children;
-
-  @override
-  State<_SectionHost> createState() => _SectionHostState();
-}
-
-class _SectionHostState extends State<_SectionHost> {
-  late final Set<int> _visited = {widget.index};
-
-  @override
-  void didUpdateWidget(_SectionHost oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _visited.add(widget.index);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        for (var index = 0; index < widget.children.length; index++)
-          if (_visited.contains(index))
-            Offstage(
-              offstage: index != widget.index,
-              child: TickerMode(
-                enabled: index == widget.index,
-                child: widget.children[index],
-              ),
-            ),
-      ],
-    );
+  /// Only the routed section is mounted. There is no IndexedStack/Offstage
+  /// host keeping hidden tabs alive, so the visible screen always matches the
+  /// URL after a resume, a Back/Forward hop or a reload.
+  Widget _section(BuildContext context) {
+    return switch (section) {
+      WorkshopSection.overview => DashboardTab(
+        onOpenQueue: () => _open(context, WorkshopSection.jobs),
+        onOpenStaff: () => _open(context, WorkshopSection.staff),
+      ),
+      WorkshopSection.jobs => const JobsTab(),
+      WorkshopSection.staff => const StaffTab(),
+      WorkshopSection.templates => const TemplatesTab(),
+      WorkshopSection.settings => const WorkshopSettingsPage(),
+    };
   }
 }
 

@@ -138,7 +138,7 @@ abstract class AdminApi {
     String categoryId = '',
   });
 
-  Future<List<TemplateSummary>> templates();
+  Future<List<TemplateSummary>> templates({bool includePlatform = true});
 
   Future<TemplateDetail> templateDetail(String id);
 
@@ -149,12 +149,15 @@ abstract class AdminApi {
     String? vehicleType,
   });
 
+  Future<TemplateDetail> cloneTemplate(String id);
+
   Future<TemplateDetail> saveTemplateDraft({
     required String id,
     required String name,
     String? description,
     required String serviceType,
     String? vehicleType,
+    List<TemplateCategoryDraft>? categories,
     required List<TemplateItemDraft> items,
   });
 
@@ -278,6 +281,24 @@ abstract class AdminApi {
   Future<CleanJobCounts> cleanJobCounts();
 
   Future<WorkshopDashboard> workshopDashboard({int days = 14});
+}
+
+class TemplateCategoryDraft {
+  const TemplateCategoryDraft({
+    required this.categoryId,
+    required this.sortOrder,
+    this.included = true,
+  });
+
+  final String categoryId;
+  final int sortOrder;
+  final bool included;
+
+  Map<String, dynamic> toJson() => {
+    'categoryId': categoryId,
+    'sortOrder': sortOrder,
+    'included': included,
+  };
 }
 
 class TemplateItemDraft {
@@ -846,8 +867,11 @@ class HttpAdminApi implements AdminApi {
   }
 
   @override
-  Future<List<TemplateSummary>> templates() async {
-    final data = await _api.getDynamic(_endpoints.workshopTemplates);
+  Future<List<TemplateSummary>> templates({bool includePlatform = true}) async {
+    final data = await _api.getDynamic(
+      _endpoints.workshopTemplates,
+      query: {if (includePlatform) 'includePlatform': 'true'},
+    );
     return (data as List<dynamic>)
         .map((item) => TemplateSummary.fromJson(item as Map<String, dynamic>))
         .toList(growable: false);
@@ -879,12 +903,21 @@ class HttpAdminApi implements AdminApi {
   }
 
   @override
+  Future<TemplateDetail> cloneTemplate(String id) async {
+    final data = await _api.postDynamic(
+      _endpoints.cloneWorkshopTemplate(id),
+    );
+    return TemplateDetail.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
   Future<TemplateDetail> saveTemplateDraft({
     required String id,
     required String name,
     String? description,
     required String serviceType,
     String? vehicleType,
+    List<TemplateCategoryDraft>? categories,
     required List<TemplateItemDraft> items,
   }) async {
     final data = await _api.putDynamic(
@@ -894,6 +927,8 @@ class HttpAdminApi implements AdminApi {
         'description': description,
         'serviceType': serviceType,
         'vehicleType': vehicleType,
+        if (categories != null)
+          'categories': categories.map((cat) => cat.toJson()).toList(),
         'items': items.map((item) => item.toJson()).toList(),
       },
     );

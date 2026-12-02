@@ -44,10 +44,12 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         return location == '/signin' ? null : '/signin';
       }
       if (session.role == Role.workshopAdmin) {
-        // Signed-in landing stays on the workshop home; unknown paths fall
-        // through to the 404 below (QB-6) instead of being swallowed.
-        if (location == '/signin' || location == '/') {
-          return '/workshop';
+        // Signed-in landing resolves to the routed Overview tab; unknown paths
+        // fall through to the 404 below (QB-6) instead of being swallowed.
+        if (location == '/signin' ||
+            location == '/' ||
+            location == '/workshop') {
+          return WorkshopSection.overview.location;
         }
         return null;
       }
@@ -58,9 +60,21 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         path: '/signin',
         builder: (context, state) => const WorkshopLoginPage(),
       ),
+      // Every dock tab owns a URL. Switching tabs is a route change, so the
+      // address bar, Back/Forward and a reload always show the same section.
       GoRoute(
         path: '/workshop',
-        builder: (context, state) => const WorkshopAdminHomePage(),
+        redirect: (context, state) => state.uri.path == '/workshop'
+            ? WorkshopSection.overview.location
+            : null,
+        routes: [
+          for (final section in WorkshopSection.values)
+            GoRoute(
+              path: section.slug,
+              builder: (context, state) =>
+                  WorkshopAdminHomePage(section: section),
+            ),
+        ],
       ),
       GoRoute(
         path: '/unauthorized',

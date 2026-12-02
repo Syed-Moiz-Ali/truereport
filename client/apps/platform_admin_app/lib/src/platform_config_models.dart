@@ -1841,3 +1841,224 @@ class OverviewSummary {
             .toList(growable: false),
       );
 }
+
+class PlatformTemplateVersionSummary {
+  const PlatformTemplateVersionSummary({
+    required this.id,
+    required this.versionNo,
+    required this.status,
+    this.publishedAt,
+  });
+
+  final String id;
+  final int versionNo;
+  final String status;
+  final String? publishedAt;
+
+  factory PlatformTemplateVersionSummary.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateVersionSummary(
+        id: _str(json['id']),
+        versionNo: _int(json['versionNo']),
+        status: _str(json['status']),
+        publishedAt: _strOrNull(json['publishedAt']),
+      );
+}
+
+class PlatformTemplateItem {
+  const PlatformTemplateItem({
+    required this.id,
+    required this.itemId,
+    required this.itemVersionId,
+    required this.itemCode,
+    required this.label,
+    required this.categoryId,
+    required this.sortOrder,
+    required this.included,
+    required this.itemStatus,
+  });
+
+  final String id;
+  final String itemId;
+  final String itemVersionId;
+  final String itemCode;
+  final String label;
+  final String categoryId;
+  final int sortOrder;
+  final bool included;
+  final String itemStatus;
+
+  factory PlatformTemplateItem.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateItem(
+        id: _str(json['id']),
+        itemId: _str(json['itemId']),
+        itemVersionId: _str(json['itemVersionId']),
+        itemCode: _str(json['itemCode']),
+        label: _str(json['label']),
+        categoryId: _str(json['categoryId']),
+        sortOrder: _int(json['sortOrder']),
+        included: json['included'] == null ? true : _bool(json['included']),
+        itemStatus: _str(json['itemStatus']),
+      );
+}
+
+class PlatformTemplateCategory {
+  const PlatformTemplateCategory({
+    required this.categoryId,
+    required this.categoryCode,
+    required this.name,
+    required this.sortOrder,
+    required this.itemCount,
+    required this.includedCount,
+    required this.included,
+    required this.items,
+  });
+
+  final String categoryId;
+  final String categoryCode;
+  final String name;
+  final int sortOrder;
+  final int itemCount;
+  final int includedCount;
+  final bool included;
+  final List<PlatformTemplateItem> items;
+
+  factory PlatformTemplateCategory.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateCategory(
+        categoryId: _str(json['categoryId']),
+        categoryCode: _str(json['categoryCode']),
+        name: _str(json['name']),
+        sortOrder: _int(json['sortOrder']),
+        itemCount: _int(json['itemCount']),
+        includedCount: _int(json['includedCount']),
+        included: json['included'] == null ? true : _bool(json['included']),
+        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) =>
+                  PlatformTemplateItem.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(growable: false),
+      );
+}
+
+class PlatformTemplateVersion {
+  const PlatformTemplateVersion({
+    required this.id,
+    required this.templateId,
+    required this.versionNo,
+    required this.status,
+    this.publishedAt,
+    this.publishedBy,
+    required this.categoryCount,
+    required this.itemCount,
+    required this.categories,
+  });
+
+  final String id;
+  final String templateId;
+  final int versionNo;
+  final String status;
+  final String? publishedAt;
+  final String? publishedBy;
+  final int categoryCount;
+  final int itemCount;
+  final List<PlatformTemplateCategory> categories;
+
+  bool get isDraft => status == 'DRAFT';
+  bool get isPendingApproval => status == 'PENDING_APPROVAL';
+  bool get isPublished => status == 'PUBLISHED';
+
+  factory PlatformTemplateVersion.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateVersion(
+        id: _str(json['id']),
+        templateId: _str(json['templateId']),
+        versionNo: _int(json['versionNo']),
+        status: _str(json['status']),
+        publishedAt: _strOrNull(json['publishedAt']),
+        publishedBy: _strOrNull(json['publishedBy']),
+        categoryCount: _int(json['categoryCount']),
+        itemCount: _int(json['itemCount']),
+        categories: (json['categories'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) => PlatformTemplateCategory.fromJson(
+                item as Map<String, dynamic>,
+              ),
+            )
+            .toList(growable: false),
+      );
+}
+
+class PlatformTemplateSummary {
+  const PlatformTemplateSummary({
+    required this.id,
+    required this.code,
+    required this.name,
+    this.description,
+    required this.status,
+    this.currentPublishedVersionId,
+    required this.versionCount,
+    this.currentVersionNo,
+    required this.versions,
+    required this.categories,
+    this.translations = const <String, Map<String, String>>{},
+  });
+
+  final String id;
+  final String code;
+  final String name;
+  final String? description;
+  final String status;
+  final String? currentPublishedVersionId;
+  final int versionCount;
+  final int? currentVersionNo;
+  final List<PlatformTemplateVersionSummary> versions;
+  final List<PlatformTemplateCategory> categories;
+  final Map<String, Map<String, String>> translations;
+
+  PlatformTemplateVersionSummary? get latestVersion =>
+      versions.isEmpty ? null : versions.first;
+
+  PlatformTemplateVersionSummary? get draftVersion {
+    for (final v in versions) {
+      if (v.status == 'DRAFT') return v;
+    }
+    return null;
+  }
+
+  PlatformTemplateVersionSummary? get pendingApprovalVersion {
+    for (final v in versions) {
+      if (v.status == 'PENDING_APPROVAL') return v;
+    }
+    return null;
+  }
+
+  bool get isRetired => status == 'RETIRED';
+
+  factory PlatformTemplateSummary.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateSummary(
+        id: _str(json['id']),
+        code: _str(json['code']),
+        name: _str(json['name']),
+        description: _strOrNull(json['description']),
+        status: _str(json['status']),
+        currentPublishedVersionId: _strOrNull(
+          json['currentPublishedVersionId'],
+        ),
+        versionCount: _int(json['versionCount']),
+        currentVersionNo: _nullableInt(json['currentVersionNo']),
+        versions: (json['versions'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) => PlatformTemplateVersionSummary.fromJson(
+                item as Map<String, dynamic>,
+              ),
+            )
+            .toList(growable: false),
+        categories: (json['categories'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) => PlatformTemplateCategory.fromJson(
+                item as Map<String, dynamic>,
+              ),
+            )
+            .toList(growable: false),
+        translations: _translationMap(json['translations']),
+      );
+}

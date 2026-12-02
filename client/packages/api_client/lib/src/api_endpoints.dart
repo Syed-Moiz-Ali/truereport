@@ -184,6 +184,8 @@ class ApiEndpoints {
   String workshopTemplate(String id) => '$_root/workshop/templates/$id';
   String workshopTemplateDraft(String id) =>
       '$_root/workshop/templates/$id/draft';
+  String cloneWorkshopTemplate(String id) =>
+      '$_root/workshop/templates/$id/clone';
   String publishWorkshopTemplate(String id) =>
       '$_root/workshop/templates/$id/publish';
   String retireWorkshopTemplate(String id) =>
@@ -285,8 +287,6 @@ class ApiEndpoints {
       '$_root/platform/master/templates/$id/versions/$versionId/items';
   String masterTemplateVersionCategories(String id, String versionId) =>
       '$_root/platform/master/templates/$id/versions/$versionId/categories';
-  String masterTemplateWeightPreview(String id, String versionId) =>
-      '$_root/platform/master/templates/$id/versions/$versionId/weight-preview';
   String publishMasterTemplate(String id, String versionId) =>
       '$_root/platform/master/templates/$id/versions/$versionId/publish';
   String approveMasterTemplate(String id, String versionId) =>

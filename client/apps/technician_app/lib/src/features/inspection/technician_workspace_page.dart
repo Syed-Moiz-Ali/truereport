@@ -363,7 +363,8 @@ class _TechnicianWorkspacePageState
     Category category,
     String language,
   ) {
-    final items = checklist.itemsForCategory(category.code).toList();
+    final items = [...checklist.itemsForCategory(category.code)]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     final done = items
         .where((item) => item.assessment?.resultCode != null)
         .length;

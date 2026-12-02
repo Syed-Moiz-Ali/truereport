@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
@@ -53,11 +54,17 @@ class WizardTemplateStep extends ConsumerWidget {
                 groupValue: selectedId ?? '',
                 onChanged: onSelected,
                 title:
-                    '${localizedText(context, en: template.nameEn, ar: template.nameAr)}'
+                    '${template.name}'
                     ' · v${formatNumber(context, template.versionNo)}',
-                caption: t(WorkshopAdminKeys.technicianItemsCount, {
-                  'count': template.itemCount,
-                }),
+                caption: [
+                  if (template.scope == TemplateScope.workshop)
+                    t(WorkshopAdminKeys.workshop)
+                  else
+                    'Platform',
+                  t(WorkshopAdminKeys.technicianItemsCount, {
+                    'count': template.itemCount,
+                  }),
+                ].join(' · '),
               ),
               SizedBox(height: spacing.sm),
             ],

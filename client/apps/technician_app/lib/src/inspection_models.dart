@@ -136,8 +136,7 @@ class JobSummary {
     required this.status,
     required this.reviewStatus,
     required this.templateVersionId,
-    required this.templateNameEn,
-    required this.templateNameAr,
+    required this.templateName,
     required this.templateVersionNo,
     required this.assignedTechnicianId,
     required this.customerName,
@@ -167,8 +166,7 @@ class JobSummary {
   final String status;
   final String? reviewStatus;
   final String templateVersionId;
-  final String templateNameEn;
-  final String templateNameAr;
+  final String templateName;
   final int? templateVersionNo;
   final String? assignedTechnicianId;
   final String customerName;
@@ -198,8 +196,7 @@ class JobSummary {
     status: _string(json['status']),
     reviewStatus: _stringOrNull(json['reviewStatus']),
     templateVersionId: _string(json['templateVersionId']),
-    templateNameEn: _string(json['templateNameEn']),
-    templateNameAr: _string(json['templateNameAr']),
+    templateName: _string(json['templateName'] ?? json['templateNameEn']),
     templateVersionNo: _intOrNull(json['templateVersionNo']),
     assignedTechnicianId: _stringOrNull(json['assignedTechnicianId']),
     customerName: _string(json['customerName']),
@@ -230,8 +227,7 @@ class JobSummary {
     'status': status,
     'reviewStatus': reviewStatus,
     'templateVersionId': templateVersionId,
-    'templateNameEn': templateNameEn,
-    'templateNameAr': templateNameAr,
+    'templateName': templateName,
     'templateVersionNo': templateVersionNo,
     'assignedTechnicianId': assignedTechnicianId,
     'customerName': customerName,
@@ -256,8 +252,7 @@ class JobSummary {
     'version': version,
   };
 
-  String templateNameFor(String languageCode) =>
-      languageCode == 'ar' ? templateNameAr : templateNameEn;
+  String templateNameFor(String languageCode) => templateName;
 }
 
 class JobSummaryPage {
@@ -347,7 +342,12 @@ class Category {
     'sortOrder': sortOrder,
   };
 
-  String nameFor(String languageCode) => languageCode == 'ar' ? nameAr : nameEn;
+  String nameFor(String languageCode) {
+    if (languageCode == 'ar' && nameAr.trim().isNotEmpty) {
+      return nameAr;
+    }
+    return nameEn.trim().isNotEmpty ? nameEn : nameAr;
+  }
 }
 
 class ScoreBand {
@@ -425,6 +425,7 @@ class IssueOption {
     required this.labelAr,
     required this.sortOrder,
     this.labelKey,
+    this.label,
   });
 
   final String code;
@@ -434,6 +435,7 @@ class IssueOption {
   /// Backend UI-message key for the label, or null when the server has none.
   final String? labelKey;
   final int sortOrder;
+  final String? label;
 
   factory IssueOption.fromJson(Map<String, dynamic> json) => IssueOption(
     code: _string(json['code']),
@@ -441,6 +443,7 @@ class IssueOption {
     labelAr: _string(json['labelAr']),
     labelKey: _stringOrNull(json['labelKey']),
     sortOrder: _int(json['sortOrder']),
+    label: _stringOrNull(json['label']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -449,10 +452,24 @@ class IssueOption {
     'labelAr': labelAr,
     'labelKey': labelKey,
     'sortOrder': sortOrder,
+    if (label != null) 'label': label,
   };
 
-  String labelFor(String languageCode) =>
-      languageCode == 'ar' ? labelAr : labelEn;
+  String labelFor(String languageCode) {
+    final localized = label?.trim();
+    if (languageCode != 'en' &&
+        languageCode != 'ar' &&
+        localized != null &&
+        localized.isNotEmpty) {
+      return localized;
+    }
+    if (languageCode == 'ar') {
+      if (labelAr.trim().isNotEmpty) return labelAr;
+      if (localized != null && localized.isNotEmpty) return localized;
+    }
+    if (labelEn.trim().isNotEmpty) return labelEn;
+    return localized ?? labelAr;
+  }
 }
 
 class IssueField {
@@ -538,8 +555,12 @@ class IssueField {
     'sortOrder': sortOrder,
   };
 
-  String labelFor(String languageCode) =>
-      languageCode == 'ar' ? labelAr : labelEn;
+  String labelFor(String languageCode) {
+    if (languageCode == 'ar' && labelAr.trim().isNotEmpty) {
+      return labelAr;
+    }
+    return labelEn.trim().isNotEmpty ? labelEn : labelAr;
+  }
 
   bool isAllowed(String optionCode) {
     if (allowedOptionCodes.isNotEmpty) {
@@ -598,8 +619,12 @@ class MeasurementBand {
     'labelAr': labelAr,
   };
 
-  String labelFor(String languageCode) =>
-      languageCode == 'ar' ? labelAr : labelEn;
+  String labelFor(String languageCode) {
+    if (languageCode == 'ar' && labelAr.trim().isNotEmpty) {
+      return labelAr;
+    }
+    return labelEn.trim().isNotEmpty ? labelEn : labelAr;
+  }
 
   bool contains(double value) {
     final low = minValue;
@@ -795,6 +820,9 @@ class ChecklistItem {
     required this.issueFields,
     required this.measurementBands,
     required this.assessment,
+    this.label,
+    this.instruction,
+    this.standardSpec,
   });
 
   final String itemCode;
@@ -820,6 +848,9 @@ class ChecklistItem {
   final List<IssueField> issueFields;
   final List<MeasurementBand> measurementBands;
   final Assessment? assessment;
+  final String? label;
+  final String? instruction;
+  final String? standardSpec;
 
   factory ChecklistItem.fromJson(Map<String, dynamic> json) => ChecklistItem(
     itemCode: _string(json['itemCode']),
@@ -850,6 +881,9 @@ class ChecklistItem {
     assessment: json['assessment'] == null
         ? null
         : Assessment.fromJson(_map(json['assessment'])),
+    label: _stringOrNull(json['label']),
+    instruction: _stringOrNull(json['instruction']),
+    standardSpec: _stringOrNull(json['standardSpec']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -884,16 +918,58 @@ class ChecklistItem {
         .map((band) => band.toJson())
         .toList(growable: false),
     'assessment': assessment?.toJson(),
+    if (label != null) 'label': label,
+    if (instruction != null) 'instruction': instruction,
+    if (standardSpec != null) 'standardSpec': standardSpec,
   };
 
-  String labelFor(String languageCode) =>
-      languageCode == 'ar' ? labelAr : labelEn;
+  String labelFor(String languageCode) {
+    final direct = label?.trim();
+    if (languageCode != 'en' &&
+        languageCode != 'ar' &&
+        direct != null &&
+        direct.isNotEmpty) {
+      return direct;
+    }
+    if (languageCode == 'ar') {
+      if (labelAr.trim().isNotEmpty) return labelAr;
+      if (direct != null && direct.isNotEmpty) return direct;
+    }
+    if (labelEn.trim().isNotEmpty) return labelEn;
+    return direct ?? labelAr;
+  }
 
-  String? instructionFor(String languageCode) =>
-      languageCode == 'ar' ? instructionAr : instructionEn;
+  String? instructionFor(String languageCode) {
+    final direct = instruction?.trim();
+    if (languageCode != 'en' &&
+        languageCode != 'ar' &&
+        direct != null &&
+        direct.isNotEmpty) {
+      return direct;
+    }
+    if (languageCode == 'ar') {
+      if ((instructionAr ?? '').trim().isNotEmpty) return instructionAr;
+      if (direct != null && direct.isNotEmpty) return direct;
+    }
+    if ((instructionEn ?? '').trim().isNotEmpty) return instructionEn;
+    return (direct != null && direct.isNotEmpty) ? direct : instructionAr;
+  }
 
-  String? standardSpecFor(String languageCode) =>
-      languageCode == 'ar' ? standardSpecAr : standardSpecEn;
+  String? standardSpecFor(String languageCode) {
+    final direct = standardSpec?.trim();
+    if (languageCode != 'en' &&
+        languageCode != 'ar' &&
+        direct != null &&
+        direct.isNotEmpty) {
+      return direct;
+    }
+    if (languageCode == 'ar') {
+      if ((standardSpecAr ?? '').trim().isNotEmpty) return standardSpecAr;
+      if (direct != null && direct.isNotEmpty) return direct;
+    }
+    if ((standardSpecEn ?? '').trim().isNotEmpty) return standardSpecEn;
+    return (direct != null && direct.isNotEmpty) ? direct : standardSpecAr;
+  }
 
   IssueField? field(String fieldCode) {
     for (final field in issueFields) {

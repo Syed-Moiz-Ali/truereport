@@ -576,7 +576,7 @@ class _TechnicianJobsCleanPageState
       job.vehicleModel,
       job.vehiclePlate ?? '',
       job.vehicleVin ?? '',
-      job.templateNameEn,
+      job.templateName,
     ].join(' ').toLowerCase();
     return haystack.contains(term);
   }

@@ -84,11 +84,13 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                       strings(PlatformAdminKeys.tabChecklistItems),
                       strings(PlatformAdminKeys.tabChecklistCategories),
                       strings(PlatformAdminKeys.tabChecklistOptionSets),
+                      strings(PlatformAdminKeys.tabChecklistTemplates),
                     ],
                     selected: 0,
                     onSelected: (index) {
                       if (index == 1) context.go('/checklist/categories');
                       if (index == 2) context.go('/checklist/option-sets');
+                      if (index == 3) context.go('/checklist/templates');
                     },
                   ),
                   if (health != null && !health.healthy) ...[

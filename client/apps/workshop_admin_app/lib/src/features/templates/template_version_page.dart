@@ -26,8 +26,6 @@ class TemplateVersionPage extends ConsumerStatefulWidget {
 }
 
 class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
-  bool _arabic = false;
-
   String get _key => '${widget.templateId}\u0001${widget.versionId}';
 
   @override
@@ -155,21 +153,6 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
                       ],
                     ),
                   ),
-                  Row(
-                    children: [
-                      TemplatePillChip(
-                        label: t(WorkshopAdminKeys.previewEn),
-                        selected: !_arabic,
-                        onTap: () => setState(() => _arabic = false),
-                      ),
-                      const SizedBox(width: 8),
-                      TemplatePillChip(
-                        label: t(WorkshopAdminKeys.previewAr),
-                        selected: _arabic,
-                        onTap: () => setState(() => _arabic = true),
-                      ),
-                    ],
-                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -211,9 +194,9 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
     int index,
   ) {
     final t = UiStrings.of(context);
-    final label = _arabic ? item.labelAr : item.labelEn;
-    final instruction = _arabic ? item.instructionAr : item.instructionEn;
-    final category = _arabic ? item.categoryLabelAr : item.categoryLabelEn;
+    final label = item.label;
+    final instruction = item.instruction;
+    final category = item.categoryLabel;
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 18, 14),
       decoration: BoxDecoration(

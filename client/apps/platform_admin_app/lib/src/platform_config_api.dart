@@ -502,6 +502,138 @@ class PlatformConfigApi {
     await _api.putDynamic(_endpoints.itemsReorder, body: {'orderedIds': ids});
   }
 
+  // ------------------------------------------------------------- templates
+
+  Future<List<PlatformTemplateSummary>> masterTemplates({
+    bool publishedOnly = false,
+  }) async {
+    final data = await _api.getDynamic(
+      _endpoints.masterTemplates,
+      query: {if (publishedOnly) 'publishedOnly': 'true'},
+    );
+    return _list(data)
+        .map(
+          (item) =>
+              PlatformTemplateSummary.fromJson(item as Map<String, dynamic>),
+        )
+        .toList(growable: false);
+  }
+
+  Future<PlatformTemplateSummary> masterTemplate(String id) async {
+    final data = await _api.getDynamic(_endpoints.masterTemplate(id));
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateVersion> masterTemplateVersion(
+    String templateId,
+    String versionId,
+  ) async {
+    final data = await _api.getDynamic(
+      _endpoints.masterTemplateVersion(templateId, versionId),
+    );
+    return PlatformTemplateVersion.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> createMasterTemplate({
+    required String code,
+    required String name,
+    String? description,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.masterTemplates,
+      body: {
+        'code': code,
+        'name': name,
+        if (description != null && description.trim().isNotEmpty)
+          'description': description.trim(),
+      },
+    );
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> updateMasterTemplate(
+    String id, {
+    required String name,
+    String? description,
+  }) async {
+    final data = await _api.putDynamic(
+      _endpoints.masterTemplate(id),
+      body: {
+        'name': name,
+        'description': description?.trim() ?? '',
+      },
+    );
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> createMasterTemplateDraft(String id) async {
+    final data = await _api.postDynamic(_endpoints.masterTemplateVersions(id));
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateVersion> replaceMasterTemplateCategories(
+    String templateId,
+    String versionId,
+    List<Map<String, dynamic>> categories,
+  ) async {
+    final data = await _api.putDynamic(
+      _endpoints.masterTemplateVersionCategories(templateId, versionId),
+      body: {'categories': categories},
+    );
+    return PlatformTemplateVersion.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateVersion> replaceMasterTemplateItems(
+    String templateId,
+    String versionId,
+    List<Map<String, dynamic>> items,
+  ) async {
+    final data = await _api.putDynamic(
+      _endpoints.masterTemplateVersionItems(templateId, versionId),
+      body: {'items': items},
+    );
+    return PlatformTemplateVersion.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> publishMasterTemplate(
+    String templateId,
+    String versionId,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints.publishMasterTemplate(templateId, versionId),
+    );
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> approveMasterTemplate(
+    String templateId,
+    String versionId,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints.approveMasterTemplate(templateId, versionId),
+    );
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> rejectMasterTemplate(
+    String templateId,
+    String versionId, {
+    String? reason,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.rejectMasterTemplate(templateId, versionId),
+      body: {if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim()},
+    );
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
+  Future<PlatformTemplateSummary> retireMasterTemplate(String templateId) async {
+    final data = await _api.postDynamic(
+      _endpoints.retireMasterTemplate(templateId),
+    );
+    return PlatformTemplateSummary.fromJson(_map(data));
+  }
+
   // ------------------------------------------------------------- option sets
 
   Future<List<OptionSet>> optionSets() async {

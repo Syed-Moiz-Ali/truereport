@@ -78,7 +78,7 @@ public class PlatformTemplateService {
     public TemplateSummaryDto create(CurrentUser actor, CreateTemplateRequest request) {
         translationGate.requireNewContentAllowed("Template");
         String code = trimToNull(request.code());
-        String name = trimToNull(firstNonBlank(request.name(), request.nameEn()));
+        String name = trimToNull(request.name());
         if (code == null || name == null) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_INVALID",
                     "error.template.invalid",
@@ -88,10 +88,9 @@ public class PlatformTemplateService {
             throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_CODE_EXISTS",
                     "error.template.codeExists", "A template with this code already exists");
         }
-        String description = trimToNull(firstNonBlank(request.description(),
-                request.descriptionEn()));
-        Map<String, Map<String, String>> fields = legacyFields(request.translations(),
-                request.nameAr(), request.descriptionAr());
+        String description = trimToNull(request.description());
+        Map<String, Map<String, String>> fields = request.translations() == null
+                ? Map.of() : request.translations();
         String id = templates.insertTemplate(code, name, description, fields);
         String versionId = templates.insertVersion(id, 1, "DRAFT");
         authoring.publish("TEMPLATE", id, fields(name, description));
@@ -103,12 +102,16 @@ public class PlatformTemplateService {
     @Transactional
     public TemplateSummaryDto update(CurrentUser actor, String id, UpdateTemplateRequest request) {
         TemplateSummaryDto before = detail(id);
-        String name = trimToNull(firstNonBlank(request.name(), request.nameEn()));
-        String description = request.description() == null && request.descriptionEn() == null
+        if ("RETIRED".equals(before.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_RETIRED",
+                    "error.template.retired", "Retired templates cannot be edited");
+        }
+        String name = trimToNull(request.name());
+        String description = request.description() == null
                 ? before.description()
-                : trimToNull(firstNonBlank(request.description(), request.descriptionEn()));
-        Map<String, Map<String, String>> fields = legacyFields(request.translations(),
-                request.nameAr(), request.descriptionAr());
+                : trimToNull(request.description());
+        Map<String, Map<String, String>> fields = request.translations() == null
+                ? Map.of() : request.translations();
         templates.updateTemplate(id, name, description, fields);
         TemplateSummaryDto after = detail(id);
         authoring.publish("TEMPLATE", id, fields(name, description));
@@ -117,18 +120,6 @@ public class PlatformTemplateService {
                 Map.of("name", after.name()),
                 null, null);
         return after;
-    }
-
-    private Map<String, Map<String, String>> legacyFields(
-            Map<String, Map<String, String>> provided, String nameAr, String descriptionAr) {
-        Map<String, String> legacy = new java.util.LinkedHashMap<>();
-        if (!isBlank(nameAr)) {
-            legacy.put("name", nameAr.trim());
-        }
-        if (!isBlank(descriptionAr)) {
-            legacy.put("description", descriptionAr.trim());
-        }
-        return translations.mergeLegacy(provided, legacy);
     }
 
     private static Map<String, String> fields(String name, String description) {
@@ -142,18 +133,16 @@ public class PlatformTemplateService {
         return fields;
     }
 
-    private static String firstNonBlank(String preferred, String fallback) {
-        if (preferred != null && !preferred.isBlank()) {
-            return preferred;
-        }
-        return fallback;
-    }
-
     @Transactional
     public TemplateSummaryDto createDraft(CurrentUser actor, String templateId) {
-        detail(templateId);
+        TemplateSummaryDto template = detail(templateId);
+        if ("RETIRED".equals(template.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_RETIRED",
+                    "error.template.retired", "Retired templates cannot be edited");
+        }
         Optional<VersionRow> latest = templates.findLatestVersion(templateId);
-        if (latest.isPresent() && "DRAFT".equals(latest.get().status())) {
+        if (latest.isPresent() && ("DRAFT".equals(latest.get().status())
+                || "PENDING_APPROVAL".equals(latest.get().status()))) {
             throw new ApiException(HttpStatus.CONFLICT, "DRAFT_EXISTS",
                     "error.template.draftExists", "A draft version already exists");
         }
@@ -262,6 +251,7 @@ public class PlatformTemplateService {
                 .filter(id -> id != null && !id.isBlank())
                 .toList());
         templates.updateVersionStatus(versionId, "PUBLISHED", actorId);
+        templates.retirePriorPublishedVersions(templateId, versionId);
         templates.setCurrentPublishedVersion(templateId, versionId);
         templates.setTemplateStatus(templateId, "ACTIVE");
         templates.approveChangeRequest(request.id(), actorId);
@@ -294,7 +284,11 @@ public class PlatformTemplateService {
     @Transactional
     public TemplateSummaryDto retire(CurrentUser actor, String templateId) {
         TemplateSummaryDto before = detail(templateId);
-        templates.retireTemplate(templateId);
+        if ("RETIRED".equals(before.status())) {
+            throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_RETIRED",
+                    "error.template.retired", "Template is already retired");
+        }
+        templates.retireTemplate(templateId, actor.userId().toString());
         audit.record(actor, "TEMPLATE_RETIRED", "TEMPLATE", templateId,
                 Map.of("status", before.status()), Map.of("status", "RETIRED"), null, null);
         return detail(templateId);

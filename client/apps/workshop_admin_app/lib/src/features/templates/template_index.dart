@@ -6,9 +6,9 @@ import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
-import 'package:workshop_admin_app/src/features/templates/template_create_page.dart';
 import 'package:workshop_admin_app/src/features/templates/template_route_page.dart';
 import 'package:workshop_admin_app/src/models.dart';
+import 'package:workshop_admin_app/src/shared/list_chrome.dart';
 import 'package:workshop_admin_app/src/workshop_clock.dart';
 
 /// Template index â€” one surface, hairline rows, status pills.
@@ -26,6 +26,8 @@ class TemplateIndex extends ConsumerStatefulWidget {
 class _TemplateIndexState extends ConsumerState<TemplateIndex> {
   final TextEditingController _search = TextEditingController();
   String _status = '';
+  String _scope = '';
+  bool _gridView = true;
 
   @override
   void dispose() {
@@ -72,7 +74,7 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
     final filters = <({String code, String label})>[
       (code: '', label: t(WorkshopAdminKeys.filterAll)),
       for (final record in templateStatuses ?? const <ReferenceRecord>[])
-        if (record.selectable)
+        if (record.selectable && record.code != 'PENDING_APPROVAL')
           (
             code: record.code,
             label:
@@ -83,8 +85,10 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
     final counts = <String, int>{
       '': all.length,
       for (final filter in filters.skip(1))
-        filter.code: all.where((t) => t.status == filter.code).length,
+        filter.code: all.where((tpl) => tpl.status == filter.code).length,
     };
+    final workshopCount = all.where((tpl) => !tpl.isPlatform).length;
+    final platformCount = all.where((tpl) => tpl.isPlatform).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,35 +149,55 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
               ),
             ],
           ),
-        const SizedBox(height: 20),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: WorkshopSearchField(
-              key: const Key('templates-search'),
-              controller: _search,
-              hint: t(WorkshopAdminKeys.search),
-              semanticLabel: t(WorkshopAdminKeys.search),
-              onChanged: (_) => setState(() {}),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              for (final entry in filters) ...[
+        const SizedBox(height: 18),
+        WorkshopFilterToolbar(
+          searchController: _search,
+          searchKey: const Key('templates-search'),
+          searchHint: t(WorkshopAdminKeys.search),
+          onSearchChanged: (_) => setState(() {}),
+          showViewToggle: wide,
+          gridView: _gridView,
+          gridTooltip: t(WorkshopAdminKeys.templateViewGrid),
+          listTooltip: t(WorkshopAdminKeys.templateViewList),
+          onViewModeChanged: (v) => setState(() => _gridView = v),
+          filters: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
                 TemplatePillChip(
-                  label: entry.label,
-                  count: counts[entry.code] ?? 0,
-                  selected: _status == entry.code,
-                  onTap: () => setState(() => _status = entry.code),
+                  label: t(WorkshopAdminKeys.filterAll),
+                  count: all.length,
+                  selected: _scope.isEmpty,
+                  onTap: () => setState(() => _scope = ''),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
+                TemplatePillChip(
+                  label: t(WorkshopAdminKeys.workshop),
+                  count: workshopCount,
+                  selected: _scope == 'WORKSHOP',
+                  onTap: () => setState(() => _scope = 'WORKSHOP'),
+                ),
+                const SizedBox(width: 6),
+                TemplatePillChip(
+                  label: 'Platform',
+                  count: platformCount,
+                  selected: _scope == 'PLATFORM',
+                  onTap: () => setState(() => _scope = 'PLATFORM'),
+                ),
+                const SizedBox(width: 14),
+                Container(width: 1, height: 22, color: ws.border),
+                const SizedBox(width: 14),
+                for (final entry in filters) ...[
+                  TemplatePillChip(
+                    label: entry.label,
+                    count: counts[entry.code] ?? 0,
+                    selected: _status == entry.code,
+                    onTap: () => setState(() => _status = entry.code),
+                  ),
+                  const SizedBox(width: 6),
+                ],
               ],
-            ],
+            ),
           ),
         ),
         const SizedBox(height: 18),
@@ -184,8 +208,11 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
             onClear: () => setState(() {
               _search.clear();
               _status = '';
+              _scope = '';
             }),
           )
+        else if (_gridView && width >= 680)
+          _grid(filtered, width)
         else
           Container(
             decoration: BoxDecoration(
@@ -207,6 +234,112 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
     );
   }
 
+  Widget _grid(List<TemplateSummary> items, double width) {
+    final cols = width >= 1060 ? 3 : 2;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 14.0;
+        final cardWidth =
+            (constraints.maxWidth - spacing * (cols - 1)) / cols;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final tpl in items)
+              SizedBox(
+                width: cardWidth,
+                child: _templateCard(tpl),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _templateCard(TemplateSummary template) {
+    final ws = context.ws;
+    final t = UiStrings.of(context);
+    final updated = WorkshopClock.formatDate(context, template.updatedAt);
+    return WorkshopHoverCard(
+      onTap: () => _open(template.id),
+      child: Container(
+        key: Key('template-${template.id}'),
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const TemplateGlyph(size: 36),
+                const SizedBox(width: 10),
+                _ScopePill(isPlatform: template.isPlatform),
+                const Spacer(),
+                TemplateStatusPill(status: template.status),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              template.name,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: ws.cardTitle.copyWith(
+                color: ws.ink,
+                fontSize: 16,
+                height: 1.25,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                WorkshopMetaTag(label: humanizeReferenceCode(template.serviceType)),
+                if ((template.vehicleType ?? '').isNotEmpty)
+                  WorkshopMetaTag(
+                    label: humanizeReferenceCode(template.vehicleType!),
+                  ),
+                WorkshopMetaTag(
+                  label: t(WorkshopAdminKeys.templateItemsCount, {
+                    'count': template.itemCount,
+                  }),
+                ),
+                if (template.currentVersion != null)
+                  WorkshopMetaTag(label: 'v${template.currentVersion}'),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Divider(height: 1, color: ws.border),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    updated,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ws.meta.copyWith(color: ws.muted, fontSize: 11.5),
+                  ),
+                ),
+                if (template.isPlatform)
+                  TemplatePillButton(
+                    key: Key('clone-template-${template.id}'),
+                    label: t(WorkshopAdminKeys.tmplDuplicate),
+                    icon: Icons.copy_all_outlined,
+                    variant: TemplatePillVariant.outline,
+                    compact: true,
+                    onPressed: () => _clone(template),
+                  )
+                else
+                  Icon(Icons.arrow_forward_rounded, size: 17, color: ws.muted),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   List<TemplateSummary> _filtered(
     List<TemplateSummary> all,
     List<ReferenceRecord>? templateStatuses,
@@ -214,6 +347,8 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
     final query = _search.text.trim().toLowerCase();
     return all
         .where((template) {
+          if (_scope == 'PLATFORM' && !template.isPlatform) return false;
+          if (_scope == 'WORKSHOP' && template.isPlatform) return false;
           if (_status.isNotEmpty && template.status != _status) {
             return false;
           }
@@ -237,11 +372,12 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
     final t = UiStrings.of(context);
     final updated = WorkshopClock.formatDate(context, template.updatedAt);
     final meta = [
-      template.serviceType,
-      if ((template.vehicleType ?? '').isNotEmpty) template.vehicleType!,
+      humanizeReferenceCode(template.serviceType),
+      if ((template.vehicleType ?? '').isNotEmpty)
+        humanizeReferenceCode(template.vehicleType!),
       t(WorkshopAdminKeys.templateItemsCount, {'count': template.itemCount}),
       if (template.currentVersion != null) 'v${template.currentVersion}',
-    ].join(' Â· ');
+    ].join(' · ');
     return _RowHover(
       onTap: () => _open(template.id),
       child: Container(
@@ -266,23 +402,31 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    template.name,
-                    style: ws.body.copyWith(
-                      color: ws.ink,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          template.name,
+                          style: ws.body.copyWith(
+                            color: ws.ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _ScopePill(isPlatform: template.isPlatform),
+                    ],
                   ),
                   const SizedBox(height: 3),
                   Text(
                     wide
                         ? meta
                         : [
-                            template.serviceType,
+                            humanizeReferenceCode(template.serviceType),
                             if ((template.vehicleType ?? '').isNotEmpty)
-                              template.vehicleType!,
-                          ].join(' Â· '),
+                              humanizeReferenceCode(template.vehicleType!),
+                          ].join(' · '),
                     maxLines: wide ? 1 : 2,
                     overflow: wide ? TextOverflow.ellipsis : null,
                     style: ws.meta.copyWith(color: ws.muted),
@@ -301,7 +445,7 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
                               }),
                               if (template.currentVersion != null)
                                 'v${template.currentVersion}',
-                            ].join(' Â· '),
+                            ].join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: ws.meta.copyWith(color: ws.muted),
@@ -314,6 +458,17 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
               ),
             ),
             if (wide) ...[
+              if (template.isPlatform) ...[
+                TemplatePillButton(
+                  key: Key('clone-template-${template.id}'),
+                  label: t(WorkshopAdminKeys.tmplDuplicate),
+                  icon: Icons.copy_all_outlined,
+                  variant: TemplatePillVariant.outline,
+                  compact: true,
+                  onPressed: () => _clone(template),
+                ),
+                const SizedBox(width: 10),
+              ],
               const SizedBox(width: 12),
               TemplateStatusPill(status: template.status),
               const SizedBox(width: 18),
@@ -340,30 +495,52 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
   }
 
   Future<void> _create() async {
-    final created = await Navigator.of(context).push<TemplateDetail>(
-      MaterialPageRoute<TemplateDetail>(
-        builder: (_) => const TemplateCreatePage(),
-      ),
-    );
-    if (created == null || !mounted) {
-      return;
-    }
-    ref.invalidate(templatesProvider);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            TemplateBuilderPage(templateId: created.id, autoDraft: true),
+        builder: (_) => const TemplateBuilderPage(),
       ),
     );
-    ref.invalidate(templatesProvider);
+    if (mounted) {
+      ref.invalidate(templatesProvider);
+    }
   }
 
   void _open(String id) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => TemplateBuilderPage(templateId: id),
-      ),
-    );
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => TemplateBuilderPage(templateId: id),
+          ),
+        )
+        .then((_) {
+          if (mounted) {
+            ref.invalidate(templatesProvider);
+          }
+        });
+  }
+
+  Future<void> _clone(TemplateSummary source) async {
+    final t = UiStrings.of(context);
+    try {
+      final cloned = await ref.read(adminApiProvider).cloneTemplate(source.id);
+      if (!mounted) return;
+      ref.invalidate(templatesProvider);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              TemplateBuilderPage(templateId: cloned.id, autoDraft: true),
+        ),
+      );
+      if (mounted) {
+        ref.invalidate(templatesProvider);
+      }
+    } on Object {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(t(WorkshopAdminKeys.actionFailed))));
+      }
+    }
   }
 }
 
@@ -605,6 +782,38 @@ class _IndexSkeletonState extends State<_IndexSkeleton>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ScopePill extends StatelessWidget {
+  const _ScopePill({required this.isPlatform});
+
+  final bool isPlatform;
+
+  @override
+  Widget build(BuildContext context) {
+    final ws = context.ws;
+    final t = UiStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: isPlatform ? ws.accentSoft : ws.canvas,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isPlatform
+              ? ws.accent.withValues(alpha: 0.35)
+              : ws.border,
+        ),
+      ),
+      child: Text(
+        isPlatform ? 'Platform' : t(WorkshopAdminKeys.workshop),
+        style: ws.meta.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: isPlatform ? ws.accent : ws.muted,
+        ),
       ),
     );
   }

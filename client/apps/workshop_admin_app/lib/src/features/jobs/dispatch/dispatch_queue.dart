@@ -8,6 +8,7 @@ import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_pills.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/jobs/queue/jobs_queue_actions.dart';
+import 'package:workshop_admin_app/src/shared/list_chrome.dart';
 import 'package:workshop_admin_app/src/workshop_clock.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
@@ -31,6 +32,7 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
   String _query = '';
   String _status = '';
   int _page = 0;
+  bool _gridView = true;
   String? _banner;
 
   @override
@@ -114,41 +116,38 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
                     ],
                   ),
                   const SizedBox(height: 18),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 420),
-                      child: WorkshopSearchField(
-                        key: const Key('jobs-search'),
-                        controller: _search,
-                        hint: t(WorkshopAdminKeys.search),
-                        semanticLabel: t(WorkshopAdminKeys.search),
-                        onChanged: _onSearch,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        JobPillChip(
-                          label: t(WorkshopAdminKeys.filterAll),
-                          count: counts?.total,
-                          selected: _status.isEmpty,
-                          onTap: () => _select(''),
-                        ),
-                        const SizedBox(width: 8),
-                        for (final stage in stages) ...[
+                  WorkshopFilterToolbar(
+                    searchController: _search,
+                    searchKey: const Key('jobs-search'),
+                    searchHint: t(WorkshopAdminKeys.search),
+                    onSearchChanged: _onSearch,
+                    showViewToggle: width >= 680,
+                    gridView: _gridView,
+                    gridTooltip: t(WorkshopAdminKeys.templateViewGrid),
+                    listTooltip: t(WorkshopAdminKeys.templateViewList),
+                    onViewModeChanged: (v) => setState(() => _gridView = v),
+                    filters: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
                           JobPillChip(
-                            label: stage.label,
-                            count: _countFor(counts, stage.code),
-                            selected: _status == stage.code,
-                            onTap: () => _select(stage.code),
+                            label: t(WorkshopAdminKeys.filterAll),
+                            count: counts?.total,
+                            selected: _status.isEmpty,
+                            onTap: () => _select(''),
                           ),
                           const SizedBox(width: 8),
+                          for (final stage in stages) ...[
+                            JobPillChip(
+                              label: stage.label,
+                              count: _countFor(counts, stage.code),
+                              selected: _status == stage.code,
+                              onTap: () => _select(stage.code),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                   if (_banner != null) ...[
@@ -182,6 +181,8 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
                               _page = 0;
                             }),
                           )
+                        : _gridView && width >= 680
+                        ? _grid(page, actions, width)
                         : _table(page, actions, wide),
                   ),
                   if (jobs.value != null && jobs.value!.totalPages > 1) ...[
@@ -266,6 +267,125 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
       _status = status;
       _page = 0;
     });
+  }
+
+  Widget _grid(JobPage page, JobsQueueActions actions, double width) {
+    final cols = width >= 1060 ? 3 : 2;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 14.0;
+        final cardWidth =
+            (constraints.maxWidth - spacing * (cols - 1)) / cols;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final job in page.items)
+              SizedBox(
+                width: cardWidth,
+                child: _jobCard(job, actions),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _jobCard(CleanJob job, JobsQueueActions actions) {
+    final ws = context.ws;
+    final t = UiStrings.of(context);
+    final scheduled = WorkshopClock.formatInstantWithZone(
+      context,
+      job.scheduledAt,
+    );
+    final vehicle = [
+      job.vehicleMake,
+      job.vehicleModel,
+    ].where((v) => v.isNotEmpty).join(' ');
+    final templateName = job.templateName;
+    return WorkshopHoverCard(
+      onTap: () => actions.openDetail(job),
+      child: Container(
+        key: Key('job-${job.id}'),
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                const JobGlyph(),
+                const SizedBox(width: 10),
+                Text(
+                  job.reference,
+                  style: ws.meta.copyWith(
+                    color: ws.ink,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const Spacer(),
+                JobStatusPill(status: job.status),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              job.customerName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ws.cardTitle.copyWith(color: ws.ink, fontSize: 16),
+            ),
+            if (vehicle.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                [
+                  vehicle,
+                  if (job.vehicleYear != null) '${job.vehicleYear}',
+                  if ((job.vehiclePlate ?? '').isNotEmpty) job.vehiclePlate!,
+                ].join(' · '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ws.meta.copyWith(color: ws.muted),
+              ),
+            ],
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (templateName.isNotEmpty)
+                  WorkshopMetaTag(
+                    label: job.templateVersionNo != null
+                        ? '$templateName · v${job.templateVersionNo}'
+                        : templateName,
+                  ),
+                WorkshopMetaTag(
+                  label: (job.assignedTechnicianName ?? '').isNotEmpty
+                      ? job.assignedTechnicianName!
+                      : t(WorkshopAdminKeys.unassigned),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Divider(height: 1, color: ws.border),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    scheduled.isNotEmpty ? scheduled : '—',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ws.meta.copyWith(color: ws.muted, fontSize: 11.5),
+                  ),
+                ),
+                Icon(Icons.arrow_forward_rounded, size: 17, color: ws.muted),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _table(JobPage page, JobsQueueActions actions, bool wide) {

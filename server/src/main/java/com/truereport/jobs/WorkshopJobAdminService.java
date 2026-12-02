@@ -154,6 +154,8 @@ public class WorkshopJobAdminService {
     private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
     private final com.truereport.shared.i18n.LanguageCatalog languageCatalog;
     private final com.truereport.shared.i18n.ContentTranslationService contentTranslations;
+    private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
+    private final com.truereport.localization.DynamicContentTranslations dynamicTranslations;
 
     public WorkshopJobAdminService(PlatformJobStore store,
                                       WorkshopMembershipRepository memberships,
@@ -171,6 +173,8 @@ public class WorkshopJobAdminService {
                                       com.truereport.shared.i18n.TranslationReviewGate reviewGate,
                                       com.truereport.shared.i18n.LanguageCatalog languageCatalog,
                                       com.truereport.shared.i18n.ContentTranslationService contentTranslations,
+                                      com.truereport.shared.i18n.RequestLanguageContext languageContext,
+                                      com.truereport.localization.DynamicContentTranslations dynamicTranslations,
                                       @Value("${truereport.report.public-base-url:}")
                                       String publicBaseUrl) {
         this.store = store;
@@ -189,6 +193,8 @@ public class WorkshopJobAdminService {
         this.reviewGate = reviewGate;
         this.languageCatalog = languageCatalog;
         this.contentTranslations = contentTranslations;
+        this.languageContext = languageContext;
+        this.dynamicTranslations = dynamicTranslations;
         this.publicBaseUrl = publicBaseUrl.endsWith("/")
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
     }
@@ -198,25 +204,39 @@ public class WorkshopJobAdminService {
     @Transactional(readOnly = true)
     public List<AvailableTemplateDto> availableTemplates(CurrentUser caller) {
         String workshopId = requireWorkshop(caller);
+        String lang = languageContext.activeLanguage();
         return store.availableTemplates(workshopId).stream()
-                .map(row -> new AvailableTemplateDto(row.versionId(), row.templateId(), row.code(),
-                        row.nameEn(), row.nameAr(), row.versionNo(),
-                        store.templateItemCount(row.versionId(), workshopId)))
+                .map(row -> new AvailableTemplateDto(
+                        row.versionId(),
+                        row.templateId(),
+                        row.code(),
+                        row.scope(),
+                        dynamicTranslations.resolve("TEMPLATE", row.templateId(), "name", lang,
+                                row.name()),
+                        row.versionNo(),
+                        store.templateItemCount(row.versionId())))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public TemplateVersionDetailDto templateVersion(CurrentUser caller, String versionId) {
         String workshopId = requireWorkshop(caller);
+        String lang = languageContext.activeLanguage();
         TemplateVersionRow version = store.templateVersion(versionId, workshopId)
                 .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
                         "Template not found"));
-        List<TemplateItemDto> items = store.templateItems(versionId, workshopId).stream()
-                .map(this::templateItemDto)
+        List<TemplateItemDto> items = store.templateItems(versionId).stream()
+                .map(item -> templateItemDto(item, lang))
                 .toList();
-        return new TemplateVersionDetailDto(version.versionId(), version.templateId(),
-                version.code(), version.nameEn(), version.nameAr(), version.versionNo(),
-                version.status(), items);
+        return new TemplateVersionDetailDto(
+                version.versionId(),
+                version.templateId(),
+                version.code(),
+                dynamicTranslations.resolve("TEMPLATE", version.templateId(), "name", lang,
+                        version.name()),
+                version.versionNo(),
+                version.status(),
+                items);
     }
 
     // ------------------------------------------------------------------ jobs
@@ -641,14 +661,17 @@ public class WorkshopJobAdminService {
     @Transactional(readOnly = true)
     public ReviewDto review(CurrentUser caller, String jobId) {
         String workshopId = requireWorkshop(caller);
+        String lang = languageContext.activeLanguage();
         JobRow job = requireJob(workshopId, jobId);
-        List<TemplateItemRow> items = store.templateItems(job.templateVersionId(), job.workshopId());
+        List<TemplateItemRow> items = store.templateItems(job.templateVersionId());
         Map<String, ResultRow> results = resultsByItem(jobId);
         List<ReviewFindingDto> findings = new ArrayList<>();
         for (TemplateItemRow item : items) {
             ResultRow result = results.get(item.itemVersionId());
+            String label = dynamicTranslations.resolve(
+                    "ITEM", item.itemVersionId(), "label", lang, item.label());
             findings.add(new ReviewFindingDto(item.itemVersionId(), item.stableCode(),
-                    item.labelEn(), item.labelAr(),
+                    label,
                     result == null ? null : result.resultCode(),
                     result == null ? null : result.score(),
                     result == null ? 0 : result.evidencePhotoCount(),
@@ -1040,7 +1063,7 @@ public class WorkshopJobAdminService {
         TemplateVersionRow template = store.templateVersion(versionId, workshopId)
                 .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
                         "Template not found"));
-        if (!"PUBLISHED".equals(template.status())) {
+        if (!"PUBLISHED".equals(template.status()) || !"ACTIVE".equals(template.templateStatus())) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NOT_PUBLISHED",
                     "error.job.templateNotPublished", "The template must be published");
         }
@@ -1111,7 +1134,7 @@ public class WorkshopJobAdminService {
     }
 
     private Evaluation evaluate(CurrentUser caller, JobRow job, String safetyCapReason) {
-        List<TemplateItemRow> items = store.templateItems(job.templateVersionId(), job.workshopId());
+        List<TemplateItemRow> items = store.templateItems(job.templateVersionId());
         Map<String, ResultRow> results = resultsByItem(job.id());
         int assessed = 0;
         boolean evidenceOk = true;
@@ -1166,7 +1189,7 @@ public class WorkshopJobAdminService {
     }
 
     private ScoreResult computeScore(JobRow job) {
-        List<TemplateItemRow> items = store.templateItems(job.templateVersionId(), job.workshopId());
+        List<TemplateItemRow> items = store.templateItems(job.templateVersionId());
         return computeScore(job, items, resultsByItem(job.id()));
     }
 
@@ -1309,10 +1332,14 @@ public class WorkshopJobAdminService {
         TemplateVersionRow template = store.templateVersion(job.templateVersionId(),
                 job.workshopId()).orElse(null);
         String technicianName = displayName(job.assignedTechnicianId());
+        String lang = languageContext.activeLanguage();
+        String templateName = template == null
+                ? null
+                : dynamicTranslations.resolve("TEMPLATE", template.templateId(), "name", lang,
+                        template.name());
         return new JobDto(job.id(), job.reference(), job.status(), job.reviewStatus(),
                 job.publicationStatus(), job.templateVersionId(),
-                template == null ? null : template.nameEn(),
-                template == null ? null : template.nameAr(),
+                templateName,
                 template == null ? null : template.versionNo(),
                 job.assignedTechnicianId(), technicianName, job.customerName(),
                 job.customerPhone(), job.customerEmail(), job.vehicleVin(), job.vehicleMake(),
@@ -1336,9 +1363,13 @@ public class WorkshopJobAdminService {
         return others > 0 ? List.of("DUPLICATE_VIN") : List.of();
     }
 
-    private TemplateItemDto templateItemDto(TemplateItemRow item) {
-        return new TemplateItemDto(item.itemVersionId(), item.stableCode(), item.labelEn(),
-                item.labelAr(), item.categoryId(), item.categoryNameEn(), item.categoryNameAr(),
+    private TemplateItemDto templateItemDto(TemplateItemRow item, String lang) {
+        String label = dynamicTranslations.resolve(
+                "ITEM", item.itemVersionId(), "label", lang, item.label());
+        String categoryName = dynamicTranslations.resolve(
+                "CATEGORY", item.categoryId(), "name", lang, item.categoryName());
+        return new TemplateItemDto(item.itemVersionId(), item.stableCode(), label,
+                item.categoryId(), categoryName,
                 item.safetyCritical(), item.measurementUnit(), item.sortOrder());
     }
 
@@ -1532,7 +1563,7 @@ public class WorkshopJobAdminService {
      * score engine uses, so the report and the review endpoint cannot drift.
      */
     private Map<String, Object> summary(JobRow job, Evaluation evaluation) {
-        List<TemplateItemRow> items = store.templateItems(job.templateVersionId(), job.workshopId());
+        List<TemplateItemRow> items = store.templateItems(job.templateVersionId());
         Map<String, ResultRow> results = resultsByItem(job.id());
         int findingsCount = 0;
         int safetyCriticalCount = 0;

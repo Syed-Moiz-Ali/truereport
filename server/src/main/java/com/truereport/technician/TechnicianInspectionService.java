@@ -186,26 +186,13 @@ public class TechnicianInspectionService {
     @Transactional
     public ChecklistDto checklist(CurrentUser caller, String jobId) {
         JobRow job = requireJob(caller, jobId);
-        List<ItemRow> items = store.items(job.templateVersionId());
+        PinnedChecklist pinned = loadChecklist(job, true);
+        List<ItemRow> items = pinned.items();
+        Map<String, ItemConfig> configs = pinned.configs();
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
-        List<CategoryDto> categories = categories(items);
-        String snapshotJson = snapshotJson(job.templateVersionId(), categories, items);
-        String hash = sha256(snapshotJson);
-        Optional<ChecklistRow> stored = store.checklist(job.id());
-        if (stored.isEmpty()) {
-            store.insertChecklist(job.id(), job.templateVersionId(), snapshotJson, hash);
-        } else if (!stored.get().snapshotHash().equals(hash)) {
-            throw new ApiException(HttpStatus.CONFLICT, "CHECKLIST_SNAPSHOT_MISMATCH",
-                    "error.technician.checklistChanged",
-                    "The pinned checklist configuration no longer matches the stored snapshot");
-        }
-        String snapshotHash = stored.map(ChecklistRow::snapshotHash).orElse(hash);
         TemplateRow template = store.template(job.templateVersionId()).orElse(null);
         String lang = languageContext.activeLanguage();
-        Map<String, ItemConfig> configs = new LinkedHashMap<>();
-        for (ItemRow item : items) {
-            configs.put(item.itemCode(), config(item));
-        }
+        List<CategoryDto> categories = localizeCategories(pinned.categories(), items, lang);
         ChecklistLocalization localization =
                 checklistLocalization(items, configs, lang);
         List<ChecklistItemDto> checklistItems = new ArrayList<>();
@@ -216,8 +203,8 @@ public class TechnicianInspectionService {
         int completed = (int) assessments.values().stream()
                 .filter(value -> value.resultCode() != null)
                 .count();
-        return new ChecklistDto(jobSummary(job), new PinnedDto(job.templateVersionId(),
-                template == null ? null : template.versionNo(), snapshotHash), categories,
+        return new ChecklistDto(jobSummary(job, items.size()), new PinnedDto(job.templateVersionId(),
+                template == null ? null : template.versionNo(), pinned.snapshotHash()), categories,
                 checklistItems, new ProgressDto(completed, items.size()),
                 (long) job.version());
     }
@@ -229,14 +216,15 @@ public class TechnicianInspectionService {
                                         AssessmentRequest request, String idempotencyKey) {
         JobRow job = requireJob(caller, jobId);
         requireEditable(job);
-        ItemRow item = requireItem(job, itemCode);
+        PinnedChecklist pinned = loadChecklist(job, false);
+        ItemConfig config = requirePinnedConfig(pinned, itemCode);
+        ItemRow item = config.item();
         String endpoint = "PUT /api/v1/technician/jobs/" + jobId + "/items/" + itemCode;
         Optional<AssessmentDto> replay = replay(caller.userId().toString(), endpoint,
                 idempotencyKey, AssessmentDto.class);
         if (replay.isPresent()) {
             return replay.get();
         }
-        ItemConfig config = config(item);
         Validation validation = validate(job, item, config, request);
 
         AssessmentRow existing = store.assessment(jobId, itemCode).orElse(null);
@@ -351,7 +339,8 @@ public class TechnicianInspectionService {
     @Transactional(readOnly = true)
     public SummaryDto summary(CurrentUser caller, String jobId) {
         JobRow job = requireJob(caller, jobId);
-        List<ItemRow> items = store.items(job.templateVersionId());
+        PinnedChecklist pinned = loadChecklist(job, false);
+        List<ItemRow> items = pinned.items();
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
         List<BlockerDto> blockers = new ArrayList<>();
         List<BlockerDto> warnings = new ArrayList<>();
@@ -364,7 +353,7 @@ public class TechnicianInspectionService {
                 continue;
             }
             assessed++;
-            blockers.addAll(evidenceBlockers(job, item, config(item), assessment));
+            blockers.addAll(evidenceBlockers(job, item, pinned.configs().get(item.itemCode()), assessment));
         }
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
@@ -389,7 +378,8 @@ public class TechnicianInspectionService {
     @Transactional(readOnly = true)
     public ReviewDto review(CurrentUser caller, String jobId) {
         JobRow job = requireJob(caller, jobId);
-        List<ItemRow> items = store.items(job.templateVersionId());
+        PinnedChecklist pinned = loadChecklist(job, false);
+        List<ItemRow> items = pinned.items();
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
         List<AssessmentDto> findings = new ArrayList<>();
         List<BlockerDto> blockers = new ArrayList<>();
@@ -400,7 +390,7 @@ public class TechnicianInspectionService {
                         "The item has not been assessed"));
                 continue;
             }
-            ItemConfig config = config(item);
+            ItemConfig config = pinned.configs().get(item.itemCode());
             findings.add(assessmentDto(job, assessment, config));
             blockers.addAll(evidenceBlockers(job, item, config, assessment));
         }
@@ -489,7 +479,8 @@ public class TechnicianInspectionService {
         if (!EDITABLE_STATUSES.contains(job.status())) {
             throw notEditable();
         }
-        List<ItemRow> items = store.items(job.templateVersionId());
+        PinnedChecklist pinned = loadChecklist(job, false);
+        List<ItemRow> items = pinned.items();
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
         List<BlockerDto> blockers = new ArrayList<>();
         for (ItemRow item : items) {
@@ -499,7 +490,7 @@ public class TechnicianInspectionService {
                         "The item has not been assessed"));
                 continue;
             }
-            blockers.addAll(evidenceBlockers(job, item, config(item), assessment));
+            blockers.addAll(evidenceBlockers(job, item, pinned.configs().get(item.itemCode()), assessment));
         }
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
@@ -528,7 +519,6 @@ public class TechnicianInspectionService {
         store.deleteResults(jobId);
         for (ItemRow item : items) {
             AssessmentRow assessment = assessments.get(item.itemCode());
-            ItemConfig config = config(item);
             int photos = store.evidenceCount(jobId, item.itemCode(), "PHOTO");
             int videos = store.evidenceCount(jobId, item.itemCode(), "VIDEO");
             int documents = store.evidenceCount(jobId, item.itemCode(), "DOCUMENT");
@@ -567,7 +557,9 @@ public class TechnicianInspectionService {
                                     EvidenceInitRequest request) {
         JobRow job = requireJob(caller, jobId);
         requireEditable(job);
-        ItemRow item = requireItem(job, itemCode);
+        PinnedChecklist pinned = loadChecklist(job, false);
+        ItemConfig config = requirePinnedConfig(pinned, itemCode);
+        ItemRow item = config.item();
         String type = request == null || isBlank(request.type()) ? ""
                 : request.type().trim().toUpperCase(Locale.ROOT);
         List<FieldIssue> issues = new ArrayList<>();
@@ -800,6 +792,15 @@ public class TechnicianInspectionService {
         return caller.workshopId().toString();
     }
 
+    private record PinnedChecklist(List<CategoryDto> categories, List<ItemRow> items,
+                                   Map<String, ItemConfig> configs, String snapshotHash) {
+    }
+
+    private record PinnedSnapshotPayload(int schemaVersion, String templateVersionId,
+                                         List<CategoryDto> categories,
+                                         List<ItemConfig> itemConfigs) {
+    }
+
     private JobRow requireJob(CurrentUser caller, String jobId) {
         String workshopId = requireWorkshop(caller);
         return store.findJob(workshopId, caller.userId().toString(), jobId)
@@ -807,10 +808,69 @@ public class TechnicianInspectionService {
                         "error.job.notFound", "Job not found"));
     }
 
-    private ItemRow requireItem(JobRow job, String itemCode) {
-        return store.itemByCode(job.templateVersionId(), itemCode)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ITEM_NOT_FOUND",
-                        "error.technician.itemNotFound", "Item not found"));
+    private PinnedChecklist loadChecklist(JobRow job, boolean persistIfMissing) {
+        Optional<ChecklistRow> stored = store.checklist(job.id());
+        if (stored.isPresent()) {
+            PinnedChecklist parsed = parsePinnedChecklist(stored.get());
+            if (parsed != null) {
+                return parsed;
+            }
+            List<ItemRow> liveItems = store.items(job.templateVersionId());
+            Map<String, ItemConfig> configs = buildConfigs(liveItems);
+            return new PinnedChecklist(categories(liveItems), liveItems, configs,
+                    stored.get().snapshotHash());
+        }
+        List<ItemRow> liveItems = store.items(job.templateVersionId());
+        Map<String, ItemConfig> configs = buildConfigs(liveItems);
+        List<CategoryDto> categories = categories(liveItems);
+        String snapshotJson = json(new PinnedSnapshotPayload(
+                2, job.templateVersionId(), categories, new ArrayList<>(configs.values())));
+        String hash = sha256(snapshotJson);
+        if (persistIfMissing) {
+            store.insertChecklist(job.id(), job.templateVersionId(), snapshotJson, hash);
+        }
+        return new PinnedChecklist(categories, liveItems, configs, hash);
+    }
+
+    private PinnedChecklist parsePinnedChecklist(ChecklistRow row) {
+        try {
+            JsonNode tree = objectMapper.readTree(row.snapshotJson());
+            if (tree.path("schemaVersion").asInt(0) < 2) {
+                return null;
+            }
+            PinnedSnapshotPayload payload = objectMapper.treeToValue(tree, PinnedSnapshotPayload.class);
+            if (payload == null || payload.itemConfigs() == null) {
+                return null;
+            }
+            List<ItemRow> items = new ArrayList<>(payload.itemConfigs().size());
+            Map<String, ItemConfig> configs = new LinkedHashMap<>();
+            for (ItemConfig entry : payload.itemConfigs()) {
+                items.add(entry.item());
+                configs.put(entry.item().itemCode(), entry);
+            }
+            List<CategoryDto> categories = payload.categories() == null
+                    ? categories(items) : payload.categories();
+            return new PinnedChecklist(categories, items, configs, row.snapshotHash());
+        } catch (JsonProcessingException ignored) {
+            return null;
+        }
+    }
+
+    private Map<String, ItemConfig> buildConfigs(List<ItemRow> items) {
+        Map<String, ItemConfig> configs = new LinkedHashMap<>();
+        for (ItemRow item : items) {
+            configs.put(item.itemCode(), config(item));
+        }
+        return configs;
+    }
+
+    private ItemConfig requirePinnedConfig(PinnedChecklist pinned, String itemCode) {
+        ItemConfig config = pinned.configs().get(itemCode);
+        if (config == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "ITEM_NOT_FOUND",
+                    "error.technician.itemNotFound", "Item not found");
+        }
+        return config;
     }
 
     private void requireEditable(JobRow job) {
@@ -899,6 +959,40 @@ public class TechnicianInspectionService {
 
     private static final ChecklistLocalization NO_LOCALIZATION =
             new ChecklistLocalization(false, Map.of(), Map.of(), Map.of(), Map.of());
+
+    private List<CategoryDto> localizeCategories(List<CategoryDto> categories, List<ItemRow> items,
+                                               String lang) {
+        if (lang.equals(contentTranslations.defaultLanguage())) {
+            return categories;
+        }
+        Map<String, String> categoryIdsByCode = new LinkedHashMap<>();
+        for (ItemRow item : items) {
+            categoryIdsByCode.putIfAbsent(item.categoryCode(), item.categoryId());
+        }
+        Map<String, Map<String, String>> catEnglish = new LinkedHashMap<>();
+        for (CategoryDto category : categories) {
+            String categoryId = categoryIdsByCode.get(category.code());
+            if (categoryId != null) {
+                catEnglish.put(categoryId, Map.of("name", safe(category.nameEn())));
+            }
+        }
+        if (catEnglish.isEmpty()) {
+            return categories;
+        }
+        Map<String, Map<String, String>> localized =
+                contentTranslations.resolveMany("CATEGORY", catEnglish, lang);
+        return categories.stream().map(category -> {
+            String categoryId = categoryIdsByCode.get(category.code());
+            String name = categoryId == null ? null
+                    : localized.getOrDefault(categoryId, Map.of()).get("name");
+            if (name == null || name.isBlank()) {
+                return category;
+            }
+            return new CategoryDto(category.code(), name,
+                    "ar".equals(lang) ? name : category.nameAr(),
+                    category.iconCode(), category.sortOrder());
+        }).toList();
+    }
 
     private ChecklistLocalization checklistLocalization(List<ItemRow> items,
                                                         Map<String, ItemConfig> configs,
@@ -1057,22 +1151,45 @@ public class TechnicianInspectionService {
     }
 
     private JobSummaryDto jobSummary(JobRow job) {
+        Optional<ChecklistRow> stored = store.checklist(job.id());
+        int totalItems;
+        if (stored.isPresent()) {
+            PinnedChecklist pinned = parsePinnedChecklist(stored.get());
+            totalItems = pinned != null
+                    ? pinned.items().size()
+                    : store.templateItemCount(job.templateVersionId());
+        } else {
+            totalItems = store.templateItemCount(job.templateVersionId());
+        }
+        return jobSummary(job, totalItems);
+    }
+
+    private JobSummaryDto jobSummary(JobRow job, int totalItems) {
         TemplateRow template = store.template(job.templateVersionId()).orElse(null);
-        List<ItemRow> items = store.items(job.templateVersionId());
+        String templateName = null;
+        if (template != null && template.name() != null) {
+            String lang = languageContext.activeLanguage();
+            Map<String, Map<String, String>> resolved = contentTranslations.resolveMany(
+                    "TEMPLATE",
+                    Map.of(template.templateId(), Map.of("name", template.name())),
+                    lang);
+            templateName = resolved
+                    .getOrDefault(template.templateId(), Map.of())
+                    .getOrDefault("name", template.name());
+        }
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
         int completed = (int) assessments.values().stream()
                 .filter(value -> value.resultCode() != null).count();
         return new JobSummaryDto(job.id(), job.reference(), job.status(), job.reviewStatus(),
                 job.templateVersionId(),
-                template == null ? null : template.nameEn(),
-                template == null ? null : template.nameAr(),
+                templateName,
                 template == null ? null : template.versionNo(),
                 job.assignedTechnicianId(), job.customerName(), job.customerPhone(),
                 job.customerEmail(), job.vehicleVin(), job.vehicleMake(), job.vehicleModel(),
                 job.vehicleYear(), job.vehiclePlate(), job.odometerValue(), job.odometerUnit(),
                 job.transmission(), job.fuelType(), job.vehicleType(), job.preferredLanguage(),
                 str(job.scheduledAt()), str(job.startedAt()), job.assessmentState(), completed,
-                items.size(), job.version());
+                totalItems, job.version());
     }
 
     private Validation validate(JobRow job, ItemRow item, ItemConfig config,
@@ -1513,40 +1630,6 @@ public class TechnicianInspectionService {
         } catch (JsonProcessingException exception) {
             return List.of();
         }
-    }
-
-    private String snapshotJson(String templateVersionId, List<CategoryDto> categories,
-                                List<ItemRow> items) {
-        Map<String, Object> snapshot = new LinkedHashMap<>();
-        snapshot.put("templateVersionId", templateVersionId);
-        snapshot.put("categories", categories.stream().map(category -> {
-            Map<String, Object> map = new LinkedHashMap<>();
-            map.put("code", category.code());
-            map.put("nameEn", category.nameEn());
-            map.put("nameAr", category.nameAr());
-            map.put("iconCode", category.iconCode());
-            map.put("sortOrder", category.sortOrder());
-            return map;
-        }).toList());
-        snapshot.put("items", items.stream().map(item -> {
-            ChecklistItemDto schema = checklistItem(item, null, config(item),
-                    NO_LOCALIZATION);
-            Map<String, Object> map = new LinkedHashMap<>();
-            map.put("itemCode", schema.itemCode());
-            map.put("itemVersionId", schema.itemVersionId());
-            map.put("categoryCode", schema.categoryCode());
-            map.put("labelEn", schema.labelEn());
-            map.put("labelAr", schema.labelAr());
-            map.put("multiPoint", schema.multiPoint());
-            map.put("safetyCritical", schema.safetyCritical());
-            map.put("resultOptions", schema.resultOptions());
-            map.put("scoreBands", schema.scoreBands());
-            map.put("evidenceRules", schema.evidenceRules());
-            map.put("issueFields", schema.issueFields());
-            map.put("measurementBands", schema.measurementBands());
-            return map;
-        }).toList());
-        return json(snapshot);
     }
 
     private ApiException conflict(String itemCode, AssessmentRow existing) {

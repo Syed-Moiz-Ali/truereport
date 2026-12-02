@@ -52,7 +52,7 @@ public class DynamicContentTranslations {
             result.put(field, byLanguage);
         });
         List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT field_name, lang, body FROM platform_translations
+                SELECT field_name, lang, body FROM content_translation
                 WHERE entity_type = ? AND entity_id = ?
                 ORDER BY field_name, lang
                 """, entityType, entityId);
@@ -73,7 +73,7 @@ public class DynamicContentTranslations {
             String entityType, Map<String, Map<String, String>> sourcesByEntity) {
         Map<String, Map<String, Map<String, String>>> overlays = new LinkedHashMap<>();
         List<Map<String, Object>> rows = jdbc.queryForList("""
-                SELECT entity_id, field_name, lang, body FROM platform_translations
+                SELECT entity_id, field_name, lang, body FROM content_translation
                 WHERE entity_type = ?
                 ORDER BY entity_id, field_name, lang
                 """, entityType);
@@ -117,7 +117,7 @@ public class DynamicContentTranslations {
             return sourceValue == null ? "" : sourceValue;
         }
         String body = jdbc.query("""
-                SELECT body FROM platform_translations
+                SELECT body FROM content_translation
                 WHERE entity_type = ? AND entity_id = ? AND field_name = ? AND lang = ?
                 """, (rs, i) -> rs.getString(1), entityType, entityId, field, target)
                 .stream().findFirst().orElse(null);

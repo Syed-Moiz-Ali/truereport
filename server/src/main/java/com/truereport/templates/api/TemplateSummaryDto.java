@@ -4,6 +4,8 @@ import java.util.UUID;
 
 public record TemplateSummaryDto(
         UUID id,
+        String code,
+        String scope,
         String name,
         String serviceType,
         String vehicleType,

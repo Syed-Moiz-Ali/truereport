@@ -15,8 +15,8 @@ public final class WorkshopJobDtos {
             String versionId,
             String templateId,
             String code,
-            String nameEn,
-            String nameAr,
+            String scope,
+            String name,
             int versionNo,
             int itemCount
     ) {
@@ -25,11 +25,9 @@ public final class WorkshopJobDtos {
     public record TemplateItemDto(
             String itemVersionId,
             String stableCode,
-            String labelEn,
-            String labelAr,
+            String label,
             String categoryId,
-            String categoryNameEn,
-            String categoryNameAr,
+            String categoryName,
             boolean safetyCritical,
             String measurementUnit,
             int sortOrder
@@ -40,8 +38,7 @@ public final class WorkshopJobDtos {
             String versionId,
             String templateId,
             String code,
-            String nameEn,
-            String nameAr,
+            String name,
             int versionNo,
             String status,
             List<TemplateItemDto> items
@@ -63,8 +60,7 @@ public final class WorkshopJobDtos {
             String reviewStatus,
             String publicationStatus,
             String templateVersionId,
-            String templateNameEn,
-            String templateNameAr,
+            String templateName,
             Integer templateVersionNo,
             String assignedTechnicianId,
             String assignedTechnicianName,
@@ -222,8 +218,7 @@ public final class WorkshopJobDtos {
     public record ReviewFindingDto(
             String itemVersionId,
             String stableCode,
-            String labelEn,
-            String labelAr,
+            String label,
             String resultCode,
             Integer score,
             int evidencePhotos,

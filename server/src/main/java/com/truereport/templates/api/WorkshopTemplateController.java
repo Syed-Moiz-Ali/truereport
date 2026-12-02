@@ -33,8 +33,9 @@ public class WorkshopTemplateController {
     }
 
     @GetMapping
-    public List<TemplateSummaryDto> list(JwtAuthenticationToken authentication) {
-        return service.list(currentUserService.require(authentication));
+    public List<TemplateSummaryDto> list(JwtAuthenticationToken authentication,
+                                         @RequestParam(defaultValue = "false") boolean includePlatform) {
+        return service.list(currentUserService.require(authentication), includePlatform);
     }
 
     @GetMapping("/versions")
@@ -52,6 +53,13 @@ public class WorkshopTemplateController {
     @GetMapping("/{id}")
     public TemplateDetailDto detail(JwtAuthenticationToken authentication, @PathVariable UUID id) {
         return service.detail(currentUserService.require(authentication), id);
+    }
+
+    @PostMapping("/{id}/clone")
+    public ResponseEntity<TemplateDetailDto> cloneTemplate(JwtAuthenticationToken authentication,
+                                                           @PathVariable UUID id) {
+        return ResponseEntity.status(201).body(
+                service.cloneTemplate(currentUserService.require(authentication), id));
     }
 
     @PostMapping("/{id}/draft")

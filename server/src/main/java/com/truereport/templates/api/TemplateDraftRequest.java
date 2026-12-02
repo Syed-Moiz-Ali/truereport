@@ -11,6 +11,7 @@ public record TemplateDraftRequest(
         @Size(max = 1000) String description,
         @NotBlank @Size(max = 60) String serviceType,
         @Size(max = 60) String vehicleType,
+        List<@Valid TemplateCategoryRequest> categories,
         List<@Valid TemplateItemRequest> items
 ) {
 }

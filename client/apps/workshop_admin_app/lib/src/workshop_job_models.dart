@@ -4,6 +4,8 @@
 /// normalised so an older or partially populated server cannot crash a screen.
 library;
 
+import 'package:domain/domain.dart';
+
 String _string(dynamic value, {String fallback = ''}) =>
     value == null ? fallback : value.toString();
 
@@ -123,8 +125,8 @@ class AvailableTemplate {
     required this.versionId,
     required this.templateId,
     required this.code,
-    required this.nameEn,
-    required this.nameAr,
+    this.scope = TemplateScope.platform,
+    required this.name,
     required this.versionNo,
     required this.itemCount,
   });
@@ -132,8 +134,8 @@ class AvailableTemplate {
   final String versionId;
   final String templateId;
   final String code;
-  final String nameEn;
-  final String nameAr;
+  final TemplateScope scope;
+  final String name;
   final int versionNo;
   final int itemCount;
 
@@ -142,8 +144,8 @@ class AvailableTemplate {
         versionId: _string(json['versionId']),
         templateId: _string(json['templateId']),
         code: _string(json['code']),
-        nameEn: _string(json['nameEn']),
-        nameAr: _string(json['nameAr']),
+        scope: TemplateScope.fromJson(json['scope']),
+        name: _string(json['name'] ?? json['nameEn']),
         versionNo: _int(json['versionNo']),
         itemCount: _int(json['itemCount']),
       );
@@ -153,11 +155,9 @@ class JobTemplateItem {
   const JobTemplateItem({
     required this.itemVersionId,
     required this.stableCode,
-    required this.labelEn,
-    required this.labelAr,
+    required this.label,
     required this.categoryId,
-    required this.categoryNameEn,
-    required this.categoryNameAr,
+    required this.categoryName,
     required this.safetyCritical,
     required this.measurementUnit,
     required this.sortOrder,
@@ -165,11 +165,9 @@ class JobTemplateItem {
 
   final String itemVersionId;
   final String stableCode;
-  final String labelEn;
-  final String labelAr;
+  final String label;
   final String categoryId;
-  final String categoryNameEn;
-  final String categoryNameAr;
+  final String categoryName;
   final bool safetyCritical;
   final String? measurementUnit;
   final int sortOrder;
@@ -178,11 +176,9 @@ class JobTemplateItem {
       JobTemplateItem(
         itemVersionId: _string(json['itemVersionId']),
         stableCode: _string(json['stableCode']),
-        labelEn: _string(json['labelEn']),
-        labelAr: _string(json['labelAr']),
+        label: _string(json['label'] ?? json['labelEn']),
         categoryId: _string(json['categoryId']),
-        categoryNameEn: _string(json['categoryNameEn']),
-        categoryNameAr: _string(json['categoryNameAr']),
+        categoryName: _string(json['categoryName'] ?? json['categoryNameEn']),
         safetyCritical: _bool(json['safetyCritical']),
         measurementUnit: _stringOrNull(json['measurementUnit']),
         sortOrder: _int(json['sortOrder']),
@@ -194,8 +190,7 @@ class JobTemplateDetail {
     required this.versionId,
     required this.templateId,
     required this.code,
-    required this.nameEn,
-    required this.nameAr,
+    required this.name,
     required this.versionNo,
     required this.status,
     required this.items,
@@ -204,8 +199,7 @@ class JobTemplateDetail {
   final String versionId;
   final String templateId;
   final String code;
-  final String nameEn;
-  final String nameAr;
+  final String name;
   final int versionNo;
   final String status;
   final List<JobTemplateItem> items;
@@ -215,8 +209,7 @@ class JobTemplateDetail {
         versionId: _string(json['versionId']),
         templateId: _string(json['templateId']),
         code: _string(json['code']),
-        nameEn: _string(json['nameEn']),
-        nameAr: _string(json['nameAr']),
+        name: _string(json['name'] ?? json['nameEn']),
         versionNo: _int(json['versionNo']),
         status: _string(json['status']),
         items: _list(json['items'])
@@ -234,8 +227,7 @@ class CleanJob {
     required this.reviewStatus,
     required this.publicationStatus,
     required this.templateVersionId,
-    required this.templateNameEn,
-    required this.templateNameAr,
+    required this.templateName,
     required this.templateVersionNo,
     required this.assignedTechnicianId,
     required this.assignedTechnicianName,
@@ -279,8 +271,7 @@ class CleanJob {
   final String reviewStatus;
   final String publicationStatus;
   final String templateVersionId;
-  final String templateNameEn;
-  final String templateNameAr;
+  final String templateName;
   final int? templateVersionNo;
   final String? assignedTechnicianId;
   final String? assignedTechnicianName;
@@ -324,8 +315,7 @@ class CleanJob {
     String? reviewStatus,
     String? publicationStatus,
     String? templateVersionId,
-    String? templateNameEn,
-    String? templateNameAr,
+    String? templateName,
     int? templateVersionNo,
     String? assignedTechnicianId,
     String? assignedTechnicianName,
@@ -368,8 +358,7 @@ class CleanJob {
     reviewStatus: reviewStatus ?? this.reviewStatus,
     publicationStatus: publicationStatus ?? this.publicationStatus,
     templateVersionId: templateVersionId ?? this.templateVersionId,
-    templateNameEn: templateNameEn ?? this.templateNameEn,
-    templateNameAr: templateNameAr ?? this.templateNameAr,
+    templateName: templateName ?? this.templateName,
     templateVersionNo: templateVersionNo ?? this.templateVersionNo,
     assignedTechnicianId: assignedTechnicianId ?? this.assignedTechnicianId,
     assignedTechnicianName:
@@ -415,8 +404,7 @@ class CleanJob {
     reviewStatus: _string(json['reviewStatus']),
     publicationStatus: _string(json['publicationStatus']),
     templateVersionId: _string(json['templateVersionId']),
-    templateNameEn: _string(json['templateNameEn']),
-    templateNameAr: _string(json['templateNameAr']),
+    templateName: _string(json['templateName'] ?? json['templateNameEn']),
     templateVersionNo: _intOrNull(json['templateVersionNo']),
     assignedTechnicianId: _stringOrNull(json['assignedTechnicianId']),
     assignedTechnicianName: _stringOrNull(json['assignedTechnicianName']),
@@ -552,8 +540,7 @@ class ReviewFinding {
   const ReviewFinding({
     required this.itemVersionId,
     required this.stableCode,
-    required this.labelEn,
-    required this.labelAr,
+    required this.label,
     required this.resultCode,
     required this.score,
     required this.evidencePhotos,
@@ -565,8 +552,7 @@ class ReviewFinding {
 
   final String itemVersionId;
   final String stableCode;
-  final String labelEn;
-  final String labelAr;
+  final String label;
   final String? resultCode;
   final int? score;
   final List<dynamic> evidencePhotos;
@@ -578,8 +564,7 @@ class ReviewFinding {
   factory ReviewFinding.fromJson(Map<String, dynamic> json) => ReviewFinding(
     itemVersionId: _string(json['itemVersionId']),
     stableCode: _string(json['stableCode']),
-    labelEn: _string(json['labelEn']),
-    labelAr: _string(json['labelAr']),
+    label: _string(json['label'] ?? json['labelEn']),
     resultCode: _stringOrNull(json['resultCode']),
     score: _intOrNull(json['score']),
     evidencePhotos: _list(json['evidencePhotos']),

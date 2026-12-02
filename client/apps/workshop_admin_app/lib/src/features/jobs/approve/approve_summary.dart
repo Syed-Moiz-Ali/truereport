@@ -18,11 +18,7 @@ class ApproveSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final spacing = context.spacing;
-    final template = localizedText(
-      context,
-      en: job.templateNameEn,
-      ar: job.templateNameAr,
-    );
+    final template = job.templateName;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,

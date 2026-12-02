@@ -187,11 +187,13 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
                       strings(PlatformAdminKeys.tabChecklistItems),
                       strings(PlatformAdminKeys.tabChecklistCategories),
                       strings(PlatformAdminKeys.tabChecklistOptionSets),
+                      strings(PlatformAdminKeys.tabChecklistTemplates),
                     ],
                     selected: 2,
                     onSelected: (index) {
                       if (index == 0) context.go('/checklist/items');
                       if (index == 1) context.go('/checklist/categories');
+                      if (index == 3) context.go('/checklist/templates');
                     },
                   ),
                   const SizedBox(height: 14),

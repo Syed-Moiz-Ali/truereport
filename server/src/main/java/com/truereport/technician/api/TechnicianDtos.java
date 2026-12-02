@@ -14,7 +14,7 @@ public final class TechnicianDtos {
 
     public record JobSummaryDto(
             String id, String reference, String status, String reviewStatus,
-            String templateVersionId, String templateNameEn, String templateNameAr,
+            String templateVersionId, String templateName,
             Integer templateVersionNo, String assignedTechnicianId, String customerName,
             String customerPhone, String customerEmail, String vehicleVin, String vehicleMake,
             String vehicleModel, Integer vehicleYear, String vehiclePlate, Integer odometerValue,

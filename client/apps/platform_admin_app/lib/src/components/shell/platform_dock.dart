@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -113,9 +114,16 @@ class _DockItemState extends State<_DockItem> {
   bool _pressed = false;
 
   void _go(BuildContext context) {
-    if (widget.onNavigate != null) {
-      widget.onNavigate!(widget.entry.route);
+    final onNavigate = widget.onNavigate;
+    if (onNavigate != null) {
+      onNavigate(widget.entry.route);
+      return;
     }
+    // Some screens build the shell without a host callback (profile,
+    // languages, the item editor, the reference pages). The dock is still a
+    // navigation surface on those pages: falling back to the router keeps the
+    // tab from looking tappable while doing nothing.
+    GoRouter.maybeOf(context)?.go(widget.entry.route);
   }
 
   @override

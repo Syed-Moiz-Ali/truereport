@@ -43,7 +43,6 @@ class JobPreviewPane extends ConsumerWidget {
     }
 
     final locale = Localizations.localeOf(context).toString();
-    final language = Localizations.localeOf(context).languageCode;
     final plate = (selected.vehiclePlate ?? '').trim();
     final items = selected.totalItems > 0
         ? t(TechnicianKeys.technicianQueueItems, {
@@ -62,7 +61,7 @@ class JobPreviewPane extends ConsumerWidget {
       selected.odometerUnit,
       locale,
     );
-    final template = selected.templateNameFor(language).trim();
+    final template = selected.templateName.trim();
 
     return SingleChildScrollView(
       padding: const EdgeInsetsDirectional.fromSTEB(24, 8, 24, 24),

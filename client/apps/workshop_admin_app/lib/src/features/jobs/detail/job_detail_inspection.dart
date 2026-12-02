@@ -5,7 +5,6 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_presentation.dart';
-import 'package:workshop_admin_app/src/features/jobs/job_widgets.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
@@ -119,11 +118,7 @@ class _FindingRow extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  localizedText(
-                    context,
-                    en: finding.labelEn,
-                    ar: finding.labelAr,
-                  ),
+                  finding.label,
                   maxLines: 2,
                   style: ws.bodyStrong.copyWith(color: ws.ink),
                 ),

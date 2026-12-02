@@ -1,3 +1,5 @@
+import 'package:domain/domain.dart';
+
 class HierarchyResponse {
   const HierarchyResponse({
     required this.workshops,
@@ -213,6 +215,11 @@ class ItemVersion {
     required this.guideImageId,
     required this.publishedAt,
     required this.translations,
+    this.fieldTranslations = const <String, Map<String, String>>{},
+    this.labelEn = '',
+    this.labelAr = '',
+    this.instructionEn = '',
+    this.instructionAr = '',
   });
 
   final String id;
@@ -229,14 +236,31 @@ class ItemVersion {
   final String? guideImageId;
   final String? publishedAt;
   final Map<String, Translation> translations;
+  final Map<String, Map<String, String>> fieldTranslations;
+  final String labelEn;
+  final String labelAr;
+  final String instructionEn;
+  final String instructionAr;
 
   factory ItemVersion.fromJson(Map<String, dynamic> json) {
-    final translationsJson =
-        json['translations'] as Map<String, dynamic>? ?? <String, dynamic>{};
+    final rawTranslations = json['translations'];
+    final fieldMap = parseFieldTranslationMap(rawTranslations);
+    final localeMap = <String, Translation>{};
+    if (rawTranslations is Map) {
+      rawTranslations.forEach((key, value) {
+        if (key is String &&
+            value is Map &&
+            (value.containsKey('label') || value.containsKey('instruction'))) {
+          localeMap[key] = Translation.fromJson(
+            Map<String, dynamic>.from(value),
+          );
+        }
+      });
+    }
     return ItemVersion(
-      id: json['id'] as String,
-      versionNo: json['versionNo'] as int,
-      status: json['status'] as String,
+      id: json['id'] as String? ?? '',
+      versionNo: json['versionNo'] as int? ?? 0,
+      status: json['status'] as String? ?? '',
       resultOptions: _strings(json['resultOptions']),
       severityPolicy: json['severityPolicy'] as String? ?? '{}',
       applicability: json['applicability'] as String? ?? '{}',
@@ -247,16 +271,45 @@ class ItemVersion {
       equipmentIds: _strings(json['equipmentIds']),
       guideImageId: json['guideImageId'] as String?,
       publishedAt: json['publishedAt'] as String?,
-      translations: translationsJson.map(
-        (key, value) =>
-            MapEntry(key, Translation.fromJson(value as Map<String, dynamic>)),
-      ),
+      translations: localeMap,
+      fieldTranslations: fieldMap,
+      labelEn: json['labelEn'] as String? ?? '',
+      labelAr: json['labelAr'] as String? ?? '',
+      instructionEn: json['instructionEn'] as String? ?? '',
+      instructionAr: json['instructionAr'] as String? ?? '',
     );
   }
 
-  Translation translation(String locale) =>
-      translations[locale] ??
-      Translation(locale: locale, label: '', instruction: '');
+  Translation translation(String locale) {
+    final direct = translations[locale];
+    if (direct != null &&
+        (direct.label.isNotEmpty || direct.instruction.isNotEmpty)) {
+      return direct;
+    }
+    final fallbackLabel = locale == 'ar'
+        ? (labelAr.isNotEmpty ? labelAr : labelEn)
+        : labelEn;
+    final fallbackInstruction = locale == 'ar'
+        ? (instructionAr.isNotEmpty ? instructionAr : instructionEn)
+        : instructionEn;
+    final resolvedLabel = resolveFieldTranslation(
+      fieldTranslations,
+      'label',
+      locale,
+      fallback: fallbackLabel,
+    );
+    final resolvedInstruction = resolveFieldTranslation(
+      fieldTranslations,
+      'instruction',
+      locale,
+      fallback: fallbackInstruction,
+    );
+    return Translation(
+      locale: locale,
+      label: resolvedLabel,
+      instruction: resolvedInstruction,
+    );
+  }
 }
 
 class ItemDetail {
@@ -552,6 +605,8 @@ class WorkshopJob {
 class TemplateSummary {
   const TemplateSummary({
     required this.id,
+    this.code = '',
+    this.scope = TemplateScope.workshop,
     required this.name,
     required this.serviceType,
     required this.vehicleType,
@@ -562,6 +617,8 @@ class TemplateSummary {
   });
 
   final String id;
+  final String code;
+  final TemplateScope scope;
   final String name;
   final String serviceType;
   final String? vehicleType;
@@ -572,9 +629,15 @@ class TemplateSummary {
   /// Server DTO already carries `updatedAt`; previously unparsed.
   final String updatedAt;
 
+  bool get isPlatform => scope == TemplateScope.platform;
+
   factory TemplateSummary.fromJson(Map<String, dynamic> json) =>
       TemplateSummary(
         id: json['id'] as String,
+        code: json['code'] as String? ?? '',
+        scope: json.containsKey('scope')
+            ? TemplateScope.fromJson(json['scope'])
+            : TemplateScope.workshop,
         name: json['name'] as String? ?? '',
         serviceType: json['serviceType'] as String? ?? '',
         vehicleType: json['vehicleType'] as String?,
@@ -610,17 +673,40 @@ class TemplateVersionSummary {
       );
 }
 
+class TemplateCategoryView {
+  const TemplateCategoryView({
+    required this.categoryId,
+    required this.categoryCode,
+    required this.name,
+    required this.sortOrder,
+    required this.included,
+  });
+
+  final String categoryId;
+  final String categoryCode;
+  final String name;
+  final int sortOrder;
+  final bool included;
+
+  factory TemplateCategoryView.fromJson(Map<String, dynamic> json) =>
+      TemplateCategoryView(
+        categoryId: json['categoryId'] as String? ?? '',
+        categoryCode: json['categoryCode'] as String? ?? '',
+        name: json['name'] as String? ?? json['nameEn'] as String? ?? '',
+        sortOrder: json['sortOrder'] as int? ?? 0,
+        included: json['included'] as bool? ?? true,
+      );
+}
+
 class TemplateItemView {
   const TemplateItemView({
     required this.masterItemVersionId,
+    this.categoryId = '',
     required this.sortOrder,
     required this.stableCode,
-    required this.categoryLabelEn,
-    required this.categoryLabelAr,
-    required this.labelEn,
-    required this.labelAr,
-    required this.instructionEn,
-    required this.instructionAr,
+    required this.categoryLabel,
+    required this.label,
+    required this.instruction,
     required this.versionNo,
     required this.resultOptions,
     required this.severityPolicy,
@@ -634,14 +720,12 @@ class TemplateItemView {
   });
 
   final String masterItemVersionId;
+  final String categoryId;
   final int sortOrder;
   final String stableCode;
-  final String categoryLabelEn;
-  final String categoryLabelAr;
-  final String labelEn;
-  final String labelAr;
-  final String instructionEn;
-  final String instructionAr;
+  final String categoryLabel;
+  final String label;
+  final String instruction;
   final int versionNo;
   final List<String> resultOptions;
   final String severityPolicy;
@@ -656,14 +740,18 @@ class TemplateItemView {
   factory TemplateItemView.fromJson(Map<String, dynamic> json) =>
       TemplateItemView(
         masterItemVersionId: json['masterItemVersionId'] as String,
+        categoryId: json['categoryId'] as String? ?? '',
         sortOrder: json['sortOrder'] as int? ?? 0,
         stableCode: json['stableCode'] as String? ?? '',
-        categoryLabelEn: json['categoryLabelEn'] as String? ?? '',
-        categoryLabelAr: json['categoryLabelAr'] as String? ?? '',
-        labelEn: json['labelEn'] as String? ?? '',
-        labelAr: json['labelAr'] as String? ?? '',
-        instructionEn: json['instructionEn'] as String? ?? '',
-        instructionAr: json['instructionAr'] as String? ?? '',
+        categoryLabel:
+            json['categoryLabel'] as String? ??
+            json['categoryLabelEn'] as String? ??
+            '',
+        label: json['label'] as String? ?? json['labelEn'] as String? ?? '',
+        instruction:
+            json['instruction'] as String? ??
+            json['instructionEn'] as String? ??
+            '',
         versionNo: json['versionNo'] as int? ?? 0,
         resultOptions: _strings(json['resultOptions']),
         severityPolicy: json['severityPolicy'] as String? ?? '{}',
@@ -683,6 +771,7 @@ class TemplateVersionView {
     required this.versionNo,
     required this.status,
     required this.publishedAt,
+    this.categories = const <TemplateCategoryView>[],
     required this.items,
   });
 
@@ -690,6 +779,7 @@ class TemplateVersionView {
   final int versionNo;
   final String status;
   final String publishedAt;
+  final List<TemplateCategoryView> categories;
   final List<TemplateItemView> items;
 
   factory TemplateVersionView.fromJson(Map<String, dynamic> json) =>
@@ -698,6 +788,12 @@ class TemplateVersionView {
         versionNo: json['versionNo'] as int? ?? 0,
         status: json['status'] as String? ?? '',
         publishedAt: json['publishedAt'] as String? ?? '',
+        categories: (json['categories'] as List<dynamic>? ?? <dynamic>[])
+            .map(
+              (cat) =>
+                  TemplateCategoryView.fromJson(cat as Map<String, dynamic>),
+            )
+            .toList(growable: false),
         items: (json['items'] as List<dynamic>? ?? <dynamic>[])
             .map(
               (item) => TemplateItemView.fromJson(item as Map<String, dynamic>),
@@ -709,6 +805,8 @@ class TemplateVersionView {
 class TemplateDetail {
   const TemplateDetail({
     required this.id,
+    this.code = '',
+    this.scope = TemplateScope.workshop,
     required this.name,
     required this.description,
     required this.serviceType,
@@ -720,6 +818,8 @@ class TemplateDetail {
   });
 
   final String id;
+  final String code;
+  final TemplateScope scope;
   final String name;
   final String? description;
   final String serviceType;
@@ -729,8 +829,14 @@ class TemplateDetail {
   final List<TemplateVersionSummary> versions;
   final TemplateVersionView? draft;
 
+  bool get isPlatform => scope == TemplateScope.platform;
+
   factory TemplateDetail.fromJson(Map<String, dynamic> json) => TemplateDetail(
     id: json['id'] as String,
+    code: json['code'] as String? ?? '',
+    scope: json.containsKey('scope')
+        ? TemplateScope.fromJson(json['scope'])
+        : TemplateScope.workshop,
     name: json['name'] as String? ?? '',
     description: json['description'] as String?,
     serviceType: json['serviceType'] as String? ?? '',

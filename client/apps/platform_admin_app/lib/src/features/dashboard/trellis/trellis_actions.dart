@@ -23,7 +23,7 @@ class TrellisActions extends StatelessWidget {
       ),
       (
         strings(PlatformAdminKeys.dashboardQuickActionsCreateTemplate),
-        '/checklist/items/new',
+        '/checklist/templates',
       ),
       (
         strings(PlatformAdminKeys.dashboardQuickActionsAddChecklistItem),
