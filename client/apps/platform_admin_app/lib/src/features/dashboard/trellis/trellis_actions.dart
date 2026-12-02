@@ -11,26 +11,26 @@ class TrellisActions extends StatelessWidget {
     required this.onOpen,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
     final actions = [
       (
-        strings.tKey(PlatformAdminKeys.dashboardQuickActionsAddWorkshop),
+        strings(PlatformAdminKeys.dashboardQuickActionsAddWorkshop),
         '/workshops/new',
       ),
       (
-        strings.tKey(PlatformAdminKeys.dashboardQuickActionsCreateTemplate),
+        strings(PlatformAdminKeys.dashboardQuickActionsCreateTemplate),
         '/checklist/items/new',
       ),
       (
-        strings.tKey(PlatformAdminKeys.dashboardQuickActionsAddChecklistItem),
+        strings(PlatformAdminKeys.dashboardQuickActionsAddChecklistItem),
         '/checklist/items',
       ),
       (
-        strings.tKey(PlatformAdminKeys.dashboardQuickActionsAddLanguage),
+        strings(PlatformAdminKeys.dashboardQuickActionsAddLanguage),
         '/profile/languages',
       ),
     ];
@@ -41,7 +41,7 @@ class TrellisActions extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                strings.tKey(PlatformAdminKeys.dashboardQuickActionsTitle),
+                strings(PlatformAdminKeys.dashboardQuickActionsTitle),
                 style: Trellis.sectionTitle,
               ),
             ),

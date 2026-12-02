@@ -54,7 +54,7 @@ Future<UiMessageStore> createUiMessageStore() async {
 }
 
 class UiMessageCache {
-  UiMessageCache(this._store);
+  UiMessageCache(this._store, {this.client = ''});
 
   static const String manifestKey = 'ui_messages_manifest';
 
@@ -69,7 +69,16 @@ class UiMessageCache {
   static String versionsKey(String language) =>
       'ui_messages_${language}_versions';
 
+  final String client;
   final UiMessageStore _store;
+
+  String get _prefix => client.isEmpty ? 'ui_messages' : 'ui_messages_$client';
+
+  String get _manifestKey => '${_prefix}_manifest';
+
+  String get _selectedLanguageKey => '${_prefix}_selected_language';
+
+  String _bundleKey(String language) => '${_prefix}_$language';
   final Map<String, Map<String, Map<String, String>>> _catalogs =
       <String, Map<String, Map<String, String>>>{};
   final Map<String, Map<String, int>> _versions = <String, Map<String, int>>{};
@@ -85,10 +94,10 @@ class UiMessageCache {
 
   bool hasCatalog(String language) => _catalogs.containsKey(language);
 
-  Future<String?> restoreSelectedLanguage() => _store.read(selectedLanguageKey);
+  Future<String?> restoreSelectedLanguage() => _store.read(_selectedLanguageKey);
 
   Future<void> saveSelectedLanguage(String code) =>
-      _store.write(selectedLanguageKey, code);
+      _store.write(_selectedLanguageKey, code);
 
   String? lookup(String language, String namespace, String key) =>
       _catalogs[language]?[namespace]?[key];
@@ -112,7 +121,7 @@ class UiMessageCache {
   }
 
   Future<void> restore() async {
-    final rawManifest = await _store.read(manifestKey);
+    final rawManifest = await _store.read(_manifestKey);
     final manifest = _decodeManifest(rawManifest);
     if (manifest != null) {
       _manifest = manifest;
@@ -124,7 +133,7 @@ class UiMessageCache {
   }
 
   Future<bool> _restoreLanguage(String language) async {
-    final raw = await _store.read(bundleKey(language));
+    final raw = await _store.read(_bundleKey(language));
     final decoded = _decodeAtomic(language, raw);
     if (decoded != null) {
       _applyDecoded(language, decoded);
@@ -157,7 +166,7 @@ class UiMessageCache {
     );
     if (atomic == null) return false;
     _applyDecoded(language, atomic);
-    await _store.write(bundleKey(language), jsonEncode(atomic.toJson()));
+    await _store.write(_bundleKey(language), jsonEncode(atomic.toJson()));
     return true;
   }
 
@@ -175,14 +184,15 @@ class UiMessageCache {
 
   Future<void> saveManifest(UiMessageManifest manifest) async {
     _manifest = manifest;
-    await _store.write(manifestKey, jsonEncode(manifest.toJson()));
+    await _store.write(_manifestKey, jsonEncode(manifest.toJson()));
   }
 
   Future<void> storeBundle(UiMessageBundle bundle) async {
     final payload = <String, dynamic>{
       'language': bundle.language,
+      'fallbackLanguage': bundle.fallbackLanguage,
       'versions': Map<String, dynamic>.from(bundle.versions),
-      'catalog': <String, dynamic>{
+      'catalogs': <String, dynamic>{
         for (final entry in bundle.catalogs.entries)
           entry.key: Map<String, dynamic>.from(entry.value),
       },
@@ -191,7 +201,7 @@ class UiMessageCache {
           entry.key: List<String>.from(entry.value),
       },
     };
-    await _store.write(bundleKey(bundle.language), jsonEncode(payload));
+    await _store.write(_bundleKey(bundle.language), jsonEncode(payload));
     _applyDecoded(bundle.language, bundle);
   }
 
@@ -199,7 +209,7 @@ class UiMessageCache {
     _catalogs.remove(language);
     _versions.remove(language);
     _missingKeys.remove(language);
-    await _store.remove(bundleKey(language));
+    await _store.remove(_bundleKey(language));
     await _store.remove(catalogKey(language));
     await _store.remove(versionsKey(language));
   }

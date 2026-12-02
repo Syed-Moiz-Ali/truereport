@@ -28,7 +28,7 @@ ReferenceRecord? referenceRecordForStatus(
 
 /// Resolves a served `labelKey` through the active UI bundle.
 String? referenceStatusLabelFrom(
-  UiMessageStrings strings,
+  UiStrings strings,
   ReferenceRecord? record,
 ) {
   if (record == null || record.labelKey.isEmpty) return null;
@@ -40,7 +40,7 @@ String? referenceStatusLabelFrom(
 /// Resolves a served label for a status/enum code, falling back to a
 /// humanized code only. This is the shared replacement for local maps.
 String referenceCodeLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   Iterable<ReferenceRecord>? records,
   String code,
 ) {

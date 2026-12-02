@@ -49,7 +49,7 @@ class PlatformToolbar extends ConsumerWidget {
               textAlignVertical: TextAlignVertical.center,
               style: PtTheme.font(13, lineHeight: 18, color: PtTheme.ink),
               decoration: InputDecoration(
-                hintText: searchHint ?? strings.tKey(CommonKeys.filterSearch),
+                hintText: searchHint ?? strings(CommonKeys.filterSearch),
                 hintStyle: PtTheme.font(
                   13,
                   lineHeight: 18,

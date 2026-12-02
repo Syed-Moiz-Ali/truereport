@@ -6,7 +6,7 @@ import '../../platform_theme.dart';
 import '../platform_nav.dart';
 import 'reduce_motion.dart';
 
-/// Platform Admin floating dock — direction A "Docked Command".
+/// Platform Admin floating dock â€” direction A "Docked Command".
 ///
 /// One pill at the bottom of the window owns the five destinations, exactly
 /// like the workshop shell: the selected item expands to carry its label,
@@ -61,7 +61,7 @@ class PlatformDock extends ConsumerWidget {
               for (final entry in items)
                 _DockItem(
                   entry: entry,
-                  label: strings.tKey(entry.labelKey),
+                  label: strings(entry.labelKey),
                   selected: entry.isActive(currentRoute),
                   expand: share,
                   onNavigate: onNavigate,

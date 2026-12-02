@@ -70,7 +70,7 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
           if (snapshot.hasError || !snapshot.hasData) {
             return _RecordError(
               strings: strings,
-              message: strings.tKey(CommonKeys.stateError),
+              message: strings(CommonKeys.stateError),
               onRetry: _refresh,
             );
           }
@@ -82,13 +82,13 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
 
   Widget _buildRecord(
     BuildContext context,
-    UiMessageStrings strings,
+    UiStrings strings,
     HierarchyWorkshop workshop,
   ) {
     final tabs = [
-      strings.tKey(PlatformAdminKeys.tabWorkshopOverview),
-      strings.tKey(PlatformAdminKeys.tabWorkshopStaff),
-      strings.tKey(PlatformAdminKeys.tabWorkshopActivity),
+      strings(PlatformAdminKeys.tabWorkshopOverview),
+      strings(PlatformAdminKeys.tabWorkshopStaff),
+      strings(PlatformAdminKeys.tabWorkshopActivity),
     ];
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 48),
@@ -101,7 +101,7 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: AtlasButton(
-                  label: strings.tKey(PlatformAdminKeys.navWorkshops),
+                  label: strings(PlatformAdminKeys.navWorkshops),
                   icon: Icons.arrow_back_rounded,
                   variant: AtlasButtonVariant.ghost,
                   compact: true,
@@ -154,7 +154,7 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
   }
 
   Future<void> _edit(
-    UiMessageStrings strings,
+    UiStrings strings,
     HierarchyWorkshop workshop,
   ) async {
     await showWorkshopFormDialog(
@@ -169,7 +169,7 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
   }
 
   Future<void> _toggleStatus(
-    UiMessageStrings strings,
+    UiStrings strings,
     HierarchyWorkshop workshop,
   ) async {
     final isActive = workshop.status.toUpperCase() == 'ACTIVE';
@@ -177,14 +177,14 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
       context: context,
       strings: strings,
       title: isActive
-          ? strings.tKey(PlatformAdminKeys.buttonWorkshopDeactivate)
-          : strings.tKey(PlatformAdminKeys.buttonWorkshopReactivate),
+          ? strings(PlatformAdminKeys.buttonWorkshopDeactivate)
+          : strings(PlatformAdminKeys.buttonWorkshopReactivate),
       body: isActive
-          ? strings.tKey(PlatformAdminKeys.dialogWorkshopDeactivateConfirm)
+          ? strings(PlatformAdminKeys.dialogWorkshopDeactivateConfirm)
           : null,
       confirmLabel: isActive
-          ? strings.tKey(PlatformAdminKeys.buttonWorkshopDeactivate)
-          : strings.tKey(PlatformAdminKeys.buttonWorkshopReactivate),
+          ? strings(PlatformAdminKeys.buttonWorkshopDeactivate)
+          : strings(PlatformAdminKeys.buttonWorkshopReactivate),
       destructive: isActive,
     );
     if (reason == null || !mounted) return;
@@ -202,11 +202,11 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AtlasDialogShell(
-          title: strings.tKey(CommonKeys.stateError),
-          body: Text(strings.tKey(CommonKeys.stateError), style: Atlas.body),
+          title: strings(CommonKeys.stateError),
+          body: Text(strings(CommonKeys.stateError), style: Atlas.body),
           actions: [
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonClose),
+              label: strings(CommonKeys.buttonClose),
               variant: AtlasButtonVariant.secondary,
               onPressed: () => Navigator.of(dialogContext).pop(),
             ),
@@ -250,7 +250,7 @@ class _RecordError extends StatelessWidget {
     required this.onRetry,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String message;
   final VoidCallback onRetry;
 
@@ -268,7 +268,7 @@ class _RecordError extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonRetry),
+              label: strings(CommonKeys.buttonRetry),
               variant: AtlasButtonVariant.secondary,
               onPressed: onRetry,
             ),

@@ -81,9 +81,9 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                   const SizedBox(height: 12),
                   CatalogTabs(
                     labels: [
-                      strings.tKey(PlatformAdminKeys.tabChecklistItems),
-                      strings.tKey(PlatformAdminKeys.tabChecklistCategories),
-                      strings.tKey(PlatformAdminKeys.tabChecklistOptionSets),
+                      strings(PlatformAdminKeys.tabChecklistItems),
+                      strings(PlatformAdminKeys.tabChecklistCategories),
+                      strings(PlatformAdminKeys.tabChecklistOptionSets),
                     ],
                     selected: 0,
                     onSelected: (index) {
@@ -110,7 +110,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                     onCategory: (value) => setState(() => _categoryId = value),
                     onStatus: (value) => setState(() => _status = value),
                     countLabel: itemsAsync.maybeWhen(
-                      data: (items) => strings.tArgsKey(
+                      data: (items) => strings(
                         PlatformAdminKeys.pageChecklistItemsResultCount,
                         {'count': items.length},
                       ),
@@ -132,14 +132,14 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                             _status.isNotEmpty;
                         return CatalogSurface(
                           child: CatalogEmpty(
-                            title: strings.tKey(
+                            title: strings(
                               filtered
                                   ? PlatformAdminKeys
                                         .checklistItemsEmptyFilteredTitle
                                   : PlatformAdminKeys
                                         .checklistItemsEmptyInitialTitle,
                             ),
-                            body: strings.tKey(
+                            body: strings(
                               filtered
                                   ? PlatformAdminKeys
                                         .checklistItemsEmptyFilteredBody
@@ -148,7 +148,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                             ),
                             actionLabel: filtered
                                 ? null
-                                : strings.tKey(PlatformAdminKeys.buttonItemAdd),
+                                : strings(PlatformAdminKeys.buttonItemAdd),
                             onAction: filtered
                                 ? null
                                 : () => context.go('/checklist/items/new'),
@@ -214,24 +214,24 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     );
   }
 
-  Future<void> _draft(UiMessageStrings strings, PlatformItem item) async {
+  Future<void> _draft(UiStrings strings, PlatformItem item) async {
     if (_acting) return;
     setState(() => _acting = true);
     try {
       await ref.read(platformConfigActionsProvider).createDraft(item.id);
       if (!mounted) return;
       _toast(
-        strings.tKey(PlatformAdminKeys.checklistEditorButtonCreateDraftToEdit),
+        strings(PlatformAdminKeys.checklistEditorButtonCreateDraftToEdit),
       );
       ref.invalidate(itemsProvider);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError), error: true);
+      if (mounted) _toast(strings(CommonKeys.stateError), error: true);
     } finally {
       if (mounted) setState(() => _acting = false);
     }
   }
 
-  Future<void> _publish(UiMessageStrings strings, PlatformItem item) async {
+  Future<void> _publish(UiStrings strings, PlatformItem item) async {
     if (_acting) return;
     setState(() => _acting = true);
     try {
@@ -246,19 +246,19 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => CatalogDialog(
-          title: strings.tKey(PlatformAdminKeys.buttonItemPublish),
+          title: strings(PlatformAdminKeys.buttonItemPublish),
           body: Text(
-            '${item.code} · v${draft.versionNo}',
+            '${item.code} Â· v${draft.versionNo}',
             style: Catalog.text(12.5),
           ),
           actions: [
             CatalogButton(
-              label: strings.tKey(CommonKeys.buttonCancel),
+              label: strings(CommonKeys.buttonCancel),
               secondary: true,
               onPressed: () => Navigator.of(dialogContext).pop(false),
             ),
             CatalogButton(
-              label: strings.tKey(PlatformAdminKeys.buttonPublish),
+              label: strings(PlatformAdminKeys.buttonPublish),
               onPressed: () => Navigator.of(dialogContext).pop(true),
             ),
           ],
@@ -267,7 +267,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
       if (confirmed != true) return;
       await actions.publishItem(item.id, draft.id);
       if (!mounted) return;
-      _toast(strings.tKey(PlatformAdminKeys.toastItemPublished));
+      _toast(strings(PlatformAdminKeys.toastItemPublished));
       ref.invalidate(itemsProvider);
     } catch (error) {
       if (!mounted) return;
@@ -275,29 +275,29 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
         await showTranslationIssuesDialog(context, error);
         return;
       }
-      _toast(strings.tKey(CommonKeys.stateError), error: true);
+      _toast(strings(CommonKeys.stateError), error: true);
     } finally {
       if (mounted) setState(() => _acting = false);
     }
   }
 
-  Future<void> _retire(UiMessageStrings strings, PlatformItem item) async {
+  Future<void> _retire(UiStrings strings, PlatformItem item) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => CatalogDialog(
-        title: strings.tKey(PlatformAdminKeys.buttonItemRetire),
+        title: strings(PlatformAdminKeys.buttonItemRetire),
         body: Text(
-          strings.tKey(PlatformAdminKeys.dialogRetireConfirm),
+          strings(PlatformAdminKeys.dialogRetireConfirm),
           style: Catalog.body,
         ),
         actions: [
           CatalogButton(
-            label: strings.tKey(CommonKeys.buttonCancel),
+            label: strings(CommonKeys.buttonCancel),
             secondary: true,
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
           CatalogButton(
-            label: strings.tKey(PlatformAdminKeys.buttonRetire),
+            label: strings(PlatformAdminKeys.buttonRetire),
             danger: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
@@ -308,10 +308,10 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     try {
       await ref.read(platformConfigActionsProvider).retireItem(item.id);
       if (!mounted) return;
-      _toast(strings.tKey(PlatformAdminKeys.toastItemRetired));
+      _toast(strings(PlatformAdminKeys.toastItemRetired));
       ref.invalidate(itemsProvider);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError), error: true);
+      if (mounted) _toast(strings(CommonKeys.stateError), error: true);
     }
   }
 
@@ -334,7 +334,7 @@ class _Header extends StatelessWidget {
     required this.onAdd,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool wide;
   final VoidCallback onAdd;
 
@@ -345,23 +345,23 @@ class _Header extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          strings.tKey(PlatformAdminKeys.pageMasterLibraryHeading),
+          strings(PlatformAdminKeys.pageMasterLibraryHeading),
           style: Catalog.eyebrow,
         ),
         const SizedBox(height: 7),
         Text(
-          strings.tKey(PlatformAdminKeys.pageChecklistItemsTitle),
+          strings(PlatformAdminKeys.pageChecklistItemsTitle),
           style: Catalog.pageTitle,
         ),
         const SizedBox(height: 4),
         Text(
-          strings.tKey(PlatformAdminKeys.checklistItemsEmptyInitialBody),
+          strings(PlatformAdminKeys.checklistItemsEmptyInitialBody),
           style: Catalog.body,
         ),
       ],
     );
     final add = CatalogButton(
-      label: strings.tKey(PlatformAdminKeys.buttonItemAdd),
+      label: strings(PlatformAdminKeys.buttonItemAdd),
       icon: Icons.add_rounded,
       onPressed: onAdd,
     );
@@ -392,7 +392,7 @@ class _HealthStrip extends StatelessWidget {
     required this.onOpen,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final int count;
   final VoidCallback onOpen;
 
@@ -415,7 +415,7 @@ class _HealthStrip extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              strings.tArgsKey(PlatformAdminKeys.checklistHealthAffectedCount, {
+              strings(PlatformAdminKeys.checklistHealthAffectedCount, {
                 'count': count,
               }),
               style: Catalog.text(
@@ -426,7 +426,7 @@ class _HealthStrip extends StatelessWidget {
             ),
           ),
           CatalogButton(
-            label: strings.tKey(
+            label: strings(
               PlatformAdminKeys.dashboardQuickActionsViewHealth,
             ),
             secondary: true,
@@ -452,7 +452,7 @@ class _Toolbar extends ConsumerWidget {
     required this.countLabel,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final TextEditingController controller;
   final ValueChanged<String> onSearch;
   final List<PlatformCategory> categories;
@@ -469,7 +469,7 @@ class _Toolbar extends ConsumerWidget {
         final narrow = c.maxWidth < 720;
         final search = CatalogSearch(
           controller: controller,
-          hint: strings.tKey(PlatformAdminKeys.checklistBuilderSearchItems),
+          hint: strings(PlatformAdminKeys.checklistBuilderSearchItems),
           onChanged: onSearch,
         );
         // Item lifecycle filter, not a taxonomy list: platform_items only ever
@@ -482,7 +482,7 @@ class _Toolbar extends ConsumerWidget {
             for (final value in const ['', 'PUBLISHED', 'DRAFT', 'RETIRED'])
               _FilterPill(
                 label: value.isEmpty
-                    ? strings.tKey(CommonKeys.filterAll)
+                    ? strings(CommonKeys.filterAll)
                     : checklistStatusLabel(ref, value),
                 selected: status == value,
                 onTap: () => onStatus(value),
@@ -500,7 +500,7 @@ class _Toolbar extends ConsumerWidget {
               DropdownMenuItem<String>(
                 value: '',
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.filterAllCategories),
+                  strings(PlatformAdminKeys.filterAllCategories),
                 ),
               ),
               for (final category in categories)
@@ -610,7 +610,7 @@ class _IndexPane extends StatelessWidget {
     required this.onSelect,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<PlatformItem> items;
   final String? selectedId;
   final ValueChanged<PlatformItem> onSelect;
@@ -628,12 +628,12 @@ class _IndexPane extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    strings.tKey(PlatformAdminKeys.tabChecklistItems),
+                    strings(PlatformAdminKeys.tabChecklistItems),
                     style: Catalog.eyebrow,
                   ),
                 ),
                 Text(
-                  strings.tArgsKey(
+                  strings(
                     PlatformAdminKeys.pageChecklistItemsResultCount,
                     {'count': items.length},
                   ),
@@ -664,7 +664,7 @@ class _ItemRow extends ConsumerWidget {
     required this.onTap,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformItem item;
   final bool selected;
   final VoidCallback onTap;
@@ -678,7 +678,7 @@ class _ItemRow extends ConsumerWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 11, 10, 11),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 10, 11),
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: PtTheme.border)),
           ),
@@ -695,7 +695,7 @@ class _ItemRow extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${item.code} · ${item.categoryLabelEn}',
+                      '${item.code} Â· ${item.categoryLabelEn}',
                       style: Catalog.text(9.5, color: PtTheme.muted),
                     ),
                   ],
@@ -729,7 +729,7 @@ class _RecordPane extends ConsumerWidget {
     required this.onRetire,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformItem item;
   final bool acting;
   final VoidCallback onEdit;
@@ -792,32 +792,32 @@ class _RecordPane extends ConsumerWidget {
           const Divider(height: 1, color: PtTheme.border),
           const SizedBox(height: 12),
           _Fact(
-            label: strings.tKey(PlatformAdminKeys.fieldItemCode),
+            label: strings(PlatformAdminKeys.fieldItemCode),
             value: item.code,
           ),
           if (item.measurementUnit.isNotEmpty)
             _Fact(
-              label: strings.tKey(PlatformAdminKeys.fieldItemMeasurementUnit),
+              label: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
               value: item.measurementUnit,
             ),
           if (item.sensorTool.isNotEmpty)
             _Fact(
-              label: strings.tKey(PlatformAdminKeys.fieldItemSensorTool),
+              label: strings(PlatformAdminKeys.fieldItemSensorTool),
               value: item.sensorTool,
             ),
           if (item.standardSpec.isNotEmpty)
             _Fact(
-              label: strings.tKey(PlatformAdminKeys.fieldItemStandardSpecEn),
+              label: strings(PlatformAdminKeys.fieldItemStandardSpecEn),
               value: item.standardSpec,
             ),
           _Fact(
-            label: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+            label: strings(PlatformAdminKeys.fieldCategoryOrder),
             value: '${item.sortOrder}',
           ),
           if (item.instruction.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              strings.tKey(PlatformAdminKeys.fieldItemInstructionEn),
+              strings(PlatformAdminKeys.fieldItemInstructionEn),
               style: Catalog.text(
                 10.5,
                 weight: FontWeight.w700,
@@ -834,17 +834,17 @@ class _RecordPane extends ConsumerWidget {
             children: [
               if (item.safetyCritical)
                 CatalogPill(
-                  label: strings.tKey(PlatformAdminKeys.badgeSafetyCritical),
+                  label: strings(PlatformAdminKeys.badgeSafetyCritical),
                   tone: CatalogTone.bad,
                 ),
               if (item.multiPoint)
                 CatalogPill(
-                  label: strings.tKey(PlatformAdminKeys.fieldItemMultiPoint),
+                  label: strings(PlatformAdminKeys.fieldItemMultiPoint),
                   tone: CatalogTone.info,
                 ),
               if (item.allowFreeTextNote)
                 CatalogPill(
-                  label: strings.tKey(PlatformAdminKeys.fieldItemAllowFreeText),
+                  label: strings(PlatformAdminKeys.fieldItemAllowFreeText),
                 ),
             ],
           ),
@@ -858,19 +858,19 @@ class _RecordPane extends ConsumerWidget {
               // retire is destructive and stays a quiet secondary action.
               if (item.draftVersionExists) ...[
                 CatalogButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonPublish),
+                  label: strings(PlatformAdminKeys.buttonPublish),
                   icon: Icons.check_rounded,
                   onPressed: acting ? null : onPublish,
                 ),
                 CatalogButton(
-                  label: strings.tKey(CommonKeys.buttonEdit),
+                  label: strings(CommonKeys.buttonEdit),
                   icon: Icons.edit_outlined,
                   secondary: true,
                   onPressed: onEdit,
                 ),
               ] else if (published)
                 CatalogButton(
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.checklistEditorButtonCreateDraftToEdit,
                   ),
                   icon: Icons.edit_note_rounded,
@@ -878,13 +878,13 @@ class _RecordPane extends ConsumerWidget {
                 )
               else
                 CatalogButton(
-                  label: strings.tKey(CommonKeys.buttonEdit),
+                  label: strings(CommonKeys.buttonEdit),
                   icon: Icons.edit_outlined,
                   onPressed: onEdit,
                 ),
               if (!retired)
                 CatalogButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonItemRetire),
+                  label: strings(PlatformAdminKeys.buttonItemRetire),
                   secondary: true,
                   onPressed: acting ? null : onRetire,
                 ),
@@ -893,7 +893,7 @@ class _RecordPane extends ConsumerWidget {
           if (published) ...[
             const SizedBox(height: 12),
             Text(
-              strings.tKey(PlatformAdminKeys.alertVersionImmutable),
+              strings(PlatformAdminKeys.alertVersionImmutable),
               style: Catalog.text(10.5, color: PtTheme.muted),
             ),
           ],

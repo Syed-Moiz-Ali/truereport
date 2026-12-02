@@ -2,15 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_screen.dart';
 
-UiMessageStrings stringsWith(Map<String, String> flat) {
-  final catalog = <String, String>{...flat};
-  return UiMessageStrings(
-    catalogs: {
-      'en': {'platform_admin': catalog},
-    },
-    activeLanguage: 'en',
-    defaultLanguage: 'en',
-  );
+UiStrings stringsWith(Map<String, String> flat) {
+  return UiStrings.fromMessages(flat);
 }
 
 void main() {

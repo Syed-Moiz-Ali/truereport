@@ -16,7 +16,10 @@ Future<void> main() async {
   await AppEnv.load();
   // Material's own copy (date pickers, dialogs) is localized per locale; the
   // symbols must exist before the app can render a non-English locale.
-  await initializeDateFormatting();
+  await Future.wait([
+    initializeDateFormatting('en'),
+    initializeDateFormatting('ar'),
+  ]);
   configureWebUrlStrategy();
   final uiMessageStore = await createUiMessageStore();
   runApp(

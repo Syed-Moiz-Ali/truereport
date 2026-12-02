@@ -23,13 +23,13 @@ enum ChecklistTab {
   String label(dynamic strings) {
     switch (this) {
       case ChecklistTab.categories:
-        return strings.tKey(PlatformAdminKeys.tabChecklistCategories);
+        return strings(PlatformAdminKeys.tabChecklistCategories);
       case ChecklistTab.items:
-        return strings.tKey(PlatformAdminKeys.tabChecklistItems);
+        return strings(PlatformAdminKeys.tabChecklistItems);
       case ChecklistTab.issueOptions:
-        return strings.tKey(PlatformAdminKeys.tabChecklistIssueOptions);
+        return strings(PlatformAdminKeys.tabChecklistIssueOptions);
       case ChecklistTab.health:
-        return strings.tKey(PlatformAdminKeys.tabChecklistHealth);
+        return strings(PlatformAdminKeys.tabChecklistHealth);
     }
   }
 

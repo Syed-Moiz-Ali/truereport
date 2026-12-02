@@ -8,7 +8,7 @@ import '../../../platform_theme.dart';
 ///
 /// Colours come from [PtTheme]; the radius/height family is the premium house
 /// style (14/16/999) and is flagged as a divergence from the older Platform
-/// primitives (8–10px radius, 40–44px height).
+/// primitives (8â€“10px radius, 40â€“44px height).
 abstract final class Trellis {
   static const buttonHeight = 48.0;
   static const buttonRadius = 999.0;
@@ -439,7 +439,7 @@ class TrellisEmpty extends StatelessWidget {
 class TrellisError extends StatelessWidget {
   const TrellisError({super.key, required this.strings, required this.onRetry});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onRetry;
 
   @override
@@ -455,13 +455,13 @@ class TrellisError extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  strings.tKey(CommonKeys.stateError),
+                  strings(CommonKeys.stateError),
                   textAlign: TextAlign.center,
                   style: Trellis.text(14, weight: FontWeight.w700),
                 ),
                 const SizedBox(height: 16),
                 TrellisButton(
-                  label: strings.tKey(CommonKeys.buttonRetry),
+                  label: strings(CommonKeys.buttonRetry),
                   variant: TrellisButtonVariant.secondary,
                   onPressed: onRetry,
                 ),

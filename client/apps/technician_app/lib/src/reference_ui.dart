@@ -42,14 +42,18 @@ String humanizeStatusCode(String raw) {
       .join(' ');
 }
 
-/// Resolves a served `labelKey` through the active backend English bundle.
+/// Resolves a served `labelKey` through [strings] (or the test fallback).
 String referenceStatusCodeLabel(
   Iterable<ReferenceRecord>? records,
-  String code,
-) {
+  String code, {
+  UiStrings? strings,
+}) {
   final record = referenceRecordForStatus(records, code);
   if (record != null && record.labelKey.isNotEmpty) {
-    final label = remoteEnglish(record.labelKey).trim();
+    final label = (strings != null
+            ? strings.raw(record.labelKey)
+            : remoteEnglish(record.labelKey))
+        .trim();
     if (label.isNotEmpty) {
       return label;
     }
@@ -65,14 +69,20 @@ StatusTone referenceStatusCodeTone(
   return statusToneFromToken(record?.tone ?? '');
 }
 
-String jobStatusLabel(WidgetRef ref, String code) =>
-    referenceStatusCodeLabel(ref.watch(statusesProvider('job')).value, code);
+String jobStatusLabel(WidgetRef ref, String code) => referenceStatusCodeLabel(
+  ref.watch(statusesProvider('job')).value,
+  code,
+  strings: ref.watch(clientUiStringsProvider(UiMessageClients.technician)),
+);
 
 StatusTone jobStatusTone(WidgetRef ref, String code) =>
     referenceStatusCodeTone(ref.watch(statusesProvider('job')).value, code);
 
-String syncStatusLabel(WidgetRef ref, String code) =>
-    referenceStatusCodeLabel(ref.watch(statusesProvider('sync')).value, code);
+String syncStatusLabel(WidgetRef ref, String code) => referenceStatusCodeLabel(
+  ref.watch(statusesProvider('sync')).value,
+  code,
+  strings: ref.watch(clientUiStringsProvider(UiMessageClients.technician)),
+);
 
 StatusTone syncStatusTone(WidgetRef ref, String code) =>
     referenceStatusCodeTone(ref.watch(statusesProvider('sync')).value, code);
@@ -81,6 +91,7 @@ String evidenceStatusLabel(WidgetRef ref, String code) =>
     referenceStatusCodeLabel(
       ref.watch(statusesProvider('evidence')).value,
       code,
+      strings: ref.watch(clientUiStringsProvider(UiMessageClients.technician)),
     );
 
 StatusTone evidenceStatusTone(WidgetRef ref, String code) =>

@@ -152,9 +152,11 @@ bool isHandledJobAction(String code) => switch (normalizedJobActionCode(code)) {
 ///
 /// The client never owns an action-code label map. A missing key falls back to
 /// the humanized code so a newer action still renders something honest.
-String jobActionLabel(JobAction action) {
+String jobActionLabel(JobAction action, {UiStrings? strings}) {
   if (action.labelKey.isNotEmpty) {
-    final served = remoteEnglish(action.labelKey);
+    final served = strings != null
+        ? strings.raw(action.labelKey)
+        : remoteEnglish(action.labelKey);
     if (served.isNotEmpty) return served;
   }
   return humanizeReferenceCode(action.code);

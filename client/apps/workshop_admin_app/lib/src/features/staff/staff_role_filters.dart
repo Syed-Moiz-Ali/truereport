@@ -36,7 +36,8 @@ class StaffRoleFilters extends ConsumerWidget {
           (
             code: record.code,
             label:
-                referenceLabelFor(record) ?? humanizeReferenceCode(record.code),
+                referenceLabelFor(record, strings: t) ??
+                humanizeReferenceCode(record.code),
           ),
     ];
     return SingleChildScrollView(

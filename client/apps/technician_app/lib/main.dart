@@ -13,7 +13,10 @@ Future<void> main() async {
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   // Material's own copy (date pickers, dialogs) is localized per locale.
-  await initializeDateFormatting();
+  await Future.wait([
+    initializeDateFormatting('en'),
+    initializeDateFormatting('ar'),
+  ]);
   // Real web URLs (/jobs) instead of hash fragments (/#/jobs).
   usePathUrlStrategy();
   final uiMessageStore = await createUiMessageStore();

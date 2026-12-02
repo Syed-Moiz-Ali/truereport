@@ -7,7 +7,7 @@ import 'trellis_ui.dart';
 
 Future<void> showTrellisAttentionSheet({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required List<DashboardAttention> entries,
   required ValueChanged<String> onOpen,
   required VoidCallback onHealth,
@@ -51,7 +51,7 @@ Future<void> showTrellisAttentionSheet({
                         children: [
                           Expanded(
                             child: Text(
-                              strings.tKey(
+                              strings(
                                 PlatformAdminKeys.dashboardNeedsAttentionTitle,
                               ),
                               style: Trellis.text(19, weight: FontWeight.w800),
@@ -65,7 +65,7 @@ Future<void> showTrellisAttentionSheet({
                           ),
                           const SizedBox(width: 6),
                           IconButton(
-                            tooltip: strings.tKey(CommonKeys.buttonClose),
+                            tooltip: strings(CommonKeys.buttonClose),
                             icon: const Icon(Icons.close_rounded, size: 20),
                             color: PtTheme.muted,
                             onPressed: () => Navigator.of(sheetContext).pop(),
@@ -77,7 +77,7 @@ Future<void> showTrellisAttentionSheet({
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 18),
                           child: Text(
-                            strings.tKey(
+                            strings(
                               PlatformAdminKeys.dashboardNeedsAttentionEmpty,
                             ),
                             style: Trellis.body,
@@ -98,7 +98,7 @@ Future<void> showTrellisAttentionSheet({
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TrellisButton(
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.dashboardQuickActionsViewHealth,
                           ),
                           icon: Icons.arrow_outward_rounded,

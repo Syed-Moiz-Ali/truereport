@@ -63,7 +63,7 @@ class JobActionButtons extends StatelessWidget {
       for (final action in visible)
         JobPillButton(
           key: Key('job-action-${action.code}'),
-          label: jobActionLabel(action),
+          label: jobActionLabel(action, strings: t),
           icon: _iconFor(action.code),
           variant: action.dangerous
               ? JobPillVariant.danger

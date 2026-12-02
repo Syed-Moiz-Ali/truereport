@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 
@@ -244,7 +245,9 @@ class TemplateStatusPill extends ConsumerWidget {
     );
     final tone = workshopToneFromToken(record?.tone ?? '');
     final (fg, bg) = workshopPillColors(tone, ws);
-    final label = referenceLabelFor(record) ?? humanizeReferenceCode(status);
+    final label =
+        referenceLabelFor(record, strings: UiStrings.of(context)) ??
+        humanizeReferenceCode(status);
     return Semantics(
       label: label,
       child: Container(

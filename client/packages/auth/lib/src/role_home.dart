@@ -95,11 +95,10 @@ class RoleHomeShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(localeProvider);
     return RoleHomeScaffold(
       role: role,
-      locale: locale,
-      onLanguageChanged: ref.read(localeProvider.notifier).setLocale,
+      locale: Localizations.localeOf(context),
+      onLanguageChanged: (_) {},
       onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
     );
   }

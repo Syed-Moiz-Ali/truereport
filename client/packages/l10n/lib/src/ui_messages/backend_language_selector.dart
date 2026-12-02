@@ -5,6 +5,13 @@ import 'ui_message_controller.dart';
 import 'ui_message_gate.dart';
 import 'ui_message_manifest.dart';
 
+typedef BackendLanguageItemBuilder = Widget Function(
+  BuildContext context,
+  UiMessageLanguage language,
+  bool selected,
+  VoidCallback onTap,
+);
+
 /// The one language selector for all apps.
 ///
 /// Purely manifest-driven: it renders whatever the backend advertises and
@@ -16,6 +23,9 @@ class BackendLanguageSelector extends ConsumerWidget {
     this.keyPrefix = 'backend-language',
     this.alignment = WrapAlignment.start,
     this.compact = false,
+    this.spacing = 8,
+    this.runSpacing = 8,
+    this.itemBuilder,
     this.onChanged,
     super.key,
   });
@@ -26,6 +36,9 @@ class BackendLanguageSelector extends ConsumerWidget {
   final String keyPrefix;
   final WrapAlignment alignment;
   final bool compact;
+  final double spacing;
+  final double runSpacing;
+  final BackendLanguageItemBuilder? itemBuilder;
 
   /// Called after the language actually changed.
   final ValueChanged<String>? onChanged;
@@ -40,22 +53,31 @@ class BackendLanguageSelector extends ConsumerWidget {
 
     return Wrap(
       alignment: alignment,
-      spacing: 8,
-      runSpacing: 8,
+      spacing: spacing,
+      runSpacing: runSpacing,
       children: <Widget>[
         for (final language in manifest.languages)
-          _LanguageOption(
-            key: Key('$keyPrefix-${language.code}'),
-            language: language,
-            selected: language.code == selection.activeLanguage,
-            compact: compact,
-            onTap: () async {
+          () {
+            final selected = language.code == selection.activeLanguage;
+            Future<void> onTap() async {
               final switched = await ref
                   .read(languageSelectionProvider(client).notifier)
                   .useLanguage(language.code);
               if (switched) onChanged?.call(language.code);
-            },
-          ),
+            }
+
+            final custom = itemBuilder;
+            if (custom != null) {
+              return custom(context, language, selected, onTap);
+            }
+            return _LanguageOption(
+              key: Key('$keyPrefix-${language.code}'),
+              language: language,
+              selected: selected,
+              compact: compact,
+              onTap: onTap,
+            );
+          }(),
       ],
     );
   }

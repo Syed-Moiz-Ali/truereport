@@ -157,7 +157,7 @@ class _PublishChecklistPageState extends ConsumerState<PublishChecklistPage> {
                   if (publish != null)
                     JobPillButton(
                       key: const Key('jobs-publish-button'),
-                      label: jobActionLabel(publish),
+                      label: jobActionLabel(publish, strings: t),
                       icon: Icons.public_outlined,
                       loading: _busy,
                       onPressed: canPublish && !_busy ? _publish : null,

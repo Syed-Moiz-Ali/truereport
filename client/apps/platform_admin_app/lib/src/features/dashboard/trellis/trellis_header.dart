@@ -11,7 +11,7 @@ class TrellisHeader extends StatelessWidget {
     required this.width,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onRefresh;
   final double width;
 
@@ -23,23 +23,23 @@ class TrellisHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          strings.tKey(PlatformAdminKeys.sectionDashboardKpis),
+          strings(PlatformAdminKeys.sectionDashboardKpis),
           style: Trellis.eyebrow,
         ),
         const SizedBox(height: 8),
         Text(
-          strings.tKey(PlatformAdminKeys.pageDashboardTitle),
+          strings(PlatformAdminKeys.pageDashboardTitle),
           style: Trellis.pageTitle,
         ),
         const SizedBox(height: 5),
         Text(
-          strings.tKey(PlatformAdminKeys.pageDashboardSubtitle),
+          strings(PlatformAdminKeys.pageDashboardSubtitle),
           style: Trellis.body,
         ),
       ],
     );
     final refresh = TrellisButton(
-      label: strings.tKey(CommonKeys.buttonRefresh),
+      label: strings(CommonKeys.buttonRefresh),
       icon: Icons.refresh_rounded,
       variant: TrellisButtonVariant.secondary,
       onPressed: onRefresh,

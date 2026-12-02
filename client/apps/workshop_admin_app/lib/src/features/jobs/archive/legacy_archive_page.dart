@@ -8,7 +8,6 @@ import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_chrome.da
 import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_pills.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_widgets.dart';
 import 'package:workshop_admin_app/src/models.dart';
-import 'package:workshop_admin_app/src/workshop_digits.dart';
 
 /// Read-only bridge for `inspection_jobs` rows that have not been migrated.
 /// Quarantined here: no create, assign, cancel, report, publish or link.

@@ -9,7 +9,6 @@ import 'package:l10n/ui_strings.dart';
 import 'src/platform_providers.dart';
 import 'src/platform_router.dart';
 import 'src/platform_theme.dart';
-import 'src/ui_messages_bootstrap.dart';
 import 'src/web_url_strategy_stub.dart'
     if (dart.library.html) 'src/web_url_strategy_web.dart';
 
@@ -17,7 +16,10 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
-  await initializeDateFormatting();
+  await Future.wait([
+    initializeDateFormatting('en'),
+    initializeDateFormatting('ar'),
+  ]);
   configureWebUrlStrategy();
   final uiMessageStore = await createPlatformUiMessageStore();
   runApp(
@@ -33,19 +35,17 @@ class PlatformAdminApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(apiLanguageSyncProvider);
     final router = ref.watch(platformRouterProvider);
     final title = ref.watch(platformAppTitleProvider);
     final locale = ref.watch(uiLocaleProvider(UiMessageClients.platformAdmin));
     final supportedLocales = ref.watch(
       supportedLocalesProvider(UiMessageClients.platformAdmin),
     );
-    ref.read(apiClientProvider).acceptLanguage = locale.languageCode;
-    ref.read(apiClientProvider).clientName = 'platform_admin';
+    final strings = ref.watch(uiStringsProvider);
 
     return UiStringsScope(
-      strings: UiStrings.fromMessages(
-        ref.watch(uiMessageMessagesProvider(UiMessageClients.platformAdmin)),
-      ),
+      strings: strings,
       child: MaterialApp.router(
         onGenerateTitle: (_) => title,
         debugShowCheckedModeBanner: false,
@@ -59,7 +59,15 @@ class PlatformAdminApp extends ConsumerWidget {
         ],
         builder: (context, child) => UiDirectionality(
           client: UiMessageClients.platformAdmin,
-          child: UiMessagesBootstrap(child: child ?? const SizedBox.shrink()),
+          child: UiMessageBootstrap(
+            client: UiMessageClients.platformAdmin,
+            onAuthFailure: () {
+              final auth = ref.read(authControllerProvider);
+              if (auth.isLoading || auth.value == null) return;
+              ref.read(authControllerProvider.notifier).signOut();
+            },
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
         routerConfig: router,
       ),

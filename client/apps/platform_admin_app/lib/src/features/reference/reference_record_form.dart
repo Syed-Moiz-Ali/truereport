@@ -27,7 +27,7 @@ const List<String> referenceClients = <String>['workshop_admin', 'technician'];
 /// error when the server rejects the write (403/409/422).
 Future<ReferenceRecord?> showReferenceRecordForm({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required ReferenceAdminActions actions,
   required String domain,
   required bool isEnum,
@@ -57,7 +57,7 @@ class _ReferenceRecordDialog extends StatefulWidget {
     required this.nextOrder,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final ReferenceAdminActions actions;
   final String domain;
   final bool isEnum;
@@ -160,12 +160,12 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final title = widget.isEnum
-        ? strings.tKey(
+        ? strings(
             _isCreate
                 ? PlatformAdminKeys.referenceCreateEnumTitle
                 : PlatformAdminKeys.referenceEditEnumTitle,
           )
-        : strings.tKey(
+        : strings(
             _isCreate
                 ? PlatformAdminKeys.referenceCreateStatusTitle
                 : PlatformAdminKeys.referenceEditStatusTitle,
@@ -183,20 +183,20 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
               PlatformTextField(
                 key: const Key('reference-form-code'),
                 controller: _code,
-                label: strings.tKey(PlatformAdminKeys.taxonomyCode),
-                hint: strings.tKey(PlatformAdminKeys.referenceCodeHint),
+                label: strings(PlatformAdminKeys.taxonomyCode),
+                hint: strings(PlatformAdminKeys.referenceCodeHint),
                 helperText: _isCreate
-                    ? strings.tKey(PlatformAdminKeys.referenceCodeHelper)
+                    ? strings(PlatformAdminKeys.referenceCodeHelper)
                     : null,
                 enabled: _isCreate,
                 validator: (value) {
                   final code = value?.trim() ?? '';
                   if (code.isEmpty) {
-                    return strings.tKey(CommonKeys.validationRequiredField);
+                    return strings(CommonKeys.validationRequiredField);
                   }
                   if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$')
                       .hasMatch(code)) {
-                    return strings.tKey(
+                    return strings(
                       PlatformAdminKeys.referenceErrorCodeInvalid,
                     );
                   }
@@ -207,17 +207,17 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
               PlatformTextField(
                 key: const Key('reference-form-label-key'),
                 controller: _labelKey,
-                label: strings.tKey(PlatformAdminKeys.taxonomyLabelKey),
-                helperText: strings.tKey(
+                label: strings(PlatformAdminKeys.taxonomyLabelKey),
+                helperText: strings(
                   PlatformAdminKeys.referenceLabelKeyHelper,
                 ),
                 validator: (value) {
                   final labelKey = value?.trim() ?? '';
                   if (labelKey.isEmpty) {
-                    return strings.tKey(CommonKeys.validationRequiredField);
+                    return strings(CommonKeys.validationRequiredField);
                   }
                   if (RegExp(r'\s').hasMatch(labelKey)) {
-                    return strings.tKey(
+                    return strings(
                       PlatformAdminKeys.referenceErrorLabelKeyFormat,
                     );
                   }
@@ -227,7 +227,7 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
               const SizedBox(height: 12),
               PlatformDropdown<String>(
                 key: const Key('reference-form-tone'),
-                label: strings.tKey(PlatformAdminKeys.taxonomyTone),
+                label: strings(PlatformAdminKeys.taxonomyTone),
                 value: _tone,
                 items: <DropdownMenuItem<String>>[
                   for (final tone in referenceTones)
@@ -246,12 +246,12 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
               PlatformTextField(
                 key: const Key('reference-form-order'),
                 controller: _order,
-                label: strings.tKey(PlatformAdminKeys.taxonomyOrder),
+                label: strings(PlatformAdminKeys.taxonomyOrder),
                 keyboardType: TextInputType.number,
                 validator: (value) {
                   final order = int.tryParse(value?.trim() ?? '');
                   if (order == null || order < 0) {
-                    return strings.tKey(
+                    return strings(
                       PlatformAdminKeys.referenceErrorOrderInvalid,
                     );
                   }
@@ -267,17 +267,17 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
                     : (value) => setState(() => _selectable = value),
                 contentPadding: EdgeInsets.zero,
                 title: Text(
-                  strings.tKey(PlatformAdminKeys.taxonomySelectable),
+                  strings(PlatformAdminKeys.taxonomySelectable),
                   style: PtTheme.font(13, weight: FontWeight.w600),
                 ),
                 subtitle: Text(
-                  strings.tKey(PlatformAdminKeys.referenceSelectableHelper),
+                  strings(PlatformAdminKeys.referenceSelectableHelper),
                   style: PtTheme.caption,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                strings.tKey(PlatformAdminKeys.taxonomyVisibility),
+                strings(PlatformAdminKeys.taxonomyVisibility),
                 style: PtTheme.font(
                   12,
                   weight: FontWeight.w600,
@@ -286,7 +286,7 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
               ),
               const SizedBox(height: 6),
               Text(
-                strings.tKey(PlatformAdminKeys.referenceVisibleForHelper),
+                strings(PlatformAdminKeys.referenceVisibleForHelper),
                 style: PtTheme.caption,
               ),
               const SizedBox(height: 8),
@@ -295,13 +295,13 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
                 runSpacing: 8,
                 children: <Widget>[
                   PlatformMetadataChip(
-                    label: strings.tKey(CommonKeys.rolePlatformAdmin),
+                    label: strings(CommonKeys.rolePlatformAdmin),
                     icon: Icons.lock_outline_rounded,
                   ),
                   for (final client in referenceClients)
                     PlatformFilterChip(
                       key: Key('reference-form-client-$client'),
-                      label: strings.tKey(_clientLabelKey(client)),
+                      label: strings(_clientLabelKey(client)),
                       selected: _clients.contains(client),
                       onTap: _saving
                           ? () {}
@@ -336,12 +336,12 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
         ),
         actions: <Widget>[
           PlatformSecondaryButton(
-            label: strings.tKey(CommonKeys.buttonCancel),
+            label: strings(CommonKeys.buttonCancel),
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
           ),
           PlatformPrimaryButton(
             key: const Key('reference-form-save'),
-            label: strings.tKey(CommonKeys.buttonSave),
+            label: strings(CommonKeys.buttonSave),
             icon: Icons.check_rounded,
             isLoading: _saving,
             onPressed: _saving ? null : _submit,
@@ -352,18 +352,18 @@ class _ReferenceRecordDialogState extends State<_ReferenceRecordDialog> {
   }
 }
 
-String _toneLabel(UiMessageStrings strings, String tone) {
+String _toneLabel(UiStrings strings, String tone) {
   switch (tone) {
     case 'info':
-      return strings.tKey(PlatformAdminKeys.referenceToneInfo);
+      return strings(PlatformAdminKeys.referenceToneInfo);
     case 'success':
-      return strings.tKey(PlatformAdminKeys.referenceToneSuccess);
+      return strings(PlatformAdminKeys.referenceToneSuccess);
     case 'warning':
-      return strings.tKey(PlatformAdminKeys.referenceToneWarning);
+      return strings(PlatformAdminKeys.referenceToneWarning);
     case 'danger':
-      return strings.tKey(PlatformAdminKeys.referenceToneDanger);
+      return strings(PlatformAdminKeys.referenceToneDanger);
     default:
-      return strings.tKey(PlatformAdminKeys.referenceToneNeutral);
+      return strings(PlatformAdminKeys.referenceToneNeutral);
   }
 }
 

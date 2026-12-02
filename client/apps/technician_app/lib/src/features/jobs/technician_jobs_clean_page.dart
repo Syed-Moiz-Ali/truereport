@@ -151,7 +151,11 @@ class _TechnicianJobsCleanPageState
                   (value) => value.selectable,
                 ))
                   AppFilterChip(
-                    label: referenceStatusCodeLabel(statuses, record.code),
+                    label: referenceStatusCodeLabel(
+                      statuses,
+                      record.code,
+                      strings: UiStrings.of(context),
+                    ),
                     selected:
                         normalizeStatusCode(_status) ==
                         normalizeStatusCode(record.code),
@@ -408,7 +412,11 @@ class _TechnicianJobsCleanPageState
             normalizeStatusCode(_status) == normalizeStatusCode(record.code))
           JobsStatusFilter(
             code: record.code,
-            label: referenceStatusCodeLabel(statuses, record.code),
+            label: referenceStatusCodeLabel(
+              statuses,
+              record.code,
+              strings: t,
+            ),
             count: counts[normalizeStatusCode(record.code)] ?? 0,
             selected:
                 normalizeStatusCode(_status) ==

@@ -21,14 +21,14 @@ Future<void> showImpactDialog(
   final strings = ref.read(uiStringsProvider);
   await showPlatformDialog<void>(
     context: context,
-    title: strings.tKey(PlatformAdminKeys.dialogImpactTitle),
+    title: strings(PlatformAdminKeys.dialogImpactTitle),
     body: _ImpactBody(entityType: entityType, entityId: entityId),
     actionsBuilder: (dialogContext) => [
       PlatformSecondaryButton(
         label: ProviderScope.containerOf(
           dialogContext,
           listen: false,
-        ).read(uiStringsProvider).tKey(CommonKeys.buttonClose),
+        ).read(uiStringsProvider)(CommonKeys.buttonClose),
         onPressed: () => Navigator.of(dialogContext).pop(),
       ),
     ],
@@ -63,8 +63,8 @@ class _ImpactBody extends ConsumerWidget {
     return impact.when(
       loading: () => const PlatformLoadingView(),
       error: (error, stackTrace) => PlatformErrorView(
-        message: strings.tKey(CommonKeys.statusUnhealthy),
-        retryLabel: strings.tKey(CommonKeys.buttonRetry),
+        message: strings(CommonKeys.statusUnhealthy),
+        retryLabel: strings(CommonKeys.buttonRetry),
         onRetry: () =>
             ref.invalidate(impactProvider(ImpactKey(entityType, entityId))),
       ),
@@ -79,8 +79,8 @@ class _ImpactBody extends ConsumerWidget {
             children: [
               PlatformStatusChip(
                 status: data.blocked
-                    ? strings.tKey(CommonKeys.statusBlocked)
-                    : strings.tKey(CommonKeys.statusNotBlocked),
+                    ? strings(CommonKeys.statusBlocked)
+                    : strings(CommonKeys.statusNotBlocked),
               ),
               PlatformMetaPill(label: data.entityType, value: data.entityId),
             ],
@@ -91,19 +91,19 @@ class _ImpactBody extends ConsumerWidget {
             runSpacing: 8,
             children: [
               PlatformMetaPill(
-                label: strings.tKey(
+                label: strings(
                   PlatformAdminKeys.dialogImpactAffectedTemplates,
                 ),
                 value: '${data.affectedTemplates}',
               ),
               PlatformMetaPill(
-                label: strings.tKey(
+                label: strings(
                   PlatformAdminKeys.dialogImpactAffectedItems,
                 ),
                 value: '${data.affectedItems}',
               ),
               PlatformMetaPill(
-                label: strings.tKey(PlatformAdminKeys.dialogImpactAffectedJobs),
+                label: strings(PlatformAdminKeys.dialogImpactAffectedJobs),
                 value: '${data.affectedJobs}',
               ),
             ],
@@ -111,7 +111,7 @@ class _ImpactBody extends ConsumerWidget {
           if (data.templateCodes.isNotEmpty) ...[
             const SizedBox(height: 16),
             PlatformSectionHeader(
-              title: strings.tKey(
+              title: strings(
                 PlatformAdminKeys.dialogImpactAffectedTemplates,
               ),
             ),
@@ -128,7 +128,7 @@ class _ImpactBody extends ConsumerWidget {
           if (data.itemCodes.isNotEmpty) ...[
             const SizedBox(height: 16),
             PlatformSectionHeader(
-              title: strings.tKey(PlatformAdminKeys.dialogImpactAffectedItems),
+              title: strings(PlatformAdminKeys.dialogImpactAffectedItems),
             ),
             const SizedBox(height: 8),
             Wrap(

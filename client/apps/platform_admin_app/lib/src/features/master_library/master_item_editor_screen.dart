@@ -48,7 +48,7 @@ String _pickerValue(String stored, List<String> served) {
 /// in the served set, so a legacy value stays visible instead of being
 /// silently rewritten on open.
 List<DropdownMenuItem<String>> _codeItems({
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required Iterable<ReferenceRecord>? records,
   required List<String> codes,
   required String current,
@@ -79,13 +79,13 @@ List<String> _requiredStatusChoices(
 }
 
 String _resultLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   Iterable<ReferenceRecord>? records,
   String code,
 ) => referenceCodeLabel(strings, records, code);
 
 String _evidenceTypeLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   Iterable<ReferenceRecord>? records,
   String type,
 ) => referenceCodeLabel(strings, records, type);
@@ -202,16 +202,16 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
     return replaced.length <= 60 ? replaced : replaced.substring(0, 60);
   }
 
-  String? _validateCode(String? value, UiMessageStrings strings) {
+  String? _validateCode(String? value, UiStrings strings) {
     final text = (value ?? '').trim();
-    if (text.isEmpty) return strings.tKey(CommonKeys.validationRequired);
-    if (text.length > 60) return strings.tKey(CommonKeys.validationRequired);
+    if (text.isEmpty) return strings(CommonKeys.validationRequired);
+    if (text.length > 60) return strings(CommonKeys.validationRequired);
     return null;
   }
 
-  String? _validateRequired(String? value, UiMessageStrings strings) {
+  String? _validateRequired(String? value, UiStrings strings) {
     return (value ?? '').trim().isEmpty
-        ? strings.tKey(CommonKeys.validationRequired)
+        ? strings(CommonKeys.validationRequired)
         : null;
   }
 
@@ -228,7 +228,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
     _instructionFocus.requestFocus();
   }
 
-  UiMessageStrings get _strings => ref.read(uiStringsProvider);
+  UiStrings get _strings => ref.read(uiStringsProvider);
 
   Future<void> _save({required bool publish}) async {
     final strings = ref.read(uiStringsProvider);
@@ -310,8 +310,8 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
       _showSnack(
         context,
         publish
-            ? strings.tKey(PlatformAdminKeys.toastItemPublished)
-            : strings.tKey(PlatformAdminKeys.toastItemCreated),
+            ? strings(PlatformAdminKeys.toastItemPublished)
+            : strings(PlatformAdminKeys.toastItemCreated),
       );
       Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
@@ -397,7 +397,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
   }
 
   Widget _identityCard(
-    UiMessageStrings strings,
+    UiStrings strings,
     List<PlatformCategory> categories,
   ) {
     final fields = LayoutBuilder(
@@ -406,9 +406,9 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
         final code = PlatformTextField(
           key: const Key('item-code'),
           controller: _codeController,
-          label: strings.tKey(PlatformAdminKeys.fieldItemCode),
-          hint: strings.tKey(PlatformAdminKeys.fieldItemCode),
-          helperText: strings.tKey(PlatformAdminKeys.fieldItemCodeHelper),
+          label: strings(PlatformAdminKeys.fieldItemCode),
+          hint: strings(PlatformAdminKeys.fieldItemCode),
+          helperText: strings(PlatformAdminKeys.fieldItemCodeHelper),
           autofocus: true,
           textInputAction: TextInputAction.next,
           onChanged: (value) {
@@ -420,20 +420,20 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
         final category = FormField<String>(
           initialValue: _categoryId,
           validator: (value) => value == null || value.isEmpty
-              ? strings.tKey(CommonKeys.validationRequired)
+              ? strings(CommonKeys.validationRequired)
               : null,
           builder: (state) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               PlatformDropdown<String>(
-                label: strings.tKey(CommonKeys.labelCategory),
+                label: strings(CommonKeys.labelCategory),
                 value: state.value ?? '',
                 items: [
                   DropdownMenuItem(
                     value: '',
                     child: Text(
-                      strings.tKey(PlatformAdminKeys.fieldCategorySelect),
+                      strings(PlatformAdminKeys.fieldCategorySelect),
                     ),
                   ),
                   for (final category in categories)
@@ -485,8 +485,8 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemCreateIdentity),
-            subtitle: strings.tKey(PlatformAdminKeys.sectionItemCreateRequired),
+            title: strings(PlatformAdminKeys.sectionItemCreateIdentity),
+            subtitle: strings(PlatformAdminKeys.sectionItemCreateRequired),
           ),
           const SizedBox(height: 16),
           fields,
@@ -495,7 +495,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
     );
   }
 
-  Widget _contentCard(UiMessageStrings strings) {
+  Widget _contentCard(UiStrings strings) {
     return PlatformSectionCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -503,8 +503,8 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemCreateContent),
-            subtitle: strings.tKey(
+            title: strings(PlatformAdminKeys.sectionItemCreateContent),
+            subtitle: strings(
               PlatformAdminKeys.sectionItemCreateContentBody,
             ),
           ),
@@ -512,8 +512,8 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
           PlatformTextField(
             key: const Key('item-label'),
             controller: _labelController,
-            label: strings.tKey(PlatformAdminKeys.fieldItemLabelEn),
-            hint: strings.tKey(PlatformAdminKeys.fieldItemLabelEn),
+            label: strings(PlatformAdminKeys.fieldItemLabelEn),
+            hint: strings(PlatformAdminKeys.fieldItemLabelEn),
             textInputAction: TextInputAction.next,
             onFieldSubmitted: (_) => _instructionFocus.requestFocus(),
             validator: (value) => _validateRequired(value, strings),
@@ -522,9 +522,9 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
           PlatformTextField(
             key: const Key('item-instruction'),
             controller: _instructionController,
-            label: strings.tKey(PlatformAdminKeys.fieldItemInstructionEn),
-            hint: strings.tKey(PlatformAdminKeys.fieldItemInstructionEn),
-            helperText: strings.tKey(
+            label: strings(PlatformAdminKeys.fieldItemInstructionEn),
+            hint: strings(PlatformAdminKeys.fieldItemInstructionEn),
+            helperText: strings(
               PlatformAdminKeys.fieldItemInstructionHelper,
             ),
             maxLines: 4,
@@ -536,7 +536,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
     );
   }
 
-  Widget _optionalCard(UiMessageStrings strings) {
+  Widget _optionalCard(UiStrings strings) {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -546,15 +546,15 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
             final wide = constraints.maxWidth >= 640;
             final unit = PlatformTextField(
               controller: _unitController,
-              label: strings.tKey(PlatformAdminKeys.fieldItemMeasurementUnit),
-              hint: strings.tKey(PlatformAdminKeys.fieldItemMeasurementUnit),
-              helperText: strings.tKey(PlatformAdminKeys.fieldItemUnitHelper),
+              label: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
+              hint: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
+              helperText: strings(PlatformAdminKeys.fieldItemUnitHelper),
             );
             final sensor = PlatformTextField(
               controller: _sensorController,
-              label: strings.tKey(PlatformAdminKeys.fieldItemSensorTool),
-              hint: strings.tKey(PlatformAdminKeys.fieldItemSensorTool),
-              helperText: strings.tKey(PlatformAdminKeys.fieldItemSensorHelper),
+              label: strings(PlatformAdminKeys.fieldItemSensorTool),
+              hint: strings(PlatformAdminKeys.fieldItemSensorTool),
+              helperText: strings(PlatformAdminKeys.fieldItemSensorHelper),
             );
             if (!wide) {
               return Column(
@@ -579,17 +579,17 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
           runSpacing: 10,
           children: [
             _ToggleChip(
-              label: strings.tKey(PlatformAdminKeys.badgeSafetyCritical),
+              label: strings(PlatformAdminKeys.badgeSafetyCritical),
               selected: _safetyCritical,
               onTap: () => setState(() => _safetyCritical = !_safetyCritical),
             ),
             _ToggleChip(
-              label: strings.tKey(PlatformAdminKeys.fieldItemMultiPoint),
+              label: strings(PlatformAdminKeys.fieldItemMultiPoint),
               selected: _multiPoint,
               onTap: () => setState(() => _multiPoint = !_multiPoint),
             ),
             _ToggleChip(
-              label: strings.tKey(PlatformAdminKeys.fieldItemAllowFreeText),
+              label: strings(PlatformAdminKeys.fieldItemAllowFreeText),
               selected: _allowFreeTextNote,
               onTap: () =>
                   setState(() => _allowFreeTextNote = !_allowFreeTextNote),
@@ -613,7 +613,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
             onTap: () => setState(() => _advancedOpen = !_advancedOpen),
             borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 16, 18),
               child: Row(
                 children: [
                   const Icon(
@@ -628,14 +628,14 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          strings.tKey(
+                          strings(
                             PlatformAdminKeys.sectionItemCreateOptional,
                           ),
                           style: PtTheme.sectionTitle,
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          strings.tKey(
+                          strings(
                             PlatformAdminKeys.sectionItemCreateOptionalBody,
                           ),
                           style: PtTheme.bodyMuted,
@@ -666,7 +666,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
   }
 
   Widget _previewCard(
-    UiMessageStrings strings,
+    UiStrings strings,
     List<PlatformCategory> categories,
   ) {
     final code = _codeController.text.trim();
@@ -687,8 +687,8 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemCreatePreview),
-            subtitle: strings.tKey(
+            title: strings(PlatformAdminKeys.sectionItemCreatePreview),
+            subtitle: strings(
               PlatformAdminKeys.sectionItemCreatePreviewBody,
             ),
           ),
@@ -723,7 +723,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
                       ),
                     if (_safetyCritical)
                       _PreviewPill(
-                        label: strings.tKey(
+                        label: strings(
                           PlatformAdminKeys.badgeSafetyCritical,
                         ),
                         background: PtTheme.rose.withValues(alpha: 0.10),
@@ -734,7 +734,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
                 const SizedBox(height: 12),
                 Text(
                   label.isEmpty
-                      ? strings.tKey(PlatformAdminKeys.previewItemEmpty)
+                      ? strings(PlatformAdminKeys.previewItemEmpty)
                       : label,
                   style: PtTheme.font(
                     20,
@@ -759,7 +759,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        strings.tKey(PlatformAdminKeys.previewItemNoEvidence),
+                        strings(PlatformAdminKeys.previewItemNoEvidence),
                         style: PtTheme.caption,
                       ),
                     ),
@@ -773,7 +773,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
     );
   }
 
-  Widget _nextCard(UiMessageStrings strings) {
+  Widget _nextCard(UiStrings strings) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -805,7 +805,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  strings.tKey(PlatformAdminKeys.sectionItemCreateNext),
+                  strings(PlatformAdminKeys.sectionItemCreateNext),
                   style: PtTheme.font(
                     13,
                     weight: FontWeight.w700,
@@ -814,7 +814,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  strings.tKey(PlatformAdminKeys.sectionItemCreateNextBody),
+                  strings(PlatformAdminKeys.sectionItemCreateNextBody),
                   style: PtTheme.bodyMuted,
                 ),
               ],
@@ -825,7 +825,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
     );
   }
 
-  Widget _footer(UiMessageStrings strings) {
+  Widget _footer(UiStrings strings) {
     return Wrap(
       alignment: WrapAlignment.end,
       spacing: 10,
@@ -833,12 +833,12 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
       children: [
         PlatformSecondaryButton(
           key: const Key('item-create-draft'),
-          label: strings.tKey(PlatformAdminKeys.buttonItemCreateDraft),
+          label: strings(PlatformAdminKeys.buttonItemCreateDraft),
           onPressed: _saving ? null : () => _save(publish: false),
         ),
         PlatformPrimaryButton(
           key: const Key('item-create-publish'),
-          label: strings.tKey(PlatformAdminKeys.buttonItemCreatePublish),
+          label: strings(PlatformAdminKeys.buttonItemCreatePublish),
           isLoading: _saving,
           onPressed: _saving ? null : () => _save(publish: true),
         ),
@@ -850,7 +850,7 @@ class _CreateItemViewState extends ConsumerState<_CreateItemView> {
 class _CreateItemHeader extends StatelessWidget {
   const _CreateItemHeader({required this.strings});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -873,7 +873,7 @@ class _CreateItemHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  strings.tKey(PlatformAdminKeys.pageMasterLibraryHeading),
+                  strings(PlatformAdminKeys.pageMasterLibraryHeading),
                   style: PtTheme.font(
                     11,
                     weight: FontWeight.w700,
@@ -887,7 +887,7 @@ class _CreateItemHeader extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          strings.tKey(PlatformAdminKeys.pageItemCreateTitle),
+          strings(PlatformAdminKeys.pageItemCreateTitle),
           style: PtTheme.font(
             28,
             lineHeight: 34,
@@ -898,7 +898,7 @@ class _CreateItemHeader extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          strings.tKey(PlatformAdminKeys.pageItemCreateSubtitle),
+          strings(PlatformAdminKeys.pageItemCreateSubtitle),
           style: PtTheme.bodyMuted,
         ),
       ],
@@ -1110,10 +1110,10 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
     final strings = ref.read(uiStringsProvider);
     final confirmed = await showPlatformConfirmDialog(
       context: context,
-      title: strings.tKey(PlatformAdminKeys.buttonItemPublish),
+      title: strings(PlatformAdminKeys.buttonItemPublish),
       body:
-          '${strings.tKey(PlatformAdminKeys.buttonItemPublish)} · v${draft.versionNo}',
-      confirmLabel: strings.tKey(PlatformAdminKeys.buttonItemPublish),
+          '${strings(PlatformAdminKeys.buttonItemPublish)} Â· v${draft.versionNo}',
+      confirmLabel: strings(PlatformAdminKeys.buttonItemPublish),
     );
     if (!confirmed) return;
     setState(() => _publishing = true);
@@ -1122,7 +1122,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
           .read(platformConfigActionsProvider)
           .publishItem(widget.itemId, draft.id);
       if (!mounted) return;
-      _showSnack(context, strings.tKey(PlatformAdminKeys.toastItemPublished));
+      _showSnack(context, strings(PlatformAdminKeys.toastItemPublished));
       setState(() => _selectedVersionId = null);
       ref.invalidate(itemDetailProvider(widget.itemId));
     } catch (error) {
@@ -1141,9 +1141,9 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
     final strings = ref.read(uiStringsProvider);
     final confirmed = await showPlatformConfirmDialog(
       context: context,
-      title: strings.tKey(PlatformAdminKeys.buttonItemRetire),
-      body: strings.tKey(PlatformAdminKeys.dialogRetireConfirm),
-      confirmLabel: strings.tKey(PlatformAdminKeys.buttonRetire),
+      title: strings(PlatformAdminKeys.buttonItemRetire),
+      body: strings(PlatformAdminKeys.dialogRetireConfirm),
+      confirmLabel: strings(PlatformAdminKeys.buttonRetire),
       destructive: true,
     );
     if (!confirmed) return;
@@ -1151,7 +1151,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
     try {
       await ref.read(platformConfigActionsProvider).retireItem(item.id);
       if (!mounted) return;
-      _showSnack(context, strings.tKey(PlatformAdminKeys.toastItemRetired));
+      _showSnack(context, strings(PlatformAdminKeys.toastItemRetired));
       Navigator.of(context).maybePop();
     } catch (error) {
       if (!mounted) return;
@@ -1168,7 +1168,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
     return detailAsync.when(
       loading: () => _EditorShell(
         child: PlatformLoadingView(
-          message: strings.tKey(CommonKeys.stateLoading),
+          message: strings(CommonKeys.stateLoading),
         ),
       ),
       error: (error, _) => _EditorShell(
@@ -1181,7 +1181,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
         contextBar: PlatformContextBar(
           breadcrumbs: [
             ContextBreadcrumbItem(
-              label: strings.tKey(PlatformAdminKeys.pageMasterLibraryHeading),
+              label: strings(PlatformAdminKeys.pageMasterLibraryHeading),
               onTap: () => Navigator.of(context).maybePop(),
             ),
             ContextBreadcrumbItem(label: detail.item.code),
@@ -1216,8 +1216,8 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
         const SizedBox(height: 16),
         if (version == null)
           PlatformEmptyView(
-            title: strings.tKey(CommonKeys.emptyTitle),
-            actionLabel: strings.tKey(CommonKeys.buttonCreateDraft),
+            title: strings(CommonKeys.emptyTitle),
+            actionLabel: strings(CommonKeys.buttonCreateDraft),
             onAction: _creatingDraft ? null : _createDraft,
           )
         else ...[
@@ -1250,7 +1250,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
               ),
               const SizedBox(width: 4),
               Text(
-                strings.tKey(PlatformAdminKeys.pageMasterLibraryHeading),
+                strings(PlatformAdminKeys.pageMasterLibraryHeading),
                 style: PtTheme.font(
                   11,
                   weight: FontWeight.w700,
@@ -1344,7 +1344,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
                         DropdownMenuItem(
                           value: itemVersion.id,
                           child: Text(
-                            'v${itemVersion.versionNo} · ${checklistStatusLabel(ref, itemVersion.status)}',
+                            'v${itemVersion.versionNo} Â· ${checklistStatusLabel(ref, itemVersion.status)}',
                           ),
                         ),
                     ],
@@ -1358,7 +1358,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
               ),
             if (item.status != 'RETIRED')
               PlatformSecondaryButton(
-                label: strings.tKey(PlatformAdminKeys.buttonItemRetire),
+                label: strings(PlatformAdminKeys.buttonItemRetire),
                 icon: Icons.archive_outlined,
                 destructive: true,
                 onPressed: _retiring ? null : () => _retire(item),
@@ -1391,7 +1391,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.alertVersionImmutable),
+                  strings(PlatformAdminKeys.alertVersionImmutable),
                   style: PtTheme.font(
                     13,
                     lineHeight: 19,
@@ -1407,7 +1407,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: PlatformSecondaryButton(
-                label: strings.tKey(CommonKeys.buttonCreateDraft),
+                label: strings(CommonKeys.buttonCreateDraft),
                 icon: Icons.add_rounded,
                 onPressed: _creatingDraft ? null : _createDraft,
               ),
@@ -1419,21 +1419,21 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
   }
 
   List<String> _stepTitles(dynamic strings) => [
-    strings.tKey(PlatformAdminKeys.stepItemBasics),
-    strings.tKey(PlatformAdminKeys.stepItemContent),
-    strings.tKey(PlatformAdminKeys.stepItemIssueOptions),
-    strings.tKey(PlatformAdminKeys.stepItemEvidence),
-    strings.tKey(PlatformAdminKeys.stepItemMeasurements),
-    strings.tKey(PlatformAdminKeys.stepItemReview),
+    strings(PlatformAdminKeys.stepItemBasics),
+    strings(PlatformAdminKeys.stepItemContent),
+    strings(PlatformAdminKeys.stepItemIssueOptions),
+    strings(PlatformAdminKeys.stepItemEvidence),
+    strings(PlatformAdminKeys.stepItemMeasurements),
+    strings(PlatformAdminKeys.stepItemReview),
   ];
 
   List<String> _stepHelps(dynamic strings) => [
-    strings.tKey(PlatformAdminKeys.helpStepBasics),
-    strings.tKey(PlatformAdminKeys.helpStepContent),
-    strings.tKey(PlatformAdminKeys.helpStepIssueOptions),
-    strings.tKey(PlatformAdminKeys.helpStepEvidence),
-    strings.tKey(PlatformAdminKeys.helpStepMeasurements),
-    strings.tKey(PlatformAdminKeys.helpStepReview),
+    strings(PlatformAdminKeys.helpStepBasics),
+    strings(PlatformAdminKeys.helpStepContent),
+    strings(PlatformAdminKeys.helpStepIssueOptions),
+    strings(PlatformAdminKeys.helpStepEvidence),
+    strings(PlatformAdminKeys.helpStepMeasurements),
+    strings(PlatformAdminKeys.helpStepReview),
   ];
 
   /// Inline per-step validity on persisted state. Content requires saved
@@ -1472,7 +1472,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Text(
-            strings.tArgsKey(PlatformAdminKeys.stepCounter, {
+            strings(PlatformAdminKeys.stepCounter, {
               'current': _step + 1,
               'total': titles.length,
             }),
@@ -1491,9 +1491,14 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
           connectorThickness: 1,
           stepIconHeight: 32,
           stepIconWidth: 32,
-          stepIconMargin: const EdgeInsets.only(right: 12),
+          stepIconMargin: Directionality.of(context) == TextDirection.rtl
+              ? const EdgeInsets.only(left: 12)
+              : const EdgeInsets.only(right: 12),
           headerPadding: const EdgeInsets.symmetric(vertical: 4),
-          contentPadding: const EdgeInsets.only(left: 44, bottom: 8),
+          contentPadding: const EdgeInsetsDirectional.only(
+            start: 44,
+            bottom: 8,
+          ),
           onStepTapped: (index) {
             if (index != _step) setState(() => _step = index);
           },
@@ -1509,7 +1514,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
                   if (_step > 0)
                     PlatformSecondaryButton(
                       key: const Key('stepper-back'),
-                      label: strings.tKey(CommonKeys.buttonPrevious),
+                      label: strings(CommonKeys.buttonPrevious),
                       onPressed: _savingStep
                           ? null
                           : () => setState(() => _step--),
@@ -1517,7 +1522,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
                   if (editable && !isLast)
                     PlatformSecondaryButton(
                       key: const Key('stepper-save-draft'),
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.buttonItemSaveDraft,
                       ),
                       onPressed: _savingStep ? null : _saveCurrentStep,
@@ -1525,7 +1530,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
                   if (!isLast)
                     PlatformPrimaryButton(
                       key: const Key('stepper-next'),
-                      label: strings.tKey(CommonKeys.buttonNext),
+                      label: strings(CommonKeys.buttonNext),
                       onPressed: valid ? () => setState(() => _step++) : null,
                     ),
                 ],
@@ -1568,7 +1573,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
       case 0:
         return configAsync.when(
           loading: () => PlatformLoadingView(
-            message: strings.tKey(CommonKeys.stateLoading),
+            message: strings(CommonKeys.stateLoading),
           ),
           error: (error, _) => PlatformErrorView(
             message: _failureMessage(error),
@@ -1611,7 +1616,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
             if (!_stepValid(1, version)) ...[
               const SizedBox(height: 8),
               Text(
-                strings.tKey(CommonKeys.validationRequired),
+                strings(CommonKeys.validationRequired),
                 style: PtTheme.font(
                   12,
                   lineHeight: 16,
@@ -1625,7 +1630,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
       case 2:
         return configAsync.when(
           loading: () => PlatformLoadingView(
-            message: strings.tKey(CommonKeys.stateLoading),
+            message: strings(CommonKeys.stateLoading),
           ),
           error: (error, _) => PlatformErrorView(
             message: _failureMessage(error),
@@ -1653,7 +1658,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
       case 3:
         return configAsync.when(
           loading: () => PlatformLoadingView(
-            message: strings.tKey(CommonKeys.stateLoading),
+            message: strings(CommonKeys.stateLoading),
           ),
           error: (error, _) => PlatformErrorView(
             message: _failureMessage(error),
@@ -1680,7 +1685,7 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
       case 4:
         return configAsync.when(
           loading: () => PlatformLoadingView(
-            message: strings.tKey(CommonKeys.stateLoading),
+            message: strings(CommonKeys.stateLoading),
           ),
           error: (error, _) => PlatformErrorView(
             message: _failureMessage(error),
@@ -1713,8 +1718,8 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
     final draft = detail.draftVersion;
     if (draft == null) {
       return PlatformEmptyView(
-        title: strings.tKey(CommonKeys.emptyTitle),
-        actionLabel: strings.tKey(CommonKeys.buttonCreateDraft),
+        title: strings(CommonKeys.emptyTitle),
+        actionLabel: strings(CommonKeys.buttonCreateDraft),
         onAction: _creatingDraft ? null : _createDraft,
       );
     }
@@ -1725,11 +1730,11 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
       children: [
         configAsync.when(
           loading: () => PlatformLoadingView(
-            message: strings.tKey(CommonKeys.stateLoading),
+            message: strings(CommonKeys.stateLoading),
           ),
           error: (error, _) => PlatformErrorView(
             message: _failureMessage(error),
-            retryLabel: strings.tKey(CommonKeys.buttonRetry),
+            retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(itemConfigProvider(key)),
           ),
           data: (config) {
@@ -1774,27 +1779,27 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
                   ),
                   const SizedBox(height: 8),
                   _ReviewRow(
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.fieldItemMeasurementUnit,
                     ),
                     value: config.metadata.measurementUnit.isEmpty
-                        ? '�'
+                        ? 'ï¿½'
                         : config.metadata.measurementUnit,
                   ),
                   _ReviewRow(
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.sectionItemIssueFields,
                     ),
                     value: '${config.issueFields.length}',
                   ),
                   _ReviewRow(
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.sectionItemEvidenceRules,
                     ),
                     value: '${config.evidenceRules.length}',
                   ),
                   _ReviewRow(
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.sectionItemMeasurementBands,
                     ),
                     value: '${config.measurementBands.length}',
@@ -1811,17 +1816,17 @@ class _EditItemViewState extends ConsumerState<_EditItemView> {
           runSpacing: 10,
           children: [
             PlatformSecondaryButton(
-              label: strings.tKey(PlatformAdminKeys.buttonItemSaveDraft),
+              label: strings(PlatformAdminKeys.buttonItemSaveDraft),
               icon: Icons.note_add_outlined,
               onPressed: _creatingDraft ? null : () => _ensureDraft(detail),
             ),
             PlatformSecondaryButton(
-              label: strings.tKey(PlatformAdminKeys.textNeedsTranslation),
+              label: strings(PlatformAdminKeys.textNeedsTranslation),
               icon: Icons.translate_rounded,
               onPressed: () => context.go('/profile/languages'),
             ),
             PlatformPrimaryButton(
-              label: strings.tKey(PlatformAdminKeys.buttonPublish),
+              label: strings(PlatformAdminKeys.buttonPublish),
               icon: Icons.publish_rounded,
               isLoading: _publishing,
               onPressed: _publishing ? null : () => _publish(draft),
@@ -1942,7 +1947,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemBasics),
+            title: strings(PlatformAdminKeys.sectionItemBasics),
           ),
           const SizedBox(height: 12),
           LayoutBuilder(
@@ -1957,14 +1962,14 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                   for (final field in <Widget>[
                     PlatformTextField(
                       controller: _unit,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldItemMeasurementUnit,
                       ),
                       enabled: widget.editable,
                     ),
                     PlatformTextField(
                       controller: _sensor,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldItemSensorTool,
                       ),
                       enabled: widget.editable,
@@ -1987,7 +1992,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
               tilePadding: const EdgeInsets.symmetric(horizontal: 14),
               childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
               title: Text(
-                strings.tKey(PlatformAdminKeys.sectionItemAdvanced),
+                strings(PlatformAdminKeys.sectionItemAdvanced),
                 style: PtTheme.font(
                   14,
                   weight: FontWeight.w700,
@@ -2008,14 +2013,14 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                           PlatformTextField(
                             key: const Key('item-standard-spec-edit'),
                             controller: _standardSpec,
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.fieldItemStandardSpecEn,
                             ),
                             enabled: widget.editable,
                           ),
                           PlatformTextField(
                             controller: _maxTyreAge,
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.fieldItemMaxTyreAge,
                             ),
                             enabled: widget.editable,
@@ -2023,7 +2028,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                           ),
                           PlatformTextField(
                             controller: _sortOrder,
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.fieldCategoryOrder,
                             ),
                             enabled: widget.editable,
@@ -2031,7 +2036,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                           ),
                           PlatformTextField(
                             controller: _guideImage,
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.sectionItemGuideImage,
                             ),
                             enabled: widget.editable,
@@ -2057,7 +2062,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                 children: [
                   for (final field in <Widget>[
                     _SwitchTile(
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.badgeSafetyCritical,
                       ),
                       value: _safetyCritical,
@@ -2066,7 +2071,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                           setState(() => _safetyCritical = value),
                     ),
                     _SwitchTile(
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldItemMultiPoint,
                       ),
                       value: _multiPoint,
@@ -2074,7 +2079,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                       onChanged: (value) => setState(() => _multiPoint = value),
                     ),
                     _SwitchTile(
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldItemAllowFreeText,
                       ),
                       value: _allowFreeText,
@@ -2092,7 +2097,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: PlatformSecondaryButton(
-              label: strings.tKey(CommonKeys.buttonSave),
+              label: strings(CommonKeys.buttonSave),
               isLoading: _saving,
               onPressed: widget.editable && !_saving
                   ? () => _save(strings)
@@ -2173,20 +2178,20 @@ class _SourceContentSectionState extends ConsumerState<_SourceContentSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.stepItemContent),
+            title: strings(PlatformAdminKeys.stepItemContent),
           ),
           const SizedBox(height: 12),
           PlatformTextField(
             key: const Key('item-edit-label'),
             controller: _label,
-            label: strings.tKey(PlatformAdminKeys.fieldItemLabelEn),
+            label: strings(PlatformAdminKeys.fieldItemLabelEn),
             enabled: widget.editable,
           ),
           const SizedBox(height: 12),
           PlatformTextField(
             key: const Key('item-edit-instruction'),
             controller: _instruction,
-            label: strings.tKey(PlatformAdminKeys.fieldItemInstructionEn),
+            label: strings(PlatformAdminKeys.fieldItemInstructionEn),
             enabled: widget.editable,
             maxLines: 5,
           ),
@@ -2194,7 +2199,7 @@ class _SourceContentSectionState extends ConsumerState<_SourceContentSection> {
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: PlatformSecondaryButton(
-              label: strings.tKey(CommonKeys.buttonSave),
+              label: strings(CommonKeys.buttonSave),
               isLoading: _saving,
               onPressed: widget.editable && !_saving ? _save : null,
             ),
@@ -2308,7 +2313,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
     final strings = ref.read(uiStringsProvider);
     if (_forms.any((form) => form.hasInvalidDuration)) {
       setState(
-        () => _error = strings.tKey(
+        () => _error = strings(
           PlatformAdminKeys.evidenceRulesInvalidDuration,
         ),
       );
@@ -2333,7 +2338,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
       final invalidRules =
           error is AppFailure && error.code == 'EVIDENCE_RULES_INVALID';
       setState(
-        () => _error = strings.tKey(
+        () => _error = strings(
           invalidRules
               ? PlatformAdminKeys.evidenceRulesInvalidDuration
               : PlatformAdminKeys.evidenceRulesSaveFailed,
@@ -2354,7 +2359,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemEvidenceRules),
+            title: strings(PlatformAdminKeys.sectionItemEvidenceRules),
           ),
           const SizedBox(height: 12),
           for (var index = 0; index < _forms.length; index++) ...[
@@ -2383,7 +2388,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
             runSpacing: 10,
             children: [
               PlatformSecondaryButton(
-                label: strings.tKey(PlatformAdminKeys.buttonItemAdd),
+                label: strings(PlatformAdminKeys.buttonItemAdd),
                 icon: Icons.add_rounded,
                 onPressed: widget.editable && selectableResults.isNotEmpty
                     ? () => setState(
@@ -2404,7 +2409,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                     : null,
               ),
               PlatformPrimaryButton(
-                label: strings.tKey(CommonKeys.buttonSave),
+                label: strings(CommonKeys.buttonSave),
                 isLoading: _saving,
                 onPressed: widget.editable && !_saving ? _save : null,
               ),
@@ -2452,7 +2457,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                     opacity: widget.editable ? 1 : 0.6,
                     child: PlatformDropdown<String>(
                       key: Key('evidence-rule-result-$index'),
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.checklistEditorEvidenceResult,
                       ),
                       value: resultValue,
@@ -2473,7 +2478,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: strings.tKey(CommonKeys.buttonDelete),
+                tooltip: strings(CommonKeys.buttonDelete),
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   size: 18,
@@ -2501,7 +2506,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                   for (final field in <Widget>[
                     PlatformTextField(
                       controller: form.minPhotos,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldEvidenceMinPhotos,
                       ),
                       enabled: widget.editable,
@@ -2509,7 +2514,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                     ),
                     PlatformTextField(
                       controller: form.minVideos,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldEvidenceMinVideos,
                       ),
                       enabled: widget.editable,
@@ -2518,7 +2523,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                     ),
                     PlatformTextField(
                       controller: form.minNotes,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldEvidenceMinNotes,
                       ),
                       enabled: widget.editable,
@@ -2530,7 +2535,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                         opacity: widget.editable ? 1 : 0.6,
                         child: PlatformDropdown<String>(
                           key: Key('evidence-rule-type-$index'),
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.fieldEvidenceRequiredEvidenceType,
                           ),
                           value: form.requiredEvidenceType,
@@ -2564,7 +2569,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
           if (isVideo) ...[
             const SizedBox(height: 10),
             Text(
-              strings.tKey(PlatformAdminKeys.fieldEvidenceDurationHelper),
+              strings(PlatformAdminKeys.fieldEvidenceDurationHelper),
               style: PtTheme.font(11.5, color: PtTheme.muted, lineHeight: 16),
             ),
             const SizedBox(height: 8),
@@ -2581,7 +2586,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                       PlatformTextField(
                         key: Key('evidence-min-duration-$index'),
                         controller: form.minDuration,
-                        label: strings.tKey(
+                        label: strings(
                           PlatformAdminKeys.fieldEvidenceMinDuration,
                         ),
                         enabled: widget.editable,
@@ -2590,7 +2595,7 @@ class _EvidenceRulesSectionState extends ConsumerState<_EvidenceRulesSection> {
                       PlatformTextField(
                         key: Key('evidence-max-duration-$index'),
                         controller: form.maxDuration,
-                        label: strings.tKey(
+                        label: strings(
                           PlatformAdminKeys.fieldEvidenceMaxDuration,
                         ),
                         enabled: widget.editable,
@@ -2746,7 +2751,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemIssueFields),
+            title: strings(PlatformAdminKeys.sectionItemIssueFields),
           ),
           const SizedBox(height: 12),
           for (var index = 0; index < _forms.length; index++) ...[
@@ -2766,7 +2771,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
             runSpacing: 10,
             children: [
               PlatformSecondaryButton(
-                label: strings.tKey(PlatformAdminKeys.buttonItemAdd),
+                label: strings(PlatformAdminKeys.buttonItemAdd),
                 icon: Icons.add_rounded,
                 onPressed: widget.editable && inputTypes.isNotEmpty
                     ? () => setState(
@@ -2782,7 +2787,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                     : null,
               ),
               PlatformPrimaryButton(
-                label: strings.tKey(CommonKeys.buttonSave),
+                label: strings(CommonKeys.buttonSave),
                 isLoading: _saving,
                 onPressed: widget.editable && !_saving ? _save : null,
               ),
@@ -2829,13 +2834,13 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
               Expanded(
                 child: PlatformTextField(
                   controller: form.fieldCode,
-                  label: strings.tKey(PlatformAdminKeys.fieldIssueCode),
+                  label: strings(PlatformAdminKeys.fieldIssueCode),
                   enabled: widget.editable,
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: strings.tKey(CommonKeys.buttonDelete),
+                tooltip: strings(CommonKeys.buttonDelete),
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   size: 18,
@@ -2864,7 +2869,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                     PlatformTextField(
                       key: const Key('issue-field-label'),
                       controller: form.label,
-                      label: strings.tKey(PlatformAdminKeys.fieldItemLabelEn),
+                      label: strings(PlatformAdminKeys.fieldItemLabelEn),
                       enabled: widget.editable,
                     ),
                     IgnorePointer(
@@ -2873,7 +2878,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                         opacity: widget.editable ? 1 : 0.6,
                         child: PlatformDropdown<String>(
                           key: Key('issue-field-input-type-$index'),
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.fieldIssueInputType,
                           ),
                           value: _pickerValue(form.inputType, inputTypes),
@@ -2896,12 +2901,12 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                       child: Opacity(
                         opacity: widget.editable ? 1 : 0.6,
                         child: PlatformDropdown<String>(
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.fieldIssueOptionSet,
                           ),
                           value: form.optionSetCode,
                           items: [
-                            const DropdownMenuItem(value: '', child: Text('—')),
+                            const DropdownMenuItem(value: '', child: Text('â€”')),
                             for (final optionSet in widget.optionSets)
                               DropdownMenuItem(
                                 value: optionSet.code,
@@ -2924,7 +2929,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                     ),
                     PlatformTextField(
                       controller: form.minValue,
-                      label: strings.tKey(PlatformAdminKeys.fieldMeasureMin),
+                      label: strings(PlatformAdminKeys.fieldMeasureMin),
                       enabled: widget.editable,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -2932,7 +2937,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                     ),
                     PlatformTextField(
                       controller: form.maxValue,
-                      label: strings.tKey(PlatformAdminKeys.fieldMeasureMax),
+                      label: strings(PlatformAdminKeys.fieldMeasureMax),
                       enabled: widget.editable,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -2940,7 +2945,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                     ),
                     PlatformTextField(
                       controller: form.decimalPlaces,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldIssueDecimalPlaces,
                       ),
                       enabled: widget.editable,
@@ -2948,21 +2953,21 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
                     ),
                     PlatformTextField(
                       controller: form.dependsOnFieldCode,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldIssueDependsOn,
                       ),
                       enabled: widget.editable,
                     ),
                     PlatformTextField(
                       controller: form.dependsOnValueCode,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldIssueDependsOnValue,
                       ),
                       enabled: widget.editable,
                     ),
                     PlatformTextField(
                       controller: form.sortOrder,
-                      label: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+                      label: strings(PlatformAdminKeys.fieldCategoryOrder),
                       enabled: widget.editable,
                       keyboardType: TextInputType.number,
                     ),
@@ -2977,7 +2982,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
               selectedOptionSet.values.isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
-              strings.tKey(PlatformAdminKeys.fieldIssueAllowedValues),
+              strings(PlatformAdminKeys.fieldIssueAllowedValues),
               style: PtTheme.font(
                 12,
                 weight: FontWeight.w700,
@@ -3017,20 +3022,20 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               _SwitchTile(
-                label: strings.tKey(CommonKeys.validationRequired),
+                label: strings(CommonKeys.validationRequired),
                 value: form.required,
                 enabled: widget.editable,
                 onChanged: (value) => setState(() => form.required = value),
               ),
               _SwitchTile(
-                label: strings.tKey(PlatformAdminKeys.fieldIssueAllowMultiple),
+                label: strings(PlatformAdminKeys.fieldIssueAllowMultiple),
                 value: form.allowMultiple,
                 enabled: widget.editable,
                 onChanged: (value) =>
                     setState(() => form.allowMultiple = value),
               ),
               _SwitchTile(
-                label: strings.tKey(PlatformAdminKeys.fieldItemAllowFreeText),
+                label: strings(PlatformAdminKeys.fieldItemAllowFreeText),
                 value: form.allowFreeText,
                 enabled: widget.editable,
                 onChanged: (value) =>
@@ -3040,7 +3045,7 @@ class _IssueFieldsSectionState extends ConsumerState<_IssueFieldsSection> {
           ),
           const SizedBox(height: 10),
           Text(
-            strings.tKey(PlatformAdminKeys.fieldIssueRequiredForStatuses),
+            strings(PlatformAdminKeys.fieldIssueRequiredForStatuses),
             style: PtTheme.font(
               12,
               weight: FontWeight.w700,
@@ -3263,7 +3268,7 @@ class _MeasurementBandsSectionState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.sectionItemMeasurementBands),
+            title: strings(PlatformAdminKeys.sectionItemMeasurementBands),
           ),
           const SizedBox(height: 12),
           for (var index = 0; index < _forms.length; index++) ...[
@@ -3283,7 +3288,7 @@ class _MeasurementBandsSectionState
             runSpacing: 10,
             children: [
               PlatformSecondaryButton(
-                label: strings.tKey(PlatformAdminKeys.buttonItemAdd),
+                label: strings(PlatformAdminKeys.buttonItemAdd),
                 icon: Icons.add_rounded,
                 onPressed:
                     widget.editable &&
@@ -3311,7 +3316,7 @@ class _MeasurementBandsSectionState
                     : null,
               ),
               PlatformPrimaryButton(
-                label: strings.tKey(CommonKeys.buttonSave),
+                label: strings(CommonKeys.buttonSave),
                 isLoading: _saving,
                 onPressed: widget.editable && !_saving ? _save : null,
               ),
@@ -3346,13 +3351,13 @@ class _MeasurementBandsSectionState
               Expanded(
                 child: PlatformTextField(
                   controller: form.fieldCode,
-                  label: strings.tKey(PlatformAdminKeys.fieldIssueCode),
+                  label: strings(PlatformAdminKeys.fieldIssueCode),
                   enabled: widget.editable,
                 ),
               ),
               const SizedBox(width: 8),
               IconButton(
-                tooltip: strings.tKey(CommonKeys.buttonDelete),
+                tooltip: strings(CommonKeys.buttonDelete),
                 icon: const Icon(
                   Icons.delete_outline_rounded,
                   size: 18,
@@ -3380,7 +3385,7 @@ class _MeasurementBandsSectionState
                   for (final field in <Widget>[
                     PlatformTextField(
                       controller: form.unitCode,
-                      label: strings.tKey(
+                      label: strings(
                         PlatformAdminKeys.fieldItemMeasurementUnit,
                       ),
                       enabled: widget.editable,
@@ -3391,7 +3396,7 @@ class _MeasurementBandsSectionState
                         opacity: widget.editable ? 1 : 0.6,
                         child: PlatformDropdown<String>(
                           key: Key('band-direction-$index'),
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.fieldMeasureDirection,
                           ),
                           value: _pickerValue(form.direction, directions),
@@ -3411,7 +3416,7 @@ class _MeasurementBandsSectionState
                     ),
                     PlatformTextField(
                       controller: form.minValue,
-                      label: strings.tKey(PlatformAdminKeys.fieldMeasureMin),
+                      label: strings(PlatformAdminKeys.fieldMeasureMin),
                       enabled: widget.editable,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -3419,7 +3424,7 @@ class _MeasurementBandsSectionState
                     ),
                     PlatformTextField(
                       controller: form.maxValue,
-                      label: strings.tKey(PlatformAdminKeys.fieldMeasureMax),
+                      label: strings(PlatformAdminKeys.fieldMeasureMax),
                       enabled: widget.editable,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -3431,7 +3436,7 @@ class _MeasurementBandsSectionState
                         opacity: widget.editable ? 1 : 0.6,
                         child: PlatformDropdown<String>(
                           key: Key('band-result-$index'),
-                          label: strings.tKey(CommonKeys.tableStatus),
+                          label: strings(CommonKeys.tableStatus),
                           value: _pickerValue(
                             form.resultCode,
                             selectableResults,
@@ -3456,12 +3461,12 @@ class _MeasurementBandsSectionState
                     PlatformTextField(
                       key: const Key('band-label'),
                       controller: form.label,
-                      label: strings.tKey(PlatformAdminKeys.fieldItemLabelEn),
+                      label: strings(PlatformAdminKeys.fieldItemLabelEn),
                       enabled: widget.editable,
                     ),
                     PlatformTextField(
                       controller: form.sortOrder,
-                      label: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+                      label: strings(PlatformAdminKeys.fieldCategoryOrder),
                       enabled: widget.editable,
                       keyboardType: TextInputType.number,
                     ),

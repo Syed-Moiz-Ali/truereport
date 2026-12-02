@@ -52,8 +52,8 @@ class ChecklistPageFrame extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PlatformPageHeader(
-              title: strings.tKey(PlatformAdminKeys.pageChecklistTitle),
-              subtitle: strings.tKey(PlatformAdminKeys.pageChecklistHelper),
+              title: strings(PlatformAdminKeys.pageChecklistTitle),
+              subtitle: strings(PlatformAdminKeys.pageChecklistHelper),
               actions: actions,
             ),
             const SizedBox(height: 16),
@@ -123,7 +123,7 @@ class _ChecklistCatalogSnapshot extends ConsumerWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  strings.tKey(
+                  strings(
                     PlatformAdminKeys.checklistCatalogSnapshotExplanation,
                   ),
                   style: PtTheme.font(
@@ -145,24 +145,24 @@ class _ChecklistCatalogSnapshot extends ConsumerWidget {
               final tiles = [
                 _SnapshotTile(
                   icon: Icons.checklist_rounded,
-                  label: strings.tKey(PlatformAdminKeys.tabChecklistItems),
-                  value: itemsCount != null ? '$itemsCount' : '—',
+                  label: strings(PlatformAdminKeys.tabChecklistItems),
+                  value: itemsCount != null ? '$itemsCount' : 'â€”',
                   color: PtTheme.deepGreen,
                   onTap: () => context.go('/checklist/items'),
                 ),
                 _SnapshotTile(
                   icon: Icons.folder_outlined,
-                  label: strings.tKey(PlatformAdminKeys.tabChecklistCategories),
-                  value: categoriesCount != null ? '$categoriesCount' : '—',
+                  label: strings(PlatformAdminKeys.tabChecklistCategories),
+                  value: categoriesCount != null ? '$categoriesCount' : 'â€”',
                   color: PtTheme.deepGreen,
                   onTap: () => context.go('/checklist/categories'),
                 ),
                 _SnapshotTile(
                   icon: Icons.tune_rounded,
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.tabChecklistIssueOptions,
                   ),
-                  value: optionsCount != null ? '$optionsCount' : '—',
+                  value: optionsCount != null ? '$optionsCount' : 'â€”',
                   color: PtTheme.darkNavText,
                   onTap: () => context.go('/checklist/option-sets'),
                 ),
@@ -171,12 +171,12 @@ class _ChecklistCatalogSnapshot extends ConsumerWidget {
                   icon: isHealthy
                       ? Icons.check_circle_outline_rounded
                       : Icons.warning_amber_rounded,
-                  label: strings.tKey(PlatformAdminKeys.tabChecklistHealth),
+                  label: strings(PlatformAdminKeys.tabChecklistHealth),
                   value: health == null
-                      ? '—'
+                      ? 'â€”'
                       : (isHealthy
-                            ? strings.tKey(CommonKeys.statusHealthy)
-                            : strings.tArgsKey(
+                            ? strings(CommonKeys.statusHealthy)
+                            : strings(
                                 PlatformAdminKeys.checklistIssuesCount,
                                 {'count': healthIssues},
                               )),

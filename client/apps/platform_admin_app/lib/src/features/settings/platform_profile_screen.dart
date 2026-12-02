@@ -16,7 +16,7 @@ import 'settings_primitives.dart';
 import 'settings_tokens.dart';
 
 /// Platform Profile: who you are, what you can change, and where the admin
-/// destinations live — in that order.
+/// destinations live â€” in that order.
 ///
 /// Deliberately not a dashboard: no giant counters here. The health signal is a
 /// row in Administration, account actions sit in the Account list (password,
@@ -59,7 +59,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
       _showToast(
         ref
             .read(uiStringsProvider)
-            .tKey(PlatformAdminKeys.pageProfilePasswordSuccess),
+            (PlatformAdminKeys.pageProfilePasswordSuccess),
       );
     }
   }
@@ -85,7 +85,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
       final result = await ref.read(platformConfigActionsProvider).seed();
       if (!mounted) return;
       _showToast(
-        strings.tArgsKey(PlatformAdminKeys.toastSeedSuccess, <String, Object?>{
+        strings(PlatformAdminKeys.toastSeedSuccess, <String, Object?>{
           'created': result.created,
           'skipped': result.skipped,
         }),
@@ -93,7 +93,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
     } on Object {
       if (!mounted) return;
       _showToast(
-        strings.tKey(PlatformAdminKeys.toastSeedFailed),
+        strings(PlatformAdminKeys.toastSeedFailed),
         isError: true,
       );
     } finally {
@@ -119,7 +119,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
                 const _IdentityCard(),
                 const SizedBox(height: 26),
                 DeckGroupLabel(
-                  label: strings.tKey(PlatformAdminKeys.pageProfileAccount),
+                  label: strings(PlatformAdminKeys.pageProfileAccount),
                 ),
                 const SizedBox(height: 10),
                 _ProfileCard(
@@ -133,13 +133,13 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
                 ),
                 const SizedBox(height: 24),
                 DeckGroupLabel(
-                  label: strings.tKey(PlatformAdminKeys.pageProfilePreferences),
+                  label: strings(PlatformAdminKeys.pageProfilePreferences),
                 ),
                 const SizedBox(height: 10),
                 _ProfileCard(children: [_PreferenceRows(strings: strings)]),
                 const SizedBox(height: 24),
                 DeckGroupLabel(
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.pageProfileAdministration,
                   ),
                 ),
@@ -147,7 +147,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
                 _ProfileCard(children: [_AdminRows(strings: strings)]),
                 const SizedBox(height: 24),
                 DeckGroupLabel(
-                  label: strings.tKey(PlatformAdminKeys.pageProfileAdvanced),
+                  label: strings(PlatformAdminKeys.pageProfileAdvanced),
                 ),
                 const SizedBox(height: 10),
                 _ProfileCard(
@@ -155,7 +155,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
                     _SeedRow(
                       strings: strings,
                       trailing: DeckButton(
-                        label: strings.tKey(
+                        label: strings(
                           PlatformAdminKeys.buttonSeedLoadDefault,
                         ),
                         icon: Icons.cloud_download_outlined,
@@ -177,7 +177,7 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
                   child: DeckToast(
                     message: _toastMessage!,
                     isError: _toastError,
-                    dismissLabel: strings.tKey(CommonKeys.buttonClose),
+                    dismissLabel: strings(CommonKeys.buttonClose),
                     onDismiss: () => setState(() => _toastMessage = null),
                   ),
                 ),
@@ -225,7 +225,7 @@ class _IdentityCard extends ConsumerWidget {
             ],
           ),
           error: (_, _) => Text(
-            strings.tKey(CommonKeys.stateError),
+            strings(CommonKeys.stateError),
             style: DeckType.style(15, 20, FontWeight.w600, Colors.white),
           ),
           data: (session) {
@@ -262,7 +262,7 @@ class _IdentityCard extends ConsumerWidget {
                   children: [
                     Text(
                       name.isEmpty
-                          ? strings.tKey(PlatformAdminKeys.pageProfileTitle)
+                          ? strings(PlatformAdminKeys.pageProfileTitle)
                           : name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -341,7 +341,7 @@ class _AccountRows extends ConsumerWidget {
     required this.onSignOut,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onChangePassword;
   final VoidCallback onSignOut;
 
@@ -355,28 +355,28 @@ class _AccountRows extends ConsumerWidget {
     return Column(
       children: [
         _InfoRow(
-          label: strings.tKey(PlatformAdminKeys.pageProfileFieldName),
+          label: strings(PlatformAdminKeys.pageProfileFieldName),
           value: name.isEmpty
-              ? strings.tKey(PlatformAdminKeys.pageProfileTitle)
+              ? strings(PlatformAdminKeys.pageProfileTitle)
               : name,
         ),
         const _Hairline(),
         _InfoRow(
-          label: strings.tKey(PlatformAdminKeys.pageProfileFieldEmail),
-          value: email.isEmpty ? '—' : email,
+          label: strings(PlatformAdminKeys.pageProfileFieldEmail),
+          value: email.isEmpty ? 'â€”' : email,
         ),
         const _Hairline(),
         _InfoRow(
-          label: strings.tKey(PlatformAdminKeys.pageProfileFieldRole),
-          value: role.isEmpty ? '—' : role,
+          label: strings(PlatformAdminKeys.pageProfileFieldRole),
+          value: role.isEmpty ? 'â€”' : role,
         ),
         const _Hairline(),
         _InfoRow(
-          label: strings.tKey(PlatformAdminKeys.pageProfileFieldPassword),
-          value: strings.tKey(PlatformAdminKeys.pageProfilePasswordMasked),
+          label: strings(PlatformAdminKeys.pageProfileFieldPassword),
+          value: strings(PlatformAdminKeys.pageProfilePasswordMasked),
           trailing: _InlineAction(
             key: const Key('profile-change-password'),
-            label: strings.tKey(PlatformAdminKeys.pageProfileChangePassword),
+            label: strings(PlatformAdminKeys.pageProfileChangePassword),
             onTap: onChangePassword,
           ),
         ),
@@ -389,7 +389,7 @@ class _AccountRows extends ConsumerWidget {
               Icon(Icons.logout_rounded, size: 17, color: palette.danger),
               const SizedBox(width: 8),
               Text(
-                strings.tKey(CommonKeys.buttonSignOut),
+                strings(CommonKeys.buttonSignOut),
                 style: DeckType.style(13, 18, FontWeight.w700, palette.danger),
               ),
             ],
@@ -403,7 +403,7 @@ class _AccountRows extends ConsumerWidget {
 class _PreferenceRows extends ConsumerWidget {
   const _PreferenceRows({required this.strings});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -413,8 +413,8 @@ class _PreferenceRows extends ConsumerWidget {
     final languages = manifest?.languages ?? const <UiMessageLanguage>[];
     final current = languages.where((item) => item.code == active).firstOrNull;
     final direction = (current?.isRtl ?? false)
-        ? strings.tKey(PlatformAdminKeys.pageProfileDirectionRtl)
-        : strings.tKey(PlatformAdminKeys.pageProfileDirectionLtr);
+        ? strings(PlatformAdminKeys.pageProfileDirectionRtl)
+        : strings(PlatformAdminKeys.pageProfileDirectionLtr);
 
     Widget? languageControl;
     if (languages.length > 1) {
@@ -439,7 +439,7 @@ class _PreferenceRows extends ConsumerWidget {
           ],
           onChanged: (code) async {
             if (code == null || code == active) return;
-            await ref.read(uiMessageSwitcherProvider).switchTo(code);
+            await ref.read(uiMessageControllerProvider.notifier).useLanguage(code);
             try {
               await ref.read(platformConfigApiProvider).setMeLanguage(code);
             } catch (_) {
@@ -453,7 +453,7 @@ class _PreferenceRows extends ConsumerWidget {
     return Column(
       children: [
         _InfoRow(
-          label: strings.tKey(PlatformAdminKeys.pageProfileFieldLanguage),
+          label: strings(PlatformAdminKeys.pageProfileFieldLanguage),
           // The dropdown itself shows the language, so the row must not repeat
           // the name next to it.
           value: languageControl == null
@@ -465,7 +465,7 @@ class _PreferenceRows extends ConsumerWidget {
         ),
         const _Hairline(),
         _InfoRow(
-          label: strings.tKey(PlatformAdminKeys.pageProfileFieldDirection),
+          label: strings(PlatformAdminKeys.pageProfileFieldDirection),
           value: direction,
         ),
       ],
@@ -476,7 +476,7 @@ class _PreferenceRows extends ConsumerWidget {
 class _AdminRows extends ConsumerWidget {
   const _AdminRows({required this.strings});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -489,7 +489,7 @@ class _AdminRows extends ConsumerWidget {
     final rows = <Widget>[
       _NavRow(
         icon: Icons.translate_rounded,
-        title: strings.tKey(PlatformAdminKeys.sectionLanguagesCoverage),
+        title: strings(PlatformAdminKeys.sectionLanguagesCoverage),
         route: '/profile/languages',
         meta: languages.maybeWhen(
           data: (list) {
@@ -497,7 +497,7 @@ class _AdminRows extends ConsumerWidget {
                 .where((item) => item.isLive)
                 .map((item) => item.nativeName)
                 .where((name) => name.isNotEmpty)
-                .join(' · ');
+                .join(' Â· ');
             return names.isEmpty ? null : names;
           },
           orElse: () => null,
@@ -508,7 +508,7 @@ class _AdminRows extends ConsumerWidget {
             final live = list.where((item) => item.isLive).length;
             final setup = list.where((item) => item.isInSetup).length;
             return DeckChip(
-              label: strings.tArgsKey(
+              label: strings(
                 PlatformAdminKeys.sidebarLanguagesStatus,
                 <String, Object?>{'live': '$live', 'setup': '$setup'},
               ),
@@ -522,25 +522,25 @@ class _AdminRows extends ConsumerWidget {
       const _Hairline(),
       _NavRow(
         icon: Icons.rate_review_outlined,
-        title: strings.tKey(PlatformAdminKeys.settingsTranslationReviewTitle),
+        title: strings(PlatformAdminKeys.settingsTranslationReviewTitle),
         route: '/configuration/translations',
       ),
       const _Hairline(),
       _NavRow(
         icon: Icons.account_tree_outlined,
-        title: strings.tKey(PlatformAdminKeys.tabChecklistOptionSets),
+        title: strings(PlatformAdminKeys.tabChecklistOptionSets),
         route: '/checklist/option-sets',
       ),
       const _Hairline(),
       _NavRow(
         icon: Icons.policy_outlined,
-        title: strings.tKey(PlatformAdminKeys.settingsAuditTitle),
+        title: strings(PlatformAdminKeys.settingsAuditTitle),
         route: '/audit-log',
         meta: audit.maybeWhen(
           data: (events) {
             if (events.isEmpty) return null;
             final latest = events.first;
-            return '${humanizeAuditCode(latest.action)} · '
+            return '${humanizeAuditCode(latest.action)} Â· '
                 '${auditTimestampLabel(latest.occurredAt, Localizations.localeOf(context).toString())}';
           },
           orElse: () => null,
@@ -549,7 +549,7 @@ class _AdminRows extends ConsumerWidget {
           data: (events) {
             if (events.isEmpty) {
               return DeckChip(
-                label: strings.tKey(PlatformAdminKeys.settingsAuditNoEvents),
+                label: strings(PlatformAdminKeys.settingsAuditNoEvents),
                 color: palette.faint,
                 soft: palette.surface,
               );
@@ -557,7 +557,7 @@ class _AdminRows extends ConsumerWidget {
             // The API caps the page at 5000 rows: a full page is "5000+".
             final capped = events.length >= 5000;
             return DeckChip(
-              label: strings.tArgsKey(
+              label: strings(
                 capped
                     ? PlatformAdminKeys.settingsAuditEventsCountCapped
                     : PlatformAdminKeys.settingsAuditEventsCount,
@@ -573,7 +573,7 @@ class _AdminRows extends ConsumerWidget {
       const _Hairline(),
       _NavRow(
         icon: Icons.health_and_safety_outlined,
-        title: strings.tKey(PlatformAdminKeys.pageHealthTitle),
+        title: strings(PlatformAdminKeys.pageHealthTitle),
         route: '/checklist/health',
         meta: health.maybeWhen(
           data: (data) {
@@ -591,13 +591,13 @@ class _AdminRows extends ConsumerWidget {
             final issues = data.checks.where((check) => !check.ok).length;
             if (issues == 0) {
               return DeckChip(
-                label: strings.tKey(CommonKeys.statusHealthy),
+                label: strings(CommonKeys.statusHealthy),
                 color: palette.success,
                 soft: palette.success.withValues(alpha: 0.12),
               );
             }
             return DeckChip(
-              label: strings.tArgsKey(
+              label: strings(
                 issues == 1
                     ? PlatformAdminKeys.pageProfileHealthIssue
                     : PlatformAdminKeys.pageProfileHealthIssues,
@@ -614,7 +614,7 @@ class _AdminRows extends ConsumerWidget {
         const _Hairline(),
         _NavRow(
           icon: Icons.swap_horiz_rounded,
-          title: strings.tKey(PlatformAdminKeys.referenceTransitionsTitle),
+          title: strings(PlatformAdminKeys.referenceTransitionsTitle),
           route: '/configuration/transitions',
         ),
       ],
@@ -877,7 +877,7 @@ class _NavRow extends StatelessWidget {
 class _SeedRow extends StatelessWidget {
   const _SeedRow({required this.strings, required this.trailing});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final Widget trailing;
 
   @override
@@ -892,12 +892,12 @@ class _SeedRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                strings.tKey(PlatformAdminKeys.settingsMaintenanceTitle),
+                strings(PlatformAdminKeys.settingsMaintenanceTitle),
                 style: DeckType.style(13.5, 18, FontWeight.w600, palette.ink),
               ),
               const SizedBox(height: 4),
               Text(
-                strings.tKey(PlatformAdminKeys.settingsMaintenanceBody),
+                strings(PlatformAdminKeys.settingsMaintenanceBody),
                 style: DeckType.style(12, 17, FontWeight.w400, palette.muted),
               ),
             ],
@@ -928,7 +928,7 @@ class _SeedConfirmDialog extends StatelessWidget {
     required this.onConfirm,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
@@ -949,12 +949,12 @@ class _SeedConfirmDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                strings.tKey(PlatformAdminKeys.settingsMaintenanceTitle),
+                strings(PlatformAdminKeys.settingsMaintenanceTitle),
                 style: DeckType.style(18, 24, FontWeight.w700, palette.ink),
               ),
               const SizedBox(height: 10),
               Text(
-                strings.tKey(PlatformAdminKeys.dialogSeedConfirm),
+                strings(PlatformAdminKeys.dialogSeedConfirm),
                 style: DeckType.style(13, 20, FontWeight.w400, palette.muted),
               ),
               const SizedBox(height: 22),
@@ -962,13 +962,13 @@ class _SeedConfirmDialog extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   DeckButton(
-                    label: strings.tKey(CommonKeys.buttonCancel),
+                    label: strings(CommonKeys.buttonCancel),
                     primary: false,
                     onPressed: onCancel,
                   ),
                   const SizedBox(width: 10),
                   DeckButton(
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.pageProfileSeedConfirm,
                     ),
                     onPressed: onConfirm,

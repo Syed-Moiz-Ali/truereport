@@ -23,8 +23,6 @@ class TechnicianApp extends ConsumerWidget {
     final messages = ref.watch(
       uiMessageMessagesProvider(technicianUiMessageClient),
     );
-    // Reference `labelKey` lookups still resolve through the shared flat map.
-    setRemoteEnglish(messages);
     final strings = UiStrings.fromMessages(messages);
     final router = ref.watch(technicianRouterProvider);
     return UiStringsScope(

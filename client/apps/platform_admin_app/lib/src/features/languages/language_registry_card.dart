@@ -29,7 +29,7 @@ class _CoverageLine extends StatelessWidget {
     required this.missing,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String label;
   final int translated;
   final int total;
@@ -38,11 +38,11 @@ class _CoverageLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final counts = total > 0
-        ? strings.tArgsKey(
+        ? strings(
             PlatformAdminKeys.pageLanguagesCardCount,
             <String, Object?>{'translated': translated, 'total': total},
           )
-        : strings.tArgsKey(
+        : strings(
             PlatformAdminKeys.pageLanguagesCardCountOnly,
             <String, Object?>{'translated': translated},
           );
@@ -125,7 +125,7 @@ class _CoverageLine extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           missing > 0
-              ? strings.tArgsKey(
+              ? strings(
                   PlatformAdminKeys.pageLanguagesCardMissingInline,
                   <String, Object?>{'count': missing},
                 )
@@ -153,13 +153,13 @@ const Map<String, UiMessageKey> _appLabelKeys = <String, UiMessageKey>{
 class _AppCoverageRow extends StatelessWidget {
   const _AppCoverageRow({required this.strings, required this.row});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final AppCoverageRow row;
 
   @override
   Widget build(BuildContext context) {
     final labelKey = _appLabelKeys[row.app];
-    final label = labelKey == null ? row.app : strings.tKey(labelKey);
+    final label = labelKey == null ? row.app : strings(labelKey);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Column(
@@ -179,7 +179,7 @@ class _AppCoverageRow extends StatelessWidget {
                 ),
               ),
               Text(
-                strings.tArgsKey(
+                strings(
                   PlatformAdminKeys.pageLanguagesAppsCount,
                   <String, Object?>{
                     'translated': row.translated,
@@ -240,7 +240,7 @@ class _AppCoverageRow extends StatelessWidget {
           if (!row.catalog) ...[
             const SizedBox(height: 4),
             Text(
-              strings.tKey(PlatformAdminKeys.pageLanguagesAppsNoCatalog),
+              strings(PlatformAdminKeys.pageLanguagesAppsNoCatalog),
               style: PtTheme.font(11, lineHeight: 15, color: PtTheme.muted),
             ),
           ],
@@ -310,14 +310,14 @@ class LanguageRegistryCard extends ConsumerWidget {
     if (registry != null) {
       final live = registry.status == 'LIVE';
       stateChip = LanguageStateChip(
-        label: strings.tKey(languageStatusKey(registry.status)),
+        label: strings(languageStatusKey(registry.status)),
         warn: !live,
       );
     } else if (manifest != null) {
       final live =
           manifest.missingKeys == 0 && manifest.placeholderMismatch == 0;
       stateChip = LanguageStateChip(
-        label: strings.tKey(
+        label: strings(
           live
               ? PlatformAdminKeys.statusLanguageLive
               : PlatformAdminKeys.statusLanguageReview,
@@ -379,7 +379,7 @@ class LanguageRegistryCard extends ConsumerWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              strings.tKey(
+              strings(
                 missingTotal > 0
                     ? PlatformAdminKeys.pageLanguagesCardToTranslate
                     : PlatformAdminKeys.pageLanguagesCardTranslated,
@@ -394,7 +394,7 @@ class LanguageRegistryCard extends ConsumerWidget {
             const SizedBox(height: 12),
             _CoverageLine(
               strings: strings,
-              label: strings.tKey(PlatformAdminKeys.pageLanguagesCardContent),
+              label: strings(PlatformAdminKeys.pageLanguagesCardContent),
               translated: contentTranslated,
               total: contentTargets,
               missing: contentMissing,
@@ -402,7 +402,7 @@ class LanguageRegistryCard extends ConsumerWidget {
             const SizedBox(height: 10),
             _CoverageLine(
               strings: strings,
-              label: strings.tKey(
+              label: strings(
                 PlatformAdminKeys.pageLanguagesCardInterfaceText,
               ),
               translated: uiTranslated,
@@ -418,7 +418,7 @@ class LanguageRegistryCard extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(0, 4, 8, 2),
                   child: Text(
-                    strings.tKey(PlatformAdminKeys.pageLanguagesAppsOpen),
+                    strings(PlatformAdminKeys.pageLanguagesAppsOpen),
                     style: PtTheme.font(
                       11.5,
                       lineHeight: 16,
@@ -433,7 +433,7 @@ class LanguageRegistryCard extends ConsumerWidget {
           if (manifest?.hasCatalog != true && registry != null) ...<Widget>[
             const SizedBox(height: 10),
             Text(
-              strings.tKey(PlatformAdminKeys.languagesRegistryNoCatalog),
+              strings(PlatformAdminKeys.languagesRegistryNoCatalog),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: PtTheme.font(12, color: PtTheme.muted),
@@ -442,7 +442,7 @@ class LanguageRegistryCard extends ConsumerWidget {
           if (registry != null && isDefault) ...<Widget>[
             const SizedBox(height: 10),
             Text(
-              strings.tKey(PlatformAdminKeys.languagesSourceLanguage),
+              strings(PlatformAdminKeys.languagesSourceLanguage),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: PtTheme.font(12, color: PtTheme.muted),
@@ -451,7 +451,7 @@ class LanguageRegistryCard extends ConsumerWidget {
           if (!hasCoverage && registry != null && !isDefault) ...<Widget>[
             const SizedBox(height: 10),
             Text(
-              strings.tKey(PlatformAdminKeys.languagesCardNoContent),
+              strings(PlatformAdminKeys.languagesCardNoContent),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: PtTheme.font(12, color: PtTheme.muted),
@@ -465,7 +465,7 @@ class LanguageRegistryCard extends ConsumerWidget {
               children: <Widget>[
                 PlatformPrimaryButton(
                   key: ValueKey('review-$code'),
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.pageTranslationReviewTitle,
                   ),
                   icon: Icons.rate_review_outlined,
@@ -477,7 +477,7 @@ class LanguageRegistryCard extends ConsumerWidget {
                 ),
                 PlatformSecondaryButton(
                   key: ValueKey('retire-$code'),
-                  label: strings.tKey(PlatformAdminKeys.languagesRetireAction),
+                  label: strings(PlatformAdminKeys.languagesRetireAction),
                   icon: Icons.archive_outlined,
                   destructive: true,
                   onPressed: () => _retire(context, ref, strings),
@@ -493,12 +493,12 @@ class LanguageRegistryCard extends ConsumerWidget {
   Future<void> _showAppCoverage(
     BuildContext context,
     WidgetRef ref,
-    UiMessageStrings strings,
+    UiStrings strings,
   ) async {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => PlatformDialogShell(
-        title: strings.tKey(PlatformAdminKeys.pageLanguagesAppsTitle),
+        title: strings(PlatformAdminKeys.pageLanguagesAppsTitle),
         body: SizedBox(
           width: 460,
           height: 300,
@@ -515,7 +515,7 @@ class LanguageRegistryCard extends ConsumerWidget {
                   ),
                   error: (error, _) => Center(
                     child: Text(
-                      strings.tKey(CommonKeys.stateError),
+                      strings(CommonKeys.stateError),
                       style: PtTheme.bodyMuted,
                     ),
                   ),
@@ -531,7 +531,7 @@ class LanguageRegistryCard extends ConsumerWidget {
         actions: [
           PlatformGhostButton(
             key: const Key('language-apps-close'),
-            label: strings.tKey(CommonKeys.buttonClose),
+            label: strings(CommonKeys.buttonClose),
             onPressed: () => Navigator.of(dialogContext).pop(),
           ),
         ],
@@ -542,13 +542,13 @@ class LanguageRegistryCard extends ConsumerWidget {
   Future<void> _retire(
     BuildContext context,
     WidgetRef ref,
-    UiMessageStrings strings,
+    UiStrings strings,
   ) async {
     final confirmed = await showPlatformConfirmDialog(
       context: context,
-      title: strings.tKey(PlatformAdminKeys.languagesRetireTitle),
-      body: strings.tKey(PlatformAdminKeys.languagesRetireBody),
-      confirmLabel: strings.tKey(PlatformAdminKeys.languagesRetireConfirm),
+      title: strings(PlatformAdminKeys.languagesRetireTitle),
+      body: strings(PlatformAdminKeys.languagesRetireBody),
+      confirmLabel: strings(PlatformAdminKeys.languagesRetireConfirm),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;

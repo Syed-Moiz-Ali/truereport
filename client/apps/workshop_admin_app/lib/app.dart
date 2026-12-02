@@ -21,8 +21,6 @@ class AdminApp extends ConsumerWidget {
       supportedLocalesProvider(adminUiMessageClient),
     );
     final messages = ref.watch(uiMessageMessagesProvider(adminUiMessageClient));
-    // Reference `labelKey` lookups still resolve through the shared flat map.
-    setRemoteEnglish(messages);
     final router = ref.watch(adminRouterProvider);
     return UiStringsScope(
       strings: UiStrings.fromMessages(messages),

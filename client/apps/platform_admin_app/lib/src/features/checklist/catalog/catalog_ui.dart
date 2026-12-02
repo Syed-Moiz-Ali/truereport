@@ -534,7 +534,7 @@ class CatalogEmpty extends StatelessWidget {
 class CatalogError extends StatelessWidget {
   const CatalogError({super.key, required this.strings, required this.onRetry});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onRetry;
 
   @override
@@ -544,12 +544,12 @@ class CatalogError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            strings.tKey(CommonKeys.stateError),
+            strings(CommonKeys.stateError),
             style: Catalog.text(13, weight: FontWeight.w700),
           ),
           const SizedBox(height: 12),
           CatalogButton(
-            label: strings.tKey(CommonKeys.buttonRetry),
+            label: strings(CommonKeys.buttonRetry),
             onPressed: onRetry,
             secondary: true,
           ),

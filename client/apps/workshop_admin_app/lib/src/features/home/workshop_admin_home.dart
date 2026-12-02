@@ -114,8 +114,34 @@ class _WorkshopAdminHomePageState extends ConsumerState<WorkshopAdminHomePage> {
         accountEmail: email,
         onSettings: () => _select(4),
         onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
-        onToggleLanguage: () => ref.read(localeProvider.notifier).toggle(),
-        languageLabel: t(WorkshopAdminKeys.languageEnglish),
+        onToggleLanguage: () {
+          final selection = ref.read(
+            languageSelectionProvider(UiMessageClients.workshopAdmin),
+          );
+          final languages =
+              selection.manifest?.languages ?? const <UiMessageLanguage>[];
+          if (languages.length < 2) return;
+          final currentIndex = languages.indexWhere(
+            (l) => l.code == selection.activeLanguage,
+          );
+          final next = languages[(currentIndex + 1) % languages.length];
+          ref
+              .read(
+                languageSelectionProvider(
+                  UiMessageClients.workshopAdmin,
+                ).notifier,
+              )
+              .useLanguage(next.code);
+        },
+        languageLabel: () {
+          final selection = ref.watch(
+            languageSelectionProvider(UiMessageClients.workshopAdmin),
+          );
+          return selection.manifest
+                  ?.languageFor(selection.activeLanguage)
+                  ?.displayName ??
+              t(WorkshopAdminKeys.languageEnglish);
+        }(),
         moreLabel: t(WorkshopAdminKeys.navMore),
         navigationLabel: t(WorkshopAdminKeys.navMain),
         signOutLabel: t(WorkshopAdminKeys.signOut),

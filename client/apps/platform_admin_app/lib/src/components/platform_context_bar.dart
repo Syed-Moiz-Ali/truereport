@@ -116,9 +116,9 @@ class _Breadcrumbs extends ConsumerWidget {
           if (hasBack && effectiveBack != null) ...[
             Semantics(
               button: true,
-              label: strings.tKey(CommonKeys.buttonBack),
+              label: strings(CommonKeys.buttonBack),
               child: Tooltip(
-                message: strings.tKey(CommonKeys.buttonBack),
+                message: strings(CommonKeys.buttonBack),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(

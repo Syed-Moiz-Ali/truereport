@@ -68,7 +68,7 @@ String humanizeCode(String raw) {
 /// Missing keys resolve to an empty string so the caller can omit the row
 /// rather than render a qualified key.
 String _servedCopy(
-  UiMessageStrings strings,
+  UiStrings strings,
   String key,
   Map<String, String> args,
 ) {
@@ -105,18 +105,18 @@ IconData _alertIcon(DashboardSeverity severity) {
 /// never re-derives a health/language verdict locally.
 List<DashboardAttention> buildDashboardAttention({
   required OverviewSummary summary,
-  required UiMessageStrings strings,
+  required UiStrings strings,
 }) {
   final entries = <DashboardAttention>[];
 
   if (summary.jobs.pendingReview > 0) {
     entries.add(
       DashboardAttention(
-        title: strings.tArgsKey(
+        title: strings(
           PlatformAdminKeys.dashboardNeedsAttentionPendingReviews,
           {'count': '${summary.jobs.pendingReview}'},
         ),
-        meta: strings.tKey(PlatformAdminKeys.sectionDashboardAlerts),
+        meta: strings(PlatformAdminKeys.sectionDashboardAlerts),
         severity: DashboardSeverity.warning,
         route: '/audit-log',
         icon: Icons.rate_review_outlined,
@@ -184,7 +184,7 @@ List<DashboardActivity> buildDashboardActivity({
 }
 
 String _activityMeta(List<String> parts) =>
-    parts.where((part) => part.trim().isNotEmpty).join(' · ');
+    parts.where((part) => part.trim().isNotEmpty).join(' Â· ');
 
 /// Locale-aware absolute timestamp. No invented relative words.
 String humanizeTimestamp(String raw, String localeName) {

@@ -71,7 +71,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         SnackBar(
           backgroundColor: PtTheme.deepGreen,
           content: Text(
-            strings.tKey(PlatformAdminKeys.pageAuditTitle),
+            strings(PlatformAdminKeys.pageAuditTitle),
             style: PtTheme.font(13, color: PtTheme.white),
           ),
         ),
@@ -79,7 +79,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.tKey(CommonKeys.errorGeneric))),
+        SnackBar(content: Text(strings(CommonKeys.errorGeneric))),
       );
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -97,11 +97,11 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       contextBar: PlatformContextBar(
         breadcrumbs: [
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.pageProfileTitle),
+            label: strings(PlatformAdminKeys.pageProfileTitle),
             onTap: () => context.go('/profile'),
           ),
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.pageAuditTitle),
+            label: strings(PlatformAdminKeys.pageAuditTitle),
           ),
         ],
         onBack: () => context.go('/profile'),
@@ -121,7 +121,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                   color: PtTheme.muted,
                 ),
                 Text(
-                  strings.tKey(PlatformAdminKeys.pageAuditEyebrow),
+                  strings(PlatformAdminKeys.pageAuditEyebrow),
                   style: PtTheme.font(
                     11,
                     lineHeight: 14,
@@ -134,17 +134,17 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             ),
             const SizedBox(height: 6),
             PlatformPageHeader(
-              title: strings.tKey(PlatformAdminKeys.pageAuditTitle),
-              subtitle: strings.tKey(PlatformAdminKeys.pageAuditSubtitle),
+              title: strings(PlatformAdminKeys.pageAuditTitle),
+              subtitle: strings(PlatformAdminKeys.pageAuditSubtitle),
               actions: [
                 PlatformSecondaryButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonAuditExportCsv),
+                  label: strings(PlatformAdminKeys.buttonAuditExportCsv),
                   icon: Icons.table_view_rounded,
                   isLoading: _exporting,
                   onPressed: _exporting ? null : () => _export('csv'),
                 ),
                 PlatformSecondaryButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonAuditExportJson),
+                  label: strings(PlatformAdminKeys.buttonAuditExportJson),
                   icon: Icons.data_object_rounded,
                   isLoading: _exporting,
                   onPressed: _exporting ? null : () => _export('json'),
@@ -157,8 +157,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             auditEvents.when(
               loading: () => const PlatformLoadingView(),
               error: (error, stackTrace) => PlatformErrorView(
-                message: strings.tKey(CommonKeys.statusUnhealthy),
-                retryLabel: strings.tKey(CommonKeys.buttonRetry),
+                message: strings(CommonKeys.statusUnhealthy),
+                retryLabel: strings(CommonKeys.buttonRetry),
                 onRetry: () => ref.invalidate(auditEventsPageProvider(_query)),
               ),
               data: (page) => _buildData(strings, page),
@@ -169,7 +169,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     );
   }
 
-  Widget _buildFilters(UiMessageStrings strings) {
+  Widget _buildFilters(UiStrings strings) {
     return PlatformSectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -178,7 +178,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             controller: _search,
             textAlignVertical: TextAlignVertical.center,
             decoration: PtTheme.fieldDecoration(
-              hint: strings.tKey(PlatformAdminKeys.filterAuditSearch),
+              hint: strings(PlatformAdminKeys.filterAuditSearch),
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 size: 18,
@@ -195,31 +195,31 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             children: [
               _filterField(
                 controller: _action,
-                label: strings.tKey(PlatformAdminKeys.filterAuditAction),
+                label: strings(PlatformAdminKeys.filterAuditAction),
                 onSubmitted: (value) =>
                     _apply(_query.copyWith(action: value.trim())),
               ),
               _filterField(
                 controller: _entityType,
-                label: strings.tKey(PlatformAdminKeys.filterAuditEntityType),
+                label: strings(PlatformAdminKeys.filterAuditEntityType),
                 onSubmitted: (value) =>
                     _apply(_query.copyWith(entityType: value.trim())),
               ),
               _filterField(
                 controller: _actor,
-                label: strings.tKey(PlatformAdminKeys.filterAuditActor),
+                label: strings(PlatformAdminKeys.filterAuditActor),
                 onSubmitted: (value) =>
                     _apply(_query.copyWith(actor: value.trim())),
               ),
               _filterField(
                 controller: _dateFrom,
-                label: strings.tKey(PlatformAdminKeys.filterAuditDateFrom),
+                label: strings(PlatformAdminKeys.filterAuditDateFrom),
                 onSubmitted: (value) =>
                     _apply(_query.copyWith(dateFrom: value.trim())),
               ),
               _filterField(
                 controller: _dateTo,
-                label: strings.tKey(PlatformAdminKeys.filterAuditDateTo),
+                label: strings(PlatformAdminKeys.filterAuditDateTo),
                 onSubmitted: (value) =>
                     _apply(_query.copyWith(dateTo: value.trim())),
               ),
@@ -233,13 +233,13 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     DropdownMenuItem(
                       value: 'occurredAt,desc',
                       child: Text(
-                        strings.tKey(PlatformAdminKeys.filterAuditNewestFirst),
+                        strings(PlatformAdminKeys.filterAuditNewestFirst),
                       ),
                     ),
                     DropdownMenuItem(
                       value: 'occurredAt,asc',
                       child: Text(
-                        strings.tKey(PlatformAdminKeys.filterAuditOldestFirst),
+                        strings(PlatformAdminKeys.filterAuditOldestFirst),
                       ),
                     ),
                   ],
@@ -289,7 +289,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     );
   }
 
-  Widget _buildData(UiMessageStrings strings, AuditEventPage page) {
+  Widget _buildData(UiStrings strings, AuditEventPage page) {
     final pages = page.size <= 0
         ? 1
         : (page.total / page.size).ceil().clamp(1, 1 << 30);
@@ -302,7 +302,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
-              strings.tArgsKey(PlatformAdminKeys.paginationPageInfo, {
+              strings(PlatformAdminKeys.paginationPageInfo, {
                 'page': page.page + 1,
                 'pages': pages,
                 'total': page.total,
@@ -310,7 +310,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
               style: PtTheme.font(12, color: PtTheme.muted),
             ),
             PlatformSecondaryButton(
-              label: strings.tKey(CommonKeys.buttonPrevious),
+              label: strings(CommonKeys.buttonPrevious),
               icon: Icons.chevron_left_rounded,
               onPressed: page.page <= 0
                   ? null
@@ -319,7 +319,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     ),
             ),
             PlatformSecondaryButton(
-              label: strings.tKey(CommonKeys.buttonNext),
+              label: strings(CommonKeys.buttonNext),
               icon: Icons.chevron_right_rounded,
               onPressed: page.page + 1 >= pages
                   ? null
@@ -333,7 +333,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         if (page.items.isEmpty)
           PlatformEmptyView(
             icon: Icons.history_toggle_off_rounded,
-            title: strings.tKey(CommonKeys.emptyTitle),
+            title: strings(CommonKeys.emptyTitle),
           )
         else
           LayoutBuilder(
@@ -345,7 +345,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
   }
 
   Widget _buildEventGrid(
-    UiMessageStrings strings,
+    UiStrings strings,
     List<PlatformAuditEvent> events,
     double maxWidth,
   ) {
@@ -370,7 +370,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
 class _AuditCard extends StatefulWidget {
   const _AuditCard({required this.strings, required this.event});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformAuditEvent event;
 
   @override
@@ -442,7 +442,7 @@ class _AuditCardState extends State<_AuditCard> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${strings.tKey(PlatformAdminKeys.tableAuditEntity)}: '
+                      '${strings(PlatformAdminKeys.tableAuditEntity)}: '
                       '$formattedEntity${event.entityId.isNotEmpty ? ' #${event.entityId}' : ''}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -467,16 +467,16 @@ class _AuditCardState extends State<_AuditCard> {
             children: [
               PlatformStatusChip(status: formattedEntity),
               PlatformMetaPill(
-                label: strings.tKey(PlatformAdminKeys.tableAuditActor),
+                label: strings(PlatformAdminKeys.tableAuditActor),
                 value: formattedRole,
               ),
-              if (formattedReason != '—')
+              if (formattedReason != 'â€”')
                 PlatformMetaPill(
-                  label: strings.tKey(CommonKeys.fieldReason),
+                  label: strings(CommonKeys.fieldReason),
                   value: formattedReason,
                 ),
               PlatformMetaPill(
-                label: strings.tKey(PlatformAdminKeys.tableAuditOccurredAt),
+                label: strings(PlatformAdminKeys.tableAuditOccurredAt),
                 value: formattedDate,
               ),
             ],
@@ -502,8 +502,8 @@ class _AuditCardState extends State<_AuditCard> {
                     const SizedBox(width: 4),
                     Text(
                       _expanded
-                          ? strings.tKey(PlatformAdminKeys.auditDetailsHide)
-                          : strings.tKey(PlatformAdminKeys.auditDetailsView),
+                          ? strings(PlatformAdminKeys.auditDetailsHide)
+                          : strings(PlatformAdminKeys.auditDetailsView),
                       style: PtTheme.font(
                         12,
                         weight: FontWeight.w600,

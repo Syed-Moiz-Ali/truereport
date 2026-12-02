@@ -76,7 +76,8 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
           (
             code: record.code,
             label:
-                referenceLabelFor(record) ?? humanizeReferenceCode(record.code),
+                referenceLabelFor(record, strings: t) ??
+                humanizeReferenceCode(record.code),
           ),
     ];
     final counts = <String, int>{

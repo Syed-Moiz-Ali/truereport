@@ -19,7 +19,7 @@ import 'trellis/trellis_modules.dart';
 import 'trellis/trellis_ribbon.dart';
 import 'trellis/trellis_ui.dart';
 
-/// Platform Admin dashboard — the command centre.
+/// Platform Admin dashboard â€” the command centre.
 ///
 /// Live KPIs and attention come from `/platform/overview`; job flow, workshop
 /// leaders, status mix, languages, configuration and delivery come from
@@ -61,9 +61,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         data: (summary) {
           if (summary.isEmpty) {
             return TrellisEmpty(
-              title: strings.tKey(PlatformAdminKeys.emptyWorkshopsTitle),
-              body: strings.tKey(PlatformAdminKeys.emptyWorkshopsBody),
-              actionLabel: strings.tKey(PlatformAdminKeys.pageWorkshopsAdd),
+              title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
+              body: strings(PlatformAdminKeys.emptyWorkshopsBody),
+              actionLabel: strings(PlatformAdminKeys.pageWorkshopsAdd),
               onAction: () => context.go('/workshops/new'),
             );
           }
@@ -98,7 +98,7 @@ class _DashboardContent extends ConsumerWidget {
     required this.onRetryDashboard,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OverviewSummary summary;
   final PlatformDashboard? dashboard;
   final bool dashboardError;
@@ -270,7 +270,7 @@ class _DashboardContent extends ConsumerWidget {
 class _DashboardError extends StatelessWidget {
   const _DashboardError({required this.strings, required this.onRetry});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onRetry;
 
   @override
@@ -286,13 +286,13 @@ class _DashboardError extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              strings.tKey(PlatformAdminKeys.dashboardInsightsError),
+              strings(PlatformAdminKeys.dashboardInsightsError),
               style: Trellis.text(12.5, color: PtTheme.rose),
             ),
           ),
           const SizedBox(width: 10),
           TrellisButton(
-            label: strings.tKey(PlatformAdminKeys.dashboardInsightsRetry),
+            label: strings(PlatformAdminKeys.dashboardInsightsRetry),
             onPressed: onRetry,
             variant: TrellisButtonVariant.secondary,
             compact: true,

@@ -7,25 +7,25 @@ import 'package:reference_data/reference_data.dart';
 /// The server answers 403 `FORBIDDEN`, 409 `REFERENCE_IN_USE` /
 /// `REFERENCE_EXISTS` / `REFERENCE_STATE_INVALID` and 422 `LABEL_KEY_UNKNOWN`,
 /// `CODE_INVALID`, `TONE_INVALID`, `ORDER_INVALID`, `TRANSITION_INVALID`.
-String referenceErrorText(UiMessageStrings strings, Object error) {
+String referenceErrorText(UiStrings strings, Object error) {
   if (error is AppFailure) {
     if (error.statusCode == 403) {
-      return strings.tKey(PlatformAdminKeys.referenceErrorForbidden);
+      return strings(PlatformAdminKeys.referenceErrorForbidden);
     }
     switch (error.code) {
       case 'LABEL_KEY_UNKNOWN':
-        return strings.tKey(PlatformAdminKeys.referenceErrorLabelKeyUnknown);
+        return strings(PlatformAdminKeys.referenceErrorLabelKeyUnknown);
       case 'REFERENCE_EXISTS':
-        return strings.tKey(PlatformAdminKeys.referenceErrorExists);
+        return strings(PlatformAdminKeys.referenceErrorExists);
       case 'REFERENCE_STATE_INVALID':
-        return strings.tKey(PlatformAdminKeys.referenceErrorStateInvalid);
+        return strings(PlatformAdminKeys.referenceErrorStateInvalid);
       case 'CODE_INVALID':
-        return strings.tKey(PlatformAdminKeys.referenceErrorCodeInvalid);
+        return strings(PlatformAdminKeys.referenceErrorCodeInvalid);
       case 'TRANSITION_INVALID':
-        return strings.tKey(PlatformAdminKeys.referenceErrorTransitionInvalid);
+        return strings(PlatformAdminKeys.referenceErrorTransitionInvalid);
     }
   }
-  return strings.tKey(PlatformAdminKeys.referenceErrorGeneric);
+  return strings(PlatformAdminKeys.referenceErrorGeneric);
 }
 
 /// Fallback counts parsed from the server's `REFERENCE_IN_USE` detail text.

@@ -46,7 +46,7 @@ class _ConfigHealthScreenState extends ConsumerState<ConfigHealthScreen> {
       showSearch: false,
       actions: [
         PlatformPrimaryButton(
-          label: strings.tKey(CommonKeys.buttonRefresh),
+          label: strings(CommonKeys.buttonRefresh),
           icon: Icons.refresh_rounded,
           onPressed: () => ref.invalidate(configHealthProvider),
         ),
@@ -57,8 +57,8 @@ class _ConfigHealthScreenState extends ConsumerState<ConfigHealthScreen> {
           health.when(
             loading: () => const PlatformLoadingView(),
             error: (error, stackTrace) => PlatformErrorView(
-              message: strings.tKey(CommonKeys.statusUnhealthy),
-              retryLabel: strings.tKey(CommonKeys.buttonRetry),
+              message: strings(CommonKeys.statusUnhealthy),
+              retryLabel: strings(CommonKeys.buttonRetry),
               onRetry: () => ref.invalidate(configHealthProvider),
             ),
             data: (data) => ConfigHealthContent(health: data),
@@ -130,7 +130,7 @@ class ConfigHealthContent extends ConsumerWidget {
                       children: [
                         PlatformStatusChip(
                           status: health.healthy ? 'HEALTHY' : 'UNHEALTHY',
-                          label: strings.tKey(
+                          label: strings(
                             health.healthy
                                 ? CommonKeys.statusHealthy
                                 : CommonKeys.statusUnhealthy,
@@ -138,7 +138,7 @@ class ConfigHealthContent extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          strings.tKey(PlatformAdminKeys.pageHealthTitle),
+                          strings(PlatformAdminKeys.pageHealthTitle),
                           style: PtTheme.font(
                             16,
                             lineHeight: 22,
@@ -206,19 +206,19 @@ class ConfigHealthContent extends ConsumerWidget {
 
                   final tiles = [
                     summaryTile(
-                      strings.tKey(
+                      strings(
                         PlatformAdminKeys.checklistHealthTotalChecks,
                       ),
                       '${health.checks.length}',
                       PtTheme.muted,
                     ),
                     summaryTile(
-                      strings.tKey(CommonKeys.statusHealthy),
+                      strings(CommonKeys.statusHealthy),
                       '$okCount',
                       PtTheme.emerald,
                     ),
                     summaryTile(
-                      strings.tKey(
+                      strings(
                         PlatformAdminKeys.checklistHealthIssuesFound,
                       ),
                       '$issueCount',
@@ -253,13 +253,13 @@ class ConfigHealthContent extends ConsumerWidget {
         if (health.checks.isEmpty)
           PlatformEmptyView(
             icon: Icons.inbox_outlined,
-            title: strings.tKey(CommonKeys.emptyTitle),
+            title: strings(CommonKeys.emptyTitle),
           )
         else
           for (final entry in groups.entries) ...[
             PlatformSectionHeader(
               title:
-                  '${healthSeverityLabel(ref, entry.key)} · ${entry.value.length}',
+                  '${healthSeverityLabel(ref, entry.key)} Â· ${entry.value.length}',
             ),
             const SizedBox(height: 8),
             for (final check in entry.value) ...[
@@ -385,7 +385,7 @@ class _HealthCheckCard extends ConsumerWidget {
                           label: healthSeverityLabel(ref, check.severity),
                         ),
                         PlatformMetaPill(
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.dialogImpactAffectedItems,
                           ),
                           value: '${check.affected}',
@@ -417,7 +417,15 @@ class _HealthCheckCard extends ConsumerWidget {
                 const SizedBox(height: 10),
                 Builder(
                   builder: (context) {
-                    final message = healthCheckMessage(strings, check);
+                    final message = healthCheckMessage(
+                      strings,
+                      check,
+                      activeLanguage: ref.watch(
+                        uiMessageControllerProvider.select(
+                          (state) => state.activeLanguage,
+                        ),
+                      ),
+                    );
                     if (message.isEmpty) return const SizedBox.shrink();
                     return Text(
                       message,
@@ -512,8 +520,8 @@ class _ImpactHelper extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.dialogImpactTitle),
-            subtitle: strings.tKey(CommonKeys.statusBlocked),
+            title: strings(PlatformAdminKeys.dialogImpactTitle),
+            subtitle: strings(CommonKeys.statusBlocked),
           ),
           const SizedBox(height: 16),
           LayoutBuilder(
@@ -528,13 +536,13 @@ class _ImpactHelper extends ConsumerWidget {
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: fieldWidth),
                     child: PlatformDropdown<String>(
-                      label: strings.tKey(CommonKeys.labelCategory),
+                      label: strings(CommonKeys.labelCategory),
                       value: entityType,
                       items: [
                         DropdownMenuItem(
                           value: 'CATEGORY',
                           child: Text(
-                            strings.tKey(
+                            strings(
                               PlatformAdminKeys.labelEntityTypeCategory,
                             ),
                           ),
@@ -542,13 +550,13 @@ class _ImpactHelper extends ConsumerWidget {
                         DropdownMenuItem(
                           value: 'ITEM',
                           child: Text(
-                            strings.tKey(PlatformAdminKeys.labelEntityTypeItem),
+                            strings(PlatformAdminKeys.labelEntityTypeItem),
                           ),
                         ),
                         DropdownMenuItem(
                           value: 'TEMPLATE',
                           child: Text(
-                            strings.tKey(
+                            strings(
                               PlatformAdminKeys.labelEntityTypeTemplate,
                             ),
                           ),
@@ -563,12 +571,12 @@ class _ImpactHelper extends ConsumerWidget {
                     constraints: BoxConstraints(maxWidth: fieldWidth),
                     child: PlatformTextField(
                       controller: entityIdController,
-                      label: strings.tKey(PlatformAdminKeys.fieldItemCode),
+                      label: strings(PlatformAdminKeys.fieldItemCode),
                       onChanged: onEntityIdChanged,
                     ),
                   ),
                   PlatformPrimaryButton(
-                    label: strings.tKey(PlatformAdminKeys.dialogImpactTitle),
+                    label: strings(PlatformAdminKeys.dialogImpactTitle),
                     icon: Icons.travel_explore_rounded,
                     onPressed: hasId ? onOpen : null,
                   ),
@@ -620,13 +628,13 @@ class _ReleasesSectionState extends ConsumerState<_ReleasesSection> {
     }
   }
 
-  String _actionLabel(UiMessageStrings strings, String status) {
+  String _actionLabel(UiStrings strings, String status) {
     final action = _action(status);
     return switch (action) {
-      'submit' => strings.tKey(PlatformAdminKeys.buttonReleaseSubmit),
-      'approve' => strings.tKey(PlatformAdminKeys.buttonReleaseApprove),
-      'publish' => strings.tKey(PlatformAdminKeys.buttonReleasePublish),
-      _ => strings.tKey(PlatformAdminKeys.buttonReleaseDeprecate),
+      'submit' => strings(PlatformAdminKeys.buttonReleaseSubmit),
+      'approve' => strings(PlatformAdminKeys.buttonReleaseApprove),
+      'publish' => strings(PlatformAdminKeys.buttonReleasePublish),
+      _ => strings(PlatformAdminKeys.buttonReleaseDeprecate),
     };
   }
 
@@ -659,9 +667,9 @@ class _ReleasesSectionState extends ConsumerState<_ReleasesSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformSectionHeader(
-            title: strings.tKey(PlatformAdminKeys.pageReleasesTitle),
+            title: strings(PlatformAdminKeys.pageReleasesTitle),
             action: PlatformPrimaryButton(
-              label: strings.tKey(PlatformAdminKeys.buttonReleaseCreate),
+              label: strings(PlatformAdminKeys.buttonReleaseCreate),
               icon: Icons.add_rounded,
               onPressed: _busy ? null : _create,
             ),
@@ -681,7 +689,7 @@ class _ReleasesSectionState extends ConsumerState<_ReleasesSection> {
             data: (items) {
               if (items.isEmpty) {
                 return Text(
-                  strings.tKey(CommonKeys.emptyTitle),
+                  strings(CommonKeys.emptyTitle),
                   style: PtTheme.font(13, color: PtTheme.muted),
                 );
               }
@@ -797,37 +805,37 @@ class _CreateReleaseDialogState extends ConsumerState<_CreateReleaseDialog> {
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
     return PlatformDialogShell(
-      title: strings.tKey(PlatformAdminKeys.buttonReleaseCreate),
+      title: strings(PlatformAdminKeys.buttonReleaseCreate),
       body: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PlatformDropdown<String>(
-            label: strings.tKey(PlatformAdminKeys.fieldReleaseEntityType),
+            label: strings(PlatformAdminKeys.fieldReleaseEntityType),
             value: _entityType,
             items: [
               DropdownMenuItem(
                 value: 'TEMPLATE',
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.labelEntityTypeTemplate),
+                  strings(PlatformAdminKeys.labelEntityTypeTemplate),
                 ),
               ),
               DropdownMenuItem(
                 value: 'ITEM',
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.labelEntityTypeItem),
+                  strings(PlatformAdminKeys.labelEntityTypeItem),
                 ),
               ),
               DropdownMenuItem(
                 value: 'CATEGORY',
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.labelEntityTypeCategory),
+                  strings(PlatformAdminKeys.labelEntityTypeCategory),
                 ),
               ),
               DropdownMenuItem(
                 value: 'SCORING_RULE',
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.labelEntityTypeScoringRule),
+                  strings(PlatformAdminKeys.labelEntityTypeScoringRule),
                 ),
               ),
             ],
@@ -838,23 +846,23 @@ class _CreateReleaseDialogState extends ConsumerState<_CreateReleaseDialog> {
           const SizedBox(height: 12),
           PlatformTextField(
             controller: _entityId,
-            label: strings.tKey(PlatformAdminKeys.fieldReleaseEntityId),
+            label: strings(PlatformAdminKeys.fieldReleaseEntityId),
           ),
           const SizedBox(height: 12),
           PlatformTextField(
             controller: _notes,
-            label: strings.tKey(PlatformAdminKeys.fieldReleaseNotes),
+            label: strings(PlatformAdminKeys.fieldReleaseNotes),
             maxLines: 3,
           ),
         ],
       ),
       actions: [
         PlatformSecondaryButton(
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           onPressed: () => Navigator.of(context).pop(false),
         ),
         PlatformPrimaryButton(
-          label: strings.tKey(CommonKeys.buttonSave),
+          label: strings(CommonKeys.buttonSave),
           isLoading: _saving,
           onPressed: _saving ? null : _submit,
         ),

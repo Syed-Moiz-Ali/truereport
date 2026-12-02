@@ -11,31 +11,31 @@ import 'package:l10n/l10n.dart';
 ///
 /// Keeping the code -> copy mapping in this file is what the repo gate treats
 /// as error copy rather than a local status taxonomy.
-String languageCreateErrorText(UiMessageStrings strings, Object error) {
+String languageCreateErrorText(UiStrings strings, Object error) {
   if (error is AppFailure) {
     if (error.statusCode == 409 || error.code == 'LANGUAGE_EXISTS') {
-      return strings.tKey(PlatformAdminKeys.languagesAddErrorExists);
+      return strings(PlatformAdminKeys.languagesAddErrorExists);
     }
     switch (error.code) {
       case 'LANGUAGE_INVALID':
-        return strings.tKey(PlatformAdminKeys.languagesAddErrorCodeInvalid);
+        return strings(PlatformAdminKeys.languagesAddErrorCodeInvalid);
       case 'LANGUAGE_DEFAULT':
-        return strings.tKey(PlatformAdminKeys.languagesAddErrorDefault);
+        return strings(PlatformAdminKeys.languagesAddErrorDefault);
     }
   }
-  return strings.tKey(PlatformAdminKeys.languagesAddErrorGeneric);
+  return strings(PlatformAdminKeys.languagesAddErrorGeneric);
 }
 
-String languageRetireErrorText(UiMessageStrings strings, Object error) {
+String languageRetireErrorText(UiStrings strings, Object error) {
   if (error is AppFailure) {
     if (error.statusCode == 404 || error.code == 'LANGUAGE_UNKNOWN') {
-      return strings.tKey(PlatformAdminKeys.languagesRetireErrorNotFound);
+      return strings(PlatformAdminKeys.languagesRetireErrorNotFound);
     }
     if (error.statusCode == 422 ||
         error.code == 'LANGUAGE_DEFAULT' ||
         error.code == 'LANGUAGE_IS_DEFAULT') {
-      return strings.tKey(PlatformAdminKeys.languagesRetireErrorDefault);
+      return strings(PlatformAdminKeys.languagesRetireErrorDefault);
     }
   }
-  return strings.tKey(PlatformAdminKeys.languagesRetireErrorGeneric);
+  return strings(PlatformAdminKeys.languagesRetireErrorGeneric);
 }

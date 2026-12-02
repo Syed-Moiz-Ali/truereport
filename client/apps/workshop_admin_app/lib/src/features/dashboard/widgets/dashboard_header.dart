@@ -6,7 +6,6 @@ import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/features/dashboard/dashboard_tokens.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_controls.dart';
 import 'package:workshop_admin_app/src/features/dashboard/widgets/dashboard_states.dart';
-import 'package:workshop_admin_app/src/workshop_digits.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 
 /// Page head: the floor total, the one sentence that says what needs a

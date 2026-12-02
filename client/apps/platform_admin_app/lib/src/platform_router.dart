@@ -2,6 +2,7 @@ import 'package:auth/auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:l10n/ui_strings.dart';
 
 import 'features/auth/platform_login_page.dart';
 import 'features/audit/audit_log_screen.dart';
@@ -251,8 +252,9 @@ class _PlatformNotFoundPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = UiStrings.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('TrueReport')),
+      appBar: AppBar(title: Text(strings(PlatformAdminKeys.headerTitle))),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -261,11 +263,11 @@ class _PlatformNotFoundPage extends StatelessWidget {
             children: [
               const Text('404', style: TextStyle(fontSize: 32)),
               const SizedBox(height: 8),
-              Text('Page not found\n$location', textAlign: TextAlign.center),
+              Text(location, textAlign: TextAlign.center),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => context.go('/dashboard'),
-                child: const Text('Back to dashboard'),
+                child: Text(strings(CommonKeys.buttonBack)),
               ),
             ],
           ),

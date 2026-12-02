@@ -132,7 +132,7 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
     );
     if (saved == null || !mounted) return;
     _refresh();
-    _showMessage(context, strings.tKey(PlatformAdminKeys.referenceSaved));
+    _showMessage(context, strings(PlatformAdminKeys.referenceSaved));
   }
 
   Future<void> _publish(ReferenceRecord record) async {
@@ -144,7 +144,7 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
       if (mounted) {
         _showMessage(
           context,
-          strings.tKey(PlatformAdminKeys.referencePublished),
+          strings(PlatformAdminKeys.referencePublished),
         );
       }
     } on Object catch (error) {
@@ -169,7 +169,7 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
       setState(() => _busy = false);
       _showMessage(
         context,
-        strings.tKey(PlatformAdminKeys.referenceImpactLoadError),
+        strings(PlatformAdminKeys.referenceImpactLoadError),
         error: true,
       );
       return;
@@ -188,7 +188,7 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
       await actions.retireStatus(_type, record.code);
       _refresh();
       if (mounted) {
-        _showMessage(context, strings.tKey(PlatformAdminKeys.referenceRetired));
+        _showMessage(context, strings(PlatformAdminKeys.referenceRetired));
       }
     } on Object catch (error) {
       if (!mounted) return;
@@ -234,7 +234,7 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
       if (mounted) {
         _showMessage(
           context,
-          strings.tKey(PlatformAdminKeys.referenceReordered),
+          strings(PlatformAdminKeys.referenceReordered),
         );
       }
     } on Object catch (error) {
@@ -257,19 +257,19 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
         : draftCodes(records, published.requireValue);
     return _TaxonomyPage(
       strings: strings,
-      title: strings.tKey(PlatformAdminKeys.taxonomyStatusesTitle),
-      subtitle: strings.tKey(PlatformAdminKeys.taxonomyStatusesSubtitle),
+      title: strings(PlatformAdminKeys.taxonomyStatusesTitle),
+      subtitle: strings(PlatformAdminKeys.taxonomyStatusesSubtitle),
       headerActions: <Widget>[
         if (ref.watch(workflowEditingEnabledProvider))
           PlatformSecondaryButton(
             key: const Key('reference-open-transitions'),
-            label: strings.tKey(PlatformAdminKeys.referenceTransitionsTitle),
+            label: strings(PlatformAdminKeys.referenceTransitionsTitle),
             icon: Icons.swap_horiz_rounded,
             onPressed: () => context.go('/configuration/transitions'),
           ),
         PlatformPrimaryButton(
           key: const Key('reference-create'),
-          label: strings.tKey(PlatformAdminKeys.referenceCreate),
+          label: strings(PlatformAdminKeys.referenceCreate),
           icon: Icons.add_rounded,
           onPressed: _busy ? null : () => _openForm(),
         ),
@@ -304,7 +304,7 @@ class _ReferenceStatusesBodyState extends ConsumerState<ReferenceStatusesBody> {
       footer: drafts == null || records == null
           ? null
           : Text(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.referenceRecordSummary,
                 <String, Object?>{
                   'total': '${records.length}',
@@ -357,7 +357,7 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
     );
     if (saved == null || !mounted) return;
     _refresh();
-    _showMessage(context, strings.tKey(PlatformAdminKeys.referenceSaved));
+    _showMessage(context, strings(PlatformAdminKeys.referenceSaved));
   }
 
   Future<void> _publish(ReferenceRecord record) async {
@@ -369,7 +369,7 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
       if (mounted) {
         _showMessage(
           context,
-          strings.tKey(PlatformAdminKeys.referencePublished),
+          strings(PlatformAdminKeys.referencePublished),
         );
       }
     } on Object catch (error) {
@@ -394,7 +394,7 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
       setState(() => _busy = false);
       _showMessage(
         context,
-        strings.tKey(PlatformAdminKeys.referenceImpactLoadError),
+        strings(PlatformAdminKeys.referenceImpactLoadError),
         error: true,
       );
       return;
@@ -413,7 +413,7 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
       await actions.retireEnum(_code, record.code);
       _refresh();
       if (mounted) {
-        _showMessage(context, strings.tKey(PlatformAdminKeys.referenceRetired));
+        _showMessage(context, strings(PlatformAdminKeys.referenceRetired));
       }
     } on Object catch (error) {
       if (!mounted) return;
@@ -459,7 +459,7 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
       if (mounted) {
         _showMessage(
           context,
-          strings.tKey(PlatformAdminKeys.referenceReordered),
+          strings(PlatformAdminKeys.referenceReordered),
         );
       }
     } on Object catch (error) {
@@ -482,12 +482,12 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
         : draftCodes(records, published.requireValue);
     return _TaxonomyPage(
       strings: strings,
-      title: strings.tKey(PlatformAdminKeys.taxonomyEnumsTitle),
-      subtitle: strings.tKey(PlatformAdminKeys.taxonomyEnumsSubtitle),
+      title: strings(PlatformAdminKeys.taxonomyEnumsTitle),
+      subtitle: strings(PlatformAdminKeys.taxonomyEnumsSubtitle),
       headerActions: <Widget>[
         PlatformPrimaryButton(
           key: const Key('reference-create'),
-          label: strings.tKey(PlatformAdminKeys.referenceCreate),
+          label: strings(PlatformAdminKeys.referenceCreate),
           icon: Icons.add_rounded,
           onPressed: _busy ? null : () => _openForm(),
         ),
@@ -522,7 +522,7 @@ class _ReferenceEnumsBodyState extends ConsumerState<ReferenceEnumsBody> {
       footer: drafts == null || records == null
           ? null
           : Text(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.referenceRecordSummary,
                 <String, Object?>{
                   'total': '${records.length}',
@@ -559,12 +559,12 @@ class _ReferenceDropdownsBodyState
     final values = async.asData?.value;
     return _TaxonomyPage(
       strings: strings,
-      title: strings.tKey(PlatformAdminKeys.taxonomyDropdownsTitle),
-      subtitle: strings.tKey(PlatformAdminKeys.taxonomyDropdownsSubtitle),
+      title: strings(PlatformAdminKeys.taxonomyDropdownsTitle),
+      subtitle: strings(PlatformAdminKeys.taxonomyDropdownsSubtitle),
       headerActions: <Widget>[
         PlatformSecondaryButton(
           key: const Key('reference-open-option-sets'),
-          label: strings.tKey(PlatformAdminKeys.taxonomyOptionSetsLink),
+          label: strings(PlatformAdminKeys.taxonomyOptionSetsLink),
           icon: Icons.tune_rounded,
           onPressed: () => context.go('/checklist/option-sets'),
         ),
@@ -590,7 +590,7 @@ class _ReferenceDropdownsBodyState
       footer: values == null
           ? null
           : Text(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.referenceValueSummary,
                 <String, Object?>{'count': '${values.length}'},
               ),
@@ -623,7 +623,7 @@ class _TaxonomyPage extends StatelessWidget {
     this.footer,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String title;
   final String subtitle;
   final List<Widget> headerActions;
@@ -675,7 +675,7 @@ class _TaxonomyPage extends StatelessWidget {
 class _ManagedNote extends StatelessWidget {
   const _ManagedNote({required this.strings});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -698,7 +698,7 @@ class _ManagedNote extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              strings.tKey(PlatformAdminKeys.taxonomyManagedNote),
+              strings(PlatformAdminKeys.taxonomyManagedNote),
               style: PtTheme.caption,
             ),
           ),

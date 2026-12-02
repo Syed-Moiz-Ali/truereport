@@ -68,7 +68,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
         loading: () => const _WorkspaceLoading(),
         error: (_, _) => _WorkspaceError(
           strings: strings,
-          message: strings.tKey(CommonKeys.stateError),
+          message: strings(CommonKeys.stateError),
           onRetry: () => ref.invalidate(hierarchyStateProvider),
         ),
         data: (response) {
@@ -162,14 +162,14 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                                 ? AtlasSurface(
                                     child: AtlasEmpty(
                                       icon: Icons.storefront_outlined,
-                                      title: strings.tKey(
+                                      title: strings(
                                         workshops.isEmpty
                                             ? PlatformAdminKeys
                                                   .emptyWorkshopsTitle
                                             : PlatformAdminKeys
                                                   .emptyWorkshopsFilteredTitle,
                                       ),
-                                      body: strings.tKey(
+                                      body: strings(
                                         workshops.isEmpty
                                             ? PlatformAdminKeys
                                                   .emptyWorkshopsBody
@@ -179,7 +179,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                                       actionLabel:
                                           _query.isNotEmpty ||
                                               _statusFilter.isNotEmpty
-                                          ? strings.tKey(
+                                          ? strings(
                                               PlatformAdminKeys
                                                   .buttonClearFilters,
                                             )
@@ -212,7 +212,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
 
   Future<void> _edit(
     HierarchyWorkshop workshop,
-    UiMessageStrings strings,
+    UiStrings strings,
   ) async {
     await showWorkshopFormDialog(
       context: context,
@@ -224,21 +224,21 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
 
   Future<void> _toggleStatus(
     HierarchyWorkshop workshop,
-    UiMessageStrings strings,
+    UiStrings strings,
   ) async {
     final isActive = workshop.status.toUpperCase() == 'ACTIVE';
     final reason = await showReasonDialog(
       context: context,
       strings: strings,
       title: isActive
-          ? strings.tKey(PlatformAdminKeys.buttonWorkshopDeactivate)
-          : strings.tKey(PlatformAdminKeys.buttonWorkshopReactivate),
+          ? strings(PlatformAdminKeys.buttonWorkshopDeactivate)
+          : strings(PlatformAdminKeys.buttonWorkshopReactivate),
       body: isActive
-          ? strings.tKey(PlatformAdminKeys.dialogWorkshopDeactivateConfirm)
+          ? strings(PlatformAdminKeys.dialogWorkshopDeactivateConfirm)
           : null,
       confirmLabel: isActive
-          ? strings.tKey(PlatformAdminKeys.buttonWorkshopDeactivate)
-          : strings.tKey(PlatformAdminKeys.buttonWorkshopReactivate),
+          ? strings(PlatformAdminKeys.buttonWorkshopDeactivate)
+          : strings(PlatformAdminKeys.buttonWorkshopReactivate),
       destructive: isActive,
     );
     if (reason == null || !mounted) return;
@@ -255,11 +255,11 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AtlasDialogShell(
-          title: strings.tKey(CommonKeys.stateError),
-          body: Text(strings.tKey(CommonKeys.stateError), style: Atlas.body),
+          title: strings(CommonKeys.stateError),
+          body: Text(strings(CommonKeys.stateError), style: Atlas.body),
           actions: [
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonClose),
+              label: strings(CommonKeys.buttonClose),
               variant: AtlasButtonVariant.secondary,
               onPressed: () => Navigator.of(dialogContext).pop(),
             ),
@@ -278,7 +278,7 @@ class _PageHeader extends StatelessWidget {
     this.compact = false,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final int count;
   final VoidCallback onAdd;
   final bool compact;
@@ -290,25 +290,25 @@ class _PageHeader extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          strings.tArgsKey(PlatformAdminKeys.pageWorkshopsResultCount, {
+          strings(PlatformAdminKeys.pageWorkshopsResultCount, {
             'count': count,
           }),
           style: Atlas.eyebrow,
         ),
         const SizedBox(height: 8),
         Text(
-          strings.tKey(PlatformAdminKeys.navWorkshops),
+          strings(PlatformAdminKeys.navWorkshops),
           style: Atlas.pageTitle,
         ),
         const SizedBox(height: 5),
         Text(
-          strings.tKey(PlatformAdminKeys.pageWorkshopsSubtitle),
+          strings(PlatformAdminKeys.pageWorkshopsSubtitle),
           style: Atlas.body.copyWith(color: PtTheme.muted),
         ),
       ],
     );
     final add = AtlasButton(
-      label: strings.tKey(PlatformAdminKeys.pageWorkshopsAdd),
+      label: strings(PlatformAdminKeys.pageWorkshopsAdd),
       icon: Icons.add_rounded,
       onPressed: onAdd,
     );
@@ -341,7 +341,7 @@ class _RecordPreview extends StatelessWidget {
     required this.onToggleStatus,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final HierarchyWorkshop workshop;
   final VoidCallback onOpen;
   final VoidCallback onEdit;
@@ -369,7 +369,7 @@ class _RecordPreview extends StatelessWidget {
             const Divider(height: 1, color: PtTheme.border),
             const SizedBox(height: 22),
             Text(
-              strings.tKey(PlatformAdminKeys.tabWorkshopOverview),
+              strings(PlatformAdminKeys.tabWorkshopOverview),
               style: Atlas.sectionTitle,
             ),
             const SizedBox(height: 8),
@@ -424,7 +424,7 @@ class _WorkspaceError extends StatelessWidget {
     required this.onRetry,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String message;
   final VoidCallback onRetry;
 
@@ -442,7 +442,7 @@ class _WorkspaceError extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonRetry),
+              label: strings(CommonKeys.buttonRetry),
               variant: AtlasButtonVariant.secondary,
               onPressed: onRetry,
             ),

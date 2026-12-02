@@ -67,7 +67,7 @@ TextDirection reviewDirection(String lang) {
   }
 }
 
-/// `labelEn` → `Label`, `helpEn` → `Help`, `name` → `Name`.
+/// `labelEn` â†’ `Label`, `helpEn` â†’ `Help`, `name` â†’ `Name`.
 ///
 /// The backend field is a column name with a locale suffix; an admin reads a
 /// field, not a schema. The suffix is stripped only for display.
@@ -90,7 +90,7 @@ String reviewFieldLabel(String field) {
 /// `bulkApproveCount[Ui]WithSkipped` keys. Falls back to the legacy
 /// "Approve all {count}" copy when the bundle predates the new keys.
 String bulkApproveCountLabel(
-  UiMessageStrings strings, {
+  UiStrings strings, {
   required bool uiText,
   required int eligible,
   required int skipped,
@@ -100,13 +100,13 @@ String bulkApproveCountLabel(
         ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUiWithSkipped
         : PlatformAdminKeys.pageTranslationReviewBulkApproveCountWithSkipped;
     if (strings.resolveFlatKey(withSkipped.key) != null) {
-      return strings.tArgsKey(withSkipped, <String, Object?>{
+      return strings(withSkipped, <String, Object?>{
         'eligible': eligible,
         'skipped': skipped,
       });
     }
   }
-  return strings.tArgsKey(
+  return strings(
     uiText
         ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUi
         : PlatformAdminKeys.pageTranslationReviewBulkApproveCount,
@@ -203,13 +203,13 @@ class _TranslationReviewScreenState
     );
   }
 
-  String _failureCopy(UiMessageStrings strings, Object error) {
+  String _failureCopy(UiStrings strings, Object error) {
     if (error is AppFailure) {
       final byKey = strings.resolveFlatKey(error.messageKey) ?? '';
       if (byKey.isNotEmpty) return byKey;
       if ((error.detail ?? '').isNotEmpty) return error.detail!;
     }
-    return strings.tKey(CommonKeys.errorGeneric);
+    return strings(CommonKeys.errorGeneric);
   }
 
   /// Runs one decision, then moves the desk to the next string so the
@@ -227,7 +227,7 @@ class _TranslationReviewScreenState
     try {
       await run(ref.read(translationReviewActionsProvider));
       if (!mounted) return;
-      _toast(strings.tKey(successKey));
+      _toast(strings(successKey));
       final next = siblings.length > index + 1 ? siblings[index + 1] : null;
       setState(() => _selectedId = next?.id);
     } on Object catch (error) {
@@ -261,7 +261,7 @@ class _TranslationReviewScreenState
     try {
       final result = await showPlatformDialog<String>(
         context: context,
-        title: strings.tKey(PlatformAdminKeys.pageTranslationReviewEditTitle),
+        title: strings(PlatformAdminKeys.pageTranslationReviewEditTitle),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -274,7 +274,7 @@ class _TranslationReviewScreenState
             PlatformTextField(
               key: const Key('translation-review-edit-body'),
               controller: controller,
-              label: strings.tKey(
+              label: strings(
                 PlatformAdminKeys.pageTranslationReviewEditBody,
               ),
               maxLines: 4,
@@ -312,11 +312,11 @@ class _TranslationReviewScreenState
     try {
       final result = await showPlatformDialog<String>(
         context: context,
-        title: strings.tKey(PlatformAdminKeys.pageTranslationReviewRejectTitle),
+        title: strings(PlatformAdminKeys.pageTranslationReviewRejectTitle),
         body: PlatformTextField(
           key: const Key('translation-review-reject-note'),
           controller: controller,
-          label: strings.tKey(
+          label: strings(
             PlatformAdminKeys.pageTranslationReviewRejectNote,
           ),
           maxLines: 3,
@@ -355,7 +355,7 @@ class _TranslationReviewScreenState
   }
 
   Future<void> _bulkApprove(
-    UiMessageStrings strings,
+    UiStrings strings,
     String lang,
     String languageName,
     List<String> entityTypes,
@@ -372,16 +372,16 @@ class _TranslationReviewScreenState
       if (!mounted) return;
       if (preview.approved == 0) {
         _toast(
-          strings.tKey(PlatformAdminKeys.pageTranslationReviewBulkApproveEmpty),
+          strings(PlatformAdminKeys.pageTranslationReviewBulkApproveEmpty),
         );
         return;
       }
       final confirmed = await showPlatformConfirmDialog(
         context: context,
-        title: strings.tKey(
+        title: strings(
           PlatformAdminKeys.pageTranslationReviewBulkApproveTitle,
         ),
-        body: strings.tArgsKey(
+        body: strings(
           interfaceText
               ? PlatformAdminKeys.pageTranslationReviewBulkApproveBodyUi
               : PlatformAdminKeys.pageTranslationReviewBulkApproveBody,
@@ -390,7 +390,7 @@ class _TranslationReviewScreenState
             'language': _isolate(languageName),
           },
         ),
-        confirmLabel: strings.tArgsKey(
+        confirmLabel: strings(
           PlatformAdminKeys.pageTranslationReviewBulkApproveConfirm,
           <String, Object?>{'count': preview.approved},
         ),
@@ -401,7 +401,7 @@ class _TranslationReviewScreenState
           .bulkApprove(lang, entityTypes: entityTypes);
       if (!mounted) return;
       _toast(
-        strings.tArgsKey(
+        strings(
           interfaceText
               ? PlatformAdminKeys.pageTranslationReviewBulkApproveToastUi
               : PlatformAdminKeys.pageTranslationReviewBulkApproveToast,
@@ -439,7 +439,7 @@ class _TranslationReviewScreenState
   }
 
   Future<void> _generateTranslations(
-    UiMessageStrings strings,
+    UiStrings strings,
     String lang,
     String languageName,
     List<String> entityTypes,
@@ -459,18 +459,18 @@ class _TranslationReviewScreenState
       if (!mounted) return;
       if (preview.enqueued == 0) {
         _toast(
-          strings.tKey(PlatformAdminKeys.pageTranslationReviewGenerateEmpty),
+          strings(PlatformAdminKeys.pageTranslationReviewGenerateEmpty),
         );
         return;
       }
       final confirmed = await showPlatformConfirmDialog(
         context: context,
-        title: strings.tKey(
+        title: strings(
           interfaceText
               ? PlatformAdminKeys.pageTranslationReviewGenerateTitleUi
               : PlatformAdminKeys.pageTranslationReviewGenerateTitle,
         ),
-        body: strings.tArgsKey(
+        body: strings(
           interfaceText
               ? PlatformAdminKeys.pageTranslationReviewGenerateBodyUi
               : PlatformAdminKeys.pageTranslationReviewGenerateBody,
@@ -479,7 +479,7 @@ class _TranslationReviewScreenState
             'language': _isolate(languageName),
           },
         ),
-        confirmLabel: strings.tArgsKey(
+        confirmLabel: strings(
           PlatformAdminKeys.pageTranslationReviewGenerateConfirm,
           <String, Object?>{'count': preview.enqueued},
         ),
@@ -491,7 +491,7 @@ class _TranslationReviewScreenState
       );
       if (!mounted) return;
       _toast(
-        strings.tArgsKey(
+        strings(
           interfaceText
               ? PlatformAdminKeys.pageTranslationReviewGenerateToastUi
               : PlatformAdminKeys.pageTranslationReviewGenerateToast,
@@ -516,7 +516,7 @@ class _TranslationReviewScreenState
   }
 
   Future<void> _approveSelected(
-    UiMessageStrings strings,
+    UiStrings strings,
     String lang,
     String languageName,
     List<TranslationReviewItem> items,
@@ -531,10 +531,10 @@ class _TranslationReviewScreenState
     try {
       final confirmed = await showPlatformConfirmDialog(
         context: context,
-        title: strings.tKey(
+        title: strings(
           PlatformAdminKeys.pageTranslationReviewApproveSelectedTitle,
         ),
-        body: strings.tArgsKey(
+        body: strings(
           interfaceText
               ? PlatformAdminKeys.pageTranslationReviewApproveSelectedBodyUi
               : PlatformAdminKeys.pageTranslationReviewApproveSelectedBody,
@@ -543,7 +543,7 @@ class _TranslationReviewScreenState
             'language': _isolate(languageName),
           },
         ),
-        confirmLabel: strings.tArgsKey(
+        confirmLabel: strings(
           PlatformAdminKeys.pageTranslationReviewApproveSelectedConfirm,
           <String, Object?>{'count': selected.length},
         ),
@@ -555,7 +555,7 @@ class _TranslationReviewScreenState
       if (!mounted) return;
       setState(() => _selectedIds.clear());
       _toast(
-        strings.tArgsKey(
+        strings(
           PlatformAdminKeys.pageTranslationReviewApproveSelectedToast,
           <String, Object?>{'count': result.approved},
         ),
@@ -570,12 +570,12 @@ class _TranslationReviewScreenState
 
   List<Widget> _dialogActions(
     BuildContext dialogContext, {
-    required UiMessageStrings strings,
+    required UiStrings strings,
     required VoidCallback onSave,
   }) => <Widget>[
     TextButton(
       onPressed: () => Navigator.of(dialogContext).pop(),
-      child: Text(strings.tKey(CommonKeys.buttonCancel)),
+      child: Text(strings(CommonKeys.buttonCancel)),
     ),
     FilledButton(
       key: const Key('translation-review-dialog-save'),
@@ -584,7 +584,7 @@ class _TranslationReviewScreenState
         backgroundColor: PtTheme.deepGreen,
         minimumSize: const Size(96, PtTheme.controlHeight),
       ),
-      child: Text(strings.tKey(CommonKeys.buttonSave)),
+      child: Text(strings(CommonKeys.buttonSave)),
     ),
   ];
 
@@ -624,11 +624,11 @@ class _TranslationReviewScreenState
       contextBar: PlatformContextBar(
         breadcrumbs: [
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.pageProfileTitle),
+            label: strings(PlatformAdminKeys.pageProfileTitle),
             onTap: () => context.go('/profile'),
           ),
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.pageTranslationReviewTitle),
+            label: strings(PlatformAdminKeys.pageTranslationReviewTitle),
           ),
         ],
       ),
@@ -639,7 +639,7 @@ class _TranslationReviewScreenState
         error: (error, _) => PlatformPage(
           child: PlatformErrorView(
             message: _failureCopy(strings, error),
-            retryLabel: strings.tKey(CommonKeys.buttonRetry),
+            retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: _refresh,
           ),
         ),
@@ -764,7 +764,7 @@ class _TriageDesk extends StatelessWidget {
     required this.onRetryQueue,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<PlatformLanguage> languages;
   final String language;
   final String nativeName;
@@ -798,20 +798,20 @@ class _TriageDesk extends StatelessWidget {
   final VoidCallback onRetryQueue;
 
   String _stateLabel(String state) => switch (state) {
-    TranslationReviewState.reviewed => strings.tKey(
+    TranslationReviewState.reviewed => strings(
       PlatformAdminKeys.pageTranslationReviewFilterReviewed,
     ),
-    TranslationReviewState.stale => strings.tKey(
+    TranslationReviewState.stale => strings(
       PlatformAdminKeys.pageTranslationReviewFilterStale,
     ),
-    _ => strings.tKey(PlatformAdminKeys.pageTranslationReviewFilterPending),
+    _ => strings(PlatformAdminKeys.pageTranslationReviewFilterPending),
   };
 
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 860;
     final pad = MediaQuery.sizeOf(context).width < 700 ? 16.0 : 24.0;
-    final pendingLabel = strings.tKey(
+    final pendingLabel = strings(
       PlatformAdminKeys.pageTranslationReviewSummaryPending,
     );
     final count = summary?.countOf(TranslationReviewState.pending);
@@ -828,11 +828,11 @@ class _TriageDesk extends StatelessWidget {
         PlatformPrimaryButton(
           key: const Key('translation-review-generate'),
           label: missing > 0
-              ? strings.tArgsKey(
+              ? strings(
                   PlatformAdminKeys.pageTranslationReviewGenerateCount,
                   <String, Object?>{'count': missing},
                 )
-              : strings.tKey(
+              : strings(
                   scope == ReviewScope.interfaceText
                       ? PlatformAdminKeys.pageTranslationReviewGenerateUi
                       : PlatformAdminKeys.pageTranslationReviewGenerate,
@@ -847,7 +847,7 @@ class _TriageDesk extends StatelessWidget {
       headerActions.add(
         PlatformPrimaryButton(
           key: const Key('translation-review-approve-selected'),
-          label: strings.tArgsKey(
+          label: strings(
             PlatformAdminKeys.pageTranslationReviewApproveSelected,
             <String, Object?>{'count': selectedIds.length},
           ),
@@ -896,11 +896,11 @@ class _TriageDesk extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     PlatformPageHeader(
-                      title: strings.tKey(
+                      title: strings(
                         PlatformAdminKeys.pageTranslationReviewTitle,
                       ),
                       subtitle: targets > 0
-                          ? strings.tArgsKey(
+                          ? strings(
                               PlatformAdminKeys
                                   .pageTranslationReviewSummaryCoverage,
                               <String, Object?>{
@@ -910,7 +910,7 @@ class _TriageDesk extends StatelessWidget {
                                 'pending': count ?? 0,
                               },
                             )
-                          : '$nativeName${count == null ? '' : ' · $pendingLabel: $count'}',
+                          : '$nativeName${count == null ? '' : ' Â· $pendingLabel: $count'}',
                       actions: headerActions,
                     ),
                     _TranslationProgress(
@@ -942,8 +942,8 @@ class _TriageDesk extends StatelessWidget {
                       child: queue.when(
                         loading: () => const _DeskSkeleton(),
                         error: (error, _) => PlatformErrorView(
-                          message: strings.tKey(CommonKeys.stateError),
-                          retryLabel: strings.tKey(CommonKeys.buttonRetry),
+                          message: strings(CommonKeys.stateError),
+                          retryLabel: strings(CommonKeys.buttonRetry),
                           onRetry: onRetryQueue,
                         ),
                         data: (items) {
@@ -953,7 +953,7 @@ class _TriageDesk extends StatelessWidget {
                                 summaryTotal == 0 &&
                                 missing > 0;
                             return PlatformEmptyView(
-                              title: strings.tKey(
+                              title: strings(
                                 notTranslatedYet
                                     ? PlatformAdminKeys
                                           .pageTranslationReviewEmptyNotTranslatedTitle
@@ -961,7 +961,7 @@ class _TriageDesk extends StatelessWidget {
                                           .pageTranslationReviewEmptyTitle,
                               ),
                               body: notTranslatedYet
-                                  ? strings.tArgsKey(
+                                  ? strings(
                                       PlatformAdminKeys
                                           .pageTranslationReviewEmptyNotTranslatedBody,
                                       <String, Object?>{
@@ -969,19 +969,19 @@ class _TriageDesk extends StatelessWidget {
                                         'language': _isolate(nativeName),
                                       },
                                     )
-                                  : strings.tKey(
+                                  : strings(
                                       PlatformAdminKeys
                                           .pageTranslationReviewEmptyBody,
                                     ),
                               // Put the primary action where the message is,
                               // instead of making the admin find the header.
                               actionLabel: notTranslatedYet
-                                  ? strings.tArgsKey(
+                                  ? strings(
                                       PlatformAdminKeys
                                           .pageTranslationReviewGenerateCount,
                                       <String, Object?>{'count': missing},
                                     )
-                                  : strings.tKey(CommonKeys.buttonRefresh),
+                                  : strings(CommonKeys.buttonRefresh),
                               onAction: notTranslatedYet
                                   ? onGenerateTranslations
                                   : onRetryQueue,
@@ -1130,7 +1130,7 @@ class _TranslationProgress extends ConsumerStatefulWidget {
     required this.entityType,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String lang;
   final String entityType;
 
@@ -1200,7 +1200,7 @@ class _TranslationProgressState extends ConsumerState<_TranslationProgress> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    strings.tKey(
+                    strings(
                       PlatformAdminKeys.pageTranslationReviewProgressTitle,
                     ),
                     style: PtTheme.font(
@@ -1225,7 +1225,7 @@ class _TranslationProgressState extends ConsumerState<_TranslationProgress> {
             ),
             const SizedBox(width: 14),
             Text(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.pageTranslationReviewProgressCount,
                 <String, Object?>{'done': jobs.done, 'total': jobs.total},
               ),
@@ -1239,7 +1239,7 @@ class _TranslationProgressState extends ConsumerState<_TranslationProgress> {
             if (jobs.failed > 0) ...[
               const SizedBox(width: 10),
               Text(
-                strings.tArgsKey(
+                strings(
                   PlatformAdminKeys.pageTranslationReviewProgressFailed,
                   <String, Object?>{'count': jobs.failed},
                 ),
@@ -1268,7 +1268,7 @@ class _FailedJobsNotice extends ConsumerWidget {
     required this.count,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String lang;
   final String entityType;
   final int count;
@@ -1281,7 +1281,7 @@ class _FailedJobsNotice extends ConsumerWidget {
         alignment: AlignmentDirectional.centerStart,
         child: PlatformSecondaryButton(
           key: const Key('translation-review-failed'),
-          label: strings.tArgsKey(
+          label: strings(
             PlatformAdminKeys.pageTranslationReviewFailedView,
             <String, Object?>{'count': count},
           ),
@@ -1309,7 +1309,7 @@ class _FailedJobsNotice extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          strings.tArgsKey(
+          strings(
             PlatformAdminKeys.pageTranslationReviewFailedRetried,
             <String, Object?>{'count': retried},
           ),
@@ -1326,7 +1326,7 @@ class _FailedJobsDialog extends ConsumerStatefulWidget {
     required this.entityType,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String lang;
   final String entityType;
 
@@ -1365,7 +1365,7 @@ class _FailedJobsDialogState extends ConsumerState<_FailedJobsDialog> {
       )),
     );
     return PlatformDialogShell(
-      title: strings.tKey(PlatformAdminKeys.pageTranslationReviewFailedTitle),
+      title: strings(PlatformAdminKeys.pageTranslationReviewFailedTitle),
       body: SizedBox(
         width: 640,
         height: 360,
@@ -1378,12 +1378,12 @@ class _FailedJobsDialogState extends ConsumerState<_FailedJobsDialog> {
             ),
           ),
           error: (error, _) =>
-              Center(child: Text(strings.tKey(CommonKeys.stateError))),
+              Center(child: Text(strings(CommonKeys.stateError))),
           data: (items) {
             if (items.isEmpty) {
               return Center(
                 child: Text(
-                  strings.tKey(
+                  strings(
                     PlatformAdminKeys.pageTranslationReviewFailedEmpty,
                   ),
                   style: PtTheme.bodyMuted,
@@ -1413,7 +1413,7 @@ class _FailedJobsDialogState extends ConsumerState<_FailedJobsDialog> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${job.entityId} · ${_errorLabel(strings, job.error)}',
+                        '${job.entityId} Â· ${_errorLabel(strings, job.error)}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: PtTheme.font(
@@ -1433,12 +1433,12 @@ class _FailedJobsDialogState extends ConsumerState<_FailedJobsDialog> {
       actions: [
         PlatformGhostButton(
           key: const Key('failed-jobs-close'),
-          label: strings.tKey(CommonKeys.buttonClose),
+          label: strings(CommonKeys.buttonClose),
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
         ),
         PlatformPrimaryButton(
           key: const Key('failed-jobs-retry'),
-          label: strings.tKey(
+          label: strings(
             PlatformAdminKeys.pageTranslationReviewFailedRetry,
           ),
           isLoading: _busy,
@@ -1451,27 +1451,27 @@ class _FailedJobsDialogState extends ConsumerState<_FailedJobsDialog> {
 
 /// The job error is a machine code with internal token names; the admin gets a
 /// plain reason instead.
-String _errorLabel(UiMessageStrings strings, String error) {
+String _errorLabel(UiStrings strings, String error) {
   if (error.startsWith('PLACEHOLDER_LOST')) {
-    return strings.tKey(
+    return strings(
       PlatformAdminKeys.pageTranslationReviewFailedErrorPlaceholder,
     );
   }
   return switch (error) {
     // Provider failure codes map to plain copy; they are not lifecycle states.
     // gate-allow: behaviour
-    'TRUNCATED' => strings.tKey(
+    'TRUNCATED' => strings(
       PlatformAdminKeys.pageTranslationReviewFailedErrorTruncated,
     ),
     // gate-allow: behaviour
-    'NO_CHANGE' => strings.tKey(
+    'NO_CHANGE' => strings(
       PlatformAdminKeys.pageTranslationReviewFailedErrorNoChange,
     ),
     // gate-allow: behaviour
-    'RATE_LIMITED' => strings.tKey(
+    'RATE_LIMITED' => strings(
       PlatformAdminKeys.pageTranslationReviewFailedErrorRateLimited,
     ),
-    _ => strings.tKey(PlatformAdminKeys.pageTranslationReviewFailedErrorOther),
+    _ => strings(PlatformAdminKeys.pageTranslationReviewFailedErrorOther),
   };
 }
 
@@ -1486,7 +1486,7 @@ class _ScopeSwitcher extends StatelessWidget {
     required this.onScope,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final ReviewScope scope;
   final ValueChanged<ReviewScope> onScope;
 
@@ -1509,7 +1509,7 @@ class _ScopeSwitcher extends StatelessWidget {
               ),
               child: _ScopeSegment(
                 key: Key('translation-review-scope-${candidate.entityType}'),
-                label: strings.tKey(candidate.labelKey),
+                label: strings(candidate.labelKey),
                 icon: candidate == ReviewScope.content
                     ? Icons.inventory_2_outlined
                     : Icons.text_fields_rounded,
@@ -1601,7 +1601,7 @@ class _Toolbar extends StatelessWidget {
     required this.stateLabel,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<PlatformLanguage> languages;
   final String language;
   final String filter;
@@ -1623,7 +1623,7 @@ class _Toolbar extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Text(
-                strings.tKey(PlatformAdminKeys.pageTranslationReviewScopeHelp),
+                strings(PlatformAdminKeys.pageTranslationReviewScopeHelp),
                 style: PtTheme.bodyMuted.copyWith(fontSize: 11.5),
               ),
             ),
@@ -1638,7 +1638,7 @@ class _Toolbar extends StatelessWidget {
               height: 78,
               child: PlatformDropdown<String>(
                 key: const Key('translation-review-language'),
-                label: strings.tKey(
+                label: strings(
                   PlatformAdminKeys.pageTranslationReviewLanguage,
                 ),
                 value: language,
@@ -1705,7 +1705,7 @@ class _QueueRail extends StatelessWidget {
     required this.onNext,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<TranslationReviewItem> items;
   final int selectedIndex;
   final String? busyId;
@@ -1816,7 +1816,7 @@ class _QueueRail extends StatelessWidget {
   }
 }
 
-/// "‹ 1–50 of 3913 ›": the rail only ever holds one page, so the pager must say
+/// "â€¹ 1â€“50 of 3913 â€º": the rail only ever holds one page, so the pager must say
 /// how much of the language is still outside it.
 class _QueuePager extends StatelessWidget {
   const _QueuePager({
@@ -1828,7 +1828,7 @@ class _QueuePager extends StatelessWidget {
     required this.onNext,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final int pageStart;
   final int pageEnd;
   final int total;
@@ -1848,7 +1848,7 @@ class _QueuePager extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.pageTranslationReviewPageRange,
                 <String, Object?>{
                   'start': pageStart,
@@ -1913,7 +1913,7 @@ class _SelectAllRow extends StatelessWidget {
     required this.onTap,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool allSelected;
   final int count;
   final VoidCallback onTap;
@@ -1937,7 +1937,7 @@ class _SelectAllRow extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                strings.tKey(PlatformAdminKeys.pageTranslationReviewSelectAll),
+                strings(PlatformAdminKeys.pageTranslationReviewSelectAll),
                 style: PtTheme.font(12, weight: FontWeight.w700),
               ),
             ),
@@ -1963,7 +1963,7 @@ class _SelectAllChip extends StatelessWidget {
     required this.onTap,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool allSelected;
   final VoidCallback onTap;
 
@@ -2000,7 +2000,7 @@ class _SelectAllChip extends StatelessWidget {
                 ),
               ),
               Text(
-                strings.tKey(PlatformAdminKeys.pageTranslationReviewSelectAll),
+                strings(PlatformAdminKeys.pageTranslationReviewSelectAll),
                 style: PtTheme.font(12, weight: FontWeight.w700),
               ),
             ],
@@ -2162,7 +2162,7 @@ class _RailChip extends StatelessWidget {
         ? reviewFieldLabel(item.field)
         : item.sourceText;
     if (text.length <= 26) return text;
-    return '${text.substring(0, 26).trimRight()}…';
+    return '${text.substring(0, 26).trimRight()}â€¦';
   }
 
   @override
@@ -2248,7 +2248,7 @@ class _ReviewPanel extends ConsumerWidget {
     required this.onReject,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final TranslationReviewItem item;
   final int position;
   final int total;
@@ -2266,7 +2266,7 @@ class _ReviewPanel extends ConsumerWidget {
     final isUiMessage = item.entityType == interfaceTextScopeType;
     final approved = item.status == 'REVIEWED';
     final entityLabel = isUiMessage
-        ? strings.tKey(
+        ? strings(
             PlatformAdminKeys.pageTranslationReviewScopeInterfaceText,
           )
         : referenceCodeLabel(strings, types, item.entityType);
@@ -2303,7 +2303,7 @@ class _ReviewPanel extends ConsumerWidget {
                       if (item.safetyCritical)
                         PlatformStatusChip(
                           status: 'ERROR',
-                          label: strings.tKey(
+                          label: strings(
                             PlatformAdminKeys.pageTranslationReviewSafetyBadge,
                           ),
                         ),
@@ -2311,7 +2311,7 @@ class _ReviewPanel extends ConsumerWidget {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    strings.tKey(
+                    strings(
                       PlatformAdminKeys.pageTranslationReviewColumnSource,
                     ),
                     style: PtTheme.font(
@@ -2349,7 +2349,7 @@ class _ReviewPanel extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          strings.tKey(
+                          strings(
                             approved
                                 ? PlatformAdminKeys
                                       .pageTranslationReviewColumnApproved
@@ -2365,7 +2365,7 @@ class _ReviewPanel extends ConsumerWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          item.body.isEmpty ? '—' : item.body,
+                          item.body.isEmpty ? 'â€”' : item.body,
                           // The body is in the target language, so its
                           // direction comes from the language, not the UI.
                           textDirection: reviewDirection(item.lang),
@@ -2383,8 +2383,8 @@ class _ReviewPanel extends ConsumerWidget {
                   if (item.provider.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     Text(
-                      '${strings.tKey(PlatformAdminKeys.pageTranslationReviewColumnProvider)}'
-                      ' · ${item.provider}',
+                      '${strings(PlatformAdminKeys.pageTranslationReviewColumnProvider)}'
+                      ' Â· ${item.provider}',
                       style: PtTheme.font(
                         11.5,
                         lineHeight: 16,
@@ -2408,7 +2408,7 @@ class _ReviewPanel extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        strings.tArgsKey(
+                        strings(
                           PlatformAdminKeys.pageTranslationReviewPosition,
                           <String, Object?>{
                             'index': position,
@@ -2427,7 +2427,7 @@ class _ReviewPanel extends ConsumerWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '$entityLabel · $detail',
+                        '$entityLabel Â· $detail',
                         textDirection: TextDirection.ltr,
                         textAlign: TextAlign.start,
                         style: PtTheme.font(
@@ -2458,7 +2458,7 @@ class _ReviewPanel extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
                     child: Text(
-                      strings.tKey(
+                      strings(
                         PlatformAdminKeys.pageTranslationReviewShortcuts,
                       ),
                       style: PtTheme.font(
@@ -2471,14 +2471,14 @@ class _ReviewPanel extends ConsumerWidget {
                 if (!approved)
                   PlatformDestructiveButton(
                     key: const Key('translation-review-reject'),
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.pageTranslationReviewActionReject,
                     ),
                     onPressed: busy ? null : onReject,
                   ),
                 PlatformSecondaryButton(
                   key: const Key('translation-review-edit'),
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.pageTranslationReviewActionEdit,
                   ),
                   onPressed: busy ? null : onEdit,
@@ -2486,7 +2486,7 @@ class _ReviewPanel extends ConsumerWidget {
                 if (!approved)
                   PlatformPrimaryButton(
                     key: const Key('translation-review-approve'),
-                    label: strings.tKey(
+                    label: strings(
                       PlatformAdminKeys.pageTranslationReviewActionApprove,
                     ),
                     icon: Icons.check_rounded,
@@ -2502,7 +2502,7 @@ class _ReviewPanel extends ConsumerWidget {
   }
 }
 
-/// Shaped placeholders — never a spinner for a page-level load.
+/// Shaped placeholders â€” never a spinner for a page-level load.
 class _DeskSkeleton extends StatelessWidget {
   const _DeskSkeleton();
 

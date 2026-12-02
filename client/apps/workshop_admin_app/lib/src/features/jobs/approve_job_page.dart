@@ -313,6 +313,7 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
   }
 
   Widget _actionPills(BuildContext context, CleanJob job) {
+    final t = UiStrings.of(context);
     final review = ref.watch(jobReviewProvider(job.id)).value;
     final actions = effectiveReviewActions(job, review: review);
     final approve = jobActionFor(actions, const <String>[
@@ -334,7 +335,7 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
         if (approve != null)
           JobPillButton(
             key: const Key('jobs-approve-button'),
-            label: jobActionLabel(approve),
+            label: jobActionLabel(approve, strings: t),
             icon: Icons.verified_outlined,
             loading: _busy && !_busyIsReject,
             onPressed: canAct && !_busy && job.consentGranted
@@ -344,7 +345,7 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
         if (reject != null)
           JobPillButton(
             key: const Key('jobs-reject-button'),
-            label: jobActionLabel(reject),
+            label: jobActionLabel(reject, strings: t),
             icon: Icons.block_outlined,
             variant: JobPillVariant.danger,
             loading: _busy && _busyIsReject,
@@ -353,7 +354,7 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
         if (publish != null)
           JobPillButton(
             key: const Key('jobs-checklist-link'),
-            label: jobActionLabel(publish),
+            label: jobActionLabel(publish, strings: t),
             icon: Icons.playlist_add_check_outlined,
             variant: JobPillVariant.outline,
             onPressed: _busy ? null : () => _openChecklist(context),

@@ -25,8 +25,14 @@ final platformConfigApiProvider = Provider<PlatformConfigApi>((ref) {
   );
 });
 
-/// Shared language state. The platform app no longer owns a locale provider.
-final platformLocaleProvider = localeProvider;
+/// Keeps the shared [ApiClient] aligned with the app's active language.
+final apiLanguageSyncProvider = Provider<void>((ref) {
+  final api = ref.watch(apiClientProvider);
+  api.clientName = UiMessageClients.platformAdmin;
+  api.acceptLanguage = ref
+      .watch(languageSelectionProvider(UiMessageClients.platformAdmin))
+      .activeLanguage;
+});
 
 /// Remote-string wiring for [PlatformAdminApp].
 ///
@@ -80,93 +86,16 @@ const String _platformAppIdTitle = 'truereport';
 
 final platformAppTitleProvider = Provider<String>((ref) {
   if (!ref.watch(platformUiReadyProvider)) return _platformAppIdTitle;
-  final resolved = ref.watch(uiStringsProvider).tKey(_platformAppTitleKey);
+  final resolved = ref.watch(uiStringsProvider)(_platformAppTitleKey);
   if (resolved.isEmpty || resolved == _platformAppTitleKey.qualified) {
     return _platformAppIdTitle;
   }
   return resolved;
 });
 
-List<Locale> platformSupportedLocales(UiMessageManifest? manifest) {
-  final codes = <String>[];
-  if (manifest != null) {
-    for (final code in manifest.codes) {
-      if (!codes.contains(code)) codes.add(code);
-    }
-    if (!codes.contains(manifest.defaultLanguage)) {
-      codes.add(manifest.defaultLanguage);
-    }
-  }
-  if (codes.isEmpty) return const [Locale('en')];
-  return codes.map(localeForLanguage).toList(growable: false);
-}
-
-Locale resolvePlatformLocale(
-  Locale? device,
-  Iterable<Locale> supported,
-  String defaultLanguage,
-) {
-  final candidates = supported.toList(growable: false);
-  final fallback = localeForLanguage(defaultLanguage);
-  if (candidates.isEmpty) return fallback;
-  if (device == null) {
-    return _platformByCode(candidates, fallback) ?? candidates.first;
-  }
-  for (final candidate in candidates) {
-    if (candidate.languageCode == device.languageCode &&
-        candidate.scriptCode == device.scriptCode &&
-        candidate.countryCode == device.countryCode) {
-      return candidate;
-    }
-  }
-  if (device.scriptCode != null) {
-    for (final candidate in candidates) {
-      if (candidate.languageCode == device.languageCode &&
-          candidate.scriptCode == device.scriptCode) {
-        return candidate;
-      }
-    }
-  }
-  for (final candidate in candidates) {
-    if (candidate.languageCode == device.languageCode) return candidate;
-  }
-  return _platformByCode(candidates, fallback) ?? candidates.first;
-}
-
-Locale? _platformByCode(List<Locale> candidates, Locale fallback) {
-  for (final candidate in candidates) {
-    if (candidate.languageCode == fallback.languageCode &&
-        candidate.scriptCode == fallback.scriptCode &&
-        candidate.countryCode == fallback.countryCode) {
-      return candidate;
-    }
-  }
-  return null;
-}
-
-final uiStringsProvider = Provider<UiMessageStrings>((ref) {
-  ref.watch(uiMessageControllerProvider);
-  return ref.watch(uiMessageControllerProvider.notifier).strings();
+final uiStringsProvider = Provider<UiStrings>((ref) {
+  return ref.watch(clientUiStringsProvider(UiMessageClients.platformAdmin));
 });
-
-final uiMessageSwitcherProvider = Provider<UiMessageSwitcher>((ref) {
-  return UiMessageSwitcher(ref);
-});
-
-class UiMessageSwitcher {
-  UiMessageSwitcher(this._ref);
-
-  final Ref _ref;
-
-  Future<bool> switchTo(String code) async {
-    final controller = _ref.read(uiMessageControllerProvider.notifier);
-    final switched = await controller.useLanguage(code);
-    final active = _ref.read(uiMessageControllerProvider).activeLanguage;
-    _ref.read(localeProvider.notifier).setLocale(localeForLanguage(active));
-    _ref.read(apiClientProvider).acceptLanguage = active;
-    return switched;
-  }
-}
 
 final hierarchyStateProvider = FutureProvider.autoDispose<HierarchyResponse>(
   (ref) => ref.watch(platformApiProvider).hierarchy(),

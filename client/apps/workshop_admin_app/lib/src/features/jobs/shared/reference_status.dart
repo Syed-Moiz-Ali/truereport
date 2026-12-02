@@ -56,9 +56,11 @@ WorkshopStatusTone referenceStatusTone(
 ///
 /// Returns null when the key is not in the bundle yet, so the caller can use a
 /// migration fallback instead of rendering an empty label.
-String? referenceLabelFor(ReferenceRecord? record) {
+String? referenceLabelFor(ReferenceRecord? record, {UiStrings? strings}) {
   if (record == null || record.labelKey.isEmpty) return null;
-  final text = remoteEnglish(record.labelKey);
+  final text = strings != null
+      ? strings.raw(record.labelKey)
+      : remoteEnglish(record.labelKey);
   return text.isEmpty ? null : text;
 }
 

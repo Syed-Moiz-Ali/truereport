@@ -42,7 +42,7 @@ class ReferenceRecordRow extends StatelessWidget {
   final bool isDraft;
   final int position;
   final int total;
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool busy;
   final VoidCallback onEdit;
   final VoidCallback onPublish;
@@ -59,13 +59,13 @@ class ReferenceRecordRow extends StatelessWidget {
             children: <Widget>[
               IconButton(
                 key: Key('reference-move-up-$code'),
-                tooltip: strings.tKey(CommonKeys.buttonMoveUp),
+                tooltip: strings(CommonKeys.buttonMoveUp),
                 icon: const Icon(Icons.arrow_upward_rounded, size: 18),
                 onPressed: busy ? null : onMoveUp,
               ),
               IconButton(
                 key: Key('reference-move-down-$code'),
-                tooltip: strings.tKey(CommonKeys.buttonMoveDown),
+                tooltip: strings(CommonKeys.buttonMoveDown),
                 icon: const Icon(Icons.arrow_downward_rounded, size: 18),
                 onPressed: busy ? null : onMoveDown,
               ),
@@ -73,7 +73,7 @@ class ReferenceRecordRow extends StatelessWidget {
           )
         : const SizedBox.shrink();
     final title = label ?? code;
-    final positionText = strings.tArgsKey(
+    final positionText = strings(
       PlatformAdminKeys.referencePositionLabel,
       <String, Object?>{'index': '$position', 'total': '$total'},
     );
@@ -99,7 +99,7 @@ class ReferenceRecordRow extends StatelessWidget {
               PlatformStatusChip(
                 key: Key('reference-state-$code'),
                 status: isDraft ? 'DRAFT' : 'PUBLISHED',
-                label: strings.tKey(
+                label: strings(
                   isDraft
                       ? PlatformAdminKeys.referenceDraftBadge
                       : PlatformAdminKeys.referencePublishedBadge,
@@ -121,7 +121,7 @@ class ReferenceRecordRow extends StatelessWidget {
                   ),
                 ),
                 TextSpan(
-                  text: ' · $positionText',
+                  text: ' Â· $positionText',
                   style: PtTheme.font(
                     12,
                     lineHeight: 17,
@@ -132,7 +132,7 @@ class ReferenceRecordRow extends StatelessWidget {
                 if (!selectable)
                   TextSpan(
                     text:
-                        ' · ${strings.tKey(PlatformAdminKeys.referenceNotSelectableLabel)}',
+                        ' Â· ${strings(PlatformAdminKeys.referenceNotSelectableLabel)}',
                     style: PtTheme.font(
                       12,
                       lineHeight: 17,
@@ -154,21 +154,21 @@ class ReferenceRecordRow extends StatelessWidget {
       children: <Widget>[
         PlatformGhostButton(
           key: Key('reference-edit-$code'),
-          label: strings.tKey(CommonKeys.buttonEdit),
+          label: strings(CommonKeys.buttonEdit),
           icon: Icons.edit_outlined,
           onPressed: busy ? null : onEdit,
         ),
         if (isDraft)
           PlatformSecondaryButton(
             key: Key('reference-publish-$code'),
-            label: strings.tKey(PlatformAdminKeys.referencePublish),
+            label: strings(PlatformAdminKeys.referencePublish),
             icon: Icons.publish_rounded,
             onPressed: busy ? null : onPublish,
           )
         else
           PlatformSecondaryButton(
             key: Key('reference-retire-$code'),
-            label: strings.tKey(PlatformAdminKeys.referenceRetire),
+            label: strings(PlatformAdminKeys.referenceRetire),
             icon: Icons.archive_outlined,
             destructive: true,
             onPressed: busy ? null : onRetire,
@@ -238,12 +238,12 @@ class ReferenceValueRow extends StatelessWidget {
   final String? parentCode;
   final int position;
   final int total;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
     final title = label ?? code;
-    final positionText = strings.tArgsKey(
+    final positionText = strings(
       PlatformAdminKeys.referencePositionLabel,
       <String, Object?>{'index': '$position', 'total': '$total'},
     );
@@ -275,7 +275,7 @@ class ReferenceValueRow extends StatelessWidget {
                 if (parentCode != null && parentCode!.isNotEmpty)
                   TextSpan(
                     text:
-                        ' ${strings.tArgsKey(PlatformAdminKeys.referenceValueParentLabel, <String, Object?>{'parent': parentCode})}',
+                        ' ${strings(PlatformAdminKeys.referenceValueParentLabel, <String, Object?>{'parent': parentCode})}',
                     style: PtTheme.font(
                       12,
                       lineHeight: 17,
@@ -284,7 +284,7 @@ class ReferenceValueRow extends StatelessWidget {
                     ),
                   ),
                 TextSpan(
-                  text: ' · $positionText',
+                  text: ' Â· $positionText',
                   style: PtTheme.font(
                     12,
                     lineHeight: 17,
@@ -295,7 +295,7 @@ class ReferenceValueRow extends StatelessWidget {
                 if (!selectable)
                   TextSpan(
                     text:
-                        ' · ${strings.tKey(PlatformAdminKeys.referenceNotSelectableLabel)}',
+                        ' Â· ${strings(PlatformAdminKeys.referenceNotSelectableLabel)}',
                     style: PtTheme.font(
                       12,
                       lineHeight: 17,
@@ -318,7 +318,7 @@ class ReferenceValueRow extends StatelessWidget {
 /// (both must resolve before the list paints, otherwise every row would
 /// flash as a draft), empty view, then the new compact rows.
 ///
-/// Lifecycle clarity: rows group by state — drafts first, then published —
+/// Lifecycle clarity: rows group by state â€” drafts first, then published â€”
 /// each run headed by its own catalog label with a count. The grouping is
 /// a stable sort, so order inside a state never changes; moves operate on
 /// display positions and the backend still receives one explicit order.
@@ -332,7 +332,7 @@ class ReferenceRecordList extends StatelessWidget {
     required this.row,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final AsyncValue<List<ReferenceRecord>> admin;
   final AsyncValue<List<ReferenceRecord>> published;
   final VoidCallback onRetry;
@@ -348,8 +348,8 @@ class ReferenceRecordList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (admin.hasError || published.hasError) {
       return PlatformErrorView(
-        message: strings.tKey(PlatformAdminKeys.taxonomyError),
-        retryLabel: strings.tKey(PlatformAdminKeys.taxonomyRetry),
+        message: strings(PlatformAdminKeys.taxonomyError),
+        retryLabel: strings(PlatformAdminKeys.taxonomyRetry),
         onRetry: onRetry,
       );
     }
@@ -360,7 +360,7 @@ class ReferenceRecordList extends StatelessWidget {
     final drafts = draftCodes(records, published.requireValue);
     if (records.isEmpty) {
       return PlatformEmptyView(
-        title: strings.tKey(PlatformAdminKeys.taxonomyEmpty),
+        title: strings(PlatformAdminKeys.taxonomyEmpty),
       );
     }
     final ordered = <ReferenceRecord>[
@@ -396,7 +396,7 @@ class ReferenceRecordList extends StatelessWidget {
         children: <Widget>[
           if (draftItems.isNotEmpty)
             section(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.referenceDraftGroupTitle,
                 <String, Object?>{'count': '${draftItems.length}'},
               ),
@@ -404,7 +404,7 @@ class ReferenceRecordList extends StatelessWidget {
             ),
           if (publishedItems.isNotEmpty)
             section(
-              strings.tArgsKey(
+              strings(
                 PlatformAdminKeys.referencePublishedGroupTitle,
                 <String, Object?>{'count': '${publishedItems.length}'},
               ),
@@ -449,7 +449,7 @@ class ReferenceValueList<T> extends StatelessWidget {
     required this.row,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final AsyncValue<List<T>> async;
   final VoidCallback onRetry;
   final Widget Function(int index, T value) row;
@@ -459,14 +459,14 @@ class ReferenceValueList<T> extends StatelessWidget {
     return async.when(
       loading: () => const PlatformSkeletonList(rows: 4),
       error: (error, _) => PlatformErrorView(
-        message: strings.tKey(PlatformAdminKeys.taxonomyError),
-        retryLabel: strings.tKey(PlatformAdminKeys.taxonomyRetry),
+        message: strings(PlatformAdminKeys.taxonomyError),
+        retryLabel: strings(PlatformAdminKeys.taxonomyRetry),
         onRetry: onRetry,
       ),
       data: (items) {
         if (items.isEmpty) {
           return PlatformEmptyView(
-            title: strings.tKey(PlatformAdminKeys.taxonomyEmpty),
+            title: strings(PlatformAdminKeys.taxonomyEmpty),
           );
         }
         return LedgerSurface(

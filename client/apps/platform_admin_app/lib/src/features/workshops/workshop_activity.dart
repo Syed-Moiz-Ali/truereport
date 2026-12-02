@@ -159,22 +159,22 @@ const Map<String, UiMessageKey> _reasonKeys = {
 };
 
 /// Localized audit action label. Unknown snake_case codes are humanized.
-String auditActionLabel(UiMessageStrings strings, String code) {
+String auditActionLabel(UiStrings strings, String code) {
   return _auditCodeLabel(strings, code, _actionKeys);
 }
 
 /// Localized audit entity label. Unknown snake_case codes are humanized.
-String auditEntityLabel(UiMessageStrings strings, String code) {
+String auditEntityLabel(UiStrings strings, String code) {
   return _auditCodeLabel(strings, code, _entityKeys);
 }
 
 /// Localized audit actor-role label. Unknown snake_case codes are humanized.
-String auditRoleLabel(UiMessageStrings strings, String code) {
+String auditRoleLabel(UiStrings strings, String code) {
   return _auditCodeLabel(strings, code, _roleKeys);
 }
 
 /// Localized audit reason label. Unknown snake_case codes are humanized.
-String auditReasonLabel(UiMessageStrings strings, String code) {
+String auditReasonLabel(UiStrings strings, String code) {
   return _auditCodeLabel(strings, code, _reasonKeys);
 }
 
@@ -183,7 +183,7 @@ String auditReasonLabel(UiMessageStrings strings, String code) {
 /// Invalid values render as an em dash rather than leaking raw ISO text.
 String auditTimestampLabel(String raw, String localeName) {
   final parsed = _parseUtc(raw);
-  if (parsed == null) return '—';
+  if (parsed == null) return 'â€”';
 
   final wall = parsed.add(const Duration(hours: 4));
   final locale = localeName.trim().isEmpty ? 'en' : localeName.trim();
@@ -195,7 +195,7 @@ String auditTimestampLabel(String raw, String localeName) {
 }
 
 String _auditCodeLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   String code,
   Map<String, UiMessageKey> keys,
 ) {
@@ -203,10 +203,10 @@ String _auditCodeLabel(
       .trim()
       .replaceAll(RegExp(r'[\s-]+'), '_')
       .toUpperCase();
-  if (normalized.isEmpty) return '—';
+  if (normalized.isEmpty) return 'â€”';
 
   final key = keys[normalized];
-  if (key != null) return strings.tKey(key);
+  if (key != null) return strings(key);
 
   return humanizeAuditCode(code);
 }
@@ -221,7 +221,7 @@ String humanizeAuditCode(String code) {
       .where((word) => word.isNotEmpty)
       .map((word) => word.toLowerCase())
       .toList(growable: false);
-  if (words.isEmpty) return '—';
+  if (words.isEmpty) return 'â€”';
 
   final sentence = words.join(' ');
   return sentence[0].toUpperCase() + sentence.substring(1);

@@ -77,7 +77,7 @@ class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
     final choice = _selected;
 
     return PlatformDialogShell(
-      title: strings.tKey(PlatformAdminKeys.languagesAddButton),
+      title: strings(PlatformAdminKeys.languagesAddButton),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -86,8 +86,8 @@ class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
             key: const Key('add-language-search'),
             controller: _searchController,
             autofocus: true,
-            label: strings.tKey(PlatformAdminKeys.languagesAddSearch),
-            hint: strings.tKey(PlatformAdminKeys.languagesAddSearchHint),
+            label: strings(PlatformAdminKeys.languagesAddSearch),
+            hint: strings(PlatformAdminKeys.languagesAddSearchHint),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
@@ -113,7 +113,7 @@ class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
                 if (results.isEmpty) {
                   return Center(
                     child: Text(
-                      strings.tKey(PlatformAdminKeys.languagesAddSearchEmpty),
+                      strings(PlatformAdminKeys.languagesAddSearchEmpty),
                       style: PtTheme.bodyMuted,
                     ),
                   );
@@ -144,12 +144,12 @@ class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
       actions: [
         PlatformGhostButton(
           key: const Key('add-language-cancel'),
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
         ),
         PlatformPrimaryButton(
           key: const Key('add-language-submit'),
-          label: strings.tKey(PlatformAdminKeys.languagesAddSubmit),
+          label: strings(PlatformAdminKeys.languagesAddSubmit),
           isLoading: _busy,
           onPressed: choice == null ? null : _submit,
         ),
@@ -216,7 +216,7 @@ class _CatalogRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${entry.name} · ${entry.code}',
+                      '${entry.name} Â· ${entry.code}',
                       style: PtTheme.font(
                         11.5,
                         lineHeight: 15,
@@ -264,7 +264,7 @@ class _SelectionSummary extends ConsumerWidget {
         children: [
           Expanded(
             child: Text(
-              '${entry.displayName} · ${entry.code}',
+              '${entry.displayName} Â· ${entry.code}',
               style: PtTheme.font(
                 12.5,
                 lineHeight: 17,
@@ -282,7 +282,7 @@ class _SelectionSummary extends ConsumerWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            strings.tKey(
+            strings(
               entry.isRtl
                   ? PlatformAdminKeys.labelDirectionRtl
                   : PlatformAdminKeys.labelDirectionLtr,

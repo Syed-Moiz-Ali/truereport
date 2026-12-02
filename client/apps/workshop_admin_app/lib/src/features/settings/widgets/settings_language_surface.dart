@@ -41,37 +41,21 @@ class SettingsLanguageSurface extends ConsumerWidget {
           const SizedBox(height: 20),
           LayoutBuilder(
             builder: (context, constraints) {
-              final options = <Widget>[
-                for (final language in languages)
-                  SettingsLanguageOption(
+              final narrow = constraints.maxWidth < 280;
+              return BackendLanguageSelector(
+                client: client,
+                spacing: 12,
+                runSpacing: narrow ? 8 : 12,
+                itemBuilder: (context, language, selected, onTap) {
+                  final option = SettingsLanguageOption(
                     key: Key('settings-language-${language.code}'),
                     label: language.displayName,
                     code: language.code.toUpperCase(),
-                    selected: selection.activeLanguage == language.code,
-                    onTap: () => ref
-                        .read(languageSelectionProvider(client).notifier)
-                        .useLanguage(language.code),
-                  ),
-              ];
-              if (constraints.maxWidth < 280) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < options.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 8),
-                      options[i],
-                    ],
-                  ],
-                );
-              }
-              return Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final option in options)
-                    SizedBox(width: 200, child: option),
-                ],
+                    selected: selected,
+                    onTap: onTap,
+                  );
+                  return narrow ? option : SizedBox(width: 200, child: option);
+                },
               );
             },
           ),

@@ -14,7 +14,7 @@ class TrellisRibbon extends StatelessWidget {
     required this.onDetails,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<DashboardAttention> entries;
   final VoidCallback onDetails;
 
@@ -28,7 +28,7 @@ class TrellisRibbon extends StatelessWidget {
         : const Color(0xFFD8EAE2);
     final label = hasAttention
         ? entries.first.title
-        : strings.tKey(PlatformAdminKeys.dashboardNeedsAttentionEmpty);
+        : strings(PlatformAdminKeys.dashboardNeedsAttentionEmpty);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -75,7 +75,7 @@ class TrellisRibbon extends StatelessWidget {
                 ),
               const SizedBox(width: 10),
               TrellisButton(
-                label: strings.tKey(PlatformAdminKeys.buttonViewDetails),
+                label: strings(PlatformAdminKeys.buttonViewDetails),
                 variant: TrellisButtonVariant.ghost,
                 compact: true,
                 onPressed: onDetails,

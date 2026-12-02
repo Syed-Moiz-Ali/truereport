@@ -14,7 +14,7 @@ class WorkshopReasonDialog extends StatefulWidget {
     this.body,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String title;
   final String confirmLabel;
   final bool destructive;
@@ -51,7 +51,7 @@ class _WorkshopReasonDialogState extends State<WorkshopReasonDialog> {
             const SizedBox(height: 16),
           ],
           Text(
-            widget.strings.tKey(CommonKeys.fieldReason),
+            widget.strings(CommonKeys.fieldReason),
             style: Atlas.text(12, weight: FontWeight.w700),
           ),
           const SizedBox(height: 7),
@@ -63,7 +63,7 @@ class _WorkshopReasonDialogState extends State<WorkshopReasonDialog> {
             style: Atlas.text(13.5),
             decoration: InputDecoration(
               isDense: true,
-              hintText: widget.strings.tKey(CommonKeys.fieldReason),
+              hintText: widget.strings(CommonKeys.fieldReason),
               hintStyle: Atlas.text(13, color: PtTheme.muted),
               filled: true,
               fillColor: PtTheme.white,
@@ -89,7 +89,7 @@ class _WorkshopReasonDialogState extends State<WorkshopReasonDialog> {
       ),
       actions: [
         AtlasButton(
-          label: widget.strings.tKey(CommonKeys.buttonCancel),
+          label: widget.strings(CommonKeys.buttonCancel),
           variant: AtlasButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),

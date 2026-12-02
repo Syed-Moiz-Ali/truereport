@@ -15,7 +15,7 @@ class TrellisActivity extends StatelessWidget {
     required this.onViewAll,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<DashboardActivity> entries;
   final VoidCallback onViewAll;
 
@@ -32,7 +32,7 @@ class TrellisActivity extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    strings.tKey(
+                    strings(
                       PlatformAdminKeys.sectionDashboardRecentActivity,
                     ),
                     style: Trellis.text(16, weight: FontWeight.w800),
@@ -40,7 +40,7 @@ class TrellisActivity extends StatelessWidget {
                 ),
                 if (entries.isNotEmpty)
                   TrellisButton(
-                    label: strings.tKey(PlatformAdminKeys.buttonAuditViewAll),
+                    label: strings(PlatformAdminKeys.buttonAuditViewAll),
                     icon: Icons.arrow_outward_rounded,
                     variant: TrellisButtonVariant.ghost,
                     compact: true,
@@ -54,7 +54,7 @@ class TrellisActivity extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(18),
               child: Text(
-                strings.tKey(PlatformAdminKeys.emptyActivityTitle),
+                strings(PlatformAdminKeys.emptyActivityTitle),
                 style: Trellis.body,
               ),
             )

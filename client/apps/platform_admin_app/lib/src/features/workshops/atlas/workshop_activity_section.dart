@@ -29,12 +29,12 @@ class WorkshopActivitySection extends ConsumerWidget {
           children: [
             Expanded(
               child: Text(
-                strings.tKey(CommonKeys.stateError),
+                strings(CommonKeys.stateError),
                 style: Atlas.text(12.5, weight: FontWeight.w600),
               ),
             ),
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonRetry),
+              label: strings(CommonKeys.buttonRetry),
               variant: AtlasButtonVariant.secondary,
               compact: true,
               onPressed: () => ref.invalidate(auditEventsProvider),
@@ -54,8 +54,8 @@ class WorkshopActivitySection extends ConsumerWidget {
           return AtlasSurface(
             child: AtlasEmpty(
               icon: Icons.history_toggle_off_rounded,
-              title: strings.tKey(PlatformAdminKeys.emptyActivityTitle),
-              actionLabel: strings.tKey(PlatformAdminKeys.buttonAuditViewAll),
+              title: strings(PlatformAdminKeys.emptyActivityTitle),
+              actionLabel: strings(PlatformAdminKeys.buttonAuditViewAll),
               onAction: () => context.go('/audit-log'),
             ),
           );
@@ -67,12 +67,12 @@ class WorkshopActivitySection extends ConsumerWidget {
               children: [
                 Expanded(
                   child: Text(
-                    strings.tKey(PlatformAdminKeys.tabWorkshopActivity),
+                    strings(PlatformAdminKeys.tabWorkshopActivity),
                     style: Atlas.sectionTitle,
                   ),
                 ),
                 AtlasButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonAuditViewAll),
+                  label: strings(PlatformAdminKeys.buttonAuditViewAll),
                   icon: Icons.arrow_outward_rounded,
                   variant: AtlasButtonVariant.secondary,
                   compact: true,
@@ -109,7 +109,7 @@ class _ActivityRow extends StatelessWidget {
     required this.last,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformAuditEvent event;
   final bool last;
 
@@ -117,16 +117,16 @@ class _ActivityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final role = event.actorRole.isNotEmpty
         ? auditRoleLabel(strings, event.actorRole)
-        : '—';
+        : 'â€”';
     final reason = event.reasonCode.isNotEmpty
         ? auditReasonLabel(strings, event.reasonCode)
-        : '—';
+        : 'â€”';
     final when = event.occurredAt.isNotEmpty
         ? auditTimestampLabel(
             event.occurredAt,
             Localizations.localeOf(context).toString(),
           )
-        : strings.tKey(CommonKeys.emptyTitle);
+        : strings(CommonKeys.emptyTitle);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       decoration: BoxDecoration(
@@ -168,11 +168,11 @@ class _ActivityRow extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     _Meta(
-                      label: strings.tKey(CommonKeys.tableRole),
+                      label: strings(CommonKeys.tableRole),
                       value: role,
                     ),
                     _Meta(
-                      label: strings.tKey(CommonKeys.fieldReason),
+                      label: strings(CommonKeys.fieldReason),
                       value: reason,
                     ),
                   ],

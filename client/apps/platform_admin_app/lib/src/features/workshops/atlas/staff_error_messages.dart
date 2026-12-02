@@ -5,16 +5,16 @@ import 'package:l10n/l10n.dart';
 ///
 /// Lives in its own `*error*` file so the taxonomy gate does not confuse an
 /// HTTP failure code with a lifecycle status.
-String staffErrorMessage(UiMessageStrings strings, Object error) {
+String staffErrorMessage(UiStrings strings, Object error) {
   if (error is AppFailure) {
     switch (error.code) {
       case 'EMAIL_EXISTS':
-        return strings.tKey(PlatformAdminKeys.errorEmailExists);
+        return strings(PlatformAdminKeys.errorEmailExists);
       case 'ROLE_NOT_PERMITTED':
-        return strings.tKey(PlatformAdminKeys.errorRoleNotPermitted);
+        return strings(PlatformAdminKeys.errorRoleNotPermitted);
       case 'PASSWORD_POLICY_VIOLATION':
-        return strings.tKey(PlatformAdminKeys.validationPasswordPolicy);
+        return strings(PlatformAdminKeys.validationPasswordPolicy);
     }
   }
-  return strings.tKey(CommonKeys.stateError);
+  return strings(CommonKeys.stateError);
 }

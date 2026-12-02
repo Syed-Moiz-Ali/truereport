@@ -46,7 +46,7 @@ class _ReferenceTransitionsBodyState
     extends ConsumerState<ReferenceTransitionsBody> {
   String _entity = referenceTransitionEntities.first;
 
-  void _refresh(UiMessageStrings strings) {
+  void _refresh(UiStrings strings) {
     ref.invalidate(transitionRulesProvider(_entity));
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -54,7 +54,7 @@ class _ReferenceTransitionsBodyState
         SnackBar(
           backgroundColor: PtTheme.deepGreen,
           content: Text(
-            strings.tKey(PlatformAdminKeys.referenceTransitionSaved),
+            strings(PlatformAdminKeys.referenceTransitionSaved),
             style: PtTheme.font(12.5, color: PtTheme.white),
           ),
         ),
@@ -70,8 +70,8 @@ class _ReferenceTransitionsBodyState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           PlatformPageHeader(
-            title: strings.tKey(PlatformAdminKeys.referenceTransitionsTitle),
-            subtitle: strings.tKey(
+            title: strings(PlatformAdminKeys.referenceTransitionsTitle),
+            subtitle: strings(
               PlatformAdminKeys.referenceTransitionsSubtitle,
             ),
           ),
@@ -97,10 +97,10 @@ class _ReferenceTransitionsBodyState
           async.when(
             loading: () => const PlatformSkeletonList(rows: 4),
             error: (error, _) => PlatformErrorView(
-              message: strings.tKey(
+              message: strings(
                 PlatformAdminKeys.referenceTransitionsLoadError,
               ),
-              retryLabel: strings.tKey(PlatformAdminKeys.taxonomyRetry),
+              retryLabel: strings(PlatformAdminKeys.taxonomyRetry),
               onRetry: () => ref.invalidate(transitionRulesProvider(_entity)),
             ),
             data: (initial) => _TransitionEditor(
@@ -128,7 +128,7 @@ class _TransitionEditor extends StatefulWidget {
     required this.onSaved,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String entity;
   final List<ReferenceTransition> initial;
   final ReferenceAdminActions actions;
@@ -223,7 +223,7 @@ class _TransitionEditorState extends State<_TransitionEditor> {
       final to = edge.to.text.trim();
       if (from.isEmpty || to.isEmpty) {
         setState(
-          () => _error = widget.strings.tKey(
+          () => _error = widget.strings(
             PlatformAdminKeys.referenceErrorTransitionInvalid,
           ),
         );
@@ -272,7 +272,7 @@ class _TransitionEditorState extends State<_TransitionEditor> {
                   children: <Widget>[
                     Expanded(
                       child: Text(
-                        strings.tArgsKey(PlatformAdminKeys.referenceEdgeCount, {
+                        strings(PlatformAdminKeys.referenceEdgeCount, {
                           'count': _edges.length,
                         }),
                         style: PtTheme.font(
@@ -293,7 +293,7 @@ class _TransitionEditorState extends State<_TransitionEditor> {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          strings.tArgsKey(
+                          strings(
                             PlatformAdminKeys.referenceUnsavedChanges,
                             {'count': _edges.length},
                           ),
@@ -313,7 +313,7 @@ class _TransitionEditorState extends State<_TransitionEditor> {
                 Padding(
                   padding: const EdgeInsets.all(14),
                   child: PlatformEmptyView(
-                    title: strings.tKey(
+                    title: strings(
                       PlatformAdminKeys.referenceTransitionsEmpty,
                     ),
                   ),
@@ -356,18 +356,18 @@ class _TransitionEditorState extends State<_TransitionEditor> {
           children: <Widget>[
             PlatformSecondaryButton(
               key: const Key('reference-transition-add'),
-              label: strings.tKey(PlatformAdminKeys.referenceAddEdge),
+              label: strings(PlatformAdminKeys.referenceAddEdge),
               icon: Icons.add_rounded,
               onPressed: _saving ? null : _addEdge,
             ),
             PlatformGhostButton(
               key: const Key('reference-transition-discard'),
-              label: strings.tKey(CommonKeys.buttonDiscard),
+              label: strings(CommonKeys.buttonDiscard),
               onPressed: !_dirty || _saving ? null : _discard,
             ),
             PlatformPrimaryButton(
               key: const Key('reference-transition-save'),
-              label: strings.tKey(PlatformAdminKeys.referenceSaveTransitions),
+              label: strings(PlatformAdminKeys.referenceSaveTransitions),
               icon: Icons.check_rounded,
               isLoading: _saving,
               onPressed: _saving ? null : _save,
@@ -390,7 +390,7 @@ class _EdgeFlowRow extends ConsumerWidget {
 
   final int index;
   final _EdgeDraft draft;
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool enabled;
   final VoidCallback onRemove;
 
@@ -407,20 +407,20 @@ class _EdgeFlowRow extends ConsumerWidget {
     final from = PlatformTextField(
       key: Key('reference-edge-from-$index'),
       controller: draft.from,
-      label: strings.tKey(PlatformAdminKeys.referenceFromLabel),
+      label: strings(PlatformAdminKeys.referenceFromLabel),
       hint: 'DRAFT',
       enabled: enabled,
     );
     final to = PlatformTextField(
       key: Key('reference-edge-to-$index'),
       controller: draft.to,
-      label: strings.tKey(PlatformAdminKeys.referenceToLabel),
+      label: strings(PlatformAdminKeys.referenceToLabel),
       hint: 'SCHEDULED',
       enabled: enabled,
     );
     final role = PlatformDropdown<String>(
       key: Key('reference-edge-role-$index'),
-      label: strings.tKey(CommonKeys.tableRole),
+      label: strings(CommonKeys.tableRole),
       value: draft.role,
       items: <DropdownMenuItem<String>>[
         for (final role in roleCodes)
@@ -446,13 +446,13 @@ class _EdgeFlowRow extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.referenceTransitionRoleHelper),
+                  strings(PlatformAdminKeys.referenceTransitionRoleHelper),
                   style: PtTheme.caption,
                 ),
               ),
               IconButton(
                 key: Key('reference-edge-remove-$index'),
-                tooltip: strings.tKey(PlatformAdminKeys.referenceRemoveEdge),
+                tooltip: strings(PlatformAdminKeys.referenceRemoveEdge),
                 icon: const Icon(Icons.close_rounded, size: 18),
                 onPressed: enabled ? onRemove : null,
               ),
@@ -517,7 +517,7 @@ class _EdgeDraft {
 }
 
 String _roleLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   Iterable<ReferenceRecord>? records,
   String role,
 ) => referenceCodeLabel(strings, records, role);

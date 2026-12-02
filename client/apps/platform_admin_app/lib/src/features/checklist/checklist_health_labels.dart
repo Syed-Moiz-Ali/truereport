@@ -10,17 +10,17 @@ import '../../reference_status_lookup.dart';
 ///
 /// Falls back to the humanized code only when the backend key is absent or not
 /// in the active bundle. There is no client check-code table.
-String healthCheckTitle(UiMessageStrings strings, HealthCheck check) {
+String healthCheckTitle(UiStrings strings, HealthCheck check) {
   final resolved = strings.resolveFlatKey(check.labelKey);
   if (resolved != null && resolved.trim().isNotEmpty) return resolved;
   final humanized = humanizeStatusCode(check.code);
   return humanized.isNotEmpty
       ? humanized
-      : strings.tKey(PlatformAdminKeys.checklistHealthCheckGeneric);
+      : strings(PlatformAdminKeys.checklistHealthCheckGeneric);
 }
 
 /// Served description for a health check (`descriptionKey`); empty when absent.
-String healthCheckDescription(UiMessageStrings strings, HealthCheck check) {
+String healthCheckDescription(UiStrings strings, HealthCheck check) {
   final resolved = strings.resolveFlatKey(check.descriptionKey);
   return resolved?.trim() ?? '';
 }
@@ -44,21 +44,23 @@ String healthSeverityLabel(WidgetRef ref, String severity) {
 ///
 /// A backend `messageKey` wins when it resolves through the UI catalog.
 /// Otherwise only the active-language legacy message is returned, never both.
-String healthCheckMessage(UiMessageStrings strings, HealthCheck check) {
+String healthCheckMessage(
+  UiStrings strings,
+  HealthCheck check, {
+  String activeLanguage = 'en',
+}) {
   if (check.messageKey.isNotEmpty) {
     final resolved = strings.resolveQualifiedKey(check.messageKey);
     if (resolved != null && resolved.isNotEmpty) return resolved;
   }
-  final active = strings.pickBilingual(
-    en: check.messageEn,
-    ar: check.messageAr,
-  );
-  if (active.isNotEmpty) return active;
-  return strings.pickBilingual(en: check.messageAr, ar: check.messageEn);
+  final isArabic = activeLanguage.toLowerCase().startsWith('ar');
+  final primary = isArabic ? check.messageAr : check.messageEn;
+  if (primary.isNotEmpty) return primary;
+  return isArabic ? check.messageEn : check.messageAr;
 }
 
-String healthAffectedCountLabel(UiMessageStrings strings, int affected) {
-  return strings.tArgsKey(PlatformAdminKeys.checklistHealthAffectedCount, {
+String healthAffectedCountLabel(UiStrings strings, int affected) {
+  return strings(PlatformAdminKeys.checklistHealthAffectedCount, {
     'count': '$affected',
   });
 }

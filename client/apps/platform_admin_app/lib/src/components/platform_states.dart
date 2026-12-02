@@ -22,7 +22,7 @@ class PlatformLoadingView extends ConsumerWidget {
           const CircularProgressIndicator(color: PtTheme.deepGreen),
           const SizedBox(height: 12),
           Text(
-            message ?? strings.tKey(CommonKeys.stateLoading),
+            message ?? strings(CommonKeys.stateLoading),
             style: PtTheme.font(13, lineHeight: 18, color: PtTheme.muted),
           ),
         ],
@@ -122,7 +122,7 @@ class PlatformErrorView extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           PlatformSecondaryButton(
-            label: retryLabel ?? strings.tKey(CommonKeys.buttonRetry),
+            label: retryLabel ?? strings(CommonKeys.buttonRetry),
             onPressed: onRetry,
           ),
         ],

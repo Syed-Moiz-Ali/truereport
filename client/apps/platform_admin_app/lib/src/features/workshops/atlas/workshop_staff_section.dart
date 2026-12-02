@@ -12,15 +12,15 @@ import 'password_policy.dart';
 import 'staff_error_messages.dart';
 import 'workshop_record_parts.dart';
 
-String _roleLabel(UiMessageStrings strings, String role) {
+String _roleLabel(UiStrings strings, String role) {
   final normalized = role.trim().toUpperCase();
   if (normalized == 'WORKSHOP_ADMIN') {
-    return strings.tKey(CommonKeys.roleWorkshopAdmin);
+    return strings(CommonKeys.roleWorkshopAdmin);
   }
   if (normalized == 'TECHNICIAN') {
-    return strings.tKey(CommonKeys.roleTechnician);
+    return strings(CommonKeys.roleTechnician);
   }
-  return role.trim().isEmpty ? '—' : role;
+  return role.trim().isEmpty ? 'â€”' : role;
 }
 
 /// Staff tab: grouped rows for admins, technicians and pending invitations.
@@ -48,7 +48,7 @@ class WorkshopStaffSection extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    strings.tKey(PlatformAdminKeys.tabWorkshopStaff),
+                    strings(PlatformAdminKeys.tabWorkshopStaff),
                     style: Atlas.sectionTitle,
                   ),
                   const SizedBox(height: 4),
@@ -66,7 +66,7 @@ class WorkshopStaffSection extends ConsumerWidget {
               ),
             ),
             AtlasButton(
-              label: strings.tKey(PlatformAdminKeys.buttonWorkshopAddStaff),
+              label: strings(PlatformAdminKeys.buttonWorkshopAddStaff),
               icon: Icons.person_add_alt_1_outlined,
               onPressed: () => showWorkshopAddStaffDialog(
                 context: context,
@@ -88,12 +88,12 @@ class WorkshopStaffSection extends ConsumerWidget {
             children: [
               _StaffGroup(
                 strings: strings,
-                title: strings.tKey(PlatformAdminKeys.sectionWorkshopAdmins),
+                title: strings(PlatformAdminKeys.sectionWorkshopAdmins),
                 accounts: workshop.admins,
-                emptyTitle: strings.tKey(
+                emptyTitle: strings(
                   PlatformAdminKeys.emptyWorkshopAdminsTitle,
                 ),
-                emptyBody: strings.tKey(
+                emptyBody: strings(
                   PlatformAdminKeys.emptyWorkshopAdminsBody,
                 ),
                 onToggle: (account) =>
@@ -104,14 +104,14 @@ class WorkshopStaffSection extends ConsumerWidget {
               const Divider(height: 1, color: PtTheme.border),
               _StaffGroup(
                 strings: strings,
-                title: strings.tKey(
+                title: strings(
                   PlatformAdminKeys.sectionWorkshopTechnicians,
                 ),
                 accounts: workshop.technicians,
-                emptyTitle: strings.tKey(
+                emptyTitle: strings(
                   PlatformAdminKeys.emptyWorkshopTechniciansTitle,
                 ),
-                emptyBody: strings.tKey(
+                emptyBody: strings(
                   PlatformAdminKeys.emptyWorkshopTechniciansBody,
                 ),
                 onToggle: (account) =>
@@ -120,15 +120,15 @@ class WorkshopStaffSection extends ConsumerWidget {
               const Divider(height: 1, color: PtTheme.border),
               _StaffGroup(
                 strings: strings,
-                title: strings.tKey(
+                title: strings(
                   PlatformAdminKeys.sectionWorkshopPendingInvitations,
                 ),
                 accounts: workshop.pendingInvitations,
                 pending: true,
-                emptyTitle: strings.tKey(
+                emptyTitle: strings(
                   PlatformAdminKeys.emptyWorkshopPendingInvitationsTitle,
                 ),
-                emptyBody: strings.tKey(
+                emptyBody: strings(
                   PlatformAdminKeys.emptyWorkshopPendingInvitationsBody,
                 ),
                 onToggle: (account) =>
@@ -144,7 +144,7 @@ class WorkshopStaffSection extends ConsumerWidget {
   Future<void> _resetStaffPassword(
     BuildContext context,
     WidgetRef ref,
-    UiMessageStrings strings,
+    UiStrings strings,
     PlatformAccount account,
   ) async {
     final password = await showResetPasswordDialog(
@@ -163,7 +163,7 @@ class WorkshopStaffSection extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(strings.tKey(PlatformAdminKeys.resetPasswordSuccess)),
+            content: Text(strings(PlatformAdminKeys.resetPasswordSuccess)),
           ),
         );
     } catch (error) {
@@ -171,11 +171,11 @@ class WorkshopStaffSection extends ConsumerWidget {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AtlasDialogShell(
-          title: strings.tKey(CommonKeys.stateError),
+          title: strings(CommonKeys.stateError),
           body: Text(staffErrorMessage(strings, error), style: Atlas.body),
           actions: [
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonClose),
+              label: strings(CommonKeys.buttonClose),
               variant: AtlasButtonVariant.secondary,
               onPressed: () => Navigator.of(dialogContext).pop(),
             ),
@@ -188,7 +188,7 @@ class WorkshopStaffSection extends ConsumerWidget {
   Future<void> _toggleStaffStatus(
     BuildContext context,
     WidgetRef ref,
-    UiMessageStrings strings,
+    UiStrings strings,
     PlatformAccount account,
   ) async {
     final isActive = account.status.toUpperCase() == 'ACTIVE';
@@ -196,12 +196,12 @@ class WorkshopStaffSection extends ConsumerWidget {
       context: context,
       strings: strings,
       title: isActive
-          ? strings.tKey(CommonKeys.buttonDisable)
-          : strings.tKey(CommonKeys.buttonReactivate),
+          ? strings(CommonKeys.buttonDisable)
+          : strings(CommonKeys.buttonReactivate),
       body: account.displayName,
       confirmLabel: isActive
-          ? strings.tKey(CommonKeys.buttonDisable)
-          : strings.tKey(CommonKeys.buttonReactivate),
+          ? strings(CommonKeys.buttonDisable)
+          : strings(CommonKeys.buttonReactivate),
       destructive: isActive,
     );
     if (reason == null || !context.mounted) return;
@@ -219,11 +219,11 @@ class WorkshopStaffSection extends ConsumerWidget {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AtlasDialogShell(
-          title: strings.tKey(CommonKeys.stateError),
-          body: Text(strings.tKey(CommonKeys.stateError), style: Atlas.body),
+          title: strings(CommonKeys.stateError),
+          body: Text(strings(CommonKeys.stateError), style: Atlas.body),
           actions: [
             AtlasButton(
-              label: strings.tKey(CommonKeys.buttonClose),
+              label: strings(CommonKeys.buttonClose),
               variant: AtlasButtonVariant.secondary,
               onPressed: () => Navigator.of(dialogContext).pop(),
             ),
@@ -246,7 +246,7 @@ class _StaffGroup extends StatelessWidget {
     this.pending = false,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String title;
   final List<PlatformAccount> accounts;
   final String emptyTitle;
@@ -321,7 +321,7 @@ class _StaffRow extends ConsumerWidget {
     this.onResetPassword,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformAccount account;
   final bool pending;
   final VoidCallback onToggle;
@@ -367,7 +367,7 @@ class _StaffRow extends ConsumerWidget {
                   message: account.email,
                   child: Text(
                     account.email.isEmpty
-                        ? strings.tKey(CommonKeys.emptyTitle)
+                        ? strings(CommonKeys.emptyTitle)
                         : account.email,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -396,7 +396,7 @@ class _StaffRow extends ConsumerWidget {
               const SizedBox(width: 6),
               AtlasIconButton(
                 icon: Icons.key_outlined,
-                tooltip: strings.tKey(
+                tooltip: strings(
                   PlatformAdminKeys.buttonWorkshopResetPassword,
                 ),
                 onPressed: onResetPassword,
@@ -408,14 +408,14 @@ class _StaffRow extends ConsumerWidget {
                   ? Icons.person_off_outlined
                   : Icons.person_add_alt_1_outlined,
               tooltip: isActive
-                  ? strings.tKey(CommonKeys.buttonDisable)
-                  : strings.tKey(CommonKeys.buttonReactivate),
+                  ? strings(CommonKeys.buttonDisable)
+                  : strings(CommonKeys.buttonReactivate),
               danger: isActive,
               onPressed: onToggle,
             ),
           ] else
             Text(
-              strings.tKey(PlatformAdminKeys.sectionWorkshopPendingInvitations),
+              strings(PlatformAdminKeys.sectionWorkshopPendingInvitations),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Atlas.text(11, color: PtTheme.muted),
@@ -428,7 +428,7 @@ class _StaffRow extends ConsumerWidget {
 
 Future<void> showWorkshopAddStaffDialog({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required String workshopId,
   required VoidCallback onSaved,
 }) {
@@ -437,7 +437,7 @@ Future<void> showWorkshopAddStaffDialog({
     builder: (dialogContext) => _AddStaffDialog(
       strings: strings,
       workshopId: workshopId,
-      title: strings.tKey(PlatformAdminKeys.buttonWorkshopAddStaff),
+      title: strings(PlatformAdminKeys.buttonWorkshopAddStaff),
       onSaved: () {
         Navigator.of(dialogContext).pop();
         onSaved();
@@ -454,7 +454,7 @@ class _AddStaffDialog extends ConsumerStatefulWidget {
     required this.onSaved,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String workshopId;
   final String title;
   final VoidCallback onSaved;
@@ -493,10 +493,10 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
   String? _emailError(String value) {
     final text = value.trim();
     if (text.isEmpty) {
-      return widget.strings.tKey(CommonKeys.validationRequiredField);
+      return widget.strings(CommonKeys.validationRequiredField);
     }
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
-      return widget.strings.tKey(CommonKeys.validationInvalidEmail);
+      return widget.strings(CommonKeys.validationInvalidEmail);
     }
     return null;
   }
@@ -572,12 +572,12 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
               key: const Key('input-staff-name'),
               controller: _name,
               focusNode: _nameFocus,
-              label: strings.tKey(CommonKeys.fieldDisplayName),
-              hint: strings.tKey(CommonKeys.fieldDisplayName),
+              label: strings(CommonKeys.fieldDisplayName),
+              hint: strings(CommonKeys.fieldDisplayName),
               textInputAction: TextInputAction.next,
               onFieldSubmitted: (_) => _emailFocus.requestFocus(),
               validator: (value) => (value ?? '').trim().isEmpty
-                  ? strings.tKey(CommonKeys.validationRequiredField)
+                  ? strings(CommonKeys.validationRequiredField)
                   : null,
             ),
             const SizedBox(height: 14),
@@ -585,8 +585,8 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
               key: const Key('input-staff-email'),
               controller: _email,
               focusNode: _emailFocus,
-              label: strings.tKey(CommonKeys.fieldEmail),
-              hint: strings.tKey(CommonKeys.fieldEmail),
+              label: strings(CommonKeys.fieldEmail),
+              hint: strings(CommonKeys.fieldEmail),
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.email],
@@ -598,8 +598,8 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
               key: const Key('input-staff-password'),
               controller: _password,
               focusNode: _passwordFocus,
-              label: strings.tKey(CommonKeys.fieldTemporaryPassword),
-              hint: strings.tKey(CommonKeys.fieldTemporaryPassword),
+              label: strings(CommonKeys.fieldTemporaryPassword),
+              hint: strings(CommonKeys.fieldTemporaryPassword),
               obscureText: _obscure,
               keyboardType: TextInputType.visiblePassword,
               autofillHints: const [AutofillHints.newPassword],
@@ -612,7 +612,7 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
                       : Icons.visibility_off_outlined,
                   size: 18,
                 ),
-                tooltip: strings.tKey(CommonKeys.buttonShowPassword),
+                tooltip: strings(CommonKeys.buttonShowPassword),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
               validator: (value) => _passwordError(value ?? ''),
@@ -622,8 +622,8 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
               key: const Key('input-staff-password-confirm'),
               controller: _confirm,
               focusNode: _confirmFocus,
-              label: strings.tKey(CommonKeys.fieldConfirmPassword),
-              hint: strings.tKey(CommonKeys.fieldConfirmPassword),
+              label: strings(CommonKeys.fieldConfirmPassword),
+              hint: strings(CommonKeys.fieldConfirmPassword),
               obscureText: true,
               keyboardType: TextInputType.visiblePassword,
               autofillHints: const [AutofillHints.newPassword],
@@ -633,12 +633,12 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
             ),
             const SizedBox(height: 14),
             Text(
-              strings.tKey(PlatformAdminKeys.addStaffHelperTemporaryPassword),
+              strings(PlatformAdminKeys.addStaffHelperTemporaryPassword),
               style: Atlas.text(11.5, height: 1.45, color: PtTheme.muted),
             ),
             const SizedBox(height: 12),
             Text(
-              strings.tKey(PlatformAdminKeys.addStaffRoleAdminDescription),
+              strings(PlatformAdminKeys.addStaffRoleAdminDescription),
               style: Atlas.text(11.5, height: 1.45, color: PtTheme.muted),
             ),
           ],
@@ -646,12 +646,12 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
       ),
       actions: [
         AtlasButton(
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           variant: AtlasButtonVariant.secondary,
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
         ),
         AtlasButton(
-          label: strings.tKey(PlatformAdminKeys.buttonWorkshopAddStaff),
+          label: strings(PlatformAdminKeys.buttonWorkshopAddStaff),
           isLoading: _submitting,
           onPressed: _submitting ? null : _submit,
         ),
@@ -662,7 +662,7 @@ class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
 
 Future<String?> showResetPasswordDialog({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required PlatformAccount account,
 }) {
   return showDialog<String>(
@@ -682,7 +682,7 @@ class _ResetPasswordDialog extends StatefulWidget {
     required this.onSaved,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformAccount account;
   final ValueChanged<String> onSaved;
 
@@ -729,7 +729,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     return AtlasDialogShell(
-      title: strings.tKey(PlatformAdminKeys.resetPasswordTitle),
+      title: strings(PlatformAdminKeys.resetPasswordTitle),
       maxWidth: 480,
       body: Form(
         key: _formKey,
@@ -748,7 +748,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
             ),
             const SizedBox(height: 14),
             Text(
-              strings.tKey(PlatformAdminKeys.resetPasswordHelper),
+              strings(PlatformAdminKeys.resetPasswordHelper),
               style: Atlas.text(11.5, height: 1.45, color: PtTheme.muted),
             ),
             const SizedBox(height: 14),
@@ -756,8 +756,8 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
               key: const Key('input-reset-password'),
               controller: _password,
               focusNode: _passwordFocus,
-              label: strings.tKey(CommonKeys.fieldTemporaryPassword),
-              hint: strings.tKey(CommonKeys.fieldTemporaryPassword),
+              label: strings(CommonKeys.fieldTemporaryPassword),
+              hint: strings(CommonKeys.fieldTemporaryPassword),
               obscureText: _obscure,
               keyboardType: TextInputType.visiblePassword,
               autofillHints: const [AutofillHints.newPassword],
@@ -770,7 +770,7 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
                       : Icons.visibility_off_outlined,
                   size: 18,
                 ),
-                tooltip: strings.tKey(CommonKeys.buttonShowPassword),
+                tooltip: strings(CommonKeys.buttonShowPassword),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
               validator: (value) => _passwordError(value ?? ''),
@@ -780,8 +780,8 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
               key: const Key('input-reset-password-confirm'),
               controller: _confirm,
               focusNode: _confirmFocus,
-              label: strings.tKey(CommonKeys.fieldConfirmPassword),
-              hint: strings.tKey(CommonKeys.fieldConfirmPassword),
+              label: strings(CommonKeys.fieldConfirmPassword),
+              hint: strings(CommonKeys.fieldConfirmPassword),
               obscureText: true,
               keyboardType: TextInputType.visiblePassword,
               autofillHints: const [AutofillHints.newPassword],
@@ -794,12 +794,12 @@ class _ResetPasswordDialogState extends State<_ResetPasswordDialog> {
       ),
       actions: [
         AtlasButton(
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           variant: AtlasButtonVariant.secondary,
           onPressed: () => Navigator.of(context).pop(),
         ),
         AtlasButton(
-          label: strings.tKey(PlatformAdminKeys.resetPasswordSubmit),
+          label: strings(PlatformAdminKeys.resetPasswordSubmit),
           onPressed: _submit,
         ),
       ],

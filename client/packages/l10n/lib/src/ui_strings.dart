@@ -58,6 +58,32 @@ class UiStrings {
     }
     return formatRemoteMessage(template, args);
   }
+
+  /// Resolves a flat backend key, returning `null` when absent or empty.
+  String? resolveFlatKey(String key) {
+    if (key.isEmpty) return null;
+    final value = messages[key];
+    return value != null && value.isNotEmpty ? value : null;
+  }
+
+  /// Resolves a runtime-qualified key such as `platform_admin.some.key`.
+  ///
+  /// Strips a known namespace prefix (`common`, `platform_admin`,
+  /// `workshop_admin`, `technician`) and looks up the key in [messages].
+  /// Returns `null` when malformed or absent.
+  String? resolveQualifiedKey(String qualified) {
+    final dot = qualified.indexOf('.');
+    if (dot <= 0 || dot == qualified.length - 1) return null;
+    final namespace = qualified.substring(0, dot);
+    const known = <String>{
+      'common',
+      'platform_admin',
+      'workshop_admin',
+      'technician',
+    };
+    if (!known.contains(namespace)) return null;
+    return resolveFlatKey(qualified.substring(dot + 1));
+  }
 }
 
 /// Provides [UiStrings] to the widget tree without Riverpod.

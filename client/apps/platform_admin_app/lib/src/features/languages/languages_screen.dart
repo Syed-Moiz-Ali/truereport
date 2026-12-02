@@ -75,7 +75,7 @@ class LanguagesScreen extends ConsumerWidget {
       messenger.showSnackBar(
         SnackBar(
           backgroundColor: PtTheme.deepGreen,
-          content: Text(strings.tKey(PlatformAdminKeys.languagesAddToastReady)),
+          content: Text(strings(PlatformAdminKeys.languagesAddToastReady)),
         ),
       );
     }
@@ -85,11 +85,11 @@ class LanguagesScreen extends ConsumerWidget {
       contextBar: PlatformContextBar(
         breadcrumbs: [
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.pageProfileTitle),
+            label: strings(PlatformAdminKeys.pageProfileTitle),
             onTap: () => context.go('/profile'),
           ),
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.sectionLanguagesCoverage),
+            label: strings(PlatformAdminKeys.sectionLanguagesCoverage),
           ),
         ],
       ),
@@ -98,12 +98,12 @@ class LanguagesScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PlatformPageHeader(
-              title: strings.tKey(PlatformAdminKeys.sectionLanguagesCoverage),
-              subtitle: strings.tKey(PlatformAdminKeys.pageLanguagesCoverage),
+              title: strings(PlatformAdminKeys.sectionLanguagesCoverage),
+              subtitle: strings(PlatformAdminKeys.pageLanguagesCoverage),
               actions: [
                 PlatformSecondaryButton(
                   key: const Key('btn-content-review'),
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.pageTranslationReviewTitle,
                   ),
                   icon: Icons.rate_review_outlined,
@@ -111,7 +111,7 @@ class LanguagesScreen extends ConsumerWidget {
                 ),
                 PlatformPrimaryButton(
                   key: const Key('btn-add-language'),
-                  label: strings.tKey(PlatformAdminKeys.languagesAddButton),
+                  label: strings(PlatformAdminKeys.languagesAddButton),
                   icon: Icons.add_rounded,
                   onPressed: addLanguage,
                 ),
@@ -122,8 +122,8 @@ class LanguagesScreen extends ConsumerWidget {
             if (registry.hasError) ...[
               const SizedBox(height: 16),
               PlatformErrorView(
-                message: strings.tKey(CommonKeys.statusUnhealthy),
-                retryLabel: strings.tKey(CommonKeys.buttonRetry),
+                message: strings(CommonKeys.statusUnhealthy),
+                retryLabel: strings(CommonKeys.buttonRetry),
                 onRetry: () => ref.invalidate(platformLanguagesProvider),
               ),
             ],
@@ -131,7 +131,7 @@ class LanguagesScreen extends ConsumerWidget {
             if (!hasLanguages && manifest != null)
               PlatformEmptyView(
                 icon: Icons.translate_rounded,
-                title: strings.tKey(CommonKeys.emptyTitle),
+                title: strings(CommonKeys.emptyTitle),
               )
             else ...[
               if (defaultLanguage != null) ...[
@@ -157,8 +157,8 @@ class LanguagesScreen extends ConsumerWidget {
               if (registryOnly.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 PlatformSectionHeader(
-                  title: strings.tKey(PlatformAdminKeys.languagesRegistryTitle),
-                  subtitle: strings.tKey(
+                  title: strings(PlatformAdminKeys.languagesRegistryTitle),
+                  subtitle: strings(
                     PlatformAdminKeys.languagesRegistrySubtitle,
                   ),
                 ),
@@ -184,7 +184,7 @@ class LanguagesScreen extends ConsumerWidget {
   }
 
   Widget _manifestSummary(
-    UiMessageStrings strings,
+    UiStrings strings,
     UiMessageManifest? manifest,
   ) {
     final languages = manifest?.languages.length ?? 0;
@@ -194,7 +194,7 @@ class LanguagesScreen extends ConsumerWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         PlatformMetaPill(
-          label: strings.tKey(PlatformAdminKeys.pageLanguagesTitle),
+          label: strings(PlatformAdminKeys.pageLanguagesTitle),
           value: '$languages',
         ),
       ],
@@ -236,7 +236,7 @@ class _StaticManifestNotice extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  strings.tKey(PlatformAdminKeys.pageLanguagesTitle),
+                  strings(PlatformAdminKeys.pageLanguagesTitle),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: PtTheme.font(
@@ -247,7 +247,7 @@ class _StaticManifestNotice extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  strings.tKey(PlatformAdminKeys.languagesRegistryNotice),
+                  strings(PlatformAdminKeys.languagesRegistryNotice),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: PtTheme.font(12, color: PtTheme.muted),
@@ -272,7 +272,7 @@ class _SourceLanguageStrip extends StatelessWidget {
     required this.name,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final String code;
   final String name;
 
@@ -309,7 +309,7 @@ class _SourceLanguageStrip extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      '$name · $code',
+                      '$name Â· $code',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: PtTheme.font(
@@ -329,7 +329,7 @@ class _SourceLanguageStrip extends StatelessWidget {
                         border: Border.all(color: PtTheme.border),
                       ),
                       child: Text(
-                        strings.tKey(
+                        strings(
                           PlatformAdminKeys.pageLanguagesSourceDefault,
                         ),
                         style: PtTheme.font(
@@ -344,7 +344,7 @@ class _SourceLanguageStrip extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  strings.tKey(PlatformAdminKeys.languagesSourceLanguage),
+                  strings(PlatformAdminKeys.languagesSourceLanguage),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: PtTheme.font(12, color: PtTheme.muted),

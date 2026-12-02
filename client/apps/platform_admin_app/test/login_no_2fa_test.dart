@@ -17,11 +17,7 @@ class _SignedOut extends AuthController {
   Future<Session?> build() async => null;
 }
 
-UiMessageStrings _emptyStrings() => const UiMessageStrings(
-  catalogs: <String, Map<String, Map<String, String>>>{},
-  activeLanguage: 'en',
-  defaultLanguage: 'en',
-);
+UiStrings _emptyStrings() => UiStrings.empty;
 
 void main() {
   testWidgets('fresh sign-in shows email+password, no 2FA code field', (

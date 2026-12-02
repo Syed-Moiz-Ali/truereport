@@ -24,7 +24,7 @@ class WorkshopRecordHeader extends ConsumerWidget {
     this.onViewDetails,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final HierarchyWorkshop workshop;
   final VoidCallback onEdit;
   final VoidCallback onToggleStatus;
@@ -94,7 +94,7 @@ class WorkshopRecordHeader extends ConsumerWidget {
                                             .trim()
                                             .isNotEmpty
                                         ? workshop.contactEmail!
-                                        : '—'),
+                                        : 'â€”'),
                               style: Atlas.text(12.5, color: PtTheme.muted),
                             ),
                           ),
@@ -113,12 +113,12 @@ class WorkshopRecordHeader extends ConsumerWidget {
               children: [
                 if (onViewDetails != null)
                   AtlasButton(
-                    label: strings.tKey(PlatformAdminKeys.buttonViewDetails),
+                    label: strings(PlatformAdminKeys.buttonViewDetails),
                     icon: Icons.arrow_outward_rounded,
                     onPressed: onViewDetails,
                   ),
                 AtlasButton(
-                  label: strings.tKey(CommonKeys.buttonEdit),
+                  label: strings(CommonKeys.buttonEdit),
                   icon: Icons.edit_outlined,
                   variant: AtlasButtonVariant.secondary,
                   onPressed: onEdit,
@@ -130,7 +130,7 @@ class WorkshopRecordHeader extends ConsumerWidget {
                   color: PtTheme.border,
                 ),
                 AtlasButton(
-                  label: strings.tKey(
+                  label: strings(
                     isActive
                         ? PlatformAdminKeys.buttonWorkshopDeactivate
                         : PlatformAdminKeys.buttonWorkshopReactivate,
@@ -178,7 +178,7 @@ class WorkshopInstrumentBand extends StatelessWidget {
     required this.workshop,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final HierarchyWorkshop workshop;
 
   @override
@@ -186,19 +186,19 @@ class WorkshopInstrumentBand extends StatelessWidget {
     final figures = [
       (
         '${workshopStaffTotal(workshop)}',
-        strings.tKey(PlatformAdminKeys.tabWorkshopStaff),
+        strings(PlatformAdminKeys.tabWorkshopStaff),
       ),
       (
         '${workshop.admins.length}',
-        strings.tKey(PlatformAdminKeys.sectionWorkshopAdmins),
+        strings(PlatformAdminKeys.sectionWorkshopAdmins),
       ),
       (
         '${workshop.technicians.length}',
-        strings.tKey(PlatformAdminKeys.sectionWorkshopTechnicians),
+        strings(PlatformAdminKeys.sectionWorkshopTechnicians),
       ),
       (
         '${workshop.pendingInvitations.length}',
-        strings.tKey(PlatformAdminKeys.sectionWorkshopPendingInvitations),
+        strings(PlatformAdminKeys.sectionWorkshopPendingInvitations),
       ),
     ];
     return LayoutBuilder(
@@ -275,7 +275,7 @@ class WorkshopOverview extends ConsumerWidget {
     required this.workshop,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final HierarchyWorkshop workshop;
 
   @override
@@ -289,15 +289,15 @@ class WorkshopOverview extends ConsumerWidget {
           children: [
             if ((workshop.branchName ?? '').trim().isNotEmpty)
               AtlasKeyRow(
-                label: strings.tKey(PlatformAdminKeys.fieldWorkshopBranch),
+                label: strings(PlatformAdminKeys.fieldWorkshopBranch),
                 value: workshop.branchName!,
               ),
             AtlasKeyRow(
-              label: strings.tKey(PlatformAdminKeys.fieldWorkshopContactEmail),
-              value: contact.isEmpty ? '—' : contact,
+              label: strings(PlatformAdminKeys.fieldWorkshopContactEmail),
+              value: contact.isEmpty ? 'â€”' : contact,
             ),
             AtlasKeyRow(
-              label: strings.tKey(CommonKeys.tableStatus),
+              label: strings(CommonKeys.tableStatus),
               value: workshopStatusLabel(ref, workshop.status),
               last: true,
             ),
@@ -307,26 +307,26 @@ class WorkshopOverview extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _GroupHeader(
-              label: strings.tKey(PlatformAdminKeys.sectionWorkshopAdmins),
+              label: strings(PlatformAdminKeys.sectionWorkshopAdmins),
               count: workshop.admins.length,
             ),
             const SizedBox(height: 10),
             if (workshop.admins.isEmpty)
               Text(
-                strings.tKey(PlatformAdminKeys.emptyWorkshopAdminsBody),
+                strings(PlatformAdminKeys.emptyWorkshopAdminsBody),
                 style: Atlas.text(12, color: PtTheme.muted),
               )
             else
               for (final admin in workshop.admins) _PersonRow(account: admin),
             const SizedBox(height: 22),
             _GroupHeader(
-              label: strings.tKey(PlatformAdminKeys.sectionWorkshopTechnicians),
+              label: strings(PlatformAdminKeys.sectionWorkshopTechnicians),
               count: workshop.technicians.length,
             ),
             const SizedBox(height: 10),
             if (workshop.technicians.isEmpty)
               Text(
-                strings.tKey(PlatformAdminKeys.emptyWorkshopTechniciansTitle),
+                strings(PlatformAdminKeys.emptyWorkshopTechniciansTitle),
                 style: Atlas.text(12, color: PtTheme.muted),
               )
             else
@@ -334,7 +334,7 @@ class WorkshopOverview extends ConsumerWidget {
                 _PersonRow(account: technician),
             const SizedBox(height: 22),
             _GroupHeader(
-              label: strings.tKey(
+              label: strings(
                 PlatformAdminKeys.sectionWorkshopPendingInvitations,
               ),
               count: workshop.pendingInvitations.length,
@@ -342,7 +342,7 @@ class WorkshopOverview extends ConsumerWidget {
             const SizedBox(height: 10),
             if (workshop.pendingInvitations.isEmpty)
               Text(
-                strings.tKey(
+                strings(
                   PlatformAdminKeys.emptyWorkshopPendingInvitationsTitle,
                 ),
                 style: Atlas.text(12, color: PtTheme.muted),

@@ -9,13 +9,13 @@ import '../../platform_theme.dart';
 /// Shows the impact counts fetched before retiring and asks for confirmation.
 Future<bool?> showReferenceRetireDialog({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required String code,
   required ReferenceImpact impact,
 }) {
   return showPlatformDialog<bool>(
     context: context,
-    title: strings.tKey(PlatformAdminKeys.referenceImpactTitle),
+    title: strings(PlatformAdminKeys.referenceImpactTitle),
     body: Container(
       key: const Key('reference-impact-dialog'),
       child: Column(
@@ -23,8 +23,8 @@ Future<bool?> showReferenceRetireDialog({
         children: <Widget>[
           Text(
             impact.isEmpty
-                ? strings.tKey(PlatformAdminKeys.referenceImpactClean)
-                : strings.tArgsKey(
+                ? strings(PlatformAdminKeys.referenceImpactClean)
+                : strings(
                     PlatformAdminKeys.referenceImpactCounts,
                     <String, Object?>{
                       'items': impact.items,
@@ -37,7 +37,7 @@ Future<bool?> showReferenceRetireDialog({
           ),
           const SizedBox(height: 10),
           Text(
-            strings.tArgsKey(PlatformAdminKeys.referenceImpactConfirm, {
+            strings(PlatformAdminKeys.referenceImpactConfirm, {
               'code': code,
             }),
             style: PtTheme.bodyMuted,
@@ -47,12 +47,12 @@ Future<bool?> showReferenceRetireDialog({
     ),
     actionsBuilder: (dialogContext) => <Widget>[
       PlatformSecondaryButton(
-        label: strings.tKey(CommonKeys.buttonCancel),
+        label: strings(CommonKeys.buttonCancel),
         onPressed: () => Navigator.of(dialogContext).pop(false),
       ),
       PlatformDestructiveButton(
         key: const Key('reference-impact-retire'),
-        label: strings.tKey(PlatformAdminKeys.referenceRetire),
+        label: strings(PlatformAdminKeys.referenceRetire),
         icon: Icons.archive_outlined,
         onPressed: () => Navigator.of(dialogContext).pop(true),
       ),
@@ -65,16 +65,16 @@ Future<bool?> showReferenceRetireDialog({
 /// The record stays published; the dialog only reports the real counts.
 Future<void> showReferenceInUseDialog({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required ReferenceImpact impact,
 }) {
   return showPlatformDialog<void>(
     context: context,
-    title: strings.tKey(PlatformAdminKeys.referenceInUseTitle),
+    title: strings(PlatformAdminKeys.referenceInUseTitle),
     body: Container(
       key: const Key('reference-in-use-dialog'),
       child: Text(
-        strings.tArgsKey(
+        strings(
           PlatformAdminKeys.referenceInUseBody,
           <String, Object?>{
             'items': impact.items,
@@ -89,7 +89,7 @@ Future<void> showReferenceInUseDialog({
     actionsBuilder: (dialogContext) => <Widget>[
       PlatformSecondaryButton(
         key: const Key('reference-in-use-close'),
-        label: strings.tKey(CommonKeys.buttonClose),
+        label: strings(CommonKeys.buttonClose),
         onPressed: () => Navigator.of(dialogContext).pop(),
       ),
     ],

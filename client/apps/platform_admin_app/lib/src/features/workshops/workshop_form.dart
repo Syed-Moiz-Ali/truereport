@@ -70,26 +70,26 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
     super.dispose();
   }
 
-  String? _validateName(String? value, UiMessageStrings strings) {
+  String? _validateName(String? value, UiStrings strings) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return strings.tKey(CommonKeys.validationRequiredField);
+    if (text.isEmpty) return strings(CommonKeys.validationRequiredField);
     if (text.length < 2) {
-      return strings.tKey(CommonKeys.validationRequiredField);
+      return strings(CommonKeys.validationRequiredField);
     }
     return null;
   }
 
-  String? _validateEmail(String? value, UiMessageStrings strings) {
+  String? _validateEmail(String? value, UiStrings strings) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return strings.tKey(CommonKeys.validationRequiredField);
+    if (text.isEmpty) return strings(CommonKeys.validationRequiredField);
     final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
     if (!pattern.hasMatch(text)) {
-      return strings.tKey(CommonKeys.validationInvalidEmail);
+      return strings(CommonKeys.validationInvalidEmail);
     }
     return null;
   }
 
-  void _focusFirstInvalid(UiMessageStrings strings) {
+  void _focusFirstInvalid(UiStrings strings) {
     if (_validateName(_nameController.text, strings) != null) {
       _nameFocus.requestFocus();
       return;
@@ -158,7 +158,7 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
       widget.onSaved?.call(saved);
     } catch (_) {
       if (!mounted) return;
-      setState(() => _error = strings.tKey(CommonKeys.stateError));
+      setState(() => _error = strings(CommonKeys.stateError));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -182,8 +182,8 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
           key: const Key('input-workshop-name'),
           controller: _nameController,
           focusNode: _nameFocus,
-          label: strings.tKey(PlatformAdminKeys.fieldWorkshopName),
-          hint: strings.tKey(PlatformAdminKeys.fieldWorkshopName),
+          label: strings(PlatformAdminKeys.fieldWorkshopName),
+          hint: strings(PlatformAdminKeys.fieldWorkshopName),
           textInputAction: TextInputAction.next,
           onFieldSubmitted: (_) => _emailFocus.requestFocus(),
           validator: (value) => _validateName(value, strings),
@@ -194,10 +194,10 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
       key: const Key('input-workshop-email'),
       controller: _emailController,
       focusNode: _emailFocus,
-      label: strings.tKey(PlatformAdminKeys.fieldWorkshopContactEmail),
-      hint: strings.tKey(PlatformAdminKeys.fieldWorkshopContactEmail),
+      label: strings(PlatformAdminKeys.fieldWorkshopContactEmail),
+      hint: strings(PlatformAdminKeys.fieldWorkshopContactEmail),
       helperText: _isCreate
-          ? strings.tKey(PlatformAdminKeys.fieldWorkshopEmailHelper)
+          ? strings(PlatformAdminKeys.fieldWorkshopEmailHelper)
           : null,
       keyboardType: TextInputType.emailAddress,
       textInputAction: _isCreate ? TextInputAction.next : TextInputAction.done,
@@ -219,9 +219,9 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
                 key: const Key('input-workshop-admin-password'),
                 controller: _adminPasswordController,
                 focusNode: _adminPasswordFocus,
-                label: strings.tKey(CommonKeys.fieldTemporaryPassword),
-                hint: strings.tKey(CommonKeys.fieldTemporaryPassword),
-                helperText: strings.tKey(
+                label: strings(CommonKeys.fieldTemporaryPassword),
+                hint: strings(CommonKeys.fieldTemporaryPassword),
+                helperText: strings(
                   PlatformAdminKeys.addStaffHelperTemporaryPassword,
                 ),
                 obscureText: _obscurePassword,
@@ -236,7 +236,7 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
                         : Icons.visibility_off_outlined,
                     size: 18,
                   ),
-                  tooltip: strings.tKey(CommonKeys.buttonShowPassword),
+                  tooltip: strings(CommonKeys.buttonShowPassword),
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
                 ),
@@ -248,8 +248,8 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
                 key: const Key('input-workshop-admin-password-confirm'),
                 controller: _adminConfirmController,
                 focusNode: _adminConfirmFocus,
-                label: strings.tKey(CommonKeys.fieldConfirmPassword),
-                hint: strings.tKey(CommonKeys.fieldConfirmPassword),
+                label: strings(CommonKeys.fieldConfirmPassword),
+                hint: strings(CommonKeys.fieldConfirmPassword),
                 obscureText: true,
                 keyboardType: TextInputType.visiblePassword,
                 autofillHints: const [AutofillHints.newPassword],
@@ -271,12 +271,12 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
       runSpacing: 10,
       children: [
         AtlasButton(
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           onPressed: _submitting ? null : _cancel,
           variant: AtlasButtonVariant.secondary,
         ),
         AtlasButton(
-          label: strings.tKey(
+          label: strings(
             widget.workshop == null
                 ? PlatformAdminKeys.pageWorkshopsAdd
                 : CommonKeys.buttonSave,
@@ -325,14 +325,14 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
         ],
         if (widget.embedded) ...[
           Text(
-            strings.tKey(PlatformAdminKeys.tabWorkshopOverview),
+            strings(PlatformAdminKeys.tabWorkshopOverview),
             style: Atlas.eyebrow,
           ),
           const SizedBox(height: 12),
           identity,
           const SizedBox(height: 22),
           Text(
-            strings.tKey(PlatformAdminKeys.sectionWorkshopContact),
+            strings(PlatformAdminKeys.sectionWorkshopContact),
             style: Atlas.eyebrow,
           ),
           const SizedBox(height: 12),
@@ -340,7 +340,7 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
           if (administrator != null) ...[
             const SizedBox(height: 22),
             Text(
-              strings.tKey(PlatformAdminKeys.sectionWorkshopAdministrator),
+              strings(PlatformAdminKeys.sectionWorkshopAdministrator),
               style: Atlas.eyebrow,
             ),
             const SizedBox(height: 12),
@@ -352,7 +352,7 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  strings.tKey(PlatformAdminKeys.tabWorkshopOverview),
+                  strings(PlatformAdminKeys.tabWorkshopOverview),
                   style: Atlas.sectionTitle,
                 ),
                 const SizedBox(height: 18),
@@ -366,7 +366,7 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  strings.tKey(PlatformAdminKeys.sectionWorkshopContact),
+                  strings(PlatformAdminKeys.sectionWorkshopContact),
                   style: Atlas.sectionTitle,
                 ),
                 const SizedBox(height: 18),
@@ -381,14 +381,14 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    strings.tKey(
+                    strings(
                       PlatformAdminKeys.sectionWorkshopAdministrator,
                     ),
                     style: Atlas.sectionTitle,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    strings.tKey(
+                    strings(
                       PlatformAdminKeys.sectionWorkshopAdministratorHelp,
                     ),
                     style: Atlas.text(11.5, height: 1.45, color: PtTheme.muted),
@@ -431,7 +431,7 @@ class WorkshopFormPage extends ConsumerWidget {
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: AtlasButton(
-                    label: strings.tKey(PlatformAdminKeys.navWorkshops),
+                    label: strings(PlatformAdminKeys.navWorkshops),
                     icon: Icons.arrow_back_rounded,
                     variant: AtlasButtonVariant.ghost,
                     compact: true,
@@ -440,7 +440,7 @@ class WorkshopFormPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  strings.tKey(
+                  strings(
                     workshop == null
                         ? PlatformAdminKeys.pageWorkshopsAdd
                         : PlatformAdminKeys.pageWorkshopsEdit,
@@ -449,7 +449,7 @@ class WorkshopFormPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  strings.tKey(PlatformAdminKeys.pageWorkshopsSubtitle),
+                  strings(PlatformAdminKeys.pageWorkshopsSubtitle),
                   style: Atlas.body.copyWith(color: PtTheme.muted),
                 ),
                 const SizedBox(height: 24),
@@ -479,14 +479,14 @@ class WorkshopFormPage extends ConsumerWidget {
 
 Future<void> showWorkshopFormDialog({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   HierarchyWorkshop? workshop,
   required VoidCallback onSaved,
 }) {
   return showDialog<void>(
     context: context,
     builder: (dialogContext) => AtlasDialogShell(
-      title: strings.tKey(
+      title: strings(
         workshop == null
             ? PlatformAdminKeys.pageWorkshopsAdd
             : PlatformAdminKeys.pageWorkshopsEdit,
@@ -507,7 +507,7 @@ Future<void> showWorkshopFormDialog({
 /// Dialog used for deactivation/reactivation and staff state changes.
 Future<String?> showReasonDialog({
   required BuildContext context,
-  required UiMessageStrings strings,
+  required UiStrings strings,
   required String title,
   String? body,
   required String confirmLabel,

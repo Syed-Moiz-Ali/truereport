@@ -12,7 +12,7 @@ import 'trellis_ui.dart';
 class TrellisBento extends StatelessWidget {
   const TrellisBento({super.key, required this.strings, required this.cards});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<OverviewMetricCard> cards;
 
   @override
@@ -32,7 +32,7 @@ class TrellisBento extends StatelessWidget {
         ];
     if (resolved.isEmpty) {
       return TrellisSurface(
-        child: Text(strings.tKey(CommonKeys.emptyTitle), style: Trellis.body),
+        child: Text(strings(CommonKeys.emptyTitle), style: Trellis.body),
       );
     }
 

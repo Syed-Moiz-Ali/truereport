@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../ui_strings.dart';
 import 'ui_message_api.dart';
 import 'ui_message_cache.dart';
 import 'ui_message_key.dart';
@@ -33,8 +34,11 @@ final uiMessageApiProvider = Provider.family<UiMessageApi, String>((
   return UiMessageApi.forClient(client, ref.watch(uiMessageFetcherProvider));
 });
 
-final uiMessageCacheProvider = Provider<UiMessageCache>((ref) {
-  return UiMessageCache(ref.watch(uiMessageStoreProvider));
+final uiMessageCacheProvider = Provider.family<UiMessageCache, String>((
+  ref,
+  client,
+) {
+  return UiMessageCache(ref.watch(uiMessageStoreProvider), client: client);
 });
 
 /// THE language selection provider. Keyed by client so every app shares the
@@ -49,17 +53,24 @@ final uiMessageControllerProvider = languageSelectionProvider(
   UiMessageClients.platformAdmin,
 );
 
-/// Flat, English-filled messages for the active language of [client].
-///
-/// ARB-backed apps feed this into `setRemoteEnglish` so generated getters keep
-/// working while the text stays backend-owned.
+/// Flat, fallback-filled messages for the active language of [client].
 final uiMessageMessagesProvider = Provider.family<Map<String, String>, String>((
   ref,
   client,
 ) {
-  final selection = ref.watch(languageSelectionProvider(client));
-  if (!selection.ready) return const <String, String>{};
+  final ready = ref.watch(
+    languageSelectionProvider(client).select((state) => state.ready),
+  );
+  ref.watch(
+    languageSelectionProvider(client).select((state) => state.revision),
+  );
+  if (!ready) return const <String, String>{};
   return ref.read(languageSelectionProvider(client).notifier).mergedMessages();
+});
+
+/// Resolved [UiStrings] for [client], memoized per bundle revision.
+final clientUiStringsProvider = Provider.family<UiStrings, String>((ref, client) {
+  return UiStrings.fromMessages(ref.watch(uiMessageMessagesProvider(client)));
 });
 
 /// The Locale that belongs to the language the user actually picked.
@@ -151,7 +162,7 @@ class UiMessageController extends Notifier<UiMessageState> {
   @override
   UiMessageState build() => const UiMessageState();
 
-  UiMessageCache get _cache => ref.read(uiMessageCacheProvider);
+  UiMessageCache get _cache => ref.read(uiMessageCacheProvider(client));
 
   UiMessageApi get _api => ref.read(uiMessageApiProvider(client));
 
@@ -190,10 +201,15 @@ class UiMessageController extends Notifier<UiMessageState> {
       try {
         final manifest = await _api.manifest();
         await _cache.saveManifest(manifest);
-        await _syncLanguages(manifest, onlyStale: true);
         final active = _resolveActive(
           manifest,
           preferred ?? state.activeLanguage,
+        );
+        final priority = <String>{active, manifest.defaultLanguage};
+        await _syncLanguages(
+          manifest,
+          onlyStale: true,
+          onlyCodes: priority,
         );
         final usable = _usableLanguage(manifest, active);
         if (usable == null) {
@@ -207,6 +223,11 @@ class UiMessageController extends Notifier<UiMessageState> {
           booting: false,
           clearBootError: true,
           revision: state.revision + 1,
+        );
+        // Sync remaining advertised languages in the background so cold start
+        // first-paint is never blocked by unused locales.
+        unawaited(
+          _syncLanguages(manifest, onlyStale: true, skipCodes: priority),
         );
       } catch (error) {
         final fallback = _usableLanguage(restored, state.activeLanguage);
@@ -333,12 +354,6 @@ class UiMessageController extends Notifier<UiMessageState> {
     return language?.direction ?? 'ltr';
   }
 
-  UiMessageStrings strings() => UiMessageStrings(
-    catalogs: _snapshotCatalogs(),
-    activeLanguage: state.activeLanguage,
-    defaultLanguage: state.defaultLanguage,
-  );
-
   /// Flat messages for the active language, English-filled per key.
   ///
   /// Keys from `common` are applied first so the client namespace wins on a
@@ -363,15 +378,6 @@ class UiMessageController extends Notifier<UiMessageState> {
       }
     }
     return merged;
-  }
-
-  Map<String, Map<String, Map<String, String>>> _snapshotCatalogs() {
-    final result = <String, Map<String, Map<String, String>>>{};
-    for (final language in _cache.cachedLanguages) {
-      final namespaces = _cache.snapshot(language);
-      if (namespaces.isNotEmpty) result[language] = namespaces;
-    }
-    return result;
   }
 
   String? _resolve(String key, String language) {
@@ -413,13 +419,14 @@ class UiMessageController extends Notifier<UiMessageState> {
     return null;
   }
 
-  bool _activateFallback(UiMessageManifest manifest) {
+  Future<bool> _activateFallback(UiMessageManifest manifest) async {
     final fallback = manifest.defaultLanguage;
     if (_cache.hasCatalog(fallback)) {
       state = state.copyWith(
         activeLanguage: fallback,
         revision: state.revision + 1,
       );
+      await _cache.saveSelectedLanguage(fallback);
       return false;
     }
     return false;
@@ -428,8 +435,14 @@ class UiMessageController extends Notifier<UiMessageState> {
   Future<void> _syncLanguages(
     UiMessageManifest manifest, {
     required bool onlyStale,
+    Set<String>? onlyCodes,
+    Set<String> skipCodes = const <String>{},
   }) async {
-    final codes = manifest.codes;
+    final codes = manifest.codes.where((code) {
+      if (skipCodes.contains(code)) return false;
+      if (onlyCodes != null && !onlyCodes.contains(code)) return false;
+      return true;
+    }).toList(growable: false);
     for (var i = 0; i < codes.length; i += downloadConcurrency) {
       final end = (i + downloadConcurrency).clamp(0, codes.length);
       final chunk = codes.sublist(i, end);
@@ -462,83 +475,6 @@ class UiMessageController extends Notifier<UiMessageState> {
       debugPrint('[UiMessages] missing $details');
       return true;
     }());
-  }
-}
-
-class UiMessageStrings {
-  const UiMessageStrings({
-    required this.catalogs,
-    required this.activeLanguage,
-    required this.defaultLanguage,
-  });
-
-  final Map<String, Map<String, Map<String, String>>> catalogs;
-  final String activeLanguage;
-  final String defaultLanguage;
-
-  String tKey(UiMessageKey key) {
-    final resolved = _resolveKey(key, activeLanguage);
-    if (resolved != null) return resolved;
-    if (activeLanguage != defaultLanguage) {
-      final fallback = _resolveKey(key, defaultLanguage);
-      if (fallback != null) return fallback;
-    }
-    return key.qualified;
-  }
-
-  String tArgsKey(UiMessageKey key, Map<String, Object?> args) {
-    var value = tKey(key);
-    args.forEach((name, arg) {
-      value = value.replaceAll('{$name}', '${arg ?? ''}');
-    });
-    return value;
-  }
-
-  /// Resolves a runtime-qualified key such as `platform_admin.some.key`.
-  ///
-  /// Returns null when the key is malformed or absent from every catalog.
-  String? resolveQualifiedKey(String qualified) {
-    final dot = qualified.indexOf('.');
-    if (dot <= 0 || dot == qualified.length - 1) return null;
-    final namespace = qualified.substring(0, dot);
-    final key = qualified.substring(dot + 1);
-    return catalogs[activeLanguage]?[namespace]?[key] ??
-        catalogs[defaultLanguage]?[namespace]?[key];
-  }
-
-  /// Resolves a flat backend key (for example a reference `labelKey`) through
-  /// the active catalog, then the default catalog. Returns null when absent.
-  String? resolveFlatKey(String key) {
-    if (key.isEmpty) return null;
-    for (final language in <String>[activeLanguage, defaultLanguage]) {
-      final namespaces = catalogs[language];
-      if (namespaces == null) continue;
-      for (final catalog in namespaces.values) {
-        final value = catalog[key];
-        if (value != null && value.isNotEmpty) return value;
-      }
-    }
-    return null;
-  }
-
-  /// Served text for a flat backend key, or an empty string when the catalogs
-  /// do not carry it yet.
-  ///
-  /// Callers use this to tell a catalog-managed label (which resolves) apart
-  /// from a locally editable fallback (which does not).
-  String raw(String backendKey) => resolveFlatKey(backendKey) ?? '';
-
-  /// Chooses the English message when a legacy bilingual pair is supplied.
-  ///
-  /// Arabic is no longer a supported locale, so the English side always wins;
-  /// the signature is kept so existing call sites keep compiling.
-  String pickBilingual({required String en, required String ar}) {
-    if (en.isNotEmpty) return en;
-    return ar;
-  }
-
-  String? _resolveKey(UiMessageKey key, String language) {
-    return catalogs[language]?[key.namespace]?[key.key];
   }
 }
 

@@ -13,23 +13,23 @@ final RegExp _languageCode = RegExp(languageCodePattern);
 /// Codes are stored lowercase; the dialog also lowercases as the admin types.
 String normalizeLanguageCode(String raw) => raw.trim().toLowerCase();
 
-String? validateLanguageCode(UiMessageStrings strings, String? raw) {
+String? validateLanguageCode(UiStrings strings, String? raw) {
   final value = normalizeLanguageCode(raw ?? '');
   if (value.isEmpty) {
-    return strings.tKey(PlatformAdminKeys.languagesAddErrorCodeRequired);
+    return strings(PlatformAdminKeys.languagesAddErrorCodeRequired);
   }
   if (!_languageCode.hasMatch(value)) {
-    return strings.tKey(PlatformAdminKeys.languagesAddErrorCodeInvalid);
+    return strings(PlatformAdminKeys.languagesAddErrorCodeInvalid);
   }
   if (value == 'en') {
-    return strings.tKey(PlatformAdminKeys.languagesAddErrorCodeDefault);
+    return strings(PlatformAdminKeys.languagesAddErrorCodeDefault);
   }
   return null;
 }
 
-String? validateLanguageNativeName(UiMessageStrings strings, String? raw) {
+String? validateLanguageNativeName(UiStrings strings, String? raw) {
   if ((raw ?? '').trim().isEmpty) {
-    return strings.tKey(PlatformAdminKeys.languagesAddErrorNameRequired);
+    return strings(PlatformAdminKeys.languagesAddErrorNameRequired);
   }
   return null;
 }

@@ -184,9 +184,9 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
                   const SizedBox(height: 12),
                   CatalogTabs(
                     labels: [
-                      strings.tKey(PlatformAdminKeys.tabChecklistItems),
-                      strings.tKey(PlatformAdminKeys.tabChecklistCategories),
-                      strings.tKey(PlatformAdminKeys.tabChecklistOptionSets),
+                      strings(PlatformAdminKeys.tabChecklistItems),
+                      strings(PlatformAdminKeys.tabChecklistCategories),
+                      strings(PlatformAdminKeys.tabChecklistOptionSets),
                     ],
                     selected: 2,
                     onSelected: (index) {
@@ -216,7 +216,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
                       width: 360,
                       child: CatalogSearch(
                         controller: _search,
-                        hint: strings.tKey(_tab.searchKey),
+                        hint: strings(_tab.searchKey),
                         onChanged: (value) => setState(() => _query = value),
                       ),
                     ),
@@ -254,17 +254,17 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
   }
 
   Widget _results({
-    required UiMessageStrings strings,
+    required UiStrings strings,
     required bool wide,
     required List<OptionSet> filtered,
   }) {
     if (filtered.isEmpty) {
       return CatalogSurface(
         child: CatalogEmpty(
-          title: strings.tKey(
+          title: strings(
             _query.isNotEmpty ? CommonKeys.emptySearch : _tab.emptyKey,
           ),
-          body: strings.tKey(_tab.helperKey),
+          body: strings(_tab.helperKey),
         ),
       );
     }
@@ -328,7 +328,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
   }
 
   Future<void> _valueDialog(
-    UiMessageStrings strings,
+    UiStrings strings,
     OptionSet set, [
     OptionValue? value,
   ]) async {
@@ -366,31 +366,31 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
       }
       _reload(set.id);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+      if (mounted) _toast(strings(CommonKeys.stateError));
     }
   }
 
   Future<void> _retireValue(
-    UiMessageStrings strings,
+    UiStrings strings,
     OptionSet set,
     OptionValue value,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => CatalogDialog(
-        title: strings.tKey(PlatformAdminKeys.buttonRetire),
+        title: strings(PlatformAdminKeys.buttonRetire),
         body: Text(
-          strings.tKey(PlatformAdminKeys.dialogRetireConfirm),
+          strings(PlatformAdminKeys.dialogRetireConfirm),
           style: Catalog.body,
         ),
         actions: [
           CatalogButton(
-            label: strings.tKey(CommonKeys.buttonCancel),
+            label: strings(CommonKeys.buttonCancel),
             secondary: true,
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
           CatalogButton(
-            label: strings.tKey(PlatformAdminKeys.buttonRetire),
+            label: strings(PlatformAdminKeys.buttonRetire),
             danger: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
@@ -404,12 +404,12 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
           .retireOptionValue(set.id, value.id);
       _reload(set.id);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+      if (mounted) _toast(strings(CommonKeys.stateError));
     }
   }
 
   Future<void> _activateValue(
-    UiMessageStrings strings,
+    UiStrings strings,
     OptionSet set,
     OptionValue value,
   ) async {
@@ -429,12 +429,12 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
       );
       _reload(set.id);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+      if (mounted) _toast(strings(CommonKeys.stateError));
     }
   }
 
   Future<void> _moveValue(
-    UiMessageStrings strings,
+    UiStrings strings,
     OptionSet set,
     OptionValue value,
     int delta,
@@ -445,7 +445,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
       try {
         values = [...await ref.read(optionSetValuesProvider(set.id).future)];
       } catch (_) {
-        if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+        if (mounted) _toast(strings(CommonKeys.stateError));
         return;
       }
     }
@@ -478,7 +478,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
       });
       _reload(set.id);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+      if (mounted) _toast(strings(CommonKeys.stateError));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -504,7 +504,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
 class _Header extends ConsumerWidget {
   const _Header({required this.strings, required this.wide, required this.tab});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool wide;
   final OptionSetTab tab;
 
@@ -515,16 +515,16 @@ class _Header extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          strings.tKey(PlatformAdminKeys.pageMasterLibraryHeading),
+          strings(PlatformAdminKeys.pageMasterLibraryHeading),
           style: Catalog.eyebrow,
         ),
         const SizedBox(height: 7),
         Text(
-          strings.tKey(PlatformAdminKeys.tabChecklistOptionSets),
+          strings(PlatformAdminKeys.tabChecklistOptionSets),
           style: Catalog.pageTitle,
         ),
         const SizedBox(height: 8),
-        Text(strings.tKey(tab.helperKey), style: Catalog.body),
+        Text(strings(tab.helperKey), style: Catalog.body),
       ],
     );
     final transitions =
@@ -532,7 +532,7 @@ class _Header extends ConsumerWidget {
             ref.watch(workflowEditingEnabledProvider)
         ? CatalogButton(
             key: const Key('option-sets-open-transitions'),
-            label: strings.tKey(PlatformAdminKeys.optionSetsTransitionsAction),
+            label: strings(PlatformAdminKeys.optionSetsTransitionsAction),
             icon: Icons.swap_horiz_rounded,
             secondary: true,
             compact: true,
@@ -572,7 +572,7 @@ class _KindTabs extends StatelessWidget {
     required this.onSelected,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionSetTab selected;
   final Map<OptionSetTab, int>? counts;
   final ValueChanged<OptionSetTab> onSelected;
@@ -591,7 +591,7 @@ class _KindTabs extends StatelessWidget {
           for (final tab in OptionSetTab.values)
             _KindTabButton(
               tab: tab,
-              label: strings.tKey(tab.labelKey),
+              label: strings(tab.labelKey),
               count: counts?[tab],
               selected: tab == selected,
               onTap: () => onSelected(tab),
@@ -797,7 +797,7 @@ class _SetList extends ConsumerWidget {
     required this.onSelect,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionSetTab tab;
   final List<OptionSet> sets;
   final String selectedId;
@@ -814,7 +814,7 @@ class _SetList extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  strings.tKey(tab.sectionKey),
+                  strings(tab.sectionKey),
                   style: Catalog.eyebrow,
                 ),
               ),
@@ -841,7 +841,7 @@ class _SetList extends ConsumerWidget {
               onTap: () => onSelect(set),
               child: Container(
                 constraints: const BoxConstraints(minHeight: 56),
-                padding: const EdgeInsets.fromLTRB(14, 11, 10, 11),
+                padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 10, 11),
                 decoration: const BoxDecoration(
                   border: Border(bottom: BorderSide(color: PtTheme.border)),
                 ),
@@ -859,8 +859,8 @@ class _SetList extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            '${set.code} · '
-                            '${strings.tArgsKey(PlatformAdminKeys.checklistOptionSetsValueCount, {'count': '${set.effectiveValuesCount}'})}',
+                            '${set.code} Â· '
+                            '${strings(PlatformAdminKeys.checklistOptionSetsValueCount, {'count': '${set.effectiveValuesCount}'})}',
                             style: Catalog.text(10.5, color: PtTheme.muted),
                           ),
                         ],
@@ -870,7 +870,7 @@ class _SetList extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsetsDirectional.only(end: 6),
                         child: Tooltip(
-                          message: strings.tKey(
+                          message: strings(
                             PlatformAdminKeys.optionSetsBackendDefinedHelper,
                           ),
                           child: const Icon(
@@ -912,7 +912,7 @@ class OptionSetValuesPane extends ConsumerWidget {
     super.key,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionSet set;
   final bool busy;
   final VoidCallback onAdd;
@@ -992,7 +992,7 @@ class _PaneHeader extends StatelessWidget {
     required this.onAdd,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionSet set;
   final bool canAdd;
   final bool showBackendDefined;
@@ -1032,7 +1032,7 @@ class _PaneHeader extends StatelessWidget {
           if (canAdd)
             CatalogButton(
               key: const Key('option-value-add'),
-              label: strings.tKey(PlatformAdminKeys.buttonOptionValueAdd),
+              label: strings(PlatformAdminKeys.buttonOptionValueAdd),
               icon: Icons.add_rounded,
               secondary: true,
               compact: true,
@@ -1046,7 +1046,7 @@ class _PaneHeader extends StatelessWidget {
           children: [
             CatalogPill(
               key: Key('option-set-backend-defined-${set.code}'),
-              label: strings.tKey(
+              label: strings(
                 PlatformAdminKeys.optionSetsBackendDefinedBadge,
               ),
               tone: CatalogTone.info,
@@ -1071,7 +1071,7 @@ class _PaneHeader extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  strings.tKey(
+                  strings(
                     PlatformAdminKeys.optionSetsBackendDefinedHelper,
                   ),
                   style: Catalog.text(11.5, color: Catalog.blue),
@@ -1100,7 +1100,7 @@ class _ValuesList extends StatelessWidget {
     required this.onMove,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionSet set;
   final List<OptionValue> values;
   final bool busy;
@@ -1124,7 +1124,7 @@ class _ValuesList extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                strings.tKey(PlatformAdminKeys.sectionOptionSetValues),
+                strings(PlatformAdminKeys.sectionOptionSetValues),
                 style: Catalog.eyebrow,
               ),
             ),
@@ -1142,12 +1142,12 @@ class _ValuesList extends StatelessWidget {
         const SizedBox(height: 4),
         if (ordered.isEmpty)
           CatalogEmpty(
-            title: strings.tKey(CommonKeys.emptyTitle),
-            body: strings.tKey(
+            title: strings(CommonKeys.emptyTitle),
+            body: strings(
               PlatformAdminKeys.checklistOptionSetsEmptyValues,
             ),
             actionLabel: canAdd
-                ? strings.tKey(PlatformAdminKeys.buttonOptionValueAdd)
+                ? strings(PlatformAdminKeys.buttonOptionValueAdd)
                 : null,
             onAction: canAdd ? onAdd : null,
           )
@@ -1188,7 +1188,7 @@ class _ValueRow extends ConsumerWidget {
     required this.translatedLabel,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionValue value;
   final int order;
   final bool busy;
@@ -1233,26 +1233,26 @@ class _ValueRow extends ConsumerWidget {
         ),
       _icon(
         Icons.arrow_upward_rounded,
-        strings.tKey(CommonKeys.buttonMoveUp),
+        strings(CommonKeys.buttonMoveUp),
         canMoveUp ? () => onMove(-1) : null,
         key: Key('option-value-move-up-${value.code}'),
       ),
       _icon(
         Icons.arrow_downward_rounded,
-        strings.tKey(CommonKeys.buttonMoveDown),
+        strings(CommonKeys.buttonMoveDown),
         canMoveDown ? () => onMove(1) : null,
         key: Key('option-value-move-down-${value.code}'),
       ),
       _icon(
         Icons.edit_outlined,
-        strings.tKey(CommonKeys.buttonEdit),
+        strings(CommonKeys.buttonEdit),
         onEdit,
         key: Key('option-value-edit-${value.code}'),
       ),
       if (canRetire)
         _icon(
           active ? Icons.block_outlined : Icons.check_circle_outlined,
-          strings.tKey(
+          strings(
             active
                 ? PlatformAdminKeys.buttonRetire
                 : PlatformAdminKeys.buttonContentActivate,
@@ -1348,7 +1348,7 @@ class _ValueDialog extends StatefulWidget {
     this.value,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final OptionValue? value;
   final int initialOrder;
   final bool codeLocked;
@@ -1422,7 +1422,7 @@ class _ValueDialogState extends State<_ValueDialog> {
     final strings = widget.strings;
     final editing = widget.value != null;
     return CatalogDialog(
-      title: strings.tKey(
+      title: strings(
         editing
             ? PlatformAdminKeys.buttonOptionValueEdit
             : PlatformAdminKeys.buttonOptionValueAdd,
@@ -1436,30 +1436,30 @@ class _ValueDialogState extends State<_ValueDialog> {
             CatalogField(
               key: const Key('option-value-label-field'),
               controller: _label,
-              label: strings.tKey(PlatformAdminKeys.fieldOptionValueLabel),
+              label: strings(PlatformAdminKeys.fieldOptionValueLabel),
               autofocus: !editing,
               enabled: !widget.labelManaged,
               helper: widget.labelManaged
-                  ? strings.tKey(PlatformAdminKeys.optionSetsLabelManaged)
+                  ? strings(PlatformAdminKeys.optionSetsLabelManaged)
                   : null,
               validator: widget.labelManaged
                   ? (_) => null
                   : (v) => (v ?? '').trim().isEmpty
-                        ? strings.tKey(CommonKeys.validationRequiredField)
+                        ? strings(CommonKeys.validationRequiredField)
                         : null,
             ),
             const SizedBox(height: 12),
             CatalogField(
               key: const Key('option-value-code-field'),
               controller: _code,
-              label: strings.tKey(PlatformAdminKeys.fieldOptionValueCode),
+              label: strings(PlatformAdminKeys.fieldOptionValueCode),
               enabled: !widget.codeLocked,
               helper: widget.codeLocked
-                  ? strings.tKey(PlatformAdminKeys.optionSetsCodeImmutable)
-                  : strings.tKey(PlatformAdminKeys.fieldOptionValueCodeHelper),
+                  ? strings(PlatformAdminKeys.optionSetsCodeImmutable)
+                  : strings(PlatformAdminKeys.fieldOptionValueCodeHelper),
               onChanged: (_) => _codeTouched = true,
               validator: (v) => (v ?? '').trim().isEmpty
-                  ? strings.tKey(CommonKeys.validationRequiredField)
+                  ? strings(CommonKeys.validationRequiredField)
                   : null,
             ),
             const SizedBox(height: 4),
@@ -1473,7 +1473,7 @@ class _ValueDialogState extends State<_ValueDialog> {
                   size: 18,
                 ),
                 label: Text(
-                  strings.tKey(PlatformAdminKeys.buttonMoreOptions),
+                  strings(PlatformAdminKeys.buttonMoreOptions),
                   style: Catalog.text(12.5, weight: FontWeight.w600),
                 ),
               ),
@@ -1482,7 +1482,7 @@ class _ValueDialogState extends State<_ValueDialog> {
               const SizedBox(height: 4),
               CatalogField(
                 controller: _description,
-                label: strings.tKey(
+                label: strings(
                   PlatformAdminKeys.fieldOptionValueDescription,
                 ),
                 validator: (_) => null,
@@ -1491,10 +1491,10 @@ class _ValueDialogState extends State<_ValueDialog> {
               CatalogField(
                 key: const Key('option-value-order-field'),
                 controller: _order,
-                label: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+                label: strings(PlatformAdminKeys.fieldCategoryOrder),
                 keyboardType: TextInputType.number,
                 validator: (v) => int.tryParse((v ?? '').trim()) == null
-                    ? strings.tKey(CommonKeys.validationRequiredField)
+                    ? strings(CommonKeys.validationRequiredField)
                     : null,
               ),
             ],
@@ -1503,13 +1503,13 @@ class _ValueDialogState extends State<_ValueDialog> {
       ),
       actions: [
         CatalogButton(
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           secondary: true,
           onPressed: () => Navigator.of(context).pop(),
         ),
         CatalogButton(
           key: const Key('option-value-save'),
-          label: strings.tKey(CommonKeys.buttonSave),
+          label: strings(CommonKeys.buttonSave),
           onPressed: _submit,
         ),
       ],
@@ -1520,20 +1520,20 @@ class _ValueDialogState extends State<_ValueDialog> {
 class _OrderPill extends StatelessWidget {
   const _OrderPill({required this.strings, required this.order});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final int order;
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: strings.tKey(PlatformAdminKeys.taxonomyOrder),
+    message: strings(PlatformAdminKeys.taxonomyOrder),
     child: CatalogPill(label: '#$order', tone: CatalogTone.neutral),
   );
 }
 
 String _toneLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   String raw,
-) => strings.tKey(switch (raw.trim().toLowerCase()) {
+) => strings(switch (raw.trim().toLowerCase()) {
   'success' || 'good' || 'positive' => PlatformAdminKeys.referenceToneSuccess,
   'warning' || 'warn' || 'attention' => PlatformAdminKeys.referenceToneWarning,
   'danger' || 'error' || 'critical' => PlatformAdminKeys.referenceToneDanger,

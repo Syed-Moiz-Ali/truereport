@@ -57,7 +57,7 @@ class PlatformDialogShell extends ConsumerWidget {
                         ),
                       ),
                       IconButton(
-                        tooltip: strings.tKey(CommonKeys.buttonClose),
+                        tooltip: strings(CommonKeys.buttonClose),
                         icon: const Icon(Icons.close_rounded, size: 20),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
@@ -144,7 +144,7 @@ Future<bool> showPlatformConfirmDialog({
     ),
     actionsBuilder: (dialogContext) => [
       PlatformGhostButton(
-        label: strings.tKey(CommonKeys.buttonCancel),
+        label: strings(CommonKeys.buttonCancel),
         onPressed: () => Navigator.of(dialogContext).pop(false),
       ),
       if (destructive)

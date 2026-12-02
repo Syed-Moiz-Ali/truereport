@@ -30,7 +30,7 @@ class WorkshopIndexPane extends ConsumerWidget {
     this.inline = false,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final List<HierarchyWorkshop> workshops;
   final List<HierarchyWorkshop> filtered;
   final TextEditingController searchController;
@@ -58,12 +58,12 @@ class WorkshopIndexPane extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  strings.tKey(PlatformAdminKeys.navWorkshops),
+                  strings(PlatformAdminKeys.navWorkshops),
                   style: Atlas.eyebrow,
                 ),
               ),
               Text(
-                strings.tArgsKey(PlatformAdminKeys.pageWorkshopsResultCount, {
+                strings(PlatformAdminKeys.pageWorkshopsResultCount, {
                   'count': filtered.length,
                 }),
                 style: Atlas.text(
@@ -77,7 +77,7 @@ class WorkshopIndexPane extends ConsumerWidget {
           const SizedBox(height: 12),
           AtlasSearchField(
             controller: searchController,
-            hint: strings.tKey(PlatformAdminKeys.filterWorkshopsSearch),
+            hint: strings(PlatformAdminKeys.filterWorkshopsSearch),
             onChanged: onSearchChanged,
           ),
           const SizedBox(height: 12),
@@ -86,7 +86,7 @@ class WorkshopIndexPane extends ConsumerWidget {
             child: Row(
               children: [
                 _FilterPill(
-                  label: strings.tKey(CommonKeys.filterAll),
+                  label: strings(CommonKeys.filterAll),
                   count: workshops.length,
                   selected: statusFilter.isEmpty,
                   onTap: () => onStatusChanged(''),
@@ -114,18 +114,18 @@ class WorkshopIndexPane extends ConsumerWidget {
         : filtered.isEmpty
         ? AtlasEmpty(
             icon: Icons.storefront_outlined,
-            title: strings.tKey(
+            title: strings(
               workshops.isEmpty
                   ? PlatformAdminKeys.emptyWorkshopsTitle
                   : PlatformAdminKeys.emptyWorkshopsFilteredTitle,
             ),
-            body: strings.tKey(
+            body: strings(
               workshops.isEmpty
                   ? PlatformAdminKeys.emptyWorkshopsBody
                   : PlatformAdminKeys.emptyWorkshopsFilteredBody,
             ),
             actionLabel: _hasFilters
-                ? strings.tKey(PlatformAdminKeys.buttonClearFilters)
+                ? strings(PlatformAdminKeys.buttonClearFilters)
                 : null,
             onAction: _hasFilters ? onClearFilters : null,
           )
@@ -287,7 +287,7 @@ class WorkshopIndexRow extends ConsumerStatefulWidget {
     required this.onTap,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final HierarchyWorkshop workshop;
   final bool selected;
   final bool last;
@@ -343,7 +343,12 @@ class _WorkshopIndexRowState extends ConsumerState<WorkshopIndexRow> {
                     ),
                     Expanded(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 14, 14, 14),
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          12,
+                          14,
+                          14,
+                          14,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -380,7 +385,7 @@ class _WorkshopIndexRowState extends ConsumerState<WorkshopIndexRow> {
                                           ? branch
                                           : (contact.isNotEmpty
                                                 ? contact
-                                                : '—');
+                                                : 'â€”');
                                       return Tooltip(
                                         message: subtitle,
                                         child: Text(
@@ -418,7 +423,7 @@ class _WorkshopIndexRowState extends ConsumerState<WorkshopIndexRow> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  strings.tKey(
+                                  strings(
                                     PlatformAdminKeys.tabWorkshopStaff,
                                   ),
                                   maxLines: 1,

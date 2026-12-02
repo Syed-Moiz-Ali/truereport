@@ -27,7 +27,7 @@ class PlatformFlowCard extends StatefulWidget {
   final int days;
   final ValueChanged<int> onDaysChanged;
   final bool refreshing;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   State<PlatformFlowCard> createState() => _PlatformFlowCardState();
@@ -66,12 +66,12 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      s.tKey(PlatformAdminKeys.dashboardFlowTitle),
+                      s(PlatformAdminKeys.dashboardFlowTitle),
                       style: Trellis.sectionTitle,
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      s.tKey(PlatformAdminKeys.dashboardFlowSubtitle),
+                      s(PlatformAdminKeys.dashboardFlowSubtitle),
                       style: Trellis.body,
                     ),
                   ],
@@ -111,7 +111,7 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
               Row(
                 children: [
                   _SeriesToggle(
-                    label: s.tKey(PlatformAdminKeys.dashboardFlowCreated),
+                    label: s(PlatformAdminKeys.dashboardFlowCreated),
                     color: PtTheme.ink.withValues(alpha: 0.72),
                     selected: _showCreated,
                     onTap: () {
@@ -121,7 +121,7 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
                   ),
                   const SizedBox(width: 8),
                   _SeriesToggle(
-                    label: s.tKey(PlatformAdminKeys.dashboardFlowPublished),
+                    label: s(PlatformAdminKeys.dashboardFlowPublished),
                     color: PtTheme.deepGreen,
                     selected: _showPublished,
                     onTap: () {
@@ -144,7 +144,7 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
                   height: 180,
                   child: Center(
                     child: Text(
-                      s.tKey(PlatformAdminKeys.dashboardFlowEmpty),
+                      s(PlatformAdminKeys.dashboardFlowEmpty),
                       style: Trellis.body,
                     ),
                   ),
@@ -168,14 +168,14 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
               Row(
                 children: [
                   _TotalStat(
-                    label: s.tKey(PlatformAdminKeys.dashboardFlowCreated),
+                    label: s(PlatformAdminKeys.dashboardFlowCreated),
                     value: NumberFormat.decimalPattern(locale)
                         .format(totalCreated),
                     color: PtTheme.ink.withValues(alpha: 0.72),
                   ),
                   const SizedBox(width: 28),
                   _TotalStat(
-                    label: s.tKey(PlatformAdminKeys.dashboardFlowPublished),
+                    label: s(PlatformAdminKeys.dashboardFlowPublished),
                     value: NumberFormat.decimalPattern(locale)
                         .format(totalPublished),
                     color: PtTheme.deepGreen,
@@ -209,7 +209,7 @@ class _FlowChart extends StatelessWidget {
   final ValueChanged<int?> onHover;
   final ValueChanged<int> onSelect;
   final String locale;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   static const double _height = 180;
   static const double _axis = 26;
@@ -341,7 +341,7 @@ class _FlowChart extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Padding(
-              padding: const EdgeInsets.only(left: _axis),
+              padding: const EdgeInsetsDirectional.only(start: _axis),
               child: Row(
                 children: [
                   for (var index = 0; index < trend.length; index++)
@@ -426,7 +426,7 @@ class _FlowTooltip extends StatelessWidget {
   final bool showCreated;
   final bool showPublished;
   final String locale;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -457,7 +457,7 @@ class _FlowTooltip extends StatelessWidget {
             const SizedBox(height: 4),
             _TooltipRow(
               color: PtTheme.ink.withValues(alpha: 0.72),
-              label: strings.tKey(PlatformAdminKeys.dashboardFlowCreated),
+              label: strings(PlatformAdminKeys.dashboardFlowCreated),
               value: number.format(day.created),
             ),
           ],
@@ -465,7 +465,7 @@ class _FlowTooltip extends StatelessWidget {
             const SizedBox(height: 3),
             _TooltipRow(
               color: PtTheme.deepGreen,
-              label: strings.tKey(PlatformAdminKeys.dashboardFlowPublished),
+              label: strings(PlatformAdminKeys.dashboardFlowPublished),
               value: number.format(day.published),
             ),
           ],
@@ -514,7 +514,7 @@ class _RangeChips extends StatelessWidget {
 
   final int days;
   final ValueChanged<int> onChanged;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -531,7 +531,7 @@ class _RangeChips extends StatelessWidget {
         children: [
           for (final value in const [7, 14, 30])
             _RangeChip(
-              label: strings.tArgsKey(PlatformAdminKeys.dashboardDays, {
+              label: strings(PlatformAdminKeys.dashboardDays, {
                 'count': '$value',
               }),
               selected: value == days,
@@ -723,7 +723,7 @@ class PlatformWorkshopLeadersCard extends StatelessWidget {
   });
 
   final PlatformDashboardWorkshops workshops;
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final VoidCallback onOpenWorkshops;
 
   @override
@@ -747,7 +747,7 @@ class PlatformWorkshopLeadersCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      strings.tKey(PlatformAdminKeys.dashboardWorkshopsTitle),
+                      strings(PlatformAdminKeys.dashboardWorkshopsTitle),
                       style: Trellis.sectionTitle,
                     ),
                     const SizedBox(height: 3),
@@ -759,7 +759,7 @@ class PlatformWorkshopLeadersCard extends StatelessWidget {
                 ),
               ),
               TrellisButton(
-                label: strings.tKey(PlatformAdminKeys.buttonViewAll),
+                label: strings(PlatformAdminKeys.buttonViewAll),
                 onPressed: onOpenWorkshops,
                 variant: TrellisButtonVariant.ghost,
                 compact: true,
@@ -772,7 +772,7 @@ class PlatformWorkshopLeadersCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 14),
               child: Text(
-                strings.tKey(PlatformAdminKeys.dashboardWorkshopsEmpty),
+                strings(PlatformAdminKeys.dashboardWorkshopsEmpty),
                 style: Trellis.body,
               ),
             )
@@ -796,7 +796,7 @@ class PlatformWorkshopLeadersCard extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          strings.tArgsKey(
+                          strings(
                             PlatformAdminKeys.dashboardWorkshopsJobs,
                             {'count': '${workshops.top[index].jobs}'},
                           ),
@@ -841,7 +841,7 @@ class PlatformStatusDonutCard extends StatelessWidget {
   });
 
   final PlatformDashboardJobs jobs;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   static const Map<String, Color> _colors = <String, Color>{
     'DRAFT': Color(0xFFC9C6D4),
@@ -929,7 +929,7 @@ class PlatformStatusDonutCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            strings.tKey(PlatformAdminKeys.dashboardStatusTitle),
+            strings(PlatformAdminKeys.dashboardStatusTitle),
             style: Trellis.sectionTitle,
           ),
           const SizedBox(height: 14),
@@ -1020,7 +1020,7 @@ class PlatformLanguagesConfigCard extends StatelessWidget {
   });
 
   final PlatformDashboardConfig config;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -1070,27 +1070,27 @@ class PlatformLanguagesConfigCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  strings.tKey(PlatformAdminKeys.dashboardLanguagesTitle),
+                  strings(PlatformAdminKeys.dashboardLanguagesTitle),
                   style: Trellis.sectionTitle,
                 ),
                 const SizedBox(height: 12),
                 languageRow(
-                  strings.tKey(PlatformAdminKeys.dashboardLanguagesLive),
+                  strings(PlatformAdminKeys.dashboardLanguagesLive),
                   config.languagesLive,
                   PtTheme.deepGreen,
                 ),
                 languageRow(
-                  strings.tKey(PlatformAdminKeys.dashboardLanguagesTranslating),
+                  strings(PlatformAdminKeys.dashboardLanguagesTranslating),
                   config.languagesTranslating,
                   Trellis.blue,
                 ),
                 languageRow(
-                  strings.tKey(PlatformAdminKeys.dashboardLanguagesReview),
+                  strings(PlatformAdminKeys.dashboardLanguagesReview),
                   config.languagesReview,
                   PtTheme.amber,
                 ),
                 languageRow(
-                  strings.tKey(PlatformAdminKeys.dashboardLanguagesDraft),
+                  strings(PlatformAdminKeys.dashboardLanguagesDraft),
                   config.languagesDraft,
                   PtTheme.muted,
                 ),
@@ -1141,24 +1141,24 @@ class PlatformLanguagesConfigCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  strings.tKey(PlatformAdminKeys.dashboardConfigTitle),
+                  strings(PlatformAdminKeys.dashboardConfigTitle),
                   style: Trellis.sectionTitle,
                 ),
                 const SizedBox(height: 12),
                 configRow(
-                  strings.tKey(PlatformAdminKeys.dashboardConfigTemplates),
+                  strings(PlatformAdminKeys.dashboardConfigTemplates),
                   config.templates,
                 ),
                 configRow(
-                  strings.tKey(PlatformAdminKeys.dashboardConfigVersions),
+                  strings(PlatformAdminKeys.dashboardConfigVersions),
                   config.templateVersions,
                 ),
                 configRow(
-                  strings.tKey(PlatformAdminKeys.dashboardConfigItems),
+                  strings(PlatformAdminKeys.dashboardConfigItems),
                   config.items,
                 ),
                 configRow(
-                  strings.tKey(PlatformAdminKeys.dashboardConfigCategories),
+                  strings(PlatformAdminKeys.dashboardConfigCategories),
                   config.categories,
                 ),
               ],
@@ -1179,7 +1179,7 @@ class PlatformReportsCard extends StatelessWidget {
   });
 
   final PlatformDashboardReports reports;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -1213,7 +1213,7 @@ class PlatformReportsCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            strings.tKey(PlatformAdminKeys.dashboardReportsTitle),
+            strings(PlatformAdminKeys.dashboardReportsTitle),
             style: Trellis.sectionTitle,
           ),
           const SizedBox(height: 14),
@@ -1221,14 +1221,14 @@ class PlatformReportsCard extends StatelessWidget {
             children: [
               Expanded(
                 child: _Big(
-                  label: strings.tKey(PlatformAdminKeys.dashboardFlowPublished),
+                  label: strings(PlatformAdminKeys.dashboardFlowPublished),
                   value: number.format(reports.published),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _Big(
-                  label: strings.tKey(
+                  label: strings(
                     PlatformAdminKeys.dashboardReportsActiveLinks,
                   ),
                   value: number.format(reports.activeLinks),
@@ -1238,20 +1238,20 @@ class PlatformReportsCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           row(
-            strings.tKey(PlatformAdminKeys.dashboardReportsVersions),
+            strings(PlatformAdminKeys.dashboardReportsVersions),
             number.format(reports.versions),
           ),
           row(
-            strings.tKey(PlatformAdminKeys.dashboardReportsDocumentsReady),
+            strings(PlatformAdminKeys.dashboardReportsDocumentsReady),
             number.format(reports.readyDocuments),
           ),
           row(
-            strings.tKey(PlatformAdminKeys.dashboardReportsDocumentsFailed),
+            strings(PlatformAdminKeys.dashboardReportsDocumentsFailed),
             number.format(reports.failedDocuments),
             color: reports.failedDocuments > 0 ? PtTheme.rose : null,
           ),
           row(
-            strings.tKey(PlatformAdminKeys.dashboardReportsExports),
+            strings(PlatformAdminKeys.dashboardReportsExports),
             _bytes(reports.exportBytes),
           ),
           const SizedBox(height: 6),
@@ -1314,29 +1314,29 @@ class PlatformKpiStrip extends StatelessWidget {
   });
 
   final PlatformDashboard data;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
     final tiles = <_Kpi>[
       _Kpi(
-        label: strings.tKey(PlatformAdminKeys.kpiWorkshopsActive),
+        label: strings(PlatformAdminKeys.kpiWorkshopsActive),
         value: '${data.workshops.active}',
         caption: '${data.workshops.active} / ${data.workshops.total}',
         color: PtTheme.deepGreen,
       ),
       _Kpi(
-        label: strings.tKey(PlatformAdminKeys.kpiTechnicians),
+        label: strings(PlatformAdminKeys.kpiTechnicians),
         value: '${data.staff.technicians}',
         color: Trellis.blue,
       ),
       _Kpi(
-        label: strings.tKey(PlatformAdminKeys.kpiJobsActive),
+        label: strings(PlatformAdminKeys.kpiJobsActive),
         value: '${data.jobs.active}',
         color: Trellis.blue,
       ),
       _Kpi(
-        label: strings.tKey(PlatformAdminKeys.kpiReportsPublished),
+        label: strings(PlatformAdminKeys.kpiReportsPublished),
         value: '${data.reports.published}',
         color: PtTheme.deepGreen,
       ),

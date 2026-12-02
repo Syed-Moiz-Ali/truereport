@@ -9,7 +9,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../platform_providers.dart';
 
-/// Platform Administrator sign-in — the shared "bay" (`packages/auth`).
+/// Platform Administrator sign-in â€” the shared "bay" (`packages/auth`).
 ///
 /// Same composition as the workshop and technician apps. Behaviour only:
 /// validation, submit, failure mapping, the 2FA challenge, the backend-driven
@@ -104,7 +104,7 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
     if (value == null || value.trim().isEmpty) {
       return ref
           .read(uiStringsProvider)
-          .tKey(CommonKeys.validationRequiredField);
+          (CommonKeys.validationRequiredField);
     }
     return null;
   }
@@ -115,13 +115,13 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
     if (text.isEmpty) {
       return ref
           .read(uiStringsProvider)
-          .tKey(CommonKeys.validationRequiredField);
+          (CommonKeys.validationRequiredField);
     }
     final totp = RegExp(r'^\d{6}$').hasMatch(text);
     final recovery = RegExp(r'^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$').hasMatch(text);
     return totp || recovery
         ? null
-        : ref.read(uiStringsProvider).tKey(CommonKeys.validationRequiredField);
+        : ref.read(uiStringsProvider)(CommonKeys.validationRequiredField);
   }
 
   @override
@@ -140,12 +140,12 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
           ];
     final selectedCode = uiState.activeLanguage;
     final errorText = switch (_errorKey) {
-      'invalidCredentials' => strings.tKey(CommonKeys.errorInvalidCredentials),
-      'networkError' => strings.tKey(CommonKeys.errorNetwork),
-      'genericError' => strings.tKey(CommonKeys.errorGeneric),
+      'invalidCredentials' => strings(CommonKeys.errorInvalidCredentials),
+      'networkError' => strings(CommonKeys.errorNetwork),
+      'genericError' => strings(CommonKeys.errorGeneric),
       _ => null,
     };
-    String read(UiMessageKey key) => strings.tKey(key);
+    String read(UiMessageKey key) => strings(key);
 
     final copy = SignInBayCopy(
       portalLabel: read(PlatformAdminKeys.loginPortalBadge),
@@ -189,7 +189,7 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
             ? null
             : ref
                   .read(uiStringsProvider)
-                  .tKey(CommonKeys.validationInvalidEmail);
+                  (CommonKeys.validationInvalidEmail);
       },
       validatePassword: _required,
       validateCode: _validateCode,
@@ -197,7 +197,7 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
         languages: languages,
         selectedCode: selectedCode,
         onSelected: (code) =>
-            ref.read(uiMessageSwitcherProvider).switchTo(code),
+            ref.read(uiMessageControllerProvider.notifier).useLanguage(code),
         onAccent: onAccent,
       ),
     );

@@ -39,10 +39,10 @@ class DocumentTypesScreen extends ConsumerWidget {
       contextBar: PlatformContextBar(
         breadcrumbs: [
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.pageReportsTitle),
+            label: strings(PlatformAdminKeys.pageReportsTitle),
           ),
           ContextBreadcrumbItem(
-            label: strings.tKey(PlatformAdminKeys.sectionReportsDocuments),
+            label: strings(PlatformAdminKeys.sectionReportsDocuments),
           ),
         ],
       ),
@@ -51,11 +51,11 @@ class DocumentTypesScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PlatformPageHeader(
-              title: strings.tKey(PlatformAdminKeys.pageReportsTitle),
-              subtitle: strings.tKey(PlatformAdminKeys.pageDocumentTypesTitle),
+              title: strings(PlatformAdminKeys.pageReportsTitle),
+              subtitle: strings(PlatformAdminKeys.pageDocumentTypesTitle),
               actions: [
                 PlatformPrimaryButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonDocumentTypeAdd),
+                  label: strings(PlatformAdminKeys.buttonDocumentTypeAdd),
                   icon: Icons.add_rounded,
                   onPressed: () => showDocumentTypeDialog(context, null),
                 ),
@@ -93,7 +93,7 @@ Future<void> showDocumentTypeDialog(
           ProviderScope.containerOf(
             context,
             listen: false,
-          ).read(uiStringsProvider).tKey(CommonKeys.buttonSave),
+          ).read(uiStringsProvider)(CommonKeys.buttonSave),
         ),
         backgroundColor: PtTheme.deepGreen,
       ),
@@ -122,20 +122,20 @@ class DocumentTypesSection extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PlatformSectionHeader(
-          title: strings.tKey(PlatformAdminKeys.sectionReportsDocuments),
+          title: strings(PlatformAdminKeys.sectionReportsDocuments),
         ),
         const SizedBox(height: 12),
         types.when(
           loading: () => const PlatformLoadingView(),
           error: (error, stackTrace) => PlatformErrorView(
-            message: strings.tKey(CommonKeys.statusUnhealthy),
-            retryLabel: strings.tKey(CommonKeys.buttonRetry),
+            message: strings(CommonKeys.statusUnhealthy),
+            retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(documentTypesProvider),
           ),
           data: (items) => items.isEmpty
               ? PlatformEmptyView(
                   icon: Icons.description_outlined,
-                  title: strings.tKey(CommonKeys.emptyTitle),
+                  title: strings(CommonKeys.emptyTitle),
                 )
               : _DocumentTypesContent(
                   items: items,
@@ -158,9 +158,9 @@ class DocumentTypesSection extends ConsumerWidget {
     final strings = ref.read(uiStringsProvider);
     final confirmed = await showPlatformConfirmDialog(
       context: context,
-      title: strings.tKey(CommonKeys.statusRetired),
-      body: strings.tKey(PlatformAdminKeys.dialogRetireConfirm),
-      confirmLabel: strings.tKey(PlatformAdminKeys.buttonRetire),
+      title: strings(CommonKeys.statusRetired),
+      body: strings(PlatformAdminKeys.dialogRetireConfirm),
+      confirmLabel: strings(PlatformAdminKeys.buttonRetire),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -173,7 +173,7 @@ class DocumentTypesSection extends ConsumerWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.tKey(CommonKeys.errorGeneric))),
+        SnackBar(content: Text(strings(CommonKeys.errorGeneric))),
       );
     }
   }
@@ -202,7 +202,7 @@ class DocumentTypesSection extends ConsumerWidget {
     } catch (_) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(strings.tKey(CommonKeys.errorGeneric))),
+        SnackBar(content: Text(strings(CommonKeys.errorGeneric))),
       );
     }
   }
@@ -232,7 +232,7 @@ class DocumentTypesSection extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            ref.read(uiStringsProvider).tKey(CommonKeys.errorGeneric),
+            ref.read(uiStringsProvider)(CommonKeys.errorGeneric),
           ),
         ),
       );
@@ -241,7 +241,7 @@ class DocumentTypesSection extends ConsumerWidget {
 }
 
 String _statusLabel(
-  UiMessageStrings strings,
+  UiStrings strings,
   Iterable<ReferenceRecord>? records,
   String status,
 ) => referenceCodeLabel(strings, records, status);
@@ -331,24 +331,24 @@ class _DocumentTypesTable extends ConsumerWidget {
           columns: [
             DataColumn(
               label: Text(
-                strings.tKey(PlatformAdminKeys.fieldDocumentTypeCode),
+                strings(PlatformAdminKeys.fieldDocumentTypeCode),
               ),
             ),
             DataColumn(
               label: Text(
-                strings.tKey(PlatformAdminKeys.fieldItemLabelEn),
+                strings(PlatformAdminKeys.fieldItemLabelEn),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             DataColumn(
-              label: Text(strings.tKey(CommonKeys.validationRequired)),
+              label: Text(strings(CommonKeys.validationRequired)),
             ),
-            DataColumn(label: Text(strings.tKey(CommonKeys.tableStatus))),
+            DataColumn(label: Text(strings(CommonKeys.tableStatus))),
             DataColumn(
-              label: Text(strings.tKey(PlatformAdminKeys.fieldCategoryOrder)),
+              label: Text(strings(PlatformAdminKeys.fieldCategoryOrder)),
             ),
-            DataColumn(label: Text(strings.tKey(CommonKeys.tableActions))),
+            DataColumn(label: Text(strings(CommonKeys.tableActions))),
           ],
           rows: [
             for (var index = 0; index < items.length; index++)
@@ -371,7 +371,7 @@ class _DocumentTypesTable extends ConsumerWidget {
                   DataCell(
                     Text(
                       items[index].required
-                          ? strings.tKey(CommonKeys.validationRequired)
+                          ? strings(CommonKeys.validationRequired)
                           : '-',
                     ),
                   ),
@@ -396,7 +396,7 @@ class _DocumentTypesTable extends ConsumerWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          tooltip: strings.tKey(CommonKeys.buttonMoveUp),
+                          tooltip: strings(CommonKeys.buttonMoveUp),
                           onPressed: index > 0 ? () => onMove(index, -1) : null,
                           icon: const Icon(
                             Icons.keyboard_arrow_up_rounded,
@@ -404,7 +404,7 @@ class _DocumentTypesTable extends ConsumerWidget {
                           ),
                         ),
                         IconButton(
-                          tooltip: strings.tKey(CommonKeys.buttonMoveDown),
+                          tooltip: strings(CommonKeys.buttonMoveDown),
                           onPressed: index < items.length - 1
                               ? () => onMove(index, 1)
                               : null,
@@ -415,7 +415,7 @@ class _DocumentTypesTable extends ConsumerWidget {
                         ),
                         if (items[index].status == 'DRAFT')
                           IconButton(
-                            tooltip: strings.tKey(
+                            tooltip: strings(
                               PlatformAdminKeys.buttonContentActivate,
                             ),
                             onPressed: () => onActivate(items[index]),
@@ -425,12 +425,12 @@ class _DocumentTypesTable extends ConsumerWidget {
                             ),
                           ),
                         IconButton(
-                          tooltip: strings.tKey(CommonKeys.buttonEdit),
+                          tooltip: strings(CommonKeys.buttonEdit),
                           onPressed: () => onEdit(items[index]),
                           icon: const Icon(Icons.edit_outlined, size: 18),
                         ),
                         IconButton(
-                          tooltip: strings.tKey(PlatformAdminKeys.buttonRetire),
+                          tooltip: strings(PlatformAdminKeys.buttonRetire),
                           onPressed: () => onRetire(items[index]),
                           icon: const Icon(
                             Icons.archive_outlined,
@@ -487,7 +487,7 @@ class _DocumentTypeCard extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               PlatformMetaPill(
-                label: strings.tKey(PlatformAdminKeys.fieldDocumentTypeCode),
+                label: strings(PlatformAdminKeys.fieldDocumentTypeCode),
                 value: item.code,
               ),
               PlatformStatusChip(
@@ -495,10 +495,10 @@ class _DocumentTypeCard extends ConsumerWidget {
               ),
               if (item.required)
                 PlatformStatusChip(
-                  status: strings.tKey(CommonKeys.validationRequired),
+                  status: strings(CommonKeys.validationRequired),
                 ),
               PlatformMetaPill(
-                label: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+                label: strings(PlatformAdminKeys.fieldCategoryOrder),
                 value: '${item.sortOrder}',
               ),
             ],
@@ -521,28 +521,28 @@ class _DocumentTypeCard extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               IconButton(
-                tooltip: strings.tKey(CommonKeys.buttonMoveUp),
+                tooltip: strings(CommonKeys.buttonMoveUp),
                 onPressed: canMoveUp ? onUp : null,
                 icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 20),
               ),
               IconButton(
-                tooltip: strings.tKey(CommonKeys.buttonMoveDown),
+                tooltip: strings(CommonKeys.buttonMoveDown),
                 onPressed: canMoveDown ? onDown : null,
                 icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
               ),
               if (item.status == 'DRAFT')
                 PlatformPrimaryButton(
-                  label: strings.tKey(PlatformAdminKeys.buttonContentActivate),
+                  label: strings(PlatformAdminKeys.buttonContentActivate),
                   icon: Icons.check_circle_outline_rounded,
                   onPressed: onActivate,
                 ),
               PlatformSecondaryButton(
-                label: strings.tKey(CommonKeys.buttonEdit),
+                label: strings(CommonKeys.buttonEdit),
                 icon: Icons.edit_outlined,
                 onPressed: onEdit,
               ),
               PlatformSecondaryButton(
-                label: strings.tKey(PlatformAdminKeys.buttonRetire),
+                label: strings(PlatformAdminKeys.buttonRetire),
                 icon: Icons.archive_outlined,
                 destructive: true,
                 onPressed: onRetire,
@@ -615,7 +615,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
       _snack(failure.messageKey);
     } catch (_) {
       if (!mounted) return;
-      _snack(ref.read(uiStringsProvider).tKey(CommonKeys.errorGeneric));
+      _snack(ref.read(uiStringsProvider)(CommonKeys.errorGeneric));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -657,10 +657,10 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                     children: [
                       Text(
                         isCreate
-                            ? strings.tKey(
+                            ? strings(
                                 PlatformAdminKeys.buttonDocumentTypeAdd,
                               )
-                            : strings.tKey(
+                            : strings(
                                 PlatformAdminKeys.reportsDialogEditTitle,
                               ),
                         style: PtTheme.font(
@@ -672,7 +672,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        strings.tKey(PlatformAdminKeys.reportsSubtitle),
+                        strings(PlatformAdminKeys.reportsSubtitle),
                         style: PtTheme.font(
                           13,
                           lineHeight: 18,
@@ -683,7 +683,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                   ),
                 ),
                 IconButton(
-                  tooltip: strings.tKey(CommonKeys.buttonClose),
+                  tooltip: strings(CommonKeys.buttonClose),
                   onPressed: () => Navigator.of(context).pop(false),
                   icon: const Icon(Icons.close_rounded, size: 20),
                 ),
@@ -701,7 +701,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                   children: [
                     _FormSectionCard(
                       stepNumber: '1',
-                      title: strings.tKey(
+                      title: strings(
                         PlatformAdminKeys.reportsFormSectionIdentity,
                       ),
                       child: Column(
@@ -712,17 +712,17 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                             controller: _codeController,
                             onChanged: (_) => setState(() {}),
                             label:
-                                '${strings.tKey(PlatformAdminKeys.fieldDocumentTypeCode)} *',
-                            hint: strings.tKey(
+                                '${strings(PlatformAdminKeys.fieldDocumentTypeCode)} *',
+                            hint: strings(
                               PlatformAdminKeys.documentsHintTypeCode,
                             ),
-                            helperText: strings.tKey(
+                            helperText: strings(
                               PlatformAdminKeys.reportsFormFieldCodeHelper,
                             ),
                             enabled: isCreate,
                             validator: (value) =>
                                 (value == null || value.trim().isEmpty)
-                                ? strings.tKey(
+                                ? strings(
                                     CommonKeys.validationRequiredField,
                                   )
                                 : null,
@@ -733,16 +733,16 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                             controller: _nameController,
                             onChanged: (_) => setState(() {}),
                             label:
-                                '${strings.tKey(PlatformAdminKeys.fieldItemLabelEn)} *',
-                            hint: strings.tKey(
+                                '${strings(PlatformAdminKeys.fieldItemLabelEn)} *',
+                            hint: strings(
                               PlatformAdminKeys.documentsHintName,
                             ),
-                            helperText: strings.tKey(
+                            helperText: strings(
                               PlatformAdminKeys.reportsFormFieldNameHelper,
                             ),
                             validator: (value) =>
                                 (value == null || value.trim().isEmpty)
-                                ? strings.tKey(
+                                ? strings(
                                     CommonKeys.validationRequiredField,
                                   )
                                 : null,
@@ -753,7 +753,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                     const SizedBox(height: 16),
                     _FormSectionCard(
                       stepNumber: '2',
-                      title: strings.tKey(
+                      title: strings(
                         PlatformAdminKeys
                             .reportsFormSectionPublicationRequirement,
                       ),
@@ -774,7 +774,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    strings.tKey(
+                                    strings(
                                       PlatformAdminKeys
                                           .reportsFormRequiredAtPublication,
                                     ),
@@ -788,11 +788,11 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                                   const SizedBox(height: 2),
                                   Text(
                                     _required
-                                        ? strings.tKey(
+                                        ? strings(
                                             PlatformAdminKeys
                                                 .reportsFormRequiredFieldDesc,
                                           )
-                                        : strings.tKey(
+                                        : strings(
                                             PlatformAdminKeys
                                                 .reportsFormOptionalFieldDesc,
                                           ),
@@ -819,7 +819,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                     const SizedBox(height: 16),
                     _FormSectionCard(
                       stepNumber: '3',
-                      title: strings.tKey(
+                      title: strings(
                         PlatformAdminKeys.reportsFormSectionSettings,
                       ),
                       child: Column(
@@ -829,7 +829,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                             key: const Key('doc-type-sort-order'),
                             controller: _sortOrderController,
                             onChanged: (_) => setState(() {}),
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.fieldCategoryOrder,
                             ),
                             keyboardType: TextInputType.number,
@@ -853,7 +853,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        strings.tKey(
+                                        strings(
                                           PlatformAdminKeys
                                               .reportsFormActiveStatusLabel,
                                         ),
@@ -866,7 +866,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        strings.tKey(
+                                        strings(
                                           PlatformAdminKeys
                                               .reportsFormActiveStatusDesc,
                                         ),
@@ -895,49 +895,49 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                     const SizedBox(height: 16),
                     _FormSectionCard(
                       stepNumber: '4',
-                      title: strings.tKey(
+                      title: strings(
                         PlatformAdminKeys.reportsFormSectionReview,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _FormReviewRow(
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.fieldDocumentTypeCode,
                             ),
                             value: _codeController.text.trim().isEmpty
-                                ? '—'
+                                ? 'â€”'
                                 : _codeController.text.trim().toUpperCase(),
                           ),
                           _FormReviewRow(
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.reportsFormReviewEnglishName,
                             ),
                             value: _nameController.text.trim().isEmpty
-                                ? '—'
+                                ? 'â€”'
                                 : _nameController.text.trim(),
                           ),
                           _FormReviewRow(
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys
                                   .reportsFormSectionPublicationRequirement,
                             ),
                             value: _required
-                                ? strings.tKey(
+                                ? strings(
                                     PlatformAdminKeys
                                         .reportsFormRequiredAtPublication,
                                   )
-                                : strings.tKey(
+                                : strings(
                                     PlatformAdminKeys
                                         .reportsFormOptionalAtPublication,
                                   ),
                           ),
                           _FormReviewRow(
-                            label: strings.tKey(CommonKeys.tableStatus),
+                            label: strings(CommonKeys.tableStatus),
                             value: checklistStatusLabel(ref, reviewStatus),
                           ),
                           _FormReviewRow(
-                            label: strings.tKey(
+                            label: strings(
                               PlatformAdminKeys.fieldCategoryOrder,
                             ),
                             value: _sortOrderController.text.trim().isEmpty
@@ -959,7 +959,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 PlatformSecondaryButton(
-                  label: strings.tKey(CommonKeys.buttonCancel),
+                  label: strings(CommonKeys.buttonCancel),
                   onPressed: _saving
                       ? null
                       : () => Navigator.of(context).pop(false),
@@ -967,7 +967,7 @@ class _DocumentTypeDialogState extends ConsumerState<_DocumentTypeDialog> {
                 const SizedBox(width: 10),
                 PlatformPrimaryButton(
                   key: const Key('doc-type-save'),
-                  label: strings.tKey(CommonKeys.buttonSave),
+                  label: strings(CommonKeys.buttonSave),
                   isLoading: _saving,
                   onPressed: _saving ? null : _submit,
                 ),

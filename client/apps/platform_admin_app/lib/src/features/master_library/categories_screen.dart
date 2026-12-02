@@ -47,9 +47,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   const SizedBox(height: 12),
                   CatalogTabs(
                     labels: [
-                      strings.tKey(PlatformAdminKeys.tabChecklistItems),
-                      strings.tKey(PlatformAdminKeys.tabChecklistCategories),
-                      strings.tKey(PlatformAdminKeys.tabChecklistOptionSets),
+                      strings(PlatformAdminKeys.tabChecklistItems),
+                      strings(PlatformAdminKeys.tabChecklistCategories),
+                      strings(PlatformAdminKeys.tabChecklistOptionSets),
                     ],
                     selected: 1,
                     onSelected: (index) {
@@ -68,13 +68,13 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                       if (categories.isEmpty) {
                         return CatalogSurface(
                           child: CatalogEmpty(
-                            title: strings.tKey(
+                            title: strings(
                               PlatformAdminKeys.checklistCategoriesEmptyTitle,
                             ),
-                            body: strings.tKey(
+                            body: strings(
                               PlatformAdminKeys.checklistCategoriesEmptyBody,
                             ),
-                            actionLabel: strings.tKey(
+                            actionLabel: strings(
                               PlatformAdminKeys.buttonCategoryAdd,
                             ),
                             onAction: () => _editDialog(strings),
@@ -125,7 +125,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _editDialog(
-    UiMessageStrings strings, [
+    UiStrings strings, [
     PlatformCategory? category,
   ]) async {
     final result = await showDialog<_CategoryDraft>(
@@ -152,34 +152,34 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
 
   /// Opens the review desk for a publish gate, otherwise keeps the existing
   /// generic failure toast.
-  Future<void> _saveFailure(UiMessageStrings strings, Object error) async {
+  Future<void> _saveFailure(UiStrings strings, Object error) async {
     if (error is AppFailure && error.code == 'TRANSLATION_REVIEW_REQUIRED') {
       await showTranslationIssuesDialog(context, error);
       return;
     }
-    _toast(strings.tKey(CommonKeys.stateError));
+    _toast(strings(CommonKeys.stateError));
   }
 
   Future<void> _retire(
-    UiMessageStrings strings,
+    UiStrings strings,
     PlatformCategory category,
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => CatalogDialog(
-        title: strings.tKey(PlatformAdminKeys.dialogCategoryRetireTitle),
+        title: strings(PlatformAdminKeys.dialogCategoryRetireTitle),
         body: Text(
-          strings.tKey(PlatformAdminKeys.dialogRetireConfirm),
+          strings(PlatformAdminKeys.dialogRetireConfirm),
           style: Catalog.body,
         ),
         actions: [
           CatalogButton(
-            label: strings.tKey(CommonKeys.buttonCancel),
+            label: strings(CommonKeys.buttonCancel),
             secondary: true,
             onPressed: () => Navigator.of(dialogContext).pop(false),
           ),
           CatalogButton(
-            label: strings.tKey(PlatformAdminKeys.buttonRetire),
+            label: strings(PlatformAdminKeys.buttonRetire),
             danger: true,
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
@@ -191,12 +191,12 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       await ref.read(platformConfigActionsProvider).retireCategory(category.id);
       ref.invalidate(categoriesProvider);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+      if (mounted) _toast(strings(CommonKeys.stateError));
     }
   }
 
   Future<void> _activate(
-    UiMessageStrings strings,
+    UiStrings strings,
     PlatformCategory category,
   ) async {
     try {
@@ -216,7 +216,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _move(
-    UiMessageStrings strings,
+    UiStrings strings,
     List<PlatformCategory> categories,
     int index,
     int delta,
@@ -231,7 +231,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       await ref.read(platformConfigActionsProvider).reorderCategories(ids);
       ref.invalidate(categoriesProvider);
     } catch (_) {
-      if (mounted) _toast(strings.tKey(CommonKeys.stateError));
+      if (mounted) _toast(strings(CommonKeys.stateError));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -268,7 +268,7 @@ class _CategoryDraft {
 class _CategoryDialog extends StatefulWidget {
   const _CategoryDialog({required this.strings, this.category});
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformCategory? category;
 
   @override
@@ -332,7 +332,7 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     return CatalogDialog(
-      title: strings.tKey(
+      title: strings(
         widget.category == null
             ? PlatformAdminKeys.buttonCategoryAdd
             : PlatformAdminKeys.dialogCategoryEditTitle,
@@ -345,30 +345,30 @@ class _CategoryDialogState extends State<_CategoryDialog> {
           children: [
             CatalogField(
               controller: _name,
-              label: strings.tKey(PlatformAdminKeys.fieldCategoryNameEn),
-              hint: strings.tKey(PlatformAdminKeys.fieldCategoryNameEn),
+              label: strings(PlatformAdminKeys.fieldCategoryNameEn),
+              hint: strings(PlatformAdminKeys.fieldCategoryNameEn),
               autofocus: widget.category == null,
               validator: (value) => (value ?? '').trim().isEmpty
-                  ? strings.tKey(CommonKeys.validationRequiredField)
+                  ? strings(CommonKeys.validationRequiredField)
                   : null,
             ),
             const SizedBox(height: 12),
             CatalogField(
               controller: _code,
-              label: strings.tKey(PlatformAdminKeys.fieldCategoryCode),
-              helper: strings.tKey(PlatformAdminKeys.fieldCategoryCodeHelper),
+              label: strings(PlatformAdminKeys.fieldCategoryCode),
+              helper: strings(PlatformAdminKeys.fieldCategoryCodeHelper),
               validator: (value) => (value ?? '').trim().isEmpty
-                  ? strings.tKey(CommonKeys.validationRequiredField)
+                  ? strings(CommonKeys.validationRequiredField)
                   : null,
               onChanged: (_) => _codeTouched = true,
             ),
             const SizedBox(height: 12),
             CatalogField(
               controller: _order,
-              label: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+              label: strings(PlatformAdminKeys.fieldCategoryOrder),
               keyboardType: TextInputType.number,
               validator: (value) => int.tryParse((value ?? '').trim()) == null
-                  ? strings.tKey(CommonKeys.validationRequiredField)
+                  ? strings(CommonKeys.validationRequiredField)
                   : null,
             ),
           ],
@@ -376,13 +376,13 @@ class _CategoryDialogState extends State<_CategoryDialog> {
       ),
       actions: [
         CatalogButton(
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           secondary: true,
           onPressed: () => Navigator.of(context).pop(),
         ),
         CatalogButton(
           key: const Key('category-dialog-save'),
-          label: strings.tKey(CommonKeys.buttonSave),
+          label: strings(CommonKeys.buttonSave),
           onPressed: _submit,
         ),
       ],
@@ -397,7 +397,7 @@ class _Header extends StatelessWidget {
     required this.onAdd,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final bool wide;
   final VoidCallback onAdd;
 
@@ -408,23 +408,23 @@ class _Header extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          strings.tKey(PlatformAdminKeys.pageMasterLibraryHeading),
+          strings(PlatformAdminKeys.pageMasterLibraryHeading),
           style: Catalog.eyebrow,
         ),
         const SizedBox(height: 7),
         Text(
-          strings.tKey(PlatformAdminKeys.tabChecklistCategories),
+          strings(PlatformAdminKeys.tabChecklistCategories),
           style: Catalog.pageTitle,
         ),
         const SizedBox(height: 4),
         Text(
-          strings.tKey(PlatformAdminKeys.checklistCategoriesEmptyBody),
+          strings(PlatformAdminKeys.checklistCategoriesEmptyBody),
           style: Catalog.body,
         ),
       ],
     );
     final add = CatalogButton(
-      label: strings.tKey(PlatformAdminKeys.buttonCategoryAdd),
+      label: strings(PlatformAdminKeys.buttonCategoryAdd),
       icon: Icons.add_rounded,
       onPressed: onAdd,
     );
@@ -464,7 +464,7 @@ class _CategoryRow extends ConsumerWidget {
     required this.onItems,
   });
 
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final PlatformCategory category;
   final bool busy;
   final bool first;
@@ -487,14 +487,14 @@ class _CategoryRow extends ConsumerWidget {
         onTap: onItems,
         hoverColor: Catalog.neutralTint.withValues(alpha: 0.55),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: PtTheme.border)),
           ),
           child: Row(
             children: [
               Tooltip(
-                message: strings.tKey(PlatformAdminKeys.fieldCategoryOrder),
+                message: strings(PlatformAdminKeys.fieldCategoryOrder),
                 child: SizedBox(
                   width: 34,
                   child: Text(
@@ -521,7 +521,7 @@ class _CategoryRow extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${category.code} · ${strings.tArgsKey(PlatformAdminKeys.checklistCategoriesItemCount, {'count': category.itemCount})}',
+                      '${category.code} Â· ${strings(PlatformAdminKeys.checklistCategoriesItemCount, {'count': category.itemCount})}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Catalog.text(10.5, color: PtTheme.muted),
@@ -541,7 +541,7 @@ class _CategoryRow extends ConsumerWidget {
               if (compact) ...[
                 _Icon(
                   icon: Icons.visibility_outlined,
-                  tooltip: strings.tKey(
+                  tooltip: strings(
                     PlatformAdminKeys.checklistCategoriesButtonViewItems,
                   ),
                   onPressed: onItems,
@@ -605,31 +605,31 @@ class _CategoryRow extends ConsumerWidget {
               ] else ...[
                 _Icon(
                   icon: Icons.arrow_upward_rounded,
-                  tooltip: strings.tKey(CommonKeys.buttonMoveUp),
+                  tooltip: strings(CommonKeys.buttonMoveUp),
                   onPressed: busy || first ? null : onUp,
                 ),
                 _Icon(
                   icon: Icons.arrow_downward_rounded,
-                  tooltip: strings.tKey(CommonKeys.buttonMoveDown),
+                  tooltip: strings(CommonKeys.buttonMoveDown),
                   onPressed: busy || last ? null : onDown,
                 ),
                 _Icon(
                   icon: Icons.visibility_outlined,
-                  tooltip: strings.tKey(
+                  tooltip: strings(
                     PlatformAdminKeys.checklistCategoriesButtonViewItems,
                   ),
                   onPressed: onItems,
                 ),
                 _Icon(
                   icon: Icons.edit_outlined,
-                  tooltip: strings.tKey(CommonKeys.buttonEdit),
+                  tooltip: strings(CommonKeys.buttonEdit),
                   onPressed: onEdit,
                 ),
                 _Icon(
                   icon: active
                       ? Icons.block_outlined
                       : Icons.check_circle_outlined,
-                  tooltip: strings.tKey(
+                  tooltip: strings(
                     active
                         ? PlatformAdminKeys.dialogCategoryRetireTitle
                         : PlatformAdminKeys.buttonContentActivate,
@@ -646,7 +646,7 @@ class _CategoryRow extends ConsumerWidget {
   }
 
   PopupMenuItem<String> _menuItem(
-    UiMessageStrings strings, {
+    UiStrings strings, {
     required String value,
     required IconData icon,
     required UiMessageKey label,
@@ -662,7 +662,7 @@ class _CategoryRow extends ConsumerWidget {
           Icon(icon, size: 17, color: enabled ? color : PtTheme.muted),
           const SizedBox(width: 10),
           Text(
-            strings.tKey(label),
+            strings(label),
             style: Catalog.text(13, weight: FontWeight.w600, color: color),
           ),
         ],

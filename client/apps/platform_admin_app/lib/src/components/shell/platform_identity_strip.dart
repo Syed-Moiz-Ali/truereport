@@ -13,7 +13,7 @@ import '../platform_brand_icon.dart';
 import '../platform_nav.dart';
 import '../platform_shell_sheets.dart';
 
-/// Platform Admin identity strip — direction A "Docked Command".
+/// Platform Admin identity strip â€” direction A "Docked Command".
 ///
 /// 44px, one line: brand mark, product name (desktop), active section, search
 /// (desktop inline, compact second row), language pill, notifications, help,
@@ -88,22 +88,22 @@ class _PlatformIdentityStripState extends ConsumerState<PlatformIdentityStrip> {
     } catch (_) {}
   }
 
-  String _sectionLabel(UiMessageStrings strings) {
+  String _sectionLabel(UiStrings strings) {
     // Audit log lives inside the profile ledger but keeps its own route:
     // label it directly so the strip names the open page.
     if (widget.currentRoute == '/audit-log') {
-      return strings.tKey(PlatformAdminKeys.pageAuditTitle);
+      return strings(PlatformAdminKeys.pageAuditTitle);
     }
     // The settings route reads "Profile" (new catalog key).
     if (widget.currentRoute.startsWith('/profile')) {
-      return strings.tKey(PlatformAdminKeys.pageProfileTitle);
+      return strings(PlatformAdminKeys.pageProfileTitle);
     }
     for (final entry in PlatformNavData.primaryItems) {
       if (entry.isActive(widget.currentRoute)) {
-        return strings.tKey(entry.labelKey);
+        return strings(entry.labelKey);
       }
     }
-    return strings.tKey(PlatformAdminKeys.headerTitle);
+    return strings(PlatformAdminKeys.headerTitle);
   }
 
   @override
@@ -198,14 +198,14 @@ class _PlatformIdentityStripState extends ConsumerState<PlatformIdentityStrip> {
                       const SizedBox(width: 4),
                       _StripIcon(
                         key: const Key('btn-header-notifications'),
-                        tooltip: 'Notifications',
+                        tooltip: strings(PlatformAdminKeys.headerNotifications),
                         icon: Icons.notifications_none_rounded,
                         onPressed: () =>
                             showPlatformNotificationsSheet(context),
                       ),
                       _StripIcon(
                         key: const Key('btn-header-help'),
-                        tooltip: 'Help',
+                        tooltip: strings(PlatformAdminKeys.headerHelp),
                         icon: Icons.help_outline_rounded,
                         onPressed: () => showPlatformHelpSheet(context),
                       ),
@@ -260,7 +260,7 @@ class _StripSearch extends StatelessWidget {
   final TextEditingController controller;
   final bool focused;
   final bool hasText;
-  final UiMessageStrings strings;
+  final UiStrings strings;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
   final bool compactHint;
@@ -293,7 +293,7 @@ class _StripSearch extends StatelessWidget {
               style: PtTheme.font(12.5, lineHeight: 17),
               decoration: InputDecoration(
                 isDense: true,
-                hintText: 'Search',
+                hintText: strings(PlatformAdminKeys.headerSearchHint),
                 hintStyle: PtTheme.font(
                   12,
                   lineHeight: 16,
@@ -353,7 +353,7 @@ class _Keycap extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            apple ? '⌘K' : 'Ctrl K',
+            apple ? 'âŒ˜K' : 'Ctrl K',
             style: PtTheme.font(
               9.5,
               lineHeight: 12,
@@ -450,7 +450,7 @@ class _LanguagePill extends ConsumerWidget {
 
     return PopupMenuButton<String>(
       key: const Key('btn-header-language-selector'),
-      tooltip: 'Language',
+      tooltip: ref.watch(uiStringsProvider)(PlatformAdminKeys.headerLanguage),
       offset: const Offset(0, 42),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -464,7 +464,7 @@ class _LanguagePill extends ConsumerWidget {
           ),
       ],
       onSelected: (code) async {
-        await ref.read(uiMessageSwitcherProvider).switchTo(code);
+        await ref.read(uiMessageControllerProvider.notifier).useLanguage(code);
         try {
           await ref.read(platformConfigApiProvider).setMeLanguage(code);
         } catch (_) {}
@@ -507,7 +507,7 @@ class _AccountButton extends ConsumerWidget {
 
     return PopupMenuButton<String>(
       key: const Key('btn-header-user-menu'),
-      tooltip: strings.tKey(PlatformAdminKeys.headerAccount),
+      tooltip: strings(PlatformAdminKeys.headerAccount),
       offset: const Offset(0, 42),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
@@ -521,7 +521,7 @@ class _AccountButton extends ConsumerWidget {
               const Icon(Icons.logout_rounded, size: 15, color: PtTheme.rose),
               const SizedBox(width: 8),
               Text(
-                strings.tKey(CommonKeys.buttonSignOut),
+                strings(CommonKeys.buttonSignOut),
                 style: PtTheme.font(
                   13,
                   lineHeight: 18,

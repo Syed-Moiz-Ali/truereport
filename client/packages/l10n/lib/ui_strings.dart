@@ -5,10 +5,10 @@
 /// below) and resolved through [UiStrings] / [UiStringsScope].
 library;
 
-export 'src/locale_controller.dart';
 export 'src/remote_english.dart';
 export 'src/ui_strings.dart';
 export 'src/ui_messages/backend_language_selector.dart';
+export 'src/ui_messages/bidi_format.dart';
 export 'src/ui_messages/ui_message_api.dart';
 export 'src/ui_messages/ui_message_cache.dart';
 export 'src/ui_messages/ui_message_catalog.dart';

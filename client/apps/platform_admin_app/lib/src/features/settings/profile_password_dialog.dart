@@ -77,7 +77,7 @@ class _ProfilePasswordDialogState
     final strings = ref.watch(uiStringsProvider);
     final error = _errorText(strings);
     return PlatformDialogShell(
-      title: strings.tKey(PlatformAdminKeys.pageProfilePasswordTitle),
+      title: strings(PlatformAdminKeys.pageProfilePasswordTitle),
       body: Form(
         key: _formKey,
         child: Column(
@@ -89,9 +89,9 @@ class _ProfilePasswordDialogState
               controller: _current,
               autofocus: true,
               obscureText: true,
-              label: strings.tKey(PlatformAdminKeys.pageProfilePasswordCurrent),
+              label: strings(PlatformAdminKeys.pageProfilePasswordCurrent),
               validator: (value) => (value == null || value.isEmpty)
-                  ? strings.tKey(PlatformAdminKeys.pageProfilePasswordRequired)
+                  ? strings(PlatformAdminKeys.pageProfilePasswordRequired)
                   : null,
             ),
             const SizedBox(height: 14),
@@ -99,18 +99,18 @@ class _ProfilePasswordDialogState
               key: const Key('profile-password-new'),
               controller: _next,
               obscureText: true,
-              label: strings.tKey(PlatformAdminKeys.pageProfilePasswordNew),
-              helperText: strings.tKey(
+              label: strings(PlatformAdminKeys.pageProfilePasswordNew),
+              helperText: strings(
                 PlatformAdminKeys.pageProfilePasswordRule,
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return strings.tKey(
+                  return strings(
                     PlatformAdminKeys.pageProfilePasswordRequired,
                   );
                 }
                 if (!_meetsPolicy(value)) {
-                  return strings.tKey(
+                  return strings(
                     PlatformAdminKeys.pageProfilePasswordPolicy,
                   );
                 }
@@ -122,12 +122,12 @@ class _ProfilePasswordDialogState
               key: const Key('profile-password-confirm'),
               controller: _confirm,
               obscureText: true,
-              label: strings.tKey(PlatformAdminKeys.pageProfilePasswordConfirm),
+              label: strings(PlatformAdminKeys.pageProfilePasswordConfirm),
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _submit(),
               validator: (value) => value == _next.text
                   ? null
-                  : strings.tKey(PlatformAdminKeys.pageProfilePasswordMismatch),
+                  : strings(PlatformAdminKeys.pageProfilePasswordMismatch),
             ),
             if (error != null) ...[
               const SizedBox(height: 14),
@@ -156,12 +156,12 @@ class _ProfilePasswordDialogState
       actions: [
         PlatformGhostButton(
           key: const Key('profile-password-cancel'),
-          label: strings.tKey(CommonKeys.buttonCancel),
+          label: strings(CommonKeys.buttonCancel),
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
         ),
         PlatformPrimaryButton(
           key: const Key('profile-password-submit'),
-          label: strings.tKey(PlatformAdminKeys.pageProfilePasswordSubmit),
+          label: strings(PlatformAdminKeys.pageProfilePasswordSubmit),
           isLoading: _busy,
           onPressed: _submit,
         ),
@@ -169,29 +169,29 @@ class _ProfilePasswordDialogState
     );
   }
 
-  String? _errorText(UiMessageStrings strings) {
+  String? _errorText(UiStrings strings) {
     // Server failure codes map to plain copy; they are not lifecycle states.
     return switch (_errorCode) {
       // gate-allow: behaviour
-      'PASSWORD_CURRENT_INVALID' => strings.tKey(
+      'PASSWORD_CURRENT_INVALID' => strings(
         PlatformAdminKeys.pageProfilePasswordCurrentInvalid,
       ),
       // gate-allow: behaviour
-      'PASSWORD_UNCHANGED' => strings.tKey(
+      'PASSWORD_UNCHANGED' => strings(
         PlatformAdminKeys.pageProfilePasswordUnchanged,
       ),
       // gate-allow: behaviour
-      'PASSWORD_POLICY_VIOLATION' => strings.tKey(
+      'PASSWORD_POLICY_VIOLATION' => strings(
         PlatformAdminKeys.pageProfilePasswordPolicy,
       ),
       // gate-allow: behaviour
-      'GENERIC' => strings.tKey(PlatformAdminKeys.pageProfilePasswordFailed),
+      'GENERIC' => strings(PlatformAdminKeys.pageProfilePasswordFailed),
       _ => null,
     };
   }
 }
 
-/// Mirrors the server policy: 12–128 chars, upper + lower + digit + symbol.
+/// Mirrors the server policy: 12â€“128 chars, upper + lower + digit + symbol.
 bool _meetsPolicy(String value) {
   if (value.length < 12 || value.length > 128) return false;
   var upper = false;

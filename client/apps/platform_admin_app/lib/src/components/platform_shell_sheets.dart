@@ -17,18 +17,18 @@ import 'shell/platform_identity_strip.dart';
 
 const _sheetMaxWidth = 544.0;
 
-String platformRoleLabel(UiMessageStrings strings, Session? session) {
+String platformRoleLabel(UiStrings strings, Session? session) {
   if (session == null) return '';
   if (session.user.platformAdmin) {
-    return strings.tKey(CommonKeys.rolePlatformAdmin);
+    return strings(CommonKeys.rolePlatformAdmin);
   }
   switch (session.role) {
     case Role.platformAdmin:
-      return strings.tKey(CommonKeys.rolePlatformAdmin);
+      return strings(CommonKeys.rolePlatformAdmin);
     case Role.workshopAdmin:
-      return strings.tKey(CommonKeys.roleWorkshopAdmin);
+      return strings(CommonKeys.roleWorkshopAdmin);
     case Role.technician:
-      return strings.tKey(CommonKeys.roleTechnician);
+      return strings(CommonKeys.roleTechnician);
   }
 }
 
@@ -137,7 +137,7 @@ class _SheetHeader extends StatelessWidget {
               ),
             ),
             _SheetCloseButton(
-              label: strings.tKey(CommonKeys.buttonClose),
+              label: strings(CommonKeys.buttonClose),
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],
@@ -201,7 +201,7 @@ void showPlatformNotificationsSheet(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _SheetHeader(
-              title: strings.tKey(PlatformAdminKeys.headerNotificationsTitle),
+              title: strings(PlatformAdminKeys.headerNotificationsTitle),
             ),
             const SizedBox(height: 18),
             Container(
@@ -229,7 +229,7 @@ void showPlatformNotificationsSheet(BuildContext context) {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    strings.tKey(PlatformAdminKeys.headerNotificationsEmpty),
+                    strings(PlatformAdminKeys.headerNotificationsEmpty),
                     textAlign: TextAlign.center,
                     style: PtTheme.font(
                       14.5,
@@ -239,7 +239,7 @@ void showPlatformNotificationsSheet(BuildContext context) {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    strings.tKey(
+                    strings(
                       PlatformAdminKeys.headerNotificationsEmptyBody,
                     ),
                     textAlign: TextAlign.center,
@@ -265,17 +265,17 @@ void showPlatformHelpSheet(BuildContext context) {
     builder: (ctx) => Consumer(
       builder: (context, ref, _) {
         final strings = ref.watch(uiStringsProvider);
-        final contact = strings.tKey(PlatformAdminKeys.headerHelpContact);
+        final contact = strings(PlatformAdminKeys.headerHelpContact);
         return Column(
           key: const Key('help-sheet'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _SheetHeader(
-              title: strings.tKey(PlatformAdminKeys.headerHelpTitle),
+              title: strings(PlatformAdminKeys.headerHelpTitle),
             ),
             const SizedBox(height: 10),
             Text(
-              strings.tKey(PlatformAdminKeys.headerHelpBody),
+              strings(PlatformAdminKeys.headerHelpBody),
               style: PtTheme.bodyMuted,
             ),
             const SizedBox(height: 16),
@@ -316,7 +316,7 @@ void showPlatformHelpSheet(BuildContext context) {
                   const SizedBox(width: 8),
                   _SheetPillButton(
                     key: const Key('btn-help-copy-contact'),
-                    label: strings.tKey(CommonKeys.buttonCopy),
+                    label: strings(CommonKeys.buttonCopy),
                     icon: Icons.copy_rounded,
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: contact));
@@ -335,7 +335,7 @@ void showPlatformHelpSheet(BuildContext context) {
             ),
             const SizedBox(height: 12),
             Text(
-              strings.tKey(PlatformAdminKeys.headerHelpDocs),
+              strings(PlatformAdminKeys.headerHelpDocs),
               style: PtTheme.font(12, lineHeight: 16, color: PtTheme.muted),
             ),
           ],
@@ -454,7 +454,7 @@ void showPlatformMobileNavSheet(
                         ),
                       ),
                       Text(
-                        strings.tKey(PlatformAdminKeys.headerTitle),
+                        strings(PlatformAdminKeys.headerTitle),
                         style: PtTheme.font(
                           11,
                           lineHeight: 14,
@@ -467,7 +467,7 @@ void showPlatformMobileNavSheet(
                   ),
                 ),
                 _SheetCloseButton(
-                  label: strings.tKey(CommonKeys.buttonClose),
+                  label: strings(CommonKeys.buttonClose),
                   onPressed: () => Navigator.of(ctx).pop(),
                 ),
               ],
@@ -477,7 +477,7 @@ void showPlatformMobileNavSheet(
               _NavSheetRow(
                 key: Key('mobile-nav-${entry.id}'),
                 icon: entry.icon,
-                label: strings.tKey(entry.labelKey),
+                label: strings(entry.labelKey),
                 active: entry.isActive(currentRoute),
                 onTap: () => go(entry.route),
               ),
@@ -490,7 +490,7 @@ void showPlatformMobileNavSheet(
                   child: _QuickAction(
                     key: const Key('btn-mobile-notifications'),
                     icon: Icons.notifications_none_rounded,
-                    label: strings.tKey(PlatformAdminKeys.headerNotifications),
+                    label: strings(PlatformAdminKeys.headerNotifications),
                     onTap: () {
                       Navigator.of(ctx).pop();
                       showPlatformNotificationsSheet(context);
@@ -502,7 +502,7 @@ void showPlatformMobileNavSheet(
                   child: _QuickAction(
                     key: const Key('btn-mobile-help'),
                     icon: Icons.help_outline_rounded,
-                    label: strings.tKey(PlatformAdminKeys.headerHelp),
+                    label: strings(PlatformAdminKeys.headerHelp),
                     onTap: () {
                       Navigator.of(ctx).pop();
                       showPlatformHelpSheet(context);
@@ -514,7 +514,7 @@ void showPlatformMobileNavSheet(
             if (languages.length > 1) ...[
               const SizedBox(height: 18),
               Text(
-                strings.tKey(PlatformAdminKeys.headerLanguageSelector),
+                strings(PlatformAdminKeys.headerLanguageSelector),
                 style: PtTheme.font(
                   10,
                   lineHeight: 13,
@@ -538,8 +538,8 @@ void showPlatformMobileNavSheet(
                       active: language.code == activeLanguage,
                       onTap: () async {
                         await ref
-                            .read(uiMessageSwitcherProvider)
-                            .switchTo(language.code);
+                            .read(uiMessageControllerProvider.notifier)
+                            .useLanguage(language.code);
                         try {
                           await ref
                               .read(platformConfigApiProvider)
@@ -593,7 +593,7 @@ void showPlatformMobileNavSheet(
                         Text(
                           displayName.isNotEmpty
                               ? displayName
-                              : strings.tKey(PlatformAdminKeys.headerAccount),
+                              : strings(PlatformAdminKeys.headerAccount),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: PtTheme.font(
@@ -614,7 +614,7 @@ void showPlatformMobileNavSheet(
                   const SizedBox(width: 8),
                   _SheetPillButton(
                     key: const Key('btn-mobile-sign-out'),
-                    label: strings.tKey(CommonKeys.buttonSignOut),
+                    label: strings(CommonKeys.buttonSignOut),
                     icon: Icons.logout_rounded,
                     onPressed: () async {
                       final controller = ref.read(

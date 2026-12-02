@@ -25,14 +25,14 @@ Future<bool> showTranslationIssuesDialog(
   final lang = issues.isEmpty ? '' : issues.first.lang;
   final opened = await showPlatformDialog<bool>(
     context: context,
-    title: strings.tKey(PlatformAdminKeys.pageTranslationReviewBlockedTitle),
+    title: strings(PlatformAdminKeys.pageTranslationReviewBlockedTitle),
     maxWidth: 640,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          strings.tKey(PlatformAdminKeys.pageTranslationReviewBlockedBody),
+          strings(PlatformAdminKeys.pageTranslationReviewBlockedBody),
           style: PtTheme.font(13, lineHeight: 19, color: PtTheme.muted),
         ),
         const SizedBox(height: 12),
@@ -43,7 +43,7 @@ Future<bool> showTranslationIssuesDialog(
           ),
         if (issues.length > 8)
           Text(
-            strings.tArgsKey(PlatformAdminKeys.pageTranslationReviewIssueMore, {
+            strings(PlatformAdminKeys.pageTranslationReviewIssueMore, {
               'count': issues.length - 8,
             }),
             style: PtTheme.font(12, color: PtTheme.muted),
@@ -53,11 +53,11 @@ Future<bool> showTranslationIssuesDialog(
     actionsBuilder: (dialogContext) => [
       TextButton(
         onPressed: () => Navigator.of(dialogContext).pop(false),
-        child: Text(strings.tKey(CommonKeys.buttonClose)),
+        child: Text(strings(CommonKeys.buttonClose)),
       ),
       PlatformPrimaryButton(
         key: const Key('translation-issues-open-review'),
-        label: strings.tKey(PlatformAdminKeys.pageTranslationReviewBlockedOpen),
+        label: strings(PlatformAdminKeys.pageTranslationReviewBlockedOpen),
         onPressed: () => Navigator.of(dialogContext).pop(true),
       ),
     ],
@@ -77,7 +77,7 @@ class TranslationIssueRow extends StatelessWidget {
   });
 
   final TranslationIssue issue;
-  final UiMessageStrings strings;
+  final UiStrings strings;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +92,7 @@ class TranslationIssueRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${issue.entityType} · ${issue.entityId} · ${issue.field} · '
+            '${issue.entityType} Â· ${issue.entityId} Â· ${issue.field} Â· '
             '${issue.lang}',
             style: PtTheme.font(12, weight: FontWeight.w700),
           ),
