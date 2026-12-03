@@ -26,6 +26,7 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
   String _search = '';
   String _status = '';
   bool _acting = false;
+  bool _gridView = true;
 
   @override
   void dispose() {
@@ -73,8 +74,10 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
                     strings: strings,
                     controller: _searchController,
                     status: _status,
+                    gridView: _gridView,
                     onSearch: (v) => setState(() => _search = v),
                     onStatus: (v) => setState(() => _status = v),
+                    onViewChanged: (grid) => setState(() => _gridView = grid),
                   ),
                   const SizedBox(height: 12),
                   templatesAsync.when(
@@ -99,6 +102,28 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
                             ),
                             onAction: () => _openCreateDialog(strings),
                           ),
+                        );
+                      }
+                      if (_gridView) {
+                        final cols = constraints.maxWidth >= 1040
+                            ? 3
+                            : constraints.maxWidth >= 680
+                            ? 2
+                            : 1;
+                        return _TemplateGrid(
+                          columns: cols,
+                          templates: filtered,
+                          strings: strings,
+                          acting: _acting,
+                          onOpen: (item) => context.go(
+                            '/checklist/templates/${item.id}',
+                          ),
+                          onCreateDraft: (item) =>
+                              _createDraft(strings, item),
+                          onPublish: (item) => _publish(strings, item),
+                          onApprove: (item) => _approve(strings, item),
+                          onReject: (item) => _reject(strings, item),
+                          onRetire: (item) => _retire(strings, item),
                         );
                       }
                       return CatalogSurface(
@@ -477,43 +502,326 @@ class _Toolbar extends StatelessWidget {
     required this.strings,
     required this.controller,
     required this.status,
+    required this.gridView,
     required this.onSearch,
     required this.onStatus,
+    required this.onViewChanged,
   });
 
   final UiStrings strings;
   final TextEditingController controller;
   final String status;
+  final bool gridView;
   final ValueChanged<String> onSearch;
   final ValueChanged<String> onStatus;
+  final ValueChanged<bool> onViewChanged;
 
   @override
   Widget build(BuildContext context) {
     const statuses = <String>['', 'DRAFT', 'ACTIVE', 'RETIRED'];
-    return Wrap(
-      spacing: 12,
-      runSpacing: 10,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    return Row(
       children: [
-        SizedBox(
-          width: 340,
-          child: CatalogSearch(
-            controller: controller,
-            hint: strings(CommonKeys.filterSearch),
-            onChanged: onSearch,
+        Expanded(
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 10,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 340,
+                child: CatalogSearch(
+                  controller: controller,
+                  hint: strings(CommonKeys.filterSearch),
+                  onChanged: onSearch,
+                ),
+              ),
+              for (final value in statuses)
+                ChoiceChip(
+                  label: Text(
+                    value.isEmpty ? strings(CommonKeys.filterAll) : value,
+                  ),
+                  selected: status == value,
+                  onSelected: (_) => onStatus(value),
+                ),
+            ],
           ),
         ),
-        for (final value in statuses)
-          ChoiceChip(
-            label: Text(
-              value.isEmpty
-                  ? strings(CommonKeys.filterAll)
-                  : value,
-            ),
-            selected: status == value,
-            onSelected: (_) => onStatus(value),
+        const SizedBox(width: 12),
+        Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            color: PtTheme.canvas,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: PtTheme.border),
           ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: 'Grid view',
+                icon: Icon(
+                  Icons.grid_view_rounded,
+                  size: 18,
+                  color: gridView ? PtTheme.deepGreen : PtTheme.muted,
+                ),
+                onPressed: () => onViewChanged(true),
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
+              ),
+              IconButton(
+                tooltip: 'List view',
+                icon: Icon(
+                  Icons.view_list_rounded,
+                  size: 18,
+                  color: !gridView ? PtTheme.deepGreen : PtTheme.muted,
+                ),
+                onPressed: () => onViewChanged(false),
+                constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+                padding: EdgeInsets.zero,
+              ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _TemplateGrid extends StatelessWidget {
+  const _TemplateGrid({
+    required this.columns,
+    required this.templates,
+    required this.strings,
+    required this.acting,
+    required this.onOpen,
+    required this.onCreateDraft,
+    required this.onPublish,
+    required this.onApprove,
+    required this.onReject,
+    required this.onRetire,
+  });
+
+  final int columns;
+  final List<PlatformTemplateSummary> templates;
+  final UiStrings strings;
+  final bool acting;
+  final ValueChanged<PlatformTemplateSummary> onOpen;
+  final ValueChanged<PlatformTemplateSummary> onCreateDraft;
+  final ValueChanged<PlatformTemplateSummary> onPublish;
+  final ValueChanged<PlatformTemplateSummary> onApprove;
+  final ValueChanged<PlatformTemplateSummary> onReject;
+  final ValueChanged<PlatformTemplateSummary> onRetire;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <List<PlatformTemplateSummary>>[];
+    for (var i = 0; i < templates.length; i += columns) {
+      rows.add(
+        templates.sublist(
+          i,
+          i + columns > templates.length ? templates.length : i + columns,
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (var r = 0; r < rows.length; r++) ...[
+          if (r > 0) const SizedBox(height: 14),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var c = 0; c < columns; c++) ...[
+                if (c > 0) const SizedBox(width: 14),
+                Expanded(
+                  child: c < rows[r].length
+                      ? _TemplateGridCard(
+                          template: rows[r][c],
+                          strings: strings,
+                          acting: acting,
+                          onOpen: () => onOpen(rows[r][c]),
+                          onCreateDraft: () => onCreateDraft(rows[r][c]),
+                          onPublish: () => onPublish(rows[r][c]),
+                          onApprove: () => onApprove(rows[r][c]),
+                          onReject: () => onReject(rows[r][c]),
+                          onRetire: () => onRetire(rows[r][c]),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TemplateGridCard extends StatefulWidget {
+  const _TemplateGridCard({
+    required this.template,
+    required this.strings,
+    required this.acting,
+    required this.onOpen,
+    required this.onCreateDraft,
+    required this.onPublish,
+    required this.onApprove,
+    required this.onReject,
+    required this.onRetire,
+  });
+
+  final PlatformTemplateSummary template;
+  final UiStrings strings;
+  final bool acting;
+  final VoidCallback onOpen;
+  final VoidCallback onCreateDraft;
+  final VoidCallback onPublish;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+  final VoidCallback onRetire;
+
+  @override
+  State<_TemplateGridCard> createState() => _TemplateGridCardState();
+}
+
+class _TemplateGridCardState extends State<_TemplateGridCard> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.template;
+    final statusColor = switch (t.status) {
+      'ACTIVE' => PtTheme.deepGreen,
+      'RETIRED' => PtTheme.muted,
+      _ => PtTheme.amber,
+    };
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: PtTheme.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _hovered ? PtTheme.deepGreen.withValues(alpha: 0.45) : PtTheme.border,
+          ),
+          boxShadow: _hovered
+              ? [
+                  BoxShadow(
+                    color: PtTheme.ink.withValues(alpha: 0.06),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : const [],
+        ),
+        child: InkWell(
+          onTap: widget.onOpen,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: PtTheme.canvas,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: PtTheme.border),
+                      ),
+                      child: Text(
+                        t.code,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: PtTheme.ink,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        t.status,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: statusColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  t.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: PtTheme.ink,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if ((t.description ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    t.description!,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: PtTheme.muted,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Container(height: 1, color: PtTheme.border),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text(
+                      t.currentVersionNo == null
+                          ? '${t.versionCount} ver'
+                          : 'v${t.currentVersionNo} · ${t.versionCount} ver',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: PtTheme.muted,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: widget.acting ? null : widget.onOpen,
+                      style: TextButton.styleFrom(
+                        foregroundColor: PtTheme.deepGreen,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        minimumSize: const Size(0, 30),
+                      ),
+                      child: const Text('Open Builder'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -5,10 +5,14 @@ import com.truereport.identity.UserRepository;
 import com.truereport.localization.api.PlatformDashboardDtos.ActivityDto;
 import com.truereport.localization.api.PlatformDashboardDtos.ConfigSummaryDto;
 import com.truereport.localization.api.PlatformDashboardDtos.FlowDto;
+import com.truereport.localization.api.PlatformDashboardDtos.GradeCountDto;
 import com.truereport.localization.api.PlatformDashboardDtos.JobsSummaryDto;
 import com.truereport.localization.api.PlatformDashboardDtos.PlatformDashboardDto;
+import com.truereport.localization.api.PlatformDashboardDtos.QualityDto;
 import com.truereport.localization.api.PlatformDashboardDtos.ReportsSummaryDto;
 import com.truereport.localization.api.PlatformDashboardDtos.StaffSummaryDto;
+import com.truereport.localization.api.PlatformDashboardDtos.TemplateUsageDto;
+import com.truereport.localization.api.PlatformDashboardDtos.TurnaroundDto;
 import com.truereport.localization.api.PlatformDashboardDtos.WorkshopLeaderDto;
 import com.truereport.localization.api.PlatformDashboardDtos.WorkshopSummaryDto;
 import com.truereport.shared.time.WallClockTimes;
@@ -17,12 +21,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -165,13 +171,110 @@ public class PlatformDashboardService {
                     rs.getString("entity_id"));
         });
 
+        LocalDateTime previousFrom = fromDay.minusDays(window).atStartOfDay();
+        long previousCreated = count(
+                "SELECT COUNT(*) FROM platform_jobs WHERE created_at >= ? AND created_at < ?",
+                previousFrom, from);
+        long previousPublished = count(
+                "SELECT COUNT(*) FROM platform_jobs WHERE published_at IS NOT NULL "
+                        + "AND published_at >= ? AND published_at < ?",
+                previousFrom, from);
+
+        TurnaroundDto turnaround = computeTurnaround(from);
+        QualityDto quality = computeQuality(from);
+        List<TemplateUsageDto> topTemplates = computeTopTemplates(from);
+
         return new PlatformDashboardDto(window, WallClockTimes.dubaiNow().toString(),
-                todayFlow, trend,
+                todayFlow, previousCreated, previousPublished, trend, turnaround, quality,
                 new WorkshopSummaryDto(workshopTotal, workshopActive, workshopDisabled,
                         workshopsNew, leaders),
                 new StaffSummaryDto(admins, technicians, staffNew),
                 new JobsSummaryDto(total, active, pending, published, publishedInRange, byStatus),
-                config, reports, activity);
+                config, reports, topTemplates, activity);
+    }
+
+    private TurnaroundDto computeTurnaround(LocalDateTime from) {
+        try {
+            long[] totals = new long[2];
+            jdbc.query("""
+                    SELECT started_at, completed_at FROM platform_jobs
+                    WHERE started_at IS NOT NULL AND completed_at IS NOT NULL AND completed_at >= ?
+                    """, rs -> {
+                LocalDateTime started = rs.getObject("started_at", LocalDateTime.class);
+                LocalDateTime completed = rs.getObject("completed_at", LocalDateTime.class);
+                if (started != null && completed != null && !completed.isBefore(started)) {
+                    totals[0] += Math.max(0, Duration.between(started, completed).toMinutes());
+                    totals[1]++;
+                }
+            }, from);
+            Long avg = totals[1] == 0 ? null : Math.round((double) totals[0] / totals[1]);
+            return new TurnaroundDto(avg, (int) totals[1]);
+        } catch (RuntimeException ex) {
+            return new TurnaroundDto(null, 0);
+        }
+    }
+
+    private QualityDto computeQuality(LocalDateTime from) {
+        try {
+            Integer[] avgAndScored = new Integer[2];
+            jdbc.query("""
+                    SELECT AVG(score) AS avg_score, COUNT(score) AS scored
+                    FROM platform_jobs
+                    WHERE score IS NOT NULL AND published_at IS NOT NULL AND published_at >= ?
+                    """, rs -> {
+                Object avg = rs.getObject("avg_score");
+                avgAndScored[0] = avg == null ? null : (int) Math.round(rs.getDouble("avg_score"));
+                avgAndScored[1] = rs.getInt("scored");
+            }, from);
+            int scored = avgAndScored[1] == null ? 0 : avgAndScored[1];
+            int safetyCapped = (int) count("""
+                    SELECT COUNT(*) FROM platform_jobs
+                    WHERE safety_cap_applied = TRUE AND published_at IS NOT NULL AND published_at >= ?
+                    """, from);
+            Map<String, Long> gradeMap = new LinkedHashMap<>();
+            for (String grade : List.of("A", "B", "C", "D")) {
+                gradeMap.put(grade, 0L);
+            }
+            jdbc.query("""
+                    SELECT grade_code, COUNT(*) AS c FROM platform_jobs
+                    WHERE grade_code IS NOT NULL AND published_at IS NOT NULL AND published_at >= ?
+                    GROUP BY grade_code
+                    """, rs -> {
+                String g = rs.getString("grade_code");
+                if (g != null) {
+                    gradeMap.merge(g.toUpperCase(Locale.ROOT), rs.getLong("c"), Long::sum);
+                }
+            }, from);
+            List<GradeCountDto> grades = gradeMap.entrySet().stream()
+                    .map(entry -> new GradeCountDto(entry.getKey(), entry.getValue()))
+                    .toList();
+            return new QualityDto(avgAndScored[0], scored, safetyCapped, grades);
+        } catch (RuntimeException ex) {
+            return new QualityDto(null, 0, 0, List.of());
+        }
+    }
+
+    private List<TemplateUsageDto> computeTopTemplates(LocalDateTime from) {
+        try {
+            return jdbc.query("""
+                    SELECT t.id AS template_id, t.name,
+                           COUNT(*) AS jobs,
+                           COALESCE(SUM(CASE WHEN j.published_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS published
+                    FROM platform_jobs j
+                    JOIN platform_template_versions v ON v.id = j.template_version_id
+                    JOIN platform_templates t ON t.id = v.template_id
+                    WHERE j.created_at >= ?
+                    GROUP BY t.id, t.name
+                    ORDER BY jobs DESC, t.name ASC
+                    LIMIT 5
+                    """, (rs, i) -> new TemplateUsageDto(
+                    rs.getString("template_id"),
+                    rs.getString("name"),
+                    rs.getLong("jobs"),
+                    rs.getLong("published")), from);
+        } catch (RuntimeException ex) {
+            return List.of();
+        }
     }
 
     private void fill(Map<LocalDate, long[]> byDay, String sql, LocalDateTime from, int column) {

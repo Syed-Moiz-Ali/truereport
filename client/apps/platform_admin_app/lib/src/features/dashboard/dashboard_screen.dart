@@ -11,6 +11,7 @@ import '../../platform_providers.dart';
 import '../../platform_theme.dart';
 import 'dashboard_feed.dart';
 import 'platform_charts.dart';
+import 'platform_quality_charts.dart';
 import 'trellis/trellis_actions.dart';
 import 'trellis/trellis_activity.dart';
 import 'trellis/trellis_attention_sheet.dart';
@@ -157,7 +158,11 @@ class _DashboardContent extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
                   if (data != null)
-                    PlatformKpiStrip(data: data, strings: strings)
+                    PlatformKpiStrip(
+                      data: data,
+                      strings: strings,
+                      onNavigate: (route) => context.go(route),
+                    )
                   else
                     TrellisBento(strings: strings, cards: summary.metricCards),
                   const SizedBox(height: 16),
@@ -181,6 +186,30 @@ class _DashboardContent extends ConsumerWidget {
                           const SizedBox(width: 16),
                           Expanded(
                             flex: 4,
+                            child: PlatformQualityCard(
+                              quality: data.quality,
+                              turnaround: data.turnaround,
+                              days: days,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: PlatformTopTemplatesCard(
+                              templates: data.topTemplates,
+                              days: days,
+                              onOpenTemplates: () =>
+                                  context.go('/checklist/templates'),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            flex: 5,
                             child: PlatformReportsCard(
                               reports: data.reports,
                               strings: strings,
@@ -222,6 +251,19 @@ class _DashboardContent extends ConsumerWidget {
                         onDaysChanged: onDaysChanged,
                         refreshing: refreshing,
                         strings: strings,
+                      ),
+                      const SizedBox(height: 16),
+                      PlatformQualityCard(
+                        quality: data.quality,
+                        turnaround: data.turnaround,
+                        days: days,
+                      ),
+                      const SizedBox(height: 16),
+                      PlatformTopTemplatesCard(
+                        templates: data.topTemplates,
+                        days: days,
+                        onOpenTemplates: () =>
+                            context.go('/checklist/templates'),
                       ),
                       const SizedBox(height: 16),
                       PlatformReportsCard(

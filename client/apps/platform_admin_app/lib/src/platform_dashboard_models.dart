@@ -238,29 +238,122 @@ class PlatformDashboardActivity {
 }
 
 @immutable
+class PlatformTurnaround {
+  const PlatformTurnaround({
+    required this.averageMinutes,
+    required this.sampleSize,
+  });
+
+  final int? averageMinutes;
+  final int sampleSize;
+
+  factory PlatformTurnaround.fromJson(Map<String, dynamic> json) =>
+      PlatformTurnaround(
+        averageMinutes: json['averageMinutes'] == null
+            ? null
+            : _count(json['averageMinutes']),
+        sampleSize: _count(json['sampleSize']),
+      );
+}
+
+@immutable
+class PlatformGradeCount {
+  const PlatformGradeCount({required this.grade, required this.count});
+
+  final String grade;
+  final int count;
+
+  factory PlatformGradeCount.fromJson(Map<String, dynamic> json) =>
+      PlatformGradeCount(
+        grade: _text(json['grade']),
+        count: _count(json['count']),
+      );
+}
+
+@immutable
+class PlatformQuality {
+  const PlatformQuality({
+    required this.averageScore,
+    required this.scoredJobs,
+    this.safetyCappedJobs = 0,
+    this.grades = const <PlatformGradeCount>[],
+  });
+
+  final int? averageScore;
+  final int scoredJobs;
+  final int safetyCappedJobs;
+  final List<PlatformGradeCount> grades;
+
+  factory PlatformQuality.fromJson(Map<String, dynamic> json) =>
+      PlatformQuality(
+        averageScore: json['averageScore'] == null
+            ? null
+            : _count(json['averageScore']),
+        scoredJobs: _count(json['scoredJobs']),
+        safetyCappedJobs: _count(json['safetyCappedJobs']),
+        grades: _rows(json['grades'])
+            .map(PlatformGradeCount.fromJson)
+            .toList(growable: false),
+      );
+}
+
+@immutable
+class PlatformTemplateUsage {
+  const PlatformTemplateUsage({
+    required this.templateId,
+    required this.name,
+    required this.jobs,
+    required this.published,
+  });
+
+  final String templateId;
+  final String name;
+  final int jobs;
+  final int published;
+
+  factory PlatformTemplateUsage.fromJson(Map<String, dynamic> json) =>
+      PlatformTemplateUsage(
+        templateId: _text(json['templateId']),
+        name: _text(json['name']),
+        jobs: _count(json['jobs']),
+        published: _count(json['published']),
+      );
+}
+
+@immutable
 class PlatformDashboard {
   const PlatformDashboard({
     required this.days,
     required this.generatedAt,
     required this.today,
+    this.previousCreated = 0,
+    this.previousPublished = 0,
     required this.trend,
+    this.turnaround = const PlatformTurnaround(averageMinutes: null, sampleSize: 0),
+    this.quality = const PlatformQuality(averageScore: null, scoredJobs: 0),
     required this.workshops,
     required this.staff,
     required this.jobs,
     required this.config,
     required this.reports,
+    this.topTemplates = const <PlatformTemplateUsage>[],
     required this.activity,
   });
 
   final int days;
   final String generatedAt;
   final PlatformFlowDay today;
+  final int previousCreated;
+  final int previousPublished;
   final List<PlatformFlowDay> trend;
+  final PlatformTurnaround turnaround;
+  final PlatformQuality quality;
   final PlatformDashboardWorkshops workshops;
   final PlatformDashboardStaff staff;
   final PlatformDashboardJobs jobs;
   final PlatformDashboardConfig config;
   final PlatformDashboardReports reports;
+  final List<PlatformTemplateUsage> topTemplates;
   final List<PlatformDashboardActivity> activity;
 
   factory PlatformDashboard.fromJson(Map<String, dynamic> json) =>
@@ -270,9 +363,17 @@ class PlatformDashboard {
         today: PlatformFlowDay.fromJson(
           (json['today'] as Map<String, dynamic>?) ?? const {},
         ),
+        previousCreated: _count(json['previousCreated']),
+        previousPublished: _count(json['previousPublished']),
         trend: _rows(json['trend'])
             .map(PlatformFlowDay.fromJson)
             .toList(growable: false),
+        turnaround: PlatformTurnaround.fromJson(
+          (json['turnaround'] as Map<String, dynamic>?) ?? const {},
+        ),
+        quality: PlatformQuality.fromJson(
+          (json['quality'] as Map<String, dynamic>?) ?? const {},
+        ),
         workshops: PlatformDashboardWorkshops.fromJson(
           (json['workshops'] as Map<String, dynamic>?) ?? const {},
         ),
@@ -288,6 +389,9 @@ class PlatformDashboard {
         reports: PlatformDashboardReports.fromJson(
           (json['reports'] as Map<String, dynamic>?) ?? const {},
         ),
+        topTemplates: _rows(json['topTemplates'])
+            .map(PlatformTemplateUsage.fromJson)
+            .toList(growable: false),
         activity: _rows(json['activity'])
             .map(PlatformDashboardActivity.fromJson)
             .toList(growable: false),

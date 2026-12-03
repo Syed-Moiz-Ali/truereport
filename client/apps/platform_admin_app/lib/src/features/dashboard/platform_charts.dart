@@ -38,6 +38,7 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
   int? _pinned;
   bool _showCreated = true;
   bool _showPublished = true;
+  bool _lineMode = false;
 
   int? get _active => _hovered ?? _pinned;
 
@@ -79,6 +80,11 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
               ),
               if (!compact) ...[
                 const SizedBox(width: 12),
+                _ChartModeToggle(
+                  lineMode: _lineMode,
+                  onChanged: (value) => setState(() => _lineMode = value),
+                ),
+                const SizedBox(width: 8),
                 _RangeChips(
                   days: widget.days,
                   onChanged: widget.onDaysChanged,
@@ -154,6 +160,7 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
                   trend: trend,
                   showCreated: _showCreated,
                   showPublished: _showPublished,
+                  lineMode: _lineMode,
                   active: _active,
                   onHover: (index) => setState(() => _hovered = index),
                   onSelect: (index) => setState(() {
@@ -171,6 +178,11 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
                     label: s(PlatformAdminKeys.dashboardFlowCreated),
                     value: NumberFormat.decimalPattern(locale)
                         .format(totalCreated),
+                    deltaText: _deltaLabel(
+                      totalCreated,
+                      widget.data.previousCreated,
+                    ),
+                    deltaPositive: totalCreated >= widget.data.previousCreated,
                     color: PtTheme.ink.withValues(alpha: 0.72),
                   ),
                   const SizedBox(width: 28),
@@ -178,6 +190,12 @@ class _PlatformFlowCardState extends State<PlatformFlowCard> {
                     label: s(PlatformAdminKeys.dashboardFlowPublished),
                     value: NumberFormat.decimalPattern(locale)
                         .format(totalPublished),
+                    deltaText: _deltaLabel(
+                      totalPublished,
+                      widget.data.previousPublished,
+                    ),
+                    deltaPositive:
+                        totalPublished >= widget.data.previousPublished,
                     color: PtTheme.deepGreen,
                   ),
                 ],
@@ -195,6 +213,7 @@ class _FlowChart extends StatelessWidget {
     required this.trend,
     required this.showCreated,
     required this.showPublished,
+    required this.lineMode,
     required this.active,
     required this.onHover,
     required this.onSelect,
@@ -205,6 +224,7 @@ class _FlowChart extends StatelessWidget {
   final List<PlatformFlowDay> trend;
   final bool showCreated;
   final bool showPublished;
+  final bool lineMode;
   final int? active;
   final ValueChanged<int?> onHover;
   final ValueChanged<int> onSelect;
@@ -294,27 +314,42 @@ class _FlowChart extends StatelessWidget {
                               ),
                             ),
                             Positioned.fill(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  for (
-                                    var index = 0;
-                                    index < trend.length;
-                                    index++
-                                  )
-                                    Expanded(
-                                      child: _DayBars(
-                                        day: trend[index],
+                              child: lineMode
+                                  ? CustomPaint(
+                                      painter: _PlatformAreaPainter(
+                                        trend: trend,
                                         maxValue: maxValue,
-                                        barWidth: barWidth,
-                                        height: _height,
                                         showCreated: showCreated,
                                         showPublished: showPublished,
-                                        highlighted: active == index,
+                                        createdColor:
+                                            PtTheme.ink.withValues(alpha: 0.72),
+                                        publishedColor: PtTheme.deepGreen,
+                                        activeIndex: active,
+                                        crosshairColor: PtTheme.border,
                                       ),
+                                    )
+                                  : Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        for (
+                                          var index = 0;
+                                          index < trend.length;
+                                          index++
+                                        )
+                                          Expanded(
+                                            child: _DayBars(
+                                              day: trend[index],
+                                              maxValue: maxValue,
+                                              barWidth: barWidth,
+                                              height: _height,
+                                              showCreated: showCreated,
+                                              showPublished: showPublished,
+                                              highlighted: active == index,
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                ],
-                              ),
                             ),
                             if (active != null && active! < trend.length)
                               Positioned(
@@ -656,14 +691,19 @@ class _TotalStat extends StatelessWidget {
     required this.label,
     required this.value,
     required this.color,
+    this.deltaText,
+    this.deltaPositive = true,
   });
 
   final String label;
   final String value;
   final Color color;
+  final String? deltaText;
+  final bool deltaPositive;
 
   @override
   Widget build(BuildContext context) {
+    final badgeColor = deltaPositive ? PtTheme.deepGreen : PtTheme.rose;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -681,17 +721,230 @@ class _TotalStat extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 2),
-        Text(
-          value,
-          style: Trellis.text(
-            20,
-            weight: FontWeight.w800,
-            color: PtTheme.ink,
-            tabular: true,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Text(
+              value,
+              style: Trellis.text(
+                20,
+                weight: FontWeight.w800,
+                color: PtTheme.ink,
+                tabular: true,
+              ),
+            ),
+            if (deltaText != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: badgeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  deltaText!,
+                  style: Trellis.text(
+                    10.5,
+                    weight: FontWeight.w700,
+                    color: badgeColor,
+                    tabular: true,
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ],
     );
+  }
+}
+
+String? _deltaLabel(int current, int previous) {
+  if (previous <= 0) {
+    return current > 0 ? '+$current' : null;
+  }
+  final pct = (((current - previous) / previous) * 100).round();
+  return pct >= 0 ? '+$pct%' : '$pct%';
+}
+
+class _ChartModeToggle extends StatelessWidget {
+  const _ChartModeToggle({required this.lineMode, required this.onChanged});
+
+  final bool lineMode;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: PtTheme.canvas,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: PtTheme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ModeBtn(
+            icon: Icons.bar_chart_rounded,
+            selected: !lineMode,
+            onTap: () => onChanged(false),
+            tooltip: 'Bar chart',
+          ),
+          _ModeBtn(
+            icon: Icons.show_chart_rounded,
+            selected: lineMode,
+            onTap: () => onChanged(true),
+            tooltip: 'Area trend',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeBtn extends StatelessWidget {
+  const _ModeBtn({
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+    required this.tooltip,
+  });
+
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: selected ? PtTheme.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Icon(
+            icon,
+            size: 16,
+            color: selected ? PtTheme.deepGreen : PtTheme.muted,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlatformAreaPainter extends CustomPainter {
+  _PlatformAreaPainter({
+    required this.trend,
+    required this.maxValue,
+    required this.showCreated,
+    required this.showPublished,
+    required this.createdColor,
+    required this.publishedColor,
+    required this.activeIndex,
+    required this.crosshairColor,
+  });
+
+  final List<PlatformFlowDay> trend;
+  final int maxValue;
+  final bool showCreated;
+  final bool showPublished;
+  final Color createdColor;
+  final Color publishedColor;
+  final int? activeIndex;
+  final Color crosshairColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (trend.isEmpty || maxValue <= 0) return;
+
+    final colW = size.width / trend.length;
+    List<Offset> pointsFor(int Function(PlatformFlowDay d) pick) {
+      return [
+        for (var i = 0; i < trend.length; i++)
+          Offset(
+            (i + 0.5) * colW,
+            size.height - (pick(trend[i]) / maxValue) * (size.height - 14),
+          ),
+      ];
+    }
+
+    void drawSeries(List<Offset> pts, Color color) {
+      if (pts.isEmpty) return;
+      final line = Path()..moveTo(pts.first.dx, pts.first.dy);
+      for (var i = 0; i < pts.length - 1; i++) {
+        final midX = (pts[i].dx + pts[i + 1].dx) / 2;
+        line.cubicTo(
+          midX,
+          pts[i].dy,
+          midX,
+          pts[i + 1].dy,
+          pts[i + 1].dx,
+          pts[i + 1].dy,
+        );
+      }
+
+      final fill = Path.from(line)
+        ..lineTo(pts.last.dx, size.height)
+        ..lineTo(pts.first.dx, size.height)
+        ..close();
+
+      final fillPaint = Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0.0)],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
+      canvas.drawPath(fill, fillPaint);
+
+      final strokePaint = Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawPath(line, strokePaint);
+
+      final dotPaint = Paint()..color = color;
+      for (var i = 0; i < pts.length; i++) {
+        final r = activeIndex == i ? 4.5 : 2.5;
+        canvas.drawCircle(pts[i], r, dotPaint);
+      }
+    }
+
+    if (activeIndex != null && activeIndex! < trend.length) {
+      final x = (activeIndex! + 0.5) * colW;
+      canvas.drawLine(
+        Offset(x, 0),
+        Offset(x, size.height),
+        Paint()
+          ..color = crosshairColor
+          ..strokeWidth = 1.2,
+      );
+    }
+
+    if (showCreated) {
+      drawSeries(pointsFor((d) => d.created), createdColor);
+    }
+    if (showPublished) {
+      drawSeries(pointsFor((d) => d.published), publishedColor);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlatformAreaPainter oldDelegate) {
+    return oldDelegate.trend != trend ||
+        oldDelegate.maxValue != maxValue ||
+        oldDelegate.showCreated != showCreated ||
+        oldDelegate.showPublished != showPublished ||
+        oldDelegate.activeIndex != activeIndex;
   }
 }
 
@@ -1311,88 +1564,147 @@ class PlatformKpiStrip extends StatelessWidget {
     super.key,
     required this.data,
     required this.strings,
+    this.onNavigate,
   });
 
   final PlatformDashboard data;
   final UiStrings strings;
+  final ValueChanged<String>? onNavigate;
 
   @override
   Widget build(BuildContext context) {
+    final totalWorkshops = data.workshops.total;
+    final totalJobs = data.jobs.total;
     final tiles = <_Kpi>[
       _Kpi(
         label: strings(PlatformAdminKeys.kpiWorkshopsActive),
         value: '${data.workshops.active}',
-        caption: '${data.workshops.active} / ${data.workshops.total}',
+        caption: '${data.workshops.active} / $totalWorkshops',
         color: PtTheme.deepGreen,
+        progress: totalWorkshops > 0
+            ? (data.workshops.active / totalWorkshops).clamp(0.0, 1.0)
+            : 0.0,
+        route: '/workshops',
       ),
       _Kpi(
         label: strings(PlatformAdminKeys.kpiTechnicians),
         value: '${data.staff.technicians}',
+        caption: '${data.staff.admins} admins',
         color: Trellis.blue,
+        progress: (data.staff.technicians + data.staff.admins) > 0
+            ? (data.staff.technicians /
+                      (data.staff.technicians + data.staff.admins))
+                  .clamp(0.0, 1.0)
+            : 0.0,
+        route: '/workshops',
       ),
       _Kpi(
         label: strings(PlatformAdminKeys.kpiJobsActive),
         value: '${data.jobs.active}',
+        caption: '${data.jobs.pendingReview} pending review',
         color: Trellis.blue,
+        progress: totalJobs > 0
+            ? (data.jobs.active / totalJobs).clamp(0.0, 1.0)
+            : 0.0,
+        route: '/checklist/templates',
       ),
       _Kpi(
         label: strings(PlatformAdminKeys.kpiReportsPublished),
         value: '${data.reports.published}',
+        caption: '${data.reports.activeLinks} live links',
         color: PtTheme.deepGreen,
+        progress: totalJobs > 0
+            ? (data.jobs.published / totalJobs).clamp(0.0, 1.0)
+            : 0.0,
+        route: '/audit-log',
       ),
     ];
 
     Widget tile(_Kpi item) => Expanded(
-      child: TrellisSurface(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: item.color,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    item.label,
-                    style: Trellis.text(11.5, color: PtTheme.muted),
-                  ),
-                ),
-              ],
+      child: Material(
+        color: PtTheme.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onNavigate == null || item.route == null
+              ? null
+              : () => onNavigate!(item.route!),
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: PtTheme.border),
             ),
-            const SizedBox(height: 10),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  item.value,
-                  style: Trellis.text(
-                    36,
-                    weight: FontWeight.w800,
-                    tabular: true,
-                  ),
-                ),
-                if (item.caption != null) ...[
-                  const SizedBox(width: 8),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Text(
-                      item.caption!,
-                      style: Trellis.text(10.5, color: PtTheme.muted),
+                Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: item.color,
+                        shape: BoxShape.circle,
+                      ),
                     ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        style: Trellis.text(
+                          11.5,
+                          weight: FontWeight.w600,
+                          color: PtTheme.muted,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      item.value,
+                      style: Trellis.text(
+                        34,
+                        weight: FontWeight.w800,
+                        tabular: true,
+                      ),
+                    ),
+                    if (item.caption != null) ...[
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Text(
+                            item.caption!,
+                            style: Trellis.text(10.5, color: PtTheme.muted),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: item.progress,
+                    minHeight: 4,
+                    backgroundColor: PtTheme.border.withValues(alpha: 0.5),
+                    valueColor: AlwaysStoppedAnimation<Color>(item.color),
                   ),
-                ],
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -1440,10 +1752,14 @@ class _Kpi {
     required this.value,
     required this.color,
     this.caption,
+    this.progress = 0.0,
+    this.route,
   });
 
   final String label;
   final String value;
   final Color color;
   final String? caption;
+  final double progress;
+  final String? route;
 }
