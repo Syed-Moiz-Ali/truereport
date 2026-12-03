@@ -193,7 +193,7 @@ class _LinkBlock extends ConsumerWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ReportStatusPill(
-              label: referenceStatusText(publicationStatuses, report.linkState),
+              label: referenceStatusText(publicationStatuses, report.linkState, strings: UiStrings.of(context)),
               tone: referenceStatusTone(publicationStatuses, report.linkState),
               icon: linkIcon(report.linkState),
             ),
@@ -201,7 +201,7 @@ class _LinkBlock extends ConsumerWidget {
               label: referenceStatusText(
                 consentStatuses,
                 consentStatusCode(hasConsent),
-              ),
+               strings: UiStrings.of(context)),
               tone: referenceStatusTone(
                 consentStatuses,
                 consentStatusCode(hasConsent),
@@ -337,7 +337,7 @@ class _DeliveryBlock extends ConsumerWidget {
       builder: (context, constraints) {
         final stackStatus = constraints.maxWidth < 300;
         final status = ReportStatusPill(
-          label: referenceStatusText(deliveryStatuses, item.status),
+          label: referenceStatusText(deliveryStatuses, item.status, strings: UiStrings.of(context)),
           tone: referenceStatusTone(deliveryStatuses, item.status),
         );
         return Column(

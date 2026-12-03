@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -50,6 +49,8 @@ public class ContentTranslationService {
     private final ContentSourceCatalog sources;
     private final LanguageCatalog languages;
     private final Map<String, String> cache = new ConcurrentHashMap<>();
+    private final java.util.concurrent.atomic.AtomicLong cacheGeneration =
+            new java.util.concurrent.atomic.AtomicLong();
 
     public ContentTranslationService(ContentTranslationStore store,
                                      ContentSourceCatalog sources,
@@ -65,7 +66,7 @@ public class ContentTranslationService {
 
     /** Clears every cached translation, e.g. after a bulk review decision. */
     public void invalidateAll() {
-        cache.clear();
+        invalidateCache(null);
     }
 
     public boolean isSupported(String lang) {
@@ -87,13 +88,18 @@ public class ContentTranslationService {
         }
         String hash = hash(fallback);
         String key = cacheKey(entityType, entityId, field, target, hash);
-        String cached = cache.get(key);
+        long generation = cacheGeneration.get();
+        String cached =
+                org.springframework.transaction.support.TransactionSynchronizationManager
+                                .isActualTransactionActive()
+                        ? null
+                        : cache.get(key);
         if (cached != null) {
             return cached;
         }
         TranslationRow row = store.find(entityType, entityId, field, target).orElse(null);
         if (servable(row, hash)) {
-            cachePut(key, row.body());
+            cachePut(key, row.body(), generation);
             return row.body();
         }
         return fallback;
@@ -133,6 +139,7 @@ public class ContentTranslationService {
             ids.add(id);
             fields.addAll(values.keySet());
         });
+        long generation = cacheGeneration.get();
         List<TranslationRow> rows = store.findMany(entityType, ids, fields,
                 List.of(target, languages.defaultLanguage()));
         Map<String, TranslationRow> byKey = new LinkedHashMap<>();
@@ -146,7 +153,7 @@ public class ContentTranslationService {
                 String hash = hash(fallback);
                 TranslationRow row = byKey.get(id + "|" + field + "|" + target);
                 if (servable(row, hash)) {
-                    cachePut(cacheKey(entityType, id, field, target, hash), row.body());
+                    cachePut(cacheKey(entityType, id, field, target, hash), row.body(), generation);
                     localized.put(field, row.body());
                 } else {
                     localized.put(field, fallback);
@@ -272,8 +279,29 @@ public class ContentTranslationService {
     }
 
     public void invalidate(String entityType, String entityId) {
-        String prefix = entityType + "|" + entityId + "|";
-        cache.keySet().removeIf(key -> key.startsWith(prefix));
+        invalidateCache(entityType + "|" + entityId + "|");
+    }
+
+    private void invalidateCache(String prefix) {
+        clearCache(prefix);
+        if (org.springframework.transaction.support.TransactionSynchronizationManager
+                .isSynchronizationActive()) {
+            org.springframework.transaction.support.TransactionSynchronizationManager
+                    .registerSynchronization(
+                            new org.springframework.transaction.support
+                                    .TransactionSynchronization() {
+                                @Override
+                                public void afterCompletion(int status) {
+                                    clearCache(prefix);
+                                }
+                            });
+        }
+    }
+
+    private void clearCache(String prefix) {
+        cacheGeneration.incrementAndGet();
+        if (prefix == null) cache.clear();
+        else cache.keySet().removeIf(key -> key.startsWith(prefix));
     }
 
     private RegistryField requireField(String entityType, String field) {
@@ -307,10 +335,14 @@ public class ContentTranslationService {
         return entityType + "|" + entityId + "|" + field + "|" + lang + "|" + hash;
     }
 
-    private void cachePut(String key, String value) {
+    private void cachePut(String key, String value, long generation) {
+        if (org.springframework.transaction.support.TransactionSynchronizationManager
+                        .isActualTransactionActive()
+                || generation != cacheGeneration.get()) return;
         if (cache.size() >= MAX_CACHE_ENTRIES) {
             cache.clear();
         }
         cache.put(key, value);
+        if (generation != cacheGeneration.get()) cache.remove(key, value);
     }
 }

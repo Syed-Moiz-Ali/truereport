@@ -10,6 +10,7 @@ import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:uuid/uuid.dart';
+import 'package:crypto/crypto.dart';
 
 import '../../reference_ui.dart';
 import '../jobs/queue/jobs_queue_format.dart';
@@ -45,6 +46,8 @@ class _TechnicianSignaturePageState
   int _paintVersion = 0;
   String? _error;
   bool _submitting = false;
+  String? _signatureFingerprint;
+  String? _signatureKey;
 
   /// Shows the name message after the first blur or submit attempt, then
   /// stays live while the technician types.
@@ -201,6 +204,17 @@ class _TechnicianSignaturePageState
     });
     try {
       final deviceId = await DeviceIdentity.deviceId();
+      final fingerprint = sha256
+          .convert(
+            utf8.encode(
+              '${_name.text.trim()}|$deviceId|${base64Encode(bytes)}',
+            ),
+          )
+          .toString();
+      if (_signatureFingerprint != fingerprint) {
+        _signatureFingerprint = fingerprint;
+        _signatureKey = const Uuid().v7();
+      }
       await ref
           .read(technicianApiProvider)
           .submitSignature(
@@ -212,7 +226,7 @@ class _TechnicianSignaturePageState
               mime: 'image/png',
               signatureBase64: base64Encode(bytes),
             ),
-            idempotencyKey: const Uuid().v7(),
+            idempotencyKey: _signatureKey,
           );
       ref.invalidate(technicianSummaryProvider(widget.jobId));
       ref.invalidate(technicianReviewProvider(widget.jobId));

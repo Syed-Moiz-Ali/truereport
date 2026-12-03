@@ -1,3 +1,4 @@
+import 'package:l10n/ui_strings.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,7 +25,11 @@ class JobStatusPill extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ws = context.ws;
     final records = ref.watch(statusesProvider('job')).value;
-    final text = referenceStatusText(records, status);
+    final text = referenceStatusText(
+      records,
+      status,
+      strings: UiStrings.of(context),
+    );
     final (fg, bg) = workshopPillColors(
       referenceStatusTone(records, status),
       ws,
@@ -104,7 +109,11 @@ class JobStageRail extends ConsumerWidget {
       child: Center(
         widthFactor: 1,
         child: Text(
-          referenceStatusText(records, stages[i]),
+          referenceStatusText(
+            records,
+            stages[i],
+            strings: UiStrings.of(context),
+          ),
           style: ws.meta.copyWith(
             fontSize: 11.5,
             color: i < current

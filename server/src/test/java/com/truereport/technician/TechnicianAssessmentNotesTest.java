@@ -133,7 +133,7 @@ class TechnicianAssessmentNotesTest {
         init.put("mime", mime);
         init.put("bytes", blob.length);
         init.put("sha256", sha(blob));
-        init.put("capturedAt", "2026-12-01T10:00:00Z");
+        init.put("capturedAt", java.time.Instant.now().toString());
         init.put("captureSource", "CAMERA");
         init.put("width", width);
         init.put("height", height);
@@ -275,6 +275,11 @@ class TechnicianAssessmentNotesTest {
         job.put("assignedTechnicianId", techId);
         JsonNode created = post("/api/v1/workshop/jobs", admTok, job, null);
         jobId = created.get("id").asText();
+        post(
+                "/api/v1/technician/jobs/" + jobId + "/accept",
+                techTok,
+                Map.of("version", created.get("version").asInt()),
+                null);
 
         JsonNode cl = get("/api/v1/technician/jobs/" + jobId + "/checklist", techTok);
         JsonNode defectItem = null;

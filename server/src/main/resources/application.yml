@@ -18,6 +18,9 @@ spring:
     properties:
       mail.smtp.auth: ${SMTP_AUTH:false}
       mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: ${SMTP_CONNECTION_TIMEOUT_MS:10000}
+      mail.smtp.timeout: ${SMTP_READ_TIMEOUT_MS:30000}
+      mail.smtp.writetimeout: ${SMTP_WRITE_TIMEOUT_MS:30000}
   application:
     name: truereport-server
   datasource:
@@ -123,6 +126,7 @@ truereport:
     delete-soft-deleted-evidence: ${RETENTION_DELETE_SOFT_DELETED_EVIDENCE:false}
     cron: ${RETENTION_CRON:0 30 2 * * *}
   delivery:
+    worker-enabled: ${DELIVERY_WORKER_ENABLED:true}
     real-recipients-enabled: ${DELIVERY_REAL_RECIPIENTS_ENABLED:false}
     allowed-phone-recipients: ${DELIVERY_ALLOWED_PHONE_RECIPIENTS:}
     allowed-email-recipients: ${DELIVERY_ALLOWED_EMAIL_RECIPIENTS:}

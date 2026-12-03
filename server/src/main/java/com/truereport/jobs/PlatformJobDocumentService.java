@@ -1,11 +1,13 @@
 package com.truereport.jobs;
 
-import com.truereport.documents.PlatformReportPdf;
+import com.truereport.reports.ReportPdfService;
+import com.truereport.reports.ReportVersion;
+import com.truereport.reports.CleanPublicReportReader;
+import com.truereport.media.VehiclePhotoStore;
 import com.truereport.jobs.PlatformJobStore.DocumentRow;
 import com.truereport.jobs.PlatformJobStore.DocumentTypeRow;
 import com.truereport.jobs.PlatformJobStore.JobRow;
 import com.truereport.shared.error.ApiException;
-import com.truereport.shared.outbox.OutboxService;
 import com.truereport.shared.storage.ObjectStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,13 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Generates the report documents after publish in the job's preferred language.
- * Generation is attempted immediately after the publish transaction and is also
- * recorded in the transactional outbox so a failed artifact can be retried
- * safely.
+ * Generation uses the same immutable report snapshot and Chromium print renderer
+ * as public downloads. Publication requires all configured documents to be ready.
  */
 @Service
 public class PlatformJobDocumentService {
@@ -32,15 +32,21 @@ public class PlatformJobDocumentService {
 
     private final PlatformJobStore store;
     private final ObjectStorage storage;
-    private final PlatformReportPdf pdf;
-    private final OutboxService outbox;
+    private final ReportPdfService pdf;
+    private final CleanPublicReportReader reports;
+    private final VehiclePhotoStore vehiclePhotos;
 
-    public PlatformJobDocumentService(PlatformJobStore store, ObjectStorage storage,
-                                      PlatformReportPdf pdf, OutboxService outbox) {
+    public PlatformJobDocumentService(
+            PlatformJobStore store,
+            ObjectStorage storage,
+            ReportPdfService pdf,
+            CleanPublicReportReader reports,
+            VehiclePhotoStore vehiclePhotos) {
         this.store = store;
         this.storage = storage;
         this.pdf = pdf;
-        this.outbox = outbox;
+        this.reports = reports;
+        this.vehiclePhotos = vehiclePhotos;
     }
 
     @Transactional
@@ -62,6 +68,22 @@ public class PlatformJobDocumentService {
             if (row != null) {
                 generateOne(job, row, type, language);
             }
+        }
+    }
+
+    public void assertReady(String reportVersionId) {
+        var types = store.activeDocumentTypes();
+        var generated = store.documents(reportVersionId);
+        if (types.isEmpty()
+                || types.stream()
+                        .anyMatch(type ->
+                                generated.stream()
+                                        .noneMatch(row ->
+                                                row.documentTypeCode().equals(type.code())
+                                                        && "READY".equals(row.status())))) {
+            throw ApiException.conflict(
+                    "DOCUMENT_GENERATION_FAILED",
+                    "The report documents could not be generated; publication was rolled back. Retry after correcting the document error.");
         }
     }
 
@@ -111,37 +133,62 @@ public class PlatformJobDocumentService {
                              String language) {
         String storageKey = null;
         try {
-            List<String> lines = new ArrayList<>();
-            lines.add("TrueReport Inspection Report");
-            lines.add("Reference: " + job.reference());
-            lines.add("Document: " + type.nameEn());
-            lines.add("Language: " + language);
-            lines.add("Customer: " + job.customerName());
-            lines.add("Vehicle: " + job.vehicleYear() + " " + job.vehicleMake() + " "
-                    + job.vehicleModel());
-            lines.add("VIN: " + job.vehicleVin());
-            lines.add("Plate: " + job.vehiclePlate());
-            lines.add("Score: " + (job.score() == null ? "-" : job.score())
-                    + "   Grade: " + (job.gradeCode() == null ? "-" : job.gradeCode()));
-            lines.add("Status: " + job.status());
-            String title = type.nameEn();
-            byte[] bytes = pdf.render(title, lines);
+            var version =
+                    store.findReportVersion(document.reportVersionId())
+                            .orElseThrow(ApiException::notFound);
+            byte[] hash = java.util.HexFormat.of().parseHex(version.snapshotHash());
+            java.util.UUID workshopId = java.util.UUID.fromString(job.workshopId());
+            ReportVersion report =
+                    new ReportVersion(
+                            java.util.UUID.nameUUIDFromBytes(
+                                    ("report:" + version.id())
+                                            .getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                            workshopId,
+                            version.versionNo(),
+                            job.reference(),
+                            hash,
+                            version.snapshotJson(),
+                            hash,
+                            version.createdAt());
+            var derivatives =
+                    reports.publicEvidence(
+                            job.id(), java.util.UUID.fromString(version.id()), workshopId);
+            var hero = vehiclePhotos.findReady(job.id()).orElse(null);
+            byte[] heroBytes =
+                    hero == null || hero.storageKey() == null
+                            ? null
+                            : storage.get(hero.storageKey());
+            byte[] bytes = null;
+            var ready =
+                    store.documents(version.id()).stream()
+                            .filter(row ->
+                                    "READY".equals(row.status())
+                                            && language.equals(row.language())
+                                            && row.storageKey() != null)
+                            .findFirst();
+            if (ready.isPresent()) {
+                try {
+                    bytes = storage.get(ready.get().storageKey());
+                } catch (RuntimeException missingArtifact) {
+                    /* Regenerate an unavailable immutable artifact. */
+                }
+            }
+            if (bytes == null)
+                bytes =
+                        pdf.render(
+                                report,
+                                derivatives,
+                                job.customerName(),
+                                heroBytes,
+                                hero == null ? null : hero.mime());
             storageKey = "platform-reports/" + job.id() + "/" + document.reportVersionId()
                     + "/" + document.documentTypeCode() + "-" + language + ".pdf";
             storage.put(storageKey, bytes, "application/pdf");
             store.markDocumentReady(document.id(), storageKey, "application/pdf", bytes.length);
-            outbox.publish("REPORT_DOCUMENT", document.id(), "REPORT_DOCUMENT_GENERATED",
-                    Map.of("jobId", job.id(), "documentId", document.id(),
-                            "language", language, "documentType", document.documentTypeCode()));
-        } catch (RuntimeException exception) {
+        } catch (Exception exception) {
             log.error("Could not generate document {} (key {}) for job {}: {}",
                     document.id(), storageKey, job.id(), exception.getMessage(), exception);
             store.markDocumentFailed(document.id(), exception.getMessage());
-            outbox.publish("REPORT_DOCUMENT", document.id(), "REPORT_DOCUMENT_FAILED",
-                    Map.of("jobId", job.id(), "documentId", document.id(),
-                            "language", language,
-                            "documentType", document.documentTypeCode(),
-                            "error", String.valueOf(exception.getMessage())));
         }
     }
 }

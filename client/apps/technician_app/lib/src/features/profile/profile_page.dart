@@ -1,3 +1,5 @@
+import 'notification_inbox_page.dart';
+
 import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart' show Membership;
@@ -112,6 +114,19 @@ class TechnicianProfilePage extends ConsumerWidget {
           ),
           language: language,
           offlineNote: offlineNote,
+          inboxAction: ProfileActionRow(
+            icon: Icons.notifications_outlined,
+            iconBackground: context.brand.container,
+            iconForeground: context.brand.onContainer,
+            title: t(TechnicianKeys.jobsNotificationsTab),
+            detail: t(TechnicianKeys.jobsNotificationsTitle),
+            semanticLabel: t(TechnicianKeys.jobsNotificationsTitle),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NotificationInboxPage(),
+              ),
+            ),
+          ),
           signOutLabel: t(TechnicianKeys.signOut),
           footerLabel: '${t(TechnicianKeys.appTitle)} · $role',
           onSync: () => context.push('/sync'),

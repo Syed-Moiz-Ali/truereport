@@ -25,7 +25,11 @@ class PublishGate extends ConsumerWidget {
     final spacing = context.spacing;
     final consent = ref.watch(statusesProvider('consent')).value;
     final consentCode = consentStatusCode(false);
-    final consentLabel = referenceStatusText(consent, consentCode);
+    final consentLabel = referenceStatusText(
+      consent,
+      consentCode,
+      strings: UiStrings.of(context),
+    );
     final (consentTone, _) = workshopPillColors(
       referenceStatusTone(consent, consentCode),
       ws,

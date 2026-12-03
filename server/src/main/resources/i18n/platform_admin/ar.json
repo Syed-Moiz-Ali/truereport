@@ -1158,5 +1158,10 @@
   "validation.language.publishBlocked" : "استكمال جميع الترجمات اللازمة للنشر.",
   "validation.password.minLength" : "استخدم 12 شخص على الأقل.",
   "validation.password.mismatch" : "كلمات السر لا تتطابق.",
-  "validation.password.policy" : "تشمل رسالة في الأعلى، ورسالة في الطابق السفلي، ورقم ورمز."
+  "validation.password.policy" : "تشمل رسالة في الأعلى، ورسالة في الطابق السفلي، ورقم ورمز.",
+  "jobsStatusClosed": "مغلقة",
+  "jobsAcknowledge": "تسجيل الاستلام",
+  "jobsClose": "إغلاق المهمة",
+  "jobsReceiptReason": "كيف أكد العميل استلام التقرير؟",
+  "jobsHistory": "سجل نشاط المهمة"
 }

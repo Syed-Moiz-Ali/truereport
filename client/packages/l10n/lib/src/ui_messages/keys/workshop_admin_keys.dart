@@ -245,19 +245,10 @@ abstract final class WorkshopAdminKeys {
   static const customerPhone = UiMessageKey.workshopAdmin('customerPhone');
   static const customerSaved = UiMessageKey.workshopAdmin('customerSaved');
   static const dashActiveJobs = UiMessageKey.workshopAdmin('dashActiveJobs');
+  static const dashActiveLinks = UiMessageKey.workshopAdmin('dashActiveLinks');
   static const dashActiveWorkshops = UiMessageKey.workshopAdmin(
     'dashActiveWorkshops',
   );
-  static const dashAlerts = UiMessageKey.workshopAdmin('dashAlerts');
-  static const dashAtlasLabel = UiMessageKey.workshopAdmin('dashAtlasLabel');
-  static const dashChecklistHealth = UiMessageKey.workshopAdmin(
-    'dashChecklistHealth',
-  );
-  static const dashDecisionWaiting = UiMessageKey.workshopAdmin(
-    'dashDecisionWaiting',
-  );
-  static const dashEmpty = UiMessageKey.workshopAdmin('dashEmpty');
-  static const dashActiveLinks = UiMessageKey.workshopAdmin('dashActiveLinks');
   static const dashActivityEmpty = UiMessageKey.workshopAdmin(
     'dashActivityEmpty',
   );
@@ -267,6 +258,11 @@ abstract final class WorkshopAdminKeys {
   static const dashAgoDays = UiMessageKey.workshopAdmin('dashAgoDays');
   static const dashAgoHours = UiMessageKey.workshopAdmin('dashAgoHours');
   static const dashAgoMinutes = UiMessageKey.workshopAdmin('dashAgoMinutes');
+  static const dashAlerts = UiMessageKey.workshopAdmin('dashAlerts');
+  static const dashAtlasLabel = UiMessageKey.workshopAdmin('dashAtlasLabel');
+  static const dashChecklistHealth = UiMessageKey.workshopAdmin(
+    'dashChecklistHealth',
+  );
   static const dashCustomersEmpty = UiMessageKey.workshopAdmin(
     'dashCustomersEmpty',
   );
@@ -280,50 +276,17 @@ abstract final class WorkshopAdminKeys {
     'dashCustomersTitle',
   );
   static const dashDays = UiMessageKey.workshopAdmin('dashDays');
+  static const dashDecisionWaiting = UiMessageKey.workshopAdmin(
+    'dashDecisionWaiting',
+  );
   static const dashDocumentsFailed = UiMessageKey.workshopAdmin(
     'dashDocumentsFailed',
   );
   static const dashDocumentsReady = UiMessageKey.workshopAdmin(
     'dashDocumentsReady',
   );
+  static const dashEmpty = UiMessageKey.workshopAdmin('dashEmpty');
   static const dashExports = UiMessageKey.workshopAdmin('dashExports');
-  static const dashFlowCreated = UiMessageKey.workshopAdmin('dashFlowCreated');
-  static const dashFlowEmpty = UiMessageKey.workshopAdmin('dashFlowEmpty');
-  static const dashFlowPublished = UiMessageKey.workshopAdmin(
-    'dashFlowPublished',
-  );
-  static const dashFlowSubtitle = UiMessageKey.workshopAdmin(
-    'dashFlowSubtitle',
-  );
-  static const dashFlowTitle = UiMessageKey.workshopAdmin('dashFlowTitle');
-  static const dashJobsCount = UiMessageKey.workshopAdmin('dashJobsCount');
-  static const dashQuality = UiMessageKey.workshopAdmin('dashQuality');
-  static const dashQualityValue = UiMessageKey.workshopAdmin(
-    'dashQualityValue',
-  );
-  static const dashReportVersions = UiMessageKey.workshopAdmin(
-    'dashReportVersions',
-  );
-  static const dashReportsTitle = UiMessageKey.workshopAdmin(
-    'dashReportsTitle',
-  );
-  static const dashRevokedLinks = UiMessageKey.workshopAdmin(
-    'dashRevokedLinks',
-  );
-  static const dashScoredJobs = UiMessageKey.workshopAdmin('dashScoredJobs');
-  static const dashStaffCompleted = UiMessageKey.workshopAdmin(
-    'dashStaffCompleted',
-  );
-  static const dashStaffEmpty = UiMessageKey.workshopAdmin('dashStaffEmpty');
-  static const dashStaffOpen = UiMessageKey.workshopAdmin('dashStaffOpen');
-  static const dashStaffTechnicians = UiMessageKey.workshopAdmin(
-    'dashStaffTechnicians',
-  );
-  static const dashStaffTitle = UiMessageKey.workshopAdmin('dashStaffTitle');
-  static const dashTurnaround = UiMessageKey.workshopAdmin('dashTurnaround');
-  static const dashTurnaroundValue = UiMessageKey.workshopAdmin(
-    'dashTurnaroundValue',
-  );
   static const dashFloorEmpty = UiMessageKey.workshopAdmin('dashFloorEmpty');
   static const dashFloorEmptyBody = UiMessageKey.workshopAdmin(
     'dashFloorEmptyBody',
@@ -333,6 +296,15 @@ abstract final class WorkshopAdminKeys {
     'dashFloorLabelOne',
   );
   static const dashFloorTotal = UiMessageKey.workshopAdmin('dashFloorTotal');
+  static const dashFlowCreated = UiMessageKey.workshopAdmin('dashFlowCreated');
+  static const dashFlowEmpty = UiMessageKey.workshopAdmin('dashFlowEmpty');
+  static const dashFlowPublished = UiMessageKey.workshopAdmin(
+    'dashFlowPublished',
+  );
+  static const dashFlowSubtitle = UiMessageKey.workshopAdmin(
+    'dashFlowSubtitle',
+  );
+  static const dashFlowTitle = UiMessageKey.workshopAdmin('dashFlowTitle');
   static const dashFooterSum = UiMessageKey.workshopAdmin('dashFooterSum');
   static const dashGroupCountInBay = UiMessageKey.workshopAdmin(
     'dashGroupCountInBay',
@@ -352,6 +324,7 @@ abstract final class WorkshopAdminKeys {
   static const dashJobsByStatus = UiMessageKey.workshopAdmin(
     'dashJobsByStatus',
   );
+  static const dashJobsCount = UiMessageKey.workshopAdmin('dashJobsCount');
   static const dashLanguagesLive = UiMessageKey.workshopAdmin(
     'dashLanguagesLive',
   );
@@ -367,25 +340,52 @@ abstract final class WorkshopAdminKeys {
   static const dashPublishedReports = UiMessageKey.workshopAdmin(
     'dashPublishedReports',
   );
+  static const dashQuality = UiMessageKey.workshopAdmin('dashQuality');
+  static const dashQualityValue = UiMessageKey.workshopAdmin(
+    'dashQualityValue',
+  );
   static const dashQuickActions = UiMessageKey.workshopAdmin(
     'dashQuickActions',
   );
   static const dashRecentActivity = UiMessageKey.workshopAdmin(
     'dashRecentActivity',
   );
+  static const dashReportVersions = UiMessageKey.workshopAdmin(
+    'dashReportVersions',
+  );
   static const dashReportsByMonth = UiMessageKey.workshopAdmin(
     'dashReportsByMonth',
   );
+  static const dashReportsTitle = UiMessageKey.workshopAdmin(
+    'dashReportsTitle',
+  );
   static const dashReviewVerb = UiMessageKey.workshopAdmin('dashReviewVerb');
+  static const dashRevokedLinks = UiMessageKey.workshopAdmin(
+    'dashRevokedLinks',
+  );
+  static const dashScoredJobs = UiMessageKey.workshopAdmin('dashScoredJobs');
   static const dashSegmentOther = UiMessageKey.workshopAdmin(
     'dashSegmentOther',
   );
+  static const dashStaffCompleted = UiMessageKey.workshopAdmin(
+    'dashStaffCompleted',
+  );
+  static const dashStaffEmpty = UiMessageKey.workshopAdmin('dashStaffEmpty');
+  static const dashStaffOpen = UiMessageKey.workshopAdmin('dashStaffOpen');
+  static const dashStaffTechnicians = UiMessageKey.workshopAdmin(
+    'dashStaffTechnicians',
+  );
+  static const dashStaffTitle = UiMessageKey.workshopAdmin('dashStaffTitle');
   static const dashTechnicians = UiMessageKey.workshopAdmin('dashTechnicians');
   static const dashTotalWorkshops = UiMessageKey.workshopAdmin(
     'dashTotalWorkshops',
   );
   static const dashTranslationIncomplete = UiMessageKey.workshopAdmin(
     'dashTranslationIncomplete',
+  );
+  static const dashTurnaround = UiMessageKey.workshopAdmin('dashTurnaround');
+  static const dashTurnaroundValue = UiMessageKey.workshopAdmin(
+    'dashTurnaroundValue',
   );
   static const dashViewAll = UiMessageKey.workshopAdmin('dashViewAll');
   static const dashboardGreeting = UiMessageKey.workshopAdmin(
@@ -666,6 +666,7 @@ abstract final class WorkshopAdminKeys {
   );
   static const jobDetails = UiMessageKey.workshopAdmin('jobDetails');
   static const jobSearch = UiMessageKey.workshopAdmin('jobSearch');
+  static const jobsAcknowledge = UiMessageKey.workshopAdmin('jobsAcknowledge');
   static const jobsActivatedAt = UiMessageKey.workshopAdmin('jobsActivatedAt');
   static const jobsAlreadyAssigned = UiMessageKey.workshopAdmin(
     'jobsAlreadyAssigned',
@@ -717,6 +718,9 @@ abstract final class WorkshopAdminKeys {
   static const jobsCancelReason = UiMessageKey.workshopAdmin(
     'jobsCancelReason',
   );
+  static const jobsChangeReason = UiMessageKey.workshopAdmin(
+    'jobsChangeReason',
+  );
   static const jobsChecklistFailed = UiMessageKey.workshopAdmin(
     'jobsChecklistFailed',
   );
@@ -736,6 +740,7 @@ abstract final class WorkshopAdminKeys {
     'jobsClearSchedule',
   );
   static const jobsClientLink = UiMessageKey.workshopAdmin('jobsClientLink');
+  static const jobsClose = UiMessageKey.workshopAdmin('jobsClose');
   static const jobsCompletedAt = UiMessageKey.workshopAdmin('jobsCompletedAt');
   static const jobsConflictReload = UiMessageKey.workshopAdmin(
     'jobsConflictReload',
@@ -841,6 +846,16 @@ abstract final class WorkshopAdminKeys {
   static const jobsDuplicateVinWarning = UiMessageKey.workshopAdmin(
     'jobsDuplicateVinWarning',
   );
+  static const jobsDurationInvalid = UiMessageKey.workshopAdmin(
+    'jobsDurationInvalid',
+  );
+  static const jobsDurationMinutes = UiMessageKey.workshopAdmin(
+    'jobsDurationMinutes',
+  );
+  static const jobsDurationUnknown = UiMessageKey.workshopAdmin(
+    'jobsDurationUnknown',
+  );
+  static const jobsEdit = UiMessageKey.workshopAdmin('jobsEdit');
   static const jobsEmpty = UiMessageKey.workshopAdmin('jobsEmpty');
   static const jobsEmptyFirstUseBody = UiMessageKey.workshopAdmin(
     'jobsEmptyFirstUseBody',
@@ -880,7 +895,10 @@ abstract final class WorkshopAdminKeys {
   static const jobsGradePreview = UiMessageKey.workshopAdmin(
     'jobsGradePreview',
   );
+  static const jobsHistory = UiMessageKey.workshopAdmin('jobsHistory');
   static const jobsIssueValues = UiMessageKey.workshopAdmin('jobsIssueValues');
+  static const jobsItemChanges = UiMessageKey.workshopAdmin('jobsItemChanges');
+  static const jobsItemComment = UiMessageKey.workshopAdmin('jobsItemComment');
   static const jobsItemsAssessed = UiMessageKey.workshopAdmin(
     'jobsItemsAssessed',
   );
@@ -907,6 +925,7 @@ abstract final class WorkshopAdminKeys {
   static const jobsListColumnVehicle = UiMessageKey.workshopAdmin(
     'jobsListColumnVehicle',
   );
+  static const jobsLoadMore = UiMessageKey.workshopAdmin('jobsLoadMore');
   static const jobsMileage = UiMessageKey.workshopAdmin('jobsMileage');
   static const jobsNextAssign = UiMessageKey.workshopAdmin('jobsNextAssign');
   static const jobsNextLink = UiMessageKey.workshopAdmin('jobsNextLink');
@@ -968,9 +987,11 @@ abstract final class WorkshopAdminKeys {
   static const jobsOpenReview = UiMessageKey.workshopAdmin('jobsOpenReview');
   static const jobsPageNext = UiMessageKey.workshopAdmin('jobsPageNext');
   static const jobsPagePrev = UiMessageKey.workshopAdmin('jobsPagePrev');
+  static const jobsPauseVideo = UiMessageKey.workshopAdmin('jobsPauseVideo');
   static const jobsPickDateTime = UiMessageKey.workshopAdmin(
     'jobsPickDateTime',
   );
+  static const jobsPlayVideo = UiMessageKey.workshopAdmin('jobsPlayVideo');
   static const jobsPublicLinkTitle = UiMessageKey.workshopAdmin(
     'jobsPublicLinkTitle',
   );
@@ -1003,6 +1024,9 @@ abstract final class WorkshopAdminKeys {
   static const jobsQueueSubtitle = UiMessageKey.workshopAdmin(
     'jobsQueueSubtitle',
   );
+  static const jobsReceiptReason = UiMessageKey.workshopAdmin(
+    'jobsReceiptReason',
+  );
   static const jobsReference = UiMessageKey.workshopAdmin('jobsReference');
   static const jobsReject = UiMessageKey.workshopAdmin('jobsReject');
   static const jobsRejectHint = UiMessageKey.workshopAdmin('jobsRejectHint');
@@ -1010,6 +1034,8 @@ abstract final class WorkshopAdminKeys {
     'jobsRejectReason',
   );
   static const jobsRejected = UiMessageKey.workshopAdmin('jobsRejected');
+  static const jobsReopen = UiMessageKey.workshopAdmin('jobsReopen');
+  static const jobsReschedule = UiMessageKey.workshopAdmin('jobsReschedule');
   static const jobsRetryDocument = UiMessageKey.workshopAdmin(
     'jobsRetryDocument',
   );
@@ -1079,6 +1105,9 @@ abstract final class WorkshopAdminKeys {
   static const jobsStatusApproved = UiMessageKey.workshopAdmin(
     'jobsStatusApproved',
   );
+  static const jobsStatusClosed = UiMessageKey.workshopAdmin(
+    'jobsStatusClosed',
+  );
   static const jobsStatusPendingReview = UiMessageKey.workshopAdmin(
     'jobsStatusPendingReview',
   );
@@ -1090,6 +1119,9 @@ abstract final class WorkshopAdminKeys {
   );
   static const jobsStatusUnknown = UiMessageKey.workshopAdmin(
     'jobsStatusUnknown',
+  );
+  static const jobsSubmissionHistory = UiMessageKey.workshopAdmin(
+    'jobsSubmissionHistory',
   );
   static const jobsSummary = UiMessageKey.workshopAdmin('jobsSummary');
   static const jobsTab = UiMessageKey.workshopAdmin('jobsTab');
@@ -1104,6 +1136,7 @@ abstract final class WorkshopAdminKeys {
   static const jobsTokenRotated = UiMessageKey.workshopAdmin(
     'jobsTokenRotated',
   );
+  static const jobsUnassign = UiMessageKey.workshopAdmin('jobsUnassign');
   static const jobsUnit = UiMessageKey.workshopAdmin('jobsUnit');
   static const jobsUnpublish = UiMessageKey.workshopAdmin('jobsUnpublish');
   static const jobsUnpublishReason = UiMessageKey.workshopAdmin(

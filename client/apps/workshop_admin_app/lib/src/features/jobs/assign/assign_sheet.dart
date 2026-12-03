@@ -85,7 +85,9 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
     final spacing = context.spacing;
     final staff = ref.watch(staffProvider);
     final technicians = staff.value
-        ?.where((member) => member.role == 'TECHNICIAN')
+        ?.where(
+          (member) => member.role == 'TECHNICIAN' && member.status == 'ACTIVE',
+        )
         .toList(growable: false);
     final defaultTechnicianId = technicians == null || technicians.isEmpty
         ? null
@@ -97,7 +99,8 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
         !_busy &&
         technicians != null &&
         technicians.isNotEmpty &&
-        selectedTechnicianId != null;
+        selectedTechnicianId != null &&
+        selectedTechnicianId != widget.job.assignedTechnicianId;
 
     return SingleChildScrollView(
       child: Column(
@@ -116,7 +119,11 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
                 WorkshopInlineNote(text: t(WorkshopAdminKeys.commonLoadFailed)),
             data: (members) {
               final list = members
-                  .where((member) => member.role == 'TECHNICIAN')
+                  .where(
+                    (member) =>
+                        member.role == 'TECHNICIAN' &&
+                        member.status == 'ACTIVE',
+                  )
                   .toList(growable: false);
               if (list.isEmpty) {
                 return WorkshopInlineNote(

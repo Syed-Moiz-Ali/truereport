@@ -17,6 +17,14 @@ public interface WorkshopMembershipRepository extends JpaRepository<WorkshopMemb
 
     Optional<WorkshopMembership> findByWorkshopIdAndUserId(UUID workshopId, UUID userId);
 
+    @org.springframework.data.jpa.repository.Lock(
+            jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query(
+            "select m from WorkshopMembership m where m.workshopId=:workshopId and m.userId=:userId")
+    Optional<WorkshopMembership> lockForScheduling(
+            @org.springframework.data.repository.query.Param("workshopId") UUID workshopId,
+            @org.springframework.data.repository.query.Param("userId") UUID userId);
+
     long countByWorkshopIdAndRoleAndStatus(UUID workshopId, WorkshopRole role, String status);
 
     long countByWorkshopIdAndStatus(UUID workshopId, String status);

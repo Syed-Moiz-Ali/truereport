@@ -32,19 +32,49 @@ public class PlatformJobStore {
     // --------------------------------------------------------------- records
 
     public record JobRow(
-            String id, String workshopId, String reference, String status, String reviewStatus,
-            String publicationStatus, String templateVersionId, String assignedTechnicianId,
-            String customerName, String customerPhone, String customerEmail,
-            String vehicleVin, String vehicleMake, String vehicleModel, Integer vehicleYear,
-            String vehiclePlate, Integer odometerValue, String odometerUnit,
-            String transmission, String fuelType, String preferredLanguage,
-            LocalDateTime scheduledAt, LocalDateTime startedAt, LocalDateTime completedAt,
-            LocalDateTime approvedAt, LocalDateTime publishedAt, LocalDateTime cancelledAt,
-            String approvedBy, String cancelledBy, String cancelReason,
-            Integer score, String gradeCode, boolean safetyCapApplied, String safetyCapReason,
-            boolean consentGranted, boolean signaturePresent, String createdBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt, int version) {
-    }
+            String id,
+            String workshopId,
+            String reference,
+            String status,
+            String reviewStatus,
+            String publicationStatus,
+            String templateVersionId,
+            String assignedTechnicianId,
+            String customerName,
+            String customerPhone,
+            String customerEmail,
+            String vehicleVin,
+            String vehicleMake,
+            String vehicleModel,
+            Integer vehicleYear,
+            String vehiclePlate,
+            Integer odometerValue,
+            String odometerUnit,
+            String transmission,
+            String fuelType,
+            String preferredLanguage,
+            LocalDateTime scheduledAt,
+            LocalDateTime startedAt,
+            LocalDateTime completedAt,
+            LocalDateTime approvedAt,
+            LocalDateTime publishedAt,
+            LocalDateTime cancelledAt,
+            String approvedBy,
+            String cancelledBy,
+            String cancelReason,
+            Integer score,
+            String gradeCode,
+            boolean safetyCapApplied,
+            String safetyCapReason,
+            boolean consentGranted,
+            boolean signaturePresent,
+            String createdBy,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt,
+            int version,
+            Integer durationMinutes,
+            LocalDateTime acknowledgedAt,
+            LocalDateTime closedAt) {}
 
     public record TemplateVersionRow(
             String versionId, String templateId, String code, String scope, String name,
@@ -64,10 +94,15 @@ public class PlatformJobStore {
     }
 
     public record AssignmentRow(
-            String id, String jobId, String technicianId, String technicianName,
-            String assignedBy, LocalDateTime assignedAt, LocalDateTime unassignedAt,
-            String reason) {
-    }
+            String id,
+            String jobId,
+            String technicianId,
+            String technicianName,
+            String assignedBy,
+            LocalDateTime assignedAt,
+            LocalDateTime unassignedAt,
+            String reason,
+            String endReason) {}
 
     public record ReportItemRow(
             String itemCode, String itemVersionId, String resultCode, String severityCode,
@@ -78,15 +113,6 @@ public class PlatformJobStore {
     }
 
     public record EvidenceRuleRow(int minPhotos, int minVideos, String requiredEvidenceType) {
-    }
-
-    public record ScoringRuleRow(
-            String id, String code, boolean hardFailCapEnabled, String hardFailCapGrade) {
-    }
-
-    public record GradeBoundaryRow(
-            String gradeCode, int minScore, int maxScore, String labelEn, String labelAr,
-            int sortOrder) {
     }
 
     public record ReportVersionRow(
@@ -117,8 +143,7 @@ public class PlatformJobStore {
     public record DailyCountRow(java.time.LocalDate date, long count) {
     }
 
-    public record TurnaroundRow(LocalDateTime startedAt, LocalDateTime completedAt) {
-    }
+    public record TurnaroundRow(Long averageMinutes, int completedJobs) {}
 
     public record QualityRow(Double averageScore, int scoredJobs) {
     }
@@ -132,8 +157,6 @@ public class PlatformJobStore {
     public record AssignedCountRow(String technicianId, long count) {
     }
 
-    public record CustomerJobRow(String customerName, LocalDateTime createdAt) {
-    }
 
     public record ReportCountsRow(
             long versions, long published, long documents, long readyDocuments,
@@ -153,6 +176,19 @@ public class PlatformJobStore {
                 """, JOB_MAPPER, jobId, workshopId).stream().findFirst();
     }
 
+    public Optional<JobRow> lockJob(String workshopId, String jobId) {
+        return jdbc
+                .query(
+                        """
+                        SELECT * FROM platform_jobs WHERE workshop_id = ? AND id = ? FOR UPDATE
+                        """,
+                        JOB_MAPPER,
+                        workshopId,
+                        jobId)
+                .stream()
+                .findFirst();
+    }
+
     public Optional<JobRow> findJobById(String jobId) {
         return jdbc.query("SELECT * FROM platform_jobs WHERE id = ?",
                 JOB_MAPPER, jobId).stream().findFirst();
@@ -167,17 +203,7 @@ public class PlatformJobStore {
             sql.append(" AND status = ?");
             args.add(status);
         }
-        if (search != null && !search.isBlank()) {
-            sql.append("""
-                     AND (LOWER(reference) LIKE ? OR LOWER(vehicle_make) LIKE ?
-                          OR LOWER(vehicle_model) LIKE ? OR LOWER(vehicle_vin) LIKE ?
-                          OR LOWER(vehicle_plate) LIKE ?)
-                    """);
-            String pattern = "%" + search.trim().toLowerCase() + "%";
-            for (int i = 0; i < 5; i++) {
-                args.add(pattern);
-            }
-        }
+        appendPrivateSearch(sql, args, workshopId, search);
         if (from != null) {
             sql.append(" AND created_at >= ?");
             args.add(from);
@@ -201,17 +227,7 @@ public class PlatformJobStore {
             sql.append(" AND status = ?");
             args.add(status);
         }
-        if (search != null && !search.isBlank()) {
-            sql.append("""
-                     AND (LOWER(reference) LIKE ? OR LOWER(vehicle_make) LIKE ?
-                          OR LOWER(vehicle_model) LIKE ? OR LOWER(vehicle_vin) LIKE ?
-                          OR LOWER(vehicle_plate) LIKE ?)
-                    """);
-            String pattern = "%" + search.trim().toLowerCase() + "%";
-            for (int i = 0; i < 5; i++) {
-                args.add(pattern);
-            }
-        }
+        appendPrivateSearch(sql, args, workshopId, search);
         if (from != null) {
             sql.append(" AND created_at >= ?");
             args.add(from);
@@ -224,6 +240,109 @@ public class PlatformJobStore {
         return count == null ? 0 : count;
     }
 
+    private void appendPrivateSearch(
+            StringBuilder sql, List<Object> args, String workshopId, String search) {
+        if (search == null || search.isBlank()) return;
+        sql.append(
+                " AND (LOWER(reference) LIKE ? OR LOWER(vehicle_make) LIKE ? OR LOWER(vehicle_model) LIKE ?");
+        String pattern = "%" + search.trim().toLowerCase(Locale.ROOT) + "%";
+        args.add(pattern);
+        args.add(pattern);
+        args.add(pattern);
+        String[] fields = {"vin", "plate", "name", "phone", "email"};
+        String[] columns = {
+            "vin_search",
+            "plate_search",
+            "customer_name_search",
+            "customer_phone_search",
+            "customer_email_search"
+        };
+        for (int i = 0; i < fields.length; i++) {
+            var tokens = pii.searchTokens(workshopId, fields[i], search);
+            if (!tokens.isEmpty()) {
+                sql.append(" OR ")
+                        .append(columns[i])
+                        .append(" IN (")
+                        .append(String.join(",", java.util.Collections.nCopies(tokens.size(), "?")))
+                        .append(")");
+                args.addAll(tokens);
+            }
+        }
+        sql.append(")");
+    }
+
+    private void indexPrivateFields(
+            String id,
+            String workshopId,
+            String vin,
+            String plate,
+            String name,
+            String phone,
+            String email) {
+        indexPrivateFields(id, workshopId, vin, plate, name, phone, email, null);
+    }
+
+    private void indexPrivateFields(
+            String id,
+            String workshopId,
+            String vin,
+            String plate,
+            String name,
+            String phone,
+            String email,
+            Integer expectedVersion) {
+        jdbc.update(
+                """
+                UPDATE platform_jobs SET vin_search=?, plate_search=?, customer_name_search=?,
+                    customer_phone_search=?, customer_email_search=?, search_indexed=TRUE,
+                    customer_name_identity=?,customer_identity_indexed=TRUE
+                WHERE id=? AND (? IS NULL OR (version=? AND customer_identity_indexed=FALSE))
+                """,
+                pii.searchToken(workshopId, "vin", vin),
+                pii.searchToken(workshopId, "plate", plate),
+                pii.searchToken(workshopId, "name", name),
+                pii.searchToken(workshopId, "phone", phone),
+                pii.searchToken(workshopId, "email", email),
+                pii.customerNameIdentity(workshopId, name),
+                id,
+                expectedVersion,
+                expectedVersion);
+    }
+
+    @org.springframework.context.event.EventListener(
+            org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    public void backfillPrivateSearch() {
+        // Bound memory and avoid overwriting indexes if an edit races the startup backfill.
+        while (true) {
+            var rows =
+                    jdbc.query(
+                            "SELECT * FROM platform_jobs WHERE customer_identity_indexed=FALSE ORDER BY id LIMIT 200",
+                            JOB_MAPPER);
+            if (rows.isEmpty()) return;
+            for (JobRow row : rows) {
+                indexPrivateFields(
+                        row.id(),
+                        row.workshopId(),
+                        row.vehicleVin(),
+                        row.vehiclePlate(),
+                        row.customerName(),
+                        row.customerPhone(),
+                        row.customerEmail(),
+                        row.version());
+            }
+        }
+    }
+
+    public java.util.Map<String, Long> statusCounts(String workshopId) {
+        var counts = new java.util.LinkedHashMap<String, Long>();
+        jdbc.query(
+                "SELECT status, COUNT(*) AS c FROM platform_jobs WHERE workshop_id=? GROUP BY status",
+                (org.springframework.jdbc.core.RowCallbackHandler)
+                        rs -> counts.put(rs.getString("status"), rs.getLong("c")),
+                workshopId);
+        return counts;
+    }
+
     public List<String> statuses(String workshopId) {
         return jdbc.queryForList(
                 "SELECT status FROM platform_jobs WHERE workshop_id = ?", String.class, workshopId);
@@ -232,31 +351,42 @@ public class PlatformJobStore {
     // ------------------------------------------------------------ dashboard
 
     public List<DailyCountRow> createdPerDay(String workshopId, LocalDateTime from) {
-        return jdbc.query("""
-                SELECT CAST(created_at AS DATE) AS day, COUNT(*) AS c
+        return jdbc.query(
+                """
+                SELECT CAST(DATE_ADD(created_at, INTERVAL 4 HOUR) AS DATE) AS day, COUNT(*) AS c
                 FROM platform_jobs WHERE workshop_id = ? AND created_at >= ?
-                GROUP BY CAST(created_at AS DATE)
-                """, (rs, i) -> new DailyCountRow(rs.getDate("day").toLocalDate(), rs.getLong("c")),
-                workshopId, from);
+                GROUP BY CAST(DATE_ADD(created_at, INTERVAL 4 HOUR) AS DATE)
+                """,
+                (rs, i) -> new DailyCountRow(rs.getDate("day").toLocalDate(), rs.getLong("c")),
+                workshopId,
+                from);
     }
 
     public List<DailyCountRow> publishedPerDay(String workshopId, LocalDateTime from) {
-        return jdbc.query("""
-                SELECT CAST(published_at AS DATE) AS day, COUNT(*) AS c
+        return jdbc.query(
+                """
+                SELECT CAST(DATE_ADD(published_at, INTERVAL 4 HOUR) AS DATE) AS day, COUNT(*) AS c
                 FROM platform_jobs
                 WHERE workshop_id = ? AND published_at IS NOT NULL AND published_at >= ?
-                GROUP BY CAST(published_at AS DATE)
-                """, (rs, i) -> new DailyCountRow(rs.getDate("day").toLocalDate(), rs.getLong("c")),
-                workshopId, from);
+                GROUP BY CAST(DATE_ADD(published_at, INTERVAL 4 HOUR) AS DATE)
+                """,
+                (rs, i) -> new DailyCountRow(rs.getDate("day").toLocalDate(), rs.getLong("c")),
+                workshopId,
+                from);
     }
 
-    public List<TurnaroundRow> completedJobs(String workshopId, LocalDateTime from) {
-        return jdbc.query("""
-                SELECT started_at, completed_at FROM platform_jobs
-                WHERE workshop_id = ? AND started_at IS NOT NULL AND completed_at IS NOT NULL
-                  AND completed_at >= ?
-                """, (rs, i) -> new TurnaroundRow(
-                dateTime(rs, "started_at"), dateTime(rs, "completed_at")), workshopId, from);
+    public TurnaroundRow turnaround(String workshopId, LocalDateTime from) {
+        return jdbc.queryForObject(
+                """
+                SELECT ROUND(AVG(TIMESTAMPDIFF(MINUTE,started_at,completed_at))) AS average_minutes,COUNT(*) AS completed_jobs FROM platform_jobs
+                WHERE workshop_id=? AND started_at IS NOT NULL AND completed_at>=?
+                  AND completed_at>=started_at
+                """,
+                (rs, n) ->
+                        new TurnaroundRow(
+                                nullableLong(rs, "average_minutes"), rs.getInt("completed_jobs")),
+                workshopId,
+                from);
     }
 
     public QualityRow quality(String workshopId, LocalDateTime from) {
@@ -347,13 +477,36 @@ public class PlatformJobStore {
                 workshopId, from);
     }
 
-    public List<CustomerJobRow> customerJobs(String workshopId, LocalDateTime from) {
-        return jdbc.query("""
-                SELECT customer_name, created_at FROM platform_jobs
-                WHERE workshop_id = ? AND created_at >= ?
-                """, (rs, i) -> new CustomerJobRow(
-                decrypt(rs.getString("customer_name")), dateTime(rs, "created_at")),
-                workshopId, from);
+    public record CustomerCountsRow(int served, int repeat) {}
+
+    public record CustomerLoadRow(String name, long jobs) {}
+
+    public CustomerCountsRow customerCounts(String workshopId, LocalDateTime from) {
+        return jdbc.queryForObject(
+                """
+                SELECT COUNT(*) AS served,COALESCE(SUM(job_count>1),0) AS repeated FROM (
+                  SELECT COUNT(*) AS job_count FROM platform_jobs
+                  WHERE workshop_id=? AND created_at>=? AND customer_name_identity IS NOT NULL
+                  GROUP BY customer_name_identity
+                ) grouped_customers
+                """,
+                (rs, n) -> new CustomerCountsRow(rs.getInt("served"), rs.getInt("repeated")),
+                workshopId,
+                from);
+    }
+
+    public List<CustomerLoadRow> topCustomers(String workshopId, LocalDateTime from) {
+        return jdbc.query(
+                """
+                SELECT ANY_VALUE(customer_name) AS encrypted_name,COUNT(*) AS jobs FROM platform_jobs
+                WHERE workshop_id=? AND created_at>=? AND customer_name_identity IS NOT NULL
+                GROUP BY customer_name_identity ORDER BY jobs DESC,customer_name_identity LIMIT 5
+                """,
+                (rs, n) ->
+                        new CustomerLoadRow(
+                                decrypt(rs.getString("encrypted_name")), rs.getLong("jobs")),
+                workshopId,
+                from);
     }
 
     public ReportCountsRow reportCounts(String workshopId, LocalDateTime from) {
@@ -430,25 +583,71 @@ public class PlatformJobStore {
      * Workshop job lists are small and creation is infrequent, which keeps
      * this scan negligible.
      */
-    public long countOtherJobsWithVin(String workshopId, String vin, String excludeJobId) {
-        List<String> encrypted = jdbc.query("""
-                SELECT vehicle_vin FROM platform_jobs
-                WHERE workshop_id = ? AND vehicle_vin IS NOT NULL AND id <> ?
-                """, (rs, row) -> rs.getString("vehicle_vin"), workshopId, excludeJobId);
-        String wanted = vin == null ? "" : vin.trim().toUpperCase(Locale.ROOT);
-        long matches = 0;
-        for (String stored : encrypted) {
-            String plain;
-            try {
-                plain = pii.decrypt(stored);
-            } catch (RuntimeException ignored) {
-                continue;
-            }
-            if (plain != null && plain.trim().toUpperCase(Locale.ROOT).equals(wanted)) {
-                matches++;
-            }
+    public java.util.Map<String, List<String>> duplicateVinWarnings(
+            List<JobRow> rows, String workshopId) {
+        if (rows.isEmpty()) return java.util.Map.of();
+        var tokensByJob = new java.util.HashMap<String, List<String>>();
+        var allTokens = new java.util.LinkedHashSet<String>();
+        for (var row : rows) {
+            var searchTokens =
+                    pii.searchTokens(workshopId, "vin", row.vehicleVin()).stream()
+                            .distinct()
+                            .toList();
+            tokensByJob.put(row.id(), searchTokens);
+            allTokens.addAll(searchTokens);
         }
-        return matches;
+        if (allTokens.isEmpty()) return java.util.Map.of();
+        var arguments = new ArrayList<Object>();
+        arguments.add(workshopId);
+        arguments.addAll(allTokens);
+        var counts = new java.util.HashMap<String, Long>();
+        jdbc.query(
+                "SELECT vin_search,COUNT(*) AS matches FROM platform_jobs WHERE workshop_id=? AND vin_search IN ("
+                        + String.join(",", java.util.Collections.nCopies(allTokens.size(), "?"))
+                        + ") GROUP BY vin_search",
+                rs -> {
+                    counts.put(rs.getString(1), rs.getLong(2));
+                },
+                arguments.toArray());
+        arguments.clear();
+        arguments.add(workshopId);
+        rows.forEach(row -> arguments.add(row.id()));
+        var ownTokens = new java.util.HashMap<String, String>();
+        jdbc.query(
+                "SELECT id,vin_search FROM platform_jobs WHERE workshop_id=? AND id IN ("
+                        + String.join(",", java.util.Collections.nCopies(rows.size(), "?"))
+                        + ")",
+                rs -> {
+                    ownTokens.put(rs.getString(1), rs.getString(2));
+                },
+                arguments.toArray());
+        var warnings = new java.util.HashMap<String, List<String>>();
+        for (var row : rows) {
+            var searchTokens = tokensByJob.get(row.id());
+            long matches =
+                    searchTokens.stream().mapToLong(token -> counts.getOrDefault(token, 0L)).sum();
+            if (searchTokens.contains(ownTokens.get(row.id()))) matches--;
+            warnings.put(row.id(), matches > 0 ? List.of("DUPLICATE_VIN") : List.of());
+        }
+        return warnings;
+    }
+
+    public long countOtherJobsWithVin(String workshopId, String vin, String excludeJobId) {
+        var tokens = pii.searchTokens(workshopId, "vin", vin);
+        if (tokens.isEmpty()) return 0;
+        var args = new ArrayList<Object>();
+        args.add(workshopId);
+        args.add(excludeJobId);
+        args.addAll(tokens);
+        Long count =
+                jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM platform_jobs WHERE workshop_id=? AND id<>? AND vin_search IN ("
+                                + String.join(
+                                        ",", java.util.Collections.nCopies(tokens.size(), "?"))
+                                + ")",
+                        Long.class,
+                        args.toArray());
+        return count == null ? 0 : count;
     }
 
     public String insertJob(JobRow job) {
@@ -471,7 +670,74 @@ public class PlatformJobStore {
                 job.transmission(), job.fuelType(), job.preferredLanguage(),
                 job.scheduledAt(), job.consentGranted(), job.signaturePresent(),
                 job.createdBy(), now(), now());
+        jdbc.update(
+                "UPDATE platform_jobs SET duration_minutes=? WHERE id=?",
+                job.durationMinutes(),
+                id);
+        indexPrivateFields(
+                id,
+                job.workshopId(),
+                job.vehicleVin(),
+                job.vehiclePlate(),
+                job.customerName(),
+                job.customerPhone(),
+                job.customerEmail());
         return id;
+    }
+
+    public String assignmentStatus(String jobId) {
+        return jdbc.queryForObject(
+                "SELECT assignment_status FROM platform_jobs WHERE id=?", String.class, jobId);
+    }
+
+    public void initializeAssignmentStatus(String jobId, boolean assigned) {
+        jdbc.update(
+                "UPDATE platform_jobs SET assignment_status=? WHERE id=?",
+                assigned ? "INVITED" : "REVOKED",
+                jobId);
+    }
+
+    public record JobContextRow(String vehicleType, String serviceType, String scope) {}
+
+    public void copyTemplateContext(String jobId, String templateVersionId) {
+        jdbc.update(
+                """
+                UPDATE platform_jobs j
+                JOIN platform_template_versions v ON v.id = ?
+                JOIN platform_templates t ON t.id = v.template_id
+                SET j.vehicle_type = t.vehicle_type, j.service_type = t.service_type,
+                    j.scope = t.service_type
+                WHERE j.id = ?
+                """,
+                templateVersionId,
+                jobId);
+    }
+
+    public JobContextRow jobContext(String jobId) {
+        return jdbc.queryForObject(
+                "SELECT vehicle_type, service_type, scope FROM platform_jobs WHERE id=?",
+                (rs, i) -> new JobContextRow(rs.getString(1), rs.getString(2), rs.getString(3)),
+                jobId);
+    }
+
+    public java.util.Map<String, Object> customerVehicleAudit(JobRow row) {
+        var audit = new java.util.LinkedHashMap<String, Object>();
+        audit.put("workshopId", row.workshopId());
+        audit.put("version", row.version());
+        audit.put("customerNameEncrypted", encryptNullable(row.customerName()));
+        audit.put("customerPhoneEncrypted", encryptNullable(row.customerPhone()));
+        audit.put("customerEmailEncrypted", encryptNullable(row.customerEmail()));
+        audit.put("vehicleVinEncrypted", encryptNullable(row.vehicleVin()));
+        audit.put("vehiclePlateEncrypted", encryptNullable(row.vehiclePlate()));
+        audit.put("vehicleMake", row.vehicleMake());
+        audit.put("vehicleModel", row.vehicleModel());
+        audit.put("vehicleYear", row.vehicleYear());
+        audit.put("odometerValue", row.odometerValue());
+        audit.put("odometerUnit", row.odometerUnit());
+        audit.put("transmission", row.transmission());
+        audit.put("fuelType", row.fuelType());
+        audit.put("preferredLanguage", row.preferredLanguage());
+        return audit;
     }
 
     public int updateCustomerVehicle(JobRow current, String customerName, String customerPhone,
@@ -480,43 +746,143 @@ public class PlatformJobStore {
                                      Integer odometerValue, String odometerUnit,
                                      String transmission, String fuelType,
                                      String preferredLanguage, int expectedVersion) {
-        return jdbc.update("""
-                UPDATE platform_jobs
-                SET customer_name = ?, customer_phone = ?, customer_email = ?, vehicle_vin = ?,
-                    vehicle_make = ?, vehicle_model = ?, vehicle_year = ?, vehicle_plate = ?,
-                    odometer_value = ?, odometer_unit = ?, transmission = ?, fuel_type = ?,
-                    preferred_language = ?, updated_at = ?, version = version + 1
-                WHERE id = ? AND version = ?
-                """, pii.encrypt(customerName), pii.encrypt(customerPhone),
-                encryptNullable(customerEmail), pii.encrypt(vehicleVin), vehicleMake,
-                vehicleModel, vehicleYear, pii.encrypt(vehiclePlate), odometerValue,
-                odometerUnit, transmission, fuelType, preferredLanguage, now(),
-                current.id(), expectedVersion);
+        int updated =
+                jdbc.update(
+                        """
+                        UPDATE platform_jobs
+                        SET customer_name = ?, customer_phone = ?, customer_email = ?, vehicle_vin = ?,
+                            vehicle_make = ?, vehicle_model = ?, vehicle_year = ?, vehicle_plate = ?,
+                            odometer_value = ?, odometer_unit = ?, transmission = ?, fuel_type = ?,
+                            preferred_language = ?, updated_at = ?, version = version + 1
+                        WHERE id = ? AND version = ?
+                        """,
+                        pii.encrypt(customerName),
+                        pii.encrypt(customerPhone),
+                        encryptNullable(customerEmail),
+                        pii.encrypt(vehicleVin),
+                        vehicleMake,
+                        vehicleModel,
+                        vehicleYear,
+                        pii.encrypt(vehiclePlate),
+                        odometerValue,
+                        odometerUnit,
+                        transmission,
+                        fuelType,
+                        preferredLanguage,
+                        now(),
+                        current.id(),
+                        expectedVersion);
+        if (updated > 0)
+            indexPrivateFields(
+                    current.id(),
+                    current.workshopId(),
+                    vehicleVin,
+                    vehiclePlate,
+                    customerName,
+                    customerPhone,
+                    customerEmail);
+        return updated;
     }
 
     public int assign(String jobId, int expectedVersion, String technicianId, String status) {
-        return jdbc.update("""
+        return jdbc.update(
+                """
                 UPDATE platform_jobs
-                SET assigned_technician_id = ?, status = ?, updated_at = ?, version = version + 1
+                SET assigned_technician_id = ?, status = ?, assignment_status = 'INVITED',
+                    signature_present = FALSE, updated_at = ?, version = version + 1
                 WHERE id = ? AND version = ?
-                """, technicianId, status, now(), jobId, expectedVersion);
+                """,
+                technicianId,
+                status,
+                now(),
+                jobId,
+                expectedVersion);
+    }
+
+    public List<String> openJobsForTechnician(String workshopId, String technicianId) {
+        return jdbc.queryForList(
+                """
+                SELECT id FROM platform_jobs WHERE workshop_id=? AND assigned_technician_id=?
+                AND status IN ('DRAFT','SCHEDULED','ASSIGNED','IN_PROGRESS') ORDER BY id FOR UPDATE
+                """,
+                String.class,
+                workshopId,
+                technicianId);
     }
 
     public int unassign(String jobId, int expectedVersion) {
-        return jdbc.update("""
+        return jdbc.update(
+                """
                 UPDATE platform_jobs
-                SET assigned_technician_id = NULL, updated_at = ?, version = version + 1
+                SET assigned_technician_id = NULL, assignment_status='REVOKED', signature_present=FALSE,
+                    status=CASE WHEN started_at IS NOT NULL THEN 'IN_PROGRESS'
+                      WHEN scheduled_at IS NULL THEN 'DRAFT' ELSE 'SCHEDULED' END,
+                    updated_at = ?, version = version + 1
                 WHERE id = ? AND version = ?
-                """, now(), jobId, expectedVersion);
+                """,
+                now(),
+                jobId,
+                expectedVersion);
+    }
+
+    public boolean hasScheduleConflict(
+            String workshopId,
+            String technicianId,
+            String excludedJob,
+            LocalDateTime start,
+            Integer durationMinutes) {
+        if (start == null || durationMinutes == null) return false;
+        var conflicts =
+                jdbc.queryForList(
+                        """
+                        SELECT id FROM platform_jobs
+                        WHERE workshop_id=? AND assigned_technician_id=? AND id<>?
+                          AND status IN ('DRAFT','SCHEDULED','ASSIGNED','IN_PROGRESS')
+                          AND duration_minutes IS NOT NULL AND scheduled_at < ?
+                          AND DATE_ADD(scheduled_at, INTERVAL duration_minutes MINUTE) > ?
+                        FOR UPDATE
+                        """,
+                        String.class,
+                        workshopId,
+                        technicianId,
+                        excludedJob == null ? "" : excludedJob,
+                        start.plusMinutes(durationMinutes),
+                        start);
+        return !conflicts.isEmpty();
+    }
+
+    public int reschedule(
+            String jobId, int expectedVersion, LocalDateTime scheduledAt, Integer durationMinutes) {
+        return jdbc.update(
+                """
+                UPDATE platform_jobs SET scheduled_at=?, duration_minutes=?,
+                    status=CASE WHEN assigned_technician_id IS NOT NULL THEN 'ASSIGNED'
+                        WHEN ? IS NULL THEN 'DRAFT' ELSE 'SCHEDULED' END,
+                    updated_at=?, version=version+1 WHERE id=? AND version=?
+                """,
+                scheduledAt,
+                durationMinutes,
+                scheduledAt,
+                now(),
+                jobId,
+                expectedVersion);
     }
 
     public int cancel(String jobId, int expectedVersion, String actorId, String reason) {
-        return jdbc.update("""
+        return jdbc.update(
+                """
                 UPDATE platform_jobs
                 SET status = 'CANCELLED', cancelled_at = ?, cancelled_by = ?, cancel_reason = ?,
+                    assigned_technician_id = NULL, assignment_status='REVOKED', review_status = 'NOT_SUBMITTED',
                     updated_at = ?, version = version + 1
                 WHERE id = ? AND version = ?
-                """, now(), actorId, reason, now(), jobId, expectedVersion);
+                """,
+                now(),
+                actorId,
+                reason,
+                now(),
+                jobId,
+                expectedVersion);
     }
 
     public int approve(String jobId, int expectedVersion, String actorId, int score,
@@ -533,30 +899,134 @@ public class PlatformJobStore {
     }
 
     public int reject(String jobId, int expectedVersion, String actorId) {
-        return jdbc.update("""
+        return jdbc.update(
+                """
                 UPDATE platform_jobs
-                SET status = 'REJECTED', review_status = 'REJECTED', approved_at = ?,
-                    approved_by = ?, updated_at = ?, version = version + 1
+                SET status = 'REJECTED', review_status = 'REJECTED', rejected_at = ?,
+                    rejected_by = ?, approved_at = NULL, approved_by = NULL, updated_at = ?, version = version + 1
                 WHERE id = ? AND version = ?
-                """, now(), actorId, now(), jobId, expectedVersion);
+                """,
+                now(),
+                actorId,
+                now(),
+                jobId,
+                expectedVersion);
+    }
+
+    public int reopen(String jobId, int expectedVersion) {
+        return jdbc.update(
+                """
+                UPDATE platform_jobs
+                SET status = 'IN_PROGRESS', review_status = 'REJECTED',
+                    assessment_state = 'IN_PROGRESS', signature_present = FALSE,
+                    completed_at = NULL, approved_at = NULL, approved_by = NULL,
+                    score = NULL, grade_code = NULL, safety_cap_applied = FALSE,
+                    safety_cap_reason = NULL, updated_at = ?, version = version + 1
+                WHERE id = ? AND version = ? AND status = 'REJECTED'
+                """,
+                now(),
+                jobId,
+                expectedVersion);
+    }
+
+    public void insertReviewComment(String jobId, String itemCode, String comment, String actorId) {
+        Integer revision =
+                jdbc.queryForObject(
+                        "SELECT COALESCE(MAX(revision),0) FROM platform_job_submissions WHERE job_id=?",
+                        Integer.class,
+                        jobId);
+        jdbc.update(
+                """
+                INSERT INTO platform_job_review_comments
+                (id,job_id,submission_revision,item_code,comment_text,reviewer_id,created_at)
+                VALUES(?,?,?,?,?,?,?)
+                """,
+                UuidV7.generate().toString(),
+                jobId,
+                revision,
+                itemCode,
+                comment,
+                actorId,
+                now());
+    }
+
+    public int acknowledge(String jobId, int version, String actor) {
+        return jdbc.update(
+                "UPDATE platform_jobs SET acknowledged_at=?, acknowledged_by=?, updated_at=?, version=version+1 WHERE id=? AND version=?",
+                now(),
+                actor,
+                now(),
+                jobId,
+                version);
+    }
+
+    public int close(String jobId, int version, String actor, String reason) {
+        return jdbc.update(
+                """
+                UPDATE platform_jobs SET status='CLOSED', closed_at=?, closed_by=?, closure_reason=?,
+                    updated_at=?, version=version+1 WHERE id=? AND version=? AND acknowledged_at IS NOT NULL
+                """,
+                now(),
+                actor,
+                reason,
+                now(),
+                jobId,
+                version);
+    }
+
+    public record HistoryRow(
+            String fromStatus,
+            String toStatus,
+            String actorId,
+            LocalDateTime occurredAt,
+            String reason) {}
+
+    public List<HistoryRow> history(String jobId, int offset, int limit) {
+        return jdbc.query(
+                """
+                SELECT from_status,to_status,actor_id,occurred_at,reason
+                FROM platform_job_status_history WHERE job_id=?
+                ORDER BY occurred_at DESC,id DESC LIMIT ? OFFSET ?
+                """,
+                (rs, i) ->
+                        new HistoryRow(
+                                rs.getString(1),
+                                rs.getString(2),
+                                rs.getString(3),
+                                dateTime(rs, "occurred_at"),
+                                rs.getString(5)),
+                jobId,
+                limit,
+                offset);
     }
 
     public int publish(String jobId, int expectedVersion) {
-        return jdbc.update("""
+        return jdbc.update(
+                """
                 UPDATE platform_jobs
-                SET status = 'PUBLISHED', publication_status = 'PUBLISHED', published_at = ?,
+                SET status = CASE WHEN status='CLOSED' THEN 'CLOSED' ELSE 'PUBLISHED' END, publication_status = 'PUBLISHED', published_at = ?,
                     updated_at = ?, version = version + 1
                 WHERE id = ? AND version = ?
-                """, now(), now(), jobId, expectedVersion);
+                """,
+                now(),
+                now(),
+                jobId,
+                expectedVersion);
     }
 
     public int updatePublication(String jobId, int expectedVersion, String publicationStatus,
                                  String status) {
-        return jdbc.update("""
+        return jdbc.update(
+                """
                 UPDATE platform_jobs
-                SET publication_status = ?, status = ?, updated_at = ?, version = version + 1
+                SET publication_status = ?, status = ?, published_at = NULL, updated_at = ?, version = version + 1
                 WHERE id = ? AND version = ?
-                """, publicationStatus, status, now(), jobId, expectedVersion);
+                """,
+                publicationStatus,
+                status,
+                now(),
+                jobId,
+                expectedVersion);
     }
 
     public int updateScorePreview(String jobId, int expectedVersion, int score, String grade,
@@ -580,33 +1050,53 @@ public class PlatformJobStore {
 
     public void insertAssignment(String jobId, String technicianId, String assignedBy,
                                  String reason) {
-        jdbc.update("""
+        jdbc.update(
+                """
                 INSERT INTO platform_job_assignments
-                    (id, job_id, technician_id, assigned_by, assigned_at, reason)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """, UuidV7.generate().toString(), jobId, technicianId, assignedBy, now(), reason);
+                    (id, job_id, technician_id, assigned_by, assigned_at, reason, status)
+                VALUES (?, ?, ?, ?, ?, ?, 'INVITED')
+                """,
+                UuidV7.generate().toString(),
+                jobId,
+                technicianId,
+                assignedBy,
+                now(),
+                reason);
     }
 
     public void closeAssignments(String jobId, String reason) {
-        jdbc.update("""
+        jdbc.update(
+                """
                 UPDATE platform_job_assignments
-                SET unassigned_at = ?, reason = COALESCE(?, reason)
+                SET unassigned_at = ?, end_reason = ?, status = 'REVOKED'
                 WHERE job_id = ? AND unassigned_at IS NULL
-                """, now(), reason, jobId);
+                """,
+                now(),
+                reason,
+                jobId);
     }
 
     public List<AssignmentRow> assignments(String jobId) {
-        return jdbc.query("""
+        return jdbc.query(
+                """
                 SELECT a.id, a.job_id, a.technician_id, a.assigned_by, a.assigned_at,
-                       a.unassigned_at, a.reason
+                       a.unassigned_at, a.reason, a.end_reason
                 FROM platform_job_assignments a
                 WHERE a.job_id = ?
                 ORDER BY a.assigned_at DESC, a.id
-                """, (rs, i) -> new AssignmentRow(
-                rs.getString("id"), rs.getString("job_id"), rs.getString("technician_id"),
-                null, rs.getString("assigned_by"),
-                dateTime(rs, "assigned_at"), dateTime(rs, "unassigned_at"),
-                rs.getString("reason")), jobId);
+                """,
+                (rs, i) ->
+                        new AssignmentRow(
+                                rs.getString("id"),
+                                rs.getString("job_id"),
+                                rs.getString("technician_id"),
+                                null,
+                                rs.getString("assigned_by"),
+                                dateTime(rs, "assigned_at"),
+                                dateTime(rs, "unassigned_at"),
+                                rs.getString("reason"),
+                                rs.getString("end_reason")),
+                jobId);
     }
 
     // ------------------------------------------------------------- history
@@ -657,23 +1147,24 @@ public class PlatformJobStore {
 
     /** Everything the public report needs from the pinned checklist + assessment. */
     public List<ReportItemRow> reportItems(String jobId) {
-        return jdbc.query("""
+        return jdbc.query(
+                """
                 SELECT a.item_code, a.item_version_id, a.result_code, a.severity_code,
                        a.notes_en, a.notes_ar, a.reason_code, a.score,
                        v.label AS label_en,
                        (SELECT body FROM content_translation pt
                         WHERE pt.entity_type = 'ITEM' AND pt.entity_id = v.id
-                          AND pt.field_name = 'label' AND pt.lang = 'ar') AS label_ar,
+                          AND pt.field_name = 'label' AND pt.lang = 'ar' AND pt.status='REVIEWED' AND pt.source_hash=SHA2(COALESCE(v.label,''),256)) AS label_ar,
                        v.instruction AS instruction_en,
                        (SELECT body FROM content_translation pt
                         WHERE pt.entity_type = 'ITEM' AND pt.entity_id = v.id
-                          AND pt.field_name = 'instruction' AND pt.lang = 'ar') AS instruction_ar,
+                          AND pt.field_name = 'instruction' AND pt.lang = 'ar' AND pt.status='REVIEWED' AND pt.source_hash=SHA2(COALESCE(v.instruction,''),256)) AS instruction_ar,
                        v.standard_spec AS standard_spec_en,
                        c.id AS category_id,
                        c.name AS category_en,
                        (SELECT body FROM content_translation pt
                         WHERE pt.entity_type = 'CATEGORY' AND pt.entity_id = c.id
-                          AND pt.field_name = 'name' AND pt.lang = 'ar') AS category_ar,
+                          AND pt.field_name = 'name' AND pt.lang = 'ar' AND pt.status='REVIEWED' AND pt.source_hash=SHA2(COALESCE(c.name,''),256)) AS category_ar,
                        c.sort_order AS category_sort, i.sort_order AS item_sort
                 FROM platform_assessments a
                 JOIN platform_item_versions v ON v.id = a.item_version_id
@@ -681,16 +1172,27 @@ public class PlatformJobStore {
                 JOIN platform_categories c ON c.id = i.category_id
                 WHERE a.job_id = ?
                 ORDER BY c.sort_order, i.sort_order, a.item_code
-                """, (rs, i) -> new ReportItemRow(
-                rs.getString("item_code"), rs.getString("item_version_id"),
-                rs.getString("result_code"), rs.getString("severity_code"),
-                rs.getString("notes_en"), rs.getString("notes_ar"),
-                rs.getString("reason_code"), nullableInt(rs, "score"),
-                rs.getString("label_en"), rs.getString("label_ar"),
-                rs.getString("instruction_en"), rs.getString("instruction_ar"),
-                rs.getString("standard_spec_en"), rs.getString("category_id"),
-                rs.getString("category_en"), rs.getString("category_ar"),
-                rs.getInt("category_sort")), jobId);
+                """,
+                (rs, i) ->
+                        new ReportItemRow(
+                                rs.getString("item_code"),
+                                rs.getString("item_version_id"),
+                                rs.getString("result_code"),
+                                rs.getString("severity_code"),
+                                rs.getString("notes_en"),
+                                rs.getString("notes_ar"),
+                                rs.getString("reason_code"),
+                                nullableInt(rs, "score"),
+                                rs.getString("label_en"),
+                                rs.getString("label_ar"),
+                                rs.getString("instruction_en"),
+                                rs.getString("instruction_ar"),
+                                rs.getString("standard_spec_en"),
+                                rs.getString("category_id"),
+                                rs.getString("category_en"),
+                                rs.getString("category_ar"),
+                                rs.getInt("category_sort")),
+                jobId);
     }
 
     public record MeasurementRow(
@@ -750,6 +1252,25 @@ public class PlatformJobStore {
                 """, TEMPLATE_VERSION_MAPPER, workshopId);
     }
 
+    public java.util.Map<String, TemplateVersionRow> templateVersions(
+            java.util.Set<String> ids, String workshopId) {
+        if (ids.isEmpty()) return java.util.Map.of();
+        var args = new ArrayList<Object>(ids);
+        args.add(workshopId);
+        return jdbc
+                .query(
+                        "SELECT v.id AS version_id,v.template_id,t.code,t.scope,t.name,v.version_no,v.status,t.status AS template_status FROM platform_template_versions v JOIN platform_templates t ON t.id=v.template_id WHERE v.id IN ("
+                                + String.join(",", java.util.Collections.nCopies(ids.size(), "?"))
+                                + ") AND (t.scope='PLATFORM' OR (t.scope='WORKSHOP' AND t.workshop_id=?))",
+                        TEMPLATE_VERSION_MAPPER,
+                        args.toArray())
+                .stream()
+                .collect(
+                        java.util.stream.Collectors.toMap(
+                                TemplateVersionRow::versionId,
+                                java.util.function.Function.identity()));
+    }
+
     public Optional<TemplateVersionRow> templateVersion(String versionId, String workshopId) {
         return jdbc.query("""
                 SELECT v.id AS version_id, v.template_id, t.code, t.scope,
@@ -774,6 +1295,21 @@ public class PlatformJobStore {
                   AND (tc.id IS NULL OR tc.included = TRUE)
                 """, Integer.class, versionId);
         return count == null ? 0 : count;
+    }
+
+    public boolean hasRetiredTemplateItems(String versionId) {
+        Integer count =
+                jdbc.queryForObject(
+                        """
+                        SELECT COUNT(*) FROM platform_template_items ti
+                        JOIN platform_item_versions v ON v.id = ti.item_version_id
+                        JOIN platform_items i ON i.id = v.item_id
+                        WHERE ti.template_version_id = ? AND ti.included = TRUE
+                          AND (i.status = 'RETIRED' OR v.status = 'RETIRED')
+                        """,
+                        Integer.class,
+                        versionId);
+        return count != null && count > 0;
     }
 
     public List<TemplateItemRow> templateItems(String versionId) {
@@ -801,41 +1337,83 @@ public class PlatformJobStore {
                 rs.getString("measurement_unit"), rs.getInt("sort_order")), versionId);
     }
 
-    public java.math.BigDecimal categoryWeight(String categoryId) {
-        if (categoryId == null || categoryId.isBlank()) {
-            return java.math.BigDecimal.ZERO;
-        }
-        return jdbc.query("SELECT weight_percentage FROM platform_categories WHERE id = ?",
-                (rs, i) -> rs.getBigDecimal(1), categoryId).stream().findFirst()
-                .orElse(java.math.BigDecimal.ZERO);
+    public record ReviewEvidenceRow(
+            String id,
+            String itemCode,
+            String type,
+            String status,
+            String mime,
+            String storageKey,
+            String captionEn,
+            String captionAr) {}
+
+    public List<ReviewEvidenceRow> reviewEvidence(String jobId) {
+        return jdbc.query(
+                """
+                SELECT id, item_code, type, status, mime, storage_key, caption_en, caption_ar
+                FROM platform_evidence_assets
+                WHERE job_id = ? AND status = 'VERIFIED' AND deleted_at IS NULL
+                ORDER BY captured_at, id
+                """,
+                (rs, i) ->
+                        new ReviewEvidenceRow(
+                                rs.getString("id"),
+                                rs.getString("item_code"),
+                                rs.getString("type"),
+                                rs.getString("status"),
+                                rs.getString("mime"),
+                                rs.getString("storage_key"),
+                                rs.getString("caption_en"),
+                                rs.getString("caption_ar")),
+                jobId);
     }
 
-    // --------------------------------------------------------------- scoring
+    public record SubmissionRow(
+            int revision,
+            String snapshotJson,
+            String snapshotHash,
+            String submittedBy,
+            LocalDateTime submittedAt) {}
 
-    public Optional<ScoringRuleRow> activeScoringRule() {
-        return jdbc.query("""
-                SELECT id, code, hard_fail_cap_enabled, hard_fail_cap_grade
-                FROM platform_scoring_rules WHERE active = TRUE
-                ORDER BY created_at, id
-                """, (rs, i) -> new ScoringRuleRow(
-                rs.getString("id"), rs.getString("code"), rs.getBoolean("hard_fail_cap_enabled"),
-                rs.getString("hard_fail_cap_grade"))).stream().findFirst();
+    public List<SubmissionRow> submissions(String jobId) {
+        return jdbc.query(
+                "SELECT revision,snapshot_json,snapshot_hash,submitted_by,submitted_at FROM platform_job_submissions WHERE job_id=? ORDER BY revision DESC",
+                (rs, n) ->
+                        new SubmissionRow(
+                                rs.getInt("revision"),
+                                rs.getString("snapshot_json"),
+                                rs.getString("snapshot_hash"),
+                                rs.getString("submitted_by"),
+                                dateTime(rs, "submitted_at")),
+                jobId);
     }
 
-    public List<GradeBoundaryRow> gradeBoundaries(String ruleId) {
-        return jdbc.query("""
-                SELECT g.grade_code, g.min_score, g.max_score,
-                       g.label AS label_en,
-                       (SELECT body FROM content_translation pt
-                        WHERE pt.entity_type = 'GRADE_BOUNDARY' AND pt.entity_id = g.id
-                          AND pt.field_name = 'label' AND pt.lang = 'ar') AS label_ar,
-                       g.sort_order
-                FROM platform_grade_boundaries g WHERE g.scoring_rule_id = ?
-                ORDER BY g.sort_order, g.min_score
-                """, (rs, i) -> new GradeBoundaryRow(
-                rs.getString("grade_code"), rs.getInt("min_score"), rs.getInt("max_score"),
-                rs.getString("label_en"), rs.getString("label_ar"), rs.getInt("sort_order")),
-                ruleId);
+    public record ReportSignatureRow(
+            String signerName, LocalDateTime signedAt, String signatureHash, String storageKey) {}
+
+    public Optional<ReportSignatureRow> reportSignature(String jobId) {
+        return jdbc
+                .query(
+                        "SELECT signer_name,signed_at,signature_hash,storage_key FROM platform_job_signatures WHERE job_id=?",
+                        (rs, n) ->
+                                new ReportSignatureRow(
+                                        rs.getString("signer_name"),
+                                        dateTime(rs, "signed_at"),
+                                        rs.getString("signature_hash"),
+                                        rs.getString("storage_key")),
+                        jobId)
+                .stream()
+                .findFirst();
+    }
+
+    public Optional<String> signatureKey(String jobId) {
+        return jdbc
+                .query(
+                        "SELECT storage_key FROM platform_job_signatures WHERE job_id = ?",
+                        (rs, i) -> rs.getString(1),
+                        jobId)
+                .stream()
+                .findFirst();
     }
 
     // ------------------------------------------------------- report versions
@@ -887,11 +1465,43 @@ public class PlatformJobStore {
                 """, LINK_MAPPER, jobId).stream().findFirst();
     }
 
+    public java.util.Set<String> activeLinkJobIds(String workshopId, java.util.Set<String> jobIds) {
+        if (jobIds.isEmpty()) return java.util.Set.of();
+        var args = new ArrayList<Object>();
+        args.add(workshopId);
+        args.addAll(jobIds);
+        return new java.util.HashSet<>(
+                jdbc.queryForList(
+                        "SELECT l.job_id FROM platform_public_links l JOIN platform_jobs j ON j.id=l.job_id WHERE j.workshop_id=? AND l.job_id IN ("
+                                + String.join(
+                                        ",", java.util.Collections.nCopies(jobIds.size(), "?"))
+                                + ") AND l.status='ACTIVE' AND (l.expires_at IS NULL OR l.expires_at>UTC_TIMESTAMP(6))",
+                        String.class,
+                        args.toArray()));
+    }
+
     public Optional<LinkRow> activeLink(String jobId) {
-        return jdbc.query("""
-                SELECT * FROM platform_public_links WHERE job_id = ? AND status = 'ACTIVE'
-                ORDER BY created_at DESC
-                """, LINK_MAPPER, jobId).stream().findFirst();
+        return jdbc
+                .query(
+                        """
+                        SELECT * FROM platform_public_links WHERE job_id = ? AND status = 'ACTIVE'
+                          AND (expires_at IS NULL OR expires_at > UTC_TIMESTAMP(6))
+                        ORDER BY created_at DESC
+                        """,
+                        LINK_MAPPER,
+                        jobId)
+                .stream()
+                .findFirst();
+    }
+
+    public Optional<LinkRow> lockLink(String linkId) {
+        return jdbc
+                .query(
+                        "SELECT * FROM platform_public_links WHERE id=? FOR UPDATE",
+                        LINK_MAPPER,
+                        linkId)
+                .stream()
+                .findFirst();
     }
 
     public Optional<LinkRow> findLink(String linkId) {
@@ -902,23 +1512,39 @@ public class PlatformJobStore {
     public String insertLink(String jobId, String reportVersionId, String tokenHash,
                              String encryptedToken, boolean pdfDownloadEnabled) {
         String id = UuidV7.generate().toString();
-        jdbc.update("""
+        jdbc.update(
+                """
                 INSERT INTO platform_public_links
                     (id, job_id, report_version_id, token_hash, token_encrypted, status,
-                     pdf_download_enabled, activated_at, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, ?, ?, 0)
-                """, id, jobId, reportVersionId, tokenHash, encryptedToken, pdfDownloadEnabled,
-                now(), now(), now());
+                     pdf_download_enabled, activated_at, expires_at, created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?, DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 30 DAY), ?, ?, 0)
+                """,
+                id,
+                jobId,
+                reportVersionId,
+                tokenHash,
+                encryptedToken,
+                pdfDownloadEnabled,
+                now(),
+                now(),
+                now());
         return id;
     }
 
     public void rotateLink(String linkId, String tokenHash, String encryptedToken) {
-        jdbc.update("""
+        jdbc.update(
+                """
                 UPDATE platform_public_links
-                SET token_hash = ?, token_encrypted = ?, activated_at = ?, updated_at = ?,
+                SET token_hash = ?, token_encrypted = ?, activated_at = ?,
+                    expires_at = DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 30 DAY), updated_at = ?,
                     version = version + 1
                 WHERE id = ?
-                """, tokenHash, encryptedToken, now(), now(), linkId);
+                """,
+                tokenHash,
+                encryptedToken,
+                now(),
+                now(),
+                linkId);
     }
 
     public void revokeLink(String linkId, String reason) {
@@ -928,6 +1554,20 @@ public class PlatformJobStore {
                     version = version + 1
                 WHERE id = ?
                 """, now(), reason, now(), linkId);
+    }
+
+    public void revokeAllLinks(String jobId, String reason) {
+        jdbc.update(
+                """
+                UPDATE platform_public_links
+                SET status = 'REVOKED', revoked_at = ?, revocation_reason = ?, updated_at = ?,
+                    version = version + 1
+                WHERE job_id = ? AND status = 'ACTIVE'
+                """,
+                now(),
+                reason,
+                now(),
+                jobId);
     }
 
     public void setPdfDownload(String linkId, boolean enabled) {
@@ -1051,9 +1691,9 @@ public class PlatformJobStore {
                                                boolean unreadOnly) {
         String sql = unreadOnly
                 ? "SELECT * FROM platform_notifications WHERE workshop_id = ? AND user_id = ? "
-                        + "AND read_at IS NULL ORDER BY created_at DESC"
+                        + "AND read_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100"
                 : "SELECT * FROM platform_notifications WHERE workshop_id = ? AND user_id = ? "
-                        + "ORDER BY created_at DESC";
+                        + "ORDER BY created_at DESC, id DESC LIMIT 100";
         return jdbc.query(sql, (rs, i) -> new NotificationRow(
                 rs.getString("id"), rs.getString("workshop_id"), rs.getString("user_id"),
                 rs.getString("type"), rs.getString("payload_json"), dateTime(rs, "read_at"),
@@ -1104,27 +1744,52 @@ public class PlatformJobStore {
         return rs.wasNull() ? null : value;
     }
 
-    private final RowMapper<JobRow> JOB_MAPPER = (rs, i) -> new JobRow(
-            rs.getString("id"), rs.getString("workshop_id"), rs.getString("reference"),
-            rs.getString("status"), rs.getString("review_status"),
-            rs.getString("publication_status"), rs.getString("template_version_id"),
-            rs.getString("assigned_technician_id"),
-            decrypt(rs.getString("customer_name")), decrypt(rs.getString("customer_phone")),
-            decrypt(rs.getString("customer_email")), decrypt(rs.getString("vehicle_vin")),
-            rs.getString("vehicle_make"), rs.getString("vehicle_model"),
-            nullableInt(rs, "vehicle_year"), decrypt(rs.getString("vehicle_plate")),
-            nullableInt(rs, "odometer_value"), rs.getString("odometer_unit"),
-            rs.getString("transmission"), rs.getString("fuel_type"),
-            rs.getString("preferred_language"), dateTime(rs, "scheduled_at"),
-            dateTime(rs, "started_at"), dateTime(rs, "completed_at"),
-            dateTime(rs, "approved_at"), dateTime(rs, "published_at"),
-            dateTime(rs, "cancelled_at"), rs.getString("approved_by"),
-            rs.getString("cancelled_by"), rs.getString("cancel_reason"),
-            nullableInt(rs, "score"), rs.getString("grade_code"),
-            rs.getBoolean("safety_cap_applied"), rs.getString("safety_cap_reason"),
-            rs.getBoolean("consent_granted"), rs.getBoolean("signature_present"),
-            rs.getString("created_by"), dateTime(rs, "created_at"),
-            dateTime(rs, "updated_at"), rs.getInt("version"));
+    private final RowMapper<JobRow> JOB_MAPPER =
+            (rs, i) ->
+                    new JobRow(
+                            rs.getString("id"),
+                            rs.getString("workshop_id"),
+                            rs.getString("reference"),
+                            rs.getString("status"),
+                            rs.getString("review_status"),
+                            rs.getString("publication_status"),
+                            rs.getString("template_version_id"),
+                            rs.getString("assigned_technician_id"),
+                            decrypt(rs.getString("customer_name")),
+                            decrypt(rs.getString("customer_phone")),
+                            decrypt(rs.getString("customer_email")),
+                            decrypt(rs.getString("vehicle_vin")),
+                            rs.getString("vehicle_make"),
+                            rs.getString("vehicle_model"),
+                            nullableInt(rs, "vehicle_year"),
+                            decrypt(rs.getString("vehicle_plate")),
+                            nullableInt(rs, "odometer_value"),
+                            rs.getString("odometer_unit"),
+                            rs.getString("transmission"),
+                            rs.getString("fuel_type"),
+                            rs.getString("preferred_language"),
+                            dateTime(rs, "scheduled_at"),
+                            dateTime(rs, "started_at"),
+                            dateTime(rs, "completed_at"),
+                            dateTime(rs, "approved_at"),
+                            dateTime(rs, "published_at"),
+                            dateTime(rs, "cancelled_at"),
+                            rs.getString("approved_by"),
+                            rs.getString("cancelled_by"),
+                            rs.getString("cancel_reason"),
+                            nullableInt(rs, "score"),
+                            rs.getString("grade_code"),
+                            rs.getBoolean("safety_cap_applied"),
+                            rs.getString("safety_cap_reason"),
+                            rs.getBoolean("consent_granted"),
+                            rs.getBoolean("signature_present"),
+                            rs.getString("created_by"),
+                            dateTime(rs, "created_at"),
+                            dateTime(rs, "updated_at"),
+                            rs.getInt("version"),
+                            nullableInt(rs, "duration_minutes"),
+                            dateTime(rs, "acknowledged_at"),
+                            dateTime(rs, "closed_at"));
 
     private final RowMapper<TemplateVersionRow> TEMPLATE_VERSION_MAPPER = (rs, i) ->
             new TemplateVersionRow(
@@ -1133,11 +1798,23 @@ public class PlatformJobStore {
                     rs.getInt("version_no"), rs.getString("status"),
                     rs.getString("template_status"));
 
-    private final RowMapper<LinkRow> LINK_MAPPER = (rs, i) -> new LinkRow(
-            rs.getString("id"), rs.getString("job_id"), rs.getString("report_version_id"),
-            rs.getString("token_hash"), rs.getString("token_encrypted"), rs.getString("status"),
-            rs.getBoolean("pdf_download_enabled"), dateTime(rs, "activated_at"),
-            dateTime(rs, "revoked_at"), rs.getString("revocation_reason"));
+    private final RowMapper<LinkRow> LINK_MAPPER =
+            (rs, i) ->
+                    new LinkRow(
+                            rs.getString("id"),
+                            rs.getString("job_id"),
+                            rs.getString("report_version_id"),
+                            rs.getString("token_hash"),
+                            rs.getString("token_encrypted"),
+                            "ACTIVE".equals(rs.getString("status"))
+                                            && dateTime(rs, "expires_at") != null
+                                            && !dateTime(rs, "expires_at").isAfter(now())
+                                    ? "REVOKED"
+                                    : rs.getString("status"),
+                            rs.getBoolean("pdf_download_enabled"),
+                            dateTime(rs, "activated_at"),
+                            dateTime(rs, "revoked_at"),
+                            rs.getString("revocation_reason"));
 
     private final RowMapper<DocumentRow> DOCUMENT_MAPPER = (rs, i) -> new DocumentRow(
             rs.getString("id"), rs.getString("report_version_id"),

@@ -12,14 +12,12 @@ import 'package:l10n/ui_strings.dart';
 class ApproveDecision extends StatelessWidget {
   const ApproveDecision({
     required this.reason,
-    required this.safetyCapReason,
     required this.reasonMissing,
     required this.onReasonChanged,
     super.key,
   });
 
   final TextEditingController reason;
-  final TextEditingController safetyCapReason;
   final bool reasonMissing;
   final ValueChanged<String> onReasonChanged;
 
@@ -53,11 +51,6 @@ class ApproveDecision extends StatelessWidget {
                 ),
               ],
               SizedBox(height: spacing.md),
-              WorkshopTextField(
-                key: const Key('jobs-safety-cap-reason'),
-                controller: safetyCapReason,
-                label: t(WorkshopAdminKeys.jobsSafetyCapReason),
-              ),
               SizedBox(height: spacing.md),
               Text(
                 t(WorkshopAdminKeys.jobsRejectHint),

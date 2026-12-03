@@ -32,7 +32,7 @@ class DashboardComposition extends StatelessWidget {
       for (final code in dashboardStatusOrder)
         if (dashboardStatusCount(counts, code) > 0)
           _Slice(
-            label: referenceStatusText(statuses, code),
+            label: referenceStatusText(statuses, code, strings: UiStrings.of(context)),
             count: dashboardStatusCount(counts, code),
             color: dashboardToneColor(referenceStatusTone(statuses, code), ws),
           ),
@@ -52,7 +52,7 @@ class DashboardComposition extends StatelessWidget {
     final legend = <_Legend>[
       for (final code in dashboardStatusOrder)
         _Legend(
-          label: referenceStatusText(statuses, code),
+          label: referenceStatusText(statuses, code, strings: UiStrings.of(context)),
           count: dashboardStatusCount(counts, code),
           color: dashboardToneColor(referenceStatusTone(statuses, code), ws),
         ),

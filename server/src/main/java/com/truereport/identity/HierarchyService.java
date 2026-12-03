@@ -5,14 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.audit.AuditEvent;
 import com.truereport.audit.AuditEventRepository;
 import com.truereport.audit.AuditService;
-import com.truereport.identity.RefreshToken;
-import com.truereport.identity.RefreshTokenRepository;
-import com.truereport.identity.User;
-import com.truereport.identity.UserRepository;
-import com.truereport.identity.UserStatus;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
-import com.truereport.shared.uuid.UuidV7;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -57,17 +51,20 @@ public class HierarchyService {
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
     private final JdbcTemplate jdbc;
+    private final com.truereport.jobs.WorkshopJobAdminService workshopJobs;
 
-    public HierarchyService(WorkshopRepository workshops,
-                            WorkshopMembershipRepository memberships,
-                            UserRepository users,
-                            RefreshTokenRepository refreshTokens,
-                            AccountIdempotencyKeyRepository idempotencyKeys,
-                            AuditEventRepository auditEvents,
-                            AuditService auditService,
-                            PasswordEncoder passwordEncoder,
-                            ObjectMapper objectMapper,
-                            JdbcTemplate jdbc) {
+    public HierarchyService(
+            WorkshopRepository workshops,
+            WorkshopMembershipRepository memberships,
+            UserRepository users,
+            RefreshTokenRepository refreshTokens,
+            AccountIdempotencyKeyRepository idempotencyKeys,
+            AuditEventRepository auditEvents,
+            AuditService auditService,
+            PasswordEncoder passwordEncoder,
+            ObjectMapper objectMapper,
+            JdbcTemplate jdbc,
+            com.truereport.jobs.WorkshopJobAdminService workshopJobs) {
         this.workshops = workshops;
         this.memberships = memberships;
         this.users = users;
@@ -78,6 +75,7 @@ public class HierarchyService {
         this.passwordEncoder = passwordEncoder;
         this.objectMapper = objectMapper;
         this.jdbc = jdbc;
+        this.workshopJobs = workshopJobs;
     }
 
     @Transactional(readOnly = true)
@@ -253,6 +251,7 @@ public class HierarchyService {
 
     @Transactional
     public PlatformAccountDto disableUser(CurrentUser actor, UUID userId, String reason) {
+        if (!actor.isPlatformAdmin()) throw ApiException.forbidden();
         User user = requireUser(userId);
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw ApiException.conflict("ACCOUNT_NOT_ACTIVE", "Account is not active");
@@ -269,10 +268,22 @@ public class HierarchyService {
         }
         user.setStatus(UserStatus.DISABLED);
         users.save(user);
-        memberships.findByUserIdAndStatus(userId, "ACTIVE").forEach(membership -> {
-            membership.setStatus("DISABLED");
-            memberships.save(membership);
-        });
+        memberships
+                .findByUserIdAndStatus(userId, "ACTIVE")
+                .forEach(membership -> {
+                    var locked =
+                            memberships
+                                    .lockForScheduling(membership.getWorkshopId(), userId)
+                                    .orElseThrow(ApiException::notFound);
+                    locked.setStatus("DISABLED");
+                    memberships.saveAndFlush(locked);
+                    if (locked.getRole() == WorkshopRole.TECHNICIAN)
+                        workshopJobs.releaseDisabledAssignments(
+                                actor,
+                                locked.getWorkshopId().toString(),
+                                userId.toString(),
+                                reason == null ? "Account disabled" : reason);
+                });
         revokeSessions(userId);
         audit(actor, primary == null ? null : primary.getWorkshopId(), userId,
                 "ACCOUNT_DISABLED", reason, Map.of("userId", userId.toString()));

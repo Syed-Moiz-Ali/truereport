@@ -13,15 +13,37 @@ public final class TechnicianDtos {
     }
 
     public record JobSummaryDto(
-            String id, String reference, String status, String reviewStatus,
-            String templateVersionId, String templateName,
-            Integer templateVersionNo, String assignedTechnicianId, String customerName,
-            String customerPhone, String customerEmail, String vehicleVin, String vehicleMake,
-            String vehicleModel, Integer vehicleYear, String vehiclePlate, Integer odometerValue,
-            String odometerUnit, String transmission, String fuelType, String vehicleType,
-            String preferredLanguage, String scheduledAt, String startedAt,
-            String assessmentState, int completedItems, int totalItems, int version) {
-    }
+            String id,
+            String reference,
+            String status,
+            String reviewStatus,
+            String templateVersionId,
+            String templateName,
+            Integer templateVersionNo,
+            String assignedTechnicianId,
+            String customerName,
+            String customerPhone,
+            String customerEmail,
+            String vehicleVin,
+            String vehicleMake,
+            String vehicleModel,
+            Integer vehicleYear,
+            String vehiclePlate,
+            Integer odometerValue,
+            String odometerUnit,
+            String transmission,
+            String fuelType,
+            String vehicleType,
+            String preferredLanguage,
+            String scheduledAt,
+            String startedAt,
+            String assessmentState,
+            int completedItems,
+            int totalItems,
+            int version,
+            String assignmentStatus) {}
+
+    public record AssignmentDecisionRequest(Integer version, String reason) {}
 
     public record JobPageDto(
             List<JobSummaryDto> items, int page, int size, long total, int totalPages) {
@@ -102,13 +124,20 @@ public final class TechnicianDtos {
             String label, String instruction, String standardSpec) {
     }
 
+    public record ReviewCommentDto(
+            String itemCode, String comment, int revision, String createdAt) {}
+
     public record ProgressDto(int completed, int total) {
     }
 
     public record ChecklistDto(
-            JobSummaryDto job, PinnedDto pinned, List<CategoryDto> categories,
-            List<ChecklistItemDto> items, ProgressDto progress, Long serverRevision) {
-    }
+            JobSummaryDto job,
+            PinnedDto pinned,
+            List<CategoryDto> categories,
+            List<ChecklistItemDto> items,
+            ProgressDto progress,
+            Long serverRevision,
+            List<ReviewCommentDto> reviewComments) {}
 
     public record AssessmentRequest(
             Integer baseVersion, Long clientRevision, String resultCode, Integer score,

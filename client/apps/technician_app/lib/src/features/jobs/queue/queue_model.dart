@@ -98,6 +98,8 @@ bool isDoneJob(JobSummary job) {
     case 'PENDING_REVIEW':
     case 'APPROVED':
     case 'PUBLISHED':
+    case 'CLOSED':
+    case 'CANCELLED':
     case 'COMPLETED':
     case 'REJECTED':
       return true;

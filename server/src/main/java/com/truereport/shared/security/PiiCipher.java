@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 public class PiiCipher {
 
     private final PiiCrypto crypto;
+    private final PiiCrypto customerIdentityCrypto;
 
     public PiiCipher(@Value("${truereport.pii.keys:}") String keys,
                      @Value("${truereport.pii.active-key-id:v1}") String activeKeyId,
@@ -15,6 +16,10 @@ public class PiiCipher {
         if (this.crypto == null) {
             throw new IllegalStateException("APP_PII_KEYS or APP_ENCRYPTION_KEY is required");
         }
+        this.customerIdentityCrypto = PiiCrypto.fromStrings(null, fallbackKey, "identity");
+        if (this.customerIdentityCrypto == null)
+            throw new IllegalStateException(
+                    "APP_ENCRYPTION_KEY is required for stable private customer grouping");
         PiiStringConverter.register(this);
     }
 
@@ -24,6 +29,19 @@ public class PiiCipher {
 
     public String decrypt(String value) {
         return crypto.decrypt(value);
+    }
+
+    public String searchToken(String workshopId, String field, String value) {
+        return crypto.searchToken(workshopId, field, value);
+    }
+
+    public java.util.List<String> searchTokens(String workshopId, String field, String value) {
+        return crypto.searchTokens(workshopId, field, value);
+    }
+
+    /** Stable across PII data-key rotations; the application's root key rotation requires reindexing. */
+    public String customerNameIdentity(String workshopId, String name) {
+        return customerIdentityCrypto.searchToken(workshopId, "name", name);
     }
 
     public String activeKeyId() {

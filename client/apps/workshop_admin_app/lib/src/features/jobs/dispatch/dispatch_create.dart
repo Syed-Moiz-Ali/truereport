@@ -1,3 +1,4 @@
+import 'package:workshop_admin_app/src/workshop_clock.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -274,6 +275,7 @@ class _DispatchCreateJobState extends ConsumerState<DispatchCreateJob> {
         );
       default:
         return WizardTechnicianStep(
+          durationMinutes: _form.durationMinutes,
           selectedId: _form.technicianId,
           onSelected: (value) => setState(() => _form.technicianId = value),
           preferredLanguage: _form.preferredLanguage,
@@ -290,8 +292,12 @@ class _DispatchCreateJobState extends ConsumerState<DispatchCreateJob> {
   }
 
   Future<void> _pickSchedule() async {
-    final now = DateTime.now();
-    final initial = _form.scheduledAt ?? now.add(const Duration(hours: 1));
+    final now = WorkshopClock.wallTime(
+      DateTime.now().toUtc().toIso8601String(),
+    )!;
+    final initial = _form.scheduledAt == null
+        ? now.add(const Duration(hours: 1))
+        : WorkshopClock.wallTime(_form.scheduledAt!.toIso8601String())!;
     final date = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -310,7 +316,9 @@ class _DispatchCreateJobState extends ConsumerState<DispatchCreateJob> {
     }
     setState(
       () => _form.scheduleAt(
-        DateTime(date.year, date.month, date.day, time.hour, time.minute),
+        WorkshopClock.instantFromWall(
+          DateTime(date.year, date.month, date.day, time.hour, time.minute),
+        ),
       ),
     );
   }

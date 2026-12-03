@@ -159,8 +159,10 @@ class JobSummary {
     required this.completedItems,
     required this.totalItems,
     required this.version,
+    this.assignmentStatus = 'ACCEPTED',
   });
 
+  final String assignmentStatus;
   final String id;
   final String reference;
   final String status;
@@ -219,9 +221,11 @@ class JobSummary {
     completedItems: _int(json['completedItems']),
     totalItems: _int(json['totalItems']),
     version: _int(json['version']),
+    assignmentStatus: _stringOrNull(json['assignmentStatus']) ?? 'ACCEPTED',
   );
 
   Map<String, dynamic> toJson() => {
+    'assignmentStatus': assignmentStatus,
     'id': id,
     'reference': reference,
     'status': status,
@@ -1013,8 +1017,10 @@ class Checklist {
     required this.items,
     required this.progress,
     required this.serverRevision,
+    this.reviewComments = const [],
   });
 
+  final List<Map<String, dynamic>> reviewComments;
   final JobSummary job;
   final PinnedTemplate? pinned;
   final List<Category> categories;
@@ -1031,6 +1037,13 @@ class Checklist {
     items: _mapped(json['items'], ChecklistItem.fromJson),
     progress: ChecklistProgress.fromJson(_map(json['progress'])),
     serverRevision: _int(json['serverRevision']),
+    reviewComments:
+        (json['reviewComments'] is List
+                ? json['reviewComments'] as List
+                : const [])
+            .whereType<Map>()
+            .map((value) => Map<String, dynamic>.from(value))
+            .toList(),
   );
 
   Map<String, dynamic> toJson() => {
@@ -1042,6 +1055,7 @@ class Checklist {
     'items': items.map((item) => item.toJson()).toList(growable: false),
     'progress': progress.toJson(),
     'serverRevision': serverRevision,
+    'reviewComments': reviewComments,
   };
 
   int get completed => progress.completed;
@@ -1724,7 +1738,9 @@ class SyncResult {
   final int jobVersion;
 
   factory SyncResult.fromJson(Map<String, dynamic> json) => SyncResult(
-    applied: _int(json['applied']),
+    applied: json['applied'] is List
+        ? (json['applied'] as List).length
+        : _int(json['applied']),
     conflicts: _mapped(json['conflicts'], Conflict.fromJson),
     jobVersion: _int(json['jobVersion']),
   );

@@ -754,91 +754,6 @@ abstract final class PlatformAdminKeys {
   static const dashboardActionCenterAllLive = UiMessageKey.platformAdmin(
     'dashboard.actionCenter.allLive',
   );
-  static const dashboardConfigCategories = UiMessageKey.platformAdmin(
-    'dashboard.config.categories',
-  );
-  static const dashboardConfigItems = UiMessageKey.platformAdmin(
-    'dashboard.config.items',
-  );
-  static const dashboardConfigTemplates = UiMessageKey.platformAdmin(
-    'dashboard.config.templates',
-  );
-  static const dashboardConfigTitle = UiMessageKey.platformAdmin(
-    'dashboard.config.title',
-  );
-  static const dashboardConfigVersions = UiMessageKey.platformAdmin(
-    'dashboard.config.versions',
-  );
-  static const dashboardDays = UiMessageKey.platformAdmin('dashboard.days');
-  static const dashboardInsightsError = UiMessageKey.platformAdmin(
-    'dashboard.insights.error',
-  );
-  static const dashboardInsightsRetry = UiMessageKey.platformAdmin(
-    'dashboard.insights.retry',
-  );
-  static const dashboardFlowCreated = UiMessageKey.platformAdmin(
-    'dashboard.flow.created',
-  );
-  static const dashboardFlowEmpty = UiMessageKey.platformAdmin(
-    'dashboard.flow.empty',
-  );
-  static const dashboardFlowPublished = UiMessageKey.platformAdmin(
-    'dashboard.flow.published',
-  );
-  static const dashboardFlowSubtitle = UiMessageKey.platformAdmin(
-    'dashboard.flow.subtitle',
-  );
-  static const dashboardFlowTitle = UiMessageKey.platformAdmin(
-    'dashboard.flow.title',
-  );
-  static const dashboardLanguagesDraft = UiMessageKey.platformAdmin(
-    'dashboard.languages.draft',
-  );
-  static const dashboardLanguagesLive = UiMessageKey.platformAdmin(
-    'dashboard.languages.live',
-  );
-  static const dashboardLanguagesReview = UiMessageKey.platformAdmin(
-    'dashboard.languages.review',
-  );
-  static const dashboardLanguagesTitle = UiMessageKey.platformAdmin(
-    'dashboard.languages.title',
-  );
-  static const dashboardLanguagesTranslating = UiMessageKey.platformAdmin(
-    'dashboard.languages.translating',
-  );
-  static const dashboardReportsActiveLinks = UiMessageKey.platformAdmin(
-    'dashboard.reports.activeLinks',
-  );
-  static const dashboardReportsDocumentsFailed = UiMessageKey.platformAdmin(
-    'dashboard.reports.documentsFailed',
-  );
-  static const dashboardReportsDocumentsReady = UiMessageKey.platformAdmin(
-    'dashboard.reports.documentsReady',
-  );
-  static const dashboardReportsExports = UiMessageKey.platformAdmin(
-    'dashboard.reports.exports',
-  );
-  static const dashboardReportsRevokedLinks = UiMessageKey.platformAdmin(
-    'dashboard.reports.revokedLinks',
-  );
-  static const dashboardReportsTitle = UiMessageKey.platformAdmin(
-    'dashboard.reports.title',
-  );
-  static const dashboardReportsVersions = UiMessageKey.platformAdmin(
-    'dashboard.reports.versions',
-  );
-  static const dashboardStatusTitle = UiMessageKey.platformAdmin(
-    'dashboard.status.title',
-  );
-  static const dashboardWorkshopsEmpty = UiMessageKey.platformAdmin(
-    'dashboard.workshops.empty',
-  );
-  static const dashboardWorkshopsJobs = UiMessageKey.platformAdmin(
-    'dashboard.workshops.jobs',
-  );
-  static const dashboardWorkshopsTitle = UiMessageKey.platformAdmin(
-    'dashboard.workshops.title',
-  );
   static const dashboardActionCenterTitle = UiMessageKey.platformAdmin(
     'dashboard.actionCenter.title',
   );
@@ -875,11 +790,48 @@ abstract final class PlatformAdminKeys {
       UiMessageKey.platformAdmin('dashboard.alert.reportsUnpublished.body');
   static const dashboardAlertReportsUnpublishedTitle =
       UiMessageKey.platformAdmin('dashboard.alert.reportsUnpublished.title');
+  static const dashboardConfigCategories = UiMessageKey.platformAdmin(
+    'dashboard.config.categories',
+  );
+  static const dashboardConfigItems = UiMessageKey.platformAdmin(
+    'dashboard.config.items',
+  );
+  static const dashboardConfigTemplates = UiMessageKey.platformAdmin(
+    'dashboard.config.templates',
+  );
+  static const dashboardConfigTitle = UiMessageKey.platformAdmin(
+    'dashboard.config.title',
+  );
+  static const dashboardConfigVersions = UiMessageKey.platformAdmin(
+    'dashboard.config.versions',
+  );
+  static const dashboardDays = UiMessageKey.platformAdmin('dashboard.days');
+  static const dashboardFlowCreated = UiMessageKey.platformAdmin(
+    'dashboard.flow.created',
+  );
+  static const dashboardFlowEmpty = UiMessageKey.platformAdmin(
+    'dashboard.flow.empty',
+  );
+  static const dashboardFlowPublished = UiMessageKey.platformAdmin(
+    'dashboard.flow.published',
+  );
+  static const dashboardFlowSubtitle = UiMessageKey.platformAdmin(
+    'dashboard.flow.subtitle',
+  );
+  static const dashboardFlowTitle = UiMessageKey.platformAdmin(
+    'dashboard.flow.title',
+  );
   static const dashboardHealthSummaryMultiple = UiMessageKey.platformAdmin(
     'dashboard.healthSummary.multiple',
   );
   static const dashboardHealthSummarySingle = UiMessageKey.platformAdmin(
     'dashboard.healthSummary.single',
+  );
+  static const dashboardInsightsError = UiMessageKey.platformAdmin(
+    'dashboard.insights.error',
+  );
+  static const dashboardInsightsRetry = UiMessageKey.platformAdmin(
+    'dashboard.insights.retry',
   );
   static const dashboardKpiChecklistIssuesCount = UiMessageKey.platformAdmin(
     'dashboard.kpi.checklist.issuesCount',
@@ -901,6 +853,21 @@ abstract final class PlatformAdminKeys {
   );
   static const dashboardKpiReviewsPendingCount = UiMessageKey.platformAdmin(
     'dashboard.kpi.reviews.pendingCount',
+  );
+  static const dashboardLanguagesDraft = UiMessageKey.platformAdmin(
+    'dashboard.languages.draft',
+  );
+  static const dashboardLanguagesLive = UiMessageKey.platformAdmin(
+    'dashboard.languages.live',
+  );
+  static const dashboardLanguagesReview = UiMessageKey.platformAdmin(
+    'dashboard.languages.review',
+  );
+  static const dashboardLanguagesTitle = UiMessageKey.platformAdmin(
+    'dashboard.languages.title',
+  );
+  static const dashboardLanguagesTranslating = UiMessageKey.platformAdmin(
+    'dashboard.languages.translating',
   );
   static const dashboardNeedsAttentionChecklistIssues =
       UiMessageKey.platformAdmin('dashboard.needsAttention.checklistIssues');
@@ -942,6 +909,27 @@ abstract final class PlatformAdminKeys {
   static const dashboardQuickActionsViewHealthDesc = UiMessageKey.platformAdmin(
     'dashboard.quickActions.viewHealthDesc',
   );
+  static const dashboardReportsActiveLinks = UiMessageKey.platformAdmin(
+    'dashboard.reports.activeLinks',
+  );
+  static const dashboardReportsDocumentsFailed = UiMessageKey.platformAdmin(
+    'dashboard.reports.documentsFailed',
+  );
+  static const dashboardReportsDocumentsReady = UiMessageKey.platformAdmin(
+    'dashboard.reports.documentsReady',
+  );
+  static const dashboardReportsExports = UiMessageKey.platformAdmin(
+    'dashboard.reports.exports',
+  );
+  static const dashboardReportsRevokedLinks = UiMessageKey.platformAdmin(
+    'dashboard.reports.revokedLinks',
+  );
+  static const dashboardReportsTitle = UiMessageKey.platformAdmin(
+    'dashboard.reports.title',
+  );
+  static const dashboardReportsVersions = UiMessageKey.platformAdmin(
+    'dashboard.reports.versions',
+  );
   static const dashboardSnapshotTitle = UiMessageKey.platformAdmin(
     'dashboard.snapshot.title',
   );
@@ -956,6 +944,18 @@ abstract final class PlatformAdminKeys {
   );
   static const dashboardStatusHealthySubtitle = UiMessageKey.platformAdmin(
     'dashboard.status.healthySubtitle',
+  );
+  static const dashboardStatusTitle = UiMessageKey.platformAdmin(
+    'dashboard.status.title',
+  );
+  static const dashboardWorkshopsEmpty = UiMessageKey.platformAdmin(
+    'dashboard.workshops.empty',
+  );
+  static const dashboardWorkshopsJobs = UiMessageKey.platformAdmin(
+    'dashboard.workshops.jobs',
+  );
+  static const dashboardWorkshopsTitle = UiMessageKey.platformAdmin(
+    'dashboard.workshops.title',
   );
   static const dialogCategoryEditTitle = UiMessageKey.platformAdmin(
     'dialog.category.edit.title',
@@ -1455,6 +1455,15 @@ abstract final class PlatformAdminKeys {
     'help.step.measurements',
   );
   static const helpStepReview = UiMessageKey.platformAdmin('help.step.review');
+  static const jobsAcknowledge = UiMessageKey.platformAdmin('jobsAcknowledge');
+  static const jobsClose = UiMessageKey.platformAdmin('jobsClose');
+  static const jobsHistory = UiMessageKey.platformAdmin('jobsHistory');
+  static const jobsReceiptReason = UiMessageKey.platformAdmin(
+    'jobsReceiptReason',
+  );
+  static const jobsStatusClosed = UiMessageKey.platformAdmin(
+    'jobsStatusClosed',
+  );
   static const kpiChecklistHealth = UiMessageKey.platformAdmin(
     'kpi.checklist.health',
   );
@@ -2426,13 +2435,13 @@ abstract final class PlatformAdminKeys {
       UiMessageKey.platformAdmin('page.translationReview.bulkApproveCount');
   static const pageTranslationReviewBulkApproveCountUi =
       UiMessageKey.platformAdmin('page.translationReview.bulkApproveCountUi');
-  static const pageTranslationReviewBulkApproveCountWithSkipped =
-      UiMessageKey.platformAdmin(
-        'page.translationReview.bulkApproveCountWithSkipped',
-      );
   static const pageTranslationReviewBulkApproveCountUiWithSkipped =
       UiMessageKey.platformAdmin(
         'page.translationReview.bulkApproveCountUiWithSkipped',
+      );
+  static const pageTranslationReviewBulkApproveCountWithSkipped =
+      UiMessageKey.platformAdmin(
+        'page.translationReview.bulkApproveCountWithSkipped',
       );
   static const pageTranslationReviewBulkApproveEmpty =
       UiMessageKey.platformAdmin('page.translationReview.bulkApproveEmpty');

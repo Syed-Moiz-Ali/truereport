@@ -96,9 +96,18 @@ public final class WorkshopJobDtos {
             String updatedAt,
             int version,
             List<AllowedActionDto> allowedActions,
-            List<String> warnings
-    ) {
-    }
+            List<String> warnings,
+            Integer durationMinutes,
+            String acknowledgedAt,
+            String closedAt) {}
+
+    public record HistoryEventDto(
+            String fromStatus,
+            String toStatus,
+            String actorId,
+            String actorName,
+            String occurredAt,
+            String reason) {}
 
     public record JobPageDto(
             List<JobDto> items,
@@ -119,9 +128,8 @@ public final class WorkshopJobDtos {
             long published,
             long rejected,
             long cancelled,
-            long total
-    ) {
-    }
+            long total,
+            long closed) {}
 
     public record CreateJobRequest(
             String templateVersionId,
@@ -140,8 +148,46 @@ public final class WorkshopJobDtos {
             String preferredLanguage,
             String scheduledAt,
             String assignedTechnicianId,
-            Boolean consentGranted
-    ) {
+            Boolean consentGranted,
+            Integer durationMinutes) {
+        public CreateJobRequest(
+                String templateVersionId,
+                String customerName,
+                String customerPhone,
+                String customerEmail,
+                String vehicleVin,
+                String vehicleMake,
+                String vehicleModel,
+                Integer vehicleYear,
+                String vehiclePlate,
+                Integer odometerValue,
+                String odometerUnit,
+                String transmission,
+                String fuelType,
+                String preferredLanguage,
+                String scheduledAt,
+                String assignedTechnicianId,
+                Boolean consentGranted) {
+            this(
+                    templateVersionId,
+                    customerName,
+                    customerPhone,
+                    customerEmail,
+                    vehicleVin,
+                    vehicleMake,
+                    vehicleModel,
+                    vehicleYear,
+                    vehiclePlate,
+                    odometerValue,
+                    odometerUnit,
+                    transmission,
+                    fuelType,
+                    preferredLanguage,
+                    scheduledAt,
+                    assignedTechnicianId,
+                    consentGranted,
+                    null);
+        }
     }
 
     public record UpdateJobRequest(
@@ -192,10 +238,15 @@ public final class WorkshopJobDtos {
     ) {
     }
 
-    public record JobConsentRequest(
-            Boolean consentGranted,
-            String reason
-    ) {
+    public record RescheduleJobRequest(
+            String scheduledAt, String reason, Integer version, Integer durationMinutes) {}
+
+    public record UnassignJobRequest(String reason, Integer version) {}
+
+    public record JobConsentRequest(Boolean consentGranted, String reason, Integer version) {
+        public JobConsentRequest(Boolean consentGranted, String reason) {
+            this(consentGranted, reason, null);
+        }
     }
 
     public record CancelJobRequest(
@@ -211,9 +262,17 @@ public final class WorkshopJobDtos {
             String assignedBy,
             String assignedAt,
             String unassignedAt,
-            String reason
-    ) {
-    }
+            String reason,
+            String endReason) {}
+
+    public record ReviewEvidenceDto(
+            String id,
+            String type,
+            String status,
+            String mime,
+            String contentUrl,
+            String captionEn,
+            String captionAr) {}
 
     public record ReviewFindingDto(
             String itemVersionId,
@@ -225,9 +284,27 @@ public final class WorkshopJobDtos {
             int evidenceVideos,
             boolean signaturePresent,
             String completedAt,
-            String issueValuesJson
-    ) {
-    }
+            String issueValuesJson,
+            List<ReviewEvidenceDto> evidence,
+            String notesEn,
+            String notesAr) {}
+
+    public record SubmissionFindingDto(
+            String itemCode,
+            String resultCode,
+            Integer score,
+            String notesEn,
+            String notesAr,
+            Object issueValues,
+            Object measurements) {}
+
+    public record SubmissionDto(
+            int revision,
+            String snapshotHash,
+            String submittedBy,
+            String submittedAt,
+            Object score,
+            List<SubmissionFindingDto> findings) {}
 
     public record ReviewDto(
             String jobId,
@@ -243,10 +320,10 @@ public final class WorkshopJobDtos {
     }
 
     public record ChecklistItemDto(
-            String code,
-            boolean passed,
-            String messageEn
-    ) {
+            String code, boolean passed, String messageEn, String messageAr) {
+        public ChecklistItemDto(String code, boolean passed, String messageEn) {
+            this(code, passed, messageEn, null);
+        }
     }
 
     public record PublishChecklistDto(
@@ -273,10 +350,13 @@ public final class WorkshopJobDtos {
     ) {
     }
 
+    public record ItemReviewComment(String itemCode, String comment) {}
+
     public record RejectJobRequest(
-            String reason,
-            Integer version
-    ) {
+            String reason, Integer version, List<ItemReviewComment> itemComments) {
+        public RejectJobRequest(String reason, Integer version) {
+            this(reason, version, List.of());
+        }
     }
 
     public record PublishJobRequest(

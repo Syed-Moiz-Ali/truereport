@@ -2,6 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workshop_admin_app/src/workshop_clock.dart';
 
 void main() {
+  test('Dubai booking picker converts midnight correctly regardless of device zone', () {
+    final instant = WorkshopClock.instantFromWall(DateTime(2026, 12, 4, 0, 15));
+    expect(instant.toIso8601String(), '2026-12-03T20:15:00.000Z');
+    final wall = WorkshopClock.wallTime(instant.toIso8601String())!;
+    expect(
+      [wall.year, wall.month, wall.day, wall.hour, wall.minute],
+      [2026, 12, 4, 0, 15],
+    );
+  });
+
   group('WorkshopClock.hasOffset', () {
     test('detects Z and numeric offsets', () {
       expect(WorkshopClock.hasOffset('2026-11-18T10:00Z'), isTrue);

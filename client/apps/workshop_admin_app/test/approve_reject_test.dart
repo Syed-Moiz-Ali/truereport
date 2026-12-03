@@ -23,6 +23,20 @@ class _ThrowingAdminApi implements AdminApi {
   );
 }
 
+class _RecordingApprovalApi extends _ThrowingAdminApi {
+  int approvals = 0;
+  @override
+  Future<CleanJob> approveJob(
+    String jobId, {
+    String? reason,
+    String? safetyCapReason,
+    int? version,
+  }) async {
+    approvals++;
+    return _job;
+  }
+}
+
 const CleanJob _job = CleanJob(
   id: 'job-1',
   reference: 'JOB-B4-001',
@@ -84,6 +98,56 @@ void main() {
     });
   });
   tearDownAll(clearRemoteEnglish);
+
+  testWidgets('Approval reaches API without publication consent', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = _RecordingApprovalApi();
+    final noConsent = CleanJob.fromJson({
+      'id': 'job-1',
+      'reference': 'QA',
+      'status': 'PENDING_REVIEW',
+      'version': 3,
+      'consentGranted': false,
+    });
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adminApiProvider.overrideWithValue(api),
+          cleanJobProvider.overrideWith((ref, id) async => noConsent),
+          jobReviewProvider.overrideWith((ref, id) async => _review),
+          publishChecklistProvider.overrideWith(
+            (ref, id) async => PublishChecklist.fromJson({
+              'jobId': 'job-1',
+              'ready': false,
+              'consentGranted': false,
+              'items': [
+                {'code': 'CONSENT_GRANTED', 'passed': false},
+                {'code': 'TRANSLATIONS_REVIEWED', 'passed': false},
+                {'code': 'DOCUMENTS_QUEUED', 'passed': false},
+                {'code': 'EVIDENCE_VERIFIED', 'passed': true},
+              ],
+            }),
+          ),
+          enumsProvider.overrideWith(
+            (ref, code) async => const <ReferenceRecord>[],
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const ApproveIssuePage(jobId: 'job-1'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('jobs-approve-button')));
+    await tester.pumpAndSettle();
+    expect(api.approvals, 1);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('Reject with an empty reason marks the note, no API call', (
     tester,

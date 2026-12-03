@@ -99,3 +99,14 @@ final notificationsProvider = FutureProvider.autoDispose
     .family<List<WorkshopNotification>, bool>((ref, unreadOnly) {
       return ref.watch(adminApiProvider).notifications(unreadOnly: unreadOnly);
     });
+
+final jobHistoryPageProvider = FutureProvider.autoDispose
+    .family<List<JobHistoryEvent>, ({String jobId, int page})>(
+      (ref, query) =>
+          ref.watch(adminApiProvider).jobHistory(query.jobId, page: query.page),
+    );
+
+final jobSubmissionsProvider = FutureProvider.autoDispose
+    .family<List<SubmissionRevision>, String>(
+      (ref, jobId) => ref.watch(adminApiProvider).jobSubmissions(jobId),
+    );

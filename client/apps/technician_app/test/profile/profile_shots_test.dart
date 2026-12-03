@@ -94,6 +94,8 @@ const Map<String, String> _bundle = <String, String>{
   'technicianOfflineQueued': 'Saved on this phone. It will sync when online.',
   'technicianSyncOffline': 'Offline',
   'settingsLanguage': 'Language',
+  'jobsNotificationsTab': 'Notifications',
+  'jobsNotificationsTitle': 'Notification center',
   'signOut': 'Sign out',
   'technicianSignOutBody': 'You will need to sign in again to open your queue.',
   'appTitle': 'TrueReport',

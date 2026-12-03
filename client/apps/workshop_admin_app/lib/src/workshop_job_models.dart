@@ -4,6 +4,8 @@
 /// normalised so an older or partially populated server cannot crash a screen.
 library;
 
+import 'dart:convert';
+
 import 'package:domain/domain.dart';
 
 String _string(dynamic value, {String fallback = ''}) =>
@@ -258,6 +260,10 @@ class CleanJob {
     required this.safetyCapApplied,
     required this.safetyCapReason,
     required this.consentGranted,
+    this.signaturePresent = false,
+    this.durationMinutes,
+    this.acknowledgedAt,
+    this.closedAt,
     required this.createdAt,
     required this.updatedAt,
     required this.version,
@@ -265,6 +271,9 @@ class CleanJob {
     this.warnings = const <String>[],
   });
 
+  final String? acknowledgedAt;
+  final String? closedAt;
+  final int? durationMinutes;
   final String id;
   final String reference;
   final String status;
@@ -302,6 +311,7 @@ class CleanJob {
   final bool safetyCapApplied;
   final String? safetyCapReason;
   final bool consentGranted;
+  final bool signaturePresent;
   final String? createdAt;
   final String? updatedAt;
   final int? version;
@@ -390,6 +400,10 @@ class CleanJob {
     safetyCapApplied: safetyCapApplied ?? this.safetyCapApplied,
     safetyCapReason: safetyCapReason ?? this.safetyCapReason,
     consentGranted: consentGranted ?? this.consentGranted,
+    signaturePresent: signaturePresent,
+    durationMinutes: durationMinutes,
+    acknowledgedAt: acknowledgedAt,
+    closedAt: closedAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     version: version ?? this.version,
@@ -435,6 +449,10 @@ class CleanJob {
     safetyCapApplied: _bool(json['safetyCapApplied']),
     safetyCapReason: _stringOrNull(json['safetyCapReason']),
     consentGranted: _bool(json['consentGranted']),
+    signaturePresent: _bool(json['signaturePresent']),
+    durationMinutes: _intOrNull(json['durationMinutes']),
+    acknowledgedAt: _stringOrNull(json['acknowledgedAt']),
+    closedAt: _stringOrNull(json['closedAt']),
     createdAt: _stringOrNull(json['createdAt']),
     updatedAt: _stringOrNull(json['updatedAt']),
     version: _intOrNull(json['version']),
@@ -482,6 +500,7 @@ class CleanJobCounts {
     required this.rejected,
     required this.cancelled,
     required this.total,
+    this.closed = 0,
   });
 
   final int draft;
@@ -494,6 +513,7 @@ class CleanJobCounts {
   final int rejected;
   final int cancelled;
   final int total;
+  final int closed;
 
   factory CleanJobCounts.fromJson(Map<String, dynamic> json) => CleanJobCounts(
     draft: _int(json['draft']),
@@ -506,6 +526,7 @@ class CleanJobCounts {
     rejected: _int(json['rejected']),
     cancelled: _int(json['cancelled']),
     total: _int(json['total']),
+    closed: _int(json['closed']),
   );
 }
 
@@ -517,6 +538,7 @@ class JobAssignment {
     required this.assignedAt,
     required this.unassignedAt,
     required this.reason,
+    this.endReason,
   });
 
   final String id;
@@ -525,6 +547,7 @@ class JobAssignment {
   final String? assignedAt;
   final String? unassignedAt;
   final String? reason;
+  final String? endReason;
 
   factory JobAssignment.fromJson(Map<String, dynamic> json) => JobAssignment(
     id: _string(json['id']),
@@ -533,7 +556,62 @@ class JobAssignment {
     assignedAt: _stringOrNull(json['assignedAt']),
     unassignedAt: _stringOrNull(json['unassignedAt']),
     reason: _stringOrNull(json['reason']),
+    endReason: _stringOrNull(json['endReason']),
   );
+}
+
+class JobHistoryEvent {
+  const JobHistoryEvent({
+    required this.fromStatus,
+    required this.toStatus,
+    required this.actorName,
+    required this.occurredAt,
+    required this.reason,
+  });
+  final String? fromStatus;
+  final String toStatus;
+  final String? actorName;
+  final String? occurredAt;
+  final String? reason;
+  factory JobHistoryEvent.fromJson(Map<String, dynamic> json) =>
+      JobHistoryEvent(
+        fromStatus: _stringOrNull(json['fromStatus']),
+        toStatus: _string(json['toStatus']),
+        actorName: _stringOrNull(json['actorName']),
+        occurredAt: _stringOrNull(json['occurredAt']),
+        reason: _stringOrNull(json['reason']),
+      );
+}
+
+Map<String, dynamic> _reviewIssueValues(dynamic raw) {
+  dynamic value = raw;
+  if (value is String) {
+    try {
+      value = jsonDecode(value);
+    } on FormatException {
+      return {};
+    }
+  }
+  if (value is Map) return Map<String, dynamic>.from(value);
+  if (value is List) {
+    final result = <String, dynamic>{};
+    for (final entry in value.whereType<Map>()) {
+      final key = [
+        entry['fieldCode'],
+        entry['valueIndex'],
+      ].where((v) => v != null && v.toString().isNotEmpty).join(' / ');
+      final fieldValue =
+          entry['optionValueCode'] ??
+          entry['numericValue'] ??
+          entry['textValue'];
+      result[key] = [
+        fieldValue,
+        entry['unitCode'],
+      ].where((v) => v != null).join(' ');
+    }
+    return result;
+  }
+  return {};
 }
 
 class ReviewFinding {
@@ -548,8 +626,12 @@ class ReviewFinding {
     required this.signaturePresent,
     required this.completedAt,
     required this.issueValues,
+    this.notesEn,
+    this.notesAr,
   });
 
+  final String? notesEn;
+  final String? notesAr;
   final String itemVersionId;
   final String stableCode;
   final String label;
@@ -562,16 +644,28 @@ class ReviewFinding {
   final Map<String, dynamic> issueValues;
 
   factory ReviewFinding.fromJson(Map<String, dynamic> json) => ReviewFinding(
+    notesEn: _stringOrNull(json['notesEn']),
+    notesAr: _stringOrNull(json['notesAr']),
     itemVersionId: _string(json['itemVersionId']),
     stableCode: _string(json['stableCode']),
     label: _string(json['label'] ?? json['labelEn']),
     resultCode: _stringOrNull(json['resultCode']),
     score: _intOrNull(json['score']),
-    evidencePhotos: _list(json['evidencePhotos']),
-    evidenceVideos: _list(json['evidenceVideos']),
+    evidencePhotos: json['evidence'] is List
+        ? _list(json['evidence'])
+              .where((e) => e is Map && e['type'] == 'PHOTO')
+              .toList()
+        : _list(json['evidencePhotos']),
+    evidenceVideos: json['evidence'] is List
+        ? _list(json['evidence'])
+              .where((e) => e is Map && e['type'] == 'VIDEO')
+              .toList()
+        : _list(json['evidenceVideos']),
     signaturePresent: _bool(json['signaturePresent']),
     completedAt: _stringOrNull(json['completedAt']),
-    issueValues: _map(json['issueValues']),
+    issueValues: _reviewIssueValues(
+      json['issueValues'] ?? json['issueValuesJson'],
+    ),
   );
 }
 
@@ -834,8 +928,12 @@ class NewCleanJob {
     this.scheduledAt,
     this.assignedTechnicianId,
     this.consentGranted = false,
+    this.idempotencyKey,
+    this.durationMinutes,
   });
 
+  final int? durationMinutes;
+  final String? idempotencyKey;
   final String templateVersionId;
   final String customerName;
   final String customerPhone;
@@ -857,6 +955,7 @@ class NewCleanJob {
   final bool consentGranted;
 
   Map<String, dynamic> toJson() => {
+    'durationMinutes': durationMinutes,
     'templateVersionId': templateVersionId,
     'customerName': customerName,
     'customerPhone': customerPhone,
@@ -1231,4 +1330,34 @@ class WorkshopDashboard {
             .map(DashboardActivity.fromJson)
             .toList(growable: false),
       );
+}
+
+class SubmissionRevision {
+  const SubmissionRevision({
+    required this.revision,
+    required this.hash,
+    required this.submittedAt,
+    required this.score,
+    required this.grade,
+    required this.findings,
+  });
+  final int revision;
+  final String hash;
+  final String submittedAt;
+  final int? score;
+  final String? grade;
+  final List<Map<String, dynamic>> findings;
+  factory SubmissionRevision.fromJson(Map<String, dynamic> json) {
+    final score = json['score'] as Map? ?? const {};
+    return SubmissionRevision(
+      revision: (json['revision'] as num).toInt(),
+      hash: _string(json['snapshotHash']),
+      submittedAt: _string(json['submittedAt']),
+      score: (score['score'] as num?)?.toInt(),
+      grade: score['grade'] as String?,
+      findings: (json['findings'] as List? ?? const [])
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .toList(),
+    );
+  }
 }

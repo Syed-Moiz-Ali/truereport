@@ -12,8 +12,9 @@ import 'evidence_validation.dart';
 /// still too large; the caller then surfaces the normal too-large validation
 /// instead of uploading something the tunnel/proxy will reject with a 413.
 Future<Uint8List?> compressVideoForUpload(String path) async {
+  // Start at 540p @ 30fps so a 10s phone clip compresses in one fast pass
+  // instead of burning 20-30s on a 720p pass that still exceeds 15 MB.
   const qualities = <VideoQuality>[
-    VideoQuality.Res1280x720Quality,
     VideoQuality.Res960x540Quality,
     VideoQuality.Res640x480Quality,
   ];
@@ -24,17 +25,26 @@ Future<Uint8List?> compressVideoForUpload(String path) async {
         quality: quality,
         deleteOrigin: false,
         includeAudio: true,
-      );
+        frameRate: 30,
+      ).timeout(const Duration(seconds: 35));
       final compressedPath = info?.path;
       if (compressedPath == null || compressedPath.isEmpty) {
         continue;
       }
-      final bytes = await File(compressedPath).readAsBytes();
+      final file = File(compressedPath);
+      final bytes = await file.readAsBytes();
+      try {
+        if (await file.exists()) {
+          await file.delete();
+        }
+      } on Object {
+        // Best-effort temp cleanup.
+      }
       if (bytes.length <= maxVideoBytes) {
         return bytes;
       }
     } on Object {
-      // Unsupported codecs or a cancelled native job: try the next preset,
+      // Unsupported codecs, timeout, or cancelled native job: try next preset,
       // then fall back to the size validation.
     }
   }

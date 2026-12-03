@@ -18,7 +18,7 @@ import 'package:workshop_admin_app/src/models.dart';
 /// facts and the password/lifecycle work in a 5/4 split.
 ///
 /// Everything rendered comes from `StaffMember` (name, role, status, masked
-/// email) � no counters, shifts or sign-in history are invented. Actions write
+/// email) — no counters, shifts or sign-in history are invented. Actions write
 /// through the calls this app already holds: `disableUser`, `reactivateUser`
 /// and `resetTechnicianPassword`.
 class StaffMemberPage extends ConsumerStatefulWidget {
@@ -49,11 +49,7 @@ class _StaffMemberPageState extends ConsumerState<StaffMemberPage> {
     required String reason,
   }) async {
     final api = ref.read(adminApiProvider);
-    if (deactivate) {
-      await api.disableUser(member.userId, reason);
-    } else {
-      await api.reactivateUser(member.userId, reason);
-    }
+    await api.setTechnicianEnabled(member.userId, !deactivate, reason);
     ref.invalidate(staffProvider);
   }
 
@@ -246,11 +242,13 @@ class _StaffMemberPageState extends ConsumerState<StaffMemberPage> {
                             )
                           : const SizedBox.shrink(),
                     ),
-                    StaffCredentialsSection(
-                      key: _credentialsKey,
-                      highlighted: _highlightReset,
-                      onSubmit: (password) => _resetPassword(member, password),
-                    ),
+                    if (member.role == 'TECHNICIAN')
+                      StaffCredentialsSection(
+                        key: _credentialsKey,
+                        highlighted: _highlightReset,
+                        onSubmit: (password) =>
+                            _resetPassword(member, password),
+                      ),
                   ],
                 ),
               ),
@@ -295,7 +293,7 @@ class _StaffMemberPageState extends ConsumerState<StaffMemberPage> {
                   style: ws.meta.copyWith(color: ws.muted),
                 ),
                 Text(
-                  '�\u00A0${member.emailMasked}',
+                  member.emailMasked,
                   textDirection: TextDirection.ltr,
                   style: ws.meta.copyWith(color: ws.ink),
                 ),
@@ -410,6 +408,7 @@ class _StaffMemberPageState extends ConsumerState<StaffMemberPage> {
   }
 
   Widget _actions(StaffMember member) {
+    if (member.role != 'TECHNICIAN') return const SizedBox.shrink();
     final t = UiStrings.of(context);
     final active = member.status == 'ACTIVE';
     final disabled = member.status == 'DISABLED';

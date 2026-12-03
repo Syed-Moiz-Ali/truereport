@@ -77,7 +77,9 @@ const int minPhotoWidth = 640;
 const int minPhotoHeight = 480;
 
 const int minVideoDurationMs = 5000;
-const int maxVideoDurationMs = 10000;
+// Native camera pickers cap at 10s, but MP4 muxers routinely write 10.05-10.9s
+// due to keyframe/audio frame alignment.
+const int maxVideoDurationMs = 11000;
 
 bool isSha256Hex(String value) => RegExp(r'^[0-9a-f]{64}$').hasMatch(value);
 

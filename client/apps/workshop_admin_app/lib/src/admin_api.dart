@@ -33,6 +33,12 @@ abstract class AdminApi {
     String newPassword,
   );
 
+  Future<StaffMember> setTechnicianEnabled(
+    String userId,
+    bool enabled,
+    String reason,
+  );
+
   Future<PlatformAccount> disableUser(String userId, String reason);
 
   Future<PlatformAccount> reactivateUser(String userId, String reason);
@@ -224,6 +230,14 @@ abstract class AdminApi {
   Future<CleanJob> cleanJob(String id);
 
   Future<CleanJob> createCleanJob(NewCleanJob job);
+  Future<CleanJob> rescheduleCleanJob(
+    String jobId,
+    String? scheduledAt,
+    String reason,
+    int version,
+    int durationMinutes,
+  );
+  Future<CleanJob> unassignCleanJob(String jobId, String reason, int version);
 
   Future<CleanJob> updateCleanJob(String id, UpdateCleanJob job);
 
@@ -247,6 +261,12 @@ abstract class AdminApi {
 
   Future<JobReview> jobReview(String jobId);
 
+  Future<List<SubmissionRevision>> jobSubmissions(String jobId);
+
+  Future<List<int>> reviewEvidenceBytes(String jobId, String evidenceId);
+
+  Future<List<int>> jobSignatureBytes(String jobId);
+
   Future<PublishChecklist> publishChecklist(String jobId);
 
   Future<CleanJob> approveJob(
@@ -256,7 +276,17 @@ abstract class AdminApi {
     int? version,
   });
 
-  Future<CleanJob> rejectJob(String jobId, String reason, {int? version});
+  Future<CleanJob> rejectJob(
+    String jobId,
+    String reason, {
+    int? version,
+    Map<String, String> itemComments = const {},
+  });
+
+  Future<CleanJob> reopenJob(String jobId, String reason, {int? version});
+  Future<CleanJob> recordJobReceipt(String jobId, String reason, int version);
+  Future<CleanJob> closeJob(String jobId, String reason, int version);
+  Future<List<JobHistoryEvent>> jobHistory(String jobId, {int page = 0});
 
   Future<PublicLink> publishJob(String jobId, {bool? pdfDownloadEnabled});
 
@@ -414,6 +444,7 @@ class HttpAdminApi implements AdminApi {
 
   final ApiClient _api;
   final ApiEndpoints _endpoints;
+  final Map<String, String> _publishRetryKeys = {};
 
   @override
   Future<HierarchyResponse> hierarchy({
@@ -502,6 +533,20 @@ class HttpAdminApi implements AdminApi {
       body: {'newPassword': newPassword},
     );
     return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<StaffMember> setTechnicianEnabled(
+    String userId,
+    bool enabled,
+    String reason,
+  ) async {
+    final action = enabled ? 'reactivate' : 'disable';
+    final data = await _api.postDynamic(
+      '${_endpoints.workshopStaff.replaceFirst('/staff', '/technicians')}/$userId/$action',
+      body: {'reason': reason},
+    );
+    return StaffMember.fromJson(data as Map<String, dynamic>);
   }
 
   @override
@@ -904,9 +949,7 @@ class HttpAdminApi implements AdminApi {
 
   @override
   Future<TemplateDetail> cloneTemplate(String id) async {
-    final data = await _api.postDynamic(
-      _endpoints.cloneWorkshopTemplate(id),
-    );
+    final data = await _api.postDynamic(_endpoints.cloneWorkshopTemplate(id));
     return TemplateDetail.fromJson(data as Map<String, dynamic>);
   }
 
@@ -1129,10 +1172,45 @@ class HttpAdminApi implements AdminApi {
   }
 
   @override
+  Future<CleanJob> rescheduleCleanJob(
+    String jobId,
+    String? scheduledAt,
+    String reason,
+    int version,
+    int durationMinutes,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints
+          .workshopJobReview(jobId)
+          .replaceFirst('/review', '/reschedule'),
+      body: {
+        'scheduledAt': scheduledAt,
+        'reason': reason,
+        'version': version,
+        'durationMinutes': durationMinutes,
+      },
+    );
+    return CleanJob.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<CleanJob> unassignCleanJob(
+    String jobId,
+    String reason,
+    int version,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints.workshopJobReview(jobId).replaceFirst('/review', '/unassign'),
+      body: {'reason': reason, 'version': version},
+    );
+    return CleanJob.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
   Future<CleanJob> createCleanJob(NewCleanJob job) async {
     final data = await _api.postDynamic(
       _endpoints.workshopCleanJobs,
-      headers: {'Idempotency-Key': const Uuid().v7()},
+      headers: {'Idempotency-Key': job.idempotencyKey ?? const Uuid().v7()},
       body: job.toJson(),
     );
     return CleanJob.fromJson(data as Map<String, dynamic>);
@@ -1208,10 +1286,39 @@ class HttpAdminApi implements AdminApi {
   }
 
   @override
+  Future<List<SubmissionRevision>> jobSubmissions(String jobId) async {
+    final data = await _api.getDynamic(
+      _endpoints
+          .workshopJobReview(jobId)
+          .replaceFirst('/review', '/submissions'),
+    );
+    return (data as List)
+        .map(
+          (row) => SubmissionRevision.fromJson(
+            Map<String, dynamic>.from(row as Map),
+          ),
+        )
+        .toList();
+  }
+
+  @override
   Future<JobReview> jobReview(String jobId) async {
     final data = await _api.getDynamic(_endpoints.workshopJobReview(jobId));
     return JobReview.fromJson(data as Map<String, dynamic>);
   }
+
+  @override
+  Future<List<int>> reviewEvidenceBytes(
+    String jobId,
+    String evidenceId,
+  ) => _api.getBytes(
+    '${_endpoints.workshopJobReview(jobId).replaceFirst('/review', '')}/evidence/$evidenceId/content',
+  );
+
+  @override
+  Future<List<int>> jobSignatureBytes(String jobId) => _api.getBytes(
+    '${_endpoints.workshopJobReview(jobId).replaceFirst('/review', '')}/signature/content',
+  );
 
   @override
   Future<PublishChecklist> publishChecklist(String jobId) async {
@@ -1230,7 +1337,7 @@ class HttpAdminApi implements AdminApi {
   }) async {
     final data = await _api.postDynamic(
       _endpoints.workshopJobApprove(jobId),
-      headers: {'Idempotency-Key': const Uuid().v7()},
+      headers: {'Idempotency-Key': 'approve:$jobId:$version'},
       body: {
         'reason': reason,
         'safetyCapReason': safetyCapReason,
@@ -1245,9 +1352,70 @@ class HttpAdminApi implements AdminApi {
     String jobId,
     String reason, {
     int? version,
+    Map<String, String> itemComments = const {},
   }) async {
     final data = await _api.postDynamic(
       _endpoints.workshopJobReject(jobId),
+      body: {
+        'reason': reason,
+        'version': version,
+        'itemComments': itemComments.entries
+            .where((entry) => entry.value.trim().isNotEmpty)
+            .map(
+              (entry) => {'itemCode': entry.key, 'comment': entry.value.trim()},
+            )
+            .toList(),
+      },
+    );
+    return CleanJob.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<CleanJob> recordJobReceipt(
+    String jobId,
+    String reason,
+    int version,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints
+          .workshopJobReview(jobId)
+          .replaceFirst('/review', '/acknowledge'),
+      body: {'reason': reason, 'version': version},
+    );
+    return CleanJob.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<CleanJob> closeJob(String jobId, String reason, int version) async {
+    final data = await _api.postDynamic(
+      _endpoints.workshopJobReview(jobId).replaceFirst('/review', '/close'),
+      body: {'reason': reason, 'version': version},
+    );
+    return CleanJob.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<JobHistoryEvent>> jobHistory(String jobId, {int page = 0}) async {
+    final data = await _api.getDynamic(
+      _endpoints.workshopJobReview(jobId).replaceFirst('/review', '/history'),
+      query: {'page': page, 'size': 20},
+    );
+    return (data as List)
+        .map(
+          (value) =>
+              JobHistoryEvent.fromJson(Map<String, dynamic>.from(value as Map)),
+        )
+        .toList();
+  }
+
+  @override
+  Future<CleanJob> reopenJob(
+    String jobId,
+    String reason, {
+    int? version,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.workshopJobReject(jobId).replaceFirst('/reject', '/reopen'),
       body: {'reason': reason, 'version': version},
     );
     return CleanJob.fromJson(data as Map<String, dynamic>);
@@ -1258,12 +1426,16 @@ class HttpAdminApi implements AdminApi {
     String jobId, {
     bool? pdfDownloadEnabled,
   }) async {
+    final attempt = '$jobId:$pdfDownloadEnabled';
+    final key = _publishRetryKeys.putIfAbsent(attempt, () => const Uuid().v7());
     final data = await _api.postDynamic(
       _endpoints.workshopJobPublish(jobId),
-      headers: {'Idempotency-Key': const Uuid().v7()},
+      headers: {'Idempotency-Key': key},
       body: {'pdfDownloadEnabled': pdfDownloadEnabled},
     );
-    return PublicLink.fromJson(data as Map<String, dynamic>);
+    final result = PublicLink.fromJson(data as Map<String, dynamic>);
+    _publishRetryKeys.remove(attempt);
+    return result;
   }
 
   @override

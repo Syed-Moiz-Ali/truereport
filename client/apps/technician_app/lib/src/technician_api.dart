@@ -13,6 +13,10 @@ abstract class TechnicianApi {
 
   Future<JobSummary> technicianJob(String id);
 
+  Future<void> acceptAssignment(String jobId, int version);
+
+  Future<void> declineAssignment(String jobId, int version, String reason);
+
   Future<Checklist> cleanChecklist(String jobId);
 
   Future<Assessment> saveAssessment(
@@ -124,6 +128,26 @@ class HttpTechnicianApi implements TechnicianApi {
       },
     );
     return JobSummaryPage.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> acceptAssignment(String jobId, int version) async {
+    await _api.postDynamic(
+      '${_endpoints.technicianCleanJob(jobId)}/accept',
+      body: {'version': version},
+    );
+  }
+
+  @override
+  Future<void> declineAssignment(
+    String jobId,
+    int version,
+    String reason,
+  ) async {
+    await _api.postDynamic(
+      '${_endpoints.technicianCleanJob(jobId)}/decline',
+      body: {'version': version, 'reason': reason},
+    );
   }
 
   @override

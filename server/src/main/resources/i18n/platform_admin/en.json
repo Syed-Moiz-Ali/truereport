@@ -1176,5 +1176,10 @@
   "preview.item.noEvidence": "No photo evidence required.",
   "error.itemCodeExists": "That item code already exists. Choose another.",
   "error.categoryRetired": "That category is retired. Choose another.",
-  "error.translationRequired": "Label and instruction are required."
+  "error.translationRequired": "Label and instruction are required.",
+  "jobsStatusClosed": "Closed",
+  "jobsAcknowledge": "Record receipt",
+  "jobsClose": "Close job",
+  "jobsReceiptReason": "How did the customer confirm receipt?",
+  "jobsHistory": "Job activity"
 }

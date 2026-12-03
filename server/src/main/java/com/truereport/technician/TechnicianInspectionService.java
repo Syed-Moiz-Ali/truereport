@@ -8,7 +8,6 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.idempotency.IdempotencyService;
-import com.truereport.shared.outbox.OutboxService;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
 import com.truereport.shared.time.InstantTimes;
@@ -30,7 +29,6 @@ import com.truereport.technician.TechnicianStore.MeasurementRow;
 import com.truereport.technician.TechnicianStore.OptionRow;
 import com.truereport.technician.TechnicianStore.ScoreBandRow;
 import com.truereport.technician.TechnicianStore.ScoringRuleRow;
-import com.truereport.technician.TechnicianStore.SignatureRow;
 import com.truereport.technician.TechnicianStore.TemplateRow;
 import com.truereport.technician.api.TechnicianDtos.AssessmentDto;
 import com.truereport.technician.api.TechnicianDtos.AssessmentRequest;
@@ -106,9 +104,18 @@ public class TechnicianInspectionService {
             "ATTENTION_RECOMMENDED", 4,
             "DEFECT_FOUND", 5);
 
-    private static final Set<String> JOB_STATUSES = Set.of(
-            "DRAFT", "SCHEDULED", "ASSIGNED", "IN_PROGRESS", "PENDING_REVIEW",
-            "APPROVED", "PUBLISHED", "REJECTED", "CANCELLED");
+    private static final Set<String> JOB_STATUSES =
+            Set.of(
+                    "DRAFT",
+                    "SCHEDULED",
+                    "ASSIGNED",
+                    "IN_PROGRESS",
+                    "PENDING_REVIEW",
+                    "APPROVED",
+                    "PUBLISHED",
+                    "REJECTED",
+                    "CANCELLED",
+                    "CLOSED");
     private static final Set<String> EDITABLE_STATUSES = Set.of("ASSIGNED", "IN_PROGRESS");
     private static final Set<String> PHOTO_MIMES = Set.of(
             "image/jpeg", "image/heic", "image/heif", "image/webp");
@@ -129,7 +136,7 @@ public class TechnicianInspectionService {
     private final TechnicianStore store;
     private final FieldAuditService audit;
     private final com.truereport.media.VehiclePhotoStore vehiclePhotos;
-    private final OutboxService outbox;
+
     private final IdempotencyService idempotency;
     private final ObjectStorage storage;
     private final ObjectMapper objectMapper;
@@ -137,17 +144,19 @@ public class TechnicianInspectionService {
     private final com.truereport.shared.i18n.ContentTranslationService contentTranslations;
     private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
 
-    public TechnicianInspectionService(TechnicianStore store, FieldAuditService audit,
-                                       OutboxService outbox, IdempotencyService idempotency,
-                                       ObjectStorage storage, ObjectMapper objectMapper,
-                                       @Value("${truereport.evidence.allow-file-source:true}")
-                                       boolean allowFileSource,
-                                       com.truereport.shared.i18n.ContentTranslationService contentTranslations,
-                                       com.truereport.shared.i18n.RequestLanguageContext languageContext,
-                                       com.truereport.media.VehiclePhotoStore vehiclePhotos) {
+    public TechnicianInspectionService(
+            TechnicianStore store,
+            FieldAuditService audit,
+            IdempotencyService idempotency,
+            ObjectStorage storage,
+            ObjectMapper objectMapper,
+            @Value("${truereport.evidence.allow-file-source:true}") boolean allowFileSource,
+            com.truereport.shared.i18n.ContentTranslationService contentTranslations,
+            com.truereport.shared.i18n.RequestLanguageContext languageContext,
+            com.truereport.media.VehiclePhotoStore vehiclePhotos) {
         this.store = store;
         this.audit = audit;
-        this.outbox = outbox;
+
         this.idempotency = idempotency;
         this.storage = storage;
         this.objectMapper = objectMapper;
@@ -186,6 +195,9 @@ public class TechnicianInspectionService {
     @Transactional
     public ChecklistDto checklist(CurrentUser caller, String jobId) {
         JobRow job = requireJob(caller, jobId);
+        if (store.checklist(job.id()).isEmpty()) {
+            job = requireLockedJob(caller, jobId);
+        }
         PinnedChecklist pinned = loadChecklist(job, true);
         List<ItemRow> items = pinned.items();
         Map<String, ItemConfig> configs = pinned.configs();
@@ -203,10 +215,24 @@ public class TechnicianInspectionService {
         int completed = (int) assessments.values().stream()
                 .filter(value -> value.resultCode() != null)
                 .count();
-        return new ChecklistDto(jobSummary(job, items.size()), new PinnedDto(job.templateVersionId(),
-                template == null ? null : template.versionNo(), pinned.snapshotHash()), categories,
-                checklistItems, new ProgressDto(completed, items.size()),
-                (long) job.version());
+        return new ChecklistDto(
+                jobSummary(job, items.size()),
+                new PinnedDto(
+                        job.templateVersionId(),
+                        template == null ? null : template.versionNo(),
+                        pinned.snapshotHash()),
+                categories,
+                checklistItems,
+                new ProgressDto(completed, items.size()),
+                (long) job.version(),
+                store.reviewComments(job.id()).stream()
+                        .map(row ->
+                                new com.truereport.technician.api.TechnicianDtos.ReviewCommentDto(
+                                        row.itemCode(),
+                                        row.comment(),
+                                        row.revision(),
+                                        InstantTimes.formatUtc(row.createdAt())))
+                        .toList());
     }
 
     // ----------------------------------------------------------- assessments
@@ -214,7 +240,7 @@ public class TechnicianInspectionService {
     @Transactional
     public AssessmentDto saveAssessment(CurrentUser caller, String jobId, String itemCode,
                                         AssessmentRequest request, String idempotencyKey) {
-        JobRow job = requireJob(caller, jobId);
+        JobRow job = requireLockedJob(caller, jobId);
         requireEditable(job);
         PinnedChecklist pinned = loadChecklist(job, false);
         ItemConfig config = requirePinnedConfig(pinned, itemCode);
@@ -277,7 +303,7 @@ public class TechnicianInspectionService {
 
     @Transactional
     public SyncResult sync(CurrentUser caller, String jobId, SyncRequest request) {
-        JobRow job = requireJob(caller, jobId);
+        JobRow job = requireLockedJob(caller, jobId);
         requireEditable(job);
         List<AssessmentDto> applied = new ArrayList<>();
         List<ConflictDto> conflicts = new ArrayList<>();
@@ -407,11 +433,76 @@ public class TechnicianInspectionService {
                 conflictRows.stream().map(this::conflictDto).toList());
     }
 
+    @Transactional
+    public JobSummaryDto decideAssignment(
+            CurrentUser caller,
+            String jobId,
+            com.truereport.technician.api.TechnicianDtos.AssignmentDecisionRequest request,
+            boolean accept) {
+        JobRow job = requireLockedJob(caller, jobId);
+        if (!EDITABLE_STATUSES.contains(job.status())) throw notEditable();
+        if (accept && "ACCEPTED".equals(job.assignmentStatus())) return jobSummary(job);
+        if (!"INVITED".equals(job.assignmentStatus())) {
+            throw ApiException.conflict(
+                    "ASSIGNMENT_NOT_INVITED",
+                    "Only an assignment invitation can be accepted or declined");
+        }
+        if (request == null || request.version() == null || request.version() != job.version()) {
+            throw ApiException.versionConflict("Refresh the assignment before responding");
+        }
+        String reason = request.reason() == null ? "" : request.reason().trim();
+        if (!accept && (reason.isBlank() || reason.length() > 255)) {
+            throw ApiException.unprocessable(
+                    "DECLINE_REASON_REQUIRED",
+                    "A decline reason of at most 255 characters is required");
+        }
+        if (accept) store.acceptAssignment(jobId);
+        else store.declineAssignment(jobId, reason);
+        String action = accept ? "ASSIGNMENT_ACCEPTED" : "ASSIGNMENT_DECLINED";
+        store.insertHistory(
+                jobId,
+                job.status(),
+                accept
+                        ? job.status()
+                        : job.startedAt() != null
+                                ? "IN_PROGRESS"
+                                : job.scheduledAt() == null ? "DRAFT" : "SCHEDULED",
+                caller.userId().toString(),
+                reason);
+        audit.record(
+                caller,
+                action,
+                "JOB",
+                jobId,
+                Map.of("assignmentStatus", job.assignmentStatus()),
+                Map.of("assignmentStatus", accept ? "ACCEPTED" : "DECLINED"),
+                reason,
+                null);
+        store.insertNotification(
+                job.workshopId(),
+                job.createdBy(),
+                action,
+                json(Map.of("jobId", jobId, "reference", job.reference(), "reason", reason)));
+        // A declined job is no longer readable by this technician; return only the already
+        // authorized summary.
+        return accept ? jobSummary(requireLockedJob(caller, jobId)) : jobSummary(job);
+    }
+
     // ------------------------------------------------------------- signature
 
     @Transactional
     public SignatureDto signature(CurrentUser caller, String jobId, SignatureRequest request) {
-        JobRow job = requireJob(caller, jobId);
+        return signature(caller, jobId, request, null);
+    }
+
+    @Transactional
+    public SignatureDto signature(
+            CurrentUser caller, String jobId, SignatureRequest request, String idempotencyKey) {
+        JobRow job = requireLockedJob(caller, jobId);
+        String endpoint = "POST /api/v1/technician/jobs/" + jobId + "/signature";
+        var replay =
+                replay(caller.userId().toString(), endpoint, idempotencyKey, SignatureDto.class);
+        if (replay.isPresent()) return replay.get();
         requireEditable(job);
         List<FieldIssue> issues = new ArrayList<>();
         for (SignatureRules.Violation violation : SignatureRules.checkRequest(
@@ -459,9 +550,16 @@ public class TechnicianInspectionService {
         store.updateSignaturePresent(jobId);
         audit.record(caller, "JOB_SIGNED", "JOB", jobId, null,
                 Map.of("signatureHash", hash, "method", method), null, null);
-        return new SignatureDto(jobId, request.signerName().trim(),
-                InstantTimes.formatUtc(signedAt),
-                request.deviceId().trim(), method, hash);
+        var dto =
+                new SignatureDto(
+                        jobId,
+                        request.signerName().trim(),
+                        InstantTimes.formatUtc(signedAt),
+                        request.deviceId().trim(),
+                        method,
+                        hash);
+        idempotency.store(caller.userId().toString(), endpoint, idempotencyKey, 200, dto);
+        return dto;
     }
 
     // -------------------------------------------------------------- complete
@@ -469,17 +567,18 @@ public class TechnicianInspectionService {
     @Transactional
     public CompleteDto complete(CurrentUser caller, String jobId, CompleteRequest request,
                                 String idempotencyKey) {
-        JobRow job = requireJob(caller, jobId);
+        JobRow job = requireLockedJob(caller, jobId);
         String endpoint = "POST /api/v1/technician/jobs/" + jobId + "/complete";
         Optional<CompleteDto> replay = replay(caller.userId().toString(), endpoint,
                 idempotencyKey, CompleteDto.class);
         if (replay.isPresent()) {
             return replay.get();
         }
-        if (!EDITABLE_STATUSES.contains(job.status())) {
+        if (!EDITABLE_STATUSES.contains(job.status())
+                || !"ACCEPTED".equals(job.assignmentStatus())) {
             throw notEditable();
         }
-        PinnedChecklist pinned = loadChecklist(job, false);
+        PinnedChecklist pinned = loadChecklist(job, true);
         List<ItemRow> items = pinned.items();
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
         List<BlockerDto> blockers = new ArrayList<>();
@@ -531,6 +630,36 @@ public class TechnicianInspectionService {
                     null, null);
         }
         Long clientRevision = request == null ? job.lastClientRevision() : request.clientRevision();
+        Map<String, Object> submission = new LinkedHashMap<>();
+        submission.put("schemaVersion", 1);
+        submission.put("templateVersionId", job.templateVersionId());
+        submission.put("checklist", pinned);
+        submission.put(
+                "findings",
+                assessments.values().stream()
+                        .map(row -> assessmentDto(job, row, pinned.configs().get(row.itemCode())))
+                        .toList());
+        submission.put(
+                "evidence",
+                items.stream()
+                        .flatMap(item -> store.evidence(jobId, item.itemCode()).stream())
+                        .filter(row -> "VERIFIED".equals(row.status()))
+                        .toList());
+        submission.put("signature", store.signature(jobId).orElse(null));
+        submission.put("score", score);
+        Map<String, BigDecimal> weights = new LinkedHashMap<>();
+        for (ItemRow item : items) {
+            weights.computeIfAbsent(item.categoryId(), store::categoryWeight);
+        }
+        submission.put("categoryWeights", weights);
+        var scoringRule = store.activeScoringRule().orElse(null);
+        submission.put("scoringRule", scoringRule);
+        submission.put(
+                "gradeBoundaries",
+                scoringRule == null ? List.of() : store.gradeBoundaries(scoringRule.id()));
+        String submissionJson = json(submission);
+        store.insertSubmission(
+                jobId, submissionJson, sha256(submissionJson), caller.userId().toString());
         store.completeJob(jobId, score.score(), score.grade(), score.capApplied(),
                 score.capReason(), clientRevision);
         store.insertHistory(jobId, job.status(), "PENDING_REVIEW", caller.userId().toString(),
@@ -539,12 +668,9 @@ public class TechnicianInspectionService {
                 Map.of("status", job.status()),
                 Map.of("status", "PENDING_REVIEW", "score", score.score(),
                         "grade", score.grade()), null, null);
-        outbox.publish("JOB", jobId, "JOB_COMPLETED", Map.of(
-                "jobId", jobId, "workshopId", job.workshopId(), "score", score.score(),
-                "grade", score.grade()));
         store.insertNotification(job.workshopId(), job.createdBy(), "JOB_COMPLETED",
                 json(Map.of("jobId", jobId, "reference", job.reference())));
-        CompleteDto dto = new CompleteDto(jobId, "PENDING_REVIEW", completedAt.toString(),
+        CompleteDto dto = new CompleteDto(jobId, "PENDING_REVIEW", str(completedAt),
                 score.score(), score.grade(), score.capApplied(), List.of());
         idempotency.store(caller.userId().toString(), endpoint, idempotencyKey, 200, dto);
         return dto;
@@ -621,7 +747,8 @@ public class TechnicianInspectionService {
         }
         if ("VIDEO".equals(type)) {
             Long duration = request.durationMs();
-            if (duration == null || duration < 5_000 || duration > 10_000) {
+            // Allow 1s muxer-rounding tolerance for 10s camera clips.
+            if (duration == null || duration < 5_000 || duration > 11_000) {
                 issues.add(issue("durationMs", "DURATION_INVALID",
                         "error.technician.videoDuration"));
             }
@@ -629,9 +756,20 @@ public class TechnicianInspectionService {
         if (!issues.isEmpty()) {
             throw ApiException.validation("EVIDENCE_INVALID", "Evidence is invalid", issues);
         }
-        String existingSha = store.evidence(jobId, itemCode).stream()
-                .map(EvidenceRow::sha256).filter(sha::equals).findFirst().orElse(null);
-        if (existingSha != null || store.duplicateSha(sha)) {
+        EvidenceRow sameItemExisting = store.evidence(jobId, itemCode).stream()
+                .filter(row -> sha.equals(row.sha256()))
+                .findFirst()
+                .orElse(null);
+        if (sameItemExisting != null) {
+            if ("PENDING".equals(sameItemExisting.status())
+                    || "UPLOADED".equals(sameItemExisting.status())) {
+                return evidenceDto(sameItemExisting);
+            }
+            throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EVIDENCE",
+                    "error.technician.evidenceDuplicate",
+                    "The evidence file was already uploaded");
+        }
+        if (store.duplicateSha(jobId, sha)) {
             throw new ApiException(HttpStatus.CONFLICT, "DUPLICATE_EVIDENCE",
                     "error.technician.evidenceDuplicate",
                     "The evidence file was already uploaded");
@@ -652,7 +790,7 @@ public class TechnicianInspectionService {
     @Transactional
     public EvidenceDto uploadEvidence(CurrentUser caller, String jobId, String itemCode,
                                       String evidenceId, byte[] content) {
-        requireJob(caller, jobId);
+        requireEditable(requireJob(caller, jobId));
         EvidenceRow evidence = store.evidence(jobId, itemCode, evidenceId)
                 .orElseThrow(() -> evidenceNotFound());
         if (!"PENDING".equals(evidence.status())) {
@@ -694,7 +832,7 @@ public class TechnicianInspectionService {
     @Transactional
     public EvidenceDto completeEvidence(CurrentUser caller, String jobId, String itemCode,
                                         String evidenceId, EvidenceCompleteRequest request) {
-        requireJob(caller, jobId);
+        requireEditable(requireJob(caller, jobId));
         EvidenceRow evidence = store.evidence(jobId, itemCode, evidenceId)
                 .orElseThrow(() -> evidenceNotFound());
         if (!Set.of("UPLOADED", "VERIFIED").contains(evidence.status())) {
@@ -747,7 +885,7 @@ public class TechnicianInspectionService {
     @Transactional
     public void deleteEvidence(CurrentUser caller, String jobId, String itemCode,
                                String evidenceId) {
-        requireJob(caller, jobId);
+        requireEditable(requireJob(caller, jobId));
         EvidenceRow evidence = store.evidence(jobId, itemCode, evidenceId)
                 .orElseThrow(() -> evidenceNotFound());
         store.softDeleteEvidence(evidence.id(), caller.userId().toString());
@@ -806,6 +944,17 @@ public class TechnicianInspectionService {
         return store.findJob(workshopId, caller.userId().toString(), jobId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "JOB_NOT_FOUND",
                         "error.job.notFound", "Job not found"));
+    }
+
+    private JobRow requireLockedJob(CurrentUser caller, String jobId) {
+        String workshopId = requireWorkshop(caller);
+        return store.lockJob(workshopId, caller.userId().toString(), jobId)
+                .orElseThrow(() ->
+                        new ApiException(
+                                HttpStatus.NOT_FOUND,
+                                "JOB_NOT_FOUND",
+                                "error.job.notFound",
+                                "Job not found"));
     }
 
     private PinnedChecklist loadChecklist(JobRow job, boolean persistIfMissing) {
@@ -874,7 +1023,8 @@ public class TechnicianInspectionService {
     }
 
     private void requireEditable(JobRow job) {
-        if (!EDITABLE_STATUSES.contains(job.status())) {
+        if (!EDITABLE_STATUSES.contains(job.status())
+                || !"ACCEPTED".equals(job.assignmentStatus())) {
             throw notEditable();
         }
     }
@@ -1180,16 +1330,36 @@ public class TechnicianInspectionService {
         Map<String, AssessmentRow> assessments = assessmentsByItem(job.id());
         int completed = (int) assessments.values().stream()
                 .filter(value -> value.resultCode() != null).count();
-        return new JobSummaryDto(job.id(), job.reference(), job.status(), job.reviewStatus(),
+        return new JobSummaryDto(
+                job.id(),
+                job.reference(),
+                job.status(),
+                job.reviewStatus(),
                 job.templateVersionId(),
                 templateName,
                 template == null ? null : template.versionNo(),
-                job.assignedTechnicianId(), job.customerName(), job.customerPhone(),
-                job.customerEmail(), job.vehicleVin(), job.vehicleMake(), job.vehicleModel(),
-                job.vehicleYear(), job.vehiclePlate(), job.odometerValue(), job.odometerUnit(),
-                job.transmission(), job.fuelType(), job.vehicleType(), job.preferredLanguage(),
-                str(job.scheduledAt()), str(job.startedAt()), job.assessmentState(), completed,
-                totalItems, job.version());
+                job.assignedTechnicianId(),
+                job.customerName(),
+                job.customerPhone(),
+                job.customerEmail(),
+                job.vehicleVin(),
+                job.vehicleMake(),
+                job.vehicleModel(),
+                job.vehicleYear(),
+                job.vehiclePlate(),
+                job.odometerValue(),
+                job.odometerUnit(),
+                job.transmission(),
+                job.fuelType(),
+                job.vehicleType(),
+                job.preferredLanguage(),
+                str(job.scheduledAt()),
+                str(job.startedAt()),
+                job.assessmentState(),
+                completed,
+                totalItems,
+                job.version(),
+                job.assignmentStatus());
     }
 
     private Validation validate(JobRow job, ItemRow item, ItemConfig config,
@@ -1340,6 +1510,21 @@ public class TechnicianInspectionService {
         for (IssueFieldDef definition : config.issueFields()) {
             IssueFieldRow field = definition.row();
             List<IssueValueDto> values = provided.getOrDefault(field.fieldCode(), List.of());
+            if ("MEASUREMENT".equals(field.fieldCode())
+                    || ("TEXT".equals(field.inputType()) && !field.allowFreeText())) {
+                if (values.isEmpty()) {
+                    continue;
+                }
+            }
+            boolean depSatisfied = field.dependsOnFieldCode() == null
+                    || dependencySatisfied(field, provided);
+            if (!depSatisfied) {
+                if (!values.isEmpty()) {
+                    issues.add(issue(field.fieldCode(), "DEPENDENCY_UNSATISFIED",
+                            "error.technician.dependencyUnsatisfied"));
+                }
+                continue;
+            }
             // A field with an explicit result-status list is conditional: it is required
             // only for those results. `required=true` alone means required for every result.
             List<String> requiredFor = stringList(field.requiredForStatusesJson());
@@ -1356,10 +1541,6 @@ public class TechnicianInspectionService {
             if (!field.allowMultiple() && values.size() > 1) {
                 issues.add(issue(field.fieldCode(), "MULTIPLE_NOT_ALLOWED",
                         "error.technician.validation"));
-            }
-            if (field.dependsOnFieldCode() != null && !dependencySatisfied(field, provided)) {
-                issues.add(issue(field.fieldCode(), "DEPENDENCY_UNSATISFIED",
-                        "error.technician.dependencyUnsatisfied"));
             }
             for (IssueValueDto value : values) {
                 validateIssueValue(field, definition, value, issues);

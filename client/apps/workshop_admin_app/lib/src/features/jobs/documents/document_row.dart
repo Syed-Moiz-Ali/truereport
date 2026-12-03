@@ -61,7 +61,11 @@ class DocumentRow extends ConsumerWidget {
               SizedBox(width: spacing.sm),
               WorkshopStatusBadge(
                 key: Key('jobs-document-status-${document.id}'),
-                label: referenceStatusText(statuses, document.status),
+                label: referenceStatusText(
+                  statuses,
+                  document.status,
+                  strings: UiStrings.of(context),
+                ),
                 tone: referenceStatusTone(statuses, document.status),
                 icon: jobDocumentStatusIcon(document.status),
               ),

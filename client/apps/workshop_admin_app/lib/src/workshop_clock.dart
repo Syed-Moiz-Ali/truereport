@@ -69,6 +69,18 @@ abstract final class WorkshopClock {
     );
   }
 
+  /// Converts calendar/time-picker fields entered in Dubai to a UTC instant.
+  static DateTime instantFromWall(DateTime wall) => DateTime.utc(
+    wall.year,
+    wall.month,
+    wall.day,
+    wall.hour,
+    wall.minute,
+    wall.second,
+    wall.millisecond,
+    wall.microsecond,
+  ).subtract(dubaiOffset);
+
   /// Locale-aware `date + time` (`yMd` + `Hm`).
   ///
   /// Returns [fallback] when the value is empty or unparseable, so a caller can

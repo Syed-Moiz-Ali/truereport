@@ -63,6 +63,10 @@ class TechnicianSummaryPage extends ConsumerStatefulWidget {
 
 class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
   bool _completing = false;
+  final _completionKey = const Uuid().v7();
+  final _completionRequest = CompleteRequest(
+    clientRevision: DateTime.now().millisecondsSinceEpoch,
+  );
   String? _error;
   List<Blocker> _completeBlockers = const [];
   bool _reloadedConflict = false;
@@ -409,10 +413,8 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
           .read(technicianApiProvider)
           .completeJob(
             widget.jobId,
-            CompleteRequest(
-              clientRevision: DateTime.now().millisecondsSinceEpoch,
-            ),
-            idempotencyKey: const Uuid().v7(),
+            _completionRequest,
+            idempotencyKey: _completionKey,
           );
       if (!mounted) {
         return;

@@ -61,7 +61,7 @@ class DashboardLifecycle extends StatelessWidget {
           const SizedBox(height: 16),
           for (final code in _route)
             _StageRow(
-              label: referenceStatusText(statuses, code),
+              label: referenceStatusText(statuses, code, strings: UiStrings.of(context)),
               count: dashboardStatusCount(counts, code),
               fraction: dashboardStatusCount(counts, code) / max,
               color: dashboardToneColor(
@@ -77,12 +77,12 @@ class DashboardLifecycle extends StatelessWidget {
             runSpacing: 4,
             children: [
               _OffRoute(
-                label: referenceStatusText(statuses, 'REJECTED'),
+                label: referenceStatusText(statuses, 'REJECTED', strings: UiStrings.of(context)),
                 count: counts.rejected,
                 color: ws.danger,
               ),
               _OffRoute(
-                label: referenceStatusText(statuses, 'CANCELLED'),
+                label: referenceStatusText(statuses, 'CANCELLED', strings: UiStrings.of(context)),
                 count: counts.cancelled,
                 color: ws.muted,
               ),

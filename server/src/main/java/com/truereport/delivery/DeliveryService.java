@@ -18,7 +18,6 @@ import com.truereport.shared.security.CurrentUser;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -237,27 +236,35 @@ public class DeliveryService {
         return dto(request);
     }
 
-    @Scheduled(fixedDelayString = "${truereport.delivery.worker-delay-ms:2000}")
     @Transactional
-    public void poll() {
-        for (UUID id : requests.findDueIds(LocalDateTime.now(ZoneOffset.UTC))) {
-            deliver(id);
-        }
-    }
-
-    private void deliver(UUID requestId) {
+    public void deliver(UUID requestId) {
         DeliveryRequestEntity request = requests.findForUpdate(requestId).orElse(null);
         if (request == null || !(request.getStatus().equals("QUEUED")
                 || request.getStatus().equals("RETRY_PENDING"))) {
             return;
         }
-        JobRow job = jobs.findJob(request.getWorkshopId().toString(), request.getJobId())
-                .orElse(null);
+        if (request.getNextAttemptAt() != null
+                && request.getNextAttemptAt().isAfter(LocalDateTime.now(ZoneOffset.UTC))) return;
+        JobRow job =
+                jobs.lockJob(request.getWorkshopId().toString(), request.getJobId()).orElse(null);
         ReportVersionRow version = jobs.findReportVersion(request.getReportVersionId())
                 .orElse(null);
-        LinkRow link = request.getPublicShareLinkId() == null ? null
-                : jobs.findLink(request.getPublicShareLinkId()).orElse(null);
-        if (job == null || version == null || link == null || !"ACTIVE".equals(link.status())) {
+        LinkRow link =
+                request.getPublicShareLinkId() == null
+                        ? null
+                        : jobs.lockLink(request.getPublicShareLinkId()).orElse(null);
+        if (job == null
+                || version == null
+                || link == null
+                || !"ACTIVE".equals(link.status())
+                || !Set.of("PUBLISHED", "CLOSED").contains(job.status())
+                || !"APPROVED".equals(job.reviewStatus())
+                || !"PUBLISHED".equals(job.publicationStatus())
+                || !job.consentGranted()
+                || !job.id().equals(version.jobId())
+                || !job.id().equals(link.jobId())
+                || !version.id().equals(link.reportVersionId())
+                || !tokens.hash(version.snapshotJson()).equals(version.snapshotHash())) {
             fail(request, null, "REPORT_NOT_FOUND", "Report source is missing");
             return;
         }
@@ -339,14 +346,14 @@ public class DeliveryService {
                       String code, String message) {
         if (attempt != null) {
             attempt.failed(code, message);
-            if (request.getAttempts() + 1 >= maxAttempts) {
+            if (request.getAttempts() + 1 >= request.getMaxAttempts()) {
                 attempt.deadLetter();
             } else {
                 attempt.retryPending();
             }
             attempts.save(attempt);
         }
-        request.markRetry(code, message, maxAttempts, retryBaseSeconds);
+        request.markRetry(code, message, request.getMaxAttempts(), retryBaseSeconds);
         requests.save(request);
         if (request.getStatus().equals("DEAD_LETTER")) {
             meterRegistry.counter("truereport.delivery.dead_letter").increment();
@@ -366,16 +373,16 @@ public class DeliveryService {
                 .map(attempt -> new DeliveryAttemptDto(attempt.getId(), attempt.getAttemptNo(),
                         attempt.getProvider(), attempt.getStatus(), attempt.getProviderMessageId(),
                         attempt.getErrorCode(), attempt.getErrorMessage(),
-                        attempt.getSentAt() == null ? "" : attempt.getSentAt().toString(),
-                        attempt.getDeliveredAt() == null ? "" : attempt.getDeliveredAt().toString()))
+                        attempt.getSentAt() == null ? "" : com.truereport.shared.time.InstantTimes.formatUtc(attempt.getSentAt()),
+                        attempt.getDeliveredAt() == null ? "" : com.truereport.shared.time.InstantTimes.formatUtc(attempt.getDeliveredAt())))
                 .toList();
         return new DeliveryDto(request.getId(), request.getChannel(), request.getRecipientMasked(),
                 request.getLanguage(), request.getStatus(), request.getAttempts(),
                 request.getMaxAttempts(), request.isPdfAttached(), linkState,
                 request.getLastErrorCode(), request.getLastErrorMessage(),
-                request.getNextAttemptAt() == null ? "" : request.getNextAttemptAt().toString(),
-                request.getCreatedAt() == null ? "" : request.getCreatedAt().toString(),
-                request.getUpdatedAt() == null ? "" : request.getUpdatedAt().toString(), history);
+                request.getNextAttemptAt() == null ? "" : com.truereport.shared.time.InstantTimes.formatUtc(request.getNextAttemptAt()),
+                request.getCreatedAt() == null ? "" : com.truereport.shared.time.InstantTimes.formatUtc(request.getCreatedAt()),
+                request.getUpdatedAt() == null ? "" : com.truereport.shared.time.InstantTimes.formatUtc(request.getUpdatedAt()), history);
     }
 
     private String normalizeLanguage(String value) {

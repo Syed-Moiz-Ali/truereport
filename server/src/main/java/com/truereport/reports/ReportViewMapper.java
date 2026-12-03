@@ -67,8 +67,9 @@ public class ReportViewMapper {
                         (left, right) -> left, LinkedHashMap::new));
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("lang", language);
-        root.put("dir", "ltr");
-        root.put("isRtl", false);
+        boolean rtl = "ar".equals(language) || language != null && language.startsWith("ar-");
+        root.put("dir", rtl ? "rtl" : "ltr");
+        root.put("isRtl", rtl);
         root.put("labels", ReportMessages.labels(language));
         root.put("pdfDownloadEnabled", pdfDownloadEnabled);
         root.put("heroPhotoUrl", heroPhotoUrl);
@@ -77,7 +78,7 @@ public class ReportViewMapper {
         root.put("version", snapshot.reportVersion());
         root.put("finalizedAt", formatDate(snapshot.finalizedAt(), language));
         root.put("publishedAt", formatDate(snapshot.publishedAt(), language));
-        root.put("verificationHash", snapshot.verificationHash());
+        root.put("verificationHash", java.util.HexFormat.of().formatHex(version.getSnapshotHash()));
         root.put("score", snapshot.score());
         root.put("gradeCode", snapshot.gradeCode());
         root.put("safetyCapApplied", snapshot.safetyCapApplied());
@@ -87,6 +88,10 @@ public class ReportViewMapper {
         root.put("inspection", inspection(snapshot.inspection(), language));
         root.put("workshop", workshop(snapshot.workshop()));
         root.put("technician", technician(snapshot.technician()));
+        root.put("signature", objectMapper.readTree(version.getSnapshotJson()).path("signature"));
+        var frozenBoundaries = objectMapper.readTree(version.getSnapshotJson()).path("gradeBoundaries");
+        root.put("gradeBoundaries", frozenBoundaries.isArray()
+                ? objectMapper.convertValue(frozenBoundaries, Object.class) : List.of());
         int passedCount = 0;
         int attentionCount = 0;
         int defectCount = 0;
@@ -98,12 +103,13 @@ public class ReportViewMapper {
             }
         }
         int evaluated = passedCount + attentionCount + defectCount;
-        int passRate = evaluated > 0 ? Math.round((float) passedCount * 100f / (float) evaluated) : 100;
+        int passRate =
+                evaluated > 0 ? Math.round((float) passedCount * 100f / (float) evaluated) : 0;
         root.put("passedCount", passedCount);
         root.put("attentionCount", attentionCount);
         root.put("defectCount", defectCount);
         root.put("passRate", passRate);
-        root.put("grade", firstNonBlank(snapshot.gradeCode(), derivedGrade(passRate)));
+        root.put("grade", firstNonBlank(snapshot.gradeCode(), "—"));
         root.put("totalEvaluated", evaluated);
         root.put("coverage", coverage(snapshot.coverage(), language));
         // The previous demo sections were hardcoded stock photos, tyre/brake
@@ -195,7 +201,7 @@ public class ReportViewMapper {
         root.put("en", ReportMessages.labels(language));
         root.put("labels", ReportMessages.labels(language));
         root.put("lang", language);
-        root.put("dir", "ltr");
+        root.put("dir", "ar".equals(language) || language.startsWith("ar-") ? "rtl" : "ltr");
         root.put("heroPhotoDataUri", heroPhotoBytes == null || heroPhotoBytes.length == 0
                 ? null
                 : "data:" + (heroMime == null || heroMime.isBlank() ? "image/jpeg" : heroMime)
@@ -205,7 +211,7 @@ public class ReportViewMapper {
         root.put("version", snapshot.reportVersion());
         root.put("finalizedAt", formatDate(snapshot.finalizedAt(), language));
         root.put("publishedAt", formatDate(snapshot.publishedAt(), language));
-        root.put("verificationHash", snapshot.verificationHash());
+        root.put("verificationHash", java.util.HexFormat.of().formatHex(version.getSnapshotHash()));
         root.put("score", snapshot.score());
         root.put("gradeCode", snapshot.gradeCode());
         root.put("safetyCapApplied", snapshot.safetyCapApplied());
@@ -215,6 +221,10 @@ public class ReportViewMapper {
         root.put("inspection", inspection(snapshot.inspection(), language));
         root.put("workshop", workshop(snapshot.workshop()));
         root.put("technician", technician(snapshot.technician()));
+        root.put("signature", objectMapper.readTree(version.getSnapshotJson()).path("signature"));
+        var frozenBoundaries = objectMapper.readTree(version.getSnapshotJson()).path("gradeBoundaries");
+        root.put("gradeBoundaries", frozenBoundaries.isArray()
+                ? objectMapper.convertValue(frozenBoundaries, Object.class) : List.of());
         int passedCount = 0;
         int attentionCount = 0;
         int defectCount = 0;
@@ -226,7 +236,8 @@ public class ReportViewMapper {
             }
         }
         int evaluated = passedCount + attentionCount + defectCount;
-        int passRate = evaluated > 0 ? Math.round((float) passedCount * 100f / (float) evaluated) : 100;
+        int passRate =
+                evaluated > 0 ? Math.round((float) passedCount * 100f / (float) evaluated) : 0;
         root.put("passedCount", passedCount);
         root.put("attentionCount", attentionCount);
         root.put("defectCount", defectCount);
@@ -282,8 +293,16 @@ public class ReportViewMapper {
                 .filter(i -> "underbody".equals(i.get("category"))).toList());
         root.put("keyFindings", items(snapshot.keyFindings(), byEvidence, language, true));
         root.put("notChecked", notChecked(snapshot.notChecked(), language, true));
-        root.put("limitationsEn", snapshot.limitations());
-        root.put("disclaimerEn", snapshot.disclaimer());
+        root.put(
+                "limitationsEn",
+                snapshot.limitations() == null || snapshot.limitations().isEmpty()
+                        ? ReportMessages.limitations(language)
+                        : snapshot.limitations());
+        root.put(
+                "disclaimerEn",
+                snapshot.disclaimer() == null || snapshot.disclaimer().isBlank()
+                        ? ReportMessages.disclaimer(language)
+                        : snapshot.disclaimer());
         return root;
     }
 
@@ -347,14 +366,14 @@ public class ReportViewMapper {
 
     private Map<String, Object> workshop(ReportSnapshot.Workshop workshop) {
         Map<String, Object> map = new LinkedHashMap<>();
-        map.put("name", workshop.name());
-        map.put("branch", workshop.branch());
+        map.put("name", firstNonBlank(workshop.name(), "—"));
+        map.put("branch", firstNonBlank(workshop.branch(), "—"));
         return map;
     }
 
     private Map<String, Object> technician(ReportSnapshot.Technician technician) {
         Map<String, Object> map = new LinkedHashMap<>();
-        map.put("displayName", technician.displayName());
+        map.put("displayName", firstNonBlank(technician.displayName(), "—"));
         return map;
     }
 
@@ -404,17 +423,21 @@ public class ReportViewMapper {
             int catAttention = 0;
             int catDefect = 0;
             int totalScore = 0;
+            int scoredItems = 0;
             for (Map<String, Object> it : itemList) {
                 String rc = (String) it.get("resultCode");
                 if ("NO_ISSUE_OBSERVED".equals(rc)) catPassed++;
                 else if ("ATTENTION_RECOMMENDED".equals(rc)) catAttention++;
                 else if ("DEFECT_FOUND".equals(rc)) catDefect++;
                 Integer sc = (Integer) it.get("score");
-                if (sc != null) totalScore += sc;
+                if (Boolean.TRUE.equals(it.get("hasScore"))) {
+                    totalScore += sc;
+                    scoredItems++;
+                }
             }
-            int avgScore = itemList.isEmpty() ? 100 : Math.round((float) totalScore / itemList.size());
+            int avgScore = scoredItems == 0 ? 0 : Math.round((float) totalScore / scoredItems);
             map.put("score", avgScore);
-            map.put("scoreText", avgScore + "%");
+            map.put("scoreText", scoredItems == 0 ? "—" : avgScore + "%");
             map.put("scoreGrade", avgScore >= 90 ? "A" : (avgScore >= 75 ? "B" : "C"));
             map.put("passedCount", catPassed);
             map.put("attentionCount", catAttention);
@@ -461,24 +484,37 @@ public class ReportViewMapper {
             map.put("resultCode", item.resultCode());
             map.put("result", ReportMessages.result(language, item.resultCode()));
             map.put("resultEn", ReportMessages.result("en", item.resultCode()));
-            String passFail = "DEFECT_FOUND".equals(item.resultCode()) ? "FAIL" :
-                              ("ATTENTION_RECOMMENDED".equals(item.resultCode()) ? "ATTENTION" : "PASS");
+            String passFail =
+                    "DEFECT_FOUND".equals(item.resultCode())
+                            ? "FAIL"
+                            : "ATTENTION_RECOMMENDED".equals(item.resultCode())
+                                    ? "ATTENTION"
+                                    : "NO_ISSUE_OBSERVED".equals(item.resultCode())
+                                            ? "PASS"
+                                            : ReportMessages.result(language, item.resultCode());
             map.put("passFailStatus", passFail);
             map.put("severityCode", item.severityCode());
             map.put("severity", ReportMessages.severity(language, item.severityCode()));
             map.put("severityEn", ReportMessages.severity("en", item.severityCode()));
             map.put("note", item.note());
             map.put("noteLanguage", item.noteLanguage());
-            map.put("noteDir", "ltr");
-            map.put("reason", !item.reasonText().isBlank() ? item.reasonText() : item.reasonCode());
+            map.put("noteDir", "ar".equals(item.noteLanguage()) ? "rtl" : "ltr");
+            map.put(
+                    "reason",
+                    item.reasonText() != null && !item.reasonText().isBlank()
+                            ? item.reasonText()
+                            : item.reasonCode());
             map.put("reasonCode", item.reasonCode());
 
-            // Score per item
-            int score = "NO_ISSUE_OBSERVED".equals(item.resultCode()) ? 100 :
-                        ("ATTENTION_RECOMMENDED".equals(item.resultCode()) ? 70 : 40);
+            // The approved snapshot owns the score; historical missing scores stay unavailable.
+            Integer capturedScore = item.score();
+            int score = capturedScore == null ? 0 : capturedScore;
+            map.put("hasScore", capturedScore != null);
             map.put("score", score);
-            map.put("scoreText", score + "/100");
-            map.put("scoreGrade", score >= 90 ? "A" : (score >= 70 ? "B" : "D"));
+            map.put("scoreText", capturedScore == null ? "—" : capturedScore + "/100");
+            map.put(
+                    "scoreGrade",
+                    capturedScore == null ? "—" : score >= 90 ? "A" : score >= 70 ? "B" : "D");
 
             String measuredSpec = measurementSummary(item);
             map.put("diagnosticMetric", measuredSpec);
@@ -623,14 +659,6 @@ public class ReportViewMapper {
         return keyFindings;
     }
 
-    /** Grade bands mirror the scoring guide on the page (A 90+, B 80+, C 65+, D below). */
-    private static String derivedGrade(int passRate) {
-        if (passRate >= 90) return "A";
-        if (passRate >= 80) return "B";
-        if (passRate >= 65) return "C";
-        return "D";
-    }
-
     private List<Map<String, Object>> photos(List<String> evidenceIds,
                                              Map<UUID, EvidenceDerivative> derivatives,
                                              String language, boolean bilingual) {
@@ -734,7 +762,7 @@ public class ReportViewMapper {
                     return label + ": " + value.numericValue()
                             + (value.unitCode() == null ? "" : " " + value.unitCode());
                 })
-                .collect(Collectors.joining(" â·¢ "));
+                .collect(Collectors.joining(" · "));
     }
 
     private List<Map<String, Object>> vehicleShowcase(ReportSnapshot snapshot,
@@ -999,7 +1027,7 @@ public class ReportViewMapper {
         return result;
     }
 
-    private String formatDate(String value, String language) {
+    static String formatDate(String value, String language) {
         if (value == null || value.isBlank()) {
             return "";
         }
@@ -1007,7 +1035,8 @@ public class ReportViewMapper {
             LocalDateTime date = InstantTimes.parseLenientUtc(value);
             Locale locale = ReportMessages.locale(language);
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", locale);
-            return date.atOffset(ZoneOffset.ofHours(4)).format(formatter) + " GST";
+            return date.atOffset(ZoneOffset.UTC).withOffsetSameInstant(InstantTimes.DUBAI)
+                    .format(formatter) + " GST";
         } catch (DateTimeParseException exception) {
             return value;
         }

@@ -291,6 +291,17 @@ class _FakeLocalStore extends _FakeOfflineStore {
 
 /// API double that records deletes and serves fixed content bytes.
 class _FakeApi implements TechnicianApi {
+  @override
+  Future<void> acceptAssignment(String jobId, int version) async =>
+      throw StateError('Assignment acceptance is outside this assessment test');
+  @override
+  Future<void> declineAssignment(
+    String jobId,
+    int version,
+    String reason,
+  ) async =>
+      throw StateError('Assignment decline is outside this assessment test');
+
   _FakeApi({this.content = const <int>[]});
 
   final List<int> content;

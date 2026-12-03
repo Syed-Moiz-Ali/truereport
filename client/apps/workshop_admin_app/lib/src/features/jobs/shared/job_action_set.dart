@@ -131,10 +131,16 @@ JobAction? jobActionFor(Iterable<JobAction> actions, Iterable<String> codes) {
 /// True when this client has a handler for the served action code.
 // gate-allow: behaviour - action code -> handler availability, not a label.
 bool isHandledJobAction(String code) => switch (normalizedJobActionCode(code)) {
+  'ACKNOWLEDGE' ||
+  'CLOSE' ||
+  'EDIT' ||
+  'RESCHEDULE' ||
+  'UNASSIGN' ||
   'ASSIGN' ||
   'CONSENT' ||
   'APPROVE' ||
   'REJECT' ||
+  'REOPEN' ||
   'REVIEW' ||
   'PUBLISH' ||
   'PUBLISHCHECKLIST' ||

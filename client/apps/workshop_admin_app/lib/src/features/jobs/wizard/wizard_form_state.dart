@@ -1,3 +1,4 @@
+import 'package:uuid/uuid.dart';
 import 'package:flutter/widgets.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
@@ -9,6 +10,7 @@ import 'package:workshop_admin_app/src/workshop_job_models.dart';
 /// request carries the operator's public-link consent choice and an optional
 /// `scheduledAt`: null starts immediately, a value creates a SCHEDULED job.
 class WizardFormState {
+  final String createRequestKey = const Uuid().v7();
   static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   final customerName = TextEditingController();
@@ -20,6 +22,7 @@ class WizardFormState {
   final vehicleVin = TextEditingController();
   final vehiclePlate = TextEditingController();
   final odometer = TextEditingController();
+  final durationMinutes = TextEditingController();
 
   String odometerUnit = 'KM';
   String transmission = 'AUTOMATIC';
@@ -53,6 +56,7 @@ class WizardFormState {
       vehicleVin,
       vehiclePlate,
       odometer,
+      durationMinutes,
     ]) {
       controller.dispose();
     }
@@ -76,11 +80,27 @@ class WizardFormState {
         return t(WorkshopAdminKeys.requiredField);
       }
       final vin = vehicleVin.text.trim();
-      if (vin.isNotEmpty && vin.length != 17) {
+      if (!RegExp(r'^[A-HJ-NPR-Z0-9]{17}$').hasMatch(vin.toUpperCase())) {
         return t(WorkshopAdminKeys.jobsValidationVin);
+      }
+      final year = int.tryParse(vehicleYear.text.trim());
+      final distance = int.tryParse(odometer.text.trim());
+      if (year == null ||
+          year < 1900 ||
+          year > 2100 ||
+          vehiclePlate.text.trim().isEmpty ||
+          distance == null ||
+          distance < 0) {
+        return t(WorkshopAdminKeys.requiredField);
       }
     } else if (step == 2 && templateVersionId == null) {
       return t(WorkshopAdminKeys.requiredField);
+    } else if (step == 3 &&
+        ((scheduledAt != null &&
+                int.tryParse(durationMinutes.text.trim()) == null) ||
+            (durationMinutes.text.trim().isNotEmpty &&
+                (int.tryParse(durationMinutes.text.trim()) ?? 0) <= 0))) {
+      return t(WorkshopAdminKeys.jobsDurationInvalid);
     } else if (step == 3 &&
         scheduledAt != null &&
         scheduledAt!.isBefore(DateTime.now())) {
@@ -90,6 +110,8 @@ class WizardFormState {
   }
 
   NewCleanJob toRequest() => NewCleanJob(
+    idempotencyKey: createRequestKey,
+    durationMinutes: int.tryParse(durationMinutes.text.trim()),
     templateVersionId: templateVersionId!,
     customerName: customerName.text.trim(),
     customerPhone: customerPhone.text.trim(),

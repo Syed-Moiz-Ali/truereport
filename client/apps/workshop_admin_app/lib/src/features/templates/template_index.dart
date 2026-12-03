@@ -358,7 +358,7 @@ class _TemplateIndexState extends ConsumerState<TemplateIndex> {
           final statusLabel = referenceStatusText(
             templateStatuses,
             template.status,
-          );
+           strings: UiStrings.of(context));
           return template.name.toLowerCase().contains(query) ||
               template.serviceType.toLowerCase().contains(query) ||
               (template.vehicleType ?? '').toLowerCase().contains(query) ||

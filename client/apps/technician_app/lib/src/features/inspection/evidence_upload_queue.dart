@@ -105,9 +105,8 @@ class EvidenceUploadResult {
       outcome == EvidenceUploadOutcome.queued;
 }
 
-@immutable
 class _UploadTask {
-  const _UploadTask({
+  _UploadTask({
     required this.id,
     required this.captured,
     required this.sha256,
@@ -118,6 +117,8 @@ class _UploadTask {
 
   final String id;
   final CapturedEvidence captured;
+  String? evidenceId;
+  bool contentUploaded = false;
   final String sha256;
   final String? captionEn;
   final String? captionAr;
@@ -332,12 +333,12 @@ class EvidenceUploadQueue {
             outcome: EvidenceUploadOutcome.cancelled,
           );
         }
-        if (isNetworkFailure(error)) {
-          return _queueOffline(task, error);
-        }
         if (_isRetryable(error) && attempt < maxAttempts) {
           await _wait(attempt == 1 ? _firstBackoff : _secondBackoff);
           continue;
+        }
+        if (isNetworkFailure(error)) {
+          return _queueOffline(task, error);
         }
         state.value = EvidenceUploadState(
           stage: EvidenceUploadStage.failed,
@@ -366,60 +367,70 @@ class EvidenceUploadQueue {
   }
 
   Future<Evidence> _uploadOnce(_UploadTask task) async {
-    final device = await deviceId();
-    final init = await api.cleanInitEvidence(
-      jobId,
-      itemCode,
-      EvidenceInitRequest(
-        type: task.captured.type,
-        mime: task.captured.mime,
-        bytes: task.bytes.length,
-        sha256: task.sha256,
-        capturedAt: task.captured.capturedAt,
-        captureSource: task.captured.captureSource,
-        deviceId: device,
-        width: task.captured.width,
-        height: task.captured.height,
-        durationMs: task.captured.durationMs,
-        captionEn: task.captionEn,
-        captionAr: task.captionAr,
-        posterBase64: task.captured.posterBase64,
-      ),
-      idempotencyKey: task.idempotencyKey,
-    );
-    if (_cancelled) {
-      throw const _UploadCancelled();
+    var evidenceId = task.evidenceId;
+    var status = '';
+    if (evidenceId == null) {
+      final device = await deviceId();
+      final init = await api.cleanInitEvidence(
+        jobId,
+        itemCode,
+        EvidenceInitRequest(
+          type: task.captured.type,
+          mime: task.captured.mime,
+          bytes: task.bytes.length,
+          sha256: task.sha256,
+          capturedAt: task.captured.capturedAt,
+          captureSource: task.captured.captureSource,
+          deviceId: device,
+          width: task.captured.width,
+          height: task.captured.height,
+          durationMs: task.captured.durationMs,
+          captionEn: task.captionEn,
+          captionAr: task.captionAr,
+          posterBase64: task.captured.posterBase64,
+        ),
+        idempotencyKey: task.idempotencyKey,
+      );
+      if (_cancelled) {
+        throw const _UploadCancelled();
+      }
+      evidenceId = init.id;
+      status = init.status;
+      task.evidenceId = evidenceId;
+      if (status == 'VERIFIED') {
+        return init;
+      }
     }
-    if (init.status == 'VERIFIED') {
-      return init;
+    if (!task.contentUploaded && status != 'UPLOADED') {
+      final cancellation = RequestCancellation();
+      _cancellation = cancellation;
+      await api.uploadEvidenceContent(
+        jobId,
+        itemCode,
+        evidenceId,
+        task.bytes,
+        contentType: 'application/octet-stream',
+        cancellation: cancellation,
+        onSendProgress: (sent, total) {
+          if (_cancelled) {
+            return;
+          }
+          state.value = state.value.copyWith(
+            stage: EvidenceUploadStage.uploading,
+            sent: sent,
+            total: total > 0 ? total : task.bytes.length,
+          );
+        },
+      );
+      task.contentUploaded = true;
     }
-    final cancellation = RequestCancellation();
-    _cancellation = cancellation;
-    await api.uploadEvidenceContent(
-      jobId,
-      itemCode,
-      init.id,
-      task.bytes,
-      contentType: 'application/octet-stream',
-      cancellation: cancellation,
-      onSendProgress: (sent, total) {
-        if (_cancelled) {
-          return;
-        }
-        state.value = state.value.copyWith(
-          stage: EvidenceUploadStage.uploading,
-          sent: sent,
-          total: total > 0 ? total : task.bytes.length,
-        );
-      },
-    );
     if (_cancelled) {
       throw const _UploadCancelled();
     }
     return api.cleanCompleteEvidence(
       jobId,
       itemCode,
-      init.id,
+      evidenceId,
       EvidenceCompleteRequest(
         captionEn: task.captionEn,
         captionAr: task.captionAr,
@@ -481,6 +492,11 @@ class EvidenceUploadQueue {
   bool _isRetryable(Object error) {
     if (error is! AppFailure) {
       return false;
+    }
+    if (error.code == 'CONNECTIONTIMEOUT' ||
+        error.code == 'SENDTIMEOUT' ||
+        error.code == 'RECEIVETIMEOUT') {
+      return true;
     }
     final status = error.statusCode;
     if (status == null) {

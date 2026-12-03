@@ -170,7 +170,7 @@ class _DecisionRowState extends State<_DecisionRow> {
       model: job.vehicleModel,
       customer: job.customerName,
     );
-    final status = referenceStatusText(widget.statuses, job.status);
+    final status = referenceStatusText(widget.statuses, job.status, strings: UiStrings.of(context));
     final tone = referenceStatusTone(widget.statuses, job.status);
 
     final titles = Column(

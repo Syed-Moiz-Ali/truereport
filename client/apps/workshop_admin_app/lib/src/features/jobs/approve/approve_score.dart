@@ -1,3 +1,4 @@
+import 'package:workshop_admin_app/src/features/jobs/shared/review_finding_details.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,11 +11,18 @@ import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
 /// Live review preview plus the findings a decision needs: label, stable code
 /// and a mapped result. Evidence counts, issue values and `completedAt` are
-/// deliberately absent (CR-7 / CR-8).
+/// available through authorized evidence controls.
 class ApproveScore extends ConsumerWidget {
-  const ApproveScore({required this.jobId, super.key});
+  const ApproveScore({
+    required this.jobId,
+    this.itemComments = const {},
+    this.onCommentChanged,
+    super.key,
+  });
 
   final String jobId;
+  final Map<String, String> itemComments;
+  final void Function(String, String)? onCommentChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +43,11 @@ class ApproveScore extends ConsumerWidget {
             retryLabel: t(WorkshopAdminKeys.retryAction),
             onRetry: () => ref.invalidate(jobReviewProvider(jobId)),
           ),
-          data: (value) => _ScoreCard(review: value),
+          data: (value) => _ScoreCard(
+            review: value,
+            itemComments: itemComments,
+            onCommentChanged: onCommentChanged,
+          ),
         ),
       ],
     );
@@ -43,9 +55,15 @@ class ApproveScore extends ConsumerWidget {
 }
 
 class _ScoreCard extends StatelessWidget {
-  const _ScoreCard({required this.review});
+  const _ScoreCard({
+    required this.review,
+    required this.itemComments,
+    this.onCommentChanged,
+  });
 
   final JobReview review;
+  final Map<String, String> itemComments;
+  final void Function(String, String)? onCommentChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +124,12 @@ class _ScoreCard extends StatelessWidget {
           else
             for (var index = 0; index < review.findings.length; index++) ...[
               if (index > 0) const WorkshopDivider(),
-              _FindingRow(finding: review.findings[index]),
+              _FindingRow(
+                finding: review.findings[index],
+                jobId: review.jobId,
+                comment: itemComments[review.findings[index].stableCode],
+                onCommentChanged: onCommentChanged,
+              ),
             ],
         ],
       ),
@@ -115,16 +138,28 @@ class _ScoreCard extends StatelessWidget {
 }
 
 class _FindingRow extends ConsumerWidget {
-  const _FindingRow({required this.finding});
+  const _FindingRow({
+    required this.finding,
+    required this.jobId,
+    this.comment,
+    this.onCommentChanged,
+  });
 
   final ReviewFinding finding;
+  final String? comment;
+  final void Function(String, String)? onCommentChanged;
+  final String jobId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ws = context.ws;
     final spacing = context.spacing;
     final results = ref.watch(enumsProvider('result')).value;
-    final label = referenceStatusText(results, finding.resultCode ?? '');
+    final label = referenceStatusText(
+      results,
+      finding.resultCode ?? '',
+      strings: UiStrings.of(context),
+    );
     final tone = referenceStatusTone(results, finding.resultCode ?? '');
     return Padding(
       padding: EdgeInsetsDirectional.symmetric(vertical: spacing.md),
@@ -135,11 +170,16 @@ class _FindingRow extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                finding.label,
-                style: ws.bodyStrong.copyWith(color: ws.ink),
-              ),
+              Text(finding.label, style: ws.bodyStrong.copyWith(color: ws.ink)),
               SizedBox(height: spacing.xxs),
+              ReviewFindingDetails(
+                jobId: jobId,
+                finding: finding,
+                comment: comment,
+                onCommentChanged: onCommentChanged == null
+                    ? null
+                    : (text) => onCommentChanged!(finding.stableCode, text),
+              ),
               Text(
                 finding.stableCode,
                 textDirection: TextDirection.ltr,

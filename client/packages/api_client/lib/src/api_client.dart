@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:api_client/src/api_config.dart';
 import 'package:api_client/src/problem_details.dart';
@@ -41,7 +42,16 @@ class ApiResponse {
 
 class ApiClient {
   ApiClient({required ApiConfig config, Dio? dio})
-    : _dio = dio ?? Dio(BaseOptions(baseUrl: config.baseUrl)) {
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: config.baseUrl,
+              connectTimeout: const Duration(seconds: 20),
+              sendTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 30),
+            ),
+          ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -63,9 +73,9 @@ class ApiClient {
         LogInterceptor(
           request: true,
           requestHeader: false,
-          requestBody: false,
+          requestBody: true,
           responseHeader: false,
-          responseBody: false,
+          responseBody: true,
           error: true,
           // ignore: avoid_print — debug-only trace; api_client has no flutter dep for debugPrint.
           logPrint: (obj) => print('[Api] $obj'),
@@ -313,15 +323,15 @@ class ApiClient {
     RequestCancellation? cancellation,
   }) async {
     try {
+      final payload = bytes is Uint8List ? bytes : Uint8List.fromList(bytes);
       final response = await _dio.put<dynamic>(
         path,
-        data: Stream.fromIterable([bytes]),
+        data: payload,
         options: Options(
-          headers: {
-            ..._headers(path, headers),
-            'Content-Type': contentType,
-            'Content-Length': bytes.length.toString(),
-          },
+          persistentConnection: false,
+          sendTimeout: const Duration(minutes: 2),
+          receiveTimeout: const Duration(minutes: 2),
+          headers: {..._headers(path, headers), 'Content-Type': contentType},
         ),
         onSendProgress: onSendProgress,
         cancelToken: cancellation?.token,

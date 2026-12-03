@@ -1,3 +1,5 @@
+import 'package:workshop_admin_app/src/features/jobs/shared/reschedule_sheet.dart';
+import 'package:workshop_admin_app/src/features/jobs/edit_job_page.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -143,6 +145,18 @@ class JobsQueueActions {
   /// and never reach this method.
   void onServerAction(CleanJob job, JobAction action) {
     switch (normalizedJobActionCode(action.code)) {
+      case 'ACKNOWLEDGE':
+        completeJob(job, close: false);
+      case 'CLOSE':
+        completeJob(job, close: true);
+      case 'EDIT':
+        open(EditJobPage(job: job));
+      case 'RESCHEDULE':
+        reschedule(job);
+      case 'UNASSIGN':
+        unassign(job);
+      case 'REOPEN':
+        reopen(job);
       case 'ASSIGN':
         assign(job);
       case 'CONSENT':
@@ -159,6 +173,106 @@ class JobsQueueActions {
         openDetail(job);
       default:
         break;
+    }
+  }
+
+  Future<void> completeJob(CleanJob job, {required bool close}) async {
+    if (job.version == null) return;
+    final t = UiStrings.of(context);
+    final title = t(
+      close ? WorkshopAdminKeys.jobsClose : WorkshopAdminKeys.jobsAcknowledge,
+    );
+    final reason = await showJobReasonSheet(
+      context,
+      title: title,
+      label: t(
+        close
+            ? WorkshopAdminKeys.jobsChangeReason
+            : WorkshopAdminKeys.jobsReceiptReason,
+      ),
+      confirmLabel: title,
+    );
+    if (reason == null || !context.mounted) return;
+    try {
+      final api = ref.read(adminApiProvider);
+      if (close) {
+        await api.closeJob(job.id, reason, job.version!);
+      } else {
+        await api.recordJobReceipt(job.id, reason, job.version!);
+      }
+      if (!context.mounted) return;
+      _invalidate(job);
+      onRefresh();
+    } on Object catch (error) {
+      if (context.mounted) onConflict(jobErrorCopy(t, error));
+    }
+  }
+
+  Future<void> unassign(CleanJob job) async {
+    if (job.version == null) return;
+    final t = UiStrings.of(context);
+    final reason = await showJobReasonSheet(
+      context,
+      title: t(WorkshopAdminKeys.jobsUnassign),
+      label: t(WorkshopAdminKeys.jobsChangeReason),
+      confirmLabel: t(WorkshopAdminKeys.jobsUnassign),
+    );
+    if (reason == null || !context.mounted) return;
+    try {
+      await ref
+          .read(adminApiProvider)
+          .unassignCleanJob(job.id, reason, job.version!);
+      if (!context.mounted) return;
+      _invalidate(job);
+      ref.invalidate(jobAssignmentsProvider(job.id));
+      onRefresh();
+    } on Object catch (error) {
+      if (context.mounted) onConflict(jobErrorCopy(t, error));
+    }
+  }
+
+  Future<void> reschedule(CleanJob job) async {
+    if (job.version == null) return;
+    final t = UiStrings.of(context);
+    final change = await showRescheduleSheet(context, job);
+    if (change == null || !context.mounted) return;
+    try {
+      await ref
+          .read(adminApiProvider)
+          .rescheduleCleanJob(
+            job.id,
+            change.start.toUtc().toIso8601String(),
+            change.reason,
+            job.version!,
+            change.duration,
+          );
+      if (!context.mounted) return;
+      _invalidate(job);
+      onRefresh();
+    } on Object catch (error) {
+      if (context.mounted) onConflict(jobErrorCopy(t, error));
+    }
+  }
+
+  Future<void> reopen(CleanJob job) async {
+    final t = UiStrings.of(context);
+    if (job.version == null) return;
+    final reason = await showJobReasonSheet(
+      context,
+      title: jobActionLabel(const JobAction(code: 'REOPEN'), strings: t),
+      label: t(WorkshopAdminKeys.jobsChangeReason),
+      confirmLabel: jobActionLabel(const JobAction(code: 'REOPEN'), strings: t),
+    );
+    if (reason == null || !context.mounted) return;
+    try {
+      await ref
+          .read(adminApiProvider)
+          .reopenJob(job.id, reason, version: job.version);
+      if (!context.mounted) return;
+      _invalidate(job);
+      onRefresh();
+    } on Object catch (error) {
+      if (context.mounted) onConflict(jobErrorCopy(t, error));
     }
   }
 
@@ -187,6 +301,7 @@ class JobsQueueActions {
   }
 
   void _invalidate(CleanJob job) {
+    ref.invalidate(jobHistoryPageProvider);
     ref.invalidate(cleanJobsProvider);
     ref.invalidate(cleanJobCountsProvider);
     ref.invalidate(cleanJobProvider(job.id));

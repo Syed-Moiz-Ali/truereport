@@ -9,7 +9,7 @@ Future<Duration?> probeVideoDuration(String path) async {
   VideoPlayerController? controller;
   try {
     controller = VideoPlayerController.networkUrl(Uri.parse(path));
-    await controller.initialize();
+    await controller.initialize().timeout(const Duration(seconds: 8));
     return controller.value.duration;
   } on Object {
     return null;

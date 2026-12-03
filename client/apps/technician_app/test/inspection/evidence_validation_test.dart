@@ -25,12 +25,14 @@ void main() {
       expect(check(5000), isNull);
     });
 
-    test('10000ms is accepted', () {
+    test('10000ms and 10500ms muxer-rounded 10s clips are accepted', () {
       expect(check(10000), isNull);
+      expect(check(10500), isNull);
+      expect(check(11000), isNull);
     });
 
-    test('10001ms is too long', () {
-      expect(check(10001), EvidenceValidationFailure.tooLong);
+    test('11001ms is too long', () {
+      expect(check(11001), EvidenceValidationFailure.tooLong);
     });
 
     test('missing duration is unavailable, not silently accepted', () {

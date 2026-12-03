@@ -5,9 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.localization.DynamicContentTranslations;
-import com.truereport.localization.TranslationFieldRegistry;
 import com.truereport.localization.TranslationGate;
-import com.truereport.shared.outbox.OutboxService;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
@@ -32,20 +30,22 @@ public class PlatformTemplateService {
     private final FieldAuditService audit;
     private final TranslationGate translationGate;
     private final DynamicContentTranslations translations;
-    private final OutboxService outbox;
+
     private final ObjectMapper objectMapper;
     private final com.truereport.shared.i18n.ContentAuthoring authoring;
     private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
 
-    public PlatformTemplateService(TemplateRepository templates, FieldAuditService audit,
-                                    OutboxService outbox, ObjectMapper objectMapper,
-                                    TranslationGate translationGate,
-                                    DynamicContentTranslations translations,
-                                    com.truereport.shared.i18n.ContentAuthoring authoring,
-                                    com.truereport.shared.i18n.TranslationReviewGate reviewGate) {
+    public PlatformTemplateService(
+            TemplateRepository templates,
+            FieldAuditService audit,
+            ObjectMapper objectMapper,
+            TranslationGate translationGate,
+            DynamicContentTranslations translations,
+            com.truereport.shared.i18n.ContentAuthoring authoring,
+            com.truereport.shared.i18n.TranslationReviewGate reviewGate) {
         this.templates = templates;
         this.audit = audit;
-        this.outbox = outbox;
+
         this.objectMapper = objectMapper;
         this.translationGate = translationGate;
         this.translations = translations;
@@ -259,12 +259,6 @@ public class PlatformTemplateService {
                 Map.of("status", "PENDING_APPROVAL"),
                 Map.of("status", "PUBLISHED", "templateId", templateId, "versionId", versionId),
                 null, null);
-        outbox.publish("TEMPLATE", templateId, "TEMPLATE_PUBLISHED", Map.of(
-                "templateId", templateId,
-                "templateCode", nullSafe(template.code()),
-                "versionId", versionId,
-                "versionNo", version.versionNo(),
-                "publishedBy", actorId));
         return detail(templateId);
     }
 

@@ -145,14 +145,14 @@ class _FindingRow extends ConsumerWidget {
         ? localizedResult
         : resultCode.isEmpty
         ? ''
-        : referenceStatusText(results, resultCode);
+        : referenceStatusText(results, resultCode, strings: UiStrings.of(context));
     final severityCode = ReportData.text(item['severityCode']).toUpperCase();
     final localizedSeverity = ReportData.localized(item, 'severity');
     final severity = localizedSeverity.isNotEmpty
         ? localizedSeverity
         : severityCode.isEmpty
         ? ''
-        : referenceStatusText(severities, severityCode);
+        : referenceStatusText(severities, severityCode, strings: UiStrings.of(context));
     final note = ReportData.text(item['note']);
 
     return Semantics(

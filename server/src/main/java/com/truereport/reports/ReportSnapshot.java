@@ -116,8 +116,45 @@ public record ReportSnapshot(
             String reasonCode,
             String reasonText,
             List<String> evidenceIds,
-            List<Measurement> measurements
-    ) {
+            List<Measurement> measurements,
+            Integer score) {
+        public ItemSnapshot(
+                String stableCode,
+                String labelEn,
+                String labelAr,
+                String instructionEn,
+                String instructionAr,
+                String label,
+                String instruction,
+                String standardSpec,
+                String resultCode,
+                String severityCode,
+                String note,
+                String noteLanguage,
+                String reasonCode,
+                String reasonText,
+                List<String> evidenceIds,
+                List<Measurement> measurements) {
+            this(
+                    stableCode,
+                    labelEn,
+                    labelAr,
+                    instructionEn,
+                    instructionAr,
+                    label,
+                    instruction,
+                    standardSpec,
+                    resultCode,
+                    severityCode,
+                    note,
+                    noteLanguage,
+                    reasonCode,
+                    reasonText,
+                    evidenceIds,
+                    measurements,
+                    null);
+        }
+
         public ItemSnapshot {
             evidenceIds = evidenceIds == null ? List.of() : evidenceIds;
             measurements = measurements == null ? List.of() : measurements;

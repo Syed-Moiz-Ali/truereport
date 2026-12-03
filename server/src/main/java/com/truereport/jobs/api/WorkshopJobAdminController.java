@@ -1,5 +1,6 @@
 package com.truereport.jobs.api;
 
+import com.truereport.jobs.api.WorkshopJobDtos.HistoryEventDto;
 import com.truereport.jobs.WorkshopJobAdminService;
 import com.truereport.jobs.WorkshopJobAdminService.DocumentContent;
 import com.truereport.jobs.api.WorkshopDashboardDtos.WorkshopDashboardDto;
@@ -130,6 +131,22 @@ public class WorkshopJobAdminController {
         return service.assign(currentUserService.require(authentication), id, request);
     }
 
+    @PostMapping("/jobs/{id}/unassign")
+    public JobDto unassign(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody com.truereport.jobs.api.WorkshopJobDtos.UnassignJobRequest request) {
+        return service.unassign(currentUserService.require(authentication), id, request);
+    }
+
+    @PostMapping("/jobs/{id}/reschedule")
+    public JobDto reschedule(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody com.truereport.jobs.api.WorkshopJobDtos.RescheduleJobRequest request) {
+        return service.reschedule(currentUserService.require(authentication), id, request);
+    }
+
     @PutMapping("/jobs/{id}/consent")
     public JobDto consent(JwtAuthenticationToken authentication, @PathVariable String id,
                           @RequestBody JobConsentRequest request) {
@@ -150,9 +167,40 @@ public class WorkshopJobAdminController {
 
     // --------------------------------------------------------- review/approve
 
+    @GetMapping("/jobs/{id}/submissions")
+    public List<com.truereport.jobs.api.WorkshopJobDtos.SubmissionDto> submissions(
+            JwtAuthenticationToken authentication, @PathVariable String id) {
+        return service.submissions(currentUserService.require(authentication), id);
+    }
+
     @GetMapping("/jobs/{id}/review")
     public ReviewDto review(JwtAuthenticationToken authentication, @PathVariable String id) {
         return service.review(currentUserService.require(authentication), id);
+    }
+
+    @GetMapping("/jobs/{id}/evidence/{evidenceId}/content")
+    public ResponseEntity<byte[]> reviewEvidenceContent(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @PathVariable String evidenceId) {
+        var content =
+                service.reviewEvidenceContent(
+                        currentUserService.require(authentication), id, evidenceId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(content.mime()))
+                .cacheControl(CacheControl.noStore())
+                .body(content.bytes());
+    }
+
+    @GetMapping("/jobs/{id}/signature/content")
+    public ResponseEntity<byte[]> reviewSignatureContent(
+            JwtAuthenticationToken authentication, @PathVariable String id) {
+        var content =
+                service.reviewSignatureContent(currentUserService.require(authentication), id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(CacheControl.noStore())
+                .body(content.bytes());
     }
 
     @GetMapping("/jobs/{id}/publish-checklist")
@@ -174,6 +222,39 @@ public class WorkshopJobAdminController {
     public JobDto reject(JwtAuthenticationToken authentication, @PathVariable String id,
                          @RequestBody RejectJobRequest request) {
         return service.reject(currentUserService.require(authentication), id, request);
+    }
+
+    @PostMapping("/jobs/{id}/reopen")
+    public JobDto reopen(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody RejectJobRequest request) {
+        return service.reopen(currentUserService.require(authentication), id, request);
+    }
+
+    @PostMapping("/jobs/{id}/acknowledge")
+    public JobDto acknowledge(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody RejectJobRequest request) {
+        return service.acknowledge(currentUserService.require(authentication), id, request);
+    }
+
+    @PostMapping("/jobs/{id}/close")
+    public JobDto close(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody RejectJobRequest request) {
+        return service.close(currentUserService.require(authentication), id, request);
+    }
+
+    @GetMapping("/jobs/{id}/history")
+    public List<HistoryEventDto> history(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "50") int size) {
+        return service.history(currentUserService.require(authentication), id, page, size);
     }
 
     // --------------------------------------------------------------- publish

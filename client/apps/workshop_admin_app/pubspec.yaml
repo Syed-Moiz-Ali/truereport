@@ -21,6 +21,7 @@ dependencies:
   uuid: 4.6.0
   path_provider: 2.1.5
   web: 1.1.1
+  video_player: ^2.14.1
   api_client:
     path: ../../packages/api_client
   auth:

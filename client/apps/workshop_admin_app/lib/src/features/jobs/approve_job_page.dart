@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -36,7 +38,7 @@ class ApproveIssuePage extends ConsumerStatefulWidget {
 
 class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
   final _reason = TextEditingController();
-  final _safetyCapReason = TextEditingController();
+  final _itemComments = <String, String>{};
   final _decisionKey = GlobalKey();
   bool _busy = false;
   bool _busyIsReject = false;
@@ -48,7 +50,6 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
   @override
   void dispose() {
     _reason.dispose();
-    _safetyCapReason.dispose();
     super.dispose();
   }
 
@@ -135,6 +136,13 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
               _consentBar(context, job),
               SizedBox(height: spacing.md),
               _actionPills(context, job),
+              if (job.signaturePresent)
+                TextButton.icon(
+                  onPressed: () => _viewSignature(job),
+                  icon: const Icon(Icons.draw_outlined),
+                  label: Text(t(WorkshopAdminKeys.technicianSignature)),
+                ),
+              _approvalReadiness(context, job),
               SizedBox(height: spacing.lg),
               JobSplitColumns(
                 leading: Column(
@@ -143,13 +151,17 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
                   children: [
                     ApproveSummary(job: job),
                     SizedBox(height: spacing.lg),
-                    ApproveScore(jobId: job.id),
+                    ApproveScore(
+                      jobId: job.id,
+                      itemComments: _itemComments,
+                      onCommentChanged: (code, text) =>
+                          _itemComments[code] = text,
+                    ),
                   ],
                 ),
                 trailing: ApproveDecision(
                   key: _decisionKey,
                   reason: _reason,
-                  safetyCapReason: _safetyCapReason,
                   reasonMissing: _reasonMissing,
                   onReasonChanged: (_) {
                     if (_reasonMissing) {
@@ -222,7 +234,11 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
     final spacing = context.spacing;
     final consentStatuses = ref.watch(statusesProvider('consent')).value;
     final consentCode = consentStatusCode(job.consentGranted);
-    final consentLabel = referenceStatusText(consentStatuses, consentCode);
+    final consentLabel = referenceStatusText(
+      consentStatuses,
+      consentCode,
+      strings: UiStrings.of(context),
+    );
     final consentTone = referenceStatusTone(consentStatuses, consentCode);
     final (consentFg, consentBg) = workshopPillColors(consentTone, ws);
     final editable =
@@ -312,6 +328,71 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
     }
   }
 
+  Future<void> _viewSignature(CleanJob job) async {
+    final t = UiStrings.of(context);
+    try {
+      final bytes = await ref.read(adminApiProvider).jobSignatureBytes(job.id);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(t(WorkshopAdminKeys.technicianSignature)),
+          content: Image.memory(Uint8List.fromList(bytes)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(t(WorkshopAdminKeys.commonBack)),
+            ),
+          ],
+        ),
+      );
+    } on Object {
+      if (mounted) {
+        setState(() => _error = t(WorkshopAdminKeys.commonLoadFailed));
+      }
+    }
+  }
+
+  Widget _approvalReadiness(BuildContext context, CleanJob job) {
+    if (job.status != 'PENDING_REVIEW') return const SizedBox.shrink();
+    final t = UiStrings.of(context);
+    return ref
+        .watch(publishChecklistProvider(job.id))
+        .when(
+          loading: () => const LinearProgressIndicator(),
+          error: (error, _) => TextButton(
+            onPressed: () => ref.invalidate(publishChecklistProvider(job.id)),
+            child: Text(t(WorkshopAdminKeys.commonLoadFailed)),
+          ),
+          data: (value) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final item in value.items.where(
+                (item) =>
+                    !item.passed &&
+                    !const {
+                      'CONSENT_GRANTED',
+                      'DOCUMENTS_QUEUED',
+                      'TRANSLATIONS_REVIEWED',
+                    }.contains(item.code),
+              ))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    Localizations.localeOf(context).languageCode == 'ar' &&
+                            item.messageAr.isNotEmpty
+                        ? item.messageAr
+                        : item.messageEn,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+  }
+
   Widget _actionPills(BuildContext context, CleanJob job) {
     final t = UiStrings.of(context);
     final review = ref.watch(jobReviewProvider(job.id)).value;
@@ -327,6 +408,18 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
       'publish',
       'publishJob',
     ]);
+    final readiness = ref.watch(publishChecklistProvider(job.id)).value;
+    final approvalReady =
+        readiness != null &&
+        readiness.items
+            .where(
+              (item) => !const {
+                'CONSENT_GRANTED',
+                'DOCUMENTS_QUEUED',
+                'TRANSLATIONS_REVIEWED',
+              }.contains(item.code),
+            )
+            .every((item) => item.passed);
     final canAct = job.version != null;
     return Wrap(
       spacing: context.spacing.sm,
@@ -338,7 +431,7 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
             label: jobActionLabel(approve, strings: t),
             icon: Icons.verified_outlined,
             loading: _busy && !_busyIsReject,
-            onPressed: canAct && !_busy && job.consentGranted
+            onPressed: canAct && !_busy && approvalReady
                 ? () => _approve(job)
                 : null,
           ),
@@ -377,14 +470,6 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
       setState(() => _error = t(WorkshopAdminKeys.jobsNoVersion));
       return;
     }
-    if (!job.consentGranted) {
-      final label = referenceStatusText(
-        ref.read(statusesProvider('consent')).value,
-        consentStatusCode(false),
-      );
-      setState(() => _error = label);
-      return;
-    }
     setState(() {
       _busy = true;
       _busyIsReject = false;
@@ -398,7 +483,6 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
           .approveJob(
             widget.jobId,
             reason: _nullIfEmpty(_reason.text),
-            safetyCapReason: _nullIfEmpty(_safetyCapReason.text),
             version: job.version,
           );
       _invalidate();
@@ -442,7 +526,12 @@ class _ApproveIssuePageState extends ConsumerState<ApproveIssuePage> {
     try {
       await ref
           .read(adminApiProvider)
-          .rejectJob(widget.jobId, _reason.text.trim(), version: job.version);
+          .rejectJob(
+            widget.jobId,
+            _reason.text.trim(),
+            version: job.version,
+            itemComments: _itemComments,
+          );
       _invalidate();
       _toast(t(WorkshopAdminKeys.jobsRejected));
     } on Object catch (error) {

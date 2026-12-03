@@ -991,6 +991,26 @@ table.checklist tr:nth-child(even) td {
   color: var(--on-muted);
 }
 .page-footer-brand { font-weight: 700; color: var(--brand-dark); }
+
+/* Natural pagination keeps overflow pages inside the printable content area. */
+@page { size: A4; margin: 12mm 14mm 14mm; }
+@page cover { size: A4; margin: 0; }
+.page { min-height: 0; }
+.cover-page { page: cover; height: 296mm; min-height: 296mm; }
+.content-page { padding: 0; min-height: 0; display: block; }
+.page.final-page { break-after: auto; page-break-after: auto; }
+.category-section { break-inside: auto; page-break-inside: auto; }
+.cat-section-header, .section-heading { break-after: avoid; page-break-after: avoid; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+.page-footer { display: none; }
+@page {
+  @bottom-left { content: "TrueReport"; font: 7pt sans-serif; color: #006C49; }
+  @bottom-right { content: counter(page); font: 7pt sans-serif; color: #5E5D69; }
+}
+@page cover { @bottom-left { content: none; } @bottom-right { content: none; } }
+html[dir="rtl"] body { font-family: "TR Arabic", "TR Sans", sans-serif; }
+html[dir="rtl"] table.checklist th { text-align: right; }
   </style>
 </head>
 <body>
@@ -1046,7 +1066,7 @@ table.checklist tr:nth-child(even) td {
                 th:style="'stroke-dasharray: ' + ${r.passRate * 4.712} + ' 471.2; stroke-dashoffset: 0;'" />
       </svg>
       <div class="cover-score-inner">
-        <span class="cover-score-grade">A</span>
+        <span class="cover-score-grade" th:text="${r.gradeCode}">—</span>
         <span class="cover-score-pct" th:text="${r.passRate} + '%'">94%</span>
         <span class="cover-score-label" th:text="${r.en.passRateLabel}">Pass Rate</span>
       </div>
@@ -1144,7 +1164,7 @@ table.checklist tr:nth-child(even) td {
     <div class="detail-card">
       <div class="detail-card-title" th:text="${r.en.specs}">Vehicle Specifications</div>
       <div class="detail-row">
-        <span class="detail-label">Make &amp; Model</span>
+        <span class="detail-label" th:text="${r.en.vehicle}">Make &amp; Model</span>
         <span class="detail-value" th:text="${r.vehicle.make} + ' ' + ${r.vehicle.model}">Toyota Camry</span>
       </div>
       <div class="detail-row" th:if="${r.vehicle['year'] != null}">
@@ -1152,7 +1172,7 @@ table.checklist tr:nth-child(even) td {
         <span class="detail-value" th:text="${r.vehicle['year']}">2022</span>
       </div>
       <div class="detail-row">
-        <span class="detail-label">VIN</span>
+        <span class="detail-label" th:text="${r.en.vin}">VIN</span>
         <span class="detail-value ltr mono" th:text="${r.vehicle.vinMasked}">4T1G11AK8NU****</span>
       </div>
       <div class="detail-row" th:if="${r.vehicle['odometer'] != null and r.vehicle['odometer'] != ''}">
@@ -1212,7 +1232,7 @@ table.checklist tr:nth-child(even) td {
       </div>
 
       <div class="detail-card">
-        <div class="detail-card-title">🏢 Workshop &amp; Technician</div>
+        <div class="detail-card-title" th:text="${r.en.workshop}">🏢 Workshop &amp; Technician</div>
         <div class="detail-row">
           <span class="detail-label" th:text="${r.en.workshop}">Workshop</span>
           <span class="detail-value" th:text="${r.workshop.name}">TrueReport</span>
@@ -1241,7 +1261,7 @@ table.checklist tr:nth-child(even) td {
   <!-- KEY FINDINGS -->
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Key Findings &amp; Defects
+    <span th:text="${r.en.keyFindings}">Key findings</span>
     <span class="badge badge-fail" th:if="${!#lists.isEmpty(r.keyFindings)}" style="font-size:7pt;margin-left:3mm;" th:text="${#lists.size(r.keyFindings)} + ' ' + ${r.en.itemsRequireAttention}"></span>
   </div>
 
@@ -1299,7 +1319,7 @@ table.checklist tr:nth-child(even) td {
 
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Score by Category
+    <span th:text="${r.en.categoryOverview}">Score by Category</span>
   </div>
 
   <!-- Category overview cards -->
@@ -1336,7 +1356,7 @@ table.checklist tr:nth-child(even) td {
   <div style="background:var(--surface-low);border:1px solid var(--outline);border-radius:8px;padding:4mm 5mm;margin-bottom:5mm;">
     <div class="section-heading" style="margin-top:0;margin-bottom:3mm;">
       <span class="section-heading-dot"></span>
-      Inspection Coverage Summary
+      <span th:text="${r.en.coverage}">Inspection Coverage Summary</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;">
       <div style="text-align:center;padding:3mm;background:#fff;border-radius:6px;border:1px solid var(--outline);">
@@ -1362,7 +1382,7 @@ table.checklist tr:nth-child(even) td {
   <!-- DETAILED CHECKLIST BEGINS — All categories with all items -->
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Full Inspection Checklist
+    <span th:text="${r.en.allChecks}">Full Inspection Checklist</span>
   </div>
 
   <!-- Category 1 -->
@@ -1383,11 +1403,11 @@ table.checklist tr:nth-child(even) td {
     <table class="checklist">
       <thead>
         <tr>
-          <th style="width:38%;">Check Item</th>
-          <th style="width:14%;text-align:center;">Status</th>
-          <th style="width:14%;text-align:center;">Score</th>
-          <th style="width:17%;">Measured Value</th>
-          <th style="width:17%;">Technician Note</th>
+          <th style="width:38%;" th:text="${r.en.check}">Check Item</th>
+          <th style="width:14%;text-align:center;" th:text="${r.en.status}">Status</th>
+          <th style="width:14%;text-align:center;" th:text="${r.en.itemScore}">Score</th>
+          <th style="width:17%;" th:text="${r.en.measuredSpec}">Measured Value</th>
+          <th style="width:17%;" th:text="${r.en.note}">Technician Note</th>
         </tr>
       </thead>
       <tbody>
@@ -1460,11 +1480,11 @@ table.checklist tr:nth-child(even) td {
       <table class="checklist">
         <thead>
           <tr>
-            <th style="width:38%;">Check Item</th>
-            <th style="width:14%;text-align:center;">Status</th>
-            <th style="width:14%;text-align:center;">Score</th>
-            <th style="width:17%;">Measured Value</th>
-            <th style="width:17%;">Technician Note</th>
+            <th style="width:38%;" th:text="${r.en.check}">Check Item</th>
+            <th style="width:14%;text-align:center;" th:text="${r.en.status}">Status</th>
+            <th style="width:14%;text-align:center;" th:text="${r.en.itemScore}">Score</th>
+            <th style="width:17%;" th:text="${r.en.measuredSpec}">Measured Value</th>
+            <th style="width:17%;" th:text="${r.en.note}">Technician Note</th>
           </tr>
         </thead>
         <tbody>
@@ -1535,11 +1555,11 @@ table.checklist tr:nth-child(even) td {
       <table class="checklist">
         <thead>
           <tr>
-            <th style="width:38%;">Check Item</th>
-            <th style="width:14%;text-align:center;">Status</th>
-            <th style="width:14%;text-align:center;">Score</th>
-            <th style="width:17%;">Measured Value</th>
-            <th style="width:17%;">Technician Note</th>
+            <th style="width:38%;" th:text="${r.en.check}">Check Item</th>
+            <th style="width:14%;text-align:center;" th:text="${r.en.status}">Status</th>
+            <th style="width:14%;text-align:center;" th:text="${r.en.itemScore}">Score</th>
+            <th style="width:17%;" th:text="${r.en.measuredSpec}">Measured Value</th>
+            <th style="width:17%;" th:text="${r.en.note}">Technician Note</th>
           </tr>
         </thead>
         <tbody>
@@ -1583,7 +1603,7 @@ table.checklist tr:nth-child(even) td {
 <!-- ============================================================
      TYRE & BRAKES + DAMAGE MAP PAGE
      ============================================================ -->
-<div class="page content-page">
+<div class="page content-page" th:if="${!#lists.isEmpty(r.tyreAssemblies) or !#lists.isEmpty(r.damageZones)}">
 
   <div class="page-header-strip">
     <div class="page-header-brand">
@@ -1596,7 +1616,7 @@ table.checklist tr:nth-child(even) td {
 
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Tyre &amp; Brake Analysis — All 4 Corners
+    <span th:text="${r.en.tyresAndBrakes}">Tyres and brakes</span>
   </div>
 
   <div class="tyres-grid">
@@ -1663,7 +1683,7 @@ table.checklist tr:nth-child(even) td {
   <!-- DAMAGE MAP / BODY CONDITION -->
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Exterior Body &amp; Paint Condition Map
+    <span th:text="${r.en.exteriorDamageMap}">Exterior Body &amp; Paint Condition Map</span>
   </div>
 
   <div class="damage-zones-grid">
@@ -1689,7 +1709,7 @@ table.checklist tr:nth-child(even) td {
   <div th:if="${!#lists.isEmpty(r.notChecked)}">
     <div class="section-heading">
       <span class="section-heading-dot"></span>
-      Items Not Checked / Excluded
+      <span th:text="${r.en.notChecked}">Not checked</span>
     </div>
     <table class="not-checked-table">
       <thead>
@@ -1730,7 +1750,7 @@ table.checklist tr:nth-child(even) td {
 
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Official Inspection Photo Gallery
+    <span th:text="${r.en.evidenceGallery}">Official Inspection Photo Gallery</span>
     <span class="badge badge-pass" style="font-size:7pt;margin-left:3mm;" th:text="${#lists.size(r.vehicleShowcase)} + ' ' + ${r.en.photosDocumented}"></span>
   </div>
 
@@ -1747,7 +1767,7 @@ table.checklist tr:nth-child(even) td {
 <!-- ============================================================
      VERIFICATION & DISCLAIMER — LAST PAGE
      ============================================================ -->
-<div class="page content-page">
+<div class="page content-page final-page">
 
   <div class="page-header-strip">
     <div class="page-header-brand">
@@ -1761,7 +1781,7 @@ table.checklist tr:nth-child(even) td {
   <!-- Report metadata -->
   <div class="section-heading">
     <span class="section-heading-dot"></span>
-    Report Identity &amp; Integrity
+    <span th:text="${r.en.verification}">Report Identity &amp; Integrity</span>
   </div>
 
   <div class="report-meta-grid" style="margin-bottom:4mm;">
@@ -1793,7 +1813,7 @@ table.checklist tr:nth-child(even) td {
         <div class="ver-sub" th:text="${r.en.signedVerifiedBy} + ' ' + ${r.workshop.name}">Verified by TrueReport Workshop</div>
       </div>
       <div style="margin-left:auto;">
-        <span class="badge badge-pass" style="font-size:8pt;padding:3px 10px;">✓ CERTIFIED</span>
+        <span class="badge badge-pass" style="font-size:8pt;padding:3px 10px;" th:text="${r.en.verification}">Verification</span>
       </div>
     </div>
     <div class="hash-label" th:text="${r.en.tamperHash}">SHA-256 Report Hash (Tamper Evidence)</div>
@@ -1810,7 +1830,7 @@ table.checklist tr:nth-child(even) td {
         <span class="detail-value" th:text="${r.vehicle.make} + ' ' + ${r.vehicle.model} + ' ' + ${r.vehicle['year']}">Toyota Camry 2022</span>
       </div>
       <div class="detail-row">
-        <span class="detail-label">VIN</span>
+        <span class="detail-label" th:text="${r.en.vin}">VIN</span>
         <span class="detail-value ltr mono" th:text="${r.vehicle.vinMasked}">4T1G11AK8NU****</span>
       </div>
       <div class="detail-row">
@@ -1835,9 +1855,7 @@ table.checklist tr:nth-child(even) td {
 
   <!-- Limitations -->
   <div class="limitations-box">
-    <div class="limitations-title">
-      ⚠ Inspection Scope &amp; Limitations
-    </div>
+    <div class="limitations-title" th:text="${r.en.limitations}">⚠ Inspection Scope &amp; Limitations</div>
     <ul class="limitations-list">
       <li th:each="item : ${r.limitationsEn}" th:text="${item}">Limitation item.</li>
     </ul>
@@ -1858,6 +1876,12 @@ table.checklist tr:nth-child(even) td {
     </div>
   </div>
 
+<section th:if="${r.signature != null and !r.signature.isMissingNode()}" style="break-inside:avoid;padding:6mm 0;">
+  <h3 th:text="${r.en.signature}">Signature</h3>
+  <img th:src="${r.signature.path('imageDataUri').asText()}" alt="" style="max-width:65mm;max-height:25mm;object-fit:contain;">
+  <p th:text="${r.signature.path('signerName').asText()}"></p>
+  <p th:text="${r.signature.path('signedAt').asText()}"></p>
+</section>
 </div><!-- /verification page -->
 
 <!-- Global page footer (fixed, appears on all content pages) -->

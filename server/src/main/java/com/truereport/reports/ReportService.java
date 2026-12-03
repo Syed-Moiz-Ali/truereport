@@ -111,15 +111,6 @@ public class ReportService {
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
     }
 
-    @Transactional
-    public void createForFinalized(InspectionJob job, String finalSnapshotJson, byte[] finalSnapshotHash) {
-        if (reports.findByJobId(job.getId()).isPresent()) {
-            return;
-        }
-        Report report = reports.save(new Report(job.getWorkshopId(), job.getId()));
-        createVersion(report, job, finalSnapshotJson, finalSnapshotHash);
-    }
-
     private void createVersion(Report report, InspectionJob job, String finalSnapshotJson,
                                byte[] finalSnapshotHash) {
         ReportSnapshot snapshot = snapshotBuilder.build(parse(finalSnapshotJson), hex(finalSnapshotHash));
@@ -275,55 +266,19 @@ public class ReportService {
         }
         ReportContext context = contextForAdmin(caller, jobId);
         PublicShareLink link = context.link();
-        if (link == null) {
-            link = links.save(new PublicShareLink(context.report().getWorkshopId(), context.version().getId()));
-        }
-        if (link.getStatus().equals("REVOKED")) {
-            throw new ApiException(HttpStatus.CONFLICT, "LINK_REVOKED",
-                    "error.link.revoked", "A revoked link cannot be reactivated in V1");
-        }
-        if (link.getStatus().equals("ACTIVE")) {
+        if (link != null && "ACTIVE".equals(link.getStatus())) {
             return new ReportLinkResponse(link.getStatus(), null, link.isPdfDownloadEnabled());
         }
-        if (!consentGranted(context.report().getJobId())) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CONSENT_REQUIRED",
-                    "error.consent.required", "Public-link consent must be granted before activation");
-        }
-        String token = tokenService.newToken();
-        try {
-            link.activate(tokenService.hash(token), now());
-        } catch (IllegalStateException exception) {
-            throw new ApiException(HttpStatus.CONFLICT, "LINK_STATE_CONFLICT",
-                    "error.link.state", "Link state does not allow activation");
-        }
-        links.save(link);
-        audit(caller, context.report(), "PUBLIC_LINK_ACTIVATED", null);
-        return new ReportLinkResponse(link.getStatus(), publicBaseUrl + "/r/" + token,
-                link.isPdfDownloadEnabled());
+        throw new ApiException(
+                HttpStatus.GONE,
+                "LEGACY_JOB_READ_ONLY",
+                "error.job.legacyReadOnly",
+                "Archived inspections cannot create new public links; use the current job workflow");
     }
 
     private ReportLinkResponse activatePlatform(CurrentUser caller, UUID jobId, JobRow job) {
-        LinkRow active = platformJobs.activeLink(job.id()).orElse(null);
-        if (active != null) {
-            return new ReportLinkResponse(active.status(), publicUrl(active),
-                    active.pdfDownloadEnabled());
-        }
-        if (!job.consentGranted()) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CONSENT_REQUIRED",
-                    "error.consent.required",
-                    "Public-link consent must be granted before activation");
-        }
-        ReportVersionRow version = platformJobs.latestReportVersion(job.id())
-                .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "REPORT_NOT_READY",
-                        "error.report.notReady", "The report is not ready"));
-        boolean pdfDownload = platformJobs.latestLink(job.id())
-                .map(LinkRow::pdfDownloadEnabled).orElse(true);
-        String token = platformTokens.newToken();
-        platformJobs.insertLink(job.id(), version.id(), platformTokens.hash(token),
-                platformTokens.encrypt(token), pdfDownload);
-        auditService.record(caller.workshopId(), caller.userId(), caller.role(),
-                "PUBLIC_LINK_ACTIVATED", "JOB", jobId, null, null);
-        return new ReportLinkResponse("ACTIVE", publicBaseUrl + "/r/" + token, pdfDownload);
+        PublicLinkDto link = workshopJobs.publish(caller, job.id(), null, null);
+        return new ReportLinkResponse(link.status(), link.publicUrl(), link.pdfDownloadEnabled());
     }
 
     private String publicUrl(LinkRow link) {
@@ -524,23 +479,6 @@ public class ReportService {
                 parseSnapshot(context.version()));
     }
 
-    @Transactional
-    public CreatedLink createDeliveryLink(UUID workshopId, ReportVersion version, CurrentUser caller) {
-        String token = tokenService.newToken();
-        PublicShareLink link = new PublicShareLink(workshopId, version.getId());
-        link.activate(tokenService.hash(token), now());
-        links.save(link);
-        audit(caller, reports.findById(version.getReportId())
-                        .orElseThrow(() -> new IllegalStateException("Report is missing")),
-                "PUBLIC_LINK_CREATED_FOR_DELIVERY", null);
-        return new CreatedLink(link.getId(), token, publicBaseUrl + "/r/" + token,
-                link.isPdfDownloadEnabled());
-    }
-
-    public CreatedLink createDeliveryLink(UUID workshopId, ReportVersion version,
-                                          String token, CurrentUser caller) {
-        return createDeliveryLink(workshopId, version, caller);
-    }
 
     public boolean consentGranted(UUID jobId) {
         List<ConsentRecord> records = consents.findByJobIdOrderByCapturedAtDesc(jobId);
@@ -661,8 +599,7 @@ public class ReportService {
         }
     }
 
-    public record CreatedLink(UUID id, String token, String publicUrl, boolean pdfDownloadEnabled) {
-    }
+
 
     public record ReportContext(Report report, ReportVersion version,
                                 ReportGenerationJob generationJob, PublicShareLink link) {

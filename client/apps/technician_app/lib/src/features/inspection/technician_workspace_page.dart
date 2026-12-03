@@ -15,6 +15,7 @@ import 'clean_shared.dart';
 import 'fieldwork/fieldwork_ui.dart';
 import 'fieldwork/fieldwork_workspace.dart';
 import 'vehicle_photo_gate.dart';
+import 'assignment_invitation.dart';
 
 /// The inspection workspace in the Fieldwork language: the run sheet, the
 /// current item and what follows. It never saves — the primary opens the
@@ -69,6 +70,9 @@ class _TechnicianWorkspacePageState
         ),
       ),
       data: (checklist) {
+        if (checklist.job.assignmentStatus == 'INVITED') {
+          return AssignmentInvitation(job: checklist.job);
+        }
         final completed = checklist.completed > 0;
         return photoAsync.when(
           loading: () => completed
@@ -252,9 +256,40 @@ class _TechnicianWorkspacePageState
         selectedStationCode: selected?.code,
         sectionEmpty: !allAnswered && selected != null && sectionItems.isEmpty,
         readOnly: readOnly,
-        banner: showBanner
-            ? VehiclePhotoBanner(
-                onAdd: () => setState(() => _photoPromptOpen = true),
+        banner: showBanner || checklist.reviewComments.isNotEmpty
+            ? Column(
+                children: [
+                  if (checklist.reviewComments.isNotEmpty)
+                    Card(
+                      child: ExpansionTile(
+                        title: Text(
+                          t(TechnicianKeys.technicianChangesRequested),
+                        ),
+                        children: [
+                          for (final comment in checklist.reviewComments)
+                            ListTile(
+                              title: Text(
+                                checklist
+                                        .item(
+                                          comment['itemCode']?.toString() ?? '',
+                                        )
+                                        ?.labelFor(language) ??
+                                    t(
+                                      TechnicianKeys.technicianChangesRequested,
+                                    ),
+                              ),
+                              subtitle: Text(
+                                comment['comment']?.toString() ?? '',
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  if (showBanner)
+                    VehiclePhotoBanner(
+                      onAdd: () => setState(() => _photoPromptOpen = true),
+                    ),
+                ],
               )
             : null,
         headerTrailing: photo == null

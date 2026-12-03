@@ -27,16 +27,39 @@ public class IdempotencyService {
         this.objectMapper = objectMapper;
     }
 
+    @org.springframework.transaction.annotation.Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
     public Optional<StoredResponse> find(String actorId, String endpoint, String key) {
         if (isBlank(key)) {
             return Optional.empty();
         }
         String hash = hash(key);
-        return jdbc.query("""
-                SELECT response_status, response_json FROM platform_idempotency_keys
-                WHERE actor_id = ? AND endpoint = ? AND key_hash = ?
-                """, (rs, i) -> new StoredResponse(rs.getInt(1), rs.getString(2)),
-                actorId, endpoint, hash).stream().findFirst();
+        // Reserve inside the caller transaction before side effects. A duplicate request
+        // waits on the unique row, then reads the committed response under a current lock.
+        jdbc.update(
+                """
+                INSERT INTO platform_idempotency_keys
+                    (id, actor_id, endpoint, key_hash, response_status, response_json, created_at)
+                VALUES (?, ?, ?, ?, 0, NULL, CURRENT_TIMESTAMP)
+                ON DUPLICATE KEY UPDATE id = id
+                """,
+                UuidV7.generate().toString(),
+                actorId,
+                endpoint,
+                hash);
+        return jdbc
+                .query(
+                        """
+                        SELECT response_status, response_json FROM platform_idempotency_keys
+                        WHERE actor_id = ? AND endpoint = ? AND key_hash = ? FOR UPDATE
+                        """,
+                        (rs, i) -> new StoredResponse(rs.getInt(1), rs.getString(2)),
+                        actorId,
+                        endpoint,
+                        hash)
+                .stream()
+                .filter(row -> row.status() != 0)
+                .findFirst();
     }
 
     public StoredResponse store(String actorId, String endpoint, String key,
@@ -46,6 +69,18 @@ public class IdempotencyService {
             return new StoredResponse(status, json);
         }
         String hash = hash(key);
+        int completed =
+                jdbc.update(
+                        """
+                        UPDATE platform_idempotency_keys SET response_status = ?, response_json = ?
+                        WHERE actor_id = ? AND endpoint = ? AND key_hash = ? AND response_status = 0
+                        """,
+                        status,
+                        json,
+                        actorId,
+                        endpoint,
+                        hash);
+        if (completed > 0) return new StoredResponse(status, json);
         int existing = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM platform_idempotency_keys
                 WHERE actor_id = ? AND endpoint = ? AND key_hash = ?

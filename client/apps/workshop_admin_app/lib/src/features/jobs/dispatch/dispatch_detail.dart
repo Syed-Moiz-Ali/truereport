@@ -1,3 +1,4 @@
+import 'package:workshop_admin_app/src/features/jobs/detail/job_timeline.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -130,6 +131,8 @@ class _DispatchJobDetailState extends ConsumerState<DispatchJobDetail> {
                           const SizedBox(height: 16),
                           _body(context, value),
                           const SizedBox(height: 24),
+                          JobTimeline(jobId: value.id),
+                          const SizedBox(height: 24),
                         ],
                       ),
                     ),
@@ -190,6 +193,9 @@ class _DispatchJobDetailState extends ConsumerState<DispatchJobDetail> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (job.warnings.contains('SCHEDULE_DURATION_UNKNOWN'))
+          Text(t(WorkshopAdminKeys.jobsDurationUnknown), style: ws.meta),
+
         if (banner != null) ...[
           Container(
             padding: const EdgeInsets.all(12),
@@ -255,6 +261,7 @@ class _DispatchJobDetailState extends ConsumerState<DispatchJobDetail> {
   }
 
   void _refresh() {
+    ref.invalidate(jobHistoryPageProvider);
     setState(() => _banner = null);
     ref.invalidate(cleanJobProvider(widget.jobId));
     ref.invalidate(jobReviewProvider(widget.jobId));

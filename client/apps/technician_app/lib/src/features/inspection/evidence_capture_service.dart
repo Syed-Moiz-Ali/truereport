@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -123,7 +124,7 @@ class EvidenceCaptureService {
   }) async {
     final file = await _picker.pickVideo(
       source: _imageSource(source),
-      maxDuration: const Duration(milliseconds: maxVideoDurationMs),
+      maxDuration: const Duration(seconds: 10),
     );
     if (file == null) {
       return null;
@@ -144,7 +145,14 @@ class EvidenceCaptureService {
     } else {
       bytes = await file.readAsBytes();
     }
-    final duration = await _durationProbe(file.path);
+    Duration? duration;
+    try {
+      duration = await _durationProbe(
+        file.path,
+      ).timeout(const Duration(seconds: 8));
+    } on TimeoutException {
+      duration = null;
+    }
     String? poster;
     if (capturePoster) {
       final posterFile = await _picker.pickImage(source: ImageSource.camera);

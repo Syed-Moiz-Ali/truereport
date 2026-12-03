@@ -251,4 +251,71 @@ class PublicReportCompletionTest {
         assertTrue(html.contains("No public inspection videos."));
         assertFalse(html.contains("id=\"documents\""));
     }
+
+    @Test
+    void arabicPageUsesRtlAndStoredContentHash() throws Exception {
+        var snapshotTree =
+                JSON.valueToTree(
+                        snapshot(
+                                UUID.randomUUID(),
+                                UUID.randomUUID(),
+                                UUID.randomUUID(),
+                                UUID.randomUUID()));
+        ((com.fasterxml.jackson.databind.node.ObjectNode) snapshotTree).put("language", "ar");
+        ReportVersion version =
+                new ReportVersion(
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        3,
+                        "RTL-TEST",
+                        new byte[] {1},
+                        JSON.writeValueAsString(snapshotTree),
+                        new byte[] {2, 3},
+                        LocalDateTime.of(2026, 12, 1, 7, 0));
+        var page =
+                new ReportViewMapper(JSON).publicPage(version, List.of(), "en", false, "rtl-token");
+        assertEquals("ar", page.get("lang"));
+        assertEquals("rtl", page.get("dir"));
+        assertEquals(true, page.get("isRtl"));
+        assertEquals("0203", page.get("verificationHash"));
+        assertTrue(render(page, "rtl-token").contains("dir=\"rtl\""));
+    }
+
+    @Test
+    void publicSignatureRendersUsingPublicLabelsInBothLanguages() throws Exception {
+        for (String language : List.of("en", "ar")) {
+            var tree = JSON.valueToTree(snapshot(UUID.randomUUID(), UUID.randomUUID(),
+                    UUID.randomUUID(), UUID.randomUUID()));
+            var root = (com.fasterxml.jackson.databind.node.ObjectNode) tree;
+            root.put("language", language);
+            root.put("score", 82);
+            root.putArray("gradeBoundaries").addObject()
+                    .put("gradeCode", "QA-GRADE").put("minScore", 81).put("maxScore", 99);
+            root.putObject("signature")
+                    .put("imageDataUri", "data:image/png;base64,cWE=")
+                    .put("signerName", "QA signed customer")
+                    .put("signedAt", "2026-12-03T05:00:00Z");
+            var version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 1,
+                    "QA-SIGNATURE", new byte[]{1}, JSON.writeValueAsString(root),
+                    new byte[]{2}, LocalDateTime.of(2026, 12, 3, 5, 0));
+            var page = new ReportViewMapper(JSON).publicPage(version, List.of(), language, false, "qa");
+            String html = render(page, "qa");
+            assertTrue(html.contains("QA signed customer"));
+            assertTrue(html.contains(ReportMessages.label(language, "signature")));
+            assertTrue(html.contains("QA-GRADE"));
+            assertTrue(html.contains("81% – 99%"));
+            assertTrue(html.contains("82%"));
+            assertFalse(html.contains("90% – 100%"));
+        }
+    }
+
+    @Test
+    void storedUtcReportTimesAreConvertedToGstRatherThanRelabelled() {
+        assertEquals("03 Dec 2026, 09:39 GST",
+                ReportViewMapper.formatDate("2026-12-03T05:39:00Z", "en"));
+        assertEquals("03 Dec 2026, 09:39 GST",
+                ReportViewMapper.formatDate("2026-12-03T05:39:00", "en"));
+        assertEquals("03 Dec 2026, 09:39 GST",
+                ReportViewMapper.formatDate("2026-12-03T09:39:00+04:00", "en"));
+    }
 }

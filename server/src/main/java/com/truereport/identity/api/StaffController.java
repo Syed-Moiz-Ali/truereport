@@ -49,6 +49,34 @@ public class StaffController {
                 request.email(), request.displayName(), request.initialPassword(), idempotencyKey);
     }
 
+    public record StaffStatusRequest(String reason) {}
+
+    @PostMapping("/technicians/{userId}/disable")
+    @PreAuthorize("hasRole('WORKSHOP_ADMIN')")
+    public StaffDto disable(
+            JwtAuthenticationToken authentication,
+            @PathVariable UUID userId,
+            @RequestBody StaffStatusRequest request) {
+        return staffService.setTechnicianEnabled(
+                currentUserService.require(authentication),
+                userId,
+                false,
+                request == null ? null : request.reason());
+    }
+
+    @PostMapping("/technicians/{userId}/reactivate")
+    @PreAuthorize("hasRole('WORKSHOP_ADMIN')")
+    public StaffDto reactivate(
+            JwtAuthenticationToken authentication,
+            @PathVariable UUID userId,
+            @RequestBody StaffStatusRequest request) {
+        return staffService.setTechnicianEnabled(
+                currentUserService.require(authentication),
+                userId,
+                true,
+                request == null ? null : request.reason());
+    }
+
     @PostMapping("/technicians/{userId}/password-reset")
     @PreAuthorize("hasRole('WORKSHOP_ADMIN')")
     public ResponseEntity<PlatformAccountDto> resetTechnicianPassword(JwtAuthenticationToken authentication,

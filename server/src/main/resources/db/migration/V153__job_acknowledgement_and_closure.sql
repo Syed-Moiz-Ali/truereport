@@ -1,0 +1,8 @@
+ALTER TABLE platform_jobs DROP CHECK ck_platform_job_status;
+ALTER TABLE platform_jobs ADD CONSTRAINT ck_platform_job_status CHECK (status IN
+ ('DRAFT','SCHEDULED','ASSIGNED','IN_PROGRESS','PENDING_REVIEW','APPROVED','PUBLISHED','REJECTED','CANCELLED','CLOSED'));
+ALTER TABLE platform_jobs ADD COLUMN acknowledged_at DATETIME(6) NULL,
+ ADD COLUMN acknowledged_by VARCHAR(36) NULL,
+ ADD COLUMN closed_at DATETIME(6) NULL,
+ ADD COLUMN closed_by VARCHAR(36) NULL,
+ ADD COLUMN closure_reason VARCHAR(255) NULL;

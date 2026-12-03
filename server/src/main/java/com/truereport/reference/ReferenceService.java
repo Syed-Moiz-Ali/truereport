@@ -196,6 +196,12 @@ public class ReferenceService {
         if (!ReferenceTaxonomy.TRANSITION_ENTITIES.containsKey(entity)) {
             throw ApiException.notFound();
         }
+        // These states are enforced by application commands, not this historical display graph.
+        if (java.util.Set.of("job", "review", "publication").contains(entity)) {
+            throw ApiException.conflict(
+                    "WORKFLOW_BACKEND_DEFINED",
+                    "Job, review and publication transitions are defined by the lifecycle commands");
+        }
         List<TransitionEntry> safe = entries == null ? List.of() : entries;
         for (TransitionEntry entry : safe) {
             if (entry == null || blank(entry.fromCode()) || blank(entry.toCode())

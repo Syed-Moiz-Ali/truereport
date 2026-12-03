@@ -1,7 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:workshop_admin_app/src/workshop_clock.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
@@ -15,6 +15,7 @@ import 'package:workshop_admin_app/src/features/reports/report_language_options.
 class WizardTechnicianStep extends ConsumerWidget {
   const WizardTechnicianStep({
     required this.selectedId,
+    required this.durationMinutes,
     required this.onSelected,
     required this.preferredLanguage,
     required this.onPreferredLanguage,
@@ -26,6 +27,7 @@ class WizardTechnicianStep extends ConsumerWidget {
     super.key,
   });
 
+  final TextEditingController durationMinutes;
   final String? selectedId;
   final ValueChanged<String?> onSelected;
   final String preferredLanguage;
@@ -46,6 +48,12 @@ class WizardTechnicianStep extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        WorkshopTextField(
+          controller: durationMinutes,
+          label: t(WorkshopAdminKeys.jobsDurationMinutes),
+          keyboardType: TextInputType.number,
+        ),
+        SizedBox(height: spacing.md),
         Text(t(WorkshopAdminKeys.jobsWhenTitle), style: context.ws.bodyStrong),
         SizedBox(height: spacing.sm),
         WorkshopOptionCard<String>(
@@ -66,9 +74,10 @@ class WizardTechnicianStep extends ConsumerWidget {
           title: t(WorkshopAdminKeys.jobsScheduleLater),
           caption: scheduledAt == null
               ? t(WorkshopAdminKeys.jobsScheduleLaterBody)
-              : DateFormat.yMd(Localizations.localeOf(context).toString())
-                    .add_Hm()
-                    .format(scheduledAt!),
+              : WorkshopClock.formatInstantWithZone(
+                  context,
+                  scheduledAt!.toIso8601String(),
+                ),
           leading: const Icon(Icons.event_outlined),
         ),
         if (scheduledAt != null) ...[
@@ -106,7 +115,10 @@ class WizardTechnicianStep extends ConsumerWidget {
           ),
           data: (members) {
             final technicians = members
-                .where((member) => member.role == 'TECHNICIAN')
+                .where(
+                  (member) =>
+                      member.role == 'TECHNICIAN' && member.status == 'ACTIVE',
+                )
                 .toList(growable: false);
             if (technicians.isEmpty) {
               return WorkshopInlineNote(
@@ -153,6 +165,7 @@ class WizardTechnicianStep extends ConsumerWidget {
           caption: referenceStatusText(
             consentStatuses,
             consentStatusCode(consentGranted),
+            strings: UiStrings.of(context),
           ),
           leading: const Icon(Icons.verified_user_outlined),
         ),

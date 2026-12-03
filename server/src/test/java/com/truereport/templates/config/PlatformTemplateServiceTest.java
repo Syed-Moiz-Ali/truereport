@@ -7,7 +7,6 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.i18n.ContentAuthoring;
 import com.truereport.shared.i18n.TranslationReviewGate;
-import com.truereport.shared.outbox.OutboxService;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto;
@@ -22,8 +21,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,7 +33,6 @@ class PlatformTemplateServiceTest {
 
     private final TemplateRepository repository = mock(TemplateRepository.class);
     private final FieldAuditService audit = mock(FieldAuditService.class);
-    private final OutboxService outbox = mock(OutboxService.class);
     private final TranslationGate translationGate = mock(TranslationGate.class);
     private final DynamicContentTranslations translations = mock(DynamicContentTranslations.class);
     private final ContentAuthoring authoring = mock(ContentAuthoring.class);
@@ -44,8 +40,13 @@ class PlatformTemplateServiceTest {
 
     private PlatformTemplateService service() {
         return new PlatformTemplateService(
-                repository, audit, outbox, new ObjectMapper(),
-                translationGate, translations, authoring, reviewGate);
+                repository,
+                audit,
+                new ObjectMapper(),
+                translationGate,
+                translations,
+                authoring,
+                reviewGate);
     }
 
     private static CurrentUser admin(String id) {
@@ -112,7 +113,6 @@ class PlatformTemplateServiceTest {
         verify(repository).setCurrentPublishedVersion(tplId, verId);
         verify(repository).setTemplateStatus(tplId, "ACTIVE");
         verify(repository).approveChangeRequest("cr-1", checkerId);
-        verify(outbox).publish(eq("TEMPLATE"), eq(tplId), eq("TEMPLATE_PUBLISHED"), any());
     }
 
     @Test

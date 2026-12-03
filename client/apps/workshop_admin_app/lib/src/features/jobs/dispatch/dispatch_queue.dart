@@ -210,37 +210,28 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
     'PENDING_REVIEW',
     'APPROVED',
     'PUBLISHED',
+    'REJECTED',
+    'CANCELLED',
+    'CLOSED',
   ];
 
   List<({String code, String label})> _filterStages(
     List<ReferenceRecord>? records,
   ) {
-    if (records == null || records.isEmpty) {
-      return <({String code, String label})>[
-        for (final code in _fallbackStages)
-          (code: code, label: humanizeReferenceCode(code)),
-      ];
-    }
-    final stages = <({String code, String label})>[];
-    for (final record in records) {
-      if (!record.selectable) continue;
-      if (record.visibleFor.isNotEmpty &&
-          !record.visibleFor.contains('queue') &&
-          !record.visibleFor.contains('job')) {
-        continue;
-      }
-      stages.add((
-        code: record.code,
-        label: referenceLabelFor(record) ?? humanizeReferenceCode(record.code),
-      ));
-    }
-    if (stages.isEmpty) {
-      return <({String code, String label})>[
-        for (final code in _fallbackStages)
-          (code: code, label: humanizeReferenceCode(code)),
-      ];
-    }
-    return stages;
+    final byCode = {
+      for (final record in records ?? <ReferenceRecord>[]) record.code: record,
+    };
+    // Queue filters include terminal states even when they are not selectable in forms.
+    return [
+      for (final code in _fallbackStages)
+        (
+          code: code,
+          label: byCode[code] == null
+              ? humanizeReferenceCode(code)
+              : referenceLabelFor(byCode[code]!, strings: UiStrings.of(context)) ??
+                    humanizeReferenceCode(code),
+        ),
+    ];
   }
 
   int? _countFor(CleanJobCounts? counts, String status) {
@@ -255,6 +246,9 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
       'PENDING_REVIEW' => counts.pendingReview,
       'APPROVED' => counts.approved,
       'PUBLISHED' => counts.published,
+      'REJECTED' => counts.rejected,
+      'CANCELLED' => counts.cancelled,
+      'CLOSED' => counts.closed,
       _ => null,
     };
   }
@@ -274,17 +268,13 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 14.0;
-        final cardWidth =
-            (constraints.maxWidth - spacing * (cols - 1)) / cols;
+        final cardWidth = (constraints.maxWidth - spacing * (cols - 1)) / cols;
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
           children: [
             for (final job in page.items)
-              SizedBox(
-                width: cardWidth,
-                child: _jobCard(job, actions),
-              ),
+              SizedBox(width: cardWidth, child: _jobCard(job, actions)),
           ],
         );
       },

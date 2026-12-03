@@ -21,7 +21,7 @@ class JobStatusBadge extends ConsumerWidget {
     final records = ref.watch(statusesProvider('job')).value;
     final label = status.isEmpty
         ? t(WorkshopAdminKeys.jobsStatusUnknown)
-        : referenceStatusText(records, status);
+        : referenceStatusText(records, status, strings: UiStrings.of(context));
     return WorkshopStatusBadge(
       label: label,
       tone: referenceStatusTone(records, status),
@@ -44,7 +44,7 @@ class JobReviewStatusBadge extends ConsumerWidget {
     final records = ref.watch(statusesProvider('review')).value;
     return WorkshopStatusBadge(
       label:
-          '${t(WorkshopAdminKeys.jobsReviewTitle)}: ${referenceStatusText(records, status)}',
+          '${t(WorkshopAdminKeys.jobsReviewTitle)}: ${referenceStatusText(records, status, strings: UiStrings.of(context))}',
       tone: referenceStatusTone(records, status),
       icon: Icons.rate_review_outlined,
     );
@@ -61,7 +61,11 @@ class JobPublicationBadge extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final records = ref.watch(statusesProvider('publication')).value;
     return WorkshopStatusBadge(
-      label: referenceStatusText(records, status),
+      label: referenceStatusText(
+        records,
+        status,
+        strings: UiStrings.of(context),
+      ),
       tone: referenceStatusTone(records, status),
       icon: Icons.public_outlined,
     );

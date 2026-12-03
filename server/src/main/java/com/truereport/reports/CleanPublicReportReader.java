@@ -55,33 +55,49 @@ public class CleanPublicReportReader {
 
     public Optional<Row> findByToken(String token) {
         String hash = sha256Hex(token);
-        return jdbc.query("""
-                SELECT l.id AS link_id, l.report_version_id, l.pdf_download_enabled, l.status,
-                       v.snapshot_json, v.snapshot_hash, v.version_no,
-                       j.reference, j.id AS job_id, j.workshop_id, j.completed_at, j.published_at,
-                       j.customer_name
-                FROM platform_public_links l
-                JOIN platform_report_versions v ON v.id = l.report_version_id
-                JOIN platform_jobs j ON j.id = l.job_id
-                WHERE l.token_hash = ?
-                ORDER BY l.created_at DESC
-                LIMIT 1
-                """, (rs, i) -> new Row(
-                rs.getString("link_id"),
-                rs.getString("report_version_id"),
-                rs.getBoolean("pdf_download_enabled"),
-                rs.getString("status"),
-                rs.getString("snapshot_json"),
-                rs.getString("snapshot_hash"),
-                rs.getInt("version_no"),
-                rs.getString("reference"),
-                rs.getString("job_id"),
-                rs.getString("workshop_id"),
-                rs.getObject("completed_at", LocalDateTime.class),
-                rs.getObject("published_at", LocalDateTime.class),
-                rs.getString("customer_name") == null ? null
-                        : piiCipher.decrypt(rs.getString("customer_name"))
-        ), hash).stream().findFirst();
+        return jdbc
+                .query(
+                        """
+                        SELECT l.id AS link_id, l.report_version_id, l.pdf_download_enabled,
+                               CASE WHEN l.status = 'ACTIVE' AND
+                                   ((l.expires_at IS NOT NULL AND l.expires_at <= UTC_TIMESTAMP(6))
+                                    OR j.status NOT IN ('PUBLISHED','CLOSED') OR j.review_status <> 'APPROVED'
+                                    OR j.publication_status <> 'PUBLISHED'
+                                    OR j.consent_granted = FALSE)
+                                   THEN 'REVOKED' ELSE l.status END AS status,
+                               v.snapshot_json, v.snapshot_hash, v.version_no,
+                               j.reference, j.id AS job_id, j.workshop_id, j.approved_at AS completed_at, j.published_at,
+                               j.customer_name
+                        FROM platform_public_links l
+                        JOIN platform_report_versions v ON v.id = l.report_version_id AND v.job_id = l.job_id
+                        JOIN platform_jobs j ON j.id = l.job_id
+                        WHERE l.token_hash = ?
+                        ORDER BY l.created_at DESC
+                        LIMIT 1
+                        """,
+                        (rs, i) ->
+                                new Row(
+                                        rs.getString("link_id"),
+                                        rs.getString("report_version_id"),
+                                        rs.getBoolean("pdf_download_enabled"),
+                                        rs.getString("status"),
+                                        rs.getString("snapshot_json"),
+                                        rs.getString("snapshot_hash"),
+                                        rs.getInt("version_no"),
+                                        rs.getString("reference"),
+                                        rs.getString("job_id"),
+                                        rs.getString("workshop_id"),
+                                        rs.getObject("completed_at", LocalDateTime.class),
+                                        rs.getObject("published_at", LocalDateTime.class),
+                                        rs.getString("customer_name") == null
+                                                ? null
+                                                : piiCipher.decrypt(rs.getString("customer_name"))),
+                        hash)
+                .stream()
+                .filter(row ->
+                        row.snapshotHash() != null
+                                && row.snapshotHash().equals(sha256Hex(row.snapshotJson())))
+                .findFirst();
     }
 
     public java.util.List<EvidenceDerivative> publicEvidence(String jobId,

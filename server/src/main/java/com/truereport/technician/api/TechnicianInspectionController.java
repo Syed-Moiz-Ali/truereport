@@ -60,6 +60,24 @@ public class TechnicianInspectionController {
         return service.listJobs(currentUserService.require(authentication), page, size, status);
     }
 
+    @PostMapping("/jobs/{id}/accept")
+    public JobSummaryDto acceptAssignment(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody TechnicianDtos.AssignmentDecisionRequest request) {
+        return service.decideAssignment(
+                currentUserService.require(authentication), id, request, true);
+    }
+
+    @PostMapping("/jobs/{id}/decline")
+    public ResponseEntity<Void> declineAssignment(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody TechnicianDtos.AssignmentDecisionRequest request) {
+        service.decideAssignment(currentUserService.require(authentication), id, request, false);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/jobs/{id}")
     public JobSummaryDto job(JwtAuthenticationToken authentication, @PathVariable String id) {
         return service.job(currentUserService.require(authentication), id);
@@ -92,9 +110,13 @@ public class TechnicianInspectionController {
     }
 
     @PostMapping("/jobs/{id}/signature")
-    public SignatureDto signature(JwtAuthenticationToken authentication, @PathVariable String id,
-                                  @RequestBody SignatureRequest request) {
-        return service.signature(currentUserService.require(authentication), id, request);
+    public SignatureDto signature(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @RequestBody SignatureRequest request,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey) {
+        return service.signature(
+                currentUserService.require(authentication), id, request, idempotencyKey);
     }
 
     @PostMapping("/jobs/{id}/complete")

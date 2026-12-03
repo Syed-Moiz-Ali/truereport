@@ -58,6 +58,7 @@ class _PublicLinkPageState extends ConsumerState<PublicLinkPage> {
                       label: referenceStatusText(
                         publicationStatuses,
                         link.value!.status,
+                        strings: UiStrings.of(context),
                       ),
                       tone: _pillTone(
                         referenceStatusTone(

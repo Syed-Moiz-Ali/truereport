@@ -37,9 +37,16 @@ String humanizeReferenceCode(String raw) {
 String consentStatusCode(bool granted) => granted ? 'GRANTED' : 'NOT_GRANTED';
 
 /// Served label for a code, falling back to the humanized code only.
-String referenceStatusText(Iterable<ReferenceRecord>? records, String code) {
+String referenceStatusText(
+  Iterable<ReferenceRecord>? records,
+  String code, {
+  UiStrings? strings,
+}) {
   if (code.trim().isEmpty) return '';
-  return referenceLabelFor(referenceRecordFor(records, code)) ??
+  return referenceLabelFor(
+        referenceRecordFor(records, code),
+        strings: strings,
+      ) ??
       humanizeReferenceCode(code);
 }
 

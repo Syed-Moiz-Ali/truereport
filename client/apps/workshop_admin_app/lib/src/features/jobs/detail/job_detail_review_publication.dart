@@ -32,7 +32,11 @@ class JobDetailReviewPublication extends ConsumerWidget {
         .value;
     final consentStatuses = ref.watch(statusesProvider('consent')).value;
     final consentCode = consentStatusCode(job.consentGranted);
-    final reviewLabel = referenceStatusText(reviewStatuses, job.reviewStatus);
+    final reviewLabel = referenceStatusText(
+      reviewStatuses,
+      job.reviewStatus,
+      strings: UiStrings.of(context),
+    );
     final blocked = job.status == 'APPROVED' && !job.consentGranted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,11 +64,16 @@ class JobDetailReviewPublication extends ConsumerWidget {
                     value: referenceStatusText(
                       publicationStatuses,
                       job.publicationStatus,
+                      strings: UiStrings.of(context),
                     ),
                   ),
                   JobFact(
                     label: t(WorkshopAdminKeys.consent),
-                    value: referenceStatusText(consentStatuses, consentCode),
+                    value: referenceStatusText(
+                      consentStatuses,
+                      consentCode,
+                      strings: UiStrings.of(context),
+                    ),
                   ),
                 ],
               ),
@@ -112,42 +121,47 @@ class JobDetailReviewPublication extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: spacing.lg),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final wide = constraints.maxWidth >= 480;
-                  final actionWidth = wide
-                      ? (constraints.maxWidth - spacing.md) / 2
-                      : constraints.maxWidth;
-                  return Wrap(
-                    spacing: spacing.md,
-                    runSpacing: spacing.sm,
-                    children: [
-                      SizedBox(
-                        width: actionWidth,
-                        child: AppButton(
-                          key: const Key('job-detail-report-action'),
-                          label: t(WorkshopAdminKeys.report),
-                          icon: Icons.receipt_long_outlined,
-                          variant: AppButtonVariant.tonal,
-                          expand: true,
-                          onPressed: () => _openReport(context),
+              if (const {
+                'APPROVED',
+                'PUBLISHED',
+                'CLOSED',
+              }.contains(job.status))
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 480;
+                    final actionWidth = wide
+                        ? (constraints.maxWidth - spacing.md) / 2
+                        : constraints.maxWidth;
+                    return Wrap(
+                      spacing: spacing.md,
+                      runSpacing: spacing.sm,
+                      children: [
+                        SizedBox(
+                          width: actionWidth,
+                          child: AppButton(
+                            key: const Key('job-detail-report-action'),
+                            label: t(WorkshopAdminKeys.report),
+                            icon: Icons.receipt_long_outlined,
+                            variant: AppButtonVariant.tonal,
+                            expand: true,
+                            onPressed: () => _openReport(context),
+                          ),
                         ),
-                      ),
-                      SizedBox(
-                        width: actionWidth,
-                        child: AppButton(
-                          key: const Key('job-detail-documents-action'),
-                          label: t(WorkshopAdminKeys.jobsDocumentsTitle),
-                          icon: Icons.folder_open_outlined,
-                          variant: AppButtonVariant.tonal,
-                          expand: true,
-                          onPressed: () => _openDocuments(context),
+                        SizedBox(
+                          width: actionWidth,
+                          child: AppButton(
+                            key: const Key('job-detail-documents-action'),
+                            label: t(WorkshopAdminKeys.jobsDocumentsTitle),
+                            icon: Icons.folder_open_outlined,
+                            variant: AppButtonVariant.tonal,
+                            expand: true,
+                            onPressed: () => _openDocuments(context),
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
-              ),
+                      ],
+                    );
+                  },
+                ),
             ],
           ),
         ),

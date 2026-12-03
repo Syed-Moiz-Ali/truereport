@@ -86,10 +86,12 @@ class ProfileBoard extends StatelessWidget {
     required this.onSignOut,
     this.language,
     this.offlineNote,
+    this.inboxAction,
     this.onLanguage,
     super.key,
   });
 
+  final Widget? inboxAction;
   final ProfileHeaderData header;
   final ProfileIdentityData identity;
   final ProfileSyncData sync;
@@ -141,6 +143,7 @@ class ProfileBoard extends StatelessWidget {
                             language: language,
                             onSync: onSync,
                             onLanguage: onLanguage,
+                            inboxAction: inboxAction,
                           ),
                           if (offlineNote != null) ...[
                             const SizedBox(height: 10),
@@ -416,10 +419,12 @@ class ProfileActions extends StatelessWidget {
     required this.sync,
     required this.onSync,
     this.language,
+    this.inboxAction,
     this.onLanguage,
     super.key,
   });
 
+  final Widget? inboxAction;
   final ProfileSyncData sync;
   final ProfileLanguageData? language;
   final VoidCallback onSync;
@@ -432,6 +437,7 @@ class ProfileActions extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (inboxAction != null) ...[inboxAction!, const FieldworkDivider()],
           ProfileActionRow(
             icon: Icons.sync_rounded,
             iconBackground: syncPair.background,

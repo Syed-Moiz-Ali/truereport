@@ -14,11 +14,8 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * JDBC store for technician inspection execution. Reads and writes only the
@@ -38,17 +35,44 @@ public class TechnicianStore {
     // --------------------------------------------------------------- records
 
     public record JobRow(
-            String id, String workshopId, String reference, String status, String reviewStatus,
-            String templateVersionId, String assignedTechnicianId, String customerName,
-            String customerPhone, String customerEmail, String vehicleVin, String vehicleMake,
-            String vehicleModel, Integer vehicleYear, String vehiclePlate, Integer odometerValue,
-            String odometerUnit, String transmission, String fuelType, String vehicleType,
-            String serviceType, String scope, String preferredLanguage, String assessmentState,
-            Long lastClientRevision, LocalDateTime scheduledAt, LocalDateTime startedAt,
-            LocalDateTime completedAt, Integer score, String gradeCode, boolean safetyCapApplied,
-            String safetyCapReason, boolean signaturePresent, String createdBy,
-            LocalDateTime createdAt, LocalDateTime updatedAt, int version) {
-    }
+            String id,
+            String workshopId,
+            String reference,
+            String status,
+            String reviewStatus,
+            String templateVersionId,
+            String assignedTechnicianId,
+            String customerName,
+            String customerPhone,
+            String customerEmail,
+            String vehicleVin,
+            String vehicleMake,
+            String vehicleModel,
+            Integer vehicleYear,
+            String vehiclePlate,
+            Integer odometerValue,
+            String odometerUnit,
+            String transmission,
+            String fuelType,
+            String vehicleType,
+            String serviceType,
+            String scope,
+            String preferredLanguage,
+            String assessmentState,
+            Long lastClientRevision,
+            LocalDateTime scheduledAt,
+            LocalDateTime startedAt,
+            LocalDateTime completedAt,
+            Integer score,
+            String gradeCode,
+            boolean safetyCapApplied,
+            String safetyCapReason,
+            boolean signaturePresent,
+            String createdBy,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt,
+            int version,
+            String assignmentStatus) {}
 
     public record TemplateRow(
             String versionId, String templateId, String code, String name,
@@ -156,6 +180,56 @@ public class TechnicianStore {
                 SELECT * FROM platform_jobs
                 WHERE id = ? AND workshop_id = ? AND assigned_technician_id = ?
                 """, JOB_MAPPER, jobId, workshopId, technicianId).stream().findFirst();
+    }
+
+    public Optional<JobRow> lockJob(String workshopId, String technicianId, String jobId) {
+        return jdbc
+                .query(
+                        """
+                        SELECT * FROM platform_jobs
+                        WHERE id = ? AND workshop_id = ? AND assigned_technician_id = ?
+                        FOR UPDATE
+                        """,
+                        JOB_MAPPER,
+                        jobId,
+                        workshopId,
+                        technicianId)
+                .stream()
+                .findFirst();
+    }
+
+    public void acceptAssignment(String jobId) {
+        jdbc.update(
+                "UPDATE platform_jobs SET assignment_status='ACCEPTED', updated_at=?, version=version+1 WHERE id=?",
+                now(),
+                jobId);
+        jdbc.update(
+                "UPDATE platform_job_assignments SET status='ACCEPTED', accepted_at=? WHERE job_id=? AND unassigned_at IS NULL",
+                now(),
+                jobId);
+    }
+
+    public void declineAssignment(String jobId, String reason) {
+        jdbc.update(
+                """
+                UPDATE platform_jobs SET assigned_technician_id=NULL, assignment_status='DECLINED',
+                    status=CASE WHEN started_at IS NOT NULL THEN 'IN_PROGRESS'
+                        WHEN scheduled_at IS NULL THEN 'DRAFT' ELSE 'SCHEDULED' END,
+                    signature_present=FALSE, updated_at=?, version=version+1 WHERE id=?
+                """,
+                now(),
+                jobId);
+        jdbc.update(
+                """
+                UPDATE platform_job_assignments SET status='DECLINED', declined_at=?,
+                    decline_reason=?, unassigned_at=?, end_reason=?
+                WHERE job_id=? AND unassigned_at IS NULL
+                """,
+                now(),
+                reason,
+                now(),
+                reason,
+                jobId);
     }
 
     public List<JobRow> listJobs(String workshopId, String technicianId, String status,
@@ -653,20 +727,31 @@ public class TechnicianStore {
                 """, EVIDENCE_MAPPER, evidenceId, jobId, itemCode).stream().findFirst();
     }
 
-    public boolean duplicateSha(String sha256) {
-        Integer count = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM platform_evidence_assets
-                WHERE sha256 = ? AND status <> 'DELETED'
-                """, Integer.class, sha256);
+    public boolean duplicateSha(String jobId, String sha256) {
+        Integer count =
+                jdbc.queryForObject(
+                        """
+                        SELECT COUNT(*) FROM platform_evidence_assets
+                        WHERE job_id = ? AND sha256 = ? AND status <> 'DELETED'
+                        """,
+                        Integer.class,
+                        jobId,
+                        sha256);
         return count != null && count > 0;
     }
 
     public int evidenceCount(String jobId, String itemCode, String type) {
-        Integer count = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM platform_evidence_assets
-                WHERE job_id = ? AND item_code = ? AND type = ?
-                  AND status IN ('UPLOADED', 'VERIFIED')
-                """, Integer.class, jobId, itemCode, type);
+        Integer count =
+                jdbc.queryForObject(
+                        """
+                        SELECT COUNT(*) FROM platform_evidence_assets
+                        WHERE job_id = ? AND item_code = ? AND type = ?
+                          AND status = 'VERIFIED'
+                        """,
+                        Integer.class,
+                        jobId,
+                        itemCode,
+                        type);
         return count == null ? 0 : count;
     }
 
@@ -783,6 +868,48 @@ public class TechnicianStore {
                 now(), issueValuesJson, now(), now());
     }
 
+    public void insertSubmission(
+            String jobId, String snapshotJson, String snapshotHash, String actorId) {
+        Integer revision =
+                jdbc.queryForObject(
+                        "SELECT COALESCE(MAX(revision), 0) + 1 FROM platform_job_submissions WHERE job_id = ?",
+                        Integer.class,
+                        jobId);
+        jdbc.update(
+                """
+                INSERT INTO platform_job_submissions
+                    (id, job_id, revision, snapshot_json, snapshot_hash, submitted_by, submitted_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                UuidV7.generate().toString(),
+                jobId,
+                revision,
+                snapshotJson,
+                snapshotHash,
+                actorId,
+                now());
+    }
+
+    public record ReviewCommentRow(
+            String itemCode, String comment, int revision, LocalDateTime createdAt) {}
+
+    public List<ReviewCommentRow> reviewComments(String jobId) {
+        return jdbc.query(
+                """
+                SELECT item_code,comment_text,submission_revision,created_at FROM platform_job_review_comments
+                WHERE job_id=? AND submission_revision=(SELECT MAX(submission_revision) FROM platform_job_review_comments WHERE job_id=?)
+                ORDER BY CASE WHEN item_code='*' THEN 0 ELSE 1 END,item_code
+                """,
+                (rs, i) ->
+                        new ReviewCommentRow(
+                                rs.getString(1),
+                                rs.getString(2),
+                                rs.getInt(3),
+                                dateTime(rs, "created_at")),
+                jobId,
+                jobId);
+    }
+
     // --------------------------------------------------------------- scoring
 
     public Optional<ScoringRuleRow> activeScoringRule() {
@@ -838,24 +965,47 @@ public class TechnicianStore {
         return value == null || value.isEmpty() ? value : pii.decrypt(value);
     }
 
-    private final RowMapper<JobRow> JOB_MAPPER = (rs, i) -> new JobRow(
-            rs.getString("id"), rs.getString("workshop_id"), rs.getString("reference"),
-            rs.getString("status"), rs.getString("review_status"),
-            rs.getString("template_version_id"), rs.getString("assigned_technician_id"),
-            decrypt(rs.getString("customer_name")), decrypt(rs.getString("customer_phone")),
-            decrypt(rs.getString("customer_email")), decrypt(rs.getString("vehicle_vin")),
-            rs.getString("vehicle_make"), rs.getString("vehicle_model"),
-            nullableInt(rs, "vehicle_year"), decrypt(rs.getString("vehicle_plate")),
-            nullableInt(rs, "odometer_value"), rs.getString("odometer_unit"),
-            rs.getString("transmission"), rs.getString("fuel_type"),
-            rs.getString("vehicle_type"), rs.getString("service_type"), rs.getString("scope"),
-            rs.getString("preferred_language"), rs.getString("assessment_state"),
-            nullableLong(rs, "last_client_revision"), dateTime(rs, "scheduled_at"),
-            dateTime(rs, "started_at"), dateTime(rs, "completed_at"),
-            nullableInt(rs, "score"), rs.getString("grade_code"),
-            rs.getBoolean("safety_cap_applied"), rs.getString("safety_cap_reason"),
-            rs.getBoolean("signature_present"), rs.getString("created_by"),
-            dateTime(rs, "created_at"), dateTime(rs, "updated_at"), rs.getInt("version"));
+    private final RowMapper<JobRow> JOB_MAPPER =
+            (rs, i) ->
+                    new JobRow(
+                            rs.getString("id"),
+                            rs.getString("workshop_id"),
+                            rs.getString("reference"),
+                            rs.getString("status"),
+                            rs.getString("review_status"),
+                            rs.getString("template_version_id"),
+                            rs.getString("assigned_technician_id"),
+                            decrypt(rs.getString("customer_name")),
+                            decrypt(rs.getString("customer_phone")),
+                            decrypt(rs.getString("customer_email")),
+                            decrypt(rs.getString("vehicle_vin")),
+                            rs.getString("vehicle_make"),
+                            rs.getString("vehicle_model"),
+                            nullableInt(rs, "vehicle_year"),
+                            decrypt(rs.getString("vehicle_plate")),
+                            nullableInt(rs, "odometer_value"),
+                            rs.getString("odometer_unit"),
+                            rs.getString("transmission"),
+                            rs.getString("fuel_type"),
+                            rs.getString("vehicle_type"),
+                            rs.getString("service_type"),
+                            rs.getString("scope"),
+                            rs.getString("preferred_language"),
+                            rs.getString("assessment_state"),
+                            nullableLong(rs, "last_client_revision"),
+                            dateTime(rs, "scheduled_at"),
+                            dateTime(rs, "started_at"),
+                            dateTime(rs, "completed_at"),
+                            nullableInt(rs, "score"),
+                            rs.getString("grade_code"),
+                            rs.getBoolean("safety_cap_applied"),
+                            rs.getString("safety_cap_reason"),
+                            rs.getBoolean("signature_present"),
+                            rs.getString("created_by"),
+                            dateTime(rs, "created_at"),
+                            dateTime(rs, "updated_at"),
+                            rs.getInt("version"),
+                            rs.getString("assignment_status"));
 
     private final RowMapper<OptionRow> OPTION_MAPPER = (rs, i) -> {
         String code = rs.getString("code");

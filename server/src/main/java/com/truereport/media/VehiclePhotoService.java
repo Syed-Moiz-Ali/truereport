@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -40,8 +39,7 @@ public class VehiclePhotoService {
     public static final long MAX_BYTES = 8L * 1024 * 1024;
 
     private static final Set<String> MIMES = Set.of("image/jpeg", "image/png", "image/webp");
-    private static final Set<String> WRITABLE_STATUSES = Set.of(
-            "ASSIGNED", "IN_PROGRESS", "PENDING_REVIEW", "APPROVED");
+    private static final Set<String> WRITABLE_STATUSES = Set.of("ASSIGNED", "IN_PROGRESS");
     private static final Pattern SHA256 = Pattern.compile("^[0-9a-fA-F]{64}$");
 
     private final VehiclePhotoStore photos;
@@ -190,11 +188,21 @@ public class VehiclePhotoService {
     }
 
     private JobRow requireWritableJob(CurrentUser caller, String jobId) {
-        JobRow job = requireJob(caller, jobId);
-        if (!WRITABLE_STATUSES.contains(job.status())) {
-            throw new ApiException(HttpStatus.CONFLICT, "JOB_STATE_INVALID",
+        if (caller == null || !caller.isTechnician() || caller.workshopId() == null) {
+            throw ApiException.forbidden();
+        }
+        JobRow job =
+                jobs.lockJob(caller.workshopId().toString(), jobId)
+                        .filter(row ->
+                                caller.userId().toString().equals(row.assignedTechnicianId()))
+                        .orElseThrow(ApiException::notFound);
+        if (!WRITABLE_STATUSES.contains(job.status())
+                || !"ACCEPTED".equals(jobs.assignmentStatus(jobId))) {
+            throw new ApiException(
+                    HttpStatus.CONFLICT,
+                    "JOB_STATE_INVALID",
                     "error.job.statusInvalid",
-                    "Vehicle photos can only be changed before the report is published");
+                    "Vehicle photos can only be changed during an editable inspection");
         }
         return job;
     }

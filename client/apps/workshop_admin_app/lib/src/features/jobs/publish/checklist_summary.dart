@@ -84,7 +84,11 @@ class ChecklistSummary extends ConsumerWidget {
                     icon: Icons.grade_outlined,
                   ),
                   WorkshopStatusBadge(
-                    label: referenceStatusText(consent, consentCode),
+                    label: referenceStatusText(
+                      consent,
+                      consentCode,
+                      strings: UiStrings.of(context),
+                    ),
                     tone: referenceStatusTone(consent, consentCode),
                     icon: Icons.verified_user_outlined,
                   ),

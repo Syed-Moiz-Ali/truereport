@@ -20,5 +20,10 @@
     "name" : "German",
     "nativeName" : "Deutsch",
     "direction" : "ltr"
+  }, {
+    "code" : "ar",
+    "name" : "Arabic",
+    "nativeName" : "العربية",
+    "direction" : "rtl"
   } ]
 }

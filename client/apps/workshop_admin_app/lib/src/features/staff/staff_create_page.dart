@@ -190,7 +190,7 @@ class _StaffCreatePageState extends ConsumerState<StaffCreatePage> {
                                       referenceStatusText(
                                         ref.watch(enumsProvider('role')).value,
                                         'TECHNICIAN',
-                                      ),
+                                       strings: UiStrings.of(context)),
                                       style: ws.bodyStrong.copyWith(
                                         color: ws.ink,
                                       ),

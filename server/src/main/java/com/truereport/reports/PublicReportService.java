@@ -161,12 +161,19 @@ public class PublicReportService {
             Map<String, Object> page = viewMapper.publicPage(version, publicEvidence, language,
                     row.pdfDownloadEnabled(), token, row.customerName(),
                     heroPhotoUrl(token, row.jobId()));
+            page.put("publishedAt", row.publishedAt() == null ? "" :
+                    ReportViewMapper.formatDate(
+                            com.truereport.shared.time.InstantTimes.formatUtc(row.publishedAt()),
+                            String.valueOf(page.get("lang"))));
             return new Resolution(Status.ACTIVE,
                     new Resolved(PublicShareLink.cleanActive(row.pdfDownloadEnabled()), null,
                             version, page, row.customerName(), row.jobId()));
         } catch (Exception exception) {
-            log.warn("Clean public report resolution failed for token {}: {}",
-                    token, exception.getMessage(), exception);
+            log.warn(
+                    "Clean public report resolution failed for link {}: {}",
+                    row.linkId(),
+                    exception.getMessage(),
+                    exception);
             return Resolution.unavailable();
         }
     }

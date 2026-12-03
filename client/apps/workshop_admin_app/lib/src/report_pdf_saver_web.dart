@@ -9,3 +9,15 @@ Future<String> saveReportPdf(List<int> bytes) async {
   anchor.click();
   return 'inspection-report.pdf';
 }
+
+Future<String> saveReviewMedia(
+  List<int> bytes,
+  String filename,
+  String mime,
+) async {
+  final anchor = web.HTMLAnchorElement()
+    ..href = 'data:$mime;base64,${base64Encode(bytes)}'
+    ..download = filename;
+  anchor.click();
+  return filename;
+}

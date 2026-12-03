@@ -88,8 +88,8 @@ class _ActivityRowState extends State<_ActivityRow> {
     final ws = context.ws;
     final t = UiStrings.of(context);
     final item = widget.item;
-    final from = referenceStatusText(widget.statuses, item.fromStatus);
-    final to = referenceStatusText(widget.statuses, item.toStatus);
+    final from = referenceStatusText(widget.statuses, item.fromStatus, strings: UiStrings.of(context));
+    final to = referenceStatusText(widget.statuses, item.toStatus, strings: UiStrings.of(context));
     final relative = dashboardRelative(
       item.occurredAt,
       minutes: t(WorkshopAdminKeys.dashAgoMinutes),

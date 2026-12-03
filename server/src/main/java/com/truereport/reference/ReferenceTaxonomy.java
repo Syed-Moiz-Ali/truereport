@@ -203,6 +203,7 @@ public final class ReferenceTaxonomy {
         rows.add(status(JOB_STATUS, JobStatus.APPROVED, "jobsStatusApproved", "success", ALL));
         rows.add(status(JOB_STATUS, JobStatus.PUBLISHED, "jobsStatusPublished", "success", ALL));
         rows.add(status(JOB_STATUS, JobStatus.REJECTED, "jobsStatusRejected", "danger", ALL));
+        rows.add(status(JOB_STATUS, JobStatus.CLOSED, "jobsStatusClosed", "neutral", ALL));
         rows.add(status(JOB_STATUS, JobStatus.CANCELLED, "statusCancelled", "neutral", ALL));
 
         rows.add(status(REVIEW_STATUS, ReviewStatus.NOT_SUBMITTED, "statusNotSubmitted", "neutral", ALL));

@@ -12,7 +12,11 @@ public final class ReferenceEnums {
 
     public enum JobStatus {
         DRAFT, SCHEDULED, ASSIGNED, IN_PROGRESS, PENDING_REVIEW,
-        APPROVED, PUBLISHED, REJECTED, CANCELLED
+        APPROVED,
+        PUBLISHED,
+        REJECTED,
+        CANCELLED,
+        CLOSED
     }
 
     public enum ReviewStatus {

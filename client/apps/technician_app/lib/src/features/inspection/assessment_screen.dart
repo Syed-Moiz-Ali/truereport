@@ -597,6 +597,22 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     return true;
   }
 
+  String _validationError(UiStrings t, List<Evidence> evidence) {
+    if (_result == null || _result!.isEmpty) {
+      return t(TechnicianKeys.technicianIssueFieldRequired);
+    }
+    if (!_measurementsComplete) {
+      return t(TechnicianKeys.technicianMeasurementRequired);
+    }
+    if (!_scoreValid) {
+      return t(TechnicianKeys.technicianScoreOutOfRange);
+    }
+    if (!_evidenceSatisfied(evidence)) {
+      return t(TechnicianKeys.technicianSessionEvidenceRequired);
+    }
+    return t(TechnicianKeys.technicianIssueFieldRequired);
+  }
+
   TextEditingController _controller(IssueField field, String? index) {
     return _fieldControllers
         .putIfAbsent(field.fieldCode, () => {})
@@ -615,7 +631,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       _fieldErrors = {};
     });
     if (!_formValid(evidence)) {
-      setState(() => _error = t(TechnicianKeys.technicianIssueFieldRequired));
+      setState(() => _error = _validationError(t, evidence));
       return;
     }
     final request = AssessmentRequest(
@@ -1008,7 +1024,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     ref.invalidate(
       technicianEvidenceListProvider((jobId: jobId, itemCode: item.itemCode)),
     );
-    ref.invalidate(technicianChecklistProvider(jobId));
     ref.invalidate(technicianSummaryProvider(jobId));
     ref.invalidate(syncQueueStatusProvider);
   }

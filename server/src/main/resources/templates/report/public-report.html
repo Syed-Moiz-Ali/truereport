@@ -161,7 +161,7 @@
       </div>
 
       <!-- Right: Overall Condition & Executive Decision Scorecard -->
-      <div class="card hero-score-card" th:style="'--score-percent: ' + ${r.passRate} + '%;'">
+      <div class="card hero-score-card" th:style="'--score-percent: ' + ${r.score != null ? r.score : 0} + '%;'">
         <div class="score-card-header">
           <div class="decision-badge-wrap">
             <span class="decision-title" th:text="${r.labels.finalDecision}"></span>
@@ -174,11 +174,11 @@
             <svg class="score-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
               <circle class="score-ring-track" cx="60" cy="60" r="50" stroke-width="9" />
               <circle class="score-ring-fill" cx="60" cy="60" r="50" stroke-width="9" stroke-linecap="round"
-                      th:style="'--score-val: ' + ${r.passRate} + ';'" />
+                      th:style="'--score-val: ' + ${r.score != null ? r.score : 0} + ';'" />
             </svg>
             <div class="score-ring-inner">
               <span class="score-ring-grade" th:text="${r.grade}"></span>
-              <span class="score-ring-num score-large-number" th:text="${r.passRate} + '%'"></span>
+              <span class="score-ring-num score-large-number" th:text="${r.score != null ? r.score + '%' : '—'}"></span>
             </div>
           </div>
           <div class="score-ring-meta">
@@ -929,32 +929,10 @@
     </div>
     <div class="scoring-guide-content">
       <div class="grade-table-grid">
-        <div class="grade-row grade-row-a">
-          <span class="grade-badge badge-pass" th:text="'A'"></span>
+        <div class="grade-row" th:each="band : ${r.gradeBoundaries}">
+          <span class="grade-badge" th:text="${band.gradeCode}"></span>
           <div class="grade-range">
-            <strong th:text="'90% – 100%'"></strong>
-            <span th:text="${r.labels.goodCondition}"></span>
-          </div>
-        </div>
-        <div class="grade-row grade-row-b">
-          <span class="grade-badge badge-attention" th:text="'B'"></span>
-          <div class="grade-range">
-            <strong th:text="'80% – 89%'"></strong>
-            <span th:text="${r.labels.attention}"></span>
-          </div>
-        </div>
-        <div class="grade-row grade-row-c">
-          <span class="grade-badge badge-attention" th:text="'C'"></span>
-          <div class="grade-range">
-            <strong th:text="'65% – 79%'"></strong>
-            <span th:text="${r.labels.attention}"></span>
-          </div>
-        </div>
-        <div class="grade-row grade-row-d">
-          <span class="grade-badge badge-fail" th:text="'D'"></span>
-          <div class="grade-range">
-            <strong th:text="'< 65%'"></strong>
-            <span th:text="${r.labels.defects}"></span>
+            <strong th:text="${band.minScore} + '% – ' + ${band.maxScore} + '%'"></strong>
           </div>
         </div>
       </div>
@@ -966,5 +944,11 @@
   </div>
 </dialog>
 
+<section th:if="${r.signature != null and !r.signature.isMissingNode()}" style="break-inside:avoid;padding:6mm 0;">
+  <h3 th:text="${r.labels.signature}">Signature</h3>
+  <img th:src="${r.signature.path('imageDataUri').asText()}" alt="" style="max-width:65mm;max-height:25mm;object-fit:contain;">
+  <p th:text="${r.signature.path('signerName').asText()}"></p>
+  <p th:text="${r.signature.path('signedAt').asText()}"></p>
+</section>
 </body>
 </html>

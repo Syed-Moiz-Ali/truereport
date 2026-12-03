@@ -1,3 +1,4 @@
+import 'package:workshop_admin_app/src/workshop_clock.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,19 @@ class JobDetailAssignment extends ConsumerWidget {
                 label: t(WorkshopAdminKeys.jobsAssignedTechnician),
                 value: jobTechnicianName(t, job, staff),
               ),
+              if (job.scheduledAt != null)
+                JobFact(
+                  label: t(WorkshopAdminKeys.jobsListColumnScheduled),
+                  value: WorkshopClock.formatInstantWithZone(
+                    context,
+                    job.scheduledAt,
+                  ),
+                ),
+              if (job.durationMinutes != null)
+                JobFact(
+                  label: t(WorkshopAdminKeys.jobsDurationMinutes),
+                  value: job.durationMinutes.toString(),
+                ),
               SizedBox(height: spacing.md),
               assignments.when(
                 loading: () => const WorkshopSkeleton(lines: 2),
@@ -109,6 +123,18 @@ class _AssignmentRow extends StatelessWidget {
             _staffName(staff, assignment.technicianId),
             style: context.ws.bodyStrong.copyWith(color: context.ws.ink),
           ),
+          if (assignment.assignedAt != null)
+            Text(
+              _assignmentDate(context, assignment.assignedAt!),
+              style: context.ws.meta,
+            ),
+          if (assignment.unassignedAt != null)
+            Text(
+              '→ ${_assignmentDate(context, assignment.unassignedAt!)}',
+              style: context.ws.meta,
+            ),
+          if (assignment.endReason != null)
+            Text(assignment.endReason!, style: context.ws.meta),
           if (assignment.reason != null) ...[
             SizedBox(height: spacing.xxs),
             Text(
@@ -120,4 +146,8 @@ class _AssignmentRow extends StatelessWidget {
       ),
     );
   }
+}
+
+String _assignmentDate(BuildContext context, String value) {
+  return WorkshopClock.formatInstantWithZone(context, value, fallback: value);
 }

@@ -178,7 +178,7 @@ class _SheetHeader extends ConsumerWidget {
             Expanded(child: ReportEyebrow(label: copy.eyebrow)),
             SizedBox(width: spacing.sm),
             ReportStatusPill(
-              label: referenceStatusText(statuses, report.generationStatus),
+              label: referenceStatusText(statuses, report.generationStatus, strings: UiStrings.of(context)),
               tone: referenceStatusTone(statuses, report.generationStatus),
             ),
           ],
