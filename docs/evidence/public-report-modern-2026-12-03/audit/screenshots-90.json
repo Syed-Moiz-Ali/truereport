@@ -1,0 +1,60 @@
+{
+  "label": "width90",
+  "widths": {
+    "320": {
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "innerWidth": 320,
+      "docHeight": 16466,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "360": {
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "innerWidth": 360,
+      "docHeight": 15808,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "390": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "innerWidth": 390,
+      "docHeight": 15656,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "744": {
+      "scrollWidth": 744,
+      "clientWidth": 744,
+      "innerWidth": 744,
+      "docHeight": 12125,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "1024": {
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "innerWidth": 1024,
+      "docHeight": 10164,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "1440": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "innerWidth": 1440,
+      "docHeight": 9474,
+      "offenders": [],
+      "consoleErrors": 0
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "axe": [],
+  "dark": {
+    "bodyBackground": "rgb(10, 15, 13)",
+    "axe": []
+  }
+}

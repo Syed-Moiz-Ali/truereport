@@ -1,9 +1,10 @@
 <!doctype html>
-<html th:lang="${r.lang}" th:dir="${r.dir}">
+<html th:lang="${r.lang}" th:dir="${r.dir}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f6f5">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
@@ -12,11 +13,21 @@
   <meta property="og:description" th:content="${r.labels.neutralDescription}">
   <meta property="og:type" content="article">
   <title th:text="${r.labels.title}"></title>
-  <link rel="preload" th:href="@{/r/assets/fonts/PlusJakartaSans-Regular.ttf}" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" th:href="@{/r/assets/report.css}">
-  <script type="module" th:src="@{/r/assets/report.js}"></script>
+  <link rel="preload" th:href="'/r/assets/fonts/PlusJakartaSans-Regular.ttf'" as="font" type="font/ttf" crossorigin>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tr-report-theme");
+        if (stored === "dark" || stored === "light") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (error) { /* storage disabled: stay on the light default */ }
+    })();
+  </script>
+  <link rel="stylesheet" th:href="'/r/assets/report.css'">
+  <script type="module" th:src="'/r/assets/report.js'"></script>
 </head>
-<body>
+<body th:attr="data-copied=${r.labels.copied}, data-share-copied=${r.labels.shareCopied}, data-copy-failed=${r.labels.copyFailed}, data-switch-to-dark=${r.labels.switchToDark}, data-switch-to-light=${r.labels.switchToLight}">
 <a class="skip-link" href="#main" th:text="${r.labels.summary}"></a>
 
 <header class="masthead">
@@ -29,6 +40,8 @@
       <span class="brand__divider" aria-hidden="true"></span>
       <span class="brand__kind" th:text="${r.labels.officialInspection}"></span>
     </a>
+
+    <p class="masthead__section" id="currentSection" aria-hidden="true"></p>
 
     <div class="masthead__actions">
       <label class="lang" th:if="${languages != null and #lists.size(languages) > 1}">
@@ -43,8 +56,14 @@
         <svg class="lang__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
       </label>
 
+      <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-pressed="false" th:aria-label="${r.labels.switchToDark}">
+        <svg class="theme-toggle__sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="theme-toggle__moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+
       <a class="btn btn--primary header-download-btn" th:if="${r.pdfDownloadEnabled}"
-         th:href="@{/r/{token}/pdf(token=${token})}">
+         th:href="${'/r/' + token + '/pdf?lang=' + r.lang}" th:aria-label="${r.labels.downloadPdf}"
+         data-action="download-pdf" th:attr="data-pdf-href=${'/r/' + token + '/pdf?lang=' + r.lang}">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span th:text="${r.labels.downloadPdf}"></span>
       </a>
@@ -78,12 +97,67 @@
       </h1>
 
       <p class="cover__meta">
-        <span th:if="${r.vehicle['year'] != null}" th:text="${r.vehicle['year']}"></span>
-        <span th:if="${r.vehicle['odometer'] != null}" th:text="${r.vehicle['odometer']}"></span>
-        <span th:if="${r.vehicle['gearbox'] != null}" th:text="${r.vehicle['gearbox']}"></span>
-        <span th:if="${r.vehicle['fuelType'] != null}" th:text="${r.vehicle['fuelType']}"></span>
+        <span class="ltr" th:if="${r.vehicle['year'] != null}" th:text="${r.vehicle['year']}"></span>
+        <span class="ltr" th:if="${r.vehicle['odometer'] != null}" th:text="${r.vehicle['odometer']}"></span>
+        <span class="ltr" th:if="${r.vehicle['gearbox'] != null}" th:text="${r.vehicle['gearbox']}"></span>
+        <span class="ltr" th:if="${r.vehicle['fuelType'] != null}" th:text="${r.vehicle['fuelType']}"></span>
         <span th:if="${r.vehicle['specsOrigin'] != null and r.vehicle['specsOrigin'] != ''}" th:text="${r.vehicle['specsOrigin']}"></span>
       </p>
+
+      <p class="cover__byline">
+        <span><span th:text="${r.labels.workshop} + ':'"></span> <strong th:text="${r.workshop.name}"></strong></span>
+        <span aria-hidden="true">·</span>
+        <span><span th:text="${r.labels.inspection} + ':'"></span> <strong th:text="${r.inspection.dateTime}"></strong></span>
+      </p>
+
+      <div class="verdict">
+        <div class="verdict__figure">
+          <span class="verdict__label" th:text="${r.labels.overallCondition}"></span>
+          <strong class="verdict__number" th:text="${r.score != null ? r.score + '%' : '—'}"></strong>
+          <span class="verdict__grade">
+            <span th:text="${r.labels.gradeLabel}"></span>
+            <strong th:text="${r.grade}"></strong>
+          </span>
+        </div>
+
+        <div class="verdict__copy">
+          <span class="verdict__label" th:text="${r.labels.finalDecision}"></span>
+          <p class="verdict__state"
+             th:classappend="${r.defectCount > 0 ? 'verdict-state--defect' : (r.attentionCount > 0 ? 'verdict-state--attention' : '')}">
+            <span class="dot" aria-hidden="true"></span>
+            <span th:text="${r.defectCount > 0 ? r.labels.defectActionRequired : (r.attentionCount > 0 ? r.labels.attention : r.labels.approved)}"></span>
+          </p>
+          <p class="verdict__summary" th:text="${r.categoriesSummary.servicesText}"></p>
+          <button type="button" class="link-btn" data-action="open-scoring-modal" th:text="${r.labels.systemHealthSummary}"></button>
+          <p class="verdict__note" th:text="${r.labels.coverageNotScore}"></p>
+        </div>
+
+        <div class="verdict__counts-wrap">
+          <span class="verdict__label" th:text="${r.labels.checks}"></span>
+          <dl class="verdict__counts">
+            <div class="verdict__count">
+              <dt th:text="${r.labels.passed}"></dt>
+              <dd class="is-pass" th:text="${r.passedCount}"></dd>
+            </div>
+            <div class="verdict__count">
+              <dt th:text="${r.labels.attention}"></dt>
+              <dd class="is-attention" th:text="${r.attentionCount}"></dd>
+            </div>
+            <div class="verdict__count">
+              <dt th:text="${r.labels.defects}"></dt>
+              <dd class="is-defect" th:text="${r.defectCount}"></dd>
+            </div>
+            <div class="verdict__count verdict__count--coverage">
+              <dt th:text="${r.labels.checksCompleted}"></dt>
+              <dd class="is-mono" th:text="${r.coverage.text}"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <progress class="coverage" th:if="${r.coverage.applicable > 0}"
+                  th:attr="max=${r.coverage.applicable}, value=${r.coverage.completed}, aria-label=${r.labels.checksCompleted}"
+                  th:text="${r.coverage.text}"></progress>
+      </div>
 
       <figure class="cover__plate" th:if="${r.heroPhotoUrl != null or !#lists.isEmpty(r.vehicleShowcase)}">
         <img th:src="${r.heroPhotoUrl != null ? r.heroPhotoUrl : r.vehicleShowcase[0].imageUrl}"
@@ -95,51 +169,11 @@
                 th:text="${#lists.size(r.vehicleShowcase)} + ' ' + ${r.labels.photos}"></span>
         </figcaption>
       </figure>
-
-      <div class="verdict">
-        <div class="verdict__figure">
-          <span class="verdict__label" th:text="${r.labels.finalDecision}"></span>
-          <strong class="verdict__number" th:text="${r.score != null ? r.score + '%' : '—'}"></strong>
-          <span class="verdict__grade" th:text="${r.grade}"></span>
-        </div>
-
-        <div class="verdict__copy">
-          <p class="verdict__state">
-            <span class="dot" aria-hidden="true"></span>
-            <span th:text="${r.labels.approved}"></span>
-          </p>
-          <p class="verdict__summary" th:text="${r.categoriesSummary.servicesText}"></p>
-          <button type="button" class="link-btn" data-action="open-scoring-modal" th:text="${r.labels.systemHealthSummary}"></button>
-          <p class="verdict__note" th:text="${r.labels.coverageNotScore}"></p>
-        </div>
-
-        <dl class="verdict__counts">
-          <div class="verdict__count">
-            <dt th:text="${r.labels.passed}"></dt>
-            <dd class="is-pass" th:text="${r.passedCount}"></dd>
-          </div>
-          <div class="verdict__count">
-            <dt th:text="${r.labels.attention}"></dt>
-            <dd class="is-attention" th:text="${r.attentionCount}"></dd>
-          </div>
-          <div class="verdict__count">
-            <dt th:text="${r.labels.defects}"></dt>
-            <dd class="is-defect" th:text="${r.defectCount}"></dd>
-          </div>
-          <div class="verdict__count verdict__count--coverage">
-            <dt th:text="${r.labels.checksCompleted}"></dt>
-            <dd class="is-mono" th:text="${r.coverage.text}"></dd>
-          </div>
-        </dl>
-
-        <progress class="coverage" th:if="${r.coverage.applicable > 0}"
-                  th:attr="max=${r.coverage.applicable}, value=${r.coverage.completed}"
-                  th:text="${r.coverage.text}"></progress>
-      </div>
     </section>
 
     <!-- Contents -->
-    <nav class="contents" aria-label="Report sections">
+    <nav class="contents" th:attr="aria-label=${r.labels.reportDetails}">
+      <h2 class="contents__title" th:text="${r.labels.contents}"></h2>
       <ol>
         <li><a href="#overview"><span>01</span><span th:text="${r.labels.overview}"></span></a></li>
         <li><a href="#findings"><span>02</span><span th:text="${r.labels.keyFindings}"></span></a></li>
@@ -188,7 +222,7 @@
         </div>
         <div class="spec" th:if="${r.vehicle['odometer'] != null}">
           <dt th:text="${r.labels.odometer}"></dt>
-          <dd th:text="${r.vehicle['odometer']}"></dd>
+          <dd class="ltr" th:text="${r.vehicle['odometer']}"></dd>
         </div>
         <div class="spec" th:if="${r.vehicle['gearbox'] != null}">
           <dt th:text="${r.labels.gearbox}"></dt>
@@ -242,7 +276,7 @@
               </span>
             </span>
             <span class="finding__aside">
-              <img th:if="${item.partPhoto != null}" loading="lazy" th:src="${item.partPhoto}" th:alt="''" width="132" height="90">
+              <img th:if="${item.partPhoto != null}" loading="lazy" th:src="${item.partPhoto}" alt="" width="132" height="90">
               <span class="finding__score" th:text="${item.scoreText}"></span>
             </span>
           </button>
@@ -277,7 +311,8 @@
       </div>
 
       <div class="groups">
-        <details class="group" th:each="category, categoryStat : ${r.categories}" open>
+        <details class="group" th:each="category, categoryStat : ${r.categories}" open
+                 th:classappend="${category.defectCount > 0 ? 'group--defect' : (category.attentionCount > 0 ? 'group--attention' : 'group--pass')}">
           <summary class="group__summary">
             <span class="group__name">
               <span class="group__chevron" aria-hidden="true"></span>
@@ -295,7 +330,7 @@
               <button type="button" class="check"
                       data-action="open-part-dialog"
                       th:attr="data-result=${item.resultCode}, data-title=${item.label}, data-category=${category.label}, data-status=${item.result}, data-status-code=${item.resultCode}, data-pass-fail=${item.passFailStatus}, data-score=${item.score}, data-score-text=${item.scoreText}, data-measured=${item.measuredSpec}, data-standard=${item.standardSpec}, data-note=${item.note}, data-img=${item.partPhoto}, data-photos=${item.photoUrlsJson}, data-video=${item.videoUrl}, data-video-caption=${item.videoCaption}">
-                <span class="check__mark" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'check__mark--defect' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'check__mark--attention' : 'check__mark--pass')}" aria-hidden="true">
+                <span class="check-mark" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'check-mark--defect' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'check-mark--attention' : 'check-mark--pass')}" aria-hidden="true">
                   <span th:if="${item.resultCode == 'NO_ISSUE_OBSERVED'}">✓</span>
                   <span th:if="${item.resultCode == 'ATTENTION_RECOMMENDED'}">!</span>
                   <span th:if="${item.resultCode == 'DEFECT_FOUND'}">✕</span>
@@ -325,7 +360,7 @@
 
       <div class="map">
         <figure class="map__figure">
-          <img class="map__base" th:src="@{/r/assets/vehicle-map-base.png}" th:alt="${r.labels.exteriorDamageMap}">
+          <img class="map__base" th:src="'/r/assets/vehicle-map-base.png'" th:alt="${r.labels.exteriorDamageMap}">
           <svg class="map__overlay" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
             <path th:each="part : ${r.damageMapParts}"
                   class="map__part"
@@ -349,7 +384,7 @@
                     th:classappend="${zoneStat.first ? 'is-active' : ''}"
                     th:attr="data-zone-select=${zone.id}, aria-pressed=${zoneStat.first}"
                     th:title="${zone.title}">
-              <span class="zone__dot" th:classappend="${zone.isDamaged ? 'zone__dot--defect' : 'zone__dot--pass'}" aria-hidden="true"></span>
+              <span class="zone-dot" th:classappend="${zone.isDamaged ? 'zone-dot--defect' : 'zone-dot--pass'}" aria-hidden="true"></span>
               <span class="zone__name" th:text="${zone.title}"></span>
               <span class="zone__code" th:text="${zone.code}"></span>
             </button>
@@ -409,10 +444,10 @@
           </span>
           <span class="wheel__tread" th:if="${tyre.treadDepth != null and tyre.treadDepth != ''}">
             <span class="wheel__tread-label" th:text="${r.labels.treadDepth}"></span>
-            <strong th:text="${tyre.treadDepth}"></strong>
+            <strong class="ltr" th:text="${tyre.treadDepth}"></strong>
           </span>
-          <progress class="wheel__gauge" max="100" th:value="${tyre.score}" th:text="${tyre.scoreText}"></progress>
-          <span class="wheel__spec" th:if="${tyre.measuredSpec != null and tyre.measuredSpec != ''}" th:text="${tyre.measuredSpec}"></span>
+          <progress class="wheel__gauge" max="100" th:value="${tyre.score}" th:attr="aria-label=${r.labels.treadDepth}" th:text="${tyre.scoreText}"></progress>
+          <span class="wheel__spec ltr" th:if="${tyre.measuredSpec != null and tyre.measuredSpec != ''}" th:text="${tyre.measuredSpec}"></span>
           <span class="wheel__note" th:if="${tyre.technicianNote != null and tyre.technicianNote != ''}" th:text="${tyre.technicianNote}"></span>
           <span class="wheel__cta" th:text="${r.labels.viewPartDetails}"></span>
         </button>
@@ -450,7 +485,7 @@
                 th:each="photo : ${r.vehicleShowcase}"
                 th:attr="data-category=${photo.category}, data-img=${photo.imageUrl}, data-caption=${photo.title}, data-note=${photo.inspectNote}"
                 data-action="open-lightbox">
-          <img loading="lazy" th:src="${photo.imageUrl}" th:alt="''" width="800" height="600" decoding="async">
+          <img loading="lazy" th:src="${photo.imageUrl}" alt="" width="800" height="600" decoding="async">
           <span class="shot__caption" th:text="${photo.title}"></span>
           <span class="shot__zoom" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
@@ -476,7 +511,7 @@
                   data-action="open-video-dialog"
                   th:attr="data-title=${video.title}, data-category=${video.category}, data-video=${video.videoUrl}, data-img=${video.thumbnailUrl}, data-caption=${video.caption}">
             <span class="video-item__thumb">
-              <img loading="lazy" th:if="${video.thumbnailUrl != null}" th:src="${video.thumbnailUrl}" th:alt="''" width="320" height="200">
+              <img loading="lazy" th:if="${video.thumbnailUrl != null}" th:src="${video.thumbnailUrl}" alt="" width="320" height="200">
               <span class="video-item__play" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
               </span>
@@ -539,7 +574,8 @@
 
         <p class="verify__disclaimer" th:text="${r.disclaimer}"></p>
 
-        <a class="btn btn--light" th:if="${r.pdfDownloadEnabled}" th:href="@{/r/{token}/pdf(token=${token})}">
+        <a class="btn btn--light" th:if="${r.pdfDownloadEnabled}" th:href="${'/r/' + token + '/pdf?lang=' + r.lang}"
+           data-action="download-pdf" th:attr="data-pdf-href=${'/r/' + token + '/pdf?lang=' + r.lang}">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span th:text="${r.labels.downloadPdf}"></span>
         </a>
@@ -574,8 +610,9 @@
   </div>
 </footer>
 
-<aside class="dock" th:attr="aria-label=${r.labels.shareReport}">
-  <a class="btn btn--primary" th:if="${r.pdfDownloadEnabled}" th:href="@{/r/{token}/pdf(token=${token})}">
+<aside class="dock">
+  <a class="btn btn--primary" th:if="${r.pdfDownloadEnabled}" th:href="${'/r/' + token + '/pdf?lang=' + r.lang}"
+     data-action="download-pdf" th:attr="data-pdf-href=${'/r/' + token + '/pdf?lang=' + r.lang}">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     <span th:text="${r.labels.downloadPdf}"></span>
   </a>
@@ -618,7 +655,7 @@
             <div><dt th:text="${r.labels.standardSpec}"></dt><dd id="dialog-standard-spec"></dd></div>
             <div class="dialog-specs__bar">
               <dt th:text="${r.labels.diagnosticScore}"></dt>
-              <dd><progress id="dialog-score-fill" max="100" value="0"></progress></dd>
+              <dd><progress id="dialog-score-fill" max="100" value="0" th:attr="aria-label=${r.labels.diagnosticScore}"></progress></dd>
             </div>
           </dl>
         </section>
@@ -633,17 +670,15 @@
         <figure class="proof" id="dialog-photo-box">
           <figcaption th:text="${r.labels.photos}"></figcaption>
           <button type="button" class="proof__open" data-action="open-photo-dialog" th:title="${r.labels.tapToEnlarge}">
-            <img id="dialog-part-img" src="" alt="" width="800" height="560">
+            <img id="dialog-part-img" alt="" width="800" height="560">
             <span class="proof__zoom" th:text="${r.labels.tapToEnlarge}"></span>
           </button>
-          <div class="proof__thumbs" id="dialog-part-thumbs" role="list"></div>
+          <div class="proof__thumbs" id="dialog-part-thumbs"></div>
         </figure>
 
         <figure class="proof" id="dialog-video-box">
           <figcaption th:text="${r.labels.videoProof}"></figcaption>
-          <video id="dialog-part-video" controls playsinline preload="metadata">
-            <source src="" type="video/mp4">
-          </video>
+          <video id="dialog-part-video" controls playsinline preload="metadata"></video>
           <p class="proof__caption" id="dialog-video-caption"></p>
         </figure>
       </div>
@@ -665,11 +700,11 @@
       </button>
     </header>
     <div class="lightbox__stage">
-      <button type="button" class="lightbox__nav lightbox__nav--prev" data-action="lightbox-prev" th:aria-label="${r.labels.photos}">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" data-action="lightbox-prev" th:aria-label="${r.labels.previousPhoto}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
-      <img id="lightbox-img" src="" alt="">
-      <button type="button" class="lightbox__nav lightbox__nav--next" data-action="lightbox-next" th:aria-label="${r.labels.photos}">
+      <img id="lightbox-img" alt="">
+      <button type="button" class="lightbox__nav lightbox__nav--next" data-action="lightbox-next" th:aria-label="${r.labels.nextPhoto}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
@@ -681,7 +716,7 @@
 </dialog>
 
 <!-- Scoring -->
-<dialog id="scoring-modal" class="sheet sheet--narrow" aria-labelledby="scoring-modal-title">
+<dialog id="scoring-modal" class="sheet sheet--narrow sheet--simple" aria-labelledby="scoring-modal-title">
   <div class="sheet__panel">
     <header class="sheet__head">
       <h2 id="scoring-modal-title" th:text="${r.labels.systemHealthSummary}"></h2>
@@ -709,6 +744,36 @@
     </div>
     <footer class="sheet__foot">
       <button type="button" class="btn btn--ghost" data-action="close-scoring-modal" th:text="${r.labels.close}"></button>
+    </footer>
+  </div>
+</dialog>
+<!-- PDF language chooser -->
+<dialog id="pdf-language-dialog" class="sheet sheet--narrow sheet--simple" aria-labelledby="pdf-language-title"
+        th:if="${languages != null and #lists.size(languages) > 1}">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <div>
+        <h2 id="pdf-language-title" th:text="${r.labels.downloadPdf}"></h2>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-pdf-language" th:aria-label="${r.labels.close}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <form id="pdf-language-form" class="sheet__body sheet__body--single">
+      <fieldset class="lang-choice">
+        <legend th:text="${r.labels.language}"></legend>
+        <label class="lang-choice__row" th:each="option : ${languages}">
+          <input type="radio" name="pdfLanguage" th:value="${option.code}"
+                 th:checked="${option.code == activeLanguage}">
+          <span class="lang-choice__name" th:text="${option.nativeName}" th:lang="${option.code}"></span>
+          <span class="lang-choice__code" th:text="${option.code}"></span>
+        </label>
+      </fieldset>
+      <p class="footnote" th:text="${r.labels.contentLanguageNote}"></p>
+    </form>
+    <footer class="sheet__foot">
+      <button type="button" class="btn btn--ghost" data-action="close-pdf-language" th:text="${r.labels.close}"></button>
+      <button type="submit" form="pdf-language-form" class="btn btn--primary" th:text="${r.labels.downloadPdf}"></button>
     </footer>
   </div>
 </dialog>

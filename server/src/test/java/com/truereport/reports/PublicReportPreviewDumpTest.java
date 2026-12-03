@@ -120,13 +120,31 @@ class PublicReportPreviewDumpTest {
 
     @Test
     void dump() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                System.getProperty("preview.out") != null, "preview harness");
         UUID[] p = new UUID[14];
         for (int i = 0; i < p.length; i++) {
             p[i] = UUID.randomUUID();
         }
         UUID[] v = {UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID()};
         ReportSnapshot snap = snapshot(p, v);
-        String json = JSON.writeValueAsString(snap);
+        var tree = (com.fasterxml.jackson.databind.node.ObjectNode) JSON.valueToTree(snap);
+        String signatureSvg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 90'>"
+                + "<path d='M8 62 C34 18 52 78 74 44 C92 16 104 70 126 52 "
+                + "C150 32 168 66 192 44 C214 24 234 62 252 46 C272 30 290 52 312 40' "
+                + "fill='none' stroke='#171a15' stroke-width='3' stroke-linecap='round'/></svg>";
+        tree.putObject("signature")
+                .put("imageDataUri", "data:image/svg+xml;base64,"
+                        + java.util.Base64.getEncoder().encodeToString(
+                                signatureSvg.getBytes(StandardCharsets.UTF_8)))
+                .put("signerName", "Hessa Al Marzooqi")
+                .put("signedAt", "01 Dec 2026, 11:58 GST");
+        var bands = tree.putArray("gradeBoundaries");
+        bands.addObject().put("gradeCode", "A").put("minScore", 90).put("maxScore", 100);
+        bands.addObject().put("gradeCode", "B").put("minScore", 75).put("maxScore", 89);
+        bands.addObject().put("gradeCode", "C").put("minScore", 60).put("maxScore", 74);
+        bands.addObject().put("gradeCode", "D").put("minScore", 0).put("maxScore", 59);
+        String json = JSON.writeValueAsString(tree);
         ReportVersion version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 3,
                 "TR-2026-004182", new byte[]{9}, json, new byte[]{8},
                 LocalDateTime.of(2026, 12, 1, 7, 46, 36));
@@ -138,8 +156,11 @@ class PublicReportPreviewDumpTest {
             derivatives.add(video(id));
         }
 
-        Map<String, Object> page = new ReportViewMapper(JSON)
-                .publicPage(version, derivatives, "en", true, "preview-token");
+        String previewLang = System.getProperty("preview.lang", "en");
+        Map<String, Object> page = "en".equals(previewLang)
+                ? new ReportViewMapper(JSON).publicPage(version, derivatives, "en", true, "preview-token")
+                : new ReportViewMapper(JSON).publicPage(version, derivatives, null, previewLang,
+                        true, "preview-token", null, null);
 
         FileTemplateResolver resolver = new FileTemplateResolver();
         resolver.setPrefix("src/main/resources/templates/report/");

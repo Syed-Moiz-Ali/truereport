@@ -1,15 +1,19 @@
 package com.truereport.reports;
 
 import com.truereport.shared.storage.ObjectStorage;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
 
 @Service
 public class ReportPdfService {
@@ -60,6 +64,95 @@ public class ReportPdfService {
         context.setVariable("r", root);
         String html = templateEngine.process("report/print-report", context);
         return renderer.render(html);
+    }
+
+    /**
+     * Renders the exact public report page to PDF. The HTML is the same
+     * template the browser shows; assets and evidence are embedded so Chromium
+     * can print it from a temporary file, and print CSS turns the interactive
+     * page into an A4 document.
+     *
+     * @param page the publicPage model for the requested UI language
+     */
+    public byte[] renderPublicPage(Map<String, Object> page, String token,
+                                   List<EvidenceDerivative> derivatives,
+                                   byte[] heroPhoto, String heroMime) throws Exception {
+        Context context = new Context();
+        context.setVariable("r", page);
+        context.setVariable("token", token);
+        context.setVariable("languages", List.of());
+        context.setVariable("activeLanguage", null);
+        String html = templateEngine.process("report/public-report", context);
+
+        String css = new String(new ClassPathResource("public-report/report.css")
+                .getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        css = css.replaceAll("(?s)@font-face\\s*\\{[^}]*\\}", "");
+        css = fonts.publicFontCss() + css;
+
+        html = html.replaceAll("(?s)<link[^>]*rel=\"preload\"[^>]*>", "");
+        html = html.replaceAll("(?s)<link[^>]*rel=\"stylesheet\"[^>]*>",
+                Matcher.quoteReplacement("<style>" + css + "</style>"));
+        html = html.replaceAll("(?s)<script[^>]*>.*?</script>", "");
+        html = html.replace("loading=\"lazy\"", "loading=\"eager\"");
+        html = embedPublicImages(html, page, token, derivatives, heroPhoto, heroMime);
+        return renderer.render(html);
+    }
+
+    private String embedPublicImages(String html, Map<String, Object> page, String token,
+                                     List<EvidenceDerivative> derivatives,
+                                     byte[] heroPhoto, String heroMime) {
+        Map<String, String> byId = new HashMap<>();
+        for (EvidenceDerivative derivative : derivatives) {
+            if (!"PUBLIC_FULL".equals(derivative.getPurpose()) || derivative.getId() == null) {
+                continue;
+            }
+            byte[] bytes = storage.get(derivative.getStorageKey());
+            if (bytes == null || bytes.length == 0) {
+                continue;
+            }
+            String mime = derivative.getMime() == null ? "image/jpeg" : derivative.getMime();
+            byId.put(derivative.getId().toString(),
+                    "data:" + mime + ";base64," + Base64.getEncoder().encodeToString(bytes));
+        }
+
+        if (token != null) {
+            for (Map.Entry<String, String> entry : byId.entrySet()) {
+                String id = entry.getKey();
+                String dataUri = entry.getValue();
+                html = html.replace("src=\"/r/" + token + "/photo/" + id + "\"",
+                        "src=\"" + dataUri + "\"");
+                html = html.replace("src=\"/report/" + token + "/photo/" + id + "\"",
+                        "src=\"" + dataUri + "\"");
+            }
+            if (heroPhoto != null && heroPhoto.length > 0) {
+                String heroMimeValue = heroMime == null || heroMime.isBlank()
+                        ? "image/jpeg" : heroMime;
+                String heroUri = "data:" + heroMimeValue + ";base64,"
+                        + Base64.getEncoder().encodeToString(heroPhoto);
+                html = html.replace("src=\"/r/" + token + "/vehicle-photo\"",
+                        "src=\"" + heroUri + "\"");
+                html = html.replace("src=\"/report/" + token + "/vehicle-photo\"",
+                        "src=\"" + heroUri + "\"");
+            }
+        }
+
+        try {
+            byte[] map = new ClassPathResource("public-report/vehicle-map-base.png")
+                    .getInputStream().readAllBytes();
+            String mapUri = "data:image/png;base64," + Base64.getEncoder().encodeToString(map);
+            html = html.replace("src=\"/r/assets/vehicle-map-base.png\"",
+                    "src=\"" + mapUri + "\"");
+            html = html.replace("src=\"/report/assets/vehicle-map-base.png\"",
+                    "src=\"" + mapUri + "\"");
+        } catch (Exception ignored) {
+            // The map is decorative; the PDF still renders without it.
+        }
+
+        Object heroUrl = page.get("heroPhotoUrl");
+        if (heroUrl != null && !String.valueOf(heroUrl).isBlank() && heroPhoto == null) {
+            html = html.replace("src=\"" + heroUrl + "\"", "src=\"\"");
+        }
+        return html;
     }
 
     static void addDataUris(List<Map<String, Object>> items,

@@ -98,14 +98,19 @@ public class PublicReportController {
     }
 
     @GetMapping({"/r/{token}/pdf", "/report/{token}/pdf"})
-    public ResponseEntity<byte[]> pdf(@PathVariable String token) {
-        return service.pdf(token)
+    public ResponseEntity<byte[]> pdf(@PathVariable String token,
+                                      @RequestParam(required = false) String lang) {
+        String requested = languages.resolve(lang);
+        String fileName = requested == null
+                ? "inspection-report.pdf"
+                : "inspection-report-" + requested + ".pdf";
+        return service.pdf(token, requested)
                 .map(bytes -> ResponseEntity.ok()
                         .contentType(MediaType.APPLICATION_PDF)
                         .cacheControl(CacheControl.noStore())
                         .header(HttpHeaders.CONTENT_DISPOSITION,
                                 ContentDisposition.attachment()
-                                        .filename("inspection-report.pdf").build().toString())
+                                        .filename(fileName).build().toString())
                         .body(bytes))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

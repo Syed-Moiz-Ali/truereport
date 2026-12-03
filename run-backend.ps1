@@ -8,6 +8,7 @@ $env:DEV_SEED_ENABLED='true'
 $env:DEV_SEED_PASSWORD='Truereport#Local123'
 $env:SPRING_PROFILES_ACTIVE='dev'
 $env:MANAGEMENT_HEALTH_MAIL_ENABLED='false'
+if (-not $env:PUBLIC_BASE_URL) { $env:PUBLIC_BASE_URL = 'http://localhost:8080' }
 
 # Content translation requires LibreTranslate. Start/reuse it before the API so
 # the worker never falls back to the fake provider.

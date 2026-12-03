@@ -45,7 +45,6 @@ public class PublicReportService {
     private final ReportRepository reports;
     private final ReportVersionRepository versions;
     private final ReportGenerationJobRepository jobs;
-    private final ReportArtifactRepository artifacts;
     private final EvidenceDerivativeRepository derivatives;
     private final ReportViewMapper viewMapper;
     private final ObjectStorage storage;
@@ -59,7 +58,6 @@ public class PublicReportService {
                                ReportRepository reports,
                                ReportVersionRepository versions,
                                ReportGenerationJobRepository jobs,
-                               ReportArtifactRepository artifacts,
                                EvidenceDerivativeRepository derivatives,
                                ReportViewMapper viewMapper,
                                ObjectStorage storage,
@@ -72,7 +70,6 @@ public class PublicReportService {
         this.reports = reports;
         this.versions = versions;
         this.jobs = jobs;
-        this.artifacts = artifacts;
         this.derivatives = derivatives;
         this.viewMapper = viewMapper;
         this.storage = storage;
@@ -220,12 +217,17 @@ public class PublicReportService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<byte[]> pdf(String token) {
-        Resolution resolution = resolve(token, "en");
+    public Optional<byte[]> pdf(String token, String language) {
+        Resolution resolution = resolve(token, language);
         if (resolution.status() != Status.ACTIVE || !resolution.resolved().link().isPdfDownloadEnabled()) {
             return Optional.empty();
         }
         return renderPdf(resolution, token);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<byte[]> pdf(String token) {
+        return pdf(token, null);
     }
 
     /**
@@ -244,16 +246,6 @@ public class PublicReportService {
 
     private Optional<byte[]> renderPdf(Resolution resolution, String token) {
         UUID versionId = resolution.resolved().version().getId();
-        // 1. Try to serve a pre-generated PDF artifact (legacy happy path).
-        if (versionId != null) {
-            ReportArtifact artifact = artifacts.findByReportVersionIdAndKind(versionId, "PDF")
-                    .orElse(null);
-            if (artifact != null) {
-                return Optional.of(storage.get(artifact.getStorageKey()));
-            }
-        }
-        // 2. No stored artifact — render on-demand using Chromium so the download
-        //    button always works for clean reports and local/dev environments.
         try {
             List<EvidenceDerivative> publicDerivatives;
             if (resolution.resolved().report() == null) {
@@ -269,13 +261,12 @@ public class PublicReportService {
                     : vehiclePhotos.findReady(resolution.resolved().jobId()).orElse(null);
             byte[] heroBytes = hero == null || hero.storageKey() == null
                     ? null : storage.get(hero.storageKey());
-            byte[] pdf = pdfService.render(resolution.resolved().version(), publicDerivatives,
-                    resolution.resolved().customerName(), heroBytes,
-                    hero == null ? null : hero.mime());
-            return Optional.of(pdf);
+            return Optional.of(pdfService.renderPublicPage(
+                    resolution.resolved().page(), token, publicDerivatives,
+                    heroBytes, hero == null ? null : hero.mime()));
         } catch (Exception e) {
             log.warn("On-demand public report PDF render failed for version {}: {}",
-                    resolution.resolved().version().getId(), e.getMessage(), e);
+                    versionId, e.getMessage(), e);
             return Optional.empty();
         }
     }

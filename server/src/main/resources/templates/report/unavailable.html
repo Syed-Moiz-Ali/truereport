@@ -1,7 +1,8 @@
 <!doctype html>
-<html th:lang="${lang}" th:dir="${dir}">
+<html th:lang="${lang}" th:dir="${dir}" data-theme="light">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
@@ -9,9 +10,9 @@
   <link rel="stylesheet" th:href="@{/r/assets/report.css}">
 </head>
 <body>
-<main class="container">
-  <section class="card unavailable">
-    <h1 th:text="${labels.unavailableTitle}"></h1>
+<main id="main" class="container">
+  <section class="unavailable" aria-labelledby="unavailable-title">
+    <h1 id="unavailable-title" th:text="${labels.unavailableTitle}"></h1>
     <p th:text="${labels.unavailableBody}"></p>
   </section>
 </main>
