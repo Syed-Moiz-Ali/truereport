@@ -351,6 +351,13 @@ document.addEventListener('click', function (e) {
     return;
   }
 
+  var photoTrigger = e.target.closest('[data-action="open-photo-dialog"]');
+  if (photoTrigger) {
+    e.preventDefault();
+    openPhotoFromDialog();
+    return;
+  }
+
   var closeBtn = e.target.closest('[data-action="close-part-dialog"]') || e.target.closest('#part-detail-dialog .dialog-close-btn');
   if (closeBtn) {
     e.preventDefault();
@@ -418,6 +425,9 @@ document.addEventListener('keydown', function (e) {
     } else if (active && active.matches('.gallery-masonry-card, .gallery-photo-card')) {
       e.preventDefault();
       openLightbox(active);
+    } else if (active && active.matches('[data-action="open-photo-dialog"]')) {
+      e.preventDefault();
+      openPhotoFromDialog();
     }
   }
 });
@@ -425,7 +435,9 @@ document.addEventListener('keydown', function (e) {
 document.addEventListener('DOMContentLoaded', function () {
   // Smooth count-up animation for the prominent score percentage
   var scoreEl = document.querySelector('.score-large-number');
-  if (scoreEl) {
+  var reduceMotion = window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (scoreEl && !reduceMotion) {
     var rawText = scoreEl.textContent || '';
     var match = rawText.match(/(\d+)/);
     if (match) {
@@ -630,6 +642,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
     mainSections.forEach(function (sec) {
       observer.observe(sec);
+    });
+  }
+
+  // Public report language switch: reload with ?lang=<code>
+  var languageSelect = document.getElementById('reportLanguageSelect');
+  if (languageSelect) {
+    languageSelect.addEventListener('change', function () {
+      try {
+        var url = new URL(window.location.href);
+        url.searchParams.set('lang', languageSelect.value);
+        window.location.assign(url.toString());
+      } catch (e) {
+        window.location.search = '?lang=' + encodeURIComponent(languageSelect.value);
+      }
     });
   }
 

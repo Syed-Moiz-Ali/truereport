@@ -113,7 +113,7 @@ public class PublicReportService {
                             .map(InspectionJob::getCustomerName).orElse(null);
             String jobId = report.getJobId() == null ? null : report.getJobId().toString();
             Map<String, Object> page = viewMapper.publicPage(version, publicDerivatives,
-                    "en", active.isPdfDownloadEnabled(), token, customerName,
+                    language, language, active.isPdfDownloadEnabled(), token, customerName,
                     heroPhotoUrl(token, jobId));
             return new Resolution(Status.ACTIVE,
                     new Resolved(active, report, version, page, customerName, jobId));
@@ -159,7 +159,7 @@ public class PublicReportService {
             List<EvidenceDerivative> publicEvidence = cleanReports.publicEvidence(
                     row.jobId(), UUID.fromString(row.reportVersionId()), workshopId);
             Map<String, Object> page = viewMapper.publicPage(version, publicEvidence, language,
-                    row.pdfDownloadEnabled(), token, row.customerName(),
+                    language, row.pdfDownloadEnabled(), token, row.customerName(),
                     heroPhotoUrl(token, row.jobId()));
             page.put("publishedAt", row.publishedAt() == null ? "" :
                     ReportViewMapper.formatDate(

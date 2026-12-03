@@ -1,6 +1,7 @@
 package com.truereport.reports.api;
 
 import com.truereport.reports.PublicReportService;
+import com.truereport.reports.ReportLanguageCatalog;
 import com.truereport.reports.ReportMessages;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,31 +25,35 @@ import java.util.UUID;
 public class PublicReportController {
 
     private final PublicReportService service;
+    private final ReportLanguageCatalog languages;
 
-    public PublicReportController(PublicReportService service) {
+    public PublicReportController(PublicReportService service, ReportLanguageCatalog languages) {
         this.service = service;
+        this.languages = languages;
     }
 
     @GetMapping({"/r/unavailable", "/report/unavailable"})
-    public ModelAndView unavailable(@RequestParam(defaultValue = "en") String lang) {
-        // English-only product: any lang parameter is ignored.
-        String language = "en";
+    public ModelAndView unavailable(@RequestParam(required = false) String lang) {
+        String requested = languages.resolve(lang);
+        String language = requested == null ? languages.defaultLanguage() : requested;
         Map<String, Object> model = new LinkedHashMap<>();
         model.put("labels", ReportMessages.labels(language));
         model.put("lang", language);
-        model.put("dir", "ltr");
+        model.put("dir", direction(language));
         return new ModelAndView("report/unavailable", model);
     }
 
     @GetMapping({"/r/{token}", "/report/{token}"})
     public ModelAndView page(@PathVariable String token,
-                             @RequestParam(defaultValue = "en") String lang,
+                             @RequestParam(required = false) String lang,
                              HttpServletResponse response) {
-        // Published snapshots carry their own language; ?lang= never overrides it.
-        String language = "en";
-        PublicReportService.Resolution resolution = service.resolve(token, language);
+        // A published snapshot keeps its frozen content language. ?lang= only
+        // switches the page chrome (labels, dates, layout direction).
+        String requested = languages.resolve(lang);
+        PublicReportService.Resolution resolution = service.resolve(token, requested);
         response.setStatus(PublicReportService.statusFor(resolution.status()).value());
         response.setCharacterEncoding(java.nio.charset.StandardCharsets.UTF_8.name());
+        String language = requested == null ? languages.defaultLanguage() : requested;
         if (resolution.status() == PublicReportService.Status.ACTIVE) {
             Object resolvedLanguage = resolution.resolved().page().get("lang");
             if (resolvedLanguage != null && !resolvedLanguage.toString().isBlank()) {
@@ -58,7 +63,9 @@ public class PublicReportController {
         Map<String, Object> model = new LinkedHashMap<>();
         model.put("labels", ReportMessages.labels(language));
         model.put("lang", language);
-        model.put("dir", "ltr");
+        model.put("dir", direction(language));
+        model.put("languages", languages.options());
+        model.put("activeLanguage", language);
         if (resolution.status() == PublicReportService.Status.ACTIVE) {
             model.put("r", resolution.resolved().page());
             model.put("token", token);
@@ -111,5 +118,10 @@ public class PublicReportController {
                         .cacheControl(CacheControl.noStore())
                         .body(photo.bytes()))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private static String direction(String language) {
+        return language != null && (language.equals("ar") || language.startsWith("ar-"))
+                ? "rtl" : "ltr";
     }
 }

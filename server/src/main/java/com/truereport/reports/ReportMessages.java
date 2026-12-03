@@ -59,6 +59,7 @@ public final class ReportMessages {
                     "notCertified",
                     "evidenceCaption",
                     "originalNote",
+                    "contentLanguageNote",
                     "noTranslation",
                     "reportDetails",
                     "page",

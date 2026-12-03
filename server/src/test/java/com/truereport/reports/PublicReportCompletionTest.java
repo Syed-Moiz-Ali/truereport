@@ -1,6 +1,8 @@
 package com.truereport.reports;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.localization.LanguageRepository;
+import com.truereport.localization.api.LanguageDtos.LanguageDto;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -18,6 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Public report page: no hardcoded document center, complete snapshot content.
@@ -78,6 +82,11 @@ class PublicReportCompletionTest {
     }
 
     private String render(Map<String, Object> page, String token) {
+        return render(page, token, null, null);
+    }
+
+    private String render(Map<String, Object> page, String token, List<?> languages,
+                          String activeLanguage) {
         FileTemplateResolver resolver = new FileTemplateResolver();
         resolver.setPrefix("src/main/resources/templates/report/");
         resolver.setSuffix(".html");
@@ -94,6 +103,8 @@ class PublicReportCompletionTest {
         WebContext context = new WebContext(exchange);
         context.setVariable("r", page);
         context.setVariable("token", token);
+        context.setVariable("languages", languages);
+        context.setVariable("activeLanguage", activeLanguage);
         return engine.process("public-report", context);
     }
 
@@ -279,6 +290,77 @@ class PublicReportCompletionTest {
         assertEquals(true, page.get("isRtl"));
         assertEquals("0203", page.get("verificationHash"));
         assertTrue(render(page, "rtl-token").contains("dir=\"rtl\""));
+    }
+
+    @Test
+    void requestedPageLanguageChangesChromeButKeepsSnapshotContent() throws Exception {
+        ReportSnapshot snap = snapshot(UUID.randomUUID(), UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID());
+        ReportVersion version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 1,
+                "LANG-TEST", new byte[]{9}, JSON.writeValueAsString(snap), new byte[]{8},
+                LocalDateTime.of(2026, 12, 1, 7, 0));
+
+        Map<String, Object> page = new ReportViewMapper(JSON)
+                .publicPage(version, List.of(), "en", "es", false, "lang-token", null, null);
+
+        assertEquals("es", page.get("lang"), "requested chrome language wins");
+        assertEquals("en", page.get("contentLang"), "snapshot content stays English");
+        assertEquals("ltr", page.get("dir"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> labels = (Map<String, Object>) page.get("labels");
+        assertEquals(ReportMessages.label("es", "language"), labels.get("language"),
+                "page labels come from the Spanish bundle");
+        String html = render(page, "lang-token");
+        assertTrue(html.contains("Engine Oil Condition"),
+                "snapshot item text is not translated");
+        assertTrue(html.contains(ReportMessages.label("es", "summary")),
+                "Spanish chrome label renders");
+    }
+
+    @Test
+    void requestedArabicChromeLanguageFlipsDirectionAndKeepsStoredHash() throws Exception {
+        ReportSnapshot snap = snapshot(UUID.randomUUID(), UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID());
+        ReportVersion version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 1,
+                "AR-LANG-TEST", new byte[]{9}, JSON.writeValueAsString(snap), new byte[]{2, 3},
+                LocalDateTime.of(2026, 12, 1, 7, 0));
+
+        Map<String, Object> page = new ReportViewMapper(JSON)
+                .publicPage(version, List.of(), "en", "ar", false, "ar-lang", null, null);
+
+        assertEquals("ar", page.get("lang"));
+        assertEquals("en", page.get("contentLang"));
+        assertEquals("rtl", page.get("dir"));
+        assertEquals("0203", page.get("verificationHash"));
+        assertTrue(render(page, "ar-lang").contains("dir=\"rtl\""));
+    }
+
+    @Test
+    void languageSwitchOffersEveryLiveRegistryLanguage() throws Exception {
+        ReportSnapshot snap = snapshot(UUID.randomUUID(), UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID());
+        ReportVersion version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 1,
+                "NAV-TEST", new byte[]{9}, JSON.writeValueAsString(snap), new byte[]{8},
+                LocalDateTime.of(2026, 12, 1, 7, 0));
+        Map<String, Object> page = new ReportViewMapper(JSON)
+                .publicPage(version, List.of(), "en", "es", false, "nav-token", null, null);
+        LanguageRepository repository = mock(LanguageRepository.class);
+        when(repository.findLive()).thenReturn(List.of(
+                new LanguageDto("en", "English", "ltr", true, true, 0, "LIVE"),
+                new LanguageDto("es", "Español", "ltr", true, false, 1, "LIVE"),
+                new LanguageDto("fr", "Français", "ltr", true, false, 2, "LIVE"),
+                new LanguageDto("de", "Deutsch", "ltr", true, false, 3, "LIVE"),
+                new LanguageDto("ar", "العربية", "rtl", true, false, 4, "LIVE")));
+        ReportLanguageCatalog catalog = new ReportLanguageCatalog(repository);
+
+        String html = render(page, "nav-token", catalog.options(), "es");
+
+        assertTrue(html.contains("id=\"reportLanguageSelect\""));
+        for (String code : List.of("en", "es", "fr", "de", "ar")) {
+            assertTrue(html.contains("value=\"" + code + "\""),
+                    "language option missing: " + code);
+        }
+        assertTrue(html.contains("selected"), "the active language starts selected");
     }
 
     @Test

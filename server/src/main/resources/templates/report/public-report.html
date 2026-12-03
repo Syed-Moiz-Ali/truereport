@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <link rel="icon" href="data:,">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="referrer" content="no-referrer">
@@ -12,943 +12,705 @@
   <meta property="og:description" th:content="${r.labels.neutralDescription}">
   <meta property="og:type" content="article">
   <title th:text="${r.labels.title}"></title>
+  <link rel="preload" th:href="@{/r/assets/fonts/PlusJakartaSans-Regular.ttf}" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" th:href="@{/r/assets/report.css}">
-  <script defer th:src="@{/r/assets/report.js}"></script>
+  <script type="module" th:src="@{/r/assets/report.js}"></script>
 </head>
 <body>
 <a class="skip-link" href="#main" th:text="${r.labels.summary}"></a>
 
-<!-- Top Global Header -->
-<header class="report-header">
-  <div class="container header-inner">
-    <div class="header-brand-group">
-      <div class="brand-logo-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </div>
-      <div class="brand">TrueReport</div>
-      <span class="header-token-badge ltr" th:text="${token != null ? token : r.reportNumber}"></span>
-    </div>
-    <div class="header-actions">
-      <nav class="language-switch" th:attr="aria-label=${r.labels.language}">
-        <!-- English-only product: no language switch. -->
-      </nav>
-      <a class="button button-primary header-download-btn" th:if="${r.pdfDownloadEnabled}"
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="brand" href="#main">
+      <span class="brand__mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <span class="brand__name">TrueReport</span>
+      <span class="brand__divider" aria-hidden="true"></span>
+      <span class="brand__kind" th:text="${r.labels.officialInspection}"></span>
+    </a>
+
+    <div class="masthead__actions">
+      <label class="lang" th:if="${languages != null and #lists.size(languages) > 1}">
+        <span class="visually-hidden" th:text="${r.labels.language}">Language</span>
+        <select id="reportLanguageSelect" class="lang__select">
+          <option th:each="option : ${languages}"
+                  th:value="${option.code}"
+                  th:text="${option.nativeName}"
+                  th:lang="${option.code}"
+                  th:selected="${option.code == activeLanguage}"></option>
+        </select>
+        <svg class="lang__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </label>
+
+      <a class="btn btn--primary header-download-btn" th:if="${r.pdfDownloadEnabled}"
          th:href="@{/r/{token}/pdf(token=${token})}">
-        <span class="btn-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </span>
-        <span class="btn-text-responsive" th:text="${r.labels.downloadPdf}"></span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span th:text="${r.labels.downloadPdf}"></span>
       </a>
-      <button type="button" class="button button-icon" id="reportShareBtn" th:attr="aria-label=${r.labels.shareReport}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+
+      <button type="button" class="icon-btn" id="reportShareBtn" th:aria-label="${r.labels.shareReport}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
       </button>
     </div>
   </div>
+
+  <p class="lang-note" th:if="${r.contentLang != null and r.contentLang != r.lang}" th:text="${r.labels.contentLanguageNote}"></p>
 </header>
 
-<!-- Sticky Sub-Navigation -->
-<nav class="quick-nav-bar" th:attr="aria-label=${r.labels.overview}">
-  <div class="container quick-nav-inner">
-    <a href="#overview" class="nav-chip" th:text="${r.labels.overview}"></a>
-    <a href="#findings" class="nav-chip nav-chip-highlight" th:text="${r.labels.findings}"></a>
-    <a href="#wireframe" class="nav-chip" th:text="${r.labels.exteriorDamageMap}"></a>
-    <a href="#tyres" class="nav-chip" th:text="${r.labels.tyresAndBrakes}"></a>
-    <a href="#photos" class="nav-chip" th:text="${r.labels.photos}"></a>
-    <a href="#videos" class="nav-chip" th:text="${r.labels.inspectionVideos}"></a>
-    <a href="#verification" class="nav-chip" th:text="${r.labels.verification}"></a>
-  </div>
-</nav>
+<main id="main">
+  <article class="record">
 
-<main id="main" class="container full-width-layout">
+    <!-- Cover -->
+    <section class="cover" aria-labelledby="record-title">
+      <p class="kicker">
+        <span th:text="${r.labels.reportNumber}"></span>
+        <span class="kicker__sep" aria-hidden="true">/</span>
+        <span class="kicker__mono ltr" th:text="${r.reportNumber}"></span>
+        <span class="kicker__sep" aria-hidden="true">/</span>
+        <span th:text="${r.labels.version}"></span>
+        <span class="kicker__mono ltr" th:text="${r.version}"></span>
+      </p>
 
-  <!-- Section 1: Hero Overview Dashboard (Unified Vehicle Stage + Executive Scorecard) -->
-  <section id="overview" class="hero-section" aria-labelledby="hero-title">
-    <div class="hero-grid">
+      <h1 class="cover__title" id="record-title">
+        <span th:text="${r.vehicle.make}"></span>
+        <em th:text="${r.vehicle.model}"></em>
+      </h1>
 
-      <!-- Left: Comprehensive Vehicle Showcase Card -->
-      <div class="card hero-vehicle-card">
-        <!-- Top: Vehicle Header & Status Badges -->
-        <div class="vehicle-card-header">
-          <div class="vehicle-tag-row">
-            <span class="tag-pill tag-pill-year" th:if="${r.vehicle['year'] != null}" th:text="${r.vehicle['year']}"></span>
-            <span class="tag-pill tag-pill-specs" th:if="${r.vehicle['specsOrigin'] != null and r.vehicle['specsOrigin'] != ''}" th:text="${r.vehicle['specsOrigin']}"></span>
-            <span class="tag-pill tag-pill-accent">
-              <span aria-hidden="true" th:text="'✓'"></span>
-              <span th:text="${r.labels.officialInspection}"></span>
-            </span>
-            <span class="tag-pill tag-mono ltr" th:text="${r.reportNumber}"></span>
-          </div>
-          <h1 id="hero-title" class="vehicle-title">
-            <span th:text="${r.vehicle.make}"></span>
-            <span th:text="${r.vehicle.model}"></span>
-          </h1>
+      <p class="cover__meta">
+        <span th:if="${r.vehicle['year'] != null}" th:text="${r.vehicle['year']}"></span>
+        <span th:if="${r.vehicle['odometer'] != null}" th:text="${r.vehicle['odometer']}"></span>
+        <span th:if="${r.vehicle['gearbox'] != null}" th:text="${r.vehicle['gearbox']}"></span>
+        <span th:if="${r.vehicle['fuelType'] != null}" th:text="${r.vehicle['fuelType']}"></span>
+        <span th:if="${r.vehicle['specsOrigin'] != null and r.vehicle['specsOrigin'] != ''}" th:text="${r.vehicle['specsOrigin']}"></span>
+      </p>
+
+      <figure class="cover__plate" th:if="${r.heroPhotoUrl != null or !#lists.isEmpty(r.vehicleShowcase)}">
+        <img th:src="${r.heroPhotoUrl != null ? r.heroPhotoUrl : r.vehicleShowcase[0].imageUrl}"
+             th:alt="${r.vehicle.make} + ' ' + ${r.vehicle.model}"
+             width="1600" height="1000" fetchpriority="high" decoding="async">
+        <figcaption>
+          <span class="mark mark--ok" th:text="${r.labels.officialInspection}"></span>
+          <span class="mark" th:if="${!#lists.isEmpty(r.vehicleShowcase)}"
+                th:text="${#lists.size(r.vehicleShowcase)} + ' ' + ${r.labels.photos}"></span>
+        </figcaption>
+      </figure>
+
+      <div class="verdict">
+        <div class="verdict__figure">
+          <span class="verdict__label" th:text="${r.labels.finalDecision}"></span>
+          <strong class="verdict__number" th:text="${r.score != null ? r.score + '%' : '—'}"></strong>
+          <span class="verdict__grade" th:text="${r.grade}"></span>
         </div>
 
-        <!-- Integrated Vehicle Studio Banner -->
-        <div class="hero-vehicle-banner" th:if="${r.heroPhotoUrl != null or !#lists.isEmpty(r.vehicleShowcase)}">
-          <div class="photo-banner-wrapper">
-            <img class="photo-banner-img"
-                 th:src="${r.heroPhotoUrl != null ? r.heroPhotoUrl : r.vehicleShowcase[0].imageUrl}"
-                 th:alt="${r.vehicle.make} + ' ' + ${r.vehicle.model}">
-            <div class="photo-banner-overlay"></div>
-            <div class="photo-banner-badges">
-              <span class="photo-verified-badge">
-                <span aria-hidden="true" th:text="'✓'"></span>
-                <span th:text="${r.labels.officialInspection}"></span>
-              </span>
-              <span class="photo-count-pill" th:if="${!#lists.isEmpty(r.vehicleShowcase)}"
-                    th:text="${#lists.size(r.vehicleShowcase)} + ' ' + ${r.labels.photos}"></span>
-            </div>
-          </div>
-          <div class="photo-banner-strip">
-            <div class="banner-stat-col" th:if="${r.vehicle['odometer'] != null and r.vehicle['odometer'] != ''}">
-              <span class="banner-stat-lbl" th:text="${r.labels.odometer}"></span>
-              <strong class="banner-stat-val" th:text="${r.vehicle['odometer']}"></strong>
-            </div>
-            <div class="banner-stat-col" th:if="${r.vehicle['gearbox'] != null and r.vehicle['gearbox'] != ''}">
-              <span class="banner-stat-lbl" th:text="${r.labels.gearbox}"></span>
-              <strong class="banner-stat-val" th:text="${r.vehicle['gearbox']}"></strong>
-            </div>
-            <div class="banner-stat-col" th:if="${r.vehicle['fuelType'] != null and r.vehicle['fuelType'] != ''}">
-              <span class="banner-stat-lbl" th:text="${r.labels.fuelType}"></span>
-              <strong class="banner-stat-val" th:text="${r.vehicle['fuelType']}"></strong>
-            </div>
-          </div>
-        </div>
-
-        <!-- Spacious Specifications Matrix (Collapsible on mobile, open on desktop) -->
-        <details class="vehicle-snapshot-details" open>
-          <summary class="vehicle-snapshot-summary">
-            <span class="snapshot-summary-title" th:text="${r.labels.vehicle}"></span>
-            <span class="snapshot-toggle-icon" aria-hidden="true" th:text="'▾'"></span>
-          </summary>
-          <div class="vehicle-specs-grid">
-            <div class="spec-item" th:if="${r.vehicle['clientName'] != null and r.vehicle['clientName'] != ''}" th:title="${r.vehicle['clientName']}">
-              <span class="spec-label" th:text="${r.labels.clientName}"></span>
-              <span class="spec-value" th:text="${r.vehicle['clientName']}"></span>
-            </div>
-            <div class="spec-item" th:title="${r.vehicle.vinMasked}">
-              <span class="spec-label" th:text="${r.labels.vin}"></span>
-              <div class="spec-val-copy-row">
-                <span class="spec-value ltr" id="vinValue" th:text="${r.vehicle.vinMasked}"></span>
-                <button type="button" class="spec-copy-btn" data-copy-target="#vinValue" th:attr="aria-label=${r.labels.vin}">
-                  <svg class="ui-icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="spec-item" th:if="${r.vehicle['drivetrain'] != null and r.vehicle['drivetrain'] != ''}" th:title="${r.vehicle['drivetrain']}">
-              <span class="spec-label" th:text="${r.labels.drivetrain}"></span>
-              <span class="spec-value" th:text="${r.vehicle['drivetrain']}"></span>
-            </div>
-            <div class="spec-item" th:if="${r.vehicle['engineSize'] != null and r.vehicle['engineSize'] != ''}" th:title="${r.vehicle['engineSize']}">
-              <span class="spec-label" th:text="${r.labels.engineSize}"></span>
-              <span class="spec-value" th:text="${r.vehicle['engineSize']}"></span>
-            </div>
-            <div class="spec-item" th:title="${r.inspection.dateTime}">
-              <span class="spec-label" th:text="${r.labels.inspection}"></span>
-              <span class="spec-value" th:text="${r.inspection.dateTime}"></span>
-            </div>
-            <div class="spec-item" th:title="${r.workshop.name}">
-              <span class="spec-label" th:text="${r.labels.workshop}"></span>
-              <span class="spec-value" th:text="${r.workshop.name}"></span>
-            </div>
-            <div class="spec-item" th:title="${r.technician.displayName}">
-              <span class="spec-label" th:text="${r.labels.technician}"></span>
-              <span class="spec-value" th:text="${r.technician.displayName}"></span>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- Right: Overall Condition & Executive Decision Scorecard -->
-      <div class="card hero-score-card" th:style="'--score-percent: ' + ${r.score != null ? r.score : 0} + '%;'">
-        <div class="score-card-header">
-          <div class="decision-badge-wrap">
-            <span class="decision-title" th:text="${r.labels.finalDecision}"></span>
-          </div>
-        </div>
-
-        <!-- Center Stage: SVG Metric Ring (Column Layout) + Verdict -->
-        <div class="score-ring-row">
-          <div class="score-ring-wrapper">
-            <svg class="score-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
-              <circle class="score-ring-track" cx="60" cy="60" r="50" stroke-width="9" />
-              <circle class="score-ring-fill" cx="60" cy="60" r="50" stroke-width="9" stroke-linecap="round"
-                      th:style="'--score-val: ' + ${r.score != null ? r.score : 0} + ';'" />
-            </svg>
-            <div class="score-ring-inner">
-              <span class="score-ring-grade" th:text="${r.grade}"></span>
-              <span class="score-ring-num score-large-number" th:text="${r.score != null ? r.score + '%' : '—'}"></span>
-            </div>
-          </div>
-          <div class="score-ring-meta">
-            <div class="score-verdict-title">
-              <span class="verdict-check-icon" aria-hidden="true" th:text="'✓'"></span>
-              <strong th:text="${r.labels.approved}"></strong>
-            </div>
-            <div class="score-verdict-text" th:text="${r.categoriesSummary.servicesText}"></div>
-            <button type="button" class="how-scoring-btn" data-action="open-scoring-modal">
-              <span class="how-scoring-icon" aria-hidden="true" th:text="'ⓘ'"></span>
-              <span th:text="${r.labels.systemHealthSummary}"></span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Details Below: Passed, Attention, Defects Cards -->
-        <div class="odometer-details-section">
-          <!-- 3 Condition Cards in a Row -->
-          <div class="score-condition-cards-grid">
-            <div class="condition-stat-card card-passed">
-              <div class="stat-card-top">
-                <span class="stat-dot dot-passed"></span>
-                <span class="stat-name" th:text="${r.labels.passed}"></span>
-              </div>
-              <strong class="stat-count" th:text="${r.passedCount}"></strong>
-            </div>
-            <div class="condition-stat-card card-attention">
-              <div class="stat-card-top">
-                <span class="stat-dot dot-attention"></span>
-                <span class="stat-name" th:text="${r.labels.attention}"></span>
-              </div>
-              <strong class="stat-count" th:text="${r.attentionCount}"></strong>
-            </div>
-            <div class="condition-stat-card card-defects">
-              <div class="stat-card-top">
-                <span class="stat-dot dot-defects"></span>
-                <span class="stat-name" th:text="${r.labels.defects}"></span>
-              </div>
-              <strong class="stat-count" th:text="${r.defectCount}"></strong>
-            </div>
-          </div>
-
-          <!-- Coverage Progress Bar & Summary -->
-          <div class="score-footer-note">
-            <div class="coverage-bar-track">
-              <div class="coverage-bar-fill"></div>
-            </div>
-            <div class="coverage-label-row">
-              <span class="coverage-fraction">
-                <span th:text="${r.coverage.text}"></span>
-                <span th:text="${r.labels.checksCompleted}"></span>
-              </span>
-            </div>
-            <p class="muted small" th:text="${r.labels.coverageNotScore}"></p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Section 2: Inspection Findings & Component Checklist (Full Width) -->
-  <section id="findings" class="findings-hub-section" aria-labelledby="findings-title">
-
-    <!-- Sub-Section A: Critical Key Findings (Interactive Defect Cards with Integrated Photo & Video) -->
-    <div class="findings-subgroup">
-      <div class="subgroup-header">
-        <div class="subgroup-title-wrap">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          <h2 id="findings-title" class="subgroup-title" th:text="${r.labels.keyFindings}"></h2>
-        </div>
-        <span class="badge danger" th:if="${!#lists.isEmpty(r.keyFindings)}" th:text="${r.labels.defectActionRequired}"></span>
-      </div>
-
-      <div class="key-findings-grid" th:if="${!#lists.isEmpty(r.keyFindings)}">
-        <div th:each="item : ${r.keyFindings}"
-             class="card key-finding-interactive-card"
-             th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'finding-defect' : 'finding-attention'}"
-             data-action="open-part-dialog"
-             role="button"
-             tabindex="0"
-             th:attr="data-title=${item.label}, data-category=${item.category}, data-status=${item.result}, data-status-code=${item.resultCode}, data-pass-fail=${item.passFailStatus}, data-score=${item.score}, data-score-text=${item.scoreText}, data-measured=${item.measuredSpec}, data-standard=${item.standardSpec}, data-note=${item.note}, data-img=${item.partPhoto}, data-photos=${item.photoUrlsJson}, data-video=${item.videoUrl}, data-video-caption=${item.videoCaption}"
-             th:title="${r.labels.tapToToggleDetails}">
-
-          <div class="key-finding-top">
-            <div class="key-finding-badges-row">
-              <span class="badge"
-                    th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'danger' : 'warning'}"
-                    th:text="${item.result}"></span>
-              <span class="badge"
-                    th:classappend="${item.severityCode == 'SAFETY_CRITICAL' ? 'critical' : (item.severityCode == 'MAJOR' ? 'danger' : 'warning')}"
-                    th:if="${item.severityCode != null and item.severityCode != ''}"
-                    th:text="${item.severity}"></span>
-            </div>
-            <span class="key-finding-cat-label" th:text="${item.category}"></span>
-          </div>
-
-          <strong class="key-finding-title" th:text="${item.label}"></strong>
-
-          <p th:if="${item.note != null and item.note != ''}" class="key-finding-note" th:lang="${item.noteLanguage}" th:dir="${item.noteDir}">
-            <span th:text="${item.note}"></span>
+        <div class="verdict__copy">
+          <p class="verdict__state">
+            <span class="dot" aria-hidden="true"></span>
+            <span th:text="${r.labels.approved}"></span>
           </p>
+          <p class="verdict__summary" th:text="${r.categoriesSummary.servicesText}"></p>
+          <button type="button" class="link-btn" data-action="open-scoring-modal" th:text="${r.labels.systemHealthSummary}"></button>
+          <p class="verdict__note" th:text="${r.labels.coverageNotScore}"></p>
+        </div>
 
-          <div class="key-finding-specs-strip" th:if="${item.measuredSpec != null and item.measuredSpec != ''}">
-            <span class="spec-pill spec-pill-measured" th:text="${r.labels.measuredSpec} + ': ' + ${item.measuredSpec}"></span>
-            <span class="spec-pill spec-pill-std" th:if="${item.standardSpec != null and item.standardSpec != ''}" th:text="${r.labels.standardSpec} + ': ' + ${item.standardSpec}"></span>
+        <dl class="verdict__counts">
+          <div class="verdict__count">
+            <dt th:text="${r.labels.passed}"></dt>
+            <dd class="is-pass" th:text="${r.passedCount}"></dd>
           </div>
+          <div class="verdict__count">
+            <dt th:text="${r.labels.attention}"></dt>
+            <dd class="is-attention" th:text="${r.attentionCount}"></dd>
+          </div>
+          <div class="verdict__count">
+            <dt th:text="${r.labels.defects}"></dt>
+            <dd class="is-defect" th:text="${r.defectCount}"></dd>
+          </div>
+          <div class="verdict__count verdict__count--coverage">
+            <dt th:text="${r.labels.checksCompleted}"></dt>
+            <dd class="is-mono" th:text="${r.coverage.text}"></dd>
+          </div>
+        </dl>
 
-          <div class="key-finding-media-strip">
-            <div class="key-finding-thumb-wrap" th:if="${item.partPhoto != null and item.partPhoto != ''}">
-              <img loading="lazy" th:src="${item.partPhoto}" th:alt="${item.label}" class="key-finding-thumb" width="110" height="74">
-              <span class="video-indicator-badge" th:if="${item.hasVideo}">
-                <span aria-hidden="true" th:text="'▶'"></span>
-                <span th:text="${item.videoDuration}"></span>
+        <progress class="coverage" th:if="${r.coverage.applicable > 0}"
+                  th:attr="max=${r.coverage.applicable}, value=${r.coverage.completed}"
+                  th:text="${r.coverage.text}"></progress>
+      </div>
+    </section>
+
+    <!-- Contents -->
+    <nav class="contents" aria-label="Report sections">
+      <ol>
+        <li><a href="#overview"><span>01</span><span th:text="${r.labels.overview}"></span></a></li>
+        <li><a href="#findings"><span>02</span><span th:text="${r.labels.keyFindings}"></span></a></li>
+        <li><a href="#checklist"><span>03</span><span th:text="${r.labels.findings}"></span></a></li>
+        <li><a href="#wireframe"><span>04</span><span th:text="${r.labels.exteriorDamageMap}"></span></a></li>
+        <li><a href="#tyres"><span>05</span><span th:text="${r.labels.tyresAndBrakes}"></span></a></li>
+        <li><a href="#photos"><span>06</span><span th:text="${r.labels.photos}"></span></a></li>
+        <li><a href="#videos"><span>07</span><span th:text="${r.labels.inspectionVideos}"></span></a></li>
+        <li><a href="#verification"><span>08</span><span th:text="${r.labels.verification}"></span></a></li>
+      </ol>
+    </nav>
+
+    <!-- 01 Summary -->
+    <section class="chapter" id="overview" aria-labelledby="overview-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">01</span>
+        <h2 id="overview-title" th:text="${r.labels.overview}"></h2>
+        <p class="chapter__lede" th:text="${r.labels.inspectionCriteriaSubtitle}"></p>
+      </header>
+
+      <dl class="spec-grid">
+        <div class="spec" th:if="${r.vehicle['clientName'] != null}">
+          <dt th:text="${r.labels.clientName}"></dt>
+          <dd th:text="${r.vehicle['clientName']}"></dd>
+        </div>
+        <div class="spec">
+          <dt th:text="${r.labels.vin}"></dt>
+          <dd class="spec__copy">
+            <span class="ltr" id="vinValue" th:text="${r.vehicle.vinMasked}"></span>
+            <button type="button" class="icon-btn icon-btn--sm" data-copy-target="#vinValue" th:aria-label="${r.labels.vin}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+            </button>
+          </dd>
+        </div>
+        <div class="spec">
+          <dt th:text="${r.labels.workshop}"></dt>
+          <dd th:text="${r.workshop.name}"></dd>
+        </div>
+        <div class="spec">
+          <dt th:text="${r.labels.technician}"></dt>
+          <dd th:text="${r.technician.displayName}"></dd>
+        </div>
+        <div class="spec">
+          <dt th:text="${r.labels.inspection}"></dt>
+          <dd th:text="${r.inspection.dateTime}"></dd>
+        </div>
+        <div class="spec" th:if="${r.vehicle['odometer'] != null}">
+          <dt th:text="${r.labels.odometer}"></dt>
+          <dd th:text="${r.vehicle['odometer']}"></dd>
+        </div>
+        <div class="spec" th:if="${r.vehicle['gearbox'] != null}">
+          <dt th:text="${r.labels.gearbox}"></dt>
+          <dd th:text="${r.vehicle['gearbox']}"></dd>
+        </div>
+        <div class="spec" th:if="${r.vehicle['fuelType'] != null}">
+          <dt th:text="${r.labels.fuelType}"></dt>
+          <dd th:text="${r.vehicle['fuelType']}"></dd>
+        </div>
+      </dl>
+
+      <p class="footnote">
+        <span th:text="${r.coverage.text}"></span>
+        <span th:text="${r.labels.checksCompleted}"></span>
+        <span aria-hidden="true">·</span>
+        <span th:text="${r.labels.coverageNotScore}"></span>
+      </p>
+    </section>
+
+    <!-- 02 Key findings -->
+    <section class="chapter" id="findings" aria-labelledby="findings-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">02</span>
+        <h2 id="findings-title" th:text="${r.labels.keyFindings}"></h2>
+        <p class="chapter__lede" th:if="${!#lists.isEmpty(r.keyFindings)}" th:text="${r.labels.tapToToggleDetails}"></p>
+        <p class="chapter__lede" th:if="${#lists.isEmpty(r.keyFindings)}" th:text="${r.labels.noKeyFindings}"></p>
+      </header>
+
+      <ol class="finding-list" th:if="${!#lists.isEmpty(r.keyFindings)}">
+        <li th:each="item : ${r.keyFindings}">
+          <button type="button" class="finding"
+                  th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'finding--defect' : 'finding--attention'}"
+                  data-action="open-part-dialog"
+                  th:attr="data-title=${item.label}, data-category=${item.category}, data-status=${item.result}, data-status-code=${item.resultCode}, data-pass-fail=${item.passFailStatus}, data-score=${item.score}, data-score-text=${item.scoreText}, data-measured=${item.measuredSpec}, data-standard=${item.standardSpec}, data-note=${item.note}, data-img=${item.partPhoto}, data-photos=${item.photoUrlsJson}, data-video=${item.videoUrl}, data-video-caption=${item.videoCaption}">
+            <span class="finding__mark" aria-hidden="true">
+              <span th:if="${item.resultCode == 'DEFECT_FOUND'}">✕</span>
+              <span th:if="${item.resultCode == 'ATTENTION_RECOMMENDED'}">!</span>
+              <span th:if="${item.resultCode == 'NO_ISSUE_OBSERVED'}">✓</span>
+            </span>
+            <span class="finding__body">
+              <span class="finding__meta">
+                <span class="finding__cat" th:text="${item.category}"></span>
+                <span class="chip" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'chip--defect' : 'chip--attention'}" th:text="${item.result}"></span>
+                <span class="chip chip--quiet" th:if="${item.severity != null and item.severity != ''}" th:text="${item.severity}"></span>
               </span>
-            </div>
-            <div class="key-finding-cta-hint">
-              <span class="hint-tap-text" th:text="${r.labels.viewPartDetails}"></span>
-              <span class="hint-arrow" aria-hidden="true" th:text="'›'"></span>
-            </div>
-          </div>
+              <strong class="finding__title" th:text="${item.label}"></strong>
+              <span class="finding__note" th:if="${item.note != null and item.note != ''}" th:lang="${item.noteLanguage}" th:dir="${item.noteDir}" th:text="${item.note}"></span>
+              <span class="finding__specs" th:if="${item.measuredSpec != null and item.measuredSpec != ''}">
+                <span th:text="${r.labels.measuredSpec} + ': ' + ${item.measuredSpec}"></span>
+                <span th:if="${item.standardSpec != null and item.standardSpec != ''}" th:text="${r.labels.standardSpec} + ': ' + ${item.standardSpec}"></span>
+              </span>
+            </span>
+            <span class="finding__aside">
+              <img th:if="${item.partPhoto != null}" loading="lazy" th:src="${item.partPhoto}" th:alt="''" width="132" height="90">
+              <span class="finding__score" th:text="${item.scoreText}"></span>
+            </span>
+          </button>
+        </li>
+      </ol>
 
-        </div>
-      </div>
+      <p class="empty" th:if="${#lists.isEmpty(r.keyFindings)}" th:text="${r.labels.noKeyFindings}"></p>
+    </section>
 
-      <div class="key-findings-empty-card" th:if="${#lists.isEmpty(r.keyFindings)}">
-        <svg class="ui-icon icon-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        <span class="empty-text" th:text="${r.labels.noKeyFindings}"></span>
-      </div>
-    </div>
+    <!-- 03 Checklist -->
+    <section class="chapter" id="checklist" aria-labelledby="checklist-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">03</span>
+        <h2 id="checklist-title" th:text="${r.labels.findings}"></h2>
+        <p class="chapter__lede" th:text="${r.labels.inspectionCriteriaSubtitle}"></p>
+        <p class="chapter__count" th:text="${r.totalEvaluated} + ' ' + ${r.labels.checksCompleted}"></p>
+      </header>
 
-    <!-- Sub-Section B: Findings by Category & Component Checklist -->
-    <div class="findings-subgroup">
-      <div class="subgroup-header category-findings-header">
-        <div>
-          <h3 class="subgroup-title" th:text="${r.labels.inspectionCriteria}"></h3>
-          <p class="section-subtitle" th:text="${r.labels.inspectionCriteriaSubtitle}"></p>
-        </div>
-        <!-- Right side: 5 Categories Passed • 1 Category Needs Attention & Score Summary -->
-        <div class="category-header-right-badges">
-          <span class="services-health-pill" th:text="${r.categoriesSummary.checklistSummaryText}"></span>
-          <span class="section-tag" th:text="${r.totalEvaluated} + ' ' + ${r.labels.checksCompleted}"></span>
-        </div>
-      </div>
-
-      <!-- One-Click Instant Filter Bar: counts render from the snapshot -->
-      <div class="checklist-quick-filter-bar" role="tablist">
-        <button type="button" class="filter-chip active" data-checklist-filter="ALL">
-          <span th:text="${r.labels.allChecks}"></span>
-          <span class="chip-count" th:text="${r.totalEvaluated}"></span>
+      <div class="segmented" role="group" th:attr="aria-label=${r.labels.inspectionCriteria}">
+        <button type="button" class="segmented__btn is-active" data-checklist-filter="ALL" aria-pressed="true">
+          <span th:text="${r.labels.allChecks}"></span><span class="segmented__count" th:text="${r.totalEvaluated}"></span>
         </button>
-        <button type="button" class="filter-chip filter-chip-passed" data-checklist-filter="NO_ISSUE_OBSERVED">
-          <span th:text="${r.labels.filterPassed}"></span>
-          <span class="chip-count" th:text="${r.passedCount}"></span>
+        <button type="button" class="segmented__btn" data-checklist-filter="NO_ISSUE_OBSERVED" aria-pressed="false">
+          <span th:text="${r.labels.filterPassed}"></span><span class="segmented__count" th:text="${r.passedCount}"></span>
         </button>
-        <button type="button" class="filter-chip filter-chip-attention" data-checklist-filter="ATTENTION_RECOMMENDED">
-          <span th:text="${r.labels.filterAttention}"></span>
-          <span class="chip-count" th:text="${r.attentionCount}"></span>
+        <button type="button" class="segmented__btn" data-checklist-filter="ATTENTION_RECOMMENDED" aria-pressed="false">
+          <span th:text="${r.labels.filterAttention}"></span><span class="segmented__count" th:text="${r.attentionCount}"></span>
         </button>
-        <button type="button" class="filter-chip filter-chip-failed" data-checklist-filter="DEFECT_FOUND">
-          <span th:text="${r.labels.filterFailed}"></span>
-          <span class="chip-count" th:text="${r.defectCount}"></span>
+        <button type="button" class="segmented__btn" data-checklist-filter="DEFECT_FOUND" aria-pressed="false">
+          <span th:text="${r.labels.filterFailed}"></span><span class="segmented__count" th:text="${r.defectCount}"></span>
         </button>
       </div>
 
-      <!-- Category Accordions Stack (Collapsed by default, auto-expanded on filter or hero click) -->
-      <div class="categories-accordion-stack">
-        <details th:each="category, categoryStat : ${r.categories}" class="card category-accordion"
-                 th:id="'cat-accordion-' + ${categoryStat.index}"
-                 th:attr="data-cat-passed=${category.passedCount}, data-cat-attention=${category.attentionCount}, data-cat-defect=${category.defectCount}">
-          <summary class="category-summary">
-            <div class="category-summary-title">
-              <span class="accordion-arrow" aria-hidden="true">▾</span>
+      <div class="groups">
+        <details class="group" th:each="category, categoryStat : ${r.categories}" open>
+          <summary class="group__summary">
+            <span class="group__name">
+              <span class="group__chevron" aria-hidden="true"></span>
               <strong th:text="${category.label}"></strong>
-            </div>
-            <!-- Right side of category: Status badge, health score, and count -->
-            <div class="category-meta-chips">
-              <span class="badge" th:classappend="${category.defectCount > 0 ? 'danger badge-fail' : (category.attentionCount > 0 ? 'warning badge-attention' : 'success badge-pass')}"
-                    th:text="${category.statusBadge}"></span>
-              <span class="score-badge" th:classappend="${category.score >= 90 ? 'score-high' : (category.score >= 70 ? 'score-mid' : 'score-low')}">
-                <span th:text="${r.labels.itemScore} + ': ' + ${category.scoreText}"></span>
-              </span>
-              <span class="tag-pill" th:text="${#lists.size(category.items)}"></span>
-            </div>
+            </span>
+            <span class="group__meta">
+              <span class="chip" th:classappend="${category.defectCount > 0 ? 'chip--defect' : (category.attentionCount > 0 ? 'chip--attention' : 'chip--pass')}" th:text="${category.statusBadge}"></span>
+              <span class="group__score" th:text="${r.labels.itemScore} + ': ' + ${category.scoreText}"></span>
+              <span class="group__total" th:text="${#lists.size(category.items)}"></span>
+            </span>
           </summary>
 
-          <div class="category-items-container">
-            <div th:each="item : ${category.items}"
-                 class="check-row-item"
-                 th:attr="data-result=${item.resultCode}, data-title=${item.label}, data-category=${category.label}, data-status=${item.result}, data-status-code=${item.resultCode}, data-pass-fail=${item.passFailStatus}, data-score=${item.score}, data-score-text=${item.scoreText}, data-measured=${item.measuredSpec}, data-standard=${item.standardSpec}, data-note=${item.note}, data-img=${item.partPhoto}, data-photos=${item.photoUrlsJson}, data-video=${item.videoUrl}, data-video-caption=${item.videoCaption}"
-                 data-action="open-part-dialog"
-                 role="button"
-                 tabindex="0"
-                 th:title="${r.labels.viewPartDetails}">
-
-              <div class="check-row-left">
-                <span class="check-bullet" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'bullet-defect' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'bullet-attention' : 'bullet-passed')}">
-                  <span th:if="${item.resultCode == 'NO_ISSUE_OBSERVED'}" th:text="'✓'"></span>
-                  <span th:if="${item.resultCode == 'ATTENTION_RECOMMENDED'}" th:text="'!'"></span>
-                  <span th:if="${item.resultCode == 'DEFECT_FOUND'}" th:text="'✕'"></span>
+          <ul class="check-list">
+            <li th:each="item : ${category.items}">
+              <button type="button" class="check"
+                      data-action="open-part-dialog"
+                      th:attr="data-result=${item.resultCode}, data-title=${item.label}, data-category=${category.label}, data-status=${item.result}, data-status-code=${item.resultCode}, data-pass-fail=${item.passFailStatus}, data-score=${item.score}, data-score-text=${item.scoreText}, data-measured=${item.measuredSpec}, data-standard=${item.standardSpec}, data-note=${item.note}, data-img=${item.partPhoto}, data-photos=${item.photoUrlsJson}, data-video=${item.videoUrl}, data-video-caption=${item.videoCaption}">
+                <span class="check__mark" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'check__mark--defect' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'check__mark--attention' : 'check__mark--pass')}" aria-hidden="true">
+                  <span th:if="${item.resultCode == 'NO_ISSUE_OBSERVED'}">✓</span>
+                  <span th:if="${item.resultCode == 'ATTENTION_RECOMMENDED'}">!</span>
+                  <span th:if="${item.resultCode == 'DEFECT_FOUND'}">✕</span>
                 </span>
-                <div class="check-title-block">
-                  <strong class="check-item-label" th:text="${item.label}"></strong>
-                  <span class="check-item-sub small muted" th:if="${item.instruction != ''}" th:text="${item.instruction}"></span>
-                </div>
-              </div>
-
-              <div class="check-row-right">
-                <span class="check-metric-pill" th:text="${item.diagnosticMetric}"></span>
-                <span class="check-score-pill" th:classappend="${item.score >= 90 ? 'score-high' : (item.score >= 70 ? 'score-mid' : 'score-low')}"
-                      th:text="${r.labels.itemScore} + ': ' + ${item.scoreText}"></span>
-                <span class="badge" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'danger badge-fail' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'warning badge-attention' : 'success badge-pass')}"
-                      th:text="${item.passFailStatus}"></span>
-                <span class="check-tap-indicator" aria-hidden="true" th:text="'›'"></span>
-              </div>
-
-            </div>
-          </div>
+                <span class="check__body">
+                  <strong th:text="${item.label}"></strong>
+                  <span class="check__instruction" th:if="${item.instruction != null and item.instruction != ''}" th:text="${item.instruction}"></span>
+                </span>
+                <span class="check__metric" th:if="${item.diagnosticMetric != null and item.diagnosticMetric != ''}" th:text="${item.diagnosticMetric}"></span>
+                <span class="check__score" th:text="${r.labels.itemScore} + ': ' + ${item.scoreText}"></span>
+                <span class="chip" th:classappend="${item.resultCode == 'DEFECT_FOUND' ? 'chip--defect' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'chip--attention' : 'chip--pass')}" th:text="${item.passFailStatus}"></span>
+              </button>
+            </li>
+          </ul>
         </details>
       </div>
-    </div>
+    </section>
 
-  </section>
-
-  <!-- Section 3: 2D Vehicle Wireframe & Damage Map -->
-  <section id="wireframe" class="damage-map-section" aria-labelledby="wireframe-title">
-    <div class="section-header">
-      <div>
+    <!-- 04 Exterior damage map -->
+    <section class="chapter chapter--plate" id="wireframe" aria-labelledby="wireframe-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">04</span>
         <h2 id="wireframe-title" th:text="${r.labels.exteriorDamageMap}"></h2>
-        <p class="section-subtitle" th:text="${r.labels.tapPanelToInspect}"></p>
-      </div>
-      <span class="section-tag" th:text="${r.labels.allPanelsChecked}"></span>
-    </div>
+        <p class="chapter__lede" th:text="${r.labels.tapPanelToInspect}"></p>
+        <p class="chapter__count" th:text="${r.labels.allPanelsChecked}"></p>
+      </header>
 
-    <div class="card wireframe-card">
-      <div class="vehicle-map-container">
-        <!-- Top-view inspection map (shared staff-app artwork). Wheel
-             regions carry real inspection status from positional tyre
-             measurements; all other panels render neutral: the snapshot has
-             no per-panel position data. -->
-        <figure class="vehicle-map-figure">
-          <img class="vehicle-map-base" th:src="@{/r/assets/vehicle-map-base.png}"
-               th:alt="${r.labels.exteriorDamageMap}">
-          <svg class="vehicle-map-overlay" viewBox="0 0 1254 1254" role="group"
-               th:attr="aria-label=${r.labels.exteriorDamageMap}">
+      <div class="map">
+        <figure class="map__figure">
+          <img class="map__base" th:src="@{/r/assets/vehicle-map-base.png}" th:alt="${r.labels.exteriorDamageMap}">
+          <svg class="map__overlay" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
             <path th:each="part : ${r.damageMapParts}"
-                  class="vehicle-map-part"
-                  th:classappend="${part.status == 'DEFECT' ? 'map-part-defect' : (part.status == 'ATTENTION' ? 'map-part-attention' : (part.status == 'GOOD' ? 'map-part-good' : 'map-part-neutral'))} + ${part.zoneId != null ? ' has-zone-link' : ''}"
-                  th:attr="d=${part.path}, data-part-id=${part.id}, data-zone-id=${part.zoneId}, tabindex=${part.zoneId != null ? '0' : null}, role=${part.zoneId != null ? 'button' : null}">
+                  class="map__part"
+                  th:classappend="${part.status == 'DEFECT' ? 'map-part-defect' : (part.status == 'ATTENTION' ? 'map-part-attention' : (part.status == 'GOOD' ? 'map-part-good' : 'map-part-neutral'))}"
+                  th:attr="d=${part.path}, data-part-id=${part.id}, data-zone-id=${part.zoneId}">
               <title th:text="${part.label}"></title>
             </path>
           </svg>
+          <figcaption class="map__legend">
+            <span><span class="swatch swatch--pass" aria-hidden="true"></span><span th:text="${r.labels.passed}"></span></span>
+            <span><span class="swatch swatch--attention" aria-hidden="true"></span><span th:text="${r.labels.attention}"></span></span>
+            <span><span class="swatch swatch--defect" aria-hidden="true"></span><span th:text="${r.labels.defects}"></span></span>
+          </figcaption>
         </figure>
-        <div class="vehicle-map-legend">
-          <span class="legend-item"><span class="legend-dot legend-good"></span><span th:text="${r.labels.passed}"></span></span>
-          <span class="legend-item"><span class="legend-dot legend-attention"></span><span th:text="${r.labels.attention}"></span></span>
-          <span class="legend-item"><span class="legend-dot legend-defect"></span><span th:text="${r.labels.defects}"></span></span>
+
+        <div class="map__index">
+          <p class="map__index-label" th:text="${r.labels.zoneInspection}"></p>
+          <div class="zone-list" role="group" th:attr="aria-label=${r.labels.exteriorDamageMap}">
+            <button type="button" class="zone"
+                    th:each="zone, zoneStat : ${r.damageZones}"
+                    th:classappend="${zoneStat.first ? 'is-active' : ''}"
+                    th:attr="data-zone-select=${zone.id}, aria-pressed=${zoneStat.first}"
+                    th:title="${zone.title}">
+              <span class="zone__dot" th:classappend="${zone.isDamaged ? 'zone__dot--defect' : 'zone__dot--pass'}" aria-hidden="true"></span>
+              <span class="zone__name" th:text="${zone.title}"></span>
+              <span class="zone__code" th:text="${zone.code}"></span>
+            </button>
+          </div>
+          <p class="map__hint" th:if="${#lists.isEmpty(r.damageZones)}" th:text="${r.labels.noDamageObserved}"></p>
+        </div>
+
+        <div class="zone-panels">
+          <article class="zone-panel"
+                   th:each="zone, zoneStat : ${r.damageZones}"
+                   th:classappend="${zoneStat.first ? 'is-active' : ''}"
+                   th:attr="data-zone-panel=${zone.id}">
+            <header class="zone-panel__head">
+              <div>
+                <h3 th:text="${zone.title}"></h3>
+                <p th:text="${r.labels.zoneInspection}"></p>
+              </div>
+              <span class="chip" th:classappend="${zone.isDamaged ? 'chip--defect' : 'chip--pass'}" th:text="${zone.statusLabel}"></span>
+            </header>
+            <dl class="zone-panel__metrics">
+              <div><dt th:text="${r.labels.paintThickness}"></dt><dd th:text="${zone.paintThickness}"></dd></div>
+              <div><dt th:text="${r.labels.bodyCondition}"></dt><dd th:text="${zone.isDamaged ? r.labels.cosmeticAttention : r.labels.cleanCondition}"></dd></div>
+            </dl>
+            <p class="zone-panel__note" th:text="${zone.note}"></p>
+            <button type="button" class="btn btn--outline" th:if="${zone.isDamaged}"
+                    data-action="open-part-dialog"
+                    th:attr="data-title=${zone.title}, data-category=${r.labels.bodyCondition}, data-status=${zone.statusLabel}, data-status-code=${zone.status}, data-pass-fail=${zone.isDamaged ? 'ATTENTION' : 'PASS'}, data-score=${zone.score}, data-score-text=${zone.score} + '/100', data-measured=${zone.paintThickness}, data-standard=${r.labels.cleanCondition}, data-note=${zone.note}, data-img=${zone.imageUrl}, data-photos=${zone.photoUrlsJson}, data-video=${zone.videoUrl}, data-video-caption=${zone.videoCaption}">
+              <span aria-hidden="true">▶</span>
+              <span th:text="${r.labels.inspectZoneProof}"></span>
+            </button>
+          </article>
         </div>
       </div>
+    </section>
 
-      <!-- Interactive Zone Buttons Navigation Bar -->
-      <div class="damage-zone-bar" role="tablist">
-        <button th:each="zone : ${r.damageZones}"
-                type="button"
-                class="damage-zone-btn"
-                th:classappend="${zone.isDamaged ? 'has-defect active' : ''}"
-                th:attr="data-zone-id=${zone.id}">
-          <span class="zone-code-tag" th:text="${zone.code}"></span>
-          <span class="zone-name-text" th:text="${zone.title}"></span>
-          <span class="zone-status-mini-dot" th:classappend="${zone.isDamaged ? 'mini-dot-defect' : 'mini-dot-clean'}" aria-hidden="true" th:text="'●'"></span>
+    <!-- 05 Tyres -->
+    <section class="chapter" id="tyres" aria-labelledby="tyres-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">05</span>
+        <h2 id="tyres-title" th:text="${r.labels.tyresAndBrakes}"></h2>
+        <p class="chapter__lede" th:text="${r.labels.tapToToggleDetails}"></p>
+        <p class="chapter__count" th:if="${!#lists.isEmpty(r.tyreAssemblies)}" th:text="${#lists.size(r.tyreAssemblies)} + ' ' + ${r.labels.checks}"></p>
+      </header>
+
+      <p class="empty" th:if="${#lists.isEmpty(r.tyreAssemblies)}" th:text="${r.labels.notChecked}"></p>
+
+      <div class="wheels" th:if="${!#lists.isEmpty(r.tyreAssemblies)}">
+        <button type="button" class="wheel"
+                th:each="tyre : ${r.tyreAssemblies}"
+                th:classappend="${tyre.status == 'DEFECT_FOUND' ? 'wheel--defect' : (tyre.status == 'ATTENTION' ? 'wheel--attention' : '')}"
+                data-action="open-part-dialog"
+                th:attr="data-title=${tyre.title}, data-category=${tyre.category}, data-status=${tyre.statusLabel}, data-status-code=${tyre.status}, data-pass-fail=${tyre.status == 'PASSED' ? 'PASS' : (tyre.status == 'ATTENTION' ? 'ATTENTION' : 'FAIL')}, data-score=${tyre.score}, data-score-text=${tyre.scoreText}, data-measured=${tyre.measuredSpec}, data-standard=${tyre.standardSpec}, data-note=${tyre.technicianNote}, data-img=${tyre.imageUrl}, data-photos=${tyre.photoUrlsJson}, data-video=${tyre.videoUrl}, data-video-caption=${tyre.videoCaption}">
+          <span class="wheel__head">
+            <span class="wheel__pos" th:text="${tyre.position}"></span>
+            <span class="wheel__code" th:text="${tyre.posCode}"></span>
+            <span class="chip" th:classappend="${tyre.status == 'PASSED' ? 'chip--pass' : (tyre.status == 'ATTENTION' ? 'chip--attention' : 'chip--defect')}" th:text="${tyre.statusLabel}"></span>
+          </span>
+          <span class="wheel__tread" th:if="${tyre.treadDepth != null and tyre.treadDepth != ''}">
+            <span class="wheel__tread-label" th:text="${r.labels.treadDepth}"></span>
+            <strong th:text="${tyre.treadDepth}"></strong>
+          </span>
+          <progress class="wheel__gauge" max="100" th:value="${tyre.score}" th:text="${tyre.scoreText}"></progress>
+          <span class="wheel__spec" th:if="${tyre.measuredSpec != null and tyre.measuredSpec != ''}" th:text="${tyre.measuredSpec}"></span>
+          <span class="wheel__note" th:if="${tyre.technicianNote != null and tyre.technicianNote != ''}" th:text="${tyre.technicianNote}"></span>
+          <span class="wheel__cta" th:text="${r.labels.viewPartDetails}"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 06 Photos -->
+    <section class="chapter" id="photos" aria-labelledby="photos-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">06</span>
+        <h2 id="photos-title" th:text="${r.labels.photos}"></h2>
+        <p class="chapter__lede" th:text="${r.labels.gallerySubtitle}"></p>
+        <p class="chapter__count" th:text="${#lists.size(r.vehicleShowcase)} + ' ' + ${r.labels.photosDocumented}"></p>
+      </header>
+
+      <div class="segmented" role="group" th:attr="aria-label=${r.labels.photos}">
+        <button type="button" class="segmented__btn is-active" data-gallery-filter="all" aria-pressed="true">
+          <span th:text="${r.labels.showcaseAll}"></span><span class="segmented__count" th:text="${#lists.size(r.vehicleShowcase)}"></span>
+        </button>
+        <button type="button" class="segmented__btn" data-gallery-filter="exterior" aria-pressed="false">
+          <span th:text="${r.labels.showcaseExterior}"></span><span class="segmented__count" th:text="${#lists.size(r.showcaseExterior)}"></span>
+        </button>
+        <button type="button" class="segmented__btn" data-gallery-filter="interior" aria-pressed="false">
+          <span th:text="${r.labels.showcaseInterior}"></span><span class="segmented__count" th:text="${#lists.size(r.showcaseInterior)}"></span>
+        </button>
+        <button type="button" class="segmented__btn" data-gallery-filter="mechanical" aria-pressed="false">
+          <span th:text="${r.labels.showcaseMechanical}"></span><span class="segmented__count" th:text="${#lists.size(r.showcaseMechanical)}"></span>
         </button>
       </div>
 
-      <!-- Detail Overlay / Panel for the Selected Zone -->
-      <div class="damage-zones-panel-container">
-        <div th:each="zone : ${r.damageZones}"
-             class="damage-zone-detail-panel"
-             th:classappend="${zone.isDamaged ? 'active' : ''}"
-             th:attr="data-zone-panel=${zone.id}">
+      <p class="empty" th:if="${#lists.isEmpty(r.vehicleShowcase)}" th:text="${r.labels.noPhotos}"></p>
 
-          <div class="zone-panel-header">
-            <div class="zone-panel-title-block">
-              <svg th:if="${!zone.isDamaged}" class="ui-icon icon-success" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-              <svg th:if="${zone.isDamaged}" class="ui-icon icon-alert" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              <div>
-                <h3 class="zone-panel-title" th:text="${zone.title}"></h3>
-                <span class="zone-panel-code-sub" th:text="${r.labels.zoneInspection}"></span>
-              </div>
-            </div>
-            <div class="zone-panel-status-group">
-              <span class="badge" th:classappend="${zone.isDamaged ? 'danger' : 'success'}" th:text="${zone.statusLabel}"></span>
-            </div>
-          </div>
-
-          <div class="zone-panel-metrics">
-            <div class="zone-metric-card">
-              <span class="zone-metric-label" th:text="${r.labels.paintThickness}"></span>
-              <strong class="zone-metric-val" th:text="${zone.paintThickness}"></strong>
-            </div>
-            <div class="zone-metric-card">
-              <span class="zone-metric-label" th:text="${r.labels.bodyCondition}"></span>
-              <strong class="zone-metric-val" th:text="${zone.isDamaged ? r.labels.cosmeticAttention : r.labels.cleanCondition}"></strong>
-            </div>
-          </div>
-
-          <div class="zone-panel-assessment" th:classappend="${zone.isDamaged ? 'assessment-defect' : 'assessment-clean'}">
-            <div class="assessment-content">
-              <p class="assessment-text" th:text="${zone.note}"></p>
-            </div>
-            <!-- If damaged, interactive action to inspect full video & photo proof in dialog -->
-            <div class="assessment-action" th:if="${zone.isDamaged}">
-              <button type="button"
-                      class="btn btn-outline zone-inspect-dialog-btn"
-                      data-action="open-part-dialog"
-                      th:attr="data-title=${zone.title}, data-category=${r.labels.bodyCondition}, data-status=${zone.statusLabel}, data-status-code=${zone.status}, data-pass-fail=${zone.isDamaged ? 'ATTENTION' : 'PASS'}, data-score=${zone.score}, data-score-text=${zone.score} + '/100', data-measured=${zone.paintThickness}, data-standard=${r.labels.cleanCondition}, data-note=${zone.note}, data-img=${zone.imageUrl}, data-photos=${zone.photoUrlsJson}, data-video=${zone.videoUrl}, data-video-caption=${zone.videoCaption}">
-                <span aria-hidden="true" th:text="'▶'"></span>
-                <span th:text="${r.labels.inspectZoneProof}"></span>
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Section 4: Modern Tyres & Braking Systems Analysis (Clean 4-Wheel Cards Grid with Interactive Dialog) -->
-  <section id="tyres" class="tyres-section" aria-labelledby="tyres-title">
-    <div class="section-header">
-      <div>
-        <h2 id="tyres-title" th:text="${r.labels.tyresAndBrakes}"></h2>
-        <p class="section-subtitle" th:text="${r.labels.tapToToggleDetails}"></p>
-      </div>
-      <span class="section-tag" th:if="${!#lists.isEmpty(r.tyreAssemblies)}" th:text="${#lists.size(r.tyreAssemblies)} + ' ' + ${r.labels.checks}"></span>
-    </div>
-
-    <!-- 4 Wheels Clean Cards Grid (All Clickable for Full Spec & Video Dialog) -->
-    <div class="key-findings-empty-card" th:if="${#lists.isEmpty(r.tyreAssemblies)}">
-      <span class="empty-text" th:text="${r.labels.notChecked}"></span>
-    </div>
-    <div class="tyres-cards-quad-grid" th:if="${!#lists.isEmpty(r.tyreAssemblies)}">
-      <div th:each="tyre : ${r.tyreAssemblies}"
-           class="card tyre-modern-card"
-           th:classappend="${tyre.status == 'DEFECT_FOUND' ? 'wheel-has-defect' : (tyre.status == 'ATTENTION' ? 'wheel-has-attention' : '')}"
-           data-action="open-part-dialog"
-           role="button"
-           tabindex="0"
-           th:attr="data-title=${tyre.title}, data-category=${tyre.category}, data-status=${tyre.statusLabel}, data-status-code=${tyre.status}, data-pass-fail=${tyre.status == 'PASSED' ? 'PASS' : (tyre.status == 'ATTENTION' ? 'ATTENTION' : 'FAIL')}, data-score=${tyre.score}, data-score-text=${tyre.scoreText}, data-measured=${tyre.measuredSpec}, data-standard=${tyre.standardSpec}, data-note=${tyre.technicianNote}, data-img=${tyre.imageUrl}, data-photos=${tyre.photoUrlsJson}, data-video=${tyre.videoUrl}, data-video-caption=${tyre.videoCaption}"
-           th:title="${r.labels.tapToToggleDetails}">
-
-        <div class="wheel-card-header">
-          <div class="wheel-corner-identity">
-            <span class="wheel-icon-bubble" th:classappend="${tyre.status == 'ATTENTION' || tyre.status == 'DEFECT_FOUND' ? 'alert-bubble' : ''}" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
-            </span>
-            <div>
-              <strong class="corner-title" th:text="${tyre.position}"></strong>
-              <span class="corner-code-badge" th:text="${tyre.posCode}"></span>
-            </div>
-          </div>
-          <span class="badge" th:classappend="${tyre.status == 'PASSED' ? 'success' : (tyre.status == 'ATTENTION' ? 'warning' : 'danger')}"
-                th:text="${tyre.statusLabel}"></span>
-        </div>
-
-        <div class="tread-gauge-container" th:if="${tyre.treadDepth != null and tyre.treadDepth != ''}">
-          <div class="gauge-label-row">
-            <span class="gauge-caption" th:text="${r.labels.treadDepth}"></span>
-            <strong class="gauge-value-text" th:text="${tyre.treadDepth}"></strong>
-          </div>
-          <div class="gauge-track">
-            <div class="gauge-fill"
-                 th:classappend="${tyre.status == 'PASSED' ? 'gauge-fill-good' : (tyre.status == 'ATTENTION' ? 'gauge-fill-attention' : 'gauge-fill-defect')}"
-                 th:style="'width: ' + ${tyre.score} + '%;'"></div>
-          </div>
-        </div>
-
-        <div class="wheel-metrics-matrix" th:if="${tyre.measuredSpec != null and tyre.measuredSpec != ''}">
-          <div class="wheel-matrix-box wheel-matrix-box-wide">
-            <span class="matrix-lbl" th:text="${r.labels.partDetails}"></span>
-            <strong class="matrix-val" th:text="${tyre.measuredSpec}"></strong>
-          </div>
-        </div>
-
-        <div class="wheel-defect-alert-bar" th:if="${tyre.status == 'ATTENTION' || tyre.status == 'DEFECT_FOUND'}">
-          <span class="defect-alert-dot" aria-hidden="true" th:text="'●'"></span>
-          <span th:text="${tyre.technicianNote}"></span>
-        </div>
-
-        <div class="wheel-tap-cta">
-          <span class="wheel-tap-text" th:text="${r.labels.viewPartDetails}"></span>
-          <span class="wheel-tap-arrow" aria-hidden="true" th:text="'›'"></span>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 5: Official Photo Showroom (True Multi-Column Masonry Grid) -->
-  <section id="photos" class="gallery-section" aria-labelledby="photos-title">
-    <div class="section-header">
-      <div>
-        <h2 id="photos-title" th:text="${r.labels.photos}"></h2>
-        <p class="section-subtitle" th:text="${r.labels.gallerySubtitle}"></p>
-      </div>
-      <span class="section-tag" th:text="${#lists.size(r.vehicleShowcase)} + ' ' + ${r.labels.photosDocumented}"></span>
-    </div>
-
-    <!-- Category Filter Tabs: counts render from the snapshot -->
-    <div class="gallery-filter-bar" role="tablist">
-      <button type="button" class="filter-chip active" data-gallery-filter="all">
-        <span th:text="${r.labels.showcaseAll}"></span>
-        <span class="chip-count" th:text="${#lists.size(r.vehicleShowcase)}"></span>
-      </button>
-      <button type="button" class="filter-chip" data-gallery-filter="exterior">
-        <span th:text="${r.labels.showcaseExterior}"></span>
-        <span class="chip-count" th:text="${#lists.size(r.showcaseExterior)}"></span>
-      </button>
-      <button type="button" class="filter-chip" data-gallery-filter="interior">
-        <span th:text="${r.labels.showcaseInterior}"></span>
-        <span class="chip-count" th:text="${#lists.size(r.showcaseInterior)}"></span>
-      </button>
-      <button type="button" class="filter-chip" data-gallery-filter="mechanical">
-        <span th:text="${r.labels.showcaseMechanical}"></span>
-        <span class="chip-count" th:text="${#lists.size(r.showcaseMechanical)}"></span>
-      </button>
-    </div>
-
-    <div class="key-findings-empty-card" th:if="${#lists.isEmpty(r.vehicleShowcase)}">
-      <span class="empty-text" th:text="${r.labels.noPhotos}"></span>
-    </div>
-
-    <!-- True CSS Masonry Grid for Showroom Images -->
-    <div class="gallery-masonry-container" th:if="${!#lists.isEmpty(r.vehicleShowcase)}">
-      <div th:each="photo : ${r.vehicleShowcase}"
-           class="gallery-masonry-card"
-           th:attr="data-category=${photo.category}, data-img=${photo.imageUrl}, data-caption=${photo.title}, data-note=${photo.inspectNote}"
-           data-action="open-lightbox"
-           tabindex="0"
-           role="button"
-           th:title="${r.labels.tapToEnlarge}">
-        <img loading="lazy" th:src="${photo.imageUrl}" th:alt="${photo.title}" class="gallery-masonry-img">
-        <div class="gallery-masonry-overlay">
-          <span class="gallery-zoom-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      <div class="collage" th:if="${!#lists.isEmpty(r.vehicleShowcase)}">
+        <button type="button" class="shot"
+                th:each="photo : ${r.vehicleShowcase}"
+                th:attr="data-category=${photo.category}, data-img=${photo.imageUrl}, data-caption=${photo.title}, data-note=${photo.inspectNote}"
+                data-action="open-lightbox">
+          <img loading="lazy" th:src="${photo.imageUrl}" th:alt="''" width="800" height="600" decoding="async">
+          <span class="shot__caption" th:text="${photo.title}"></span>
+          <span class="shot__zoom" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
           </span>
-          <span class="gallery-masonry-caption" th:text="${photo.title}"></span>
-        </div>
+        </button>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Section 6: Certified Field Inspection Videos -->
-  <section id="videos" class="videos-section" aria-labelledby="videos-title">
-    <div class="section-header">
-      <div>
+    <!-- 07 Videos -->
+    <section class="chapter" id="videos" aria-labelledby="videos-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">07</span>
         <h2 id="videos-title" th:text="${r.labels.inspectionVideos}"></h2>
-        <p class="section-subtitle" th:text="${r.labels.videoCaptionNote}"></p>
-      </div>
-      <span class="section-tag" th:text="${#lists.size(r.inspectionVideos)} + ' ' + ${r.labels.videoProof}"></span>
-    </div>
+        <p class="chapter__lede" th:text="${r.labels.videoCaptionNote}"></p>
+        <p class="chapter__count" th:text="${#lists.size(r.inspectionVideos)} + ' ' + ${r.labels.videoProof}"></p>
+      </header>
 
-    <div class="key-findings-empty-card" th:if="${#lists.isEmpty(r.inspectionVideos)}">
-      <span class="empty-text" th:text="${r.labels.noVideos}"></span>
-    </div>
-    <div class="videos-grid" th:if="${!#lists.isEmpty(r.inspectionVideos)}">
-      <div th:each="video : ${r.inspectionVideos}"
-           class="card video-card"
-           data-action="open-video-dialog"
-           role="button"
-           tabindex="0"
-           th:attr="data-title=${video.title}, data-category=${video.category}, data-video=${video.videoUrl}, data-img=${video.thumbnailUrl}, data-caption=${video.caption}"
-           th:title="${r.labels.playVideo}">
-        <div class="video-thumbnail-container">
-          <img loading="lazy" th:if="${video.thumbnailUrl != null}" th:src="${video.thumbnailUrl}" th:alt="${video.title}" class="video-thumbnail-img">
-          <div class="video-thumbnail-placeholder" th:if="${video.thumbnailUrl == null}" aria-hidden="true"></div>
-          <div class="video-play-overlay">
-            <span class="video-play-btn" aria-hidden="true">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      <p class="empty" th:if="${#lists.isEmpty(r.inspectionVideos)}" th:text="${r.labels.noVideos}"></p>
+
+      <ul class="video-list" th:if="${!#lists.isEmpty(r.inspectionVideos)}">
+        <li th:each="video : ${r.inspectionVideos}">
+          <button type="button" class="video-item"
+                  data-action="open-video-dialog"
+                  th:attr="data-title=${video.title}, data-category=${video.category}, data-video=${video.videoUrl}, data-img=${video.thumbnailUrl}, data-caption=${video.caption}">
+            <span class="video-item__thumb">
+              <img loading="lazy" th:if="${video.thumbnailUrl != null}" th:src="${video.thumbnailUrl}" th:alt="''" width="320" height="200">
+              <span class="video-item__play" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </span>
+              <span class="video-item__duration" th:if="${video.duration != null and video.duration != ''}" th:text="${video.duration}"></span>
             </span>
-          </div>
-          <span class="video-duration-pill" th:if="${video.duration != null and video.duration != ''}" th:text="${video.duration}"></span>
-        </div>
-        <div class="video-info">
-          <div class="video-meta-top">
-            <span class="video-cat-badge" th:text="${video.category}"></span>
-            <span class="badge success" th:text="${r.labels.verifiedCapture}"></span>
-          </div>
-          <h3 class="video-title" th:text="${video.title}"></h3>
-          <p class="video-desc" th:text="${video.caption}"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 8: Excluded / Not Checked Items -->
-  <section id="not-checked" class="not-checked-section" th:if="${!#lists.isEmpty(r.notChecked)}" aria-labelledby="not-checked-title">
-    <div class="section-header">
-      <h2 id="not-checked-title" th:text="${r.labels.notChecked}"></h2>
-    </div>
-    <div class="card not-checked-card">
-      <ul class="not-checked-list">
-        <li th:each="item : ${r.notChecked}" class="not-checked-item">
-          <div class="item-title-col">
-            <strong th:text="${item.label}"></strong>
-            <span class="badge neutral" th:text="${item.result}"></span>
-          </div>
-          <p th:if="${item.reason != ''}" class="small muted" th:text="${r.labels.reason} + ': ' + ${item.reason}"></p>
+            <span class="video-item__body">
+              <span class="video-item__cat" th:text="${video.category}"></span>
+              <strong th:text="${video.title}"></strong>
+              <span class="video-item__caption" th:text="${video.caption}"></span>
+              <span class="chip chip--pass" th:text="${r.labels.verifiedCapture}"></span>
+            </span>
+          </button>
         </li>
       </ul>
-    </div>
-  </section>
+    </section>
 
-  <!-- Section 7: Verification & Security Integrity -->
-  <section id="verification" class="verification-section" aria-labelledby="verification-title">
-    <div class="section-header">
-      <div>
+    <!-- 08 Verification -->
+    <section class="chapter chapter--inverse" id="verification" aria-labelledby="verification-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">08</span>
         <h2 id="verification-title" th:text="${r.labels.verification}"></h2>
-        <p class="section-subtitle" th:text="${r.labels.limitations}"></p>
-      </div>
-      <span class="section-tag" th:text="${r.labels.tamperProof}"></span>
-    </div>
-    <div class="card verification-card">
-      <div class="verification-grid">
-        <div class="ver-col">
-          <span class="spec-label" th:text="${r.labels.finalized}"></span>
-          <strong th:text="${r.finalizedAt}"></strong>
-        </div>
-        <div class="ver-col">
-          <span class="spec-label" th:text="${r.labels.published}"></span>
-          <strong th:text="${r.publishedAt}"></strong>
-        </div>
-        <div class="ver-col">
-          <div class="ver-badge">
-            <span class="ver-check" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            </span>
-            <div>
-              <strong th:text="${r.labels.tamperProof}"></strong>
-              <p class="small muted" th:text="${r.labels.verifiedBy} + ' ' + ${r.workshop.name}"></p>
-            </div>
-          </div>
-        </div>
-        <div class="ver-col hash-col">
-          <div class="hash-header">
-            <span class="spec-label" th:text="${r.labels.reportHash}"></span>
-            <button type="button" class="spec-copy-btn" data-copy-target="#report-hash-val" th:attr="aria-label=${r.labels.reportHash}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-            </button>
-          </div>
-          <code id="report-hash-val" class="hash-code ltr" th:text="${r.verificationHash}"></code>
-        </div>
-      </div>
+        <p class="chapter__lede" th:text="${r.labels.limitations}"></p>
+      </header>
 
-      <div class="verification-actions" th:if="${r.pdfDownloadEnabled}">
-        <a class="button button-primary ver-action-btn" th:href="@{/r/{token}/pdf(token=${token})}">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <div class="verify">
+        <dl class="verify__facts">
+          <div><dt th:text="${r.labels.finalized}"></dt><dd th:text="${r.finalizedAt}"></dd></div>
+          <div><dt th:text="${r.labels.published}"></dt><dd th:text="${r.publishedAt}"></dd></div>
+          <div><dt th:text="${r.labels.workshop}"></dt><dd th:text="${r.workshop.name}"></dd></div>
+        </dl>
+
+        <p class="verify__stamp">
+          <span class="verify__shield" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span>
+            <strong th:text="${r.labels.tamperProof}"></strong>
+            <span th:text="${r.labels.verifiedBy} + ' ' + ${r.workshop.name}"></span>
+          </span>
+        </p>
+
+        <div class="verify__hash">
+          <span class="verify__hash-label" th:text="${r.labels.reportHash}"></span>
+          <code class="ltr" id="report-hash-val" th:text="${r.verificationHash}"></code>
+          <button type="button" class="icon-btn icon-btn--inverse" data-copy-target="#report-hash-val" th:aria-label="${r.labels.reportHash}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+          </button>
+        </div>
+
+        <figure class="signature" th:if="${r.signature != null and !r.signature.isMissingNode()}">
+          <figcaption th:text="${r.labels.signature}"></figcaption>
+          <img th:src="${r.signature.path('imageDataUri').asText()}" alt="">
+          <p><strong th:text="${r.signature.path('signerName').asText()}"></strong>
+             <span th:text="${r.signature.path('signedAt').asText()}"></span></p>
+        </figure>
+
+        <ul class="verify__limits">
+          <li th:each="limitation : ${r.limitations}" th:text="${limitation}"></li>
+        </ul>
+
+        <p class="verify__disclaimer" th:text="${r.disclaimer}"></p>
+
+        <a class="btn btn--light" th:if="${r.pdfDownloadEnabled}" th:href="@{/r/{token}/pdf(token=${token})}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span th:text="${r.labels.downloadPdf}"></span>
         </a>
       </div>
+    </section>
 
-      <div class="disclaimer-strip">
-        <p class="disclaimer-text" th:text="${r.disclaimer}"></p>
-      </div>
-    </div>
-  </section>
+    <!-- Appendix -->
+    <section class="chapter chapter--appendix" id="not-checked" th:if="${!#lists.isEmpty(r.notChecked)}" aria-labelledby="not-checked-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">A</span>
+        <h2 id="not-checked-title" th:text="${r.labels.notChecked}"></h2>
+      </header>
+      <ul class="not-checked">
+        <li th:each="item : ${r.notChecked}">
+          <span class="not-checked__title">
+            <strong th:text="${item.label}"></strong>
+            <span class="chip chip--quiet" th:text="${item.result}"></span>
+          </span>
+          <span class="not-checked__reason" th:if="${item.reason != ''}" th:text="${r.labels.reason} + ': ' + ${item.reason}"></span>
+        </li>
+      </ul>
+    </section>
 
+  </article>
 </main>
 
-<!-- Mobile Sticky Action Dock (< 768px) -->
-<aside class="mobile-dock" th:attr="aria-label=${r.labels.overview}">
-  <div class="mobile-dock-inner">
-    <a class="button button-primary mobile-dock-btn" th:if="${r.pdfDownloadEnabled}"
-       th:href="@{/r/{token}/pdf(token=${token})}">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span th:text="${r.labels.downloadPdf}"></span>
-    </a>
-    <button type="button" class="button button-secondary mobile-dock-icon-btn" id="mobileShareBtn" th:attr="aria-label=${r.labels.shareReport}">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-    </button>
-  </div>
-</aside>
-
-<!-- Global Footer -->
-<footer class="report-footer">
-  <div class="container footer-content">
-    <div class="footer-brand">TrueReport</div>
-    <div class="footer-details">
-      <span th:text="${r.reportNumber} + ' · ' + ${r.labels.version} + ' ' + ${r.version}"></span>
-      <span aria-hidden="true" th:text="' · '"></span>
-      <span th:text="${r.workshop.name}"></span>
-    </div>
+<footer class="colophon">
+  <div class="colophon__inner">
+    <span class="brand__name">TrueReport</span>
+    <span th:text="${r.reportNumber} + ' · ' + ${r.labels.version} + ' ' + ${r.version}"></span>
+    <span th:text="${r.workshop.name}"></span>
   </div>
 </footer>
 
-</main>
+<aside class="dock" th:attr="aria-label=${r.labels.shareReport}">
+  <a class="btn btn--primary" th:if="${r.pdfDownloadEnabled}" th:href="@{/r/{token}/pdf(token=${token})}">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span th:text="${r.labels.downloadPdf}"></span>
+  </a>
+  <button type="button" class="icon-btn" id="mobileShareBtn" th:aria-label="${r.labels.shareReport}">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+  </button>
+</aside>
 
-<!-- Interactive Part Details & Video Proof Modal Dialog -->
-<dialog id="part-detail-dialog" class="part-detail-dialog" aria-modal="true" aria-labelledby="dialog-part-title">
-  <div class="dialog-content-box">
-    <button type="button" class="dialog-close-btn" data-action="close-part-dialog" th:aria-label="${r.labels.close}">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </button>
+<p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+<p id="filter-status" class="visually-hidden" role="status" aria-live="polite"></p>
 
-    <div class="dialog-header">
-      <div class="dialog-header-text">
-        <span id="dialog-part-cat" class="dialog-category-badge"></span>
-        <h3 id="dialog-part-title" class="dialog-part-title"></h3>
+<!-- Part / video detail -->
+<dialog id="part-detail-dialog" class="sheet" aria-labelledby="dialog-part-title">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <div>
+        <span class="sheet__cat" id="dialog-part-cat"></span>
+        <h2 id="dialog-part-title"></h2>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-part-dialog" th:aria-label="${r.labels.close}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+
+    <div class="status-bar" id="dialog-status-ribbon">
+      <span class="status-bar__badge" id="dialog-pass-fail-badge"></span>
+      <span class="status-bar__text" id="dialog-part-status"></span>
+      <span class="status-bar__score">
+        <span th:text="${r.labels.diagnosticScore}"></span>
+        <strong id="dialog-part-score"></strong>
+      </span>
+    </div>
+
+    <div class="sheet__body">
+      <div class="sheet__info">
+        <section aria-labelledby="dialog-spec-heading">
+          <h3 id="dialog-spec-heading" th:text="${r.labels.partDetails}"></h3>
+          <dl class="dialog-specs">
+            <div><dt th:text="${r.labels.measuredSpec}"></dt><dd id="dialog-measured-spec"></dd></div>
+            <div><dt th:text="${r.labels.standardSpec}"></dt><dd id="dialog-standard-spec"></dd></div>
+            <div class="dialog-specs__bar">
+              <dt th:text="${r.labels.diagnosticScore}"></dt>
+              <dd><progress id="dialog-score-fill" max="100" value="0"></progress></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="observations">
+          <h3 th:text="${r.labels.technicianObservations}"></h3>
+          <p id="dialog-part-note"></p>
+        </section>
+      </div>
+
+      <div class="sheet__media">
+        <figure class="proof" id="dialog-photo-box">
+          <figcaption th:text="${r.labels.photos}"></figcaption>
+          <button type="button" class="proof__open" data-action="open-photo-dialog" th:title="${r.labels.tapToEnlarge}">
+            <img id="dialog-part-img" src="" alt="" width="800" height="560">
+            <span class="proof__zoom" th:text="${r.labels.tapToEnlarge}"></span>
+          </button>
+          <div class="proof__thumbs" id="dialog-part-thumbs" role="list"></div>
+        </figure>
+
+        <figure class="proof" id="dialog-video-box">
+          <figcaption th:text="${r.labels.videoProof}"></figcaption>
+          <video id="dialog-part-video" controls playsinline preload="metadata">
+            <source src="" type="video/mp4">
+          </video>
+          <p class="proof__caption" id="dialog-video-caption"></p>
+        </figure>
       </div>
     </div>
 
-    <!-- Prominent User-Friendly PASS / FAIL Status Ribbon -->
-    <div class="dialog-status-ribbon" id="dialog-status-ribbon">
-      <div class="dialog-status-left">
-        <span id="dialog-pass-fail-badge" class="badge-status-pill badge-pass"></span>
-        <span id="dialog-part-status" class="dialog-status-desc"></span>
-      </div>
-      <div class="dialog-score-box">
-        <span class="dialog-score-sub" th:text="${r.labels.diagnosticScore}"></span>
-        <span id="dialog-part-score" class="dialog-score-pill"></span>
-      </div>
-    </div>
-
-    <div class="dialog-body-grid">
-      <!-- Left: Diagnostic Specifications & Observations -->
-      <div class="dialog-info-pane">
-        <div class="dialog-spec-card">
-          <h4 class="dialog-section-heading" th:text="${r.labels.partDetails}"></h4>
-          <div class="spec-table-list">
-            <div class="spec-table-row">
-              <span class="spec-title" th:text="${r.labels.measuredSpec}"></span>
-              <strong id="dialog-measured-spec" class="spec-value-highlight"></strong>
-            </div>
-            <div class="spec-table-row">
-              <span class="spec-title" th:text="${r.labels.standardSpec}"></span>
-              <span id="dialog-standard-spec" class="spec-value-standard"></span>
-            </div>
-            <div class="spec-table-row spec-score-row">
-              <span class="spec-title" th:text="${r.labels.diagnosticScore}"></span>
-              <div class="dialog-score-track">
-                <div id="dialog-score-fill" class="dialog-score-fill"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="dialog-note-card">
-          <div class="note-card-title">
-            <span class="quote-icon" aria-hidden="true" th:text="'“'"></span>
-            <span th:text="${r.labels.technicianObservations}"></span>
-          </div>
-          <p id="dialog-part-note" class="dialog-note-text"></p>
-        </div>
-      </div>
-
-      <!-- Right: Photographic Evidence & Video Proof -->
-      <div class="dialog-media-pane">
-        <!-- Part Photo Card -->
-        <div class="media-proof-box" id="dialog-photo-box">
-          <div class="media-proof-header">
-            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-            <span th:text="${r.labels.photos}"></span>
-          </div>
-          <div class="media-img-wrapper" onclick="openPhotoFromDialog()" tabindex="0" role="button" th:title="${r.labels.tapToEnlarge}" id="dialog-img-wrapper">
-            <img id="dialog-part-img" src="" th:alt="${r.labels.photos}" class="dialog-preview-img">
-            <div class="media-zoom-overlay">
-              <span th:text="${r.labels.tapToEnlarge}"></span>
-            </div>
-          </div>
-          <div class="dialog-thumbs-strip" id="dialog-part-thumbs" role="list"></div>
-        </div>
-
-        <!-- Video Proof Player Card -->
-        <div class="media-proof-box" id="dialog-video-box">
-          <div class="media-proof-header">
-            <svg class="ui-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
-            <span th:text="${r.labels.videoProof}"></span>
-          </div>
-          <div class="media-video-wrapper">
-            <video id="dialog-part-video" controls playsinline class="dialog-proof-video" preload="metadata">
-              <source src="" type="video/mp4">
-            </video>
-            <div class="video-caption-strip">
-              <span class="video-badge-pill" th:text="${r.labels.videoProof}"></span>
-              <span id="dialog-video-caption" class="video-caption-label"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="dialog-footer">
-      <button type="button" class="button button-ghost" data-action="close-part-dialog" th:text="${r.labels.closeDetails}"></button>
-    </div>
+    <footer class="sheet__foot">
+      <button type="button" class="btn btn--ghost" data-action="close-part-dialog" th:text="${r.labels.closeDetails}"></button>
+    </footer>
   </div>
 </dialog>
 
-<!-- Lightbox Modal for Photo Inspection -->
-<dialog id="photo-lightbox" class="lightbox-dialog" aria-modal="true" aria-labelledby="lightbox-caption">
-  <div class="lightbox-content">
-    <div class="lightbox-header-bar">
-      <div class="lightbox-counter-pill">
-        <span id="lightbox-counter-current" th:text="'1'"></span>
-        <span aria-hidden="true" th:text="' / '"></span>
-        <span id="lightbox-counter-total" th:text="${#lists.size(r.vehicleShowcase)}"></span>
-      </div>
-      <button type="button" class="lightbox-close-btn" data-action="close-lightbox" th:aria-label="${r.labels.close}">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-        </svg>
+<!-- Photo lightbox -->
+<dialog id="photo-lightbox" class="lightbox" aria-labelledby="lightbox-caption">
+  <div class="lightbox__panel">
+    <header class="lightbox__head">
+      <span class="lightbox__counter"><span id="lightbox-counter-current">1</span> / <span id="lightbox-counter-total">1</span></span>
+      <button type="button" class="icon-btn icon-btn--inverse" data-action="close-lightbox" th:aria-label="${r.labels.close}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="lightbox__stage">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" data-action="lightbox-prev" th:aria-label="${r.labels.photos}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img id="lightbox-img" src="" alt="">
+      <button type="button" class="lightbox__nav lightbox__nav--next" data-action="lightbox-next" th:aria-label="${r.labels.photos}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
-    <div class="lightbox-image-wrap">
-      <button type="button" class="lightbox-nav-btn lightbox-prev-btn" data-action="lightbox-prev" th:aria-label="${r.labels.photos}">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="15 18 9 12 15 6"></polyline>
-        </svg>
-      </button>
-      <img id="lightbox-img" src="" th:alt="${r.labels.photos}" class="lightbox-img">
-      <button type="button" class="lightbox-nav-btn lightbox-next-btn" data-action="lightbox-next" th:aria-label="${r.labels.photos}">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-      </button>
-    </div>
-    <div class="lightbox-details">
-      <h4 id="lightbox-caption" class="lightbox-title"></h4>
-      <p id="lightbox-note" class="lightbox-desc"></p>
-    </div>
+    <footer class="lightbox__foot">
+      <h2 id="lightbox-caption"></h2>
+      <p id="lightbox-note"></p>
+    </footer>
   </div>
 </dialog>
 
-<!-- How Scoring Works Modal Dialog -->
-<dialog id="scoring-modal" class="part-detail-dialog scoring-modal" aria-modal="true" aria-labelledby="scoring-modal-title">
-  <div class="dialog-content-box scoring-modal-box">
-    <button type="button" class="dialog-close-btn" data-action="close-scoring-modal" th:aria-label="${r.labels.close}">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="6" x2="6" y2="18"></line>
-        <line x1="6" y1="6" x2="18" y2="18"></line>
-      </svg>
-    </button>
-    <div class="dialog-header">
-      <h3 id="scoring-modal-title" class="dialog-part-title" th:text="${r.labels.systemHealthSummary}"></h3>
+<!-- Scoring -->
+<dialog id="scoring-modal" class="sheet sheet--narrow" aria-labelledby="scoring-modal-title">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <h2 id="scoring-modal-title" th:text="${r.labels.systemHealthSummary}"></h2>
+      <button type="button" class="icon-btn" data-action="close-scoring-modal" th:aria-label="${r.labels.close}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="sheet__body sheet__body--single">
+      <table class="grade-table">
+        <caption class="visually-hidden" th:text="${r.labels.systemHealthSummary}"></caption>
+        <thead>
+          <tr>
+            <th scope="col" th:text="${r.labels.gradeLabel}"></th>
+            <th scope="col" th:text="${r.labels.itemScore}"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="band : ${r.gradeBoundaries}">
+            <td><span class="grade-table__grade" th:text="${band.gradeCode}"></span></td>
+            <td th:text="${band.minScore} + '% – ' + ${band.maxScore} + '%'"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="footnote" th:text="${r.labels.coverageNotScore}"></p>
     </div>
-    <div class="scoring-guide-content">
-      <div class="grade-table-grid">
-        <div class="grade-row" th:each="band : ${r.gradeBoundaries}">
-          <span class="grade-badge" th:text="${band.gradeCode}"></span>
-          <div class="grade-range">
-            <strong th:text="${band.minScore} + '% – ' + ${band.maxScore} + '%'"></strong>
-          </div>
-        </div>
-      </div>
-      <p class="muted small" th:text="${r.labels.coverageNotScore}"></p>
-    </div>
-    <div class="dialog-footer">
-      <button type="button" class="button button-ghost" data-action="close-scoring-modal" th:text="${r.labels.close}"></button>
-    </div>
+    <footer class="sheet__foot">
+      <button type="button" class="btn btn--ghost" data-action="close-scoring-modal" th:text="${r.labels.close}"></button>
+    </footer>
   </div>
 </dialog>
-
-<section th:if="${r.signature != null and !r.signature.isMissingNode()}" style="break-inside:avoid;padding:6mm 0;">
-  <h3 th:text="${r.labels.signature}">Signature</h3>
-  <img th:src="${r.signature.path('imageDataUri').asText()}" alt="" style="max-width:65mm;max-height:25mm;object-fit:contain;">
-  <p th:text="${r.signature.path('signerName').asText()}"></p>
-  <p th:text="${r.signature.path('signedAt').asText()}"></p>
-</section>
 </body>
 </html>

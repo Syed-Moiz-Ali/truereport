@@ -56,17 +56,36 @@ public class ReportViewMapper {
                                           String language, boolean pdfDownloadEnabled,
                                           String token, String customerName,
                                           String heroPhotoUrl) throws Exception {
+        return publicPage(version, derivatives, language, null, pdfDownloadEnabled, token,
+                customerName, heroPhotoUrl);
+    }
+
+    /**
+     * @param contentLanguage fallback content language when the snapshot does
+     *                        not carry one
+     * @param uiLanguage      page chrome language; {@code null} keeps the
+     *                        snapshot language so existing callers are unchanged
+     */
+    public Map<String, Object> publicPage(ReportVersion version, List<EvidenceDerivative> derivatives,
+                                          String contentLanguage, String uiLanguage,
+                                          boolean pdfDownloadEnabled, String token,
+                                          String customerName, String heroPhotoUrl) throws Exception {
         ReportSnapshot snapshot = objectMapper.readValue(version.getSnapshotJson(), ReportSnapshot.class);
         String snapshotLanguage = snapshot.language();
         if (snapshotLanguage != null && !snapshotLanguage.isBlank()) {
-            language = snapshotLanguage;
+            contentLanguage = snapshotLanguage;
         }
+        if (contentLanguage == null || contentLanguage.isBlank()) {
+            contentLanguage = "en";
+        }
+        String language = uiLanguage == null || uiLanguage.isBlank() ? contentLanguage : uiLanguage;
         Map<UUID, EvidenceDerivative> byEvidence = derivatives.stream()
                 .filter(d -> d.getPurpose().equals("PUBLIC_FULL"))
                 .collect(Collectors.toMap(EvidenceDerivative::getEvidenceAssetId, Function.identity(),
                         (left, right) -> left, LinkedHashMap::new));
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("lang", language);
+        root.put("contentLang", contentLanguage);
         boolean rtl = "ar".equals(language) || language != null && language.startsWith("ar-");
         root.put("dir", rtl ? "rtl" : "ltr");
         root.put("isRtl", rtl);
