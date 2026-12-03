@@ -8,6 +8,7 @@ import '../../platform_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
 import 'atlas/atlas_ui.dart';
+import 'atlas/workshop_grid_view.dart';
 import 'atlas/workshop_index_pane.dart';
 import 'atlas/workshop_record_parts.dart';
 import 'workshop_form.dart';
@@ -25,6 +26,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
   String _query = '';
   String _statusFilter = '';
   String? _selectedId;
+  bool _gridView = true;
 
   @override
   void dispose() {
@@ -97,26 +99,153 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                         strings: strings,
                         count: filtered.length,
                         compact: true,
+                        gridView: _gridView,
+                        onViewChanged: (grid) =>
+                            setState(() => _gridView = grid),
                         onAdd: () => context.go('/workshops/new'),
                       ),
                       const SizedBox(height: 18),
-                      WorkshopIndexPane(
+                      if (_gridView) ...[
+                        WorkshopGridToolbar(
+                          strings: strings,
+                          searchController: _searchController,
+                          statuses: statuses,
+                          statusFilter: _statusFilter,
+                          resultCount: filtered.length,
+                          hasFilters:
+                              _query.trim().isNotEmpty ||
+                              _statusFilter.isNotEmpty,
+                          onSearchChanged: (value) =>
+                              setState(() => _query = value),
+                          onStatusChanged: (value) =>
+                              setState(() => _statusFilter = value),
+                          onClearFilters: _clearFilters,
+                        ),
+                        const SizedBox(height: 16),
+                        if (filtered.isEmpty)
+                          AtlasSurface(
+                            child: AtlasEmpty(
+                              icon: Icons.storefront_outlined,
+                              title: strings(
+                                workshops.isEmpty
+                                    ? PlatformAdminKeys.emptyWorkshopsTitle
+                                    : PlatformAdminKeys
+                                          .emptyWorkshopsFilteredTitle,
+                              ),
+                              body: strings(
+                                workshops.isEmpty
+                                    ? PlatformAdminKeys.emptyWorkshopsBody
+                                    : PlatformAdminKeys
+                                          .emptyWorkshopsFilteredBody,
+                              ),
+                              actionLabel:
+                                  _query.isNotEmpty || _statusFilter.isNotEmpty
+                                  ? strings(
+                                      PlatformAdminKeys.buttonClearFilters,
+                                    )
+                                  : null,
+                              onAction: _clearFilters,
+                            ),
+                          )
+                        else
+                          WorkshopGrid(
+                            columns: constraints.maxWidth >= 680 ? 2 : 1,
+                            workshops: filtered,
+                            strings: strings,
+                            onOpen: (workshop) =>
+                                context.go('/workshops/${workshop.id}'),
+                            onEdit: (workshop) => _edit(workshop, strings),
+                            onToggleStatus: (workshop) =>
+                                _toggleStatus(workshop, strings),
+                          ),
+                      ] else
+                        WorkshopIndexPane(
+                          strings: strings,
+                          workshops: workshops,
+                          filtered: filtered,
+                          searchController: _searchController,
+                          query: _query,
+                          statuses: statuses,
+                          statusFilter: _statusFilter,
+                          onSearchChanged: (value) =>
+                              setState(() => _query = value),
+                          onStatusChanged: (value) =>
+                              setState(() => _statusFilter = value),
+                          onOpen: (workshop) =>
+                              context.go('/workshops/${workshop.id}'),
+                          onClearFilters: _clearFilters,
+                          inline: true,
+                        ),
+                    ],
+                  ),
+                );
+              }
+              if (_gridView) {
+                final cols = constraints.maxWidth >= 1160 ? 3 : 2;
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 36),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _PageHeader(
                         strings: strings,
-                        workshops: workshops,
-                        filtered: filtered,
+                        count: filtered.length,
+                        gridView: _gridView,
+                        onViewChanged: (grid) =>
+                            setState(() => _gridView = grid),
+                        onAdd: () => context.go('/workshops/new'),
+                      ),
+                      const SizedBox(height: 18),
+                      WorkshopGridToolbar(
+                        strings: strings,
                         searchController: _searchController,
-                        query: _query,
                         statuses: statuses,
                         statusFilter: _statusFilter,
+                        resultCount: filtered.length,
+                        hasFilters:
+                            _query.trim().isNotEmpty ||
+                            _statusFilter.isNotEmpty,
                         onSearchChanged: (value) =>
                             setState(() => _query = value),
                         onStatusChanged: (value) =>
                             setState(() => _statusFilter = value),
-                        onOpen: (workshop) =>
-                            context.go('/workshops/${workshop.id}'),
                         onClearFilters: _clearFilters,
-                        inline: true,
                       ),
+                      const SizedBox(height: 18),
+                      if (filtered.isEmpty)
+                        AtlasSurface(
+                          child: AtlasEmpty(
+                            icon: Icons.storefront_outlined,
+                            title: strings(
+                              workshops.isEmpty
+                                  ? PlatformAdminKeys.emptyWorkshopsTitle
+                                  : PlatformAdminKeys
+                                        .emptyWorkshopsFilteredTitle,
+                            ),
+                            body: strings(
+                              workshops.isEmpty
+                                  ? PlatformAdminKeys.emptyWorkshopsBody
+                                  : PlatformAdminKeys
+                                        .emptyWorkshopsFilteredBody,
+                            ),
+                            actionLabel:
+                                _query.isNotEmpty || _statusFilter.isNotEmpty
+                                ? strings(PlatformAdminKeys.buttonClearFilters)
+                                : null,
+                            onAction: _clearFilters,
+                          ),
+                        )
+                      else
+                        WorkshopGrid(
+                          columns: cols,
+                          workshops: filtered,
+                          strings: strings,
+                          onOpen: (workshop) =>
+                              context.go('/workshops/${workshop.id}'),
+                          onEdit: (workshop) => _edit(workshop, strings),
+                          onToggleStatus: (workshop) =>
+                              _toggleStatus(workshop, strings),
+                        ),
                     ],
                   ),
                 );
@@ -129,6 +258,9 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                     _PageHeader(
                       strings: strings,
                       count: filtered.length,
+                      gridView: _gridView,
+                      onViewChanged: (grid) =>
+                          setState(() => _gridView = grid),
                       onAdd: () => context.go('/workshops/new'),
                     ),
                     const SizedBox(height: 20),
@@ -275,12 +407,16 @@ class _PageHeader extends StatelessWidget {
     required this.strings,
     required this.count,
     required this.onAdd,
+    required this.gridView,
+    required this.onViewChanged,
     this.compact = false,
   });
 
   final UiStrings strings;
   final int count;
   final VoidCallback onAdd;
+  final bool gridView;
+  final ValueChanged<bool> onViewChanged;
   final bool compact;
 
   @override
@@ -307,6 +443,41 @@ class _PageHeader extends StatelessWidget {
         ),
       ],
     );
+    final viewToggle = Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: PtTheme.canvas,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: PtTheme.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Grid view',
+            icon: Icon(
+              Icons.grid_view_rounded,
+              size: 18,
+              color: gridView ? PtTheme.deepGreen : PtTheme.muted,
+            ),
+            onPressed: () => onViewChanged(true),
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            padding: EdgeInsets.zero,
+          ),
+          IconButton(
+            tooltip: 'Split workspace',
+            icon: Icon(
+              Icons.view_sidebar_outlined,
+              size: 18,
+              color: !gridView ? PtTheme.deepGreen : PtTheme.muted,
+            ),
+            onPressed: () => onViewChanged(false),
+            constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
+            padding: EdgeInsets.zero,
+          ),
+        ],
+      ),
+    );
     final add = AtlasButton(
       label: strings(PlatformAdminKeys.pageWorkshopsAdd),
       icon: Icons.add_rounded,
@@ -318,7 +489,13 @@ class _PageHeader extends StatelessWidget {
         children: [
           title,
           const SizedBox(height: 16),
-          Align(alignment: AlignmentDirectional.centerStart, child: add),
+          Row(
+            children: [
+              viewToggle,
+              const SizedBox(width: 10),
+              add,
+            ],
+          ),
         ],
       );
     }
@@ -326,6 +503,8 @@ class _PageHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(child: title),
+        viewToggle,
+        const SizedBox(width: 12),
         add,
       ],
     );
