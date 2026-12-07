@@ -1568,5 +1568,12 @@
   "technicianSummaryVehicle" : "المركبة",
   "technicianSummaryPlate" : "اللوحة",
   "technicianSummaryItems" : "العناصر",
-  "technicianSummaryConflictNote" : "تعارض مزامنة في {count} عنصر"
+  "technicianSummaryConflictNote" : "تعارض مزامنة في {count} عنصر",
+  "technicianSignerHelper" : "الشخص الذي يسلّم المركبة.",
+  "technicianSignatureRequiredHelper" : "اكتب الاسم ووقّع للحفظ.",
+  "technicianSigned" : "تم التوقيع",
+  "technicianSignatureFailed" : "تعذّر حفظ التوقيع. حاول مرة أخرى.",
+  "technicianCompletedTitle" : "اكتمل الفحص",
+  "technicianCompletedBody" : "أُرسل للمراجعة.",
+  "technicianSentForReview" : "أُرسل للمراجعة."
 }

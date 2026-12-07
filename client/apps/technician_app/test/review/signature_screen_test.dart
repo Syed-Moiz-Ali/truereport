@@ -1,50 +1,53 @@
-/// Widget contract for the signature screen: name validation, pad states,
-/// signed row, submit gate, error retry and the read-only shell.
+/// Widget contract for the Pit Lane signature screen.
 library;
+
+import 'dart:convert';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_item.dart';
 import 'package:technician_app/src/features/review/signature/signature_pad.dart';
 import 'package:technician_app/src/features/review/signature_screen.dart';
+import 'package:technician_app/src/features/review/signature_view.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
-const Map<String, String> _bundle = <String, String>{
+const Map<String, String> _enBundle = <String, String>{
+  'technicianSignature': 'Signature',
   'technicianSignatureTitle': 'Customer signature',
   'technicianSignatureHint': 'Sign inside the box.',
-  'fullNameHint': 'Enter your full name',
   'technicianSignerName': 'Signer name',
-  'technicianSignerNameRequired': "Enter the signer's full name.",
+  'fullNameHint': 'Enter full name',
+  'technicianSignerHelper': 'The person handing over the car.',
+  'technicianSignerNameRequired': 'Enter the customer name.',
   'technicianSignHere': 'Sign here',
   'technicianUndo': 'Undo',
   'technicianClearSignature': 'Clear',
-  'technicianSignatureRequired': 'Add a signature and signer name.',
-  'technicianSignatureCaptured': 'Signature captured',
-  'technicianSignatureSuccess': 'Signature saved.',
+  'technicianSignatureRequiredHelper': 'Type the name and sign to save.',
+  'technicianSignatureRequired': 'Name and signature are required.',
   'technicianSaveSignature': 'Save signature',
   'technicianBackToSummary': 'Back to summary',
-  'technicianSignatureReadOnly':
-      "This job is view-only, so the signature can't be changed.",
+  'technicianSigned': 'Signed',
+  'technicianSignatureReadOnly': 'Signature already recorded.',
+  'technicianSignatureSuccess': 'Signature saved.',
+  'technicianSignatureFailed': 'Could not save signature. Try again.',
   'commonBack': 'Back',
-  'commonActionFailed': 'Action failed. Try again.',
-  'retryAction': 'Retry',
 };
 
-/// API double with a scripted submit outcome.
-class _FakeApi implements TechnicianApi {
-  _FakeApi({this.submit});
+class _FakeSignatureApi implements TechnicianApi {
+  _FakeSignatureApi({this.errorOnce = false});
 
-  Future<Signature> Function()? submit;
-  int submits = 0;
-  String? lastSignerName;
+  bool errorOnce;
+
+  int submitCalls = 0;
+  SignatureRequest? lastRequest;
+  String? lastIdempotencyKey;
 
   @override
   Future<Signature> submitSignature(
@@ -52,284 +55,258 @@ class _FakeApi implements TechnicianApi {
     SignatureRequest request, {
     String? idempotencyKey,
   }) async {
-    submits += 1;
-    lastSignerName = request.signerName;
-    final fn = submit;
-    if (fn != null) {
-      return fn();
+    submitCalls++;
+    lastRequest = request;
+    lastIdempotencyKey = idempotencyKey;
+    if (errorOnce) {
+      errorOnce = false;
+      throw Exception('network');
     }
     return Signature(
       jobId: jobId,
       signerName: request.signerName,
-      signedAt: '2026-03-12T09:31:00',
+      signedAt: '2026-12-07T12:00:00Z',
       deviceId: request.deviceId,
       method: request.method,
-      signatureHash: 'hash-1',
+      signatureHash: 'hash',
     );
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-ProviderScope _scope({
-  required Widget child,
-  required _FakeApi api,
-  String jobStatus = 'SCHEDULED',
+Widget _mount({
+  required TechnicianApi api,
+  JobSummary? job,
+  Locale locale = const Locale('en'),
+  double textScale = 1.0,
+  NavigatorObserver? observer,
 }) {
   return ProviderScope(
     overrides: [
       technicianJobSummaryProvider('job-1001')
-          .overrideWith((ref) async => fixtures.jobSummary(status: jobStatus)),
+          .overrideWith((ref) async => job ?? fixtures.jobSummary()),
       technicianApiProvider.overrideWith((ref) => api),
     ],
-    child: child,
-  );
-}
-
-Widget _host(Widget child, {double width = 390}) {
-  return MaterialApp(
-    theme: AppTheme.light,
-    home: Scaffold(
-      backgroundColor: AppTheme.light.colorScheme.surfaceContainerLow,
-      body: Center(
-        child: SizedBox(width: width, height: 844, child: child),
-      ),
-    ),
-  );
-}
-
-Finder get _pad => find.byType(SignaturePad);
-
-Future<void> _draw(WidgetTester tester) async {
-  expect(_pad, findsOneWidget);
-  final center = tester.getCenter(_pad);
-  // A real stroke streams moves: a single jump leaves only the tap-down dot.
-  await tester.timedDragFrom(
-    center,
-    const Offset(70, 14),
-    const Duration(milliseconds: 300),
-  );
-  await tester.pumpAndSettle();
-}
-
-/// Pumps the page on a pushed route so a successful submit can pop it.
-Future<void> _pumpPushed(
-  WidgetTester tester, {
-  required _FakeApi api,
-  String jobStatus = 'SCHEDULED',
-}) async {
-  await tester.pumpWidget(
-    _scope(
-      api: api,
-      jobStatus: jobStatus,
-      child: MaterialApp(
-        theme: AppTheme.light,
-        home: Builder(
-          builder: (context) {
-            return Scaffold(
-              backgroundColor: AppTheme.light.colorScheme.surfaceContainerLow,
-              body: Center(
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) =>
-                          const TechnicianSignaturePage(jobId: 'job-1001'),
-                    ),
-                  ),
-                  child: const Text('go'),
-                ),
-              ),
-            );
-          },
+    child: MaterialApp(
+      theme: AppTheme.light,
+      locale: locale,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [Locale('en'), Locale('ar')],
+      navigatorObservers: [?observer],
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
         ),
+        child: child!,
       ),
+      home: const TechnicianSignaturePage(jobId: 'job-1001'),
     ),
   );
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('go'));
-  await tester.pumpAndSettle();
 }
 
-/// The export rasterizes in real time, which fake async never advances:
-/// let the engine catch up outside the fake zone, then settle the UI.
-Future<void> _waitForSubmit(WidgetTester tester, _FakeApi api) async {
-  await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
-  await tester.pumpAndSettle();
-  if (api.submits == 0) {
-    for (var i = 0; i < 10; i++) {
-      await tester.pump(const Duration(milliseconds: 200));
-    }
-    await tester.pumpAndSettle();
+class _PopObserver extends NavigatorObserver {
+  int pops = 0;
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    pops++;
   }
 }
 
+Future<void> _drawStroke(WidgetTester tester) async {
+  final pad = find.byType(SignaturePad);
+  final center = tester.getCenter(pad);
+  await tester.dragFrom(center - const Offset(40, 0), const Offset(80, 12));
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  setUpAll(() {
-    // Device identity reads SharedPreferences: keep it in memory so the
-    // submit path never touches a platform channel in tests.
-    SharedPreferencesStorePlatform.instance =
-        InMemorySharedPreferencesStore.empty();
-    setRemoteEnglish(_bundle);
+  setUpAll(() => setRemoteEnglish(_enBundle));
+
+  testWidgets('name error after blur and save disabled with helper', (
+    tester,
+  ) async {
+    final api = _FakeSignatureApi();
+    await tester.pumpWidget(
+      _mount(
+        api: api,
+        job: fixtures.jobSummary(customerName: ''),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const Key('signature-required-helper')),
+      findsOneWidget,
+    );
+    expect(find.text('Type the name and sign to save.'), findsOneWidget);
+
+    // Focus then blur empty name field -> inline error.
+    await tester.tap(find.byKey(const Key('signature-name')));
+    await tester.pump();
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the customer name.'), findsOneWidget);
+
+    // Save button is disabled until both name and stroke exist.
+    final saveBtn = find.byKey(const Key('signature-save'));
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pump();
+    expect(api.submitCalls, 0);
   });
 
-  group('signature screen', () {
-    testWidgets('empty name shows the specific message after blur', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _scope(
-          api: _FakeApi(),
-          child: _host(const TechnicianSignaturePage(jobId: 'job-1001')),
+  testWidgets('undo and clear order with >= 44 targets', (tester) async {
+    final api = _FakeSignatureApi();
+    await tester.pumpWidget(_mount(api: api));
+    await tester.pumpAndSettle();
+
+    final undo = find.byKey(const Key('signature-undo'));
+    final clear = find.byKey(const Key('signature-clear'));
+    final back = find.byKey(const Key('signature-back'));
+    final save = find.byKey(const Key('signature-save'));
+    expect(tester.getSize(undo).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(clear).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(back).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(save).height, greaterThanOrEqualTo(56));
+
+    await _drawStroke(tester);
+    await _drawStroke(tester);
+    expect(find.text('Sign here'), findsNothing);
+
+    await tester.tap(undo);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign here'), findsNothing);
+
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign here'), findsOneWidget);
+  });
+
+  testWidgets('draw and save submits payload, hash key, and pops', (
+    tester,
+  ) async {
+    final api = _FakeSignatureApi();
+    final observer = _PopObserver();
+
+    await tester.pumpWidget(
+      _mount(
+        api: api,
+        observer: observer,
+        job: fixtures.jobSummary(customerName: 'Samir Haddad'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Prefilled customer name.
+    expect(find.text('Samir Haddad'), findsOneWidget);
+
+    await _drawStroke(tester);
+    expect(find.byKey(const Key('signature-required-helper')), findsNothing);
+
+    final saveBtn = find.byKey(const Key('signature-save'));
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(api.submitCalls, 1);
+    expect(api.lastRequest!.signerName, 'Samir Haddad');
+    expect(api.lastRequest!.method, 'DRAWN');
+    expect(api.lastRequest!.mime, 'image/png');
+    expect(api.lastRequest!.deviceId, isNotEmpty);
+    expect(base64Decode(api.lastRequest!.signatureBase64), isNotEmpty);
+    expect(api.lastIdempotencyKey, isNotNull);
+    expect(observer.pops, 1);
+  });
+
+  testWidgets('failed submit shows PitNote error and retries with same key', (
+    tester,
+  ) async {
+    final api = _FakeSignatureApi(errorOnce: true);
+
+    await tester.pumpWidget(
+      _mount(
+        api: api,
+        job: fixtures.jobSummary(customerName: 'Samir Haddad'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await _drawStroke(tester);
+    final saveBtn = find.byKey(const Key('signature-save'));
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('signature-error-note')), findsOneWidget);
+    expect(find.text('Could not save signature. Try again.'), findsOneWidget);
+    final firstKey = api.lastIdempotencyKey;
+
+    await tester.ensureVisible(saveBtn);
+    await tester.tap(saveBtn);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(api.submitCalls, 2);
+    expect(api.lastIdempotencyKey, firstKey);
+  });
+
+  testWidgets('read-only shows signed state without pad', (tester) async {
+    final api = _FakeSignatureApi();
+    await tester.pumpWidget(
+      _mount(
+        api: api,
+        job: fixtures.jobSummary(
+          status: 'SUBMITTED',
+          customerName: 'Samir Haddad',
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      // Focus the name field, then leave it empty: the message names the fix.
-      await tester.tap(find.byKey(const Key('signature-name')));
-      await tester.pumpAndSettle();
-      await tester.tap(_pad);
-      await tester.pumpAndSettle();
+    expect(find.byKey(const Key('signature-readonly-card')), findsOneWidget);
+    expect(find.text('Signed'), findsOneWidget);
+    expect(find.text('Samir Haddad'), findsOneWidget);
+    expect(find.byType(SignaturePad), findsNothing);
+    expect(find.byKey(const Key('signature-save')), findsNothing);
+  });
 
-      expect(find.text("Enter the signer's full name."), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+  testWidgets('RTL, 200% text scale, and 1440 maxWidth 620 layout', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
 
-    testWidgets('save stays disabled until a name and a stroke exist', (
-      tester,
-    ) async {
-      final api = _FakeApi();
-      await _pumpPushed(tester, api: api);
+    await tester.pumpWidget(
+      _mount(
+        api: _FakeSignatureApi(),
+        locale: const Locale('ar'),
+        textScale: 2.0,
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      await _draw(tester);
-      await tester.tap(find.text('Save signature'));
-      await tester.pumpAndSettle();
-      expect(api.submits, 0);
-
-      await tester.enterText(
-        find.byKey(const Key('signature-name')),
-        'Ahmed Al Mansoori',
-      );
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Ahmed Al Mansoori · Signature captured'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.text('Save signature'));
-      await _waitForSubmit(tester, api);
-      expect(find.text('Add a signature and signer name.'), findsNothing);
-      expect(api.submits, 1);
-      expect(api.lastSignerName, 'Ahmed Al Mansoori');
-      expect(find.byType(TechnicianSignaturePage), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('undo and clear remove strokes newest first', (tester) async {
-      await tester.pumpWidget(
-        _scope(
-          api: _FakeApi(),
-          child: _host(const TechnicianSignaturePage(jobId: 'job-1001')),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('signature-name')),
-        'Ahmed Al Mansoori',
-      );
-      await tester.pumpAndSettle();
-
-      await _draw(tester);
-      await _draw(tester);
-      expect(
-        find.text('Ahmed Al Mansoori · Signature captured'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('signature-undo')));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Ahmed Al Mansoori · Signature captured'),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(const Key('signature-clear')));
-      await tester.pumpAndSettle();
-      expect(find.text('Ahmed Al Mansoori · Signature captured'), findsNothing);
-      expect(find.text('Sign here'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('failed submit keeps strokes and retries', (tester) async {
-      var fail = true;
-      final api = _FakeApi(
-        submit: () async {
-          if (fail) {
-            throw Exception('offline');
-          }
-          return const Signature(
-            jobId: 'job-1001',
-            signerName: 'Ahmed Al Mansoori',
-            signedAt: '2026-03-12T09:31:00',
-            deviceId: 'device-1',
-            method: 'DRAWN',
-            signatureHash: 'hash-1',
-          );
-        },
-      );
-      await _pumpPushed(tester, api: api);
-      await tester.enterText(
-        find.byKey(const Key('signature-name')),
-        'Ahmed Al Mansoori',
-      );
-      await tester.pumpAndSettle();
-      await _draw(tester);
-
-      await tester.tap(find.text('Save signature'));
-      await _waitForSubmit(tester, api);
-      expect(find.text('Add a signature and signer name.'), findsNothing);
-      expect(api.submits, 1);
-      expect(find.text('Action failed. Try again.'), findsOneWidget);
-      // The ink survives the failure: the signed row is still up.
-      expect(
-        find.text('Ahmed Al Mansoori · Signature captured'),
-        findsOneWidget,
-      );
-
-      fail = false;
-      await tester.ensureVisible(find.text('Retry'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Retry'));
-      await _waitForSubmit(tester, api);
-      expect(api.submits, 2);
-      expect(find.byType(TechnicianSignaturePage), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('read-only shows the reason and a single way back', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _scope(
-          api: _FakeApi(),
-          jobStatus: 'COMPLETED',
-          child: _host(const TechnicianSignaturePage(jobId: 'job-1001')),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text("This job is view-only, so the signature can't be changed."),
-        findsOneWidget,
-      );
-      expect(find.byKey(const Key('signature-name')), findsNothing);
-      expect(_pad, findsNothing);
-      expect(find.text('Save signature'), findsNothing);
-      expect(find.text('Back to summary'), findsNothing);
-      final footer = find.byType(ItemFooter);
-      expect(footer, findsOneWidget);
-      expect(find.text('Back'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    expect(tester.takeException(), isNull);
+    final cardWidth =
+        tester.getSize(find.byKey(const Key('signature-card'))).width;
+    expect(cardWidth, lessThanOrEqualTo(SignatureView.maxWidth));
   });
 }

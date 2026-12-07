@@ -1,8 +1,6 @@
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
-
-import '../../inspection/fieldwork/fieldwork_ui.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
 /// The signing sheet: a white sheet inside the signing card, a tonal baseline
 /// guide, a "Sign here" prompt that leaves on the first stroke, and Undo/Clear
@@ -40,12 +38,12 @@ class SignaturePad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final colors = context.colors;
+    final pit = context.pit;
     return Container(
       decoration: BoxDecoration(
-        color: colors.surfaceLowest,
-        borderRadius: BorderRadius.circular(FieldworkMetrics.cardRadius),
-        border: Border.all(color: colors.outlineVariant),
+        color: pit.colors.surface,
+        borderRadius: BorderRadius.circular(pit.radius.control),
+        border: Border.all(color: pit.colors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -64,9 +62,7 @@ class SignaturePad extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) => SizedBox(
                 width: double.infinity,
-                // A signing sheet, not a letterbox: the rule and the ink stay
-                // together from a phone to a wide window.
-                height: (constraints.maxWidth / 1.8).clamp(200.0, 300.0),
+                height: (constraints.maxWidth / 1.8).clamp(240.0, 280.0),
                 child: Stack(
                   children: [
                     PositionedDirectional(
@@ -76,7 +72,7 @@ class SignaturePad extends StatelessWidget {
                       child: Container(
                         height: 2,
                         decoration: BoxDecoration(
-                          color: context.brand.ink.withValues(alpha: 0.35),
+                          color: pit.colors.ink.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -89,17 +85,14 @@ class SignaturePad extends StatelessWidget {
                             Icon(
                               Icons.draw_outlined,
                               size: 22,
-                              color: colors.onSurfaceVariant,
+                              color: pit.colors.ink2,
                             ),
-                            const SizedBox(height: 8),
+                            SizedBox(height: pit.space.s8),
                             Text(
                               t(TechnicianKeys.technicianSignHere),
-                              style: fieldworkText(
-                                context,
-                                13.5,
-                                weight: FontWeight.w600,
-                                height: 18,
-                                color: colors.onSurfaceVariant,
+                              style: pit.type.bodySm.copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: pit.colors.ink2,
                               ),
                             ),
                           ],
@@ -111,7 +104,7 @@ class SignaturePad extends StatelessWidget {
                           painter: SignaturePadPainter(
                             strokes: strokes,
                             version: version,
-                            color: colors.onSurface,
+                            color: pit.colors.ink,
                           ),
                         ),
                       ),
@@ -133,7 +126,7 @@ class SignaturePad extends StatelessWidget {
                   label: t(TechnicianKeys.technicianUndo),
                   onTap: onUndo,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: pit.space.s8),
                 _PadTool(
                   buttonKey: const Key('signature-clear'),
                   icon: Icons.layers_clear_outlined,
@@ -149,8 +142,7 @@ class SignaturePad extends StatelessWidget {
   }
 }
 
-/// A 44 px pill tool living on the pad. Icon-only would save room, but the
-/// word keeps Undo/Clear unmistakable at a glance.
+/// A 44 px pill tool living on the pad.
 class _PadTool extends StatelessWidget {
   const _PadTool({
     required this.buttonKey,
@@ -166,7 +158,7 @@ class _PadTool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
+    final pit = context.pit;
     final enabled = onTap != null;
     return Semantics(
       button: true,
@@ -177,11 +169,11 @@ class _PadTool extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 11),
+          padding: EdgeInsetsDirectional.symmetric(horizontal: pit.space.s12),
           decoration: BoxDecoration(
-            color: colors.surfaceLowest.withValues(alpha: enabled ? 0.94 : 0.6),
-            borderRadius: BorderRadius.circular(FieldworkMetrics.chipRadius),
-            border: Border.all(color: colors.outlineVariant),
+            color: pit.colors.surface.withValues(alpha: enabled ? 0.94 : 0.6),
+            borderRadius: BorderRadius.circular(pit.radius.plate),
+            border: Border.all(color: pit.colors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -190,17 +182,14 @@ class _PadTool extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: enabled ? colors.onSurface : colors.onSurfaceVariant,
+                color: enabled ? pit.colors.ink : pit.colors.ink3,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: pit.space.s4),
               Text(
                 label,
-                style: fieldworkText(
-                  context,
-                  12,
-                  weight: FontWeight.w700,
-                  height: 16,
-                  color: enabled ? colors.onSurface : colors.onSurfaceVariant,
+                style: pit.type.meta.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: enabled ? pit.colors.ink : pit.colors.ink3,
                 ),
               ),
             ],
@@ -248,8 +237,6 @@ class SignaturePadPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant SignaturePadPainter oldDelegate) {
-    // Strokes grow in place, so identity and length checks always tie: the
-    // version counter is the only honest signal.
     return oldDelegate.version != version || oldDelegate.color != color;
   }
 }

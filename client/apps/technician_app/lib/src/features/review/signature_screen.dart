@@ -2,30 +2,21 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:crypto/crypto.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
+import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
+import 'package:technician_app/src/features/jobs/queue/queue_model.dart';
+import 'package:technician_app/src/features/review/signature/signature_pad.dart';
+import 'package:technician_app/src/features/review/signature_view.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:uuid/uuid.dart';
-import 'package:crypto/crypto.dart';
-
-import '../../reference_ui.dart';
-import '../jobs/queue/jobs_queue_format.dart';
-import '../jobs/queue/queue_model.dart';
-import 'fieldwork/review_ui.dart';
-import 'fieldwork/signature_ui.dart';
-import 'signature/signature_pad.dart';
 
 /// The customer's signature, captured on the device.
-///
-/// One white sheet in the deck language: the signer name sits above it, the
-/// pad is the hero, undo/clear ride inside the pad, and one pinned primary
-/// saves the signature onto the report. The submit call, payload, validation
-/// and navigation are unchanged from the previous screen — only the
-/// presentation is this file's own.
 class TechnicianSignaturePage extends ConsumerStatefulWidget {
   const TechnicianSignaturePage({required this.jobId, super.key});
 
@@ -49,8 +40,7 @@ class _TechnicianSignaturePageState
   String? _signatureFingerprint;
   String? _signatureKey;
 
-  /// Shows the name message after the first blur or submit attempt, then
-  /// stays live while the technician types.
+  bool _prefilledName = false;
   bool _nameBlurred = false;
   bool _submitAttempted = false;
 
@@ -62,6 +52,7 @@ class _TechnicianSignaturePageState
   void initState() {
     super.initState();
     _nameFocus.addListener(_handleNameFocus);
+    _name.addListener(_handleNameChanged);
   }
 
   @override
@@ -69,13 +60,21 @@ class _TechnicianSignaturePageState
     _nameFocus
       ..removeListener(_handleNameFocus)
       ..dispose();
-    _name.dispose();
+    _name
+      ..removeListener(_handleNameChanged)
+      ..dispose();
     super.dispose();
   }
 
   void _handleNameFocus() {
     if (!_nameFocus.hasFocus && mounted) {
       setState(() => _nameBlurred = true);
+    }
+  }
+
+  void _handleNameChanged() {
+    if (mounted) {
+      setState(() => _error = null);
     }
   }
 
@@ -87,11 +86,9 @@ class _TechnicianSignaturePageState
   }
 
   void _startStroke(Offset point) {
-    // Pan start follows tap down on a real drag: one stroke per touch.
     if (_current != null) {
       return;
     }
-    // First touch on the sheet puts the keyboard away: the hand is signing.
     _nameFocus.unfocus();
     setState(() {
       _nameBlurred = true;
@@ -182,8 +179,6 @@ class _TechnicianSignaturePageState
   Future<void> _submit() async {
     final t = UiStrings.of(context);
     if (!_ready) {
-      // The name is the field the technician can fix with the keyboard; put
-      // the caret there instead of only showing the message.
       if (!_nameValid) {
         _nameFocus.requestFocus();
       }
@@ -230,6 +225,7 @@ class _TechnicianSignaturePageState
           );
       ref.invalidate(technicianSummaryProvider(widget.jobId));
       ref.invalidate(technicianReviewProvider(widget.jobId));
+      ref.invalidate(technicianChecklistProvider(widget.jobId));
       if (!mounted) {
         return;
       }
@@ -244,7 +240,7 @@ class _TechnicianSignaturePageState
       }
       setState(() {
         _submitting = false;
-        _error = t(TechnicianKeys.commonActionFailed);
+        _error = t(TechnicianKeys.technicianSignatureFailed);
       });
     }
   }
@@ -256,68 +252,57 @@ class _TechnicianSignaturePageState
         .watch(technicianJobSummaryProvider(widget.jobId))
         .asData
         ?.value;
+    if (!_prefilledName && job != null) {
+      _prefilledName = true;
+      final customerName = job.customerName.trim();
+      if (_name.text.isEmpty && customerName.isNotEmpty) {
+        _name.text = customerName;
+      }
+    }
+
     final readOnly = job == null || verbFor(job) == QueueVerb.view;
-    final status = (job?.status ?? '').trim();
-    return AppScaffold(
-      backgroundColor: context.colors.surfaceContainerLow,
-      body: SignatureView(
-        header: ReviewJobHeader(
-          vehicle: job == null ? '' : queueVehicleLabel(job),
-          plate: (job?.vehiclePlate ?? '').trim(),
-          reference: (job?.reference ?? '').trim(),
-          statusLabel: status.isEmpty ? null : jobStatusLabel(ref, status),
-          statusTone: status.isEmpty
-              ? StatusTone.neutral
-              : jobStatusTone(ref, status),
-        ),
-        onBack: _pop,
-        readOnly: readOnly,
-        primaryLabel: readOnly
-            ? t(TechnicianKeys.commonBack)
-            : t(TechnicianKeys.technicianSaveSignature),
-        onPrimary: readOnly
-            ? _pop
-            : _ready && !_submitting
-            ? _submit
-            : null,
-        saving: _submitting && !readOnly,
-        secondaryLabel: readOnly
-            ? null
-            : t(TechnicianKeys.technicianBackToSummary),
-        onSecondary: readOnly ? null : _pop,
-        body: readOnly
-            ? SignatureReadOnlyCard(
-                reason: t(TechnicianKeys.technicianSignatureReadOnly),
-              )
-            : SignatureSigningCard(
-                title: t(TechnicianKeys.technicianSignatureTitle),
-                hint: t(TechnicianKeys.technicianSignatureHint),
-                nameController: _name,
-                nameFocus: _nameFocus,
-                nameLabel: t(TechnicianKeys.technicianSignerName),
-                nameHint: t(TechnicianKeys.fullNameHint),
-                nameHelper: t(TechnicianKeys.technicianSignerNameRequired),
-                nameError: _nameError(t),
-                onNameChanged: (_) => setState(() => _error = null),
-                onNameSubmitted: (_) => FocusScope.of(context).unfocus(),
-                pad: SignaturePad(
-                  padKey: _padKey,
-                  strokes: _strokes,
-                  version: _paintVersion,
-                  showPrompt: _strokes.isEmpty,
-                  onStart: _startStroke,
-                  onUpdate: _extendStroke,
-                  onEnd: _endStroke,
-                  onUndo: _submitting || _strokes.isEmpty ? null : _undo,
-                  onClear: _submitting || _strokes.isEmpty ? null : _clear,
-                ),
-                signedName: _ready ? _name.text.trim() : null,
-                signedLabel: t(TechnicianKeys.technicianSignatureCaptured),
-                error: _error,
-                retryLabel: t(TechnicianKeys.retryAction),
-                onRetry: _submitting ? null : _submit,
-              ),
+    final vehicle = job == null ? '' : queueVehicleLabel(job);
+    final plate = (job?.vehiclePlate ?? '').trim();
+
+    return SignatureView(
+      topBarTitle: t(TechnicianKeys.technicianSignature),
+      backTooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      onBack: _pop,
+      vehicle: vehicle,
+      plate: plate,
+      readOnly: readOnly,
+      cardTitle: t(TechnicianKeys.technicianSignatureTitle),
+      cardHint: t(TechnicianKeys.technicianSignatureHint),
+      nameController: _name,
+      nameFocus: _nameFocus,
+      nameLabel: t(TechnicianKeys.technicianSignerName),
+      nameHint: t(TechnicianKeys.fullNameHint),
+      nameHelper: t(TechnicianKeys.technicianSignerHelper),
+      nameError: _nameError(t),
+      onNameChanged: (_) => setState(() => _error = null),
+      onNameSubmitted: (_) => FocusScope.of(context).unfocus(),
+      pad: SignaturePad(
+        padKey: _padKey,
+        strokes: _strokes,
+        version: _paintVersion,
+        showPrompt: _strokes.isEmpty,
+        onStart: _startStroke,
+        onUpdate: _extendStroke,
+        onEnd: _endStroke,
+        onUndo: _submitting || _strokes.isEmpty ? null : _undo,
+        onClear: _submitting || _strokes.isEmpty ? null : _clear,
       ),
+      ready: _ready,
+      requiredHelper: t(TechnicianKeys.technicianSignatureRequiredHelper),
+      primaryLabel: t(TechnicianKeys.technicianSaveSignature),
+      onPrimary: _ready && !_submitting ? _submit : null,
+      secondaryLabel: t(TechnicianKeys.technicianBackToSummary),
+      onSecondary: _submitting ? null : _pop,
+      signedTitle: t(TechnicianKeys.technicianSigned),
+      existingSignerName: job?.customerName,
+      readOnlyBody: t(TechnicianKeys.technicianSignatureReadOnly),
+      submitting: _submitting && !readOnly,
+      error: _error,
     );
   }
 

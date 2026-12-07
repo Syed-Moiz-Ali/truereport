@@ -1582,5 +1582,12 @@
   "technicianSummaryVehicle": "Vehicle",
   "technicianSummaryPlate": "Plate",
   "technicianSummaryItems": "Items",
-  "technicianSummaryConflictNote": "Sync conflict on {count} item"
+  "technicianSummaryConflictNote": "Sync conflict on {count} item",
+  "technicianSignerHelper": "The person handing over the car.",
+  "technicianSignatureRequiredHelper": "Type the name and sign to save.",
+  "technicianSigned": "Signed",
+  "technicianSignatureFailed": "Could not save signature. Try again.",
+  "technicianCompletedTitle": "Inspection complete",
+  "technicianCompletedBody": "Sent for review.",
+  "technicianSentForReview": "Sent for review."
 }

@@ -3108,4 +3108,23 @@ abstract final class TechnicianKeys {
   static const technicianSummaryConflictNote = UiMessageKey.technician(
     'technicianSummaryConflictNote',
   );
+  static const technicianSignerHelper = UiMessageKey.technician(
+    'technicianSignerHelper',
+  );
+  static const technicianSignatureRequiredHelper = UiMessageKey.technician(
+    'technicianSignatureRequiredHelper',
+  );
+  static const technicianSigned = UiMessageKey.technician('technicianSigned');
+  static const technicianSignatureFailed = UiMessageKey.technician(
+    'technicianSignatureFailed',
+  );
+  static const technicianCompletedTitle = UiMessageKey.technician(
+    'technicianCompletedTitle',
+  );
+  static const technicianCompletedBody = UiMessageKey.technician(
+    'technicianCompletedBody',
+  );
+  static const technicianSentForReview = UiMessageKey.technician(
+    'technicianSentForReview',
+  );
 }
