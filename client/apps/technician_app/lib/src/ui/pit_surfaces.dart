@@ -357,12 +357,18 @@ class PitPlate extends StatelessWidget {
               color: dense ? pit.colors.border : pit.colors.borderStrong,
             ),
           ),
-          child: Text(
-            plate.toUpperCase(),
-            style: pit.type.bodySm.copyWith(
-              fontSize: dense ? _denseFontSize : null,
-              fontWeight: FontWeight.w700,
-              color: pit.colors.ink,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              plate.toUpperCase(),
+              maxLines: 1,
+              softWrap: false,
+              style: pit.type.bodySm.copyWith(
+                fontSize: dense ? _denseFontSize : null,
+                fontWeight: FontWeight.w700,
+                color: pit.colors.ink,
+              ),
             ),
           ),
         ),

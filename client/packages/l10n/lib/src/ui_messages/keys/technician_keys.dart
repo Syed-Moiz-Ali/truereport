@@ -2790,6 +2790,84 @@ abstract final class TechnicianKeys {
   static const wsSearchHint = UiMessageKey.technician('wsSearchHint');
   static const wsStaff = UiMessageKey.technician('wsStaff');
   static const wsSubtitle = UiMessageKey.technician('wsSubtitle');
+  static const technicianBayAllCaughtUp = UiMessageKey.technician(
+    'technicianBayAllCaughtUp',
+  );
+  static const technicianBayApply = UiMessageKey.technician(
+    'technicianBayApply',
+  );
+  static const technicianBayClear = UiMessageKey.technician(
+    'technicianBayClear',
+  );
+  static const technicianBayDone = UiMessageKey.technician(
+    'technicianBayDone',
+  );
+  static const technicianBayDoneLabel = UiMessageKey.technician(
+    'technicianBayDoneLabel',
+  );
+  static const technicianBayDoneRow = UiMessageKey.technician(
+    'technicianBayDoneRow',
+  );
+  static const technicianBayDoneToday = UiMessageKey.technician(
+    'technicianBayDoneToday',
+  );
+  static const technicianBayEmptyBody = UiMessageKey.technician(
+    'technicianBayEmptyBody',
+  );
+  static const technicianBayFilterDay = UiMessageKey.technician(
+    'technicianBayFilterDay',
+  );
+  static const technicianBayFilterStatus = UiMessageKey.technician(
+    'technicianBayFilterStatus',
+  );
+  static const technicianBayFilterTitle = UiMessageKey.technician(
+    'technicianBayFilterTitle',
+  );
+  static const technicianBayInProgress = UiMessageKey.technician(
+    'technicianBayInProgress',
+  );
+  static const technicianBayInProgressLabel = UiMessageKey.technician(
+    'technicianBayInProgressLabel',
+  );
+  static const technicianBayItemsOf = UiMessageKey.technician(
+    'technicianBayItemsOf',
+  );
+  static const technicianBayJobsCount = UiMessageKey.technician(
+    'technicianBayJobsCount',
+  );
+  static const technicianBayLaterToday = UiMessageKey.technician(
+    'technicianBayLaterToday',
+  );
+  static const technicianBayLive = UiMessageKey.technician(
+    'technicianBayLive',
+  );
+  static const technicianBayNext = UiMessageKey.technician(
+    'technicianBayNext',
+  );
+  static const technicianBayNoCar = UiMessageKey.technician(
+    'technicianBayNoCar',
+  );
+  static const technicianBayNoResults = UiMessageKey.technician(
+    'technicianBayNoResults',
+  );
+  static const technicianBayScheduledCount = UiMessageKey.technician(
+    'technicianBayScheduledCount',
+  );
+  static const technicianBaySearchHint = UiMessageKey.technician(
+    'technicianBaySearchHint',
+  );
+  static const technicianBaySearchLoaded = UiMessageKey.technician(
+    'technicianBaySearchLoaded',
+  );
+  static const technicianBayTitle = UiMessageKey.technician(
+    'technicianBayTitle',
+  );
+  static const technicianBayToStart = UiMessageKey.technician(
+    'technicianBayToStart',
+  );
+  static const technicianBayToStartLabel = UiMessageKey.technician(
+    'technicianBayToStartLabel',
+  );
   static const wsWorkshopTemplates = UiMessageKey.technician(
     'wsWorkshopTemplates',
   );

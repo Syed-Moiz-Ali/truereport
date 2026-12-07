@@ -84,3 +84,6 @@ server/.truereport-storage/
 
 # Redesign audit trail: baseline evidence logs are committed on purpose
 !docs/redesign/v2/baseline/logs/*.log
+
+# Golden failure artifacts are local, never committed
+client/apps/technician_app/test/**/failures/

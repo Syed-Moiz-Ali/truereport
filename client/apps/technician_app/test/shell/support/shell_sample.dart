@@ -1,7 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_ui.dart';
-import 'package:technician_app/src/features/shell/fieldwork/shell_nav.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
 /// Test-only strings for the shell goldens. The production shell resolves the
 /// same labels from the backend bundle; the sample body is a neutral stand-in.
@@ -12,13 +12,8 @@ class PreviewShellData {
 
   String t(String en, String ar) => arabic ? ar : en;
 
-  TechnicianNavData get nav => TechnicianNavData(
-    jobsLabel: t('Jobs', 'المهام'),
-    profileLabel: t('Profile', 'الملف الشخصي'),
-    markLabel: t('TrueReport', 'ترو ريبورت'),
-  );
-
-  String get jobsTitle => t('Jobs', 'المهام');
+  String get jobsTitle => t('Bay', 'الحظيرة');
+  String get syncTitle => t('Sync', 'المزامنة');
   String get profileTitle => t('Profile', 'الملف الشخصي');
   String get subtitle => t('Neutral sample body', 'محتوى تجريبي محايد');
   String get cardTitle =>
@@ -31,7 +26,7 @@ class PreviewShellData {
   );
 }
 
-/// Test-only fixture around the **production** shell frame.
+/// Test-only fixture around the **production** Pit Lane dock/rail.
 class ShellPreviewScreen extends StatefulWidget {
   const ShellPreviewScreen({
     required this.data,
@@ -52,19 +47,50 @@ class _ShellPreviewScreenState extends State<ShellPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     final data = widget.data;
-    return TechnicianShellFrame(
-      index: _index,
-      data: data.nav,
-      onSelected: (next) {
-        if (next == _index) return;
-        setState(() => _index = next);
-      },
-      body: _SampleBody(
-        title: _index == 1 ? data.profileTitle : data.jobsTitle,
-        subtitle: data.subtitle,
-        cardTitle: data.cardTitle,
-        cardBody: data.cardBody,
+    final items = <PitNavItem>[
+      PitNavItem(
+        label: data.jobsTitle,
+        icon: Icons.garage_outlined,
+        activeIcon: Icons.garage,
+        selected: _index == 0,
+        onTap: () => setState(() => _index = 0),
       ),
+      PitNavItem(
+        label: data.syncTitle,
+        icon: Icons.sync,
+        badgeCount: 2,
+        onTap: () {},
+      ),
+      PitNavItem(
+        label: data.profileTitle,
+        icon: Icons.person_outline,
+        activeIcon: Icons.person,
+        selected: _index == 1,
+        onTap: () => setState(() => _index = 1),
+      ),
+    ];
+    final body = _SampleBody(
+      title: _index == 1 ? data.profileTitle : data.jobsTitle,
+      subtitle: data.subtitle,
+      cardTitle: data.cardTitle,
+      cardBody: data.cardBody,
+    );
+    final wide = MediaQuery.sizeOf(context).width >= PitTokens.bpExpanded;
+    if (wide) {
+      return Scaffold(
+        backgroundColor: PitTokens.canvas,
+        body: Row(
+          children: [
+            PitRail(items: items),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      backgroundColor: PitTokens.canvas,
+      body: body,
+      bottomNavigationBar: PitDock(items: items),
     );
   }
 }

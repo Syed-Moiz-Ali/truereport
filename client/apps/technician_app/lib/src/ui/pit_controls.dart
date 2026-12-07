@@ -133,9 +133,14 @@ class PitButton extends StatelessWidget {
         ),
     };
 
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
     final content = Container(
-      height: height,
-      padding: EdgeInsetsDirectional.symmetric(horizontal: pit.space.s20),
+      constraints: BoxConstraints(minHeight: height),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: pit.space.s20,
+        vertical: pit.space.s8,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(pit.radius.control),
@@ -157,8 +162,9 @@ class PitButton extends StatelessWidget {
                 Flexible(
                   child: Text(
                     label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: highScale ? 2 : 1,
+                    overflow: highScale ? null : TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: pit.type.button.copyWith(color: fg),
                   ),
                 ),

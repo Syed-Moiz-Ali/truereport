@@ -1,42 +1,79 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/jobs/bay_home_page.dart';
+import 'package:technician_app/src/features/profile/profile_page.dart';
+import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
-import '../jobs/technician_jobs_clean_page.dart';
-import '../profile/profile_page.dart';
-import 'fieldwork/shell_nav.dart';
-
-/// The app's two surfaces — today's jobs and the technician's own screen —
-/// held alive in one [IndexedStack] under Fieldwork navigation.
-///
-/// Below 900 the navigation is a full-width bottom dock; at 900 and above it is
-/// a left rail. Sync is not a destination: it is an action the profile reaches.
-class TechnicianShell extends StatelessWidget {
+/// The technician app shell: two real tabs (Bay and Profile) held alive in an
+/// [IndexedStack], with a middle Sync action that pushes `/sync` and shows a
+/// live queue badge.
+class TechnicianShell extends ConsumerWidget {
   const TechnicianShell({required this.index, super.key});
 
-  /// 0 = jobs, 1 = profile.
+  /// 0 = Bay (/jobs), 1 = Profile (/profile).
   final int index;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    return TechnicianShellFrame(
+    final sync = ref.watch(syncQueueStatusProvider).asData?.value;
+    final conflictsOrFailed = (sync?.conflicts ?? 0) + (sync?.failed ?? 0);
+    final totalBadge = (sync?.pending ?? 0) + conflictsOrFailed;
+    final badgeTone = conflictsOrFailed > 0 ? PitTone.danger : PitTone.warning;
+
+    final items = <PitNavItem>[
+      PitNavItem(
+        label: t(TechnicianKeys.technicianBayTitle),
+        icon: Icons.garage_outlined,
+        activeIcon: Icons.garage,
+        selected: index == 0,
+        onTap: () {
+          if (index != 0) context.go('/jobs');
+        },
+      ),
+      PitNavItem(
+        label: t(TechnicianKeys.technicianSyncTitle),
+        icon: Icons.sync,
+        badgeCount: totalBadge,
+        badgeTone: badgeTone,
+        onTap: () => context.push('/sync'),
+      ),
+      PitNavItem(
+        label: t(TechnicianKeys.technicianProfileTitle),
+        icon: Icons.person_outline,
+        activeIcon: Icons.person,
+        selected: index == 1,
+        onTap: () {
+          if (index != 1) context.go('/profile');
+        },
+      ),
+    ];
+
+    final body = IndexedStack(
       index: index,
-      data: TechnicianNavData(
-        jobsLabel: t(TechnicianKeys.technicianJobsTitle),
-        profileLabel: t(TechnicianKeys.technicianProfileTitle),
-        markLabel: t(TechnicianKeys.appTitle),
-      ),
-      onSelected: (next) {
-        if (next == index) {
-          return;
-        }
-        context.go(next == 1 ? '/profile' : '/jobs');
-      },
-      body: IndexedStack(
-        index: index,
-        children: const [TechnicianJobsCleanPage(), TechnicianProfilePage()],
-      ),
+      children: const [TechnicianBayPage(), TechnicianProfilePage()],
+    );
+
+    final wide = MediaQuery.sizeOf(context).width >= PitTokens.bpExpanded;
+    if (wide) {
+      return Scaffold(
+        backgroundColor: PitTokens.canvas,
+        body: Row(
+          children: [
+            PitRail(items: items),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: PitTokens.canvas,
+      body: body,
+      bottomNavigationBar: PitDock(items: items),
     );
   }
 }

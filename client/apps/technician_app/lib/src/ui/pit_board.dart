@@ -16,9 +16,9 @@ class PitCarTile extends StatelessWidget {
     required this.vehicle,
     required this.plate,
     required this.statusLabel,
+    required this.total,
     this.statusTone = PitTone.neutral,
     this.done = 0,
-    this.total = 30,
     this.customer,
     this.jobRef,
     this.progressText,
@@ -65,11 +65,14 @@ class PitCarTile extends StatelessWidget {
               ],
             ),
             SizedBox(height: pit.space.s12),
-            Text(
-              vehicle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: pit.type.page,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                vehicle,
+                maxLines: 3,
+                textAlign: TextAlign.start,
+                style: pit.type.page,
+              ),
             ),
             SizedBox(height: pit.space.s8),
             Wrap(
@@ -126,6 +129,8 @@ class PitCarTile extends StatelessWidget {
       );
     }
 
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
     return PitPress(
       onTap: onTap,
       semanticLabel: '$vehicle, $plate, $time, $statusLabel',
@@ -142,42 +147,56 @@ class PitCarTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    time,
-                    style: pit.type.title.copyWith(
-                      fontSize: _timeCompactSize,
-                      fontWeight: FontWeight.w800,
+            if (highScale) ...[
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  time,
+                  style: pit.type.title.copyWith(
+                    fontSize: _timeCompactSize,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              SizedBox(height: pit.space.s4),
+              PitStatus(label: statusLabel, tone: statusTone),
+            ] else
+              Row(
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      time,
+                      style: pit.type.title.copyWith(
+                        fontSize: _timeCompactSize,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: pit.space.s8),
-                Expanded(
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: PitStatus(label: statusLabel, tone: statusTone),
+                  SizedBox(width: pit.space.s8),
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: PitStatus(label: statusLabel, tone: statusTone),
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             SizedBox(height: pit.space.s8),
-            Text(
-              vehicle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: pit.type.title,
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                vehicle,
+                maxLines: 3,
+                textAlign: TextAlign.start,
+                style: pit.type.title,
+              ),
             ),
             SizedBox(height: pit.space.s8),
             PitPlate(plate: plate, dense: true),
             if (progressText != null) ...[
               SizedBox(height: pit.space.s8),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(progressText!, style: pit.type.meta),
-              ),
+              Text(progressText!, style: pit.type.meta),
             ],
           ],
         ),

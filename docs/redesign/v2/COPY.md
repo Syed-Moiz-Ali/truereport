@@ -5,6 +5,7 @@
 - **Numbers**: Always with a unit (`"12 of 30"`, `"3/5"`).
 - **Keys**: Reuse existing `TechnicianKeys` where the meaning is unchanged. New keys for J2/J4/J5 follow `technician*` naming and must be added to `technician_keys.dart`, server `en.json`, and server `ar.json` additively:
   - `bayTitle`, `bayLaterToday`, `bayDoneToday`, `bayLive`
+  - `technicianBayItemsOf`, `technicianBayDoneRow`, `technicianBayToStartLabel`, `technicianBayInProgressLabel`, `technicianBayDoneLabel`, `technicianBayLive`, `technicianBayNext`, `technicianBayJobsCount`, `technicianBayEmptyBody`
   - `sectionBoardTitle`, `sectionFraction`
   - `itemSheetEyebrow`, `itemSheetMoreOptions`, `itemSheetIssueDetails`, `itemSheetEvidence`, `itemSheetSaveNext`, `jobNextItem`
   Never rename or delete a key until the screen using it is replaced.

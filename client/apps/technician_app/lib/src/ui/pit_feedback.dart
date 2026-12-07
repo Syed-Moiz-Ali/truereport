@@ -73,8 +73,7 @@ class PitStatus extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
               style: pit.type.meta.copyWith(
                 fontSize: _fontSize,
                 color: fg,
