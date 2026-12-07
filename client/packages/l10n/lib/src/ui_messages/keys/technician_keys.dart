@@ -3127,4 +3127,103 @@ abstract final class TechnicianKeys {
   static const technicianSentForReview = UiMessageKey.technician(
     'technicianSentForReview',
   );
+  static const technicianSyncChange = UiMessageKey.technician(
+    'technicianSyncChange',
+  );
+  static const technicianSyncChanges = UiMessageKey.technician(
+    'technicianSyncChanges',
+  );
+  static const technicianSyncWaiting = UiMessageKey.technician(
+    'technicianSyncWaiting',
+  );
+  static const technicianSyncOldest = UiMessageKey.technician(
+    'technicianSyncOldest',
+  );
+  static const technicianSyncNow = UiMessageKey.technician(
+    'technicianSyncNow',
+  );
+  static const technicianSyncAllClear = UiMessageKey.technician(
+    'technicianSyncAllClear',
+  );
+  static const technicianConflictSingle = UiMessageKey.technician(
+    'technicianConflictSingle',
+  );
+  static const technicianSyncJobSingle = UiMessageKey.technician(
+    'technicianSyncJobSingle',
+  );
+  static const technicianSyncJobsCount = UiMessageKey.technician(
+    'technicianSyncJobsCount',
+  );
+  static const technicianConflictCounter = UiMessageKey.technician(
+    'technicianConflictCounter',
+  );
+  static const technicianSyncConflicts = UiMessageKey.technician(
+    'technicianSyncConflicts',
+  );
+  static const technicianSyncReview = UiMessageKey.technician(
+    'technicianSyncReview',
+  );
+  static const technicianSyncTypeInspection = UiMessageKey.technician(
+    'technicianSyncTypeInspection',
+  );
+  static const technicianSyncTypeEvidence = UiMessageKey.technician(
+    'technicianSyncTypeEvidence',
+  );
+  static const technicianSyncTypeVehicle = UiMessageKey.technician(
+    'technicianSyncTypeVehicle',
+  );
+  static const technicianSyncTypeCustomer = UiMessageKey.technician(
+    'technicianSyncTypeCustomer',
+  );
+  static const technicianSyncTypeConsent = UiMessageKey.technician(
+    'technicianSyncTypeConsent',
+  );
+  static const technicianSyncTypeSignature = UiMessageKey.technician(
+    'technicianSyncTypeSignature',
+  );
+  static const technicianSyncStateWaiting = UiMessageKey.technician(
+    'technicianSyncStateWaiting',
+  );
+  static const technicianSyncStateQueued = UiMessageKey.technician(
+    'technicianSyncStateQueued',
+  );
+  static const technicianSyncFailedOpen = UiMessageKey.technician(
+    'technicianSyncFailedOpen',
+  );
+  static const technicianSyncFailedRetry = UiMessageKey.technician(
+    'technicianSyncFailedRetry',
+  );
+  static const technicianSyncFailedBody = UiMessageKey.technician(
+    'technicianSyncFailedBody',
+  );
+  static const technicianConflictTitle = UiMessageKey.technician(
+    'technicianConflictTitle',
+  );
+  static const technicianConflictWorkshop = UiMessageKey.technician(
+    'technicianConflictWorkshop',
+  );
+  static const technicianConflictYours = UiMessageKey.technician(
+    'technicianConflictYours',
+  );
+  static const technicianConflictChanged = UiMessageKey.technician(
+    'technicianConflictChanged',
+  );
+  static const technicianConflictUseWorkshop = UiMessageKey.technician(
+    'technicianConflictUseWorkshop',
+  );
+  static const technicianConflictKeepMine = UiMessageKey.technician(
+    'technicianConflictKeepMine',
+  );
+  static const technicianConflictLater = UiMessageKey.technician(
+    'technicianConflictLater',
+  );
+  static const technicianConflictNext = UiMessageKey.technician(
+    'technicianConflictNext',
+  );
+  static const technicianConflictAlreadyResolved = UiMessageKey.technician(
+    'technicianConflictAlreadyResolved',
+  );
+  static const technicianConflictWorkshopNote = UiMessageKey.technician(
+    'technicianConflictWorkshopNote',
+  );
 }

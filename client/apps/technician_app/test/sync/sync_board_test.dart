@@ -1,202 +1,170 @@
-/// Presentational tests for the sync boards' non-data states.
-///
-/// Loading, error and replay are driven by flags the pages set, so they can be
-/// exercised without a backend or a fake sync service.
+/// Presentational tests for Pit Lane SyncView and ConflictView states.
 library;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:technician_app/src/features/sync/fieldwork/conflict_board.dart';
-import 'package:technician_app/src/features/sync/fieldwork/sync_board.dart';
-
-const _header = SyncHeaderData(
-  title: 'Sync',
-  subtitle: 'Omar Haddad',
-  stateLabel: 'Online',
-  stateTone: StatusTone.success,
-  stateIcon: Icons.cloud_done_outlined,
-);
-
-const _summary = SyncSummaryData(
-  eyebrow: 'Queued changes',
-  count: 3,
-  countLabel: '3 changes on this phone',
-  oldestLabel: '09:12',
-  hint: 'Saved safely.',
-);
-
-const _noChangesSummary = SyncSummaryData(
-  eyebrow: 'Queued changes',
-  count: 0,
-  countLabel: 'No changes waiting to sync',
-  hint: 'Saved safely.',
-);
-
-const _empty = SyncEmptyData(
-  title: 'No changes waiting to sync',
-  body: 'Everything on this phone has reached the server.',
-);
-
-const _footer = SyncFooterData(
-  hint: 'Saved safely.',
-  actionLabel: 'Sync now',
-  savedLabel: 'No changes waiting to sync',
-);
-
-Future<void> _pumpBoard(
-  WidgetTester tester,
-  Widget board, {
-  bool settle = true,
-}) async {
-  tester.view.physicalSize = const Size(390, 844) * 2;
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: AppScaffold(
-        backgroundColor: AppTheme.light.colorScheme.surfaceContainerLow,
-        body: board,
-      ),
-    ),
-  );
-  if (settle) {
-    await tester.pumpAndSettle();
-  } else {
-    await tester.pump();
-  }
-}
+import 'package:technician_app/src/features/sync/conflict_view.dart';
+import 'package:technician_app/src/features/sync/sync_format.dart';
+import 'package:technician_app/src/features/sync/sync_view.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
 void main() {
-  testWidgets('loading outbox is a shaped skeleton, not a spinner', (
+  testWidgets('SyncView renders loading skeleton and error with retry', (
     tester,
   ) async {
-    await _pumpBoard(
-      tester,
-      SyncBoard(
-        header: _header,
-        summary: _noChangesSummary,
-        empty: _empty,
-        footer: _footer,
-        loading: true,
-        replaying: false,
-        canSync: false,
-        onBack: () {},
-        onSync: () {},
-        onOpenConflict: (_) {},
-        onRetry: () {},
-        onRefresh: () async {},
-      ),
-      settle: false,
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.byType(LoadingSkeleton), findsWidgets);
-    expect(find.text('Sync now'), findsNothing);
-  });
+    var retried = 0;
 
-  testWidgets('outbox error keeps the top bar and retries', (tester) async {
-    var retried = false;
-    await _pumpBoard(
-      tester,
-      SyncBoard(
-        header: _header,
-        summary: _summary,
-        empty: _empty,
-        footer: _footer,
-        error: const SyncErrorData(
-          title: 'Something went wrong',
-          body: 'Something went wrong. Try again.',
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: SyncView(
+          title: 'Sync',
+          subtitle: '0 changes on this phone',
+          backTooltip: 'Back',
+          onBack: () {},
+          loading: true,
+          hasError: false,
+          errorTitle: 'Error',
+          errorBody: 'Try again.',
           retryLabel: 'Retry',
+          onRetryLoad: () => retried++,
+          totalCount: 0,
+          waitingLabel: 'Waiting to sync',
+          oldestLabel: null,
+          syncStatusLabel: 'Online',
+          syncStatusTone: PitTone.success,
+          syncNowLabel: 'Sync now',
+          canSync: false,
+          syncing: false,
+          onSyncNow: () {},
+          conflictsCount: 0,
+          conflictsMessage: '',
+          reviewLabel: 'Review',
+          onReviewConflicts: null,
+          groups: const [],
+          allClearMessage: 'Everything is synced',
+          backLabel: 'Back',
+          openItemLabel: 'Open item',
+          retryItemLabel: 'Retry',
         ),
-        loading: false,
-        replaying: false,
-        canSync: false,
-        onBack: () {},
-        onSync: () {},
-        onOpenConflict: (_) {},
-        onRetry: () => retried = true,
-        onRefresh: () async {},
       ),
     );
-    expect(tester.takeException(), isNull);
-    expect(find.text('Sync'), findsOneWidget);
-    expect(find.text('Something went wrong'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
-    expect(retried, isTrue);
-  });
+    expect(find.byType(PitSkeleton), findsWidgets);
 
-  testWidgets('replaying shows inline progress instead of the label', (
-    tester,
-  ) async {
-    await _pumpBoard(
-      tester,
-      SyncBoard(
-        header: _header,
-        summary: _summary,
-        empty: _empty,
-        footer: _footer,
-        loading: false,
-        replaying: true,
-        canSync: false,
-        onBack: () {},
-        onSync: () {},
-        onOpenConflict: (_) {},
-        onRetry: () {},
-        onRefresh: () async {},
-      ),
-      settle: false,
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Sync now'), findsNothing);
-  });
-
-  testWidgets('conflict skeleton and error keep the bar and retry', (
-    tester,
-  ) async {
-    await _pumpBoard(
-      tester,
-      ConflictBoard(
-        header: const ConflictHeaderData(
-          title: 'Sync conflict',
-          counterLabel: '1 / 2',
-        ),
-        actionLabel: 'Use the server version',
-        busy: false,
-        loading: true,
-        onBack: () {},
-        onUseServer: () {},
-        onRetry: () {},
-      ),
-      settle: false,
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.byType(LoadingSkeleton), findsWidgets);
-    expect(find.text('Use the server version'), findsNothing);
-
-    var retried = false;
-    await _pumpBoard(
-      tester,
-      ConflictBoard(
-        header: const ConflictHeaderData(title: 'Sync conflict'),
-        actionLabel: 'Use the server version',
-        busy: false,
-        loading: false,
-        error: const ConflictErrorData(
-          title: 'Something went wrong',
-          body: 'Something went wrong. Try again.',
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: SyncView(
+          title: 'Sync',
+          subtitle: '0 changes on this phone',
+          backTooltip: 'Back',
+          onBack: () {},
+          loading: false,
+          hasError: true,
+          errorTitle: 'Error',
+          errorBody: 'Try again.',
           retryLabel: 'Retry',
+          onRetryLoad: () => retried++,
+          totalCount: 0,
+          waitingLabel: 'Waiting to sync',
+          oldestLabel: null,
+          syncStatusLabel: 'Online',
+          syncStatusTone: PitTone.success,
+          syncNowLabel: 'Sync now',
+          canSync: false,
+          syncing: false,
+          onSyncNow: () {},
+          conflictsCount: 0,
+          conflictsMessage: '',
+          reviewLabel: 'Review',
+          onReviewConflicts: null,
+          groups: const [],
+          allClearMessage: 'Everything is synced',
+          backLabel: 'Back',
+          openItemLabel: 'Open item',
+          retryItemLabel: 'Retry',
         ),
-        onBack: () {},
-        onUseServer: () {},
-        onRetry: () => retried = true,
       ),
     );
-    expect(tester.takeException(), isNull);
-    expect(find.text('Something went wrong'), findsOneWidget);
+    expect(find.byType(PitError), findsOneWidget);
     await tester.tap(find.text('Retry'));
-    expect(retried, isTrue);
+    expect(retried, 1);
+  });
+
+  testWidgets('ConflictView renders loading skeleton and error with retry', (
+    tester,
+  ) async {
+    var retried = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: ConflictView(
+          title: 'Conflict',
+          backTooltip: 'Back',
+          onBack: () {},
+          loading: true,
+          hasError: false,
+          errorTitle: 'Error',
+          errorBody: 'Try again.',
+          retryLabel: 'Retry',
+          onRetryLoad: () => retried++,
+          alreadyResolved: false,
+          alreadyResolvedMessage: 'Resolved',
+          closeLabel: 'Close',
+          itemTitle: '',
+          subtitle: '',
+          vehicle: '',
+          plate: '',
+          changedLabel: 'Changed',
+          workshopTitle: "Workshop's version",
+          yoursTitle: 'Your version',
+          fields: const <HumanConflictField>[],
+          workshopNote: 'Replaced',
+          useWorkshopLabel: "Use the workshop's version",
+          laterLabel: 'Decide later',
+          onUseWorkshop: null,
+          onLater: () {},
+        ),
+      ),
+    );
+    expect(find.byType(PitSkeleton), findsWidgets);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: ConflictView(
+          title: 'Conflict',
+          backTooltip: 'Back',
+          onBack: () {},
+          loading: false,
+          hasError: true,
+          errorTitle: 'Error',
+          errorBody: 'Try again.',
+          retryLabel: 'Retry',
+          onRetryLoad: () => retried++,
+          alreadyResolved: false,
+          alreadyResolvedMessage: 'Resolved',
+          closeLabel: 'Close',
+          itemTitle: '',
+          subtitle: '',
+          vehicle: '',
+          plate: '',
+          changedLabel: 'Changed',
+          workshopTitle: "Workshop's version",
+          yoursTitle: 'Your version',
+          fields: const <HumanConflictField>[],
+          workshopNote: 'Replaced',
+          useWorkshopLabel: "Use the workshop's version",
+          laterLabel: 'Decide later',
+          onUseWorkshop: null,
+          onLater: () {},
+        ),
+      ),
+    );
+    expect(find.byType(PitError), findsOneWidget);
+    await tester.tap(find.text('Retry'));
+    expect(retried, 1);
   });
 }
