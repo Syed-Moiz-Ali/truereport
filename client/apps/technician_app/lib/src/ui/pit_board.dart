@@ -212,6 +212,7 @@ class PitSectionTile extends StatelessWidget {
     required this.total,
     this.selected = false,
     this.complete = false,
+    this.semanticLabel,
     this.onTap,
     super.key,
   });
@@ -221,6 +222,7 @@ class PitSectionTile extends StatelessWidget {
   final int total;
   final bool selected;
   final bool complete;
+  final String? semanticLabel;
   final VoidCallback? onTap;
 
   static const double _minHeight = 96;
@@ -235,7 +237,7 @@ class PitSectionTile extends StatelessWidget {
     return PitPress(
       onTap: onTap,
       selected: selected,
-      semanticLabel: '$title, $done of $total',
+      semanticLabel: semanticLabel ?? '$title, $done of $total',
       radius: pit.radius.card,
       child: Container(
         constraints: const BoxConstraints(minHeight: _minHeight),
@@ -318,6 +320,10 @@ class PitItemRow extends StatelessWidget {
     required this.status,
     this.current = false,
     this.safetyCritical = false,
+    this.showChevron = true,
+    this.statusSemanticLabel,
+    this.safetySemanticLabel,
+    this.currentBadgeLabel,
     this.onTap,
     super.key,
   });
@@ -327,6 +333,10 @@ class PitItemRow extends StatelessWidget {
   final PitItemStatus status;
   final bool current;
   final bool safetyCritical;
+  final bool showChevron;
+  final String? statusSemanticLabel;
+  final String? safetySemanticLabel;
+  final String? currentBadgeLabel;
   final VoidCallback? onTap;
 
   static const double _rowHeight = 64;
@@ -354,11 +364,21 @@ class PitItemRow extends StatelessWidget {
     };
 
     final indexText = index.toString().padLeft(2, '0');
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final badgeLabel = currentBadgeLabel ?? 'NEXT';
+    final safetyLabel = safetySemanticLabel ?? 'Safety critical';
+    final semanticParts = <String>[
+      indexText,
+      title,
+      if (safetyCritical) safetyLabel,
+      if (current) badgeLabel,
+      ?statusSemanticLabel,
+    ];
 
     return PitPress(
       onTap: onTap,
       selected: current,
-      semanticLabel: '$indexText $title',
+      semanticLabel: semanticParts.join(', '),
       radius: 0,
       child: Container(
         constraints: const BoxConstraints(minHeight: _rowHeight),
@@ -390,14 +410,14 @@ class PitItemRow extends StatelessWidget {
                   Flexible(
                     child: Text(
                       title,
-                      maxLines: 2,
+                      maxLines: highScale ? 3 : 2,
                       style: pit.type.body.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   if (safetyCritical) ...[
                     SizedBox(width: pit.space.s8),
                     Semantics(
-                      label: 'Safety critical',
+                      label: safetyLabel,
                       child: Icon(
                         Icons.warning_amber_rounded,
                         size: _safetyIconSize,
@@ -411,7 +431,7 @@ class PitItemRow extends StatelessWidget {
             if (current) ...[
               SizedBox(width: pit.space.s8),
               Text(
-                'NEXT',
+                badgeLabel,
                 style: pit.type.eyebrow.copyWith(
                   fontSize: _nextFontSize,
                   color: pit.colors.accent,
@@ -420,8 +440,10 @@ class PitItemRow extends StatelessWidget {
             ],
             SizedBox(width: pit.space.s8),
             Icon(icon, size: pit.space.s20, color: iconColor),
-            SizedBox(width: pit.space.s8),
-            Icon(Icons.chevron_right, size: pit.space.s20, color: pit.colors.ink2),
+            if (showChevron) ...[
+              SizedBox(width: pit.space.s8),
+              Icon(Icons.chevron_right, size: pit.space.s20, color: pit.colors.ink2),
+            ],
           ],
         ),
       ),
@@ -437,6 +459,8 @@ class PitDecisionSheet extends StatelessWidget {
     required this.child,
     required this.footer,
     this.scrollController,
+    this.heightFactor = _heightFactor,
+    this.wrapContent = false,
     super.key,
   });
 
@@ -446,6 +470,8 @@ class PitDecisionSheet extends StatelessWidget {
   final Widget child;
   final Widget footer;
   final ScrollController? scrollController;
+  final double heightFactor;
+  final bool wrapContent;
 
   static const double _scrimAlpha = 0.36;
   static const double _heightFactor = 0.90;
@@ -462,7 +488,7 @@ class PitDecisionSheet extends StatelessWidget {
       curve: pit.motion.enter,
       constraints: BoxConstraints(
         maxWidth: PitTokens.widthContent,
-        maxHeight: size.height * _heightFactor,
+        maxHeight: size.height * heightFactor,
       ),
       decoration: BoxDecoration(
         color: pit.colors.surface,
@@ -512,25 +538,47 @@ class PitDecisionSheet extends StatelessWidget {
               ),
             ),
             const PitDivider(),
-            Expanded(
-              child: SingleChildScrollView(
-                controller: scrollController,
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  pit.space.s20,
-                  pit.space.s16,
-                  pit.space.s20,
-                  pit.sizes.bottomBar + pit.space.s16,
+            if (wrapContent)
+              Flexible(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    pit.space.s20,
+                    pit.space.s16,
+                    pit.space.s20,
+                    pit.space.s20,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: pit.type.page),
+                      SizedBox(height: pit.space.s8),
+                      child,
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: pit.type.page),
-                    SizedBox(height: pit.space.s8),
-                    child,
-                  ],
+              )
+            else
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    pit.space.s20,
+                    pit.space.s16,
+                    pit.space.s20,
+                    pit.sizes.bottomBar + pit.space.s16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: pit.type.page),
+                      SizedBox(height: pit.space.s8),
+                      child,
+                    ],
+                  ),
                 ),
               ),
-            ),
             Container(
               width: double.infinity,
               padding: EdgeInsetsDirectional.all(pit.space.s16),

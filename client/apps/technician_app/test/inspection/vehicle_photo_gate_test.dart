@@ -17,7 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
-import 'package:technician_app/src/features/inspection/technician_workspace_page.dart';
+import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_api.dart';
@@ -280,7 +280,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: const TechnicianWorkspacePage(jobId: 'job-1'),
+          home: const TechnicianJobBoardPage(jobId: 'job-1'),
         ),
       ),
     );

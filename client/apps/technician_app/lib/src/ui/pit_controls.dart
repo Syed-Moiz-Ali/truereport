@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:technician_app/src/ui/pit_theme.dart';
 import 'package:technician_app/src/ui/pit_tokens.dart';
 
-enum PitButtonVariant { primary, tonal, ghost, danger, text }
+enum PitButtonVariant { primary, tonal, ghost, danger, dangerText, text }
 
 class PitPress extends StatefulWidget {
   const PitPress({
@@ -126,6 +126,11 @@ class PitButton extends StatelessWidget {
           pit.tones.pair(PitTone.danger).$2,
           pit.tones.pair(PitTone.danger).$1,
           pit.tones.pair(PitTone.danger).$1,
+        ),
+      PitButtonVariant.dangerText => (
+          pit.colors.canvas.withValues(alpha: 0),
+          enabled ? pit.tones.pair(PitTone.danger).$1 : pit.colors.ink3,
+          null,
         ),
       PitButtonVariant.text => (
           pit.colors.canvas.withValues(alpha: 0),

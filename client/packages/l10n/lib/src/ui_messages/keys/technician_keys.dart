@@ -2889,4 +2889,73 @@ abstract final class TechnicianKeys {
   static const wsWorkshopTemplates = UiMessageKey.technician(
     'wsWorkshopTemplates',
   );
+  static const technicianJobSections = UiMessageKey.technician(
+    'technicianJobSections',
+  );
+  static const technicianJobOpenNext = UiMessageKey.technician(
+    'technicianJobOpenNext',
+  );
+  static const technicianJobJumpNext = UiMessageKey.technician(
+    'technicianJobJumpNext',
+  );
+  static const technicianJobReviewSignOff = UiMessageKey.technician(
+    'technicianJobReviewSignOff',
+  );
+  static const technicianJobAllAnswered = UiMessageKey.technician(
+    'technicianJobAllAnswered',
+  );
+  static const technicianJobReadOnly = UiMessageKey.technician(
+    'technicianJobReadOnly',
+  );
+  static const technicianJobChangesRequested = UiMessageKey.technician(
+    'technicianJobChangesRequested',
+  );
+  static const technicianJobView = UiMessageKey.technician(
+    'technicianJobView',
+  );
+  static const technicianJobPendingSync = UiMessageKey.technician(
+    'technicianJobPendingSync',
+  );
+  static const technicianJobPhotoMissing = UiMessageKey.technician(
+    'technicianJobPhotoMissing',
+  );
+  static const technicianJobAddPhoto = UiMessageKey.technician(
+    'technicianJobAddPhoto',
+  );
+  static const technicianJobContinueWithoutPhoto = UiMessageKey.technician(
+    'technicianJobContinueWithoutPhoto',
+  );
+  static const technicianJobInvitationTitle = UiMessageKey.technician(
+    'technicianJobInvitationTitle',
+  );
+  static const technicianJobAccept = UiMessageKey.technician(
+    'technicianJobAccept',
+  );
+  static const technicianJobDecline = UiMessageKey.technician(
+    'technicianJobDecline',
+  );
+  static const technicianJobDeclineConfirm = UiMessageKey.technician(
+    'technicianJobDeclineConfirm',
+  );
+  static const technicianJobEmptySection = UiMessageKey.technician(
+    'technicianJobEmptySection',
+  );
+  static const technicianJobLoading = UiMessageKey.technician(
+    'technicianJobLoading',
+  );
+  static const technicianJobSummary = UiMessageKey.technician(
+    'technicianJobSummary',
+  );
+  static const technicianJobViewSummary = UiMessageKey.technician(
+    'technicianJobViewSummary',
+  );
+  static const technicianJobOpenNextItem = UiMessageKey.technician(
+    'technicianJobOpenNextItem',
+  );
+  static const technicianJobDeclineJob = UiMessageKey.technician(
+    'technicianJobDeclineJob',
+  );
+  static const technicianJobDeclineReasonRequired = UiMessageKey.technician(
+    'technicianJobDeclineReasonRequired',
+  );
 }

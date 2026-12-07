@@ -431,12 +431,13 @@ class PitJobHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final pit = context.pit;
     final compact = MediaQuery.sizeOf(context).width < PitTokens.bpMedium;
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final displayMeta = compact ? (compactMeta ?? meta) : meta;
 
     return Container(
       constraints: BoxConstraints(
         minHeight: pit.sizes.topBar,
-        maxHeight: _maxHeight,
+        maxHeight: (compact || highScale) ? double.infinity : _maxHeight,
       ),
       padding: EdgeInsetsDirectional.symmetric(
         horizontal: compact ? pit.space.s16 : 0,
@@ -461,30 +462,55 @@ class PitJobHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      vehicle,
-                      maxLines: 2,
-                      style: pit.type.title,
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        vehicle,
+                        maxLines: 2,
+                        textAlign: Directionality.of(context) == TextDirection.rtl
+                            ? TextAlign.right
+                            : TextAlign.left,
+                        style: pit.type.title,
+                      ),
                     ),
                     SizedBox(height: pit.space.s4),
-                    Row(
-                      children: [
-                        PitPlate(plate: plate, dense: true),
-                        if (displayMeta != null) ...[
-                          SizedBox(width: pit.space.s8),
-                          Flexible(
-                            child: Directionality(
+                    if (compact || highScale)
+                      Wrap(
+                        spacing: pit.space.s8,
+                        runSpacing: pit.space.s4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          PitPlate(plate: plate, dense: true),
+                          if (displayMeta != null)
+                            Directionality(
                               textDirection: TextDirection.ltr,
                               child: Text(
                                 displayMeta,
-                                maxLines: 1,
+                                maxLines: 2,
                                 style: pit.type.meta,
                               ),
                             ),
-                          ),
                         ],
-                      ],
-                    ),
+                      )
+                    else
+                      Row(
+                        children: [
+                          PitPlate(plate: plate, dense: true),
+                          if (displayMeta != null) ...[
+                            SizedBox(width: pit.space.s8),
+                            Flexible(
+                              child: Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  displayMeta,
+                                  maxLines: 1,
+                                  style: pit.type.meta,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                   ],
                 ),
               ),

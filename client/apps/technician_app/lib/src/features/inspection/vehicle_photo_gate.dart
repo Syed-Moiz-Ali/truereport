@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
@@ -9,6 +8,7 @@ import 'package:technician_app/src/features/inspection/evidence_capture_service.
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
 /// Full-surface cover-photo prompt, and the small affordances used once a
 /// photo already exists.
@@ -140,97 +140,113 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final colors = context.colors;
-    final spacing = context.spacing;
+    final pit = context.pit;
     return SingleChildScrollView(
       key: const Key('vehicle-photo-gate'),
-      padding: const EdgeInsetsDirectional.fromSTEB(20, 24, 20, 32),
+      padding: EdgeInsetsDirectional.all(pit.space.s16),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.photo_camera_front_outlined,
-                size: 56,
-                color: colors.onSurfaceVariant,
-              ),
-              SizedBox(height: spacing.md),
-              Text(
-                t(TechnicianKeys.vehiclePhotoTitle),
-                textAlign: TextAlign.center,
-                style: context.texts.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.4,
+          constraints: const BoxConstraints(maxWidth: PitTokens.widthForm),
+          child: PitCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: pit.colors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(pit.radius.card),
+                      border: Border.all(color: pit.colors.border),
+                    ),
+                    child: Icon(
+                      Icons.photo_camera_front_outlined,
+                      size: 32,
+                      color: pit.colors.ink2,
+                    ),
+                  ),
                 ),
-              ),
-              SizedBox(height: spacing.sm),
-              Text(
-                t(TechnicianKeys.vehiclePhotoBody),
-                textAlign: TextAlign.center,
-                style: context.texts.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              SizedBox(height: spacing.xl),
-              AppButton(
-                key: const Key('vehicle-photo-camera'),
-                label: t(TechnicianKeys.technicianCapturePhoto),
-                icon: Icons.photo_camera_outlined,
-                variant: AppButtonVariant.tonal,
-                expand: true,
-                onPressed: _busy ? null : () => _pick(EvidenceSource.camera),
-              ),
-              SizedBox(height: spacing.sm),
-              AppButton(
-                key: const Key('vehicle-photo-gallery'),
-                label: t(TechnicianKeys.photoSourceGallery),
-                icon: Icons.photo_library_outlined,
-                variant: AppButtonVariant.tonal,
-                expand: true,
-                onPressed: _busy ? null : () => _pick(EvidenceSource.file),
-              ),
-              if (_busy) ...[
-                SizedBox(height: spacing.lg),
-                LinearProgressIndicator(value: _progress),
-                SizedBox(height: spacing.xs),
+                SizedBox(height: pit.space.s16),
                 Text(
-                  t(TechnicianKeys.vehiclePhotoUploading),
+                  t(TechnicianKeys.vehiclePhotoTitle),
                   textAlign: TextAlign.center,
-                  style: context.texts.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: pit.type.page,
                 ),
-              ],
-              if (_error != null) ...[
-                SizedBox(height: spacing.lg),
+                SizedBox(height: pit.space.s8),
                 Text(
-                  _error!,
+                  t(TechnicianKeys.vehiclePhotoBody),
                   textAlign: TextAlign.center,
-                  style: context.texts.bodyMedium?.copyWith(
-                    color: colors.error,
-                  ),
+                  style: pit.type.bodySm.copyWith(color: pit.colors.ink2),
                 ),
-                SizedBox(height: spacing.sm),
-                if (_pending != null)
-                  AppButton(
-                    key: const Key('vehicle-photo-retry'),
-                    label: t(TechnicianKeys.technicianRetryUpload),
-                    icon: Icons.refresh,
-                    variant: AppButtonVariant.tonal,
-                    expand: true,
-                    onPressed: _busy ? null : () => _upload(_pending!),
-                  ),
-                if (widget.onContinueWithoutPhoto != null)
-                  TextButton(
+                SizedBox(height: pit.space.s20),
+                PitButton(
+                  key: const Key('vehicle-photo-camera'),
+                  label: t(TechnicianKeys.technicianCapturePhoto),
+                  icon: Icons.photo_camera_outlined,
+                  expand: true,
+                  onPressed: _busy ? null : () => _pick(EvidenceSource.camera),
+                ),
+                SizedBox(height: pit.space.s12),
+                PitButton(
+                  key: const Key('vehicle-photo-gallery'),
+                  label: t(TechnicianKeys.photoSourceGallery),
+                  icon: Icons.photo_library_outlined,
+                  variant: PitButtonVariant.tonal,
+                  expand: true,
+                  onPressed: _busy ? null : () => _pick(EvidenceSource.file),
+                ),
+                if (widget.onContinueWithoutPhoto != null) ...[
+                  SizedBox(height: pit.space.s12),
+                  PitButton(
                     key: const Key('vehicle-photo-continue'),
+                    label: t(TechnicianKeys.technicianJobContinueWithoutPhoto),
+                    variant: PitButtonVariant.text,
+                    expand: true,
                     onPressed: _busy ? null : widget.onContinueWithoutPhoto,
-                    child: Text(t(TechnicianKeys.vehiclePhotoContinueWithout)),
                   ),
+                ],
+                if (_busy) ...[
+                  SizedBox(height: pit.space.s16),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(pit.radius.pill),
+                    child: LinearProgressIndicator(
+                      value: _progress,
+                      minHeight: 6,
+                      backgroundColor: pit.colors.surfaceSunken,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        pit.colors.accent,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: pit.space.s8),
+                  Text(
+                    t(TechnicianKeys.vehiclePhotoUploading),
+                    textAlign: TextAlign.center,
+                    style: pit.type.meta,
+                  ),
+                ],
+                if (_error != null) ...[
+                  SizedBox(height: pit.space.s16),
+                  PitNote(
+                    tone: PitTone.danger,
+                    icon: Icons.error_outline,
+                    message: _error!,
+                  ),
+                  SizedBox(height: pit.space.s12),
+                  if (_pending != null)
+                    PitButton(
+                      key: const Key('vehicle-photo-retry'),
+                      label: t(TechnicianKeys.technicianRetryUpload),
+                      icon: Icons.refresh,
+                      variant: PitButtonVariant.tonal,
+                      expand: true,
+                      onPressed: _busy ? null : () => _upload(_pending!),
+                    ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -246,46 +262,35 @@ class VehiclePhotoBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final colors = context.colors;
-    final spacing = context.spacing;
+    final pit = context.pit;
     return Container(
       key: const Key('vehicle-photo-banner'),
-      padding: EdgeInsetsDirectional.all(spacing.md),
+      padding: EdgeInsetsDirectional.all(pit.space.s12),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.outlineVariant),
+        color: pit.colors.surfaceMuted,
+        borderRadius: BorderRadius.circular(pit.radius.card),
+        border: Border.all(color: pit.colors.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      child: Row(
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.add_a_photo_outlined,
-                size: 18,
-                color: colors.onSurfaceVariant,
-              ),
-              SizedBox(width: spacing.sm),
-              Expanded(
-                child: Text(
-                  t(TechnicianKeys.vehiclePhotoBanner),
-                  style: context.texts.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
+          Icon(
+            Icons.add_a_photo_outlined,
+            size: pit.space.s20,
+            color: pit.colors.ink2,
           ),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              key: const Key('vehicle-photo-banner-add'),
-              onPressed: onAdd,
-              child: Text(t(TechnicianKeys.vehiclePhotoAdd)),
+          SizedBox(width: pit.space.s12),
+          Expanded(
+            child: Text(
+              t(TechnicianKeys.technicianJobPhotoMissing),
+              style: pit.type.bodySm.copyWith(color: pit.colors.ink2),
             ),
+          ),
+          SizedBox(width: pit.space.s8),
+          PitButton(
+            key: const Key('vehicle-photo-banner-add'),
+            label: t(TechnicianKeys.technicianJobAddPhoto),
+            variant: PitButtonVariant.tonal,
+            onPressed: onAdd,
           ),
         ],
       ),
@@ -307,8 +312,8 @@ class VehiclePhotoThumb extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
+    final pit = context.pit;
     final bytes = ref.watch(vehiclePhotoContentProvider(jobId)).asData?.value;
-    final colors = context.colors;
     return Semantics(
       button: true,
       label: t(TechnicianKeys.vehiclePhotoRetake),
@@ -317,7 +322,7 @@ class VehiclePhotoThumb extends ConsumerWidget {
         child: InkWell(
           key: const Key('vehicle-photo-retake'),
           onTap: onRetake,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(pit.radius.control),
           child: SizedBox(
             width: 44,
             height: 44,
@@ -325,14 +330,14 @@ class VehiclePhotoThumb extends ConsumerWidget {
               children: [
                 Positioned.fill(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: bytes == null
+                    borderRadius: BorderRadius.circular(pit.radius.control),
+                    child: (bytes == null || bytes.isEmpty)
                         ? ColoredBox(
-                            color: colors.surfaceContainerHighest,
+                            color: pit.colors.surfaceMuted,
                             child: Icon(
                               Icons.photo_camera_front_outlined,
                               size: 20,
-                              color: colors.onSurfaceVariant,
+                              color: pit.colors.ink2,
                             ),
                           )
                         : Image.memory(
@@ -342,21 +347,21 @@ class VehiclePhotoThumb extends ConsumerWidget {
                           ),
                   ),
                 ),
-                Positioned(
-                  right: 0,
+                PositionedDirectional(
+                  end: 0,
                   bottom: 0,
                   child: Container(
                     width: 18,
                     height: 18,
                     decoration: BoxDecoration(
-                      color: colors.surface,
+                      color: pit.colors.surface,
                       shape: BoxShape.circle,
-                      border: Border.all(color: colors.outlineVariant),
+                      border: Border.all(color: pit.colors.border),
                     ),
                     child: Icon(
                       Icons.refresh,
                       size: 12,
-                      color: colors.onSurfaceVariant,
+                      color: pit.colors.ink2,
                     ),
                   ),
                 ),

@@ -8,8 +8,7 @@ import 'package:l10n/ui_strings.dart';
 
 import 'features/auth/signin/technician_sign_in_page.dart';
 import 'features/inspection/assessment_screen.dart';
-
-import 'package:technician_app/src/features/inspection/technician_workspace_page.dart';
+import 'features/inspection/job_board_page.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
 import 'package:technician_app/src/features/shell/technician_shell.dart';
@@ -105,7 +104,7 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/jobs/:id',
         builder: (context, state) =>
-            TechnicianWorkspacePage(jobId: state.pathParameters['id']!),
+            TechnicianJobBoardPage(jobId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/jobs/:id/items/:itemCode',

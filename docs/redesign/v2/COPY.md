@@ -9,6 +9,7 @@
   - `sectionBoardTitle`, `sectionFraction`
   - `itemSheetEyebrow`, `itemSheetMoreOptions`, `itemSheetIssueDetails`, `itemSheetEvidence`, `itemSheetSaveNext`, `jobNextItem`
   - `technicianSignInOffline`, `technicianSignInAccessLine`, `technicianSignInProofInspections`, `technicianSignInProofOffline`, `technicianSignInProofVerified`, `technicianSignInUnsupportedStep`
+  - `technicianJobSections`, `technicianJobOpenNext`, `technicianJobJumpNext`, `technicianJobReviewSignOff`, `technicianJobAllAnswered`, `technicianJobReadOnly`, `technicianJobChangesRequested`, `technicianJobView`, `technicianJobPendingSync`, `technicianJobPhotoMissing`, `technicianJobAddPhoto`, `technicianJobContinueWithoutPhoto`, `technicianJobInvitationTitle`, `technicianJobAccept`, `technicianJobDecline`, `technicianJobDeclineConfirm`, `technicianJobEmptySection`, `technicianJobLoading`, `technicianJobSummary`, `technicianJobViewSummary`, `technicianJobOpenNextItem`, `technicianJobDeclineJob`, `technicianJobDeclineReasonRequired`
   Never rename or delete a key until the screen using it is replaced.
 - **Formats**:
   - Time: `"09:00"`, `"Today, 1:00 PM"`, `"Wed 12 Mar"`, `"2h ago"`
