@@ -3015,4 +3015,19 @@ abstract final class TechnicianKeys {
   static const technicianItemMoreDocsRequired = UiMessageKey.technician(
     'technicianItemMoreDocsRequired',
   );
+  static const technicianEvidenceCaptionOptional = UiMessageKey.technician(
+    'technicianEvidenceCaptionOptional',
+  );
+  static const technicianEvidenceChooseGallery = UiMessageKey.technician(
+    'technicianEvidenceChooseGallery',
+  );
+  static const technicianEvidenceChooseFile = UiMessageKey.technician(
+    'technicianEvidenceChooseFile',
+  );
+  static const technicianEvidenceTakePhoto = UiMessageKey.technician(
+    'technicianEvidenceTakePhoto',
+  );
+  static const technicianEvidenceRecordVideo = UiMessageKey.technician(
+    'technicianEvidenceRecordVideo',
+  );
 }

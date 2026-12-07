@@ -20,6 +20,17 @@ const Map<String, String> _bundle = <String, String>{
   'technicianEvidenceStateQueued': 'Queued',
   'technicianEvidenceStateFailed': 'Failed',
   'technicianDeleteEvidence': 'Delete evidence',
+  'technicianItemEvidenceTitle': 'Photos & video',
+  'technicianItemEvidenceCount': '{have} of {need} required',
+  'technicianItemAddPhoto': 'Add photo',
+  'technicianItemAddVideo': 'Add video',
+  'technicianItemAddDocument': 'Add document',
+  'technicianItemMorePhotosRequired': 'At least {count} more photo is required',
+  'technicianItemMoreVideosRequired': 'At least {count} more video is required',
+  'technicianItemMoreDocsRequired': 'At least {count} more document is required',
+  'technicianRetryUpload': 'Retry upload',
+  'technicianEvidenceFailed': 'Upload failed',
+  'cancel': 'Cancel',
 };
 
 Evidence _evidence({
@@ -268,6 +279,190 @@ void main() {
       );
 
       expect(find.byType(Image), findsOneWidget);
+    });
+  });
+
+  group('ItemEvidenceSection', () {
+    Future<void> pumpSection(
+      WidgetTester tester, {
+      int photos = 0,
+      int minPhotos = 1,
+      int videos = 0,
+      int minVideos = 1,
+      int documents = 0,
+      int minDocuments = 0,
+      VoidCallback? onCaptureDocument,
+      bool interactive = true,
+      bool busy = false,
+      double? progress,
+      String? progressLabel,
+      VoidCallback? onCancel,
+      bool failed = false,
+      VoidCallback? onRetry,
+      String? error,
+      bool queued = false,
+      Widget? strip,
+      double textScale = 1.0,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: 358,
+                child: ItemEvidenceSection(
+                  photos: photos,
+                  minPhotos: minPhotos,
+                  videos: videos,
+                  minVideos: minVideos,
+                  documents: documents,
+                  minDocuments: minDocuments,
+                  onCapturePhoto: () {},
+                  onCaptureVideo: () {},
+                  onCaptureDocument: onCaptureDocument,
+                  interactive: interactive,
+                  busy: busy,
+                  progress: progress,
+                  progressLabel: progressLabel,
+                  onCancel: onCancel,
+                  failed: failed,
+                  onRetry: onRetry,
+                  error: error,
+                  queued: queued,
+                  strip: strip,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows Add document when required and hides count when need is 0', (
+      tester,
+    ) async {
+      await pumpSection(
+        tester,
+        photos: 1,
+        minPhotos: 1,
+        videos: 0,
+        minVideos: 1,
+        documents: 0,
+        minDocuments: 1,
+        onCaptureDocument: () {},
+      );
+
+      expect(find.text('1 of 3 required'), findsOneWidget);
+      expect(find.byKey(const Key('item-evidence-add-photo')), findsOneWidget);
+      expect(find.byKey(const Key('item-evidence-add-video')), findsOneWidget);
+      expect(find.byKey(const Key('item-evidence-add-document')), findsOneWidget);
+      expect(
+        find.text(
+          'At least 1 more video is required\nAt least 1 more document is required',
+        ),
+        findsOneWidget,
+      );
+
+      await pumpSection(
+        tester,
+        photos: 0,
+        minPhotos: 0,
+        videos: 0,
+        minVideos: 0,
+        documents: 0,
+        minDocuments: 0,
+      );
+      expect(find.textContaining('required'), findsNothing);
+      expect(find.byKey(const Key('item-evidence-add-document')), findsNothing);
+    });
+
+    testWidgets('busy, queued, and failed states wire cancel and retry callbacks', (
+      tester,
+    ) async {
+      var cancelled = false;
+      await pumpSection(
+        tester,
+        busy: true,
+        progress: 0.45,
+        progressLabel: 'Uploading Photo',
+        onCancel: () => cancelled = true,
+      );
+      expect(find.text('Uploading Photo'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('item-evidence-cancel')));
+      await tester.pump();
+      expect(cancelled, isTrue);
+
+      var retried = false;
+      await pumpSection(
+        tester,
+        failed: true,
+        error: 'Upload timed out',
+        onRetry: () => retried = true,
+        queued: true,
+      );
+      expect(find.text('Upload timed out'), findsOneWidget);
+      expect(find.text('Queued'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('item-evidence-retry')));
+      await tester.pump();
+      expect(retried, isTrue);
+    });
+
+    testWidgets('read-only hides add tiles and shows missing note when unsatisfied', (
+      tester,
+    ) async {
+      await pumpSection(
+        tester,
+        photos: 0,
+        minPhotos: 1,
+        videos: 1,
+        minVideos: 1,
+        interactive: false,
+        strip: ItemEvidenceStrip(
+          items: [_evidence(type: 'DOCUMENT', id: 'ev-doc')],
+          upload: const EvidenceUploadState(),
+          uploadingSha: null,
+          failedSha: null,
+          interactive: false,
+          onOpen: (_) {},
+          onDelete: (_) {},
+          loadBytes: (_) async => null,
+        ),
+      );
+
+      expect(find.byKey(const Key('item-evidence-add-photo')), findsNothing);
+      expect(find.byKey(const Key('item-evidence-add-video')), findsNothing);
+      expect(find.byKey(const ValueKey<String>('evidence-delete-ev-doc')), findsNothing);
+      expect(find.text('VIDEO'), findsNothing);
+      expect(find.text('MP4'), findsOneWidget);
+      expect(find.text('At least 1 more photo is required'), findsOneWidget);
+    });
+
+    testWidgets('200% text scale renders document tile and summary without overflow', (
+      tester,
+    ) async {
+      await pumpSection(
+        tester,
+        photos: 0,
+        minPhotos: 1,
+        videos: 0,
+        minVideos: 1,
+        documents: 0,
+        minDocuments: 1,
+        onCaptureDocument: () {},
+        textScale: 2.0,
+      );
+
+      expect(find.byKey(const Key('item-evidence-add-document')), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

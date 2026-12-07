@@ -76,4 +76,35 @@ void main() {
       expect(checkBytes(maxVideoBytes + 1), EvidenceValidationFailure.tooLarge);
     });
   });
+
+  group('document MIME and size rules', () {
+    EvidenceValidationFailure? checkDoc({
+      String mime = 'application/pdf',
+      int bytes = 1024,
+      String source = 'FILE',
+    }) => validateEvidenceMetadata(
+      type: 'DOCUMENT',
+      mime: mime,
+      bytes: bytes,
+      sha256: 'a' * 64,
+      captureSource: source,
+    );
+
+    test('accepts PDF and image document mimes up to 20 MiB', () {
+      expect(checkDoc(mime: 'application/pdf'), isNull);
+      expect(checkDoc(mime: 'image/png'), isNull);
+      expect(checkDoc(mime: 'image/jpeg', bytes: maxDocumentBytes), isNull);
+    });
+
+    test('rejects unsupported document MIME and oversize documents', () {
+      expect(
+        checkDoc(mime: 'text/plain'),
+        EvidenceValidationFailure.unsupportedDocumentType,
+      );
+      expect(
+        checkDoc(bytes: maxDocumentBytes + 1),
+        EvidenceValidationFailure.tooLarge,
+      );
+    });
+  });
 }

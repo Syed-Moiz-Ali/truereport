@@ -1389,7 +1389,7 @@
   "technicianItemLoadFailed": "We could not load this item. Check your connection and try again.",
   "technicianItemNotFoundTitle": "Item not found",
   "technicianItemNotFound": "This item is no longer in the checklist. Go back and pick another item.",
-  "technicianVideoWindow": "Record 15-30 seconds.",
+  "technicianVideoWindow": "5–10.5 seconds, up to 15 MB",
   "technicianPhotoGuide": "Use the camera at 640 x 480 or larger.",
   "technicianDocumentGuide": "PDF, JPEG, PNG, HEIC, HEIF or WebP, up to 20 MB.",
   "technicianChooseSource": "Choose source",
@@ -1551,5 +1551,10 @@
   "technicianItemAddDocument": "Add document",
   "technicianItemMorePhotosRequired": "At least {count} more photo is required",
   "technicianItemMoreVideosRequired": "At least {count} more video is required",
-  "technicianItemMoreDocsRequired": "At least {count} more document is required"
+  "technicianItemMoreDocsRequired": "At least {count} more document is required",
+  "technicianEvidenceCaptionOptional": "Caption (optional)",
+  "technicianEvidenceChooseGallery": "Choose from gallery",
+  "technicianEvidenceChooseFile": "Choose file",
+  "technicianEvidenceTakePhoto": "Take photo",
+  "technicianEvidenceRecordVideo": "Record video"
 }

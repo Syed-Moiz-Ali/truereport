@@ -607,13 +607,47 @@ class _EvidenceTileState extends State<_EvidenceTile> {
                     border: Border.all(color: pit.colors.border),
                   ),
                   child: _bytesFuture == null
-                      ? Center(
-                          child: Icon(
-                            typeIcon,
-                            size: pit.space.s24,
-                            color: pit.colors.ink2,
-                          ),
-                        )
+                      ? widget.item.isDocument
+                            ? ExcludeSemantics(
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: pit.space.s4,
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        typeIcon,
+                                        size: pit.space.s24,
+                                        color: pit.colors.ink2,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: Text(
+                                          _documentShortName(widget.item),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: pit.type.meta.copyWith(
+                                            fontSize: 10.5,
+                                            color: pit.colors.ink,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : Center(
+                                child: Icon(
+                                  typeIcon,
+                                  size: pit.space.s24,
+                                  color: pit.colors.ink2,
+                                ),
+                              )
                       : FutureBuilder<Uint8List?>(
                           future: _bytesFuture,
                           builder: (context, snapshot) {
@@ -716,6 +750,13 @@ class _EvidenceTileState extends State<_EvidenceTile> {
         ],
       ),
     );
+  }
+
+  String _documentShortName(Evidence item) {
+    final mime = (item.mime ?? '').trim();
+    final parts = mime.split('/');
+    final subtype = parts.length > 1 ? parts.last.trim() : mime;
+    return subtype.isEmpty ? 'FILE' : subtype.toUpperCase();
   }
 
   String _formatDuration(int ms) {
@@ -914,12 +955,12 @@ class ItemEvidenceSection extends StatelessWidget {
             message: t(TechnicianKeys.technicianEvidenceStateQueued),
           ),
         ],
-        if (!_satisfied && interactive && missingParts.isNotEmpty) ...[
+        if (!_satisfied && missingParts.isNotEmpty) ...[
           SizedBox(height: pit.space.s12),
           PitNote(
             tone: PitTone.warning,
             icon: Icons.warning_amber_rounded,
-            message: missingParts.join(' · '),
+            message: missingParts.join('\n'),
           ),
         ],
       ],
@@ -963,10 +1004,9 @@ class _CaptureTile extends StatelessWidget {
             Text(
               label,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: pit.type.meta.copyWith(
-                fontSize: 11,
+                fontSize: 11.5,
                 color: pit.colors.ink,
                 fontWeight: FontWeight.w600,
               ),

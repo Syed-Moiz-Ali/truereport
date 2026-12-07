@@ -73,6 +73,14 @@ const _bundle = <String, String>{
   'technicianRetryUpload': 'Retry upload',
   'technicianDeleteEvidence': 'Delete evidence',
   'technicianDeleteEvidenceBody': 'Remove this evidence?',
+  'technicianEvidence': 'Evidence',
+  'technicianPhotoGuide': 'Use the camera at 640 x 480 or larger.',
+  'technicianVideoWindow': '5–10.5 seconds, up to 15 MB',
+  'technicianDocumentGuide': 'PDF, JPEG, PNG, HEIC, HEIF or WebP, up to 20 MB.',
+  'technicianEvidenceTakePhoto': 'Take photo',
+  'technicianEvidenceRecordVideo': 'Record video',
+  'technicianEvidenceChooseGallery': 'Choose from gallery',
+  'technicianEvidenceChooseFile': 'Choose file',
   'technicianMarkDamage': 'Mark damage on this photo?',
   'technicianMarkDamageAction': 'Mark damage',
   'technicianKeepAsIs': 'Keep as is',
@@ -181,20 +189,33 @@ class _FakeApi implements TechnicianApi {
 class _FakeCapture implements EvidenceCaptureService {
   _FakeCapture();
 
+  final List<EvidenceSource> photoSources = [];
+  final List<EvidenceSource> videoSources = [];
+  int documentPicks = 0;
+
   @override
   Future<CapturedEvidence?> capturePhoto({
     EvidenceSource source = EvidenceSource.camera,
-  }) async => null;
+  }) async {
+    photoSources.add(source);
+    return null;
+  }
 
   @override
   Future<CapturedEvidence?> recordVideo({
     bool capturePoster = true,
     Iterable<String> existingSha256 = const [],
     EvidenceSource source = EvidenceSource.camera,
-  }) async => null;
+  }) async {
+    videoSources.add(source);
+    return null;
+  }
 
   @override
-  Future<CapturedEvidence?> pickDocument() async => null;
+  Future<CapturedEvidence?> pickDocument() async {
+    documentPicks += 1;
+    return null;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -256,6 +277,7 @@ ChecklistItem _richItem({
   bool allowFreeTextNote = true,
   int minNotes = 0,
   int minPhotos = 0,
+  String? requiredEvidenceType,
   List<MeasurementBand> measurementBands = const [],
   List<ScoreBand> scoreBands = const [],
   List<IssueField> issueFields = const [],
@@ -285,7 +307,7 @@ ChecklistItem _richItem({
         minPhotos: minPhotos,
         minVideos: 0,
         minNotesChars: minNotes,
-        requiredEvidenceType: null,
+        requiredEvidenceType: requiredEvidenceType,
       ),
     ],
     resultOptions: const [
@@ -1619,5 +1641,162 @@ void main() {
     );
     expect(pill.tone, PitTone.danger);
     expect(find.text('Defect found'), findsOneWidget);
+  });
+
+  testWidgets('document requirement blocks save until DOCUMENT added and hides tile when not required', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final api = _FakeApi();
+    final docItem = _richItem(
+      code: 'item-1',
+      requiredEvidenceType: 'DOCUMENT',
+    );
+    final checklist = _buildChecklist(customItems: [docItem]);
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        evidence: [
+          _evidence('PHOTO', 'ev-1'),
+          _evidence('PHOTO', 'ev-2'),
+          _evidence('VIDEO', 'ev-3'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('item-evidence-add-document')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 of 4 required'), findsOneWidget);
+    expect(find.byKey(const Key('item-evidence-add-document')), findsOneWidget);
+    expect(find.text('At least 1 more document is required'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('item-sheet-primary')));
+    await tester.pumpAndSettle();
+    expect(api.saves, isEmpty);
+    expect(find.byKey(const Key('item-sheet-error-note')), findsOneWidget);
+
+    // Mount again with DOCUMENT present -> save succeeds.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        evidence: [
+          _evidence('PHOTO', 'ev-1'),
+          _evidence('PHOTO', 'ev-2'),
+          _evidence('VIDEO', 'ev-3'),
+          _evidence('DOCUMENT', 'ev-4'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 of 4 required'), findsOneWidget);
+    expect(api.saves, hasLength(1));
+  });
+
+  testWidgets('Add photo opens source sheet; Take photo/Gallery/Cancel drive service', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final capture = _FakeCapture();
+    final checklist = _buildChecklist(customItems: [_richItem(code: 'item-1')]);
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        capture: capture,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final addPhoto = find.byKey(const Key('item-evidence-add-photo'));
+    await tester.ensureVisible(addPhoto);
+    await tester.tap(addPhoto);
+    await tester.pumpAndSettle();
+
+    // Sheet is open; service has not been called yet.
+    expect(find.text('Take photo'), findsOneWidget);
+    expect(find.text('Choose from gallery'), findsOneWidget);
+    expect(capture.photoSources, isEmpty);
+
+    await tester.tap(find.byKey(const Key('evidence-capture-camera')));
+    await tester.pumpAndSettle();
+    expect(capture.photoSources, [EvidenceSource.camera]);
+
+    await tester.tap(addPhoto);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('evidence-capture-files')));
+    await tester.pumpAndSettle();
+    expect(capture.photoSources, [EvidenceSource.camera, EvidenceSource.file]);
+
+    await tester.tap(addPhoto);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('evidence-capture-cancel')));
+    await tester.pumpAndSettle();
+    expect(capture.photoSources, hasLength(2));
+  });
+
+  testWidgets('Add document opens Choose file sheet and triggers pickDocument', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final capture = _FakeCapture();
+    final checklist = _buildChecklist(
+      customItems: [_richItem(code: 'item-1', requiredEvidenceType: 'DOCUMENT')],
+    );
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        capture: capture,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
+    await tester.pumpAndSettle();
+
+    final addDoc = find.byKey(const Key('item-evidence-add-document'));
+    await tester.ensureVisible(addDoc);
+    await tester.tap(addDoc);
+    await tester.pumpAndSettle();
+
+    expect(capture.documentPicks, 0);
+    await tester.tap(find.byKey(const Key('evidence-capture-document')));
+    await tester.pumpAndSettle();
+    expect(capture.documentPicks, 1);
   });
 }

@@ -9,6 +9,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
+import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart';
@@ -988,9 +989,20 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     return values;
   }
 
-  Future<void> _captureDirect(String type) async {
+  Future<void> _captureEvidence(
+    String type,
+    List<ReferenceRecord> evidenceTypes,
+  ) async {
     final t = UiStrings.of(context);
     if (_queue.isBusy) {
+      return;
+    }
+    final request = await showEvidenceCaptureSheet(
+      context,
+      evidenceTypes: evidenceTypes,
+      evidenceType: type,
+    );
+    if (!mounted || request == null) {
       return;
     }
     setState(() {
@@ -1001,8 +1013,11 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     try {
       final existing = await _existingSha256();
       final CapturedEvidence? captured = switch (type) {
-        'PHOTO' => await _service.capturePhoto(),
-        'VIDEO' => await _service.recordVideo(existingSha256: existing),
+        'PHOTO' => await _service.capturePhoto(source: request.source),
+        'VIDEO' => await _service.recordVideo(
+          source: request.source,
+          existingSha256: existing,
+        ),
         _ => await _service.pickDocument(),
       };
       if (captured == null) {
@@ -1259,10 +1274,12 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
               onDelete: _confirmDeleteEvidence,
               loadBytes: _evidenceBytes,
             ),
-      onCapturePhoto: () => _captureDirect('PHOTO'),
-      onCaptureVideo: () => _captureDirect('VIDEO'),
+      onCapturePhoto: () =>
+          _captureEvidence('PHOTO', evidenceTypes ?? const []),
+      onCaptureVideo: () =>
+          _captureEvidence('VIDEO', evidenceTypes ?? const []),
       onCaptureDocument: requirement.requiresDocument
-          ? () => _captureDirect('DOCUMENT')
+          ? () => _captureEvidence('DOCUMENT', evidenceTypes ?? const [])
           : null,
       interactive: !readOnly,
       busy: _queue.isBusy,

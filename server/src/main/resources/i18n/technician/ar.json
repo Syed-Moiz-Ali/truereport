@@ -1296,7 +1296,7 @@
   "technicianVideoTooLong" : "يجب أن يكون الفيديو 10 ثوان أو أقل.",
   "technicianVideoTooShort" : "يجب أن يكون الفيديو على الأقل 5 ثواني.",
   "technicianVideoTypeUnsupported" : "ولا يدعم هذا النموذج الفيديوي. إستعملْ MP4، ويب إم أو MOV.",
-  "technicianVideoWindow" : "التسجيل 15-30 ثانية.",
+  "technicianVideoWindow" : "٥ إلى ١٠٫٥ ثوانٍ، بحد أقصى ١٥ ميجابايت",
   "technicianVin" : "VIN",
   "technicianVinChassis" : "VIN / Chassis",
   "technicianVinCopied" : "VIN نسخ",
@@ -1537,5 +1537,10 @@
   "technicianItemAddDocument" : "إضافة مستند",
   "technicianItemMorePhotosRequired" : "مطلوب صورة إضافية واحدة على الأقل ({count})",
   "technicianItemMoreVideosRequired" : "مطلوب فيديو إضافي ({count})",
-  "technicianItemMoreDocsRequired" : "مطلوب مستند إضافي ({count})"
+  "technicianItemMoreDocsRequired" : "مطلوب مستند إضافي ({count})",
+  "technicianEvidenceCaptionOptional" : "تعليق (اختياري)",
+  "technicianEvidenceChooseGallery" : "اختيار من المعرض",
+  "technicianEvidenceChooseFile" : "اختيار ملف",
+  "technicianEvidenceTakePhoto" : "التقاط صورة",
+  "technicianEvidenceRecordVideo" : "تسجيل فيديو"
 }
