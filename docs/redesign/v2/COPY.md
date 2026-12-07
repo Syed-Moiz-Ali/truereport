@@ -1,0 +1,19 @@
+# Pit Lane — Copy & Localization Contract (Bay Board)
+
+- **Tone**: Plain, specific, human, active voice, user's words. No marketing inside tools.
+- **Vocabulary**: Bay, Live, Later today, Done today, Sections, Item, Result, Evidence, More options, Handover, Sync queue, Conflict.
+- **Numbers**: Always with a unit (`"12 of 30"`, `"3/5"`).
+- **Keys**: Reuse existing `TechnicianKeys` where the meaning is unchanged. New keys for J2/J4/J5 follow `technician*` naming and must be added to `technician_keys.dart`, server `en.json`, and server `ar.json` additively:
+  - `bayTitle`, `bayLaterToday`, `bayDoneToday`, `bayLive`
+  - `sectionBoardTitle`, `sectionFraction`
+  - `itemSheetEyebrow`, `itemSheetMoreOptions`, `itemSheetIssueDetails`, `itemSheetEvidence`, `itemSheetSaveNext`, `jobNextItem`
+  Never rename or delete a key until the screen using it is replaced.
+- **Formats**:
+  - Time: `"09:00"`, `"Today, 1:00 PM"`, `"Wed 12 Mar"`, `"2h ago"`
+  - Progress: `"12 of 30"`, `"3/5"`
+  - Plate: `"AUD-354626"` (always LTR, uppercase)
+  - Forbidden: ISO dates, raw enums (`PENDING_REVIEW`, `APPLIED`), hardcoded `GST`, HTTP status codes.
+- **Arabic / RTL**:
+  - Real Arabic, not transliteration. Allow 30–40% horizontal expansion.
+  - Never call `.toUpperCase()` on served copy.
+  - Isolate tabular numbers, fractions, and plates with `Directionality(textDirection: TextDirection.ltr)`.
