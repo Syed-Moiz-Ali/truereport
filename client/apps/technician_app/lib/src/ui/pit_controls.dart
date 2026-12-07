@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:technician_app/src/ui/pit_theme.dart';
 import 'package:technician_app/src/ui/pit_tokens.dart';
 
@@ -257,6 +258,14 @@ class PitField extends StatefulWidget {
     this.keyboardType,
     this.maxLength,
     this.trailing,
+    this.focusNode,
+    this.autofillHints,
+    this.textInputAction,
+    this.onSubmitted,
+    this.inputFormatters,
+    this.textDirection,
+    this.enabled = true,
+    this.validator,
     super.key,
   });
 
@@ -269,97 +278,158 @@ class PitField extends StatefulWidget {
   final TextInputType? keyboardType;
   final int? maxLength;
   final Widget? trailing;
+  final FocusNode? focusNode;
+  final Iterable<String>? autofillHints;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextDirection? textDirection;
+  final bool enabled;
+  final FormFieldValidator<String>? validator;
 
   @override
   State<PitField> createState() => _PitFieldState();
 }
 
 class _PitFieldState extends State<PitField> {
-  final FocusNode _focusNode = FocusNode();
+  FocusNode? _internalFocus;
   bool _focused = false;
+
+  FocusNode get _effectiveFocus =>
+      widget.focusNode ?? (_internalFocus ??= FocusNode());
+
+  void _onFocusChanged() {
+    if (mounted) setState(() => _focused = _effectiveFocus.hasFocus);
+  }
 
   @override
   void initState() {
     super.initState();
-    _focusNode.addListener(() {
-      if (mounted) setState(() => _focused = _focusNode.hasFocus);
-    });
+    _effectiveFocus.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant PitField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      oldWidget.focusNode?.removeListener(_onFocusChanged);
+      _internalFocus?.removeListener(_onFocusChanged);
+      _effectiveFocus.addListener(_onFocusChanged);
+    }
   }
 
   @override
   void dispose() {
-    _focusNode.dispose();
+    widget.focusNode?.removeListener(_onFocusChanged);
+    _internalFocus?.removeListener(_onFocusChanged);
+    _internalFocus?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final pit = context.pit;
-    final hasError = widget.error != null && widget.error!.isNotEmpty;
     final (dangerFg, _) = pit.tones.pair(PitTone.danger);
-    final borderColor = hasError
-        ? dangerFg
-        : (_focused ? pit.colors.focus : pit.colors.borderStrong);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(widget.label, style: pit.type.bodySm.copyWith(color: pit.colors.ink)),
-        SizedBox(height: pit.space.s8),
-        Container(
-          constraints: BoxConstraints(minHeight: pit.sizes.field),
-          padding: EdgeInsetsDirectional.symmetric(horizontal: pit.space.s16),
-          decoration: BoxDecoration(
-            color: pit.colors.surface,
-            borderRadius: BorderRadius.circular(pit.radius.control),
-            border: Border.all(
-              color: borderColor,
-              width: _focused || hasError ? PitTokens.focusRingWidth : 1,
+    return FormField<String>(
+      validator: widget.validator == null
+          ? null
+          : (_) => widget.validator!(widget.controller.text),
+      builder: (field) {
+        final effectiveError =
+            (widget.error != null && widget.error!.isNotEmpty)
+                ? widget.error
+                : field.errorText;
+        final hasError = effectiveError != null && effectiveError.isNotEmpty;
+        final borderColor = hasError
+            ? dangerFg
+            : (_focused ? pit.colors.focus : pit.colors.borderStrong);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              widget.label,
+              style: pit.type.bodySm.copyWith(color: pit.colors.ink),
             ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  focusNode: _focusNode,
-                  controller: widget.controller,
-                  obscureText: widget.obscure,
-                  keyboardType: widget.keyboardType,
-                  maxLength: widget.maxLength,
-                  style: pit.type.body,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    isDense: true,
-                    counterText: '',
-                    hintText: widget.hint,
-                    hintStyle: pit.type.body.copyWith(color: pit.colors.ink3),
+            SizedBox(height: pit.space.s8),
+            Container(
+              constraints: BoxConstraints(minHeight: pit.sizes.field),
+              padding: EdgeInsetsDirectional.symmetric(
+                horizontal: pit.space.s16,
+              ),
+              decoration: BoxDecoration(
+                color: widget.enabled
+                    ? pit.colors.surface
+                    : pit.colors.surfaceMuted,
+                borderRadius: BorderRadius.circular(pit.radius.control),
+                border: Border.all(
+                  color: borderColor,
+                  width: _focused || hasError ? PitTokens.focusRingWidth : 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      focusNode: _effectiveFocus,
+                      controller: widget.controller,
+                      obscureText: widget.obscure,
+                      keyboardType: widget.keyboardType,
+                      maxLength: widget.maxLength,
+                      autofillHints: widget.autofillHints,
+                      textInputAction: widget.textInputAction,
+                      onSubmitted: widget.onSubmitted,
+                      inputFormatters: widget.inputFormatters,
+                      textDirection: widget.textDirection,
+                      enabled: widget.enabled,
+                      onChanged: (v) {
+                        if (field.hasError) {
+                          field.didChange(v);
+                        }
+                      },
+                      style: pit.type.body,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        counterText: '',
+                        hintText: widget.hint,
+                        hintStyle: pit.type.body.copyWith(
+                          color: pit.colors.ink3,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  ?widget.trailing,
+                ],
               ),
-              ?widget.trailing,
-            ],
-          ),
-        ),
-        if (hasError) ...[
-          SizedBox(height: pit.space.s4),
-          Row(
-            children: [
-              Icon(Icons.error_outline, size: pit.space.s16, color: dangerFg),
-              SizedBox(width: pit.space.s4),
-              Expanded(
-                child: Text(
-                  widget.error!,
-                  style: pit.type.meta.copyWith(color: dangerFg),
-                ),
+            ),
+            if (hasError) ...[
+              SizedBox(height: pit.space.s4),
+              Row(
+                children: [
+                  Icon(
+                    Icons.error_outline,
+                    size: pit.space.s16,
+                    color: dangerFg,
+                  ),
+                  SizedBox(width: pit.space.s4),
+                  Expanded(
+                    child: Text(
+                      effectiveError,
+                      style: pit.type.meta.copyWith(color: dangerFg),
+                    ),
+                  ),
+                ],
               ),
+            ] else if (widget.helper != null && widget.helper!.isNotEmpty) ...[
+              SizedBox(height: pit.space.s4),
+              Text(widget.helper!, style: pit.type.meta),
             ],
-          ),
-        ] else if (widget.helper != null && widget.helper!.isNotEmpty) ...[
-          SizedBox(height: pit.space.s4),
-          Text(widget.helper!, style: pit.type.meta),
-        ],
-      ],
+          ],
+        );
+      },
     );
   }
 }

@@ -400,7 +400,7 @@
   "technicianVehicleSilhouette": "Vehicle type silhouette",
   "technicianUnknownVehicle": "Vehicle",
   "technicianStartHint": "Start the inspection when the vehicle and customer details are confirmed.",
-  "technicianSignInTagline": "Vehicle inspection reports for partner workshops.",
+  "technicianSignInTagline": "Sign in with the workshop account your admin created.",
   "technicianSignInHeadline": "Every inspection, started right.",
   "technicianSignInSheetTitle": "Technician sign in",
   "technicianSignInSheetBody": "Use the account your workshop admin created.",
@@ -1503,5 +1503,11 @@
   "technicianBayLive": "LIVE",
   "technicianBayNext": "NEXT",
   "technicianBayJobsCount": "{count} jobs",
-  "technicianBayEmptyBody": "New jobs appear here when the workshop assigns them."
+  "technicianBayEmptyBody": "New jobs appear here when the workshop assigns them.",
+  "technicianSignInOffline": "You're offline. Connect to sign in.",
+  "technicianSignInAccessLine": "Workshop access only. Contact your admin for access.",
+  "technicianSignInProofInspections": "30-point inspections",
+  "technicianSignInProofOffline": "Works offline",
+  "technicianSignInProofVerified": "Workshop-verified",
+  "technicianSignInUnsupportedStep": "This account needs a step that isn't available here. Contact your admin."
 }

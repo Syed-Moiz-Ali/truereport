@@ -1,54 +1,41 @@
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/auth/signin/widgets/pit_signin_backdrop.dart';
+import 'package:technician_app/src/features/auth/signin/widgets/pit_signin_form.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
-import 'signin_tokens.dart';
-import 'widgets/signin_backdrop.dart';
-import 'widgets/signin_sheet.dart';
-import 'widgets/signin_statement.dart';
-
-/// Presentational sign-in screen for the technician app — direction A
-/// "Bay Door".
-///
-/// One photograph fills the screen. The statement sits on it (bottom-left on
-/// desktop, top on phones) and the credentials live in a translucent sheet:
-/// floating beside the statement on desktop, pinned to the bottom edge on
-/// phones. Business state (submit, challenge, error mapping) stays in
-/// `TechnicianSignInPage`; this widget owns only the reveal toggle and the
-/// responsive composition.
+/// Pit Lane technician sign-in view: light warm canvas, generated bay-door
+/// slat motif, email + password form, language switcher, and offline notice.
 class TechnicianSignInView extends StatefulWidget {
   const TechnicianSignInView({
     required this.emailController,
     required this.passwordController,
-    required this.codeController,
     required this.formKey,
     required this.onSubmit,
     required this.onValidateEmail,
     required this.onValidateRequired,
-    required this.onValidateCode,
     required this.emailFocus,
     required this.passwordFocus,
-    required this.codeFocus,
-    this.challenge = false,
+    required this.languageLabel,
+    required this.onToggleLanguage,
     this.submitting = false,
+    this.offline = false,
     this.errorText,
     super.key,
   });
 
   final TextEditingController emailController;
   final TextEditingController passwordController;
-  final TextEditingController codeController;
   final GlobalKey<FormState> formKey;
   final VoidCallback onSubmit;
   final FormFieldValidator<String> onValidateEmail;
   final FormFieldValidator<String> onValidateRequired;
-  final FormFieldValidator<String> onValidateCode;
   final FocusNode emailFocus;
   final FocusNode passwordFocus;
-  final FocusNode codeFocus;
-  final bool challenge;
+  final String languageLabel;
+  final VoidCallback onToggleLanguage;
   final bool submitting;
+  final bool offline;
   final String? errorText;
 
   @override
@@ -58,156 +45,309 @@ class TechnicianSignInView extends StatefulWidget {
 class _TechnicianSignInViewState extends State<TechnicianSignInView> {
   bool _obscurePassword = true;
 
+  static const double _headlineMobileSize = 30;
+  static const double _headlineMobileHeight = 36;
+  static const double _headlineDesktopSize = 44;
+  static const double _headlineDesktopHeight = 52;
+  static const double _footerFontSize = 11.5;
+
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final pit = context.pit;
+    final width = MediaQuery.sizeOf(context).width;
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final isSplit = width >= PitTokens.bpExpanded && !highScale;
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light.copyWith(
-        statusBarColor: Colors.transparent,
-        systemNavigationBarColor: const Color(0xFF0A1A16),
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: const Color(0xFF0A1A16),
+    final languageButton = PitButton(
+      key: const Key('signin_language_button'),
+      label: widget.languageLabel,
+      variant: PitButtonVariant.text,
+      onPressed: widget.onToggleLanguage,
+    );
+
+    final formCard = PitSignInForm(
+      formKey: widget.formKey,
+      emailController: widget.emailController,
+      passwordController: widget.passwordController,
+      emailFocus: widget.emailFocus,
+      passwordFocus: widget.passwordFocus,
+      onValidateEmail: widget.onValidateEmail,
+      onValidateRequired: widget.onValidateRequired,
+      onSubmit: widget.onSubmit,
+      obscurePassword: _obscurePassword,
+      onToggleObscure: () =>
+          setState(() => _obscurePassword = !_obscurePassword),
+      submitting: widget.submitting,
+      errorText: widget.errorText,
+    );
+
+    final offlineBanner = widget.offline
+        ? Padding(
+            padding: EdgeInsetsDirectional.only(bottom: pit.space.s16),
+            child: PitNote(
+              key: const Key('signin_offline_note'),
+              message: t(TechnicianKeys.technicianSignInOffline),
+              tone: PitTone.warning,
+            ),
+          )
+        : const SizedBox.shrink();
+
+    final footer = Text(
+      '${t(TechnicianKeys.appTitle)} · ${t(TechnicianKeys.roleTechnician)}',
+      style: pit.type.meta.copyWith(fontSize: _footerFontSize),
+      textAlign: TextAlign.center,
+    );
+
+    if (isSplit) {
+      final cardWidth = width >= PitTokens.bpLarge ? 420.0 : 400.0;
+      return Scaffold(
+        backgroundColor: pit.colors.canvas,
         resizeToAvoidBottomInset: true,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            const SignInBackdrop(),
-            SafeArea(
-              bottom: false,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  final scale = MediaQuery.textScalerOf(context).scale(1);
-                  final wide =
-                      width >= SignInDims.sheetRow &&
-                      scale < SignInDims.sheetStackScale;
-
-                  final statement = SignInStatement(
-                    title: t(TechnicianKeys.technicianSignInHeadline),
-                    tagline: t(TechnicianKeys.technicianSignInTagline),
-                    wide: wide,
-                  );
-
-                  final sheet = SignInSheet(
-                    emailController: widget.emailController,
-                    passwordController: widget.passwordController,
-                    codeController: widget.codeController,
-                    emailFocus: widget.emailFocus,
-                    passwordFocus: widget.passwordFocus,
-                    codeFocus: widget.codeFocus,
-                    emailLabel: t(TechnicianKeys.emailLabel),
-                    passwordLabel: t(TechnicianKeys.passwordLabel),
-                    codeLabel: t(TechnicianKeys.twoFactorLabel),
-                    emailHint: t(TechnicianKeys.technicianEmailHint),
-                    passwordHint: t(TechnicianKeys.technicianPasswordHint),
-                    primaryLabel: widget.challenge
-                        ? t(TechnicianKeys.verifyButton)
-                        : t(TechnicianKeys.signInButton),
-                    busyLabel: t(TechnicianKeys.signingIn),
-                    accessPrompt: t(
-                      TechnicianKeys.technicianNeedTechnicianAccess,
-                    ),
-                    helpLabel: t(TechnicianKeys.technicianContactAdmin),
-                    securityLine: t(TechnicianKeys.technicianSecurityLine),
-                    emailValidator: widget.onValidateEmail,
-                    passwordValidator: widget.onValidateRequired,
-                    codeValidator: widget.onValidateCode,
-                    obscure: _obscurePassword,
-                    revealLabel: _obscurePassword
-                        ? t(TechnicianKeys.showPassword)
-                        : t(TechnicianKeys.hidePassword),
-                    onToggleObscure: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                    onSubmit: widget.onSubmit,
-                    heading: t(TechnicianKeys.technicianSignInSheetTitle),
-                    subheading: t(TechnicianKeys.technicianSignInSheetBody),
-                    challenge: widget.challenge,
-                    busy: widget.submitting,
-                    pinned: !wide,
-                    autofocusEmail: wide && !widget.challenge,
-                    errorText: widget.errorText,
-                    submitKey: const Key('sign-in-submit'),
-                    accessKey: const Key('sign-in-access-prompt'),
-                    securityKey: const Key('sign-in-security-line'),
-                    emailFieldKey: const Key('sign-in-email'),
-                    passwordFieldKey: const Key('sign-in-password'),
-                    codeFieldKey: const Key('sign-in-code'),
-                  );
-
-                  if (wide) {
-                    return Padding(
-                      padding: const EdgeInsets.all(48),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Expanded(child: statement),
-                          const SizedBox(width: 48),
-                          SizedBox(
-                            width: SignInDims.sheetWidth,
-                            child: _Rise(
-                              child: Form(key: widget.formKey, child: sheet),
+        body: SafeArea(
+          child: Row(
+            children: [
+              Expanded(
+                flex: 52,
+                child: Container(
+                  color: pit.colors.surfaceMuted,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const PitSignInBackdrop(),
+                      Padding(
+                        padding: EdgeInsetsDirectional.all(pit.space.s40),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            PitWordmark(
+                              brand: t(TechnicianKeys.appTitle),
+                              role: t(TechnicianKeys.roleTechnician),
                             ),
+                            const Spacer(),
+                            Text(
+                              t(TechnicianKeys.technicianSignInHeadline),
+                              maxLines: 3,
+                              textScaler: MediaQuery.textScalerOf(context)
+                                  .clamp(maxScaleFactor: 1.2),
+                              style: pit.type.heroNumeral.copyWith(
+                                fontSize: _headlineDesktopSize,
+                                height: _headlineDesktopHeight /
+                                    _headlineDesktopSize,
+                              ),
+                            ),
+                            SizedBox(height: pit.space.s12),
+                            Text(
+                              t(TechnicianKeys.technicianSignInTagline),
+                              style: pit.type.title.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: pit.colors.ink2,
+                              ),
+                            ),
+                            SizedBox(height: pit.space.s24),
+                            Wrap(
+                              spacing: pit.space.s20,
+                              runSpacing: pit.space.s8,
+                              children: [
+                                _ProofPoint(
+                                  label: t(
+                                    TechnicianKeys
+                                        .technicianSignInProofInspections,
+                                  ),
+                                ),
+                                _ProofPoint(
+                                  label: t(
+                                    TechnicianKeys.technicianSignInProofOffline,
+                                  ),
+                                ),
+                                _ProofPoint(
+                                  label: t(
+                                    TechnicianKeys.technicianSignInProofVerified,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 48,
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsetsDirectional.all(pit.space.s32),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: cardWidth),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: languageButton,
                           ),
+                          SizedBox(height: pit.space.s12),
+                          offlineBanner,
+                          formCard,
+                          SizedBox(height: pit.space.s20),
+                          footer,
                         ],
                       ),
-                    );
-                  }
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
-                  // Phone/tablet: the statement holds the top of the photograph
-                  // and the sheet is pinned to the bottom edge. The statement
-                  // scrolls when the keyboard or a large text scale squeezes it.
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+    final isTablet = width >= PitTokens.bpMedium;
+    final headlineScaler =
+        MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2);
+
+    return Scaffold(
+      backgroundColor: pit.colors.canvas,
+      resizeToAvoidBottomInset: true,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsetsDirectional.only(bottom: pit.space.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  pit.space.s20,
+                  pit.space.s12,
+                  pit.space.s20,
+                  pit.space.s12,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: pit.sizes.topBar),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: pit.space.s8,
+                    runSpacing: pit.space.s8,
                     children: [
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            SignInDims.gutterPhone,
-                            28,
-                            SignInDims.gutterPhone,
-                            24,
+                      PitWordmark(
+                        brand: t(TechnicianKeys.appTitle),
+                        role: t(TechnicianKeys.roleTechnician),
+                      ),
+                      languageButton,
+                    ],
+                  ),
+                ),
+              ),
+              Container(
+                width: double.infinity,
+                color: pit.colors.surfaceMuted,
+                child: Stack(
+                  children: [
+                    const Positioned.fill(child: PitSignInBackdrop()),
+                    Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        pit.space.s20,
+                        pit.space.s20,
+                        pit.space.s20,
+                        pit.space.s24 + pit.space.s4,
+                      ),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: isTablet ? 480.0 : PitTokens.widthForm,
                           ),
-                          child: Align(
-                            alignment: AlignmentDirectional.topStart,
-                            child: statement,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                t(TechnicianKeys.technicianSignInHeadline),
+                                maxLines: 3,
+                                textScaler: headlineScaler,
+                                style: pit.type.display.copyWith(
+                                  fontSize: _headlineMobileSize,
+                                  height: _headlineMobileHeight /
+                                      _headlineMobileSize,
+                                ),
+                              ),
+                              SizedBox(height: pit.space.s8),
+                              Text(
+                                t(TechnicianKeys.technicianSignInTagline),
+                                style: pit.type.body.copyWith(
+                                  color: pit.colors.ink2,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                      _Rise(
-                        child: Form(key: widget.formKey, child: sheet),
-                      ),
-                    ],
-                  );
-                },
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              SizedBox(height: pit.space.s20),
+              Padding(
+                padding: EdgeInsetsDirectional.symmetric(
+                  horizontal: pit.space.s20,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: isTablet ? 480.0 : PitTokens.widthForm,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        offlineBanner,
+                        formCard,
+                        SizedBox(height: pit.space.s20),
+                        footer,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Rise extends StatelessWidget {
-  const _Rise({required this.child});
+class _ProofPoint extends StatelessWidget {
+  const _ProofPoint({required this.label});
 
-  final Widget child;
+  final String label;
+
+  static const double _dotSize = 6;
 
   @override
   Widget build(BuildContext context) {
-    final duration = ReduceMotion.duration(context, SignInDims.riseDuration);
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 1, end: 0),
-      duration: duration,
-      curve: Curves.easeOutCubic,
-      builder: (context, t, child) => Transform.translate(
-        offset: Offset(0, SignInDims.riseOffset * t),
-        child: child,
-      ),
-      child: child,
+    final pit = context.pit;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: _dotSize,
+          height: _dotSize,
+          decoration: BoxDecoration(
+            color: pit.colors.accent,
+            shape: BoxShape.circle,
+          ),
+        ),
+        SizedBox(width: pit.space.s8),
+        Text(
+          label,
+          style: pit.type.bodySm.copyWith(fontWeight: FontWeight.w600),
+        ),
+      ],
     );
   }
 }

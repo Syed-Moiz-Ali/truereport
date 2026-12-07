@@ -12,6 +12,7 @@
 - **Job Board (`/jobs/:id`)**: `PitJobHeader` (`<=96`, back `48`, vehicle `16/22`, dense `PitPlate`, `"Summary"` text action) -> 4px `PitMiniProgress` -> 6 `PitSectionTile`s (`2x3` at 390, `3x2` at >=1200, `minHeight: 96`) -> `"Brakes & Tyres · 3/5"` + `"Jump to next"` -> `PitList` of `PitItemRow`s (`64` high) -> single primary `"Open next · {item}"` (`56`). At `1440`: `1120` two-pane (`400` section board + `688` item list + primary).
 - **Item Decision Sheet**: `PitDecisionSheet` (`90%` height, bottom-pinned on `<600`, centered `maxWidth: 720` on `>=600`, radius `24`, scrim `0.36`) over the Job Board. `PitList` of three 72-high result rows (`ink` leading bar + check on selected), expandable `"More options"` row, conditional `"Issue details"`, `"Photos & video"` strip (`72x72` tiles + warning `PitNote`), `PitField` notes, pinned footer (`Skip` + `"Save & next"`).
 - **Lists (`PitList` + `PitRowStyle`)**: Homogeneous lists use one surface with hairline `PitDivider(indent: true)`.
+- **Text Scaling**: Display headlines clamp at `1.2x` (`maxScaleFactor: 1.2`); body, labels, and controls scale to `2.0x`.
 
 ## Contrast Table (WCAG AA: body >= 4.5:1, UI >= 3.0:1)
 

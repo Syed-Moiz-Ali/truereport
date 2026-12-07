@@ -1489,5 +1489,11 @@
   "technicianBayLive" : "مباشر",
   "technicianBayNext" : "التالي",
   "technicianBayJobsCount" : "{count} مهام",
-  "technicianBayEmptyBody" : "تظهر المهام الجديدة هنا عندما تسندها الورشة."
+  "technicianBayEmptyBody" : "تظهر المهام الجديدة هنا عندما تسندها الورشة.",
+  "technicianSignInOffline" : "أنت غير متصل. اتصل بالإنترنت لتسجيل الدخول.",
+  "technicianSignInAccessLine" : "للوصول من الورشة فقط. تواصل مع المسؤول للمساعدة.",
+  "technicianSignInProofInspections" : "فحص من 30 نقطة",
+  "technicianSignInProofOffline" : "يعمل دون اتصال",
+  "technicianSignInProofVerified" : "معتمد من الورشة",
+  "technicianSignInUnsupportedStep" : "يتطلب هذا الحساب خطوة غير متوفرة هنا. تواصل مع المسؤول."
 }

@@ -1,19 +1,14 @@
-/// Real-font screenshots of the Bay Door sign-in in every audited state.
+/// Real-font golden screenshots of the Pit Lane sign-in across states and sizes.
 library;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
 import 'support/auth_sample.dart';
-
-const _hero = AssetImage(
-  'assets/images/signin_hero_technician.jpg',
-  package: 'auth',
-);
 
 Future<void> _shot(
   WidgetTester tester, {
@@ -23,19 +18,18 @@ Future<void> _shot(
   required double height,
   bool rtl = false,
   double scale = 1,
-  bool settle = true,
-  bool focusPrimary = false,
 }) async {
-  tester.view.physicalSize = Size(width, height);
-  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = Size(width * 2, height * 2);
+  tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
+
   final data = PreviewAuthData(arabic: rtl);
   await tester.pumpWidget(
     UiStringsScope(
       strings: UiStrings.fromMessages(data.messages),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
+        theme: buildPitTheme(AppTheme.light),
         locale: Locale(rtl ? 'ar' : 'en'),
         supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
@@ -56,28 +50,8 @@ Future<void> _shot(
     ),
   );
   await tester.pump();
-  await tester.runAsync(() async {
-    try {
-      await precacheImage(
-        _hero,
-        tester.element(find.byType(AuthPreviewScreen)),
-      );
-    } catch (_) {}
-  });
-  if (settle) {
-    await tester.pumpAndSettle();
-  } else {
-    await tester.pump(const Duration(milliseconds: 250));
-  }
-  if (focusPrimary) {
-    await tester.tap(find.byKey(const Key('sign-in-email')));
-    await tester.pump();
-    for (var step = 0; step < 3; step++) {
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
-  }
+  await tester.pump(const Duration(milliseconds: 120));
+
   expect(tester.takeException(), isNull);
   await expectLater(
     find.byType(MaterialApp),
@@ -91,26 +65,6 @@ void main() {
       tester,
       name: 'signin_390',
       state: PreviewAuthState.normal,
-      width: 390,
-      height: 844,
-    );
-  });
-
-  testWidgets('signin_1440', (tester) async {
-    await _shot(
-      tester,
-      name: 'signin_1440',
-      state: PreviewAuthState.normal,
-      width: 1440,
-      height: 900,
-    );
-  });
-
-  testWidgets('signin_390_challenge', (tester) async {
-    await _shot(
-      tester,
-      name: 'signin_390_challenge',
-      state: PreviewAuthState.challenge,
       width: 390,
       height: 844,
     );
@@ -133,7 +87,6 @@ void main() {
       state: PreviewAuthState.submitting,
       width: 390,
       height: 844,
-      settle: false,
     );
   });
 
@@ -148,25 +101,45 @@ void main() {
     );
   });
 
-  testWidgets('signin_390_scale', (tester) async {
+  testWidgets('signin_390_200', (tester) async {
     await _shot(
       tester,
-      name: 'signin_390_scale',
+      name: 'signin_390_200',
       state: PreviewAuthState.normal,
       width: 390,
       height: 844,
-      scale: 1.3,
+      scale: 2.0,
     );
   });
 
-  testWidgets('signin_390_focus', (tester) async {
+  testWidgets('signin_390_offline', (tester) async {
     await _shot(
       tester,
-      name: 'signin_390_focus',
-      state: PreviewAuthState.normal,
+      name: 'signin_390_offline',
+      state: PreviewAuthState.offline,
       width: 390,
       height: 844,
-      focusPrimary: true,
+    );
+  });
+
+  testWidgets('signin_1440', (tester) async {
+    await _shot(
+      tester,
+      name: 'signin_1440',
+      state: PreviewAuthState.normal,
+      width: 1440,
+      height: 900,
+    );
+  });
+
+  testWidgets('signin_1440_rtl', (tester) async {
+    await _shot(
+      tester,
+      name: 'signin_1440_rtl',
+      state: PreviewAuthState.normal,
+      width: 1440,
+      height: 900,
+      rtl: true,
     );
   });
 }

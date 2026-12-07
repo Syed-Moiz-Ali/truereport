@@ -2865,6 +2865,24 @@ abstract final class TechnicianKeys {
   static const technicianBayToStart = UiMessageKey.technician(
     'technicianBayToStart',
   );
+  static const technicianSignInAccessLine = UiMessageKey.technician(
+    'technicianSignInAccessLine',
+  );
+  static const technicianSignInOffline = UiMessageKey.technician(
+    'technicianSignInOffline',
+  );
+  static const technicianSignInProofInspections = UiMessageKey.technician(
+    'technicianSignInProofInspections',
+  );
+  static const technicianSignInProofOffline = UiMessageKey.technician(
+    'technicianSignInProofOffline',
+  );
+  static const technicianSignInProofVerified = UiMessageKey.technician(
+    'technicianSignInProofVerified',
+  );
+  static const technicianSignInUnsupportedStep = UiMessageKey.technician(
+    'technicianSignInUnsupportedStep',
+  );
   static const technicianBayToStartLabel = UiMessageKey.technician(
     'technicianBayToStartLabel',
   );
