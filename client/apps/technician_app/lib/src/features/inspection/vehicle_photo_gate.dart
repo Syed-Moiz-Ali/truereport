@@ -3,8 +3,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
+import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -17,6 +19,7 @@ class VehiclePhotoGate extends ConsumerStatefulWidget {
     required this.jobId,
     required this.onDone,
     this.onContinueWithoutPhoto,
+    this.evidenceTypes = const <ReferenceRecord>[],
     super.key,
   });
 
@@ -25,6 +28,9 @@ class VehiclePhotoGate extends ConsumerStatefulWidget {
 
   /// Shown only after an upload failure; null hides the escape hatch.
   final VoidCallback? onContinueWithoutPhoto;
+
+  /// Served `evidence-type` reference records used by the capture sheet.
+  final List<ReferenceRecord> evidenceTypes;
 
   @override
   ConsumerState<VehiclePhotoGate> createState() => _VehiclePhotoGateState();
@@ -35,6 +41,17 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
   double? _progress;
   String? _error;
   CapturedEvidence? _pending;
+
+  Future<void> _openCaptureSheet() async {
+    if (_busy) return;
+    final request = await showEvidenceCaptureSheet(
+      context,
+      evidenceTypes: widget.evidenceTypes,
+      evidenceType: 'PHOTO',
+    );
+    if (!mounted || request == null) return;
+    await _pick(request.source);
+  }
 
   Future<void> _pick(EvidenceSource source) async {
     if (_busy) return;
@@ -182,20 +199,11 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
                 ),
                 SizedBox(height: pit.space.s20),
                 PitButton(
-                  key: const Key('vehicle-photo-camera'),
-                  label: t(TechnicianKeys.technicianCapturePhoto),
-                  icon: Icons.photo_camera_outlined,
+                  key: const Key('vehicle-photo-add'),
+                  label: t(TechnicianKeys.technicianJobAddPhoto),
+                  icon: Icons.add_a_photo_outlined,
                   expand: true,
-                  onPressed: _busy ? null : () => _pick(EvidenceSource.camera),
-                ),
-                SizedBox(height: pit.space.s12),
-                PitButton(
-                  key: const Key('vehicle-photo-gallery'),
-                  label: t(TechnicianKeys.photoSourceGallery),
-                  icon: Icons.photo_library_outlined,
-                  variant: PitButtonVariant.tonal,
-                  expand: true,
-                  onPressed: _busy ? null : () => _pick(EvidenceSource.file),
+                  onPressed: _busy ? null : _openCaptureSheet,
                 ),
                 if (widget.onContinueWithoutPhoto != null) ...[
                   SizedBox(height: pit.space.s12),
@@ -209,22 +217,10 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
                 ],
                 if (_busy) ...[
                   SizedBox(height: pit.space.s16),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(pit.radius.pill),
-                    child: LinearProgressIndicator(
-                      value: _progress,
-                      minHeight: 6,
-                      backgroundColor: pit.colors.surfaceSunken,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        pit.colors.accent,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: pit.space.s8),
-                  Text(
-                    t(TechnicianKeys.vehiclePhotoUploading),
-                    textAlign: TextAlign.center,
-                    style: pit.type.meta,
+                  PitProgress(
+                    value: _progress ?? 0,
+                    label: t(TechnicianKeys.vehiclePhotoUploading),
+                    height: 6,
                   ),
                 ],
                 if (_error != null) ...[
@@ -257,43 +253,24 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
 class VehiclePhotoBanner extends StatelessWidget {
   const VehiclePhotoBanner({required this.onAdd, super.key});
 
-  final VoidCallback onAdd;
+  final VoidCallback? onAdd;
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final pit = context.pit;
-    return Container(
+    return PitNote(
       key: const Key('vehicle-photo-banner'),
-      padding: EdgeInsetsDirectional.all(pit.space.s12),
-      decoration: BoxDecoration(
-        color: pit.colors.surfaceMuted,
-        borderRadius: BorderRadius.circular(pit.radius.card),
-        border: Border.all(color: pit.colors.border),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.add_a_photo_outlined,
-            size: pit.space.s20,
-            color: pit.colors.ink2,
-          ),
-          SizedBox(width: pit.space.s12),
-          Expanded(
-            child: Text(
-              t(TechnicianKeys.technicianJobPhotoMissing),
-              style: pit.type.bodySm.copyWith(color: pit.colors.ink2),
+      tone: PitTone.warning,
+      icon: Icons.add_a_photo_outlined,
+      message: t(TechnicianKeys.technicianJobPhotoMissing),
+      action: onAdd == null
+          ? null
+          : PitButton(
+              key: const Key('vehicle-photo-banner-add'),
+              label: t(TechnicianKeys.technicianJobAddPhoto),
+              variant: PitButtonVariant.tonal,
+              onPressed: onAdd,
             ),
-          ),
-          SizedBox(width: pit.space.s8),
-          PitButton(
-            key: const Key('vehicle-photo-banner-add'),
-            label: t(TechnicianKeys.technicianJobAddPhoto),
-            variant: PitButtonVariant.tonal,
-            onPressed: onAdd,
-          ),
-        ],
-      ),
     );
   }
 }
@@ -329,22 +306,28 @@ class VehiclePhotoThumb extends ConsumerWidget {
             child: Stack(
               children: [
                 Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(pit.radius.control),
-                    child: (bytes == null || bytes.isEmpty)
-                        ? ColoredBox(
-                            color: pit.colors.surfaceMuted,
-                            child: Icon(
-                              Icons.photo_camera_front_outlined,
-                              size: 20,
-                              color: pit.colors.ink2,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(pit.radius.control),
+                      border: Border.all(color: pit.colors.border),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(pit.radius.control),
+                      child: (bytes == null || bytes.isEmpty)
+                          ? ColoredBox(
+                              color: pit.colors.surfaceMuted,
+                              child: Icon(
+                                Icons.photo_camera_front_outlined,
+                                size: 20,
+                                color: pit.colors.ink2,
+                              ),
+                            )
+                          : Image.memory(
+                              Uint8List.fromList(bytes),
+                              fit: BoxFit.cover,
+                              gaplessPlayback: true,
                             ),
-                          )
-                        : Image.memory(
-                            Uint8List.fromList(bytes),
-                            fit: BoxFit.cover,
-                            gaplessPlayback: true,
-                          ),
+                    ),
                   ),
                 ),
                 PositionedDirectional(

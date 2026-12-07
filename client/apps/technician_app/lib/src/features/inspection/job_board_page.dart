@@ -46,16 +46,7 @@ class _TechnicianJobBoardPageState
     ref.invalidate(technicianChecklistProvider(widget.jobId));
   }
 
-  Future<void> _retakePhoto() async {
-    try {
-      await ref.read(technicianApiProvider).deleteVehiclePhoto(widget.jobId);
-    } on Object {
-      // Allow re-opening the capture gate even if delete fails offline.
-    }
-    if (!mounted) return;
-    ref
-      ..invalidate(vehiclePhotoProvider(widget.jobId))
-      ..invalidate(vehiclePhotoContentProvider(widget.jobId));
+  void _retakePhoto() {
     setState(() {
       _photoPromptOpen = true;
     });
@@ -277,6 +268,9 @@ class _TechnicianJobBoardPageState
               Expanded(
                 child: VehiclePhotoGate(
                   jobId: widget.jobId,
+                  evidenceTypes:
+                      ref.watch(enumsProvider('evidence-type')).asData?.value ??
+                      const [],
                   onDone: () {
                     if (!mounted) return;
                     setState(() {
@@ -512,7 +506,9 @@ class _TechnicianJobBoardPageState
           _openReviewCommentsSheet(context, checklist, t),
       photoBanner: photo == null && !photoAsync.isLoading
           ? VehiclePhotoBanner(
-              onAdd: () => setState(() => _photoPromptOpen = true),
+              onAdd: readOnly
+                  ? null
+                  : () => setState(() => _photoPromptOpen = true),
             )
           : null,
     );

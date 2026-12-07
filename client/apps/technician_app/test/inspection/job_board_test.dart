@@ -464,7 +464,38 @@ void main() {
 
     expect(find.byType(VehiclePhotoGate), findsNothing);
     expect(find.byKey(const Key('vehicle-photo-banner')), findsOneWidget);
+    final addBtn = find.byKey(const Key('vehicle-photo-banner-add'));
+    expect(addBtn, findsOneWidget);
+
+    await tester.tap(addBtn);
+    await tester.pumpAndSettle();
+    expect(find.byType(VehiclePhotoGate), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('read-only board hides banner Add action', (tester) async {
+    final checklist = _makeChecklist(
+      status: 'SUBMITTED',
+      answeredCount: 30,
+    );
+    await tester.pumpWidget(_mount(checklist: checklist, photo: null));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('vehicle-photo-banner')), findsOneWidget);
+    expect(find.byKey(const Key('vehicle-photo-banner-add')), findsNothing);
+  });
+
+  testWidgets('header thumb retake opens VehiclePhotoGate', (tester) async {
+    final checklist = _makeChecklist(answeredCount: 2);
+    await tester.pumpWidget(_mount(checklist: checklist, photo: _photoReady));
+    await tester.pumpAndSettle();
+
+    final thumb = find.byKey(const Key('vehicle-photo-retake'));
+    expect(thumb, findsOneWidget);
+    await tester.tap(thumb);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(VehiclePhotoGate), findsOneWidget);
   });
 
   testWidgets('error state renders PitError and retries', (tester) async {
