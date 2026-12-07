@@ -1554,5 +1554,19 @@
   "technicianMarkPhotoHint" : "ارسم على الصورة لتوضيح العيب",
   "technicianMarkPhotoAction" : "تحديد الصورة",
   "technicianMarkPhotoDone" : "تم التحديد",
-  "technicianMarkPhotoRedo" : "إعادة التحديد"
+  "technicianMarkPhotoRedo" : "إعادة التحديد",
+  "technicianSummaryFix" : "إصلاح",
+  "technicianSummaryFixOneItem" : "إصلاح عنصر",
+  "technicianSummaryFixItems" : "إصلاح {count} عناصر",
+  "technicianSummaryResolveConflict" : "حل التعارض",
+  "technicianSummaryReady" : "تم تقييم {total} عنصرًا",
+  "technicianSummarySafetyCap" : "تم تطبيق حد السلامة",
+  "technicianSummaryNotGraded" : "غير مُقيّم",
+  "technicianSummaryDraftScore" : "الدرجة الأولية",
+  "technicianSummaryGrade" : "التقدير",
+  "technicianSummaryJobReference" : "مرجع المهمة",
+  "technicianSummaryVehicle" : "المركبة",
+  "technicianSummaryPlate" : "اللوحة",
+  "technicianSummaryItems" : "العناصر",
+  "technicianSummaryConflictNote" : "تعارض مزامنة في {count} عنصر"
 }

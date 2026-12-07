@@ -1568,5 +1568,19 @@
   "technicianMarkPhotoHint": "Draw on the photo to show the defect",
   "technicianMarkPhotoAction": "Mark photo",
   "technicianMarkPhotoDone": "Marked",
-  "technicianMarkPhotoRedo": "Re-mark"
+  "technicianMarkPhotoRedo": "Re-mark",
+  "technicianSummaryFix": "Fix",
+  "technicianSummaryFixOneItem": "Fix item",
+  "technicianSummaryFixItems": "Fix {count} items",
+  "technicianSummaryResolveConflict": "Resolve conflict",
+  "technicianSummaryReady": "All {total} items assessed",
+  "technicianSummarySafetyCap": "Safety cap applied",
+  "technicianSummaryNotGraded": "Not graded",
+  "technicianSummaryDraftScore": "Draft score",
+  "technicianSummaryGrade": "Grade",
+  "technicianSummaryJobReference": "Job reference",
+  "technicianSummaryVehicle": "Vehicle",
+  "technicianSummaryPlate": "Plate",
+  "technicianSummaryItems": "Items",
+  "technicianSummaryConflictNote": "Sync conflict on {count} item"
 }

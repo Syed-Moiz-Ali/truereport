@@ -3066,4 +3066,46 @@ abstract final class TechnicianKeys {
   static const technicianMarkPhotoRedo = UiMessageKey.technician(
     'technicianMarkPhotoRedo',
   );
+  static const technicianSummaryFix = UiMessageKey.technician(
+    'technicianSummaryFix',
+  );
+  static const technicianSummaryFixOneItem = UiMessageKey.technician(
+    'technicianSummaryFixOneItem',
+  );
+  static const technicianSummaryFixItems = UiMessageKey.technician(
+    'technicianSummaryFixItems',
+  );
+  static const technicianSummaryResolveConflict = UiMessageKey.technician(
+    'technicianSummaryResolveConflict',
+  );
+  static const technicianSummaryReady = UiMessageKey.technician(
+    'technicianSummaryReady',
+  );
+  static const technicianSummarySafetyCap = UiMessageKey.technician(
+    'technicianSummarySafetyCap',
+  );
+  static const technicianSummaryNotGraded = UiMessageKey.technician(
+    'technicianSummaryNotGraded',
+  );
+  static const technicianSummaryDraftScore = UiMessageKey.technician(
+    'technicianSummaryDraftScore',
+  );
+  static const technicianSummaryGrade = UiMessageKey.technician(
+    'technicianSummaryGrade',
+  );
+  static const technicianSummaryJobReference = UiMessageKey.technician(
+    'technicianSummaryJobReference',
+  );
+  static const technicianSummaryVehicle = UiMessageKey.technician(
+    'technicianSummaryVehicle',
+  );
+  static const technicianSummaryPlate = UiMessageKey.technician(
+    'technicianSummaryPlate',
+  );
+  static const technicianSummaryItems = UiMessageKey.technician(
+    'technicianSummaryItems',
+  );
+  static const technicianSummaryConflictNote = UiMessageKey.technician(
+    'technicianSummaryConflictNote',
+  );
 }

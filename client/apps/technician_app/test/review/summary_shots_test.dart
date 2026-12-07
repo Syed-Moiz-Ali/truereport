@@ -1,12 +1,12 @@
-/// Real-font screenshot evidence for the summary gate (round 1).
+/// Real-font golden screenshots for J7a: Pit Lane summary gate.
 library;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/review/signoff_screen.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
@@ -14,27 +14,29 @@ import 'package:technician_app/src/technician_providers.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
-const Map<String, String> _bundle = <String, String>{
+const Map<String, String> _enBundle = <String, String>{
+  'technicianJobSummary': 'Summary',
   'technicianQueueItems': '{done} of {total} items',
-  'technicianItems': 'Items',
   'technicianItemsAssessed': '{done} of {total} assessed',
-  'technicianSignatureTitle': 'Customer signature',
-  'technicianSignatureCaptured': 'Signature captured',
-  'technicianSyncConflictTitle': 'Sync conflict',
-  'technicianNoConflicts': 'No sync conflicts.',
-  'technicianDraftScore': 'Draft score',
-  'technicianGradeLabel': 'Grade',
-  'technicianSafetyCap': 'Safety cap',
-  'technicianSummaryCapApplied': 'Applied',
-  'technicianSummaryReadyBody': 'Complete the job to send it for review.',
-  'technicianReadyToComplete': 'Everything is ready',
-  'technicianBlockersToResolve': '{count, plural, =1{1 blocker to resolve} other{{count} blockers to resolve}}',
+  'technicianBlockersToResolve':
+      '{count, plural, =1{1 blocker to resolve} other{{count} blockers to resolve}}',
   'technicianWarningsTitle': 'Warnings',
-  'technicianSummaryComplete': 'Complete job',
+  'technicianSummaryFix': 'Fix',
+  'technicianSummaryFixOneItem': 'Fix item',
+  'technicianSummaryFixItems': 'Fix {count} items',
+  'technicianSummaryResolveConflict': 'Resolve conflict',
   'technicianSummaryAddSignature': 'Add signature',
-  'technicianSummaryReviewItems': 'Review {count, plural, =1{1 item} other{{count} items}}',
-  'technicianSummaryResolveConflicts': 'Resolve conflicts',
-  'technicianSignature': 'Signature',
+  'technicianSummaryComplete': 'Complete inspection',
+  'technicianSummaryReady': 'All {total} items assessed',
+  'technicianSummarySafetyCap': 'Safety cap applied',
+  'technicianSummaryNotGraded': 'Not graded',
+  'technicianSummaryDraftScore': 'Draft score',
+  'technicianSummaryGrade': 'Grade',
+  'technicianSummaryJobReference': 'Job reference',
+  'technicianSummaryVehicle': 'Vehicle',
+  'technicianSummaryPlate': 'Plate',
+  'technicianSummaryItems': 'Items',
+  'technicianSummaryConflictNote': 'Sync conflict on {count} item',
   'commonBack': 'Back',
   'offlineBanner': 'Offline. Work will be saved on this phone.',
   'error': 'Something went wrong',
@@ -42,11 +44,41 @@ const Map<String, String> _bundle = <String, String>{
   'retryAction': 'Retry',
 };
 
+const Map<String, String> _arBundle = <String, String>{
+  'technicianJobSummary': 'الملخص',
+  'technicianQueueItems': '{done} من {total} عنصرًا',
+  'technicianItemsAssessed': 'تم تقييم {done} من {total}',
+  'technicianBlockersToResolve':
+      '{count, plural, =1{عائق واحد للحل} other{{count} عوائق للحل}}',
+  'technicianWarningsTitle': 'التنبيهات',
+  'technicianSummaryFix': 'إصلاح',
+  'technicianSummaryFixOneItem': 'إصلاح عنصر',
+  'technicianSummaryFixItems': 'إصلاح {count} عناصر',
+  'technicianSummaryResolveConflict': 'حل التعارض',
+  'technicianSummaryAddSignature': 'إضافة التوقيع',
+  'technicianSummaryComplete': 'إكمال الفحص',
+  'technicianSummaryReady': 'تم تقييم {total} عنصرًا',
+  'technicianSummarySafetyCap': 'تم تطبيق حد السلامة',
+  'technicianSummaryNotGraded': 'غير مُقيّم',
+  'technicianSummaryDraftScore': 'الدرجة الأولية',
+  'technicianSummaryGrade': 'التقدير',
+  'technicianSummaryJobReference': 'مرجع المهمة',
+  'technicianSummaryVehicle': 'المركبة',
+  'technicianSummaryPlate': 'اللوحة',
+  'technicianSummaryItems': 'العناصر',
+  'technicianSummaryConflictNote': 'تعارض مزامنة في {count} عنصر',
+  'commonBack': 'رجوع',
+  'offlineBanner': 'غير متصل. سيتم حفظ العمل على هذا الهاتف.',
+  'error': 'حدث خطأ ما',
+  'genericError': 'حدث خطأ ما. حاول مرة أخرى.',
+  'retryAction': 'إعادة المحاولة',
+};
+
 Summary _summary({
   List<Blocker> blockers = const [],
   List<Blocker> warnings = const [],
-  int? score = 85,
-  String? grade = 'A',
+  int? score = 84,
+  String? grade = 'B',
   bool cap = false,
   int done = 28,
   int total = 30,
@@ -59,332 +91,259 @@ Summary _summary({
   score: score,
   gradeCode: grade,
   safetyCapApplied: cap,
-  safetyCapReason: cap ? 'Safety cap applied.' : null,
+  safetyCapReason: cap ? 'Safety cap applied due to front brake pads.' : null,
   blockers: blockers,
   warnings: warnings,
 );
 
-Review _review({
-  List<Blocker> blockers = const [],
-  List<Blocker> warnings = const [],
-}) => Review(
+SyncConflictRecord _conflict() => SyncConflictRecord(
+  id: 'conflict-1',
   jobId: 'job-1001',
-  status: 'IN_PROGRESS',
-  blockers: blockers,
-  warnings: warnings,
-  findings: const [],
+  itemCode: 'brake_pads_front',
+  clientRevision: 3,
+  serverRevision: 4,
+  serverPayloadJson: null,
+  clientPayloadJson: null,
+  state: 'OPEN',
+  createdAt: DateTime.utc(2026, 3, 12),
 );
 
-SyncConflictRecord _conflict({String id = 'conflict-1', bool open = true}) =>
-    SyncConflictRecord(
-      id: id,
-      jobId: 'job-1001',
-      itemCode: 'brake_pads_front',
-      clientRevision: 3,
-      serverRevision: 4,
-      serverPayloadJson: null,
-      clientPayloadJson: null,
-      state: open ? 'OPEN' : 'CLOSED',
-      createdAt: DateTime.utc(2026, 3, 12),
-    );
-
-ProviderScope _scope({
-  required Widget child,
+Future<void> _pumpSummary(
+  WidgetTester tester, {
+  required Size size,
   required Summary summary,
-  Review? review,
   List<SyncConflictRecord> conflicts = const [],
   String jobStatus = 'IN_PROGRESS',
   bool online = true,
-}) {
-  return ProviderScope(
-    overrides: [
-      technicianSummaryProvider('job-1001')
-          .overrideWith((ref) async => summary),
-      technicianReviewProvider('job-1001')
-          .overrideWith((ref) async => review ?? _review()),
-      technicianConflictsProvider('job-1001')
-          .overrideWith((ref) async => conflicts),
-      technicianJobSummaryProvider('job-1001')
-          .overrideWith((ref) async => fixtures.jobSummary(status: jobStatus)),
-      statusesProvider('job').overrideWith((ref) async => <ReferenceRecord>[]),
-      connectivityProvider.overrideWith(
-        (ref) => Stream<bool>.fromIterable([online]),
-      ),
-    ],
-    child: child,
-  );
-}
-
-Future<void> _shot(
-  WidgetTester tester,
-  String name,
-  Summary summary, {
-  required double width,
-  required double height,
   Locale locale = const Locale('en'),
-  TextDirection direction = TextDirection.ltr,
-  TextScaler scaler = TextScaler.noScaling,
-  List<SyncConflictRecord> conflicts = const [],
-  String jobStatus = 'IN_PROGRESS',
-  bool online = true,
+  double textScale = 1.0,
 }) async {
-  tester.view.physicalSize = Size(width * 2, height * 2);
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  setRemoteEnglish(locale.languageCode == 'ar' ? _arBundle : _enBundle);
+
   await tester.pumpWidget(
-    _scope(
+    ProviderScope(
+      overrides: [
+        technicianSummaryProvider('job-1001')
+            .overrideWith((ref) async => summary),
+        technicianReviewProvider('job-1001').overrideWith(
+          (ref) async => const Review(
+            jobId: 'job-1001',
+            status: 'IN_PROGRESS',
+            blockers: [],
+            warnings: [],
+            findings: [],
+          ),
+        ),
+        technicianConflictsProvider('job-1001')
+            .overrideWith((ref) async => conflicts),
+        technicianJobSummaryProvider('job-1001')
+            .overrideWith((ref) async => fixtures.jobSummary(status: jobStatus)),
+        technicianChecklistProvider('job-1001')
+            .overrideWith((ref) async => fixtures.checklist(completed: summary.itemsAssessed)),
+        connectivityProvider.overrideWith((ref) => Stream.value(online)),
+      ],
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         locale: locale,
-        debugShowCheckedModeBanner: false,
-        home: Builder(
-          builder: (context) {
-            return MediaQuery(
-              data: MediaQuery.of(context)
-                  .copyWith(textScaler: scaler, disableAnimations: true),
-              child: Directionality(
-                textDirection: direction,
-                child: Scaffold(
-                  backgroundColor: Theme.of(context)
-                      .colorScheme
-                      .surfaceContainerLow,
-                  body: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 900),
-                      child: const TechnicianSummaryPage(jobId: 'job-1001'),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(textScale),
+          ),
+          child: child!,
         ),
+        home: const TechnicianSummaryPage(jobId: 'job-1001'),
       ),
-      summary: summary,
-      conflicts: conflicts,
-      jobStatus: jobStatus,
-      online: online,
     ),
   );
   await tester.pumpAndSettle();
-  expect(tester.takeException(), isNull);
-  await expectLater(
-    find.byType(MaterialApp),
-    matchesGoldenFile('screenshots/$name.png'),
-  );
 }
 
 void main() {
-  setUpAll(() => setRemoteEnglish(_bundle));
-
-  testWidgets('summary_390_data', (tester) async {
-    await _shot(
-      tester,
-      'summary_390_data',
-      _summary(
-        blockers: [
-          fixtures.blocker(
-            code: 'EVIDENCE_MISSING',
-            itemCode: 'brake_pads_front',
-            messageEn: 'Photo evidence is missing.',
-          ),
-        ],
-      ),
-      width: 390,
-      height: 844,
-    );
-  });
-
-  testWidgets('summary_768_data', (tester) async {
-    await _shot(
-      tester,
-      'summary_768_data',
-      _summary(
-        blockers: [
-          fixtures.blocker(
-            code: 'EVIDENCE_MISSING',
-            itemCode: 'brake_pads_front',
-            messageEn: 'Photo evidence is missing.',
-          ),
-          fixtures.blocker(code: 'SIGNATURE_MISSING'),
-        ],
-      ),
-      width: 768,
-      height: 1024,
-    );
-  });
-
-  testWidgets('summary_1024_data', (tester) async {
-    await _shot(
-      tester,
-      'summary_1024_data',
-      _summary(
-        blockers: [
-          fixtures.blocker(
-            code: 'EVIDENCE_MISSING',
-            itemCode: 'brake_pads_front',
-            messageEn: 'Photo evidence is missing.',
-          ),
-        ],
-        warnings: [
-          fixtures.blocker(
-            code: 'ATTENTION_ONLY',
-            messageEn: 'Rear pads are wearing thin.',
-          ),
-        ],
-      ),
-      width: 1024,
-      height: 768,
-    );
-  });
-
-  testWidgets('summary_390_rtl', (tester) async {
-    await _shot(
-      tester,
-      'summary_390_rtl',
-      _summary(
-        blockers: [
-          fixtures.blocker(
-            code: 'EVIDENCE_MISSING',
-            itemCode: 'brake_pads_front',
-            messageEn: 'Photo evidence is missing.',
-          ),
-        ],
-      ),
-      width: 390,
-      height: 844,
-      locale: const Locale('ar'),
-      direction: TextDirection.rtl,
-    );
-  });
-
-  testWidgets('summary_390_no_blockers', (tester) async {
-    await _shot(
-      tester,
-      'summary_390_no_blockers',
-      _summary(done: 30),
-      width: 390,
-      height: 844,
-    );
-  });
-
   testWidgets('summary_390_blockers', (tester) async {
-    await _shot(
+    await _pumpSummary(
       tester,
-      'summary_390_blockers',
-      _summary(
+      size: const Size(390, 844),
+      summary: _summary(
+        cap: true,
         blockers: [
           fixtures.blocker(
             code: 'EVIDENCE_MISSING',
             itemCode: 'brake_pads_front',
-            messageEn: 'Photo evidence is missing.',
+            messageEn: 'Add photo for front brake pads',
           ),
           fixtures.blocker(
-            code: 'EVIDENCE_MISSING',
-            itemCode: 'brake_pads_rear',
-            messageEn: 'Photo evidence is missing.',
+            code: 'ANSWER_MISSING',
+            itemCode: 'tyre_tread_front',
+            messageEn: 'Assess front-left tyre condition',
           ),
-          fixtures.blocker(code: 'SIGNATURE_MISSING'),
-          fixtures.blocker(code: 'SYNC_CONFLICT'),
+          fixtures.blocker(
+            code: 'SIGNATURE_MISSING',
+            messageEn: 'Capture customer signature',
+          ),
         ],
         warnings: [
           fixtures.blocker(
-            code: 'ATTENTION_ONLY',
-            messageEn: 'Rear pads are wearing thin.',
+            code: 'LOW_TREAD',
+            itemCode: 'tyre_tread_rear',
+            messageEn: 'Rear-left tyre tread is near service limit',
           ),
         ],
       ),
-      width: 390,
-      height: 844,
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_390_blockers.png'),
+    );
+  });
+
+  testWidgets('summary_390_ready', (tester) async {
+    await _pumpSummary(
+      tester,
+      size: const Size(390, 844),
+      summary: _summary(done: 30, score: 92, grade: 'A'),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_390_ready.png'),
     );
   });
 
   testWidgets('summary_390_conflicts', (tester) async {
-    await _shot(
+    await _pumpSummary(
       tester,
-      'summary_390_conflicts',
-      _summary(done: 30),
-      width: 390,
-      height: 844,
-      conflicts: [
-        _conflict(),
-        _conflict(id: 'conflict-2'),
-      ],
+      size: const Size(390, 844),
+      summary: _summary(done: 29, score: 86, grade: 'B'),
+      conflicts: [_conflict()],
     );
-  });
-
-  testWidgets('summary_390_error', (tester) async {
-    tester.view.physicalSize = const Size(780, 1688);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
-    final container = ProviderContainer(
-      overrides: [
-        technicianSummaryProvider('job-1001').overrideWithValue(
-          AsyncValue<Summary>.error(Exception('boom'), StackTrace.empty),
-        ),
-        technicianReviewProvider('job-1001')
-            .overrideWith((ref) async => _review()),
-        technicianConflictsProvider('job-1001')
-            .overrideWith((ref) async => const <SyncConflictRecord>[]),
-        technicianJobSummaryProvider('job-1001')
-            .overrideWith((ref) async => fixtures.jobSummary()),
-        connectivityProvider.overrideWith((ref) => Stream.value(true)),
-      ],
-    );
-    addTearDown(container.dispose);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        debugShowCheckedModeBanner: false,
-        home: UncontrolledProviderScope(
-          container: container,
-          child: const Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 390,
-                height: 844,
-                child: TechnicianSummaryPage(jobId: 'job-1001'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('screenshots/summary_390_error.png'),
+      matchesGoldenFile('goldens/summary_390_conflicts.png'),
     );
   });
 
-  testWidgets('summary_390_read_only', (tester) async {
-    await _shot(
+  testWidgets('summary_390_readonly', (tester) async {
+    await _pumpSummary(
       tester,
-      'summary_390_read_only',
-      _summary(),
-      width: 390,
-      height: 844,
-      jobStatus: 'PENDING_REVIEW',
+      size: const Size(390, 844),
+      jobStatus: 'SUBMITTED',
+      summary: _summary(done: 30, score: 90, grade: 'A', status: 'SUBMITTED'),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_390_readonly.png'),
     );
   });
 
-  testWidgets('summary_390_15x', (tester) async {
-    await _shot(
+  testWidgets('summary_390_offline', (tester) async {
+    await _pumpSummary(
       tester,
-      'summary_390_15x',
-      _summary(
+      size: const Size(390, 844),
+      online: false,
+      summary: _summary(done: 30, score: null, grade: null),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_390_offline.png'),
+    );
+  });
+
+  testWidgets('summary_390_rtl', (tester) async {
+    await _pumpSummary(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      summary: _summary(
+        cap: true,
         blockers: [
           fixtures.blocker(
             code: 'EVIDENCE_MISSING',
             itemCode: 'brake_pads_front',
-            messageEn: 'Photo evidence is missing.',
+            messageAr: 'أضف صورة لتيل الفرامل الأمامية',
+          ),
+          fixtures.blocker(
+            code: 'SIGNATURE_MISSING',
+            messageAr: 'التقاط توقيع العميل',
           ),
         ],
       ),
-      width: 390,
-      height: 844,
-      scaler: const TextScaler.linear(1.5),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_390_rtl.png'),
+    );
+  });
+
+  testWidgets('summary_390_200', (tester) async {
+    await _pumpSummary(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      summary: _summary(
+        done: 28,
+        blockers: [
+          fixtures.blocker(
+            code: 'EVIDENCE_MISSING',
+            itemCode: 'brake_pads_front',
+            messageEn: 'Add photo for front brake pads',
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_390_200.png'),
+    );
+  });
+
+  testWidgets('summary_1440', (tester) async {
+    await _pumpSummary(
+      tester,
+      size: const Size(1440, 900),
+      summary: _summary(
+        cap: true,
+        blockers: [
+          fixtures.blocker(
+            code: 'EVIDENCE_MISSING',
+            itemCode: 'brake_pads_front',
+            messageEn: 'Add photo for front brake pads',
+          ),
+          fixtures.blocker(
+            code: 'SIGNATURE_MISSING',
+            messageEn: 'Capture customer signature',
+          ),
+        ],
+        warnings: [
+          fixtures.blocker(
+            code: 'LOW_TREAD',
+            itemCode: 'tyre_tread_rear',
+            messageEn: 'Rear-left tyre tread is near service limit',
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/summary_1440.png'),
     );
   });
 }
