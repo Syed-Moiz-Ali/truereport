@@ -106,6 +106,8 @@ const Map<String, String> _bundle = <String, String>{
   'technicianProfileTitle': 'Profile',
   'roleTechnician': 'Technician',
   'technicianSyncTitle': 'Sync',
+  'technicianSyncChange': '{count} change',
+  'technicianSyncChanges': '{count} changes',
   'technicianSyncQueuedChanges': 'Queued changes',
   'technicianSyncConflictsCount': '{count} conflicts',
   'technicianSyncStateConflict': 'Conflict',
@@ -254,7 +256,7 @@ void main() {
       sync: const SyncQueueStatus(pending: 2, failed: 1, conflicts: 0),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('3 · Pending sync'), findsOneWidget);
+    expect(find.text('3 changes'), findsOneWidget);
     expect(find.text('Sync pending'), findsOneWidget);
 
     await _pumpProfile(

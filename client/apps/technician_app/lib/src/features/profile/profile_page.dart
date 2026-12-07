@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/profile/profile_view.dart';
+import 'package:technician_app/src/features/sync/sync_format.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/pit.dart';
 
@@ -63,7 +64,7 @@ class TechnicianProfilePage extends ConsumerWidget {
       syncStatus = t(TechnicianKeys.technicianSyncStateConflict);
     } else if (waiting > 0) {
       syncTone = PitTone.warning;
-      syncDetail = '$waiting · ${t(TechnicianKeys.technicianSyncPending)}';
+      syncDetail = syncChangeCountLabel(t, waiting);
       syncStatus = t(TechnicianKeys.technicianSessionSyncPending);
     } else {
       syncTone = PitTone.success;

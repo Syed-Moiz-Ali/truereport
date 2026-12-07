@@ -323,7 +323,7 @@ class _EvidenceViewerSheetState extends State<EvidenceViewerSheet> {
           PitButton(
             key: const Key('viewer-delete'),
             label: t(TechnicianKeys.technicianDeleteEvidence),
-            variant: PitButtonVariant.text,
+            variant: PitButtonVariant.dangerText,
             expand: true,
             onPressed: widget.onDelete,
           ),

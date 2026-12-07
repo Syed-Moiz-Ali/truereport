@@ -40,6 +40,7 @@ class PitSignInForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final pit = context.pit;
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     return PitCard(
       padding: EdgeInsetsDirectional.all(pit.space.s20),
@@ -64,7 +65,7 @@ class PitSignInForm extends StatelessWidget {
                 label: t(TechnicianKeys.emailLabel),
                 controller: emailController,
                 focusNode: emailFocus,
-                hint: t(TechnicianKeys.technicianEmailHint),
+                hint: highScale ? null : t(TechnicianKeys.technicianEmailHint),
                 keyboardType: TextInputType.emailAddress,
                 textDirection: TextDirection.ltr,
                 autofillHints: const [AutofillHints.username, AutofillHints.email],
@@ -79,7 +80,7 @@ class PitSignInForm extends StatelessWidget {
                 label: t(TechnicianKeys.passwordLabel),
                 controller: passwordController,
                 focusNode: passwordFocus,
-                hint: t(TechnicianKeys.technicianPasswordHint),
+                hint: highScale ? null : t(TechnicianKeys.technicianPasswordHint),
                 obscure: obscurePassword,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.done,

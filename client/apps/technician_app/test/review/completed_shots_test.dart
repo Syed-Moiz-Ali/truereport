@@ -31,6 +31,8 @@ const Map<String, String> _enBundle = <String, String>{
   'statusPendingReview': 'Pending review',
   'error': 'Something went wrong',
   'genericError': 'Something went wrong. Try again.',
+  'technicianCompletedErrorBody':
+      'Could not load the handover receipt. Check your connection and retry.',
   'retryAction': 'Retry',
 };
 

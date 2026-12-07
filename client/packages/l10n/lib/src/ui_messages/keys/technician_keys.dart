@@ -3256,4 +3256,7 @@ abstract final class TechnicianKeys {
   static const technicianInboxJustNow = UiMessageKey.technician(
     'technicianInboxJustNow',
   );
+  static const technicianCompletedErrorBody = UiMessageKey.technician(
+    'technicianCompletedErrorBody',
+  );
 }

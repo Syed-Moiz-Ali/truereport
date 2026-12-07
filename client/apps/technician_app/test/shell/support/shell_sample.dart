@@ -1,6 +1,5 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_ui.dart';
 import 'package:technician_app/src/ui/pit.dart';
 
 /// Test-only strings for the shell goldens. The production shell resolves the
@@ -126,22 +125,20 @@ class _SampleBody extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: fieldworkText(
-                    context,
-                    24,
-                    weight: FontWeight.w800,
-                    height: 30,
-                    tracking: -0.4,
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    height: 30 / 24,
+                    letterSpacing: -0.4,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: fieldworkText(
-                    context,
-                    12.5,
-                    weight: FontWeight.w600,
-                    height: 17,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    height: 17 / 12.5,
                     color: colors.onSurfaceVariant,
                   ),
                 ),
@@ -165,21 +162,19 @@ class _SampleBody extends StatelessWidget {
                     children: [
                       Text(
                         cardTitle,
-                        style: fieldworkText(
-                          context,
-                          18,
-                          weight: FontWeight.w800,
-                          height: 24,
-                          tracking: -0.2,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          height: 24 / 18,
+                          letterSpacing: -0.2,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         cardBody,
-                        style: fieldworkText(
-                          context,
-                          13,
-                          height: 20,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 20 / 13,
                           color: colors.onSurfaceVariant,
                         ),
                       ),

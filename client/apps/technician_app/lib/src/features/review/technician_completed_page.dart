@@ -38,7 +38,7 @@ class TechnicianCompletedPage extends ConsumerWidget {
         statuses.any((entry) => entry.code == statusCode);
 
     final String? statusLabel =
-        hasServerStatus ? jobStatusLabel(ref, statusCode) : null;
+        hasServerStatus ? _sentenceCase(jobStatusLabel(ref, statusCode)) : null;
     final PitTone statusTone = hasServerStatus
         ? _pitTone(jobStatusTone(ref, statusCode))
         : PitTone.neutral;
@@ -88,7 +88,7 @@ class TechnicianCompletedPage extends ConsumerWidget {
       loading: loading,
       hasError: hasError || (!loading && job == null && summary == null),
       errorTitle: t(TechnicianKeys.error),
-      errorBody: t(TechnicianKeys.genericError),
+      errorBody: t(TechnicianKeys.technicianCompletedErrorBody),
       retryLabel: t(TechnicianKeys.retryAction),
       onRetry: () {
         ref.invalidate(technicianJobSummaryProvider(jobId));
@@ -111,4 +111,13 @@ class TechnicianCompletedPage extends ConsumerWidget {
     StatusTone.info => PitTone.info,
     StatusTone.neutral => PitTone.neutral,
   };
+
+  String _sentenceCase(String text) {
+    final trimmed = text.trim();
+    if (trimmed.length <= 1) return trimmed;
+    final first = trimmed[0];
+    final rest = trimmed.substring(1);
+    if (!RegExp(r'^[A-Za-z]').hasMatch(first)) return trimmed;
+    return '${first.toUpperCase()}${rest.toLowerCase()}';
+  }
 }

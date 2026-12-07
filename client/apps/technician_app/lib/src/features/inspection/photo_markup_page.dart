@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as codec;
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/pit.dart';
-
-import 'fieldwork/fieldwork_ui.dart';
+import 'package:technician_app/src/ui/pit_dark.dart';
 
 /// Which mark the technician is drawing.
 enum MarkupTool { circle, pen }

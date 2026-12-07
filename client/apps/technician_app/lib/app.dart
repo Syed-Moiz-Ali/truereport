@@ -7,6 +7,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/api_language_sync.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/technician_router.dart';
+import 'package:technician_app/src/ui/pit_theme.dart';
 
 class TechnicianApp extends ConsumerWidget {
   const TechnicianApp({super.key});
@@ -31,7 +32,7 @@ class TechnicianApp extends ConsumerWidget {
         onGenerateTitle: (context) =>
             UiStrings.of(context)(TechnicianKeys.appTitleTechnician),
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(),
+        theme: buildPitTheme(AppTheme.build()),
         themeMode: ThemeMode.light,
         locale: locale,
         supportedLocales: supportedLocales,

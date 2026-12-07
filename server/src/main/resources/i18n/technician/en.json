@@ -1636,5 +1636,6 @@
   "notification.assignment": "Inspection assigned",
   "notification.reminder": "Reminder",
   "notification.system": "System update",
-  "notification.review": "Inspection review"
+  "notification.review": "Inspection review",
+  "technicianCompletedErrorBody": "Could not load the handover receipt. Check your connection and retry."
 }

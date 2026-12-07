@@ -68,8 +68,8 @@ const Map<String, String> _arBundle = <String, String>{
   'close': 'إغلاق',
 };
 
-SyncConflictRecord _conflict() => SyncConflictRecord(
-  id: 'c-1',
+SyncConflictRecord _conflict(String id) => SyncConflictRecord(
+  id: id,
   jobId: 'job-1001',
   itemCode: 'brake_pads_front',
   clientRevision: 3,
@@ -99,7 +99,7 @@ Future<void> _pumpConflict(
     ProviderScope(
       overrides: [
         allTechnicianConflictsProvider.overrideWith(
-          (ref) async => [_conflict()],
+          (ref) async => [_conflict('c-1'), _conflict('c-2')],
         ),
         technicianJobSummaryProvider('job-1001').overrideWith(
           (ref) async => fixtures.jobSummary(id: 'job-1001'),

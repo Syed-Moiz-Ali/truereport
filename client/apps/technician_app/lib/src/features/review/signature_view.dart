@@ -262,14 +262,6 @@ class _SigningCard extends StatelessWidget {
             loading: submitting,
             onPressed: submitting ? null : onPrimary,
           ),
-          SizedBox(height: pit.space.s8),
-          PitButton(
-            key: const Key('signature-back-summary'),
-            label: secondaryLabel,
-            variant: PitButtonVariant.text,
-            expand: true,
-            onPressed: submitting ? null : onSecondary,
-          ),
         ],
       ),
     );

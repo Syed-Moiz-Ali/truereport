@@ -1622,5 +1622,6 @@
   "notification.assignment" : "تم تعيين فحص",
   "notification.reminder" : "تذكير",
   "notification.system" : "تحديث النظام",
-  "notification.review" : "مراجعة الفحص"
+  "notification.review" : "مراجعة الفحص",
+  "technicianCompletedErrorBody" : "تعذّر تحميل إيصال التسليم. تحقق من الاتصال وأعد المحاولة."
 }
