@@ -2958,4 +2958,61 @@ abstract final class TechnicianKeys {
   static const technicianJobDeclineReasonRequired = UiMessageKey.technician(
     'technicianJobDeclineReasonRequired',
   );
+  static const technicianItemMoreOptions = UiMessageKey.technician(
+    'technicianItemMoreOptions',
+  );
+  static const technicianItemSkip = UiMessageKey.technician(
+    'technicianItemSkip',
+  );
+  static const technicianItemSaveNext = UiMessageKey.technician(
+    'technicianItemSaveNext',
+  );
+  static const technicianItemClose = UiMessageKey.technician(
+    'technicianItemClose',
+  );
+  static const technicianItemUseSuggestion = UiMessageKey.technician(
+    'technicianItemUseSuggestion',
+  );
+  static const technicianItemSavedInline = UiMessageKey.technician(
+    'technicianItemSavedInline',
+  );
+  static const technicianItemOfflineSaved = UiMessageKey.technician(
+    'technicianItemOfflineSaved',
+  );
+  static const technicianItemScore = UiMessageKey.technician(
+    'technicianItemScore',
+  );
+  static const technicianItemNotesEnglish = UiMessageKey.technician(
+    'technicianItemNotesEnglish',
+  );
+  static const technicianItemNotesArabic = UiMessageKey.technician(
+    'technicianItemNotesArabic',
+  );
+  static const technicianItemEvidenceTitle = UiMessageKey.technician(
+    'technicianItemEvidenceTitle',
+  );
+  static const technicianItemRequiredCount = UiMessageKey.technician(
+    'technicianItemRequiredCount',
+  );
+  static const technicianItemEvidenceCount = UiMessageKey.technician(
+    'technicianItemEvidenceCount',
+  );
+  static const technicianItemAddPhoto = UiMessageKey.technician(
+    'technicianItemAddPhoto',
+  );
+  static const technicianItemAddVideo = UiMessageKey.technician(
+    'technicianItemAddVideo',
+  );
+  static const technicianItemAddDocument = UiMessageKey.technician(
+    'technicianItemAddDocument',
+  );
+  static const technicianItemMorePhotosRequired = UiMessageKey.technician(
+    'technicianItemMorePhotosRequired',
+  );
+  static const technicianItemMoreVideosRequired = UiMessageKey.technician(
+    'technicianItemMoreVideosRequired',
+  );
+  static const technicianItemMoreDocsRequired = UiMessageKey.technician(
+    'technicianItemMoreDocsRequired',
+  );
 }

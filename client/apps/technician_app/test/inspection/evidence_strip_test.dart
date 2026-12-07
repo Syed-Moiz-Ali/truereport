@@ -8,7 +8,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence.dart';
+import 'package:technician_app/src/features/inspection/item_sheet_view.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
@@ -68,7 +68,7 @@ Future<void> _pumpStrip(
         body: Center(
           child: SizedBox(
             width: 390,
-            child: EvidenceStrip(
+            child: ItemEvidenceStrip(
               items: items,
               upload: upload,
               uploadingSha: uploadingSha,
@@ -106,7 +106,7 @@ void main() {
       expect(find.byIcon(Icons.photo_outlined), findsOneWidget);
       expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
       // The document tile repeats its glyph as the large placeholder.
-      expect(find.byIcon(Icons.description_outlined), findsNWidgets(2));
+      expect(find.byIcon(Icons.description_outlined), findsOneWidget);
     });
 
     testWidgets('served rows carry no state badge', (tester) async {

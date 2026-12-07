@@ -11,92 +11,128 @@ import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_item.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_issue_fields.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_mark_prompt.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_results.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_ui.dart';
+import 'package:technician_app/src/features/inspection/item_sheet_view.dart';
 import 'package:technician_app/src/features/inspection/option_labels.dart';
 import 'package:technician_app/src/features/inspection/photo_markup_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/pit.dart';
 import 'package:technician_app/src/ui_helpers.dart';
 import 'package:uuid/uuid.dart';
 
-import '../jobs/queue/jobs_queue_format.dart';
 import '../jobs/queue/queue_model.dart';
 
-/// One checklist item, built as "Verdict first": the item, its result, the
-/// evidence a result needs, and one pinned action that moves to the next item.
-///
-/// The assessment logic (validity, offline queue, evidence requirement, score
-/// bands, issue fields) is unchanged from the previous screen; the presentation
-/// is this file's own.
+/// One checklist item rendered as a 90% [PitDecisionSheet] over the dimmed
+/// job board behind it.
 class TechnicianItemPage extends ConsumerWidget {
   const TechnicianItemPage({
     required this.jobId,
     required this.itemCode,
+    this.onClose,
     super.key,
   });
 
   final String jobId;
   final String itemCode;
+  final VoidCallback? onClose;
+
+  void _close(BuildContext context) {
+    if (onClose != null) {
+      onClose!();
+      return;
+    }
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/jobs/${Uri.encodeComponent(jobId)}');
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final checklistAsync = ref.watch(technicianChecklistProvider(jobId));
-    return AppScaffold(
-      backgroundColor: context.colors.surfaceContainerLow,
-      body: checklistAsync.when(
-        loading: () => const _ScreenShell(child: LoadingSkeleton(lines: 8)),
-        error: (error, _) => _ScreenShell(
-          child: ErrorState(
-            title: t(TechnicianKeys.error),
-            body: t(TechnicianKeys.technicianItemLoadFailed),
-            retryLabel: t(TechnicianKeys.retryAction),
-            onRetry: () => ref.invalidate(technicianChecklistProvider(jobId)),
-          ),
+    void handleClose() => _close(context);
+
+    if (checklistAsync.isLoading && !checklistAsync.hasError) {
+      return ItemSheetFrame(
+        eyebrow: '',
+        title: '',
+        onClose: handleClose,
+        footer: ItemSheetFooter(
+          primaryLabel: t(TechnicianKeys.technicianItemClose),
+          onPrimary: handleClose,
+          readOnly: true,
         ),
-        data: (checklist) {
-          final item = checklist.item(itemCode);
-          if (item == null) {
-            return _ScreenShell(
-              child: EmptyState(
-                title: t(TechnicianKeys.technicianItemNotFoundTitle),
-                body: t(TechnicianKeys.technicianItemNotFound),
-                icon: Icons.search_off_rounded,
-              ),
-            );
-          }
-          return _AssessmentForm(
-            key: ValueKey(
-              '$jobId-${item.itemCode}-${item.assessment?.version ?? 0}',
-            ),
-            jobId: jobId,
-            item: item,
-            readOnly: verbFor(checklist.job) == QueueVerb.view,
-            eyebrow: _eyebrow(
-              checklist,
-              item,
-              Localizations.localeOf(context).languageCode,
-              t,
-            ),
-            vehicleLabel: queueVehicleLabel(checklist.job),
-            reference: checklist.job.reference,
-            done: checklist.completed,
-            total: checklist.total,
-            nextItemCode: _nextItem(checklist, item)?.itemCode,
-            previousItemCode: _previousItem(checklist, item)?.itemCode,
-          );
-        },
+        child: const Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PitSkeleton(height: 24),
+            SizedBox(height: 12),
+            PitSkeleton(height: 72),
+            SizedBox(height: 12),
+            PitSkeleton(height: 72),
+          ],
+        ),
+      );
+    }
+
+    if (checklistAsync.hasError && !checklistAsync.hasValue) {
+      return ItemSheetFrame(
+        eyebrow: '',
+        title: t(TechnicianKeys.error),
+        onClose: handleClose,
+        footer: ItemSheetFooter(
+          primaryLabel: t(TechnicianKeys.technicianItemClose),
+          onPrimary: handleClose,
+          readOnly: true,
+        ),
+        child: PitError(
+          title: t(TechnicianKeys.error),
+          body: t(TechnicianKeys.technicianItemLoadFailed),
+          retryLabel: t(TechnicianKeys.retryAction),
+          onRetry: () => ref.invalidate(technicianChecklistProvider(jobId)),
+        ),
+      );
+    }
+
+    final checklist = checklistAsync.value;
+    final item = checklist?.item(itemCode);
+    if (checklist == null || item == null) {
+      return ItemSheetFrame(
+        eyebrow: '',
+        title: t(TechnicianKeys.technicianItemNotFoundTitle),
+        onClose: handleClose,
+        footer: ItemSheetFooter(
+          primaryLabel: t(TechnicianKeys.technicianItemClose),
+          onPrimary: handleClose,
+          readOnly: true,
+        ),
+        child: PitEmpty(
+          title: t(TechnicianKeys.technicianItemNotFoundTitle),
+          body: t(TechnicianKeys.technicianItemNotFound),
+        ),
+      );
+    }
+
+    return _AssessmentSheetForm(
+      key: ValueKey('$jobId-${item.itemCode}-${item.assessment?.version ?? 0}'),
+      jobId: jobId,
+      item: item,
+      readOnly: verbFor(checklist.job) == QueueVerb.view,
+      eyebrow: _eyebrow(
+        checklist,
+        item,
+        Localizations.localeOf(context).languageCode,
+        t,
       ),
+      nextItemCode: _nextItem(checklist, item)?.itemCode,
+      onClose: handleClose,
     );
   }
 
-  /// "ITEM 6 OF 30 · Brakes" — global position plus the section name.
   String _eyebrow(
     Checklist checklist,
     ChecklistItem item,
@@ -116,8 +152,6 @@ class TechnicianItemPage extends ConsumerWidget {
     return '${t(TechnicianKeys.technicianSessionItemOf, {'number': item.sortOrder, 'total': checklist.total}).toUpperCase()} · ${category.nameFor(language)}';
   }
 
-  /// The next stop after this item: the next item in checklist order.
-  /// Navigation is explicit (Save & next), so it must not skip answered items.
   ChecklistItem? _nextItem(Checklist checklist, ChecklistItem current) {
     final ordered = _orderedItems(checklist);
     final index = ordered.indexWhere(
@@ -127,18 +161,6 @@ class TechnicianItemPage extends ConsumerWidget {
       return null;
     }
     return ordered[index + 1];
-  }
-
-  /// The previous item in checklist order, if this is not the first item.
-  ChecklistItem? _previousItem(Checklist checklist, ChecklistItem current) {
-    final ordered = _orderedItems(checklist);
-    final index = ordered.indexWhere(
-      (value) => value.itemCode == current.itemCode,
-    );
-    if (index <= 0) {
-      return null;
-    }
-    return ordered[index - 1];
   }
 
   List<ChecklistItem> _orderedItems(Checklist checklist) {
@@ -152,39 +174,14 @@ class TechnicianItemPage extends ConsumerWidget {
   }
 }
 
-/// The shared frame for loading, error and not-found states.
-class _ScreenShell extends StatelessWidget {
-  const _ScreenShell({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 620),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(20),
-          child: child,
-        ),
-      ),
-    );
-  }
-}
-
-/// Vehicle context and the job's progress, on the same measure as the body.
-class _AssessmentForm extends ConsumerStatefulWidget {
-  const _AssessmentForm({
+class _AssessmentSheetForm extends ConsumerStatefulWidget {
+  const _AssessmentSheetForm({
     required this.jobId,
     required this.item,
     required this.eyebrow,
     required this.readOnly,
-    required this.vehicleLabel,
-    required this.reference,
-    required this.done,
-    required this.total,
+    required this.onClose,
     this.nextItemCode,
-    this.previousItemCode,
     super.key,
   });
 
@@ -192,28 +189,28 @@ class _AssessmentForm extends ConsumerStatefulWidget {
   final ChecklistItem item;
   final String eyebrow;
   final bool readOnly;
-  final String vehicleLabel;
-  final String reference;
-  final int done;
-  final int total;
   final String? nextItemCode;
-  final String? previousItemCode;
+  final VoidCallback onClose;
 
   @override
-  ConsumerState<_AssessmentForm> createState() => _AssessmentFormState();
+  ConsumerState<_AssessmentSheetForm> createState() =>
+      _AssessmentSheetFormState();
 }
 
-class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
+class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
+  final _scrollController = ScrollController();
   final _score = TextEditingController();
+  final _scoreFocus = FocusNode();
   final _notesEn = TextEditingController();
+  final _notesEnFocus = FocusNode();
   final _notesAr = TextEditingController();
   final Map<String?, TextEditingController> _measurements = {};
+  final Map<String?, FocusNode> _measurementFocuses = {};
   final Map<String, Map<String?, String>> _optionValues = {};
   final Map<String, Map<String?, Set<String>>> _multiValues = {};
   final Map<String, Map<String?, TextEditingController>> _fieldControllers = {};
+  final Map<String, Map<String?, FocusNode>> _fieldFocusNodes = {};
 
-  /// The shared capture service, resolved from the provider so tests can
-  /// substitute it (the real one would open the platform camera).
   EvidenceCaptureService get _service =>
       ref.read(evidenceCaptureServiceProvider);
   late final EvidenceUploadQueue _queue;
@@ -221,37 +218,25 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
   String? _result;
   String? _error;
 
-  /// Auto-save arming: set whenever the technician changes an answer or adds
-  /// evidence this session. A pre-answered item opened for review never
-  /// auto-saves on mount.
-  /// Auto-save arming: set whenever the technician changes an answer or adds
-  /// evidence this session. A pre-answered item opened for review never
-  /// auto-saves on mount.
   bool _autoSaveArmed = false;
-
-  /// The fresh photo awaiting the mark question, with its in-memory bytes so
-  /// marking never needs to reload it.
   ({Uint8List bytes, String caption})? _markCandidate;
-
-  /// Sha of the in-flight upload attempt, so the strip can badge the matching
-  /// tile as uploading; the last failed attempt's sha for the failed badge.
-  /// Both clear when the next capture starts.
   String? _activeSha;
   String? _uploadingSha;
   String? _failedSha;
-
-  /// Null until the technician opens or closes the folded details; the first
-  /// build decides from how many folded fields the item actually requires.
   String? _evidenceError;
-  bool _resultManuallyChosen = false;
   bool _scoreManuallyEdited = false;
   bool _saving = false;
   bool _saved = false;
+  bool _savedOffline = false;
   bool _showValidation = false;
+  String? _suggestedResult;
+  int? _suggestedScore;
+
   ChecklistItem get item => widget.item;
   String get jobId => widget.jobId;
   List<String?> get _measurementIndexes =>
       item.multiPoint ? item.multiPointIndexes.cast<String?>() : [null];
+
   @override
   void initState() {
     super.initState();
@@ -266,6 +251,8 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     _score.text = item.assessment?.score?.toString() ?? '';
     _notesEn.text = item.assessment?.notesEn ?? '';
     _notesAr.text = item.assessment?.notesAr ?? '';
+    _notesEn.addListener(_onNotesChanged);
+    _notesAr.addListener(_onNotesChanged);
     for (final index in _measurementIndexes) {
       final controller = TextEditingController();
       final value = _assessmentMeasurement(index);
@@ -274,6 +261,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       }
       controller.addListener(_handleMeasurementChanged);
       _measurements[index] = controller;
+      _measurementFocuses[index] = FocusNode();
     }
     for (final value in item.assessment?.issueValues ?? const <IssueValue>[]) {
       final field = item.field(value.fieldCode);
@@ -287,10 +275,15 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
               .putIfAbsent(value.valueIndex, () => <String>{})
               .add(value.optionValueCode!);
         } else {
-          _optionValues.putIfAbsent(
-            field.fieldCode,
-            () => {},
-          )[value.valueIndex] = value.optionValueCode!;
+          final resolved = field.fieldCode == 'SEVERITY'
+              ? _resolveSeverityOptionCode(field, value.optionValueCode!)
+              : value.optionValueCode!;
+          if (resolved != null) {
+            _optionValues.putIfAbsent(
+              field.fieldCode,
+              () => {},
+            )[value.valueIndex] = resolved;
+          }
         }
       }
       if (value.numericValue != null || value.textValue != null) {
@@ -300,7 +293,25 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
             : value.textValue ?? '';
       }
     }
-    _recomputeSuggestion(applyResult: _result == null, notify: false);
+    final savedSeverity = item.assessment?.severityCode;
+    final severityField = item.field('SEVERITY');
+    if (savedSeverity != null &&
+        savedSeverity.isNotEmpty &&
+        _severityCode() == null &&
+        severityField != null) {
+      final resolved = _resolveSeverityOptionCode(severityField, savedSeverity);
+      if (resolved != null) {
+        _optionValues.putIfAbsent('SEVERITY', () => {})[null] = resolved;
+      }
+    }
+    // Never auto-select a result on mount or measurement change.
+    _recomputeSuggestion(notify: false);
+  }
+
+  void _onNotesChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _onQueueChanged() {
@@ -313,15 +324,28 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
   void dispose() {
     _queue.state.removeListener(_onQueueChanged);
     _queue.dispose();
+    _scrollController.dispose();
     _score.dispose();
+    _scoreFocus.dispose();
+    _notesEn.removeListener(_onNotesChanged);
+    _notesAr.removeListener(_onNotesChanged);
     _notesEn.dispose();
+    _notesEnFocus.dispose();
     _notesAr.dispose();
     for (final controller in _measurements.values) {
       controller.dispose();
     }
+    for (final focus in _measurementFocuses.values) {
+      focus.dispose();
+    }
     for (final map in _fieldControllers.values) {
       for (final controller in map.values) {
         controller.dispose();
+      }
+    }
+    for (final map in _fieldFocusNodes.values) {
+      for (final focus in map.values) {
+        focus.dispose();
       }
     }
     super.dispose();
@@ -339,6 +363,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
 
   String _formatNumber(double value) =>
       value == value.roundToDouble() ? value.toInt().toString() : '$value';
+
   double? _measurementFor(String? index) {
     final text = _measurements[index]?.text.trim() ?? '';
     if (text.isEmpty) {
@@ -349,10 +374,10 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
 
   void _handleMeasurementChanged() {
     _autoSaveArmed = true;
-    _recomputeSuggestion(applyResult: !_resultManuallyChosen);
+    _recomputeSuggestion();
   }
 
-  void _recomputeSuggestion({required bool applyResult, bool notify = true}) {
+  void _recomputeSuggestion({bool notify = true}) {
     final values = _measurementIndexes
         .map(_measurementFor)
         .whereType<double>()
@@ -360,13 +385,9 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     final band = worstBandForValues(item, values);
     _suggestedResult = band?.resultCode;
     _suggestedScore = band?.defaultScore;
-    if (applyResult && band != null) {
-      _result = band.resultCode;
-    }
-    if (!_scoreManuallyEdited && band != null) {
+    if (!_scoreManuallyEdited && _result != null && band != null) {
       final score =
-          scoreBandForResult(item, band.resultCode)?.defaultScore ??
-          band.defaultScore;
+          scoreBandForResult(item, _result)?.defaultScore ?? band.defaultScore;
       _score.text = '$score';
     }
     if (notify && mounted) {
@@ -378,11 +399,18 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     final changed = code != _result;
     setState(() {
       _result = code;
-      _resultManuallyChosen = true;
       _scoreManuallyEdited = false;
       if (changed) {
         _autoSaveArmed = true;
         _pruneStaleSelections();
+      }
+      final severityField = item.field('SEVERITY');
+      if (severityField != null && _severityCode() == null) {
+        final offered = _optionsFor(severityField);
+        if (offered.length == 1) {
+          _optionValues.putIfAbsent('SEVERITY', () => {})[null] =
+              offered.first.code;
+        }
       }
       final band = scoreBandForResult(item, code);
       if (band != null) {
@@ -391,22 +419,28 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     });
   }
 
+  void _useSuggestion() {
+    if (_suggestedResult == null) {
+      return;
+    }
+    _selectResult(_suggestedResult!);
+  }
+
   bool _isMulti(IssueField field) =>
       field.inputType == 'MULTI_SELECT' ||
       field.allowMultiple ||
       field.options.length > 1 && field.inputType == 'MULTI_SELECT';
+
   bool _isIndexed(IssueField field) =>
       item.multiPoint &&
       (_isMulti(field) ||
           field.inputType == 'NUMBER' ||
           field.inputType == 'MULTI_SELECT' ||
           field.fieldCode == 'LOCATION');
+
   List<String?> _indexesFor(IssueField field) =>
       _isIndexed(field) ? item.multiPointIndexes.cast<String?>() : [null];
 
-  /// Drops selected option codes the newly chosen result no longer offers
-  /// (e.g. a MAJOR severity kept after switching back to an attention
-  /// verdict). Keeps saved assessments consistent with the visible chips.
   void _pruneStaleSelections() {
     for (final field in item.issueFields) {
       final offered = _optionsFor(field).map((option) => option.code).toSet();
@@ -427,9 +461,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         .where((option) => field.isAllowed(option.code))
         .toList(growable: false);
     if (field.fieldCode == 'SEVERITY') {
-      // Attention findings are minor; defects are major. Filtering here
-      // (rather than in master data) keeps one shared option set while the
-      // technician only ever sees the applicable half.
       const minor = {'MINOR', 'MODERATE'};
       const major = {'MAJOR', 'SAFETY_CRITICAL'};
       final Set<String>? wanted = _result == 'ATTENTION_RECOMMENDED'
@@ -457,6 +488,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
 
   String _booleanLabel(UiStrings t, String code) =>
       code == 'YES' ? t(TechnicianKeys.commonYes) : t(TechnicianKeys.commonNo);
+
   bool _dependencySatisfied(IssueField field, String? index) {
     final parentCode = field.dependsOnFieldCode;
     if (parentCode == null || parentCode.isEmpty) {
@@ -480,9 +512,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       ? field.required
       : field.requiredForStatuses.contains(_result);
 
-  /// Issue details only make sense once a problem exists: a clean verdict
-  /// needs no issue breakdown. Fields that explicitly require NO_ISSUE still
-  /// show, so master data stays in charge.
   bool get _showIssueDetails {
     if (_result == null || _result!.isEmpty) {
       return true;
@@ -504,8 +533,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
     switch (field.inputType) {
       case 'NUMBER':
-        return (_fieldControllers[field.fieldCode]?[index]?.text.trim() ?? '')
-            .isEmpty;
       case 'TEXT':
         return (_fieldControllers[field.fieldCode]?[index]?.text.trim() ?? '')
             .isEmpty;
@@ -535,6 +562,16 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
 
   EvidenceRequirement get _evidenceRequirement =>
       EvidenceRequirement.forResult(item, _result);
+
+  bool get _notesValid {
+    final minNotes = _evidenceRequirement.minNotesChars;
+    if (!item.allowFreeTextNote || minNotes <= 0) {
+      return true;
+    }
+    return _notesEn.text.trim().length >= minNotes ||
+        _notesAr.text.trim().length >= minNotes;
+  }
+
   bool _evidenceSatisfied(List<Evidence> evidence) {
     final requirement = _evidenceRequirement;
     final photos = evidence.where((e) => e.isPhoto).length;
@@ -556,17 +593,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
     if (report.synced > 0 || report.conflicts > 0) {
       _invalidateEvidence();
-      showAppSnackBar(
-        context,
-        message: report.conflicts > 0
-            ? UiStrings.of(context)(
-                TechnicianKeys.technicianSyncConflictsCount,
-                {'count': report.conflicts},
-              )
-            : UiStrings.of(context)(TechnicianKeys.technicianSyncApplied, {
-                'count': report.synced,
-              }),
-      );
     }
   }
 
@@ -574,7 +600,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     if (_result == null || _result!.isEmpty) {
       return false;
     }
-    if (!_measurementsComplete || !_scoreValid) {
+    if (!_measurementsComplete || !_scoreValid || !_notesValid) {
       return false;
     }
     if (!_evidenceSatisfied(evidence)) {
@@ -613,10 +639,50 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     return t(TechnicianKeys.technicianIssueFieldRequired);
   }
 
+  void _focusFirstInvalid() {
+    if (!_measurementsComplete) {
+      for (final index in _measurementIndexes) {
+        if (_measurementFor(index) == null) {
+          _measurementFocuses[index]?.requestFocus();
+          return;
+        }
+      }
+    }
+    if (!_scoreValid) {
+      _scoreFocus.requestFocus();
+      return;
+    }
+    for (final field in item.issueFields) {
+      if (field.fieldCode == 'MEASUREMENT' ||
+          (field.inputType == 'TEXT' && !field.allowFreeText)) {
+        continue;
+      }
+      for (final index in _indexesFor(field)) {
+        if (!_dependencySatisfied(field, index)) {
+          continue;
+        }
+        if ((field.inputType == 'NUMBER' || field.inputType == 'TEXT') &&
+            _isMissing(field, index)) {
+          _focusNodeFor(field, index).requestFocus();
+          return;
+        }
+      }
+    }
+    if (!_notesValid) {
+      _notesEnFocus.requestFocus();
+    }
+  }
+
   TextEditingController _controller(IssueField field, String? index) {
     return _fieldControllers
         .putIfAbsent(field.fieldCode, () => {})
         .putIfAbsent(index, () => TextEditingController());
+  }
+
+  FocusNode _focusNodeFor(IssueField field, String? index) {
+    return _fieldFocusNodes
+        .putIfAbsent(field.fieldCode, () => {})
+        .putIfAbsent(index, () => FocusNode());
   }
 
   Future<void> _save(
@@ -624,6 +690,9 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     bool advance = false,
     bool silent = false,
   }) async {
+    if (_saving) {
+      return;
+    }
     final t = UiStrings.of(context);
     setState(() {
       _showValidation = true;
@@ -632,6 +701,9 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     });
     if (!_formValid(evidence)) {
       setState(() => _error = _validationError(t, evidence));
+      if (!silent) {
+        _focusFirstInvalid();
+      }
       return;
     }
     final request = AssessmentRequest(
@@ -665,13 +737,8 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       setState(() {
         _saving = false;
         _saved = true;
+        _savedOffline = false;
       });
-      if (!silent) {
-        showAppSnackBar(
-          context,
-          message: t(TechnicianKeys.technicianItemSaved),
-        );
-      }
       if (advance) {
         _advanceToNext();
       }
@@ -687,13 +754,8 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         setState(() {
           _saving = false;
           _saved = true;
+          _savedOffline = true;
         });
-        if (!silent) {
-          showAppSnackBar(
-            context,
-            message: t(TechnicianKeys.technicianOfflineQueued),
-          );
-        }
         if (advance) {
           _advanceToNext();
         }
@@ -715,33 +777,17 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
   }
 
-  /// Moves to the next item in checklist order, or leaves the item when this
-  /// was the last one — the footer's primary action.
   void _advanceToNext() {
     if (!mounted) {
       return;
     }
     final next = widget.nextItemCode;
     if (next == null) {
-      Navigator.of(context).maybePop();
+      widget.onClose();
       return;
     }
     context.pushReplacement(
       '/jobs/${widget.jobId}/items/${Uri.encodeComponent(next)}',
-    );
-  }
-
-  /// Goes back one item without saving. Valid edits were already auto-saved.
-  void _goToPrevious() {
-    if (!mounted) {
-      return;
-    }
-    final previous = widget.previousItemCode;
-    if (previous == null) {
-      return;
-    }
-    context.pushReplacement(
-      '/jobs/${widget.jobId}/items/${Uri.encodeComponent(previous)}',
     );
   }
 
@@ -775,6 +821,37 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     ref.invalidate(syncQueueStatusProvider);
   }
 
+  String? _resolveSeverityOptionCode(IssueField field, String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    for (final option in field.options) {
+      if (option.code == trimmed) {
+        return option.code;
+      }
+    }
+    String normalize(String value) => value
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9\u0600-\u06FF]+'), '_');
+    final target = normalize(trimmed);
+    for (final option in field.options) {
+      if (normalize(option.code) == target ||
+          normalize(option.labelEn) == target ||
+          normalize(option.labelAr) == target) {
+        return option.code;
+      }
+    }
+    final tokens = target.split('_').where((t) => t.isNotEmpty).toSet();
+    for (final option in field.options) {
+      if (tokens.contains(normalize(option.code))) {
+        return option.code;
+      }
+    }
+    return null;
+  }
+
   String? _severityCode() {
     final field = item.field('SEVERITY');
     if (field == null) {
@@ -792,6 +869,20 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         in _optionValues[field.fieldCode]?.values ?? const <String>[]) {
       if (value.isNotEmpty) {
         return value;
+      }
+    }
+    return null;
+  }
+
+  String? _severityLabel(UiStrings t, String language) {
+    final code = _severityCode();
+    final field = item.field('SEVERITY');
+    if (code == null || field == null) {
+      return null;
+    }
+    for (final option in field.options) {
+      if (option.code == code) {
+        return issueOptionLabel(t, option, language);
       }
     }
     return null;
@@ -897,9 +988,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     return values;
   }
 
-  /// Captures straight from the camera: no source sheet, no caption sheet.
-  /// Photo and video go through the existing capture service and queue;
-  /// documents open the file picker directly.
   Future<void> _captureDirect(String type) async {
     final t = UiStrings.of(context);
     if (_queue.isBusy) {
@@ -913,7 +1001,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     try {
       final existing = await _existingSha256();
       final CapturedEvidence? captured = switch (type) {
-        // gate-allow: behaviour — evidence type selects the capture call.
         'PHOTO' => await _service.capturePhoto(),
         'VIDEO' => await _service.recordVideo(existingSha256: existing),
         _ => await _service.pickDocument(),
@@ -988,19 +1075,11 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         _uploadingSha = null;
         _autoSaveArmed = true;
         _invalidateEvidence();
-        showAppSnackBar(
-          context,
-          message: t(TechnicianKeys.technicianEvidenceUploaded),
-        );
       case EvidenceUploadOutcome.queued:
         _uploadingSha = null;
         _autoSaveArmed = true;
         _invalidateEvidence();
         ref.invalidate(syncQueueStatusProvider);
-        showAppSnackBar(
-          context,
-          message: t(TechnicianKeys.technicianOfflineQueued),
-        );
       case EvidenceUploadOutcome.invalid:
         _uploadingSha = null;
         _failedSha = _activeSha;
@@ -1013,10 +1092,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         setState(() => _evidenceError = _serverEvidenceError(t, result.error!));
       case EvidenceUploadOutcome.cancelled:
         _uploadingSha = null;
-        showAppSnackBar(
-          context,
-          message: t(TechnicianKeys.technicianEvidenceCancelled),
-        );
     }
   }
 
@@ -1040,14 +1115,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
 
   void _cancelEvidence() {
     _queue.cancel();
-    if (mounted) {
-      showAppSnackBar(
-        context,
-        message: UiStrings.of(context)(
-          TechnicianKeys.technicianEvidenceCancelled,
-        ),
-      );
-    }
   }
 
   String _evidenceFailureLabel(UiStrings t, EvidenceValidationFailure failure) {
@@ -1108,6 +1175,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final pit = context.pit;
     final language = Localizations.localeOf(context).languageCode;
     ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
       if (next.value == true && previous?.value != true) {
@@ -1127,12 +1195,8 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     final upload = _queue.state.value;
     final readOnly = widget.readOnly;
     final minNotes = requirement.minNotesChars;
-    final showNotes = !readOnly && item.allowFreeTextNote && minNotes > 0;
+    final showNotes = !readOnly && item.allowFreeTextNote;
 
-    // Auto-save through the existing path as soon as the chosen result's
-    // rule is met. It never moves on: only the footer's Save & next does.
-    // A pre-answered item opened for review never fires on mount: only this
-    // session's choices arm it.
     if (!readOnly &&
         !_saving &&
         _autoSaveArmed &&
@@ -1157,8 +1221,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       });
     }
 
-    // Presentation grouping only; labels and membership come from the API.
-    // gate-allow: codes
     const primaryCodes = [
       'NO_ISSUE_OBSERVED',
       'ATTENTION_RECOMMENDED',
@@ -1172,14 +1234,13 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       for (final code in item.resultOptions)
         if (!primaryCodes.contains(code)) code,
     ];
-    ResultOptionView viewFor(String code) => ResultOptionView(
+    ItemResultOptionView viewFor(String code) => ItemResultOptionView(
       code: code,
       label: resultLabel(resultRecords, code),
       tone: resultTone(resultRecords, code),
-      icon: resultIcon(code),
     );
 
-    final evidenceZone = EvidenceSection(
+    final evidenceZone = ItemEvidenceSection(
       photos: photos,
       minPhotos: requirement.minPhotos,
       videos: videos,
@@ -1188,7 +1249,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       minDocuments: requirement.requiresDocument ? 1 : 0,
       strip: evidence.isEmpty
           ? null
-          : EvidenceStrip(
+          : ItemEvidenceStrip(
               items: evidence,
               upload: upload,
               uploadingSha: _uploadingSha,
@@ -1219,45 +1280,98 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       queued: upload.stage == EvidenceUploadStage.queued,
     );
 
-    final zones = <Widget>[
-      if (readOnly) ...[
-        FieldworkValues(
-          resultLabel: _result == null
-              ? t(TechnicianKeys.notChecked)
-              : resultLabel(resultRecords, _result!),
-          resultTone: resultTone(resultRecords, _result),
-          resultCaption: t(TechnicianKeys.technicianResult),
-          values: _readOnlyValues(t, language),
+    final instruction = item.instructionFor(language);
+    final spec = item.standardSpecFor(language);
+
+    final bodyChildren = <Widget>[
+      if (instruction != null && instruction.isNotEmpty) ...[
+        Text(
+          instruction,
+          style: pit.type.bodySm.copyWith(color: pit.colors.ink2),
         ),
+        SizedBox(height: pit.space.s8),
+      ],
+      if (spec != null && spec.isNotEmpty) ...[
+        Text(
+          spec,
+          style: pit.type.meta.copyWith(color: pit.colors.ink2),
+        ),
+        SizedBox(height: pit.space.s8),
+      ],
+      if (item.safetyCritical) ...[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PitPill(
+            label: t(TechnicianKeys.technicianSafetyCritical),
+            tone: PitTone.critical,
+            icon: Icons.warning_amber_rounded,
+            dense: true,
+          ),
+        ),
+        SizedBox(height: pit.space.s16),
+      ] else
+        SizedBox(height: pit.space.s8),
+      if (readOnly) ...[
+        _readOnlySection(t, language, resultRecords),
+        SizedBox(height: pit.space.s20),
         evidenceZone,
       ] else ...[
-        ResultOptions(
-          options: [for (final code in primary) viewFor(code)],
+        ItemResultList(
+          primary: [for (final code in primary) viewFor(code)],
           rest: [for (final code in rest) viewFor(code)],
           selected: _result,
+          moreOptionsLabel: t(TechnicianKeys.technicianItemMoreOptions),
           onSelect: _selectResult,
-          suggestion: _suggestedResult == null
-              ? null
-              : '${t(TechnicianKeys.technicianSuggestedResult)}: '
-                    '${resultLabel(resultRecords, _suggestedResult!)}'
-                    '${_suggestedScore == null ? '' : ' · ${t(TechnicianKeys.technicianScore)} $_suggestedScore'}',
+          trailingPillLabel: _result == 'DEFECT_FOUND'
+              ? _severityLabel(t, language)
+              : null,
           error: _fieldErrors['resultCode']?.messageFor(language),
         ),
-        if (_error != null)
-          FieldworkNote(
-            message: _error!,
-            tone: StatusTone.danger,
+        if (_suggestedResult != null && _suggestedResult != _result) ...[
+          SizedBox(height: pit.space.s12),
+          PitNote(
+            key: const Key('item-sheet-suggestion-note'),
+            tone: PitTone.info,
+            message:
+                '${t(TechnicianKeys.technicianSuggestedResult)}: '
+                '${resultLabel(resultRecords, _suggestedResult!)}'
+                '${_suggestedScore == null ? '' : ' · ${t(TechnicianKeys.technicianItemScore)} $_suggestedScore'}',
+            action: PitButton(
+              key: const Key('item-sheet-use-suggestion'),
+              label: t(TechnicianKeys.technicianItemUseSuggestion),
+              variant: PitButtonVariant.text,
+              onPressed: _useSuggestion,
+            ),
+          ),
+        ],
+        if (_error != null) ...[
+          SizedBox(height: pit.space.s12),
+          PitNote(
+            key: const Key('item-sheet-error-note'),
+            tone: PitTone.danger,
             icon: Icons.error_outline_rounded,
+            message: _error!,
           ),
-        if (_saved)
-          FieldworkNote(
-            message: t(TechnicianKeys.technicianItemSaved),
-            tone: StatusTone.success,
+        ],
+        if (_saved) ...[
+          SizedBox(height: pit.space.s12),
+          PitNote(
+            key: const Key('item-sheet-saved-note'),
+            tone: PitTone.success,
             icon: Icons.check_circle_outline,
+            message: _savedOffline
+                ? t(TechnicianKeys.technicianItemOfflineSaved)
+                : t(TechnicianKeys.technicianItemSavedInline),
           ),
-        ?_measurementZone(t),
-        if (item.issueFields.isNotEmpty && _showIssueDetails)
-          IssueChipsSection(
+        ],
+        if (_measurementZone(t) case final measurementWidget?) ...[
+          SizedBox(height: pit.space.s20),
+          measurementWidget,
+        ],
+        if (item.issueFields.isNotEmpty && _showIssueDetails) ...[
+          SizedBox(height: pit.space.s20),
+          ItemIssueDetails(
+            title: t(TechnicianKeys.technicianIssueDetails),
             item: item,
             result: _result,
             language: language,
@@ -1266,6 +1380,7 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
             optionValues: _optionValues,
             multiValues: _multiValues,
             controllers: _fieldControllers,
+            focusNodes: _fieldFocusNodes,
             dependencySatisfied: _dependencySatisfied,
             indexesFor: _indexesFor,
             isMulti: _isMulti,
@@ -1292,96 +1407,126 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
               });
             },
             controllerFor: _controller,
+            focusNodeFor: _focusNodeFor,
             booleanLabel: _booleanLabel,
+            enabled: !_saving,
           ),
+        ],
+        SizedBox(height: pit.space.s20),
         evidenceZone,
-        if (_markCandidate != null)
-          MarkPrompt(
-            photoBytes: _markCandidate!.bytes,
-            // A defect emphasises marking over keeping the photo.
-            // gate-allow: behaviour — emphasis follows the verdict.
+        if (_markCandidate != null) ...[
+          SizedBox(height: pit.space.s12),
+          ItemMarkPrompt(
             defect: _result == 'DEFECT_FOUND',
             onMark: _markCandidateDamage,
             onDismiss: () => setState(() => _markCandidate = null),
           ),
-        if (showNotes)
-          FieldworkNotes(
-            title: t(TechnicianKeys.technicianNotes),
-            counter: t(TechnicianKeys.technicianNotesCount, {
-              'done': _notesEn.text.trim().length,
-              'required': minNotes,
-            }),
-            englishLabel: t(TechnicianKeys.technicianCaptionsEn),
-            arabicLabel: t(TechnicianKeys.technicianCaptionsAr),
-            englishController: _notesEn,
-            arabicController: _notesAr,
-            onChanged: (_) => setState(() {}),
-            enabled: !_saving,
-          ),
+        ],
+        if (showNotes) ...[
+          SizedBox(height: pit.space.s20),
+          _notesZone(t, minNotes),
+        ],
       ],
     ];
 
-    final nextItemCode = widget.nextItemCode;
-    return FieldworkItemScreen(
-      header: FieldworkItemHeader(
-        backLabel: MaterialLocalizations.of(context).backButtonTooltip,
-        title: widget.vehicleLabel,
-        reference: widget.reference,
-        done: widget.done,
-        total: widget.total,
-        progressLabel: t(TechnicianKeys.technicianQueueItems, {
-          'done': widget.done,
-          'total': widget.total,
-        }),
-      ),
-      hero: FieldworkHero(
-        eyebrow: widget.eyebrow,
-        label: item.labelFor(language),
-        instruction: item.instructionFor(language),
-        spec: item.standardSpecFor(language),
-        safety: item.safetyCritical,
-        safetyLabel: t(TechnicianKeys.technicianSafetyCritical),
-        numberLabel: '${item.sortOrder}'.padLeft(2, '0'),
-      ),
-      zones: zones,
-      footer: ItemFooter(
-        primaryLabel: readOnly
-            ? t(TechnicianKeys.commonBack)
-            : nextItemCode == null
-            ? t(TechnicianKeys.technicianSaveAndFinish)
-            : t(TechnicianKeys.technicianSaveAndNext),
-        onPrimary: readOnly
-            ? () => Navigator.of(context).maybePop()
-            : () => _save(evidence, advance: true),
+    return ItemSheetFrame(
+      eyebrow: widget.eyebrow,
+      title: item.labelFor(language),
+      onClose: widget.onClose,
+      scrollController: _scrollController,
+      footer: ItemSheetFooter(
+        readOnly: readOnly,
         saving: _saving && !readOnly,
-        previousLabel: readOnly || widget.previousItemCode == null
-            ? null
-            : t(TechnicianKeys.commonPrevious),
-        onPrevious: readOnly || widget.previousItemCode == null
-            ? null
-            : _goToPrevious,
+        skipLabel: readOnly ? null : t(TechnicianKeys.technicianItemSkip),
+        onSkip: readOnly ? null : _advanceToNext,
+        primaryLabel: readOnly
+            ? t(TechnicianKeys.technicianItemClose)
+            : t(TechnicianKeys.technicianItemSaveNext),
+        onPrimary: readOnly
+            ? widget.onClose
+            : () => _save(evidence, advance: true),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: bodyChildren,
       ),
     );
   }
 
-  /// Measurement and score, when the served bands give this item one. Both
-  /// stay live: clearing a measurement nulls the value, and the score is only
-  /// in range when a band exists.
+  Widget _notesZone(UiStrings t, int minNotes) {
+    final pit = context.pit;
+    final enLen = _notesEn.text.trim().length;
+    final arLen = _notesAr.text.trim().length;
+    final notesError = _showValidation && !_notesValid
+        ? t(TechnicianKeys.technicianNotesCount, {
+            'done': enLen,
+            'required': minNotes,
+          })
+        : null;
+    final counter = minNotes > 0
+        ? t(TechnicianKeys.technicianNotesCount, {
+            'done': enLen,
+            'required': minNotes,
+          })
+        : '$enLen';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                t(TechnicianKeys.technicianNotes),
+                style: pit.type.section,
+              ),
+            ),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(counter, style: pit.type.meta),
+            ),
+          ],
+        ),
+        SizedBox(height: pit.space.s12),
+        PitField(
+          key: const Key('item-notes-en'),
+          label: t(TechnicianKeys.technicianItemNotesEnglish),
+          controller: _notesEn,
+          focusNode: _notesEnFocus,
+          enabled: !_saving,
+          error: notesError,
+        ),
+        SizedBox(height: pit.space.s12),
+        PitField(
+          key: const Key('item-notes-ar'),
+          label: t(TechnicianKeys.technicianItemNotesArabic),
+          controller: _notesAr,
+          enabled: !_saving,
+          helper: '$arLen',
+        ),
+      ],
+    );
+  }
+
   Widget? _measurementZone(UiStrings t) {
+    final pit = context.pit;
     final language = Localizations.localeOf(context).languageCode;
     final fields = <Widget>[];
     if (item.measurementUnit != null || item.measurementBands.isNotEmpty) {
       for (final index in _measurementIndexes) {
         fields.add(
-          AppTextField(
+          PitField(
+            key: ValueKey<String>('item-measurement-${index ?? 'single'}'),
             controller: _measurements[index]!,
+            focusNode: _measurementFocuses[index],
             label: index == null
                 ? t(TechnicianKeys.technicianMeasurement)
                 : '${t(TechnicianKeys.technicianMeasurement)} · $index',
-            labelAbove: true,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            suffixText: _measurementUnit,
-            errorText:
+            helper: _measurementUnit,
+            enabled: !_saving,
+            error:
                 _showValidation &&
                     _measurementRequired &&
                     _measurementFor(index) == null
@@ -1389,39 +1534,36 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
                 : _measurementError(index, language),
           ),
         );
-        fields.add(const SizedBox(height: 10));
+        fields.add(SizedBox(height: pit.space.s12));
       }
     }
     final band = _selectedScoreBand;
     if (band != null) {
       fields.add(
-        AppTextField(
+        PitField(
+          key: const Key('item-score-field'),
           controller: _score,
-          label: t(TechnicianKeys.technicianScore),
-          labelAbove: true,
+          focusNode: _scoreFocus,
+          label: t(TechnicianKeys.technicianItemScore),
           keyboardType: TextInputType.number,
-          helperText: t(TechnicianKeys.technicianScoreHint, {
+          enabled: !_saving,
+          helper: t(TechnicianKeys.technicianScoreHint, {
             'min': band.minScore,
             'max': band.maxScore,
           }),
-          errorText: !_scoreValid
+          error: !_scoreValid
               ? t(TechnicianKeys.technicianScoreOutOfRange, {
                   'min': band.minScore,
                   'max': band.maxScore,
                 })
               : _fieldErrors['score']?.messageFor(language),
-          onChanged: (_) {
-            _scoreManuallyEdited = true;
-            _autoSaveArmed = true;
-            setState(() {});
-          },
         ),
       );
+      fields.add(SizedBox(height: pit.space.s12));
     }
     if (fields.isEmpty) {
       return null;
     }
-    // The trailing gap belongs to the zone separator, not to the last field.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -1429,10 +1571,78 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     );
   }
 
-  /// Every value the technician saved, for the read-only view. No field, no
-  /// capture affordance, nothing to type into.
-  List<FieldworkValue> _readOnlyValues(UiStrings t, String language) {
-    final values = <FieldworkValue>[];
+  Widget _readOnlySection(
+    UiStrings t,
+    String language,
+    List<ReferenceRecord>? resultRecords,
+  ) {
+    final pit = context.pit;
+    final kvRows = _readOnlyValues(t, language);
+    final resLabel = _result == null
+        ? t(TechnicianKeys.notChecked)
+        : resultLabel(resultRecords, _result!);
+    var rawTone = resultTone(resultRecords, _result);
+    if (rawTone == StatusTone.neutral && _result != null) {
+      rawTone = switch (_result) {
+        'NO_ISSUE_OBSERVED' || 'PASS' => StatusTone.success,
+        'ATTENTION_RECOMMENDED' || 'ADVISORY' => StatusTone.warning,
+        'DEFECT_FOUND' || 'FAIL' => StatusTone.danger,
+        _ => rawTone,
+      };
+    }
+    final resTone = _mapStatusTone(rawTone);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PitCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      t(TechnicianKeys.technicianResult),
+                      style: pit.type.meta,
+                    ),
+                  ),
+                  PitPill(label: resLabel, tone: resTone),
+                ],
+              ),
+              if (kvRows.isNotEmpty) ...[
+                SizedBox(height: pit.space.s12),
+                const PitDivider(),
+                SizedBox(height: pit.space.s12),
+                for (var i = 0; i < kvRows.length; i++) ...[
+                  PitKeyValue(label: kvRows[i].label, value: kvRows[i].value),
+                  if (i < kvRows.length - 1) SizedBox(height: pit.space.s8),
+                ],
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  PitTone _mapStatusTone(StatusTone tone) {
+    return switch (tone) {
+      StatusTone.success => PitTone.success,
+      StatusTone.warning => PitTone.warning,
+      StatusTone.danger => PitTone.danger,
+      StatusTone.critical => PitTone.critical,
+      StatusTone.info => PitTone.info,
+      StatusTone.neutral => PitTone.neutral,
+    };
+  }
+
+  List<({String label, String value})> _readOnlyValues(
+    UiStrings t,
+    String language,
+  ) {
+    final values = <({String label, String value})>[];
     if (item.measurementUnit != null || item.measurementBands.isNotEmpty) {
       for (final index in _measurementIndexes) {
         final measurement = _measurementFor(index);
@@ -1440,22 +1650,18 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
           continue;
         }
         final unit = _measurementUnit;
-        values.add(
-          FieldworkValue(
-            label: index == null
-                ? t(TechnicianKeys.technicianMeasurement)
-                : '${t(TechnicianKeys.technicianMeasurement)} · $index',
-            value:
-                '${_formatNumber(measurement)}${unit == null ? '' : ' $unit'}',
-          ),
-        );
+        values.add((
+          label: index == null
+              ? t(TechnicianKeys.technicianMeasurement)
+              : '${t(TechnicianKeys.technicianMeasurement)} · $index',
+          value:
+              '${_formatNumber(measurement)}${unit == null ? '' : ' $unit'}',
+        ));
       }
     }
     final score = _score.text.trim();
     if (score.isNotEmpty) {
-      values.add(
-        FieldworkValue(label: t(TechnicianKeys.technicianScore), value: score),
-      );
+      values.add((label: t(TechnicianKeys.technicianItemScore), value: score));
     }
     for (final field in item.issueFields) {
       if (field.fieldCode == 'MEASUREMENT' ||
@@ -1478,9 +1684,12 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
               if (selected.contains(option.code))
                 issueOptionLabel(t, option, language),
           ];
-          values.add(
-            _issueFieldValue(field, index, labels.join(', '), language),
-          );
+          values.add((
+            label: index == null
+                ? field.labelFor(language)
+                : '${field.labelFor(language)} · $index',
+            value: labels.join(', '),
+          ));
           continue;
         }
         switch (field.inputType) {
@@ -1491,21 +1700,24 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
               continue;
             }
             final unit = field.unitSetCode;
-            values.add(
-              _issueFieldValue(
-                field,
-                index,
-                '$text${unit == null ? '' : ' $unit'}',
-                language,
-              ),
-            );
+            values.add((
+              label: index == null
+                  ? field.labelFor(language)
+                  : '${field.labelFor(language)} · $index',
+              value: '$text${unit == null ? '' : ' $unit'}',
+            ));
           case 'TEXT':
             final text =
                 _fieldControllers[field.fieldCode]?[index]?.text.trim() ?? '';
             if (text.isEmpty) {
               continue;
             }
-            values.add(_issueFieldValue(field, index, text, language));
+            values.add((
+              label: index == null
+                  ? field.labelFor(language)
+                  : '${field.labelFor(language)} · $index',
+              value: text,
+            ));
           default:
             final code = _optionValues[field.fieldCode]?[index] ?? '';
             if (code.isEmpty) {
@@ -1518,36 +1730,32 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
                 break;
               }
             }
-            values.add(
-              _issueFieldValue(
-                field,
-                index,
-                match == null ? code : issueOptionLabel(t, match, language),
-                language,
-              ),
-            );
+            values.add((
+              label: index == null
+                  ? field.labelFor(language)
+                  : '${field.labelFor(language)} · $index',
+              value: match == null ? code : issueOptionLabel(t, match, language),
+            ));
         }
       }
+    }
+    final notesEn = _notesEn.text.trim();
+    if (notesEn.isNotEmpty) {
+      values.add((
+        label: t(TechnicianKeys.technicianItemNotesEnglish),
+        value: notesEn,
+      ));
+    }
+    final notesAr = _notesAr.text.trim();
+    if (notesAr.isNotEmpty) {
+      values.add((
+        label: t(TechnicianKeys.technicianItemNotesArabic),
+        value: notesAr,
+      ));
     }
     return values;
   }
 
-  FieldworkValue _issueFieldValue(
-    IssueField field,
-    String? index,
-    String value,
-    String language,
-  ) {
-    return FieldworkValue(
-      label: index == null
-          ? field.labelFor(language)
-          : '${field.labelFor(language)} · $index',
-      value: value,
-    );
-  }
-
-  /// Opens the markup editor for the just-captured photo, then uploads the
-  /// marked image as an additional photo through the existing queue.
   Future<void> _markCandidateDamage() async {
     final candidate = _markCandidate;
     if (candidate == null || _queue.isBusy) {
@@ -1588,8 +1796,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
   }
 
-  /// Deletes a tile after the confirm sheet: offline-queued rows through the
-  /// offline store, served rows through the existing delete endpoint.
   Future<void> _confirmDeleteEvidence(Evidence evidence) async {
     final t = UiStrings.of(context);
     final confirmed = await showAppConfirmDialog(
@@ -1621,17 +1827,8 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
       return;
     }
     _invalidateEvidence();
-    if (!mounted) {
-      return;
-    }
-    showAppSnackBar(
-      context,
-      message: t(TechnicianKeys.technicianEvidenceDeleted),
-    );
   }
 
-  /// Thumbnail bytes for the strip: offline-queued rows read the queued blob,
-  /// served rows download through the existing content endpoint.
   Future<Uint8List?> _evidenceBytes(Evidence evidence) async {
     try {
       if (evidence.id.startsWith('local-')) {
@@ -1655,9 +1852,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
   }
 
-  /// Opens a tile: photos go through the existing markup route and upload as
-  /// an additional marked photo; video and documents open the viewer sheet.
-  /// Read-only items view everything in the sheet — never the editor.
   Future<void> _openEvidence(Evidence evidence) async {
     if (!evidence.isPhoto || widget.readOnly) {
       await showEvidenceViewer(context, evidence);
@@ -1693,8 +1887,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     );
   }
 
-  /// Uploads marked bytes as ordinary photo evidence so the report shows the
-  /// damage circled.
   Future<void> _enqueueMarked(
     Uint8List bytes,
     int? width,
@@ -1730,16 +1922,6 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
         return;
       }
       await _handleEvidenceResult(result);
-      if (!mounted) {
-        return;
-      }
-      if (result.outcome == EvidenceUploadOutcome.uploaded ||
-          result.outcome == EvidenceUploadOutcome.queued) {
-        showAppSnackBar(
-          context,
-          message: t(TechnicianKeys.technicianMarkupSaved),
-        );
-      }
     } on Object catch (error) {
       _queue.clearCapturing();
       if (!mounted) {
@@ -1776,7 +1958,4 @@ class _AssessmentFormState extends ConsumerState<_AssessmentForm> {
     }
     return _fieldErrors['MEASUREMENT']?.messageFor(language);
   }
-
-  String? _suggestedResult;
-  int? _suggestedScore;
 }

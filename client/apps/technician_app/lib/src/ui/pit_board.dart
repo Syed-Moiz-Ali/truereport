@@ -461,6 +461,7 @@ class PitDecisionSheet extends StatelessWidget {
     this.scrollController,
     this.heightFactor = _heightFactor,
     this.wrapContent = false,
+    this.onScrimTap,
     super.key,
   });
 
@@ -472,6 +473,7 @@ class PitDecisionSheet extends StatelessWidget {
   final ScrollController? scrollController;
   final double heightFactor;
   final bool wrapContent;
+  final VoidCallback? onScrimTap;
 
   static const double _scrimAlpha = 0.36;
   static const double _heightFactor = 0.90;
@@ -596,11 +598,18 @@ class PitDecisionSheet extends StatelessWidget {
       ),
     );
 
-    return ColoredBox(
-      color: pit.colors.ink.withValues(alpha: _scrimAlpha),
-      child: Align(
-        alignment: centered ? Alignment.center : Alignment.bottomCenter,
-        child: sheet,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onScrimTap ?? onClose,
+      child: ColoredBox(
+        color: pit.colors.ink.withValues(alpha: _scrimAlpha),
+        child: Align(
+          alignment: centered ? Alignment.center : Alignment.bottomCenter,
+          child: GestureDetector(
+            onTap: () {},
+            child: sheet,
+          ),
+        ),
       ),
     );
   }

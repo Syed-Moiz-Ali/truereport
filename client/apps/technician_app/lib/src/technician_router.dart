@@ -7,8 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 
 import 'features/auth/signin/technician_sign_in_page.dart';
-import 'features/inspection/assessment_screen.dart';
+import 'features/inspection/item_sheet_page.dart';
 import 'features/inspection/job_board_page.dart';
+import 'ui/pit_tokens.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
 import 'package:technician_app/src/features/shell/technician_shell.dart';
@@ -108,10 +109,43 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/jobs/:id/items/:itemCode',
-        builder: (context, state) => TechnicianItemPage(
-          jobId: state.pathParameters['id']!,
-          itemCode: state.pathParameters['itemCode']!,
-        ),
+        pageBuilder: (context, state) {
+          final reducedMotion = MediaQuery.disableAnimationsOf(context);
+          return CustomTransitionPage<void>(
+            key: state.pageKey,
+            opaque: false,
+            barrierDismissible: false,
+            transitionDuration: reducedMotion
+                ? Duration.zero
+                : PitTokens.motionSlow,
+            reverseTransitionDuration: reducedMotion
+                ? Duration.zero
+                : PitTokens.motionBase,
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+              if (reducedMotion) return child;
+              final curved = CurvedAnimation(
+                parent: animation,
+                curve: PitTokens.easeEnter,
+                reverseCurve: PitTokens.easeExit,
+              );
+              return FadeTransition(
+                opacity: curved,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.08),
+                    end: Offset.zero,
+                  ).animate(curved),
+                  child: child,
+                ),
+              );
+            },
+            child: ItemSheetPage(
+              jobId: state.pathParameters['id']!,
+              itemCode: state.pathParameters['itemCode']!,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: '/jobs/:id/summary',
