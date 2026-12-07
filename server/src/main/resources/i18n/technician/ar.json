@@ -1542,5 +1542,17 @@
   "technicianEvidenceChooseGallery" : "اختيار من المعرض",
   "technicianEvidenceChooseFile" : "اختيار ملف",
   "technicianEvidenceTakePhoto" : "التقاط صورة",
-  "technicianEvidenceRecordVideo" : "تسجيل فيديو"
+  "technicianEvidenceRecordVideo" : "تسجيل فيديو",
+  "technicianMarkupColorRed" : "أحمر",
+  "technicianMarkupColorAmber" : "كهرماني",
+  "technicianMarkupColorWhite" : "أبيض",
+  "technicianMarkupLoading" : "جارٍ تحميل الصورة...",
+  "technicianAttachedDocument" : "مستند مرفق",
+  "technicianVideoPlay" : "تشغيل",
+  "technicianVideoPause" : "إيقاف مؤقت",
+  "technicianMarkPhotoTitle" : "حدد على الصورة",
+  "technicianMarkPhotoHint" : "ارسم على الصورة لتوضيح العيب",
+  "technicianMarkPhotoAction" : "تحديد الصورة",
+  "technicianMarkPhotoDone" : "تم التحديد",
+  "technicianMarkPhotoRedo" : "إعادة التحديد"
 }

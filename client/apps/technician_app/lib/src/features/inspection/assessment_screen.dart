@@ -221,6 +221,7 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
 
   bool _autoSaveArmed = false;
   ({Uint8List bytes, String caption})? _markCandidate;
+  bool _markedPhoto = false;
   String? _activeSha;
   String? _uploadingSha;
   String? _failedSha;
@@ -1044,6 +1045,7 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
         }
         setState(() {
           _markCandidate = (bytes: captured.bytes, caption: '');
+          _markedPhoto = false;
         });
       }
     } on EvidenceCaptureException catch (error) {
@@ -1431,12 +1433,17 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
         ],
         SizedBox(height: pit.space.s20),
         evidenceZone,
-        if (_markCandidate != null) ...[
+        if (_result == 'DEFECT_FOUND' && photos > 0) ...[
           SizedBox(height: pit.space.s12),
           ItemMarkPrompt(
-            defect: _result == 'DEFECT_FOUND',
-            onMark: _markCandidateDamage,
-            onDismiss: () => setState(() => _markCandidate = null),
+            defect: true,
+            marked: _markedPhoto,
+            onMark: _markCandidate != null
+                ? _markCandidateDamage
+                : () {
+                    final firstPhoto = evidence.firstWhere((e) => e.isPhoto);
+                    _openEvidence(firstPhoto);
+                  },
           ),
         ],
         if (showNotes) ...[
@@ -1779,7 +1786,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
       return;
     }
     setState(() {
-      _markCandidate = null;
       _evidenceError = null;
     });
     final language = Localizations.localeOf(context).languageCode;
@@ -1795,6 +1801,7 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
       if (marked == null || !mounted) {
         return;
       }
+      setState(() => _markedPhoto = true);
       await _enqueueMarked(
         marked.bytes,
         marked.width,
@@ -1871,7 +1878,13 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
 
   Future<void> _openEvidence(Evidence evidence) async {
     if (!evidence.isPhoto || widget.readOnly) {
-      await showEvidenceViewer(context, evidence);
+      await showEvidenceViewer(
+        context,
+        evidence,
+        onDelete: widget.readOnly
+            ? null
+            : () => _confirmDeleteEvidence(evidence),
+      );
       return;
     }
     final bytes = await _evidenceBytes(evidence);
@@ -1896,6 +1909,7 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     if (marked == null || !mounted) {
       return;
     }
+    setState(() => _markedPhoto = true);
     await _enqueueMarked(
       marked.bytes,
       marked.width,

@@ -3030,4 +3030,40 @@ abstract final class TechnicianKeys {
   static const technicianEvidenceRecordVideo = UiMessageKey.technician(
     'technicianEvidenceRecordVideo',
   );
+  static const technicianMarkupColorRed = UiMessageKey.technician(
+    'technicianMarkupColorRed',
+  );
+  static const technicianMarkupColorAmber = UiMessageKey.technician(
+    'technicianMarkupColorAmber',
+  );
+  static const technicianMarkupColorWhite = UiMessageKey.technician(
+    'technicianMarkupColorWhite',
+  );
+  static const technicianMarkupLoading = UiMessageKey.technician(
+    'technicianMarkupLoading',
+  );
+  static const technicianAttachedDocument = UiMessageKey.technician(
+    'technicianAttachedDocument',
+  );
+  static const technicianVideoPlay = UiMessageKey.technician(
+    'technicianVideoPlay',
+  );
+  static const technicianVideoPause = UiMessageKey.technician(
+    'technicianVideoPause',
+  );
+  static const technicianMarkPhotoTitle = UiMessageKey.technician(
+    'technicianMarkPhotoTitle',
+  );
+  static const technicianMarkPhotoHint = UiMessageKey.technician(
+    'technicianMarkPhotoHint',
+  );
+  static const technicianMarkPhotoAction = UiMessageKey.technician(
+    'technicianMarkPhotoAction',
+  );
+  static const technicianMarkPhotoDone = UiMessageKey.technician(
+    'technicianMarkPhotoDone',
+  );
+  static const technicianMarkPhotoRedo = UiMessageKey.technician(
+    'technicianMarkPhotoRedo',
+  );
 }

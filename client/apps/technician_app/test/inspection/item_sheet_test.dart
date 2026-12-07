@@ -84,6 +84,25 @@ const _bundle = <String, String>{
   'technicianMarkDamage': 'Mark damage on this photo?',
   'technicianMarkDamageAction': 'Mark damage',
   'technicianKeepAsIs': 'Keep as is',
+  'technicianMarkPhotoTitle': 'Mark the photo',
+  'technicianMarkPhotoHint': 'Draw on the photo to show the defect',
+  'technicianMarkPhotoAction': 'Mark photo',
+  'technicianMarkPhotoDone': 'Marked',
+  'technicianMarkPhotoRedo': 'Re-mark',
+  'technicianMarkupColorRed': 'Red',
+  'technicianMarkupColorAmber': 'Amber',
+  'technicianMarkupColorWhite': 'White',
+  'technicianMarkupLoading': 'Loading photo...',
+  'technicianMarkupCircle': 'Circle',
+  'technicianMarkupPen': 'Pen',
+  'technicianMarkupSave': 'Save marked photo',
+  'technicianMarkupEmpty': 'Draw on the photo first',
+  'technicianUndo': 'Undo',
+  'technicianClear': 'Clear',
+  'technicianVideoPlay': 'Play',
+  'technicianVideoPause': 'Pause',
+  'technicianAttachedDocument': 'Attached document',
+  'retry': 'Retry',
   'technicianJobSections': 'Sections',
   'technicianJobOpenNextItem': 'Open next · {item}',
   'technicianJobJumpNext': 'Jump to next',
@@ -1798,5 +1817,37 @@ void main() {
     await tester.tap(find.byKey(const Key('evidence-capture-document')));
     await tester.pumpAndSettle();
     expect(capture.documentPicks, 1);
+  });
+
+  testWidgets('mark prompt appears only when DEFECT_FOUND with a photo', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final checklist = _buildChecklist(customItems: [_richItem(code: 'item-1')]);
+
+    // Without DEFECT_FOUND, prompt is hidden even when a photo exists.
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        evidence: [_evidence('PHOTO', 'ev-1')],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-mark-prompt')), findsNothing);
+
+    // Selecting DEFECT_FOUND reveals the mark prompt.
+    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-mark-prompt')), findsOneWidget);
+    expect(find.text('Mark the photo'), findsOneWidget);
+    expect(find.text('Draw on the photo to show the defect'), findsOneWidget);
+    expect(find.byKey(const Key('item-mark-damage')), findsOneWidget);
   });
 }

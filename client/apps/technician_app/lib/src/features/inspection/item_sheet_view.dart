@@ -1018,53 +1018,147 @@ class _CaptureTile extends StatelessWidget {
   }
 }
 
-/// Inline prompt to annotate a just-captured photo.
+/// Inline Pit Lane prompt to mark a defect photo or re-mark a marked one.
 class ItemMarkPrompt extends StatelessWidget {
   const ItemMarkPrompt({
     required this.defect,
     required this.onMark,
-    required this.onDismiss,
+    this.marked = false,
+    this.onDismiss,
     super.key,
   });
 
   final bool defect;
+  final bool marked;
   final VoidCallback onMark;
-  final VoidCallback onDismiss;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final pit = context.pit;
-    return PitCard(
-      padding: EdgeInsetsDirectional.all(pit.space.s12),
-      child: Row(
-        children: [
-          Icon(
-            Icons.edit_outlined,
-            size: pit.space.s20,
-            color: defect ? pit.tones.pair(PitTone.danger).$1 : pit.colors.ink,
-          ),
-          SizedBox(width: pit.space.s12),
-          Expanded(
-            child: Text(
-              t(TechnicianKeys.technicianMarkDamage),
-              style: pit.type.bodySm.copyWith(fontWeight: FontWeight.w600),
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
+    if (marked) {
+      return PitCard(
+        key: const Key('item-mark-prompt'),
+        padding: EdgeInsetsDirectional.all(pit.space.s12),
+        child: Row(
+          children: [
+            Icon(
+              Icons.check_circle_outline,
+              size: pit.space.s20,
+              color: pit.tones.pair(PitTone.success).$1,
             ),
-          ),
-          PitButton(
-            key: const Key('item-mark-dismiss'),
-            label: t(TechnicianKeys.cancel),
-            variant: PitButtonVariant.text,
-            onPressed: onDismiss,
-          ),
-          PitButton(
-            key: const Key('item-mark-damage'),
-            label: t(TechnicianKeys.technicianMarkDamage),
-            variant: defect ? PitButtonVariant.danger : PitButtonVariant.tonal,
-            onPressed: onMark,
-          ),
-        ],
-      ),
+            SizedBox(width: pit.space.s12),
+            Expanded(
+              child: Text(
+                t(TechnicianKeys.technicianMarkPhotoDone),
+                style: pit.type.bodySm.copyWith(
+                  fontWeight: FontWeight.w700,
+                  color: pit.colors.ink,
+                ),
+              ),
+            ),
+            PitButton(
+              key: const Key('item-mark-redo'),
+              label: t(TechnicianKeys.technicianMarkPhotoRedo),
+              variant: PitButtonVariant.text,
+              onPressed: onMark,
+            ),
+          ],
+        ),
+      );
+    }
+
+    final action = PitButton(
+      key: const Key('item-mark-damage'),
+      label: t(TechnicianKeys.technicianMarkPhotoAction),
+      variant: defect ? PitButtonVariant.tonal : PitButtonVariant.tonal,
+      onPressed: onMark,
+    );
+
+    return PitCard(
+      key: const Key('item-mark-prompt'),
+      padding: EdgeInsetsDirectional.all(pit.space.s12),
+      child: highScale
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.add_photo_alternate_outlined,
+                      size: pit.space.s20,
+                      color: defect
+                          ? pit.tones.pair(PitTone.danger).$1
+                          : pit.colors.ink,
+                    ),
+                    SizedBox(width: pit.space.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            t(TechnicianKeys.technicianMarkPhotoTitle),
+                            style: pit.type.bodySm.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: pit.colors.ink,
+                            ),
+                          ),
+                          SizedBox(height: pit.space.s4),
+                          Text(
+                            t(TechnicianKeys.technicianMarkPhotoHint),
+                            style: pit.type.meta.copyWith(
+                              color: pit.colors.ink2,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: pit.space.s8),
+                action,
+              ],
+            )
+          : Row(
+              children: [
+                Icon(
+                  Icons.add_photo_alternate_outlined,
+                  size: pit.space.s20,
+                  color: defect
+                      ? pit.tones.pair(PitTone.danger).$1
+                      : pit.colors.ink,
+                ),
+                SizedBox(width: pit.space.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        t(TechnicianKeys.technicianMarkPhotoTitle),
+                        style: pit.type.bodySm.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: pit.colors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        t(TechnicianKeys.technicianMarkPhotoHint),
+                        style: pit.type.meta.copyWith(color: pit.colors.ink2),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: pit.space.s8),
+                action,
+              ],
+            ),
     );
   }
 }

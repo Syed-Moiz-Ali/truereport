@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:image/image.dart' as codec;
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/ui/pit.dart';
 
 import 'fieldwork/fieldwork_ui.dart';
 
@@ -66,7 +67,7 @@ void paintMarkup(
   Canvas canvas,
   List<MarkupStroke> strokes,
   Size size, {
-  Color halo = const Color(0xFFFFFFFF),
+  Color halo = FieldworkDark.text,
 }) {
   if (strokes.isEmpty || size.isEmpty) {
     return;
@@ -121,10 +122,10 @@ void _paintStroke(
 
 /// Marks damage on a photo and returns the marked image as JPEG.
 ///
-/// The photo is shown on a dark lightbox; strokes are circle (drag an oval
-/// around the damage) or freehand, drawn in a colour with a white halo so they
-/// read on any paintwork. The saved image is rendered at the photo's own
-/// resolution (capped), so it behaves like any other camera capture.
+/// The photo is shown on the dark lightbox ([FieldworkDark]); strokes are
+/// circle (drag an oval around the damage) or freehand, drawn in a colour with
+/// a white halo so they read on any paintwork. The saved image is rendered at
+/// the photo's own resolution (capped), so it behaves like any other capture.
 class PhotoMarkupPage extends StatefulWidget {
   const PhotoMarkupPage({
     required this.photoBytes,
@@ -140,12 +141,6 @@ class PhotoMarkupPage extends StatefulWidget {
 }
 
 class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
-  static const _colours = <Color>[
-    Color(0xFFD14B64),
-    Color(0xFFB7791F),
-    Color(0xFFFFFFFF),
-  ];
-
   ui.Image? _image;
   Object? _decodeError;
   final List<MarkupStroke> _strokes = <MarkupStroke>[];
@@ -161,9 +156,11 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
   }
 
   Future<void> _decode() async {
+    setState(() => _decodeError = null);
     try {
       final image = await decodeImageFromList(widget.photoBytes);
       if (!mounted) {
+        image.dispose();
         return;
       }
       setState(() => _image = image);
@@ -182,6 +179,24 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
   }
 
   bool get _hasMark => _strokes.isNotEmpty;
+
+  List<({Color color, String label})> _swatches(
+    PitTheme pit,
+    UiStrings t,
+  ) => [
+    (
+      color: pit.tones.pair(PitTone.danger).$1,
+      label: t(TechnicianKeys.technicianMarkupColorRed),
+    ),
+    (
+      color: pit.tones.pair(PitTone.warning).$1,
+      label: t(TechnicianKeys.technicianMarkupColorAmber),
+    ),
+    (
+      color: FieldworkDark.text,
+      label: t(TechnicianKeys.technicianMarkupColorWhite),
+    ),
+  ];
 
   void _undo() {
     if (_strokes.isEmpty) {
@@ -220,46 +235,70 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final pit = context.pit;
+    final swatches = _swatches(pit, t);
+    final headerTitle = widget.title.trim().isEmpty
+        ? t(TechnicianKeys.technicianMarkDamage)
+        : widget.title.trim();
+
     return Scaffold(
       backgroundColor: FieldworkDark.canvas,
       body: SafeArea(
         child: Column(
           children: [
             _MarkupBar(
-              title: widget.title,
-              canUndo: _hasMark,
+              title: headerTitle,
+              canUndo: _hasMark && !_saving,
               onClose: () => Navigator.of(context).pop(),
               onUndo: _undo,
               onClear: _clear,
             ),
             Expanded(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(12, 2, 12, 10),
-                child: _decodeError != null
-                    ? Center(
-                        child: Text(
-                          t(TechnicianKeys.technicianEvidenceFailed),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: FieldworkDark.textMuted,
-                            fontSize: 13.5,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      pit.space.s12,
+                      pit.space.s4,
+                      pit.space.s12,
+                      pit.space.s12,
+                    ),
+                    child: _decodeError != null
+                        ? _DecodeErrorState(
+                            message: t(TechnicianKeys.technicianEvidenceFailed),
+                            retryLabel: t(TechnicianKeys.retry),
+                            closeLabel: MaterialLocalizations.of(
+                              context,
+                            ).closeButtonLabel,
+                            onRetry: _decode,
+                            onClose: () => Navigator.of(context).pop(),
+                          )
+                        : Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: _Canvas(
+                              image: _image,
+                              loadingLabel: t(
+                                TechnicianKeys.technicianMarkupLoading,
+                              ),
+                              strokes: _strokes,
+                              active: _active,
+                              onStart: (p) => _startStroke(
+                                p,
+                                swatches[_colour].color,
+                              ),
+                              onUpdate: _extendStroke,
+                              onEnd: _endStroke,
+                            ),
                           ),
-                        ),
-                      )
-                    : _Canvas(
-                        image: _image,
-                        strokes: _strokes,
-                        active: _active,
-                        onStart: _startStroke,
-                        onUpdate: _extendStroke,
-                        onEnd: _endStroke,
-                      ),
+                  ),
+                ),
               ),
             ),
             _MarkupDock(
               tool: _tool,
               colour: _colour,
-              colours: _colours,
+              swatches: swatches,
               canUndo: _hasMark,
               saving: _saving,
               onTool: (tool) => setState(() => _tool = tool),
@@ -273,11 +312,11 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
     );
   }
 
-  void _startStroke(Offset normalised) {
+  void _startStroke(Offset normalised, Color color) {
     setState(() {
       _active = MarkupStroke(
         tool: _tool,
-        colour: _colours[_colour],
+        colour: color,
         points: <Offset>[normalised],
       );
     });
@@ -290,7 +329,6 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
     }
     setState(() {
       if (active.tool == MarkupTool.circle) {
-        // A circle needs only the two corners of the drag.
         active.points
           ..removeRange(1, active.points.length)
           ..add(normalised);
@@ -305,49 +343,53 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
     if (active == null) {
       return;
     }
-    final bounds = active.bounds;
+    final meaningful = active.tool == MarkupTool.circle
+        ? (active.end - active.start).distance >= 0.02
+        : active.points.length >= 2;
     setState(() {
       _active = null;
-      // A tap is not a mark; ignore strokes smaller than 1.5% of the photo.
-      if (bounds.width >= 0.015 || bounds.height >= 0.015) {
+      if (meaningful) {
         _strokes.add(active);
       }
     });
   }
 }
 
-/// Renders the photo at its own resolution (capped at 2400 px wide) with the
-/// strokes drawn on top, encoded as JPEG quality 88.
+/// Renders the decoded photo with [strokes] at the photo's own resolution.
 Future<MarkedPhoto> renderMarkedPhoto(
   ui.Image image,
   List<MarkupStroke> strokes,
 ) async {
-  const capWidth = 2400.0;
-  final scale = image.width > capWidth ? capWidth / image.width : 1.0;
-  final width = (image.width * scale).round();
-  final height = (image.height * scale).round();
+  const maxDimension = 2000;
+  final scale = image.width > maxDimension || image.height > maxDimension
+      ? maxDimension / (image.width > image.height ? image.width : image.height)
+      : 1.0;
+  final width = (image.width * scale).round().clamp(1, maxDimension);
+  final height = (image.height * scale).round().clamp(1, maxDimension);
+  final size = Size(width.toDouble(), height.toDouble());
+
   final recorder = ui.PictureRecorder();
-  final canvas = Canvas(recorder);
+  final canvas = Canvas(recorder, Offset.zero & size);
   canvas.drawImageRect(
     image,
     Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-    Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+    Offset.zero & size,
     Paint()..filterQuality = FilterQuality.high,
   );
-  paintMarkup(
-    canvas,
-    strokes,
-    Size(width.toDouble(), height.toDouble()),
-    halo: const Color(0xFFFFFFFF),
-  );
+  paintMarkup(canvas, strokes, size);
+
   final picture = recorder.endRecording();
   final rendered = await picture.toImage(width, height);
-  final rgba = await rendered.toByteData(format: ui.ImageByteFormat.rawRgba);
-  rendered.dispose();
   picture.dispose();
-  if (rgba == null) {
-    throw StateError('The marked photo could not be rendered');
+  final byteData = await rendered.toByteData(format: ui.ImageByteFormat.rawRgba);
+  rendered.dispose();
+  if (byteData == null) {
+    throw StateError('Unable to read marked pixels');
   }
+  final rgba = byteData.buffer.asUint8List(
+    byteData.offsetInBytes,
+    byteData.lengthInBytes,
+  );
   final frame = codec.Image.fromBytes(
     width: width,
     height: height,
@@ -362,7 +404,6 @@ Future<MarkedPhoto> renderMarkedPhoto(
   );
 }
 
-/// Top bar: back, the job of this screen, undo and clear.
 class _MarkupBar extends StatelessWidget {
   const _MarkupBar({
     required this.title,
@@ -381,55 +422,47 @@ class _MarkupBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final pit = context.pit;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 10, 6),
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        pit.space.s12,
+        pit.space.s8,
+        pit.space.s12,
+        pit.space.s8,
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           _DarkIconButton(
+            key: const Key('markup-close'),
             icon: rtl ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded,
             label: MaterialLocalizations.of(context).backButtonTooltip,
             onTap: onClose,
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: pit.space.s12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  t(TechnicianKeys.technicianMarkDamage),
-                  style: const TextStyle(
-                    color: FieldworkDark.text,
-                    fontSize: 16,
-                    height: 20 / 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  title,
-                  maxLines: 2,
-                  style: const TextStyle(
-                    color: FieldworkDark.textMuted,
-                    fontSize: 11.5,
-                    height: 15 / 11.5,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+            child: Text(
+              title,
+              maxLines: 2,
+              style: pit.type.section.copyWith(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                color: FieldworkDark.text,
+              ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: pit.space.s8),
           _DarkIconButton(
+            key: const Key('markup-undo'),
             icon: Icons.undo_rounded,
             label: t(TechnicianKeys.technicianUndo),
             onTap: canUndo ? onUndo : null,
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: pit.space.s8),
           _DarkIconButton(
+            key: const Key('markup-clear'),
             icon: Icons.layers_clear_outlined,
             label: t(TechnicianKeys.technicianClear),
             onTap: canUndo ? onClear : null,
@@ -440,9 +473,61 @@ class _MarkupBar extends StatelessWidget {
   }
 }
 
+class _DecodeErrorState extends StatelessWidget {
+  const _DecodeErrorState({
+    required this.message,
+    required this.retryLabel,
+    required this.closeLabel,
+    required this.onRetry,
+    required this.onClose,
+  });
+
+  final String message;
+  final String retryLabel;
+  final String closeLabel;
+  final VoidCallback onRetry;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final pit = context.pit;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: pit.type.bodySm.copyWith(color: FieldworkDark.textMuted),
+          ),
+          SizedBox(height: pit.space.s16),
+          Wrap(
+            spacing: pit.space.s12,
+            runSpacing: pit.space.s8,
+            alignment: WrapAlignment.center,
+            children: [
+              _DarkTextButton(
+                key: const Key('markup-error-close'),
+                label: closeLabel,
+                onPressed: onClose,
+              ),
+              _DarkPrimaryButton(
+                key: const Key('markup-retry'),
+                label: retryLabel,
+                onPressed: onRetry,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _Canvas extends StatelessWidget {
   const _Canvas({
     required this.image,
+    required this.loadingLabel,
     required this.strokes,
     required this.active,
     required this.onStart,
@@ -451,6 +536,7 @@ class _Canvas extends StatelessWidget {
   });
 
   final ui.Image? image;
+  final String loadingLabel;
   final List<MarkupStroke> strokes;
   final MarkupStroke? active;
   final ValueChanged<Offset> onStart;
@@ -459,16 +545,27 @@ class _Canvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pit = context.pit;
     final image = this.image;
     if (image == null) {
-      return const Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: FieldworkDark.textMuted,
-          ),
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 24,
+              height: 24,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: FieldworkDark.textMuted,
+              ),
+            ),
+            SizedBox(height: pit.space.s12),
+            Text(
+              loadingLabel,
+              style: pit.type.bodySm.copyWith(color: FieldworkDark.textMuted),
+            ),
+          ],
         ),
       );
     }
@@ -488,6 +585,7 @@ class _Canvas extends StatelessWidget {
             Positioned.fromRect(
               rect: rect,
               child: GestureDetector(
+                key: const Key('markup-canvas-gesture'),
                 behavior: HitTestBehavior.opaque,
                 onPanStart: (details) =>
                     onStart(_normalise(details.localPosition, rect.size)),
@@ -496,9 +594,7 @@ class _Canvas extends StatelessWidget {
                 onPanEnd: (_) => onEnd(),
                 onPanCancel: onEnd,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(
-                    FieldworkMetrics.controlRadius,
-                  ),
+                  borderRadius: BorderRadius.circular(pit.radius.control),
                   child: CustomPaint(
                     painter: _MarkupPainter(
                       image: image,
@@ -543,12 +639,11 @@ class _MarkupPainter extends CustomPainter {
       oldDelegate.strokes != strokes || oldDelegate.image != image;
 }
 
-/// Bottom dock: tools, colours, Cancel / Save mark.
 class _MarkupDock extends StatelessWidget {
   const _MarkupDock({
     required this.tool,
     required this.colour,
-    required this.colours,
+    required this.swatches,
     required this.canUndo,
     required this.saving,
     required this.onTool,
@@ -559,7 +654,7 @@ class _MarkupDock extends StatelessWidget {
 
   final MarkupTool tool;
   final int colour;
-  final List<Color> colours;
+  final List<({Color color, String label})> swatches;
   final bool canUndo;
   final bool saving;
   final ValueChanged<MarkupTool> onTool;
@@ -570,76 +665,123 @@ class _MarkupDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final pit = context.pit;
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
+      width: double.infinity,
       decoration: const BoxDecoration(
         color: FieldworkDark.bar,
         border: Border(top: BorderSide(color: FieldworkDark.stroke)),
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                pit.space.s16,
+                pit.space.s12,
+                pit.space.s16,
+                pit.space.s12,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Wrap(
+                    spacing: pit.space.s8,
+                    runSpacing: pit.space.s8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
                     children: [
-                      _ToolChip(
-                        label: t(TechnicianKeys.technicianMarkupCircle),
-                        icon: Icons.circle_outlined,
-                        selected: tool == MarkupTool.circle,
-                        onTap: () => onTool(MarkupTool.circle),
+                      Wrap(
+                        spacing: pit.space.s8,
+                        runSpacing: pit.space.s8,
+                        children: [
+                          _ToolChip(
+                            key: const Key('markup-tool-circle'),
+                            label: t(TechnicianKeys.technicianMarkupCircle),
+                            icon: Icons.circle_outlined,
+                            selected: tool == MarkupTool.circle,
+                            onTap: () => onTool(MarkupTool.circle),
+                          ),
+                          _ToolChip(
+                            key: const Key('markup-tool-pen'),
+                            label: t(TechnicianKeys.technicianMarkupPen),
+                            icon: Icons.gesture_rounded,
+                            selected: tool == MarkupTool.pen,
+                            onTap: () => onTool(MarkupTool.pen),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      _ToolChip(
-                        label: t(TechnicianKeys.technicianMarkupPen),
-                        icon: Icons.gesture_rounded,
-                        selected: tool == MarkupTool.pen,
-                        onTap: () => onTool(MarkupTool.pen),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < swatches.length; i++)
+                            Padding(
+                              padding: EdgeInsetsDirectional.only(
+                                start: i == 0 ? 0 : pit.space.s4,
+                              ),
+                              child: _Swatch(
+                                key: ValueKey<String>('markup-colour-$i'),
+                                colour: swatches[i].color,
+                                label: swatches[i].label,
+                                selected: colour == i,
+                                onTap: () => onColour(i),
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
-                ),
-                for (var index = 0; index < colours.length; index++)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: index == 0 ? 0 : 8,
+                  SizedBox(height: pit.space.s12),
+                  if (highScale) ...[
+                    _DarkPrimaryButton(
+                      key: const Key('markup-save'),
+                      label: canUndo
+                          ? t(TechnicianKeys.technicianMarkupSave)
+                          : t(TechnicianKeys.technicianMarkupEmpty),
+                      icon: canUndo ? Icons.check_rounded : null,
+                      saving: saving,
+                      onPressed: canUndo && !saving ? onSave : null,
                     ),
-                    child: _Swatch(
-                      colour: colours[index],
-                      selected: colour == index,
-                      onTap: () => onColour(index),
+                    SizedBox(height: pit.space.s8),
+                    _DarkTextButton(
+                      key: const Key('markup-cancel'),
+                      label: t(TechnicianKeys.cancel),
+                      onPressed: saving ? null : onCancel,
                     ),
-                  ),
-              ],
+                  ] else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _DarkTextButton(
+                            key: const Key('markup-cancel'),
+                            label: t(TechnicianKeys.cancel),
+                            onPressed: saving ? null : onCancel,
+                          ),
+                        ),
+                        SizedBox(width: pit.space.s12),
+                        Expanded(
+                          flex: 2,
+                          child: _DarkPrimaryButton(
+                            key: const Key('markup-save'),
+                            label: canUndo
+                                ? t(TechnicianKeys.technicianMarkupSave)
+                                : t(TechnicianKeys.technicianMarkupEmpty),
+                            icon: canUndo ? Icons.check_rounded : null,
+                            saving: saving,
+                            onPressed: canUndo && !saving ? onSave : null,
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _DarkTextButton(
-                    label: t(CommonKeys.buttonCancel),
-                    onPressed: saving ? null : onCancel,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: FieldworkButton(
-                    label: canUndo
-                        ? t(TechnicianKeys.technicianMarkupSave)
-                        : t(TechnicianKeys.technicianMarkupEmpty),
-                    icon: canUndo ? Icons.check_rounded : null,
-                    isLoading: saving,
-                    expand: true,
-                    onPressed: canUndo ? onSave : null,
-                  ),
-                ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -652,6 +794,7 @@ class _ToolChip extends StatelessWidget {
     required this.icon,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
   final String label;
@@ -661,19 +804,23 @@ class _ToolChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pit = context.pit;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(pit.radius.pill),
         child: Container(
-          height: 44,
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: EdgeInsetsDirectional.symmetric(
+            horizontal: pit.space.s12,
+            vertical: pit.space.s8,
+          ),
           decoration: BoxDecoration(
             color: selected ? FieldworkDark.fillStrong : Colors.transparent,
-            borderRadius: BorderRadius.circular(FieldworkMetrics.chipRadius),
+            borderRadius: BorderRadius.circular(pit.radius.pill),
             border: Border.all(
               color: selected ? FieldworkDark.text : FieldworkDark.stroke,
             ),
@@ -683,18 +830,21 @@ class _ToolChip extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                size: 15,
+                size: 16,
                 color: selected ? FieldworkDark.text : FieldworkDark.textMuted,
               ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: selected
-                      ? FieldworkDark.text
-                      : FieldworkDark.textMuted,
+              SizedBox(width: pit.space.s8),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  style: pit.type.meta.copyWith(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: selected
+                        ? FieldworkDark.text
+                        : FieldworkDark.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -708,11 +858,14 @@ class _ToolChip extends StatelessWidget {
 class _Swatch extends StatelessWidget {
   const _Swatch({
     required this.colour,
+    required this.label,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
   final Color colour;
+  final String label;
   final bool selected;
   final VoidCallback onTap;
 
@@ -721,33 +874,38 @@ class _Swatch extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Center(
-            child: Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: colour,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected ? FieldworkDark.text : FieldworkDark.stroke,
-                  width: selected ? 2.5 : 1,
+      label: label,
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(22),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Center(
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  color: colour,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? FieldworkDark.text : FieldworkDark.stroke,
+                    width: selected ? 2.5 : 1,
+                  ),
                 ),
+                child: selected
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 14,
+                        color: colour.computeLuminance() > 0.6
+                            ? FieldworkDark.canvas
+                            : FieldworkDark.text,
+                      )
+                    : null,
               ),
-              child: selected
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 14,
-                      color: colour.computeLuminance() > 0.6
-                          ? const Color(0xFF14171C)
-                          : FieldworkDark.text,
-                    )
-                  : null,
             ),
           ),
         ),
@@ -761,6 +919,7 @@ class _DarkIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    super.key,
   });
 
   final IconData icon;
@@ -769,6 +928,7 @@ class _DarkIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pit = context.pit;
     final enabled = onTap != null;
     return Semantics(
       button: true,
@@ -777,16 +937,14 @@ class _DarkIconButton extends StatelessWidget {
       child: Tooltip(
         message: label,
         excludeFromSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: InkWell(
           onTap: onTap,
+          borderRadius: BorderRadius.circular(pit.radius.control),
           child: Container(
-            width: FieldworkMetrics.iconTarget,
-            height: FieldworkMetrics.iconTarget,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(
-                FieldworkMetrics.controlRadius,
-              ),
+              borderRadius: BorderRadius.circular(pit.radius.control),
               border: Border.all(color: FieldworkDark.stroke),
             ),
             child: Icon(
@@ -802,36 +960,119 @@ class _DarkIconButton extends StatelessWidget {
 }
 
 class _DarkTextButton extends StatelessWidget {
-  const _DarkTextButton({required this.label, required this.onPressed});
+  const _DarkTextButton({
+    required this.label,
+    required this.onPressed,
+    super.key,
+  });
 
   final String label;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final pit = context.pit;
     final enabled = onPressed != null;
     return Semantics(
       button: true,
       enabled: enabled,
       label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: InkWell(
         onTap: onPressed,
+        borderRadius: BorderRadius.circular(pit.radius.control),
         child: Container(
-          height: FieldworkMetrics.primaryHeight,
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: EdgeInsets.symmetric(
+            horizontal: pit.space.s16,
+            vertical: pit.space.s12,
+          ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(FieldworkMetrics.controlRadius),
+            borderRadius: BorderRadius.circular(pit.radius.control),
             border: Border.all(color: FieldworkDark.stroke),
           ),
           child: Text(
             label,
-            style: TextStyle(
-              fontSize: 14,
+            textAlign: TextAlign.center,
+            style: pit.type.bodySm.copyWith(
               fontWeight: FontWeight.w700,
               color: enabled ? FieldworkDark.text : FieldworkDark.textDisabled,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DarkPrimaryButton extends StatelessWidget {
+  const _DarkPrimaryButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.saving = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool saving;
+
+  @override
+  Widget build(BuildContext context) {
+    final pit = context.pit;
+    final enabled = onPressed != null;
+    final bg = enabled ? pit.colors.accent : FieldworkDark.fill;
+    final fg = enabled ? pit.colors.onAccent : FieldworkDark.textDisabled;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(pit.radius.control),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: EdgeInsets.symmetric(
+            horizontal: pit.space.s16,
+            vertical: pit.space.s12,
+          ),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(pit.radius.control),
+          ),
+          child: saving
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: pit.colors.onAccent,
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: 18, color: fg),
+                      SizedBox(width: pit.space.s8),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        style: pit.type.body.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: fg,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
         ),
       ),
     );

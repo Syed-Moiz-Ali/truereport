@@ -1556,5 +1556,17 @@
   "technicianEvidenceChooseGallery": "Choose from gallery",
   "technicianEvidenceChooseFile": "Choose file",
   "technicianEvidenceTakePhoto": "Take photo",
-  "technicianEvidenceRecordVideo": "Record video"
+  "technicianEvidenceRecordVideo": "Record video",
+  "technicianMarkupColorRed": "Red",
+  "technicianMarkupColorAmber": "Amber",
+  "technicianMarkupColorWhite": "White",
+  "technicianMarkupLoading": "Loading photo...",
+  "technicianAttachedDocument": "Attached document",
+  "technicianVideoPlay": "Play",
+  "technicianVideoPause": "Pause",
+  "technicianMarkPhotoTitle": "Mark the photo",
+  "technicianMarkPhotoHint": "Draw on the photo to show the defect",
+  "technicianMarkPhotoAction": "Mark photo",
+  "technicianMarkPhotoDone": "Marked",
+  "technicianMarkPhotoRedo": "Re-mark"
 }
