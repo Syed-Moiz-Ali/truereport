@@ -81,3 +81,6 @@ tools/.libretranslate-venv/
 # Playwright MCP page dumps and local evidence storage
 .playwright-mcp/
 server/.truereport-storage/
+
+# Redesign audit trail: baseline evidence logs are committed on purpose
+!docs/redesign/v2/baseline/logs/*.log
