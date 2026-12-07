@@ -3226,4 +3226,34 @@ abstract final class TechnicianKeys {
   static const technicianConflictWorkshopNote = UiMessageKey.technician(
     'technicianConflictWorkshopNote',
   );
+  static const technicianInboxTitle = UiMessageKey.technician(
+    'technicianInboxTitle',
+  );
+  static const technicianInboxUnread = UiMessageKey.technician(
+    'technicianInboxUnread',
+  );
+  static const technicianInboxEmpty = UiMessageKey.technician(
+    'technicianInboxEmpty',
+  );
+  static const technicianInboxMarkRead = UiMessageKey.technician(
+    'technicianInboxMarkRead',
+  );
+  static const technicianInboxOffline = UiMessageKey.technician(
+    'technicianInboxOffline',
+  );
+  static const technicianInboxFallbackTitle = UiMessageKey.technician(
+    'technicianInboxFallbackTitle',
+  );
+  static const technicianInboxTodayAt = UiMessageKey.technician(
+    'technicianInboxTodayAt',
+  );
+  static const technicianInboxHoursAgo = UiMessageKey.technician(
+    'technicianInboxHoursAgo',
+  );
+  static const technicianInboxMinutesAgo = UiMessageKey.technician(
+    'technicianInboxMinutesAgo',
+  );
+  static const technicianInboxJustNow = UiMessageKey.technician(
+    'technicianInboxJustNow',
+  );
 }

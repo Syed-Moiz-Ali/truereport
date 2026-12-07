@@ -1622,5 +1622,19 @@
   "technicianConflictLater": "Decide later",
   "technicianConflictNext": "Next conflict",
   "technicianConflictAlreadyResolved": "This conflict has already been resolved.",
-  "technicianConflictWorkshopNote": "Your entry on this phone will be replaced by the workshop's version."
+  "technicianConflictWorkshopNote": "Your entry on this phone will be replaced by the workshop's version.",
+  "technicianInboxTitle": "Inbox",
+  "technicianInboxUnread": "{count} unread",
+  "technicianInboxEmpty": "You're all caught up",
+  "technicianInboxMarkRead": "Mark read",
+  "technicianInboxOffline": "Showing saved notifications. Connect to refresh.",
+  "technicianInboxFallbackTitle": "Notification",
+  "technicianInboxTodayAt": "Today, {time}",
+  "technicianInboxHoursAgo": "{count}h ago",
+  "technicianInboxMinutesAgo": "{count}m ago",
+  "technicianInboxJustNow": "Just now",
+  "notification.assignment": "Inspection assigned",
+  "notification.reminder": "Reminder",
+  "notification.system": "System update",
+  "notification.review": "Inspection review"
 }

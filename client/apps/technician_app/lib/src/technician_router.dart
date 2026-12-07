@@ -11,6 +11,7 @@ import 'features/inspection/item_sheet_page.dart';
 import 'features/inspection/job_board_page.dart';
 import 'ui/pit_tokens.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
+import 'package:technician_app/src/features/profile/notification_inbox_page.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
 import 'package:technician_app/src/features/shell/technician_shell.dart';
 import 'package:technician_app/src/features/review/technician_completed_page.dart';
@@ -96,6 +97,10 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/sync',
         builder: (context, state) => const TechnicianSyncPage(),
+      ),
+      GoRoute(
+        path: '/inbox',
+        builder: (context, state) => const NotificationInboxPage(),
       ),
       GoRoute(
         path: '/sync/conflicts/:id',

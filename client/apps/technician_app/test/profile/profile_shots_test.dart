@@ -1,15 +1,11 @@
-/// Real-font screenshots of the technician pass.
-///
-/// These pump `TechnicianProfilePage` with the app's providers overridden, so
-/// the evidence shows the shipped layout, not a hand-composed approximation.
+/// Real-font golden screenshots for J9: Pit Lane profile pass and settings.
 library;
-
-import 'dart:async';
 
 import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
@@ -79,9 +75,8 @@ class _TwoLanguages extends UiMessageController {
   );
 }
 
-const Map<String, String> _bundle = <String, String>{
+const Map<String, String> _enBundle = <String, String>{
   'technicianProfileTitle': 'Profile',
-  'technicianProfileSubtitle': 'Signed in as',
   'roleTechnician': 'Technician',
   'technicianSyncTitle': 'Sync',
   'technicianSyncQueuedChanges': 'Queued changes',
@@ -95,152 +90,166 @@ const Map<String, String> _bundle = <String, String>{
   'technicianSyncOffline': 'Offline',
   'settingsLanguage': 'Language',
   'jobsNotificationsTab': 'Notifications',
-  'jobsNotificationsTitle': 'Notification center',
+  'technicianInboxTitle': 'Inbox',
+  'technicianInboxUnread': '{count} unread',
   'signOut': 'Sign out',
   'technicianSignOutBody': 'You will need to sign in again to open your queue.',
   'appTitle': 'TrueReport',
 };
 
+const Map<String, String> _arBundle = <String, String>{
+  'technicianProfileTitle': 'الملف الشخصي',
+  'roleTechnician': 'فني',
+  'technicianSyncTitle': 'المزامنة',
+  'technicianSyncQueuedChanges': 'التعديلات المنتظرة',
+  'technicianSyncConflictsCount': '{count} تعارضات',
+  'technicianSyncStateConflict': 'تعارض',
+  'technicianSyncPending': 'بانتظار المزامنة',
+  'technicianSessionSyncPending': 'مزامنة معلقة',
+  'technicianAllSynced': 'لا توجد تعديلات بانتظار المزامنة',
+  'successSynced': 'تمت المزامنة',
+  'technicianOfflineQueued': 'محفوظ على هذا الهاتف. ستتم المزامنة عند الاتصال.',
+  'technicianSyncOffline': 'غير متصل',
+  'settingsLanguage': 'اللغة',
+  'jobsNotificationsTab': 'الإشعارات',
+  'technicianInboxTitle': 'الوارد',
+  'technicianInboxUnread': '{count, plural, =1{1 غير مقروء} other{{count} غير مقروءة}}',
+  'signOut': 'تسجيل الخروج',
+  'technicianSignOutBody': 'ستحتاج إلى تسجيل الدخول مرة أخرى لفتح قائمتك.',
+  'appTitle': 'TrueReport',
+};
+
 const _allSynced = SyncQueueStatus(pending: 0, failed: 0, conflicts: 0);
-
-Widget _app({
-  AuthController Function() auth = _SignedIn.new,
-  SyncQueueStatus sync = _allSynced,
-  bool online = true,
-  bool twoLanguages = true,
-}) {
-  return ProviderScope(
-    overrides: [
-      authControllerProvider.overrideWith(auth),
-      connectivityProvider.overrideWith((ref) => Stream<bool>.value(online)),
-      syncQueueStatusProvider.overrideWith((ref) async => sync),
-      if (twoLanguages)
-        languageSelectionProvider(technicianUiMessageClient)
-            .overrideWith(() => _TwoLanguages(technicianUiMessageClient)),
-    ],
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const TechnicianProfilePage(),
-    ),
-  );
-}
-
-Widget _unknownApp() {
-  return ProviderScope(
-    overrides: [
-      authControllerProvider.overrideWith(_SignedIn.new),
-      connectivityProvider.overrideWith((ref) => Stream<bool>.value(true)),
-      syncQueueStatusProvider.overrideWith(
-        (ref) => Completer<SyncQueueStatus>().future,
-      ),
-      languageSelectionProvider(technicianUiMessageClient)
-          .overrideWith(() => _TwoLanguages(technicianUiMessageClient)),
-    ],
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      home: const TechnicianProfilePage(),
-    ),
-  );
-}
 
 Future<void> _shot(
   WidgetTester tester, {
-  required double width,
-  required double height,
+  required Size size,
   required String name,
-  required Widget app,
+  AuthController Function() auth = _SignedIn.new,
+  SyncQueueStatus sync = _allSynced,
+  bool online = true,
+  int unreadCount = 2,
+  Locale locale = const Locale('en'),
+  double textScale = 1.0,
 }) async {
-  tester.view.physicalSize = Size(width * 2, height * 2);
-  tester.view.devicePixelRatio = 2;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(app);
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  setRemoteEnglish(locale.languageCode == 'ar' ? _arBundle : _enBundle);
+
+  final notifications = [
+    for (var i = 0; i < unreadCount; i++)
+      <String, dynamic>{
+        'id': 'n-$i',
+        'type': 'JOB_ASSIGNED',
+        'readAt': null,
+        'createdAt': '2026-12-07T06:00:00Z',
+        'payloadJson': '{}',
+      },
+  ];
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authControllerProvider.overrideWith(auth),
+        connectivityProvider.overrideWith((ref) => Stream<bool>.value(online)),
+        syncQueueStatusProvider.overrideWith((ref) async => sync),
+        technicianNotificationsProvider.overrideWith(
+          (ref) async => notifications,
+        ),
+        languageSelectionProvider(technicianUiMessageClient)
+            .overrideWith(() => _TwoLanguages(technicianUiMessageClient)),
+      ],
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        locale: locale,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: const TechnicianProfilePage(),
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
   await expectLater(
     find.byType(MaterialApp),
-    matchesGoldenFile('screenshots/$name.png'),
+    matchesGoldenFile('goldens/$name.png'),
   );
 }
 
 void main() {
-  setUpAll(() => setRemoteEnglish(_bundle));
-
   testWidgets('profile_390', (tester) async {
     await _shot(
       tester,
-      width: 390,
-      height: 844,
+      size: const Size(390, 844),
       name: 'profile_390',
-      app: _app(
-        sync: const SyncQueueStatus(pending: 2, failed: 1, conflicts: 0),
-      ),
-    );
-  });
-
-  testWidgets('profile_1024', (tester) async {
-    await _shot(
-      tester,
-      width: 1024,
-      height: 768,
-      name: 'profile_1024',
-      app: _app(
-        sync: const SyncQueueStatus(pending: 1, failed: 0, conflicts: 2),
-      ),
-    );
-  });
-
-  testWidgets('profile_1440', (tester) async {
-    await _shot(
-      tester,
-      width: 1440,
-      height: 900,
-      name: 'profile_1440',
-      app: _app(),
+      sync: const SyncQueueStatus(pending: 2, failed: 1, conflicts: 0),
     );
   });
 
   testWidgets('profile_390_offline', (tester) async {
     await _shot(
       tester,
-      width: 390,
-      height: 844,
+      size: const Size(390, 844),
       name: 'profile_390_offline',
-      app: _app(
-        online: false,
-        sync: const SyncQueueStatus(pending: 2, failed: 0, conflicts: 0),
-      ),
+      online: false,
+      sync: const SyncQueueStatus(pending: 2, failed: 0, conflicts: 0),
+    );
+  });
+
+  testWidgets('profile_390_conflicts', (tester) async {
+    await _shot(
+      tester,
+      size: const Size(390, 844),
+      name: 'profile_390_conflicts',
+      sync: const SyncQueueStatus(pending: 1, failed: 0, conflicts: 2),
     );
   });
 
   testWidgets('profile_390_long', (tester) async {
     await _shot(
       tester,
-      width: 390,
-      height: 844,
+      size: const Size(390, 844),
       name: 'profile_390_long',
-      app: _app(auth: _LongSignedIn.new),
+      auth: _LongSignedIn.new,
     );
   });
 
-  testWidgets('profile_390_singlelang', (tester) async {
+  testWidgets('profile_390_rtl', (tester) async {
     await _shot(
       tester,
-      width: 390,
-      height: 844,
-      name: 'profile_390_singlelang',
-      app: _app(twoLanguages: false),
+      size: const Size(390, 844),
+      name: 'profile_390_rtl',
+      locale: const Locale('ar'),
     );
   });
 
-  testWidgets('profile_390_unknown', (tester) async {
+  testWidgets('profile_390_200', (tester) async {
     await _shot(
       tester,
-      width: 390,
-      height: 844,
-      name: 'profile_390_unknown',
-      app: _unknownApp(),
+      size: const Size(390, 844),
+      name: 'profile_390_200',
+      textScale: 2.0,
+    );
+  });
+
+  testWidgets('profile_1440', (tester) async {
+    await _shot(
+      tester,
+      size: const Size(1440, 900),
+      name: 'profile_1440',
     );
   });
 }

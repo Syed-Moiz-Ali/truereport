@@ -238,3 +238,24 @@ final syncQueueStatusProvider = FutureProvider.autoDispose<SyncQueueStatus>((
 ) {
   return ref.watch(offlineStoreProvider).syncQueueStatus();
 });
+
+final technicianNotificationsProvider =
+    FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+      final data = await ref
+          .watch(apiClientProvider)
+          .getDynamic('/api/v1/technician/notifications');
+      if (data is! List) {
+        throw const FormatException('Expected notification list');
+      }
+      return data
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .toList(growable: false);
+    });
+
+final technicianUnreadNotificationsCountProvider = Provider.autoDispose<int>((
+  ref,
+) {
+  final rows = ref.watch(technicianNotificationsProvider).asData?.value;
+  if (rows == null) return 0;
+  return rows.where((row) => row['readAt'] == null).length;
+});
