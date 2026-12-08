@@ -7,8 +7,8 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
-import 'package:workshop_admin_app/src/features/templates/template_route_page.dart';
-import 'package:workshop_admin_app/src/features/templates/template_selected_item.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_panes.dart';
 import 'package:workshop_admin_app/src/models.dart';
 
 class _StubTemplateAdminApi implements AdminApi {
@@ -155,9 +155,29 @@ void main() {
   setUpAll(() {
     setRemoteEnglish(const <String, String>{
       'newTemplate': 'New template',
+      'templateBuilderNew': 'New template',
       'templateBuilder': 'Template Builder',
       'publishTemplate': 'Publish',
       'saveDraft': 'Save draft',
+      'templateBuilderSaveDraft': 'Save draft',
+      'templateBuilderCreate': 'Create template',
+      'templateBuilderCategories': 'Categories',
+      'templateBuilderChecklist': 'Checklist',
+      'templateBuilderSelected': 'Selected',
+      'templateBuilderNoItems': 'No items selected',
+      'templateBuilderReadOnly': 'Platform template — clone to edit',
+      'templateBuilderVersions': 'Versions',
+      'templateBuilderPublishConfirm': 'Publish this template?',
+      'templatesScopeWorkshop': 'Workshop',
+      'templatesScopePlatform': 'Platform',
+      'templatesEvidence': 'Evidence',
+      'templatesRequirementRequired': 'Required',
+      'templatesRequirementOptional': 'Optional',
+      'templatesRequirementMinPhotos': 'Required min {count}',
+      'selectAll': 'Select all',
+      'clear': 'Clear',
+      'cancel': 'Cancel',
+      'templatePublished': 'Published',
       'templateName': 'Template name',
       'templateDescription': 'Description',
       'serviceType': 'Service type',
@@ -187,7 +207,7 @@ void main() {
         categoryLabel: 'Brakes',
         labelEn: 'Front Brake Pads',
       );
-      final selected = TemplateSelectedItem.fromPublished(item);
+      final selected = BuilderSelectedItem.fromPublished(item);
       expect(selected.label, 'Front Brake Pads');
       expect(selected.categoryId, 'cat-1');
     });
@@ -291,10 +311,9 @@ void main() {
       await tester.tap(find.text('Open builder'));
       await tester.pumpAndSettle();
 
-      // Single screen: no "Details" / "Sequence" wizard tabs, direct Name + Save draft + Publish + Categories!
+      // Single screen: no "Details" / "Sequence" wizard tabs, direct Name + Create template + Categories!
       expect(find.text('New template'), findsOneWidget);
-      expect(find.text('Save draft'), findsOneWidget);
-      expect(find.text('Publish'), findsOneWidget);
+      expect(find.text('Create template'), findsOneWidget);
       expect(find.text('Engine Oil Level'), findsOneWidget);
 
       // Switch to Brakes category and check Front Brake Pads.
@@ -310,17 +329,20 @@ void main() {
         find.byKey(const Key('template-builder-name')),
         'Unified Quick Check',
       );
-      await tester.tap(find.text('Save draft'));
+      await tester.tap(find.byKey(const Key('builder-primary')));
       await tester.pumpAndSettle();
 
       expect(stubApi.created?.name, 'Unified Quick Check');
       expect(stubApi.saveCalls, 1);
 
-      // Publish navigates back to the template list screen.
+      // Publish via overflow + confirm sheet.
+      await tester.tap(find.byKey(const Key('builder-overflow')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Publish'));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('builder-publish-confirm-btn')));
+      await tester.pumpAndSettle();
       expect(stubApi.publishCalls, 1);
-      expect(find.byType(TemplateBuilderPage), findsNothing);
     },
   );
 }

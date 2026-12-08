@@ -1413,5 +1413,15 @@
   "templatesEquipment": "Equipo",
   "templatesRequirementRequired": "Obligatorio",
   "templatesRequirementOptional": "Opcional",
-  "templatesRequirementMinPhotos": "Obligatorio mín. {count}"
+  "templatesRequirementMinPhotos": "Obligatorio mín. {count}",
+  "templateBuilderNew": "Nueva plantilla",
+  "templateBuilderSaveDraft": "Guardar borrador",
+  "templateBuilderCreate": "Crear plantilla",
+  "templateBuilderCategories": "Categorías",
+  "templateBuilderChecklist": "Lista de verificación",
+  "templateBuilderSelected": "Seleccionados",
+  "templateBuilderNoItems": "No hay elementos seleccionados",
+  "templateBuilderReadOnly": "Plantilla de plataforma: clona para editar",
+  "templateBuilderVersions": "Versiones",
+  "templateBuilderPublishConfirm": "¿Publicar esta plantilla?"
 }

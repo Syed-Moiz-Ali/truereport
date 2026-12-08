@@ -1465,5 +1465,15 @@
   "templatesEquipment": "Equipment",
   "templatesRequirementRequired": "Required",
   "templatesRequirementOptional": "Optional",
-  "templatesRequirementMinPhotos": "Required min {count}"
+  "templatesRequirementMinPhotos": "Required min {count}",
+  "templateBuilderNew": "New template",
+  "templateBuilderSaveDraft": "Save draft",
+  "templateBuilderCreate": "Create template",
+  "templateBuilderCategories": "Categories",
+  "templateBuilderChecklist": "Checklist",
+  "templateBuilderSelected": "Selected",
+  "templateBuilderNoItems": "No items selected",
+  "templateBuilderReadOnly": "Platform template — clone to edit",
+  "templateBuilderVersions": "Versions",
+  "templateBuilderPublishConfirm": "Publish this template?"
 }

@@ -1411,5 +1411,15 @@
   "templatesEquipment": "Équipement",
   "templatesRequirementRequired": "Requis",
   "templatesRequirementOptional": "Optionnel",
-  "templatesRequirementMinPhotos": "Requis min. {count}"
+  "templatesRequirementMinPhotos": "Requis min. {count}",
+  "templateBuilderNew": "Nouveau modèle",
+  "templateBuilderSaveDraft": "Enregistrer le brouillon",
+  "templateBuilderCreate": "Créer un modèle",
+  "templateBuilderCategories": "Catégories",
+  "templateBuilderChecklist": "Liste de contrôle",
+  "templateBuilderSelected": "Sélectionnés",
+  "templateBuilderNoItems": "Aucun élément sélectionné",
+  "templateBuilderReadOnly": "Modèle de plateforme — cloner pour modifier",
+  "templateBuilderVersions": "Versions",
+  "templateBuilderPublishConfirm": "Publier ce modèle ?"
 }

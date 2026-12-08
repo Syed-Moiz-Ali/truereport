@@ -119,3 +119,13 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `templatesRequirementRequired` | `Required` | `مطلوب` | `Obligatorio` | `Requis` |
 | `templatesRequirementOptional` | `Optional` | `اختياري` | `Opcional` | `Optionnel` |
 | `templatesRequirementMinPhotos` | `Required min {count}` | `{count} مطلوب كحد أدنى` | `Obligatorio mín. {count}` | `Requis min. {count}` |
+| `templateBuilderNew` | `New template` | `قالب جديد` | `Nueva plantilla` | `Nouveau modèle` |
+| `templateBuilderSaveDraft` | `Save draft` | `حفظ المسودة` | `Guardar borrador` | `Enregistrer le brouillon` |
+| `templateBuilderCreate` | `Create template` | `إنشاء قالب` | `Crear plantilla` | `Créer un modèle` |
+| `templateBuilderCategories` | `Categories` | `الفئات` | `Categorías` | `Catégories` |
+| `templateBuilderChecklist` | `Checklist` | `قائمة الفحص` | `Lista de verificación` | `Liste de contrôle` |
+| `templateBuilderSelected` | `Selected` | `المحددة` | `Seleccionados` | `Sélectionnés` |
+| `templateBuilderNoItems` | `No items selected` | `لم يتم تحديد عناصر` | `No hay elementos seleccionados` | `Aucun élément sélectionné` |
+| `templateBuilderReadOnly` | `Platform template — clone to edit` | `قالب المنصة — انسخ للتعديل` | `Plantilla de plataforma: clona para editar` | `Modèle de plateforme — cloner pour modifier` |
+| `templateBuilderVersions` | `Versions` | `الإصدارات` | `Versiones` | `Versions` |
+| `templateBuilderPublishConfirm` | `Publish this template?` | `هل تريد نشر هذا القالب؟` | `¿Publicar esta plantilla?` | `Publier ce modèle ?` |

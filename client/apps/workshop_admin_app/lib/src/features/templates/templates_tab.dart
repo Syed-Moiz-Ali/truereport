@@ -5,7 +5,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
-import 'package:workshop_admin_app/src/features/templates/template_route_page.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
@@ -84,6 +84,11 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab> {
   }
 
   Future<void> _create() async {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/templates/new');
+      return;
+    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const TemplateBuilderPage()),
     );
@@ -93,6 +98,11 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab> {
   }
 
   void _open(String id) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/templates/$id');
+      return;
+    }
     Navigator.of(context)
         .push(
           MaterialPageRoute<void>(
@@ -112,6 +122,11 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab> {
       final cloned = await ref.read(adminApiProvider).cloneTemplate(source.id);
       if (!mounted) return;
       ref.invalidate(templatesProvider);
+      final router = GoRouter.maybeOf(context);
+      if (router != null) {
+        router.go('/workshop/templates/${cloned.id}?autoDraft=true');
+        return;
+      }
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) =>

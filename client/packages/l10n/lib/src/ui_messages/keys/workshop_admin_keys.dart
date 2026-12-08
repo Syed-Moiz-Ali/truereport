@@ -3021,4 +3021,34 @@ abstract final class WorkshopAdminKeys {
   static const templatesRequirementMinPhotos = UiMessageKey.workshopAdmin(
     'templatesRequirementMinPhotos',
   );
+  static const templateBuilderNew = UiMessageKey.workshopAdmin(
+    'templateBuilderNew',
+  );
+  static const templateBuilderSaveDraft = UiMessageKey.workshopAdmin(
+    'templateBuilderSaveDraft',
+  );
+  static const templateBuilderCreate = UiMessageKey.workshopAdmin(
+    'templateBuilderCreate',
+  );
+  static const templateBuilderCategories = UiMessageKey.workshopAdmin(
+    'templateBuilderCategories',
+  );
+  static const templateBuilderChecklist = UiMessageKey.workshopAdmin(
+    'templateBuilderChecklist',
+  );
+  static const templateBuilderSelected = UiMessageKey.workshopAdmin(
+    'templateBuilderSelected',
+  );
+  static const templateBuilderNoItems = UiMessageKey.workshopAdmin(
+    'templateBuilderNoItems',
+  );
+  static const templateBuilderReadOnly = UiMessageKey.workshopAdmin(
+    'templateBuilderReadOnly',
+  );
+  static const templateBuilderVersions = UiMessageKey.workshopAdmin(
+    'templateBuilderVersions',
+  );
+  static const templateBuilderPublishConfirm = UiMessageKey.workshopAdmin(
+    'templateBuilderPublishConfirm',
+  );
 }

@@ -43,7 +43,7 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
       return;
     }
     if (router != null) {
-      router.go('/workshop/templates');
+      router.go('/workshop/templates/${widget.templateId}');
     }
   }
 

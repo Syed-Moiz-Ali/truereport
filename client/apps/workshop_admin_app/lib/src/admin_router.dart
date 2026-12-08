@@ -19,6 +19,7 @@ import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.
 import 'package:workshop_admin_app/src/features/staff/staff_create_form_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_dossier_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
 import 'package:workshop_admin_app/src/features/templates/template_version_view_page.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
 
@@ -216,11 +217,32 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
             },
             routes: [
               GoRoute(
-                path: ':id/versions/:versionId',
-                builder: (context, state) => TemplateVersionPage(
-                  templateId: state.pathParameters['id'] ?? '',
-                  versionId: state.pathParameters['versionId'] ?? '',
+                path: 'new',
+                builder: (context, state) => const TemplateBuilderPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => TemplateBuilderPage(
+                  templateId: state.pathParameters['id'],
+                  autoDraft: state.uri.queryParameters['autoDraft'] == 'true',
                 ),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => TemplateBuilderPage(
+                      templateId: state.pathParameters['id'],
+                      autoDraft:
+                          state.uri.queryParameters['autoDraft'] == 'true',
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'versions/:versionId',
+                    builder: (context, state) => TemplateVersionPage(
+                      templateId: state.pathParameters['id'] ?? '',
+                      versionId: state.pathParameters['versionId'] ?? '',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

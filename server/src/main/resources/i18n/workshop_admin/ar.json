@@ -1452,5 +1452,15 @@
   "templatesEquipment": "المعدات",
   "templatesRequirementRequired": "مطلوب",
   "templatesRequirementOptional": "اختياري",
-  "templatesRequirementMinPhotos": "مطلوب {count} كحد أدنى"
+  "templatesRequirementMinPhotos": "مطلوب {count} كحد أدنى",
+  "templateBuilderNew": "قالب جديد",
+  "templateBuilderSaveDraft": "حفظ المسودة",
+  "templateBuilderCreate": "إنشاء قالب",
+  "templateBuilderCategories": "الفئات",
+  "templateBuilderChecklist": "قائمة الفحص",
+  "templateBuilderSelected": "المحددة",
+  "templateBuilderNoItems": "لم يتم تحديد عناصر",
+  "templateBuilderReadOnly": "قالب المنصة — انسخ للتعديل",
+  "templateBuilderVersions": "الإصدارات",
+  "templateBuilderPublishConfirm": "هل تريد نشر هذا القالب؟"
 }

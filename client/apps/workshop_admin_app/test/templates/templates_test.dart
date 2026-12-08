@@ -8,7 +8,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
-import 'package:workshop_admin_app/src/features/templates/template_route_page.dart';
+import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
 import 'package:workshop_admin_app/src/features/templates/template_version_view_page.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
 import 'package:workshop_admin_app/src/models.dart';
