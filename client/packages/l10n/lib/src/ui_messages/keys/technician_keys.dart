@@ -3226,6 +3226,18 @@ abstract final class TechnicianKeys {
   static const technicianConflictWorkshopNote = UiMessageKey.technician(
     'technicianConflictWorkshopNote',
   );
+  static const technicianConflictKeepMineNote = UiMessageKey.technician(
+    'technicianConflictKeepMineNote',
+  );
+  static const technicianConflictCannotReapply = UiMessageKey.technician(
+    'technicianConflictCannotReapply',
+  );
+  static const technicianConflictChangedAgain = UiMessageKey.technician(
+    'technicianConflictChangedAgain',
+  );
+  static const technicianConflictKept = UiMessageKey.technician(
+    'technicianConflictKept',
+  );
   static const technicianInboxTitle = UiMessageKey.technician(
     'technicianInboxTitle',
   );
@@ -3255,6 +3267,9 @@ abstract final class TechnicianKeys {
   );
   static const technicianInboxJustNow = UiMessageKey.technician(
     'technicianInboxJustNow',
+  );
+  static const technicianInboxLoadMore = UiMessageKey.technician(
+    'technicianInboxLoadMore',
   );
   static const technicianCompletedErrorBody = UiMessageKey.technician(
     'technicianCompletedErrorBody',

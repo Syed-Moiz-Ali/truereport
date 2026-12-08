@@ -1687,6 +1687,18 @@ public class PlatformJobStore {
         return id;
     }
 
+    private NotificationRow mapNotification(java.sql.ResultSet rs, int rowNum)
+            throws java.sql.SQLException {
+        return new NotificationRow(
+                rs.getString("id"),
+                rs.getString("workshop_id"),
+                rs.getString("user_id"),
+                rs.getString("type"),
+                rs.getString("payload_json"),
+                dateTime(rs, "read_at"),
+                dateTime(rs, "created_at"));
+    }
+
     public List<NotificationRow> notifications(String workshopId, String userId,
                                                boolean unreadOnly) {
         String sql = unreadOnly
@@ -1694,20 +1706,34 @@ public class PlatformJobStore {
                         + "AND read_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 100"
                 : "SELECT * FROM platform_notifications WHERE workshop_id = ? AND user_id = ? "
                         + "ORDER BY created_at DESC, id DESC LIMIT 100";
-        return jdbc.query(sql, (rs, i) -> new NotificationRow(
-                rs.getString("id"), rs.getString("workshop_id"), rs.getString("user_id"),
-                rs.getString("type"), rs.getString("payload_json"), dateTime(rs, "read_at"),
-                dateTime(rs, "created_at")), workshopId, userId);
+        return jdbc.query(sql, this::mapNotification, workshopId, userId);
+    }
+
+    public List<NotificationRow> notificationsPage(String workshopId, String userId,
+                                                   boolean unreadOnly, int page, int size) {
+        String sql = unreadOnly
+                ? "SELECT * FROM platform_notifications WHERE workshop_id = ? AND user_id = ? "
+                        + "AND read_at IS NULL ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
+                : "SELECT * FROM platform_notifications WHERE workshop_id = ? AND user_id = ? "
+                        + "ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?";
+        int offset = page * size;
+        return jdbc.query(sql, this::mapNotification, workshopId, userId, size, offset);
+    }
+
+    public long countNotifications(String workshopId, String userId, boolean unreadOnly) {
+        String sql = unreadOnly
+                ? "SELECT COUNT(*) FROM platform_notifications WHERE workshop_id = ? AND user_id = ? "
+                        + "AND read_at IS NULL"
+                : "SELECT COUNT(*) FROM platform_notifications WHERE workshop_id = ? AND user_id = ?";
+        Long count = jdbc.queryForObject(sql, Long.class, workshopId, userId);
+        return count == null ? 0L : count;
     }
 
     public Optional<NotificationRow> notification(String workshopId, String userId, String id) {
         return jdbc.query("""
                 SELECT * FROM platform_notifications
                 WHERE id = ? AND workshop_id = ? AND user_id = ?
-                """, (rs, i) -> new NotificationRow(
-                rs.getString("id"), rs.getString("workshop_id"), rs.getString("user_id"),
-                rs.getString("type"), rs.getString("payload_json"), dateTime(rs, "read_at"),
-                dateTime(rs, "created_at")), id, workshopId, userId).stream().findFirst();
+                """, this::mapNotification, id, workshopId, userId).stream().findFirst();
     }
 
     public void markNotificationRead(String id) {

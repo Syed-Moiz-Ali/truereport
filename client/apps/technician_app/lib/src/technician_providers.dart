@@ -239,6 +239,139 @@ final syncQueueStatusProvider = FutureProvider.autoDispose<SyncQueueStatus>((
   return ref.watch(offlineStoreProvider).syncQueueStatus();
 });
 
+class NotificationInboxState {
+  const NotificationInboxState({
+    required this.items,
+    required this.page,
+    required this.size,
+    required this.total,
+    required this.totalPages,
+    required this.unread,
+    this.loadingMore = false,
+  });
+
+  final List<Map<String, dynamic>> items;
+  final int page;
+  final int size;
+  final int total;
+  final int totalPages;
+  final int unread;
+  final bool loadingMore;
+
+  bool get hasMore => page + 1 < totalPages;
+
+  NotificationInboxState copyWith({
+    List<Map<String, dynamic>>? items,
+    int? page,
+    int? size,
+    int? total,
+    int? totalPages,
+    int? unread,
+    bool? loadingMore,
+  }) => NotificationInboxState(
+    items: items ?? this.items,
+    page: page ?? this.page,
+    size: size ?? this.size,
+    total: total ?? this.total,
+    totalPages: totalPages ?? this.totalPages,
+    unread: unread ?? this.unread,
+    loadingMore: loadingMore ?? this.loadingMore,
+  );
+}
+
+class TechnicianInboxController extends AsyncNotifier<NotificationInboxState> {
+  static const int pageSize = 25;
+
+  @override
+  Future<NotificationInboxState> build() async {
+    final first = await ref
+        .watch(technicianApiProvider)
+        .notificationsPage(page: 0, size: pageSize);
+    return NotificationInboxState(
+      items: first.items,
+      page: first.page,
+      size: first.size,
+      total: first.total,
+      totalPages: first.totalPages,
+      unread: first.unread,
+    );
+  }
+
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    await future;
+  }
+
+  Future<void> loadMore() async {
+    final current = state.asData?.value;
+    if (current == null || current.loadingMore || !current.hasMore) {
+      return;
+    }
+    state = AsyncData(current.copyWith(loadingMore: true));
+    try {
+      final next = await ref
+          .read(technicianApiProvider)
+          .notificationsPage(page: current.page + 1, size: current.size);
+      final seen = <String>{
+        for (final row in current.items) (row['id'] ?? '').toString(),
+      };
+      final merged = <Map<String, dynamic>>[
+        ...current.items,
+        for (final row in next.items)
+          if (seen.add((row['id'] ?? '').toString())) row,
+      ];
+      state = AsyncData(
+        NotificationInboxState(
+          items: merged,
+          page: next.page,
+          size: next.size,
+          total: next.total,
+          totalPages: next.totalPages,
+          unread: next.unread,
+        ),
+      );
+    } on Object {
+      state = AsyncData(current.copyWith(loadingMore: false));
+      rethrow;
+    }
+  }
+
+  Future<void> markRead(String id) async {
+    final updatedRow = await ref
+        .read(technicianApiProvider)
+        .markNotificationRead(id);
+    final current = state.asData?.value;
+    if (current == null) {
+      ref.invalidateSelf();
+      return;
+    }
+    var wasUnread = false;
+    final nextItems = current.items.map((row) {
+      if ((row['id'] ?? '').toString() == id) {
+        wasUnread = row['readAt'] == null;
+        if (updatedRow.isNotEmpty) {
+          return updatedRow;
+        }
+        return <String, dynamic>{
+          ...row,
+          'readAt': DateTime.now().toUtc().toIso8601String(),
+        };
+      }
+      return row;
+    }).toList(growable: false);
+    final nextUnread = wasUnread && current.unread > 0
+        ? current.unread - 1
+        : current.unread;
+    state = AsyncData(current.copyWith(items: nextItems, unread: nextUnread));
+  }
+}
+
+final technicianInboxProvider =
+    AsyncNotifierProvider.autoDispose<
+      TechnicianInboxController,
+      NotificationInboxState
+    >(TechnicianInboxController.new);
+
 final technicianNotificationsProvider =
     FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
       final data = await ref
@@ -255,7 +388,7 @@ final technicianNotificationsProvider =
 final technicianUnreadNotificationsCountProvider = Provider.autoDispose<int>((
   ref,
 ) {
-  final rows = ref.watch(technicianNotificationsProvider).asData?.value;
-  if (rows == null) return 0;
-  return rows.where((row) => row['readAt'] == null).length;
+  final paged = ref.watch(technicianInboxProvider).asData?.value;
+  if (paged != null) return paged.unread;
+  return 0;
 });

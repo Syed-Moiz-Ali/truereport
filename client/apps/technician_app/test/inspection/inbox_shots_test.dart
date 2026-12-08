@@ -25,6 +25,7 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianInboxHoursAgo': '{count}h ago',
   'technicianInboxMinutesAgo': '{count}m ago',
   'technicianInboxJustNow': 'Just now',
+  'technicianInboxLoadMore': 'Load more',
   'notification.JOB_ASSIGNED': 'Inspection assigned',
   'notification.JOB_REJECTED': 'Inspection changes requested',
   'notification.JOB_PUBLISHED': 'Report published',
@@ -47,6 +48,7 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianInboxHoursAgo': 'منذ {count} س',
   'technicianInboxMinutesAgo': 'منذ {count} د',
   'technicianInboxJustNow': 'الآن',
+  'technicianInboxLoadMore': 'تحميل المزيد',
   'notification.JOB_ASSIGNED': 'تم تعيين فحص',
   'notification.JOB_REJECTED': 'طُلبت تعديلات على الفحص',
   'notification.JOB_PUBLISHED': 'تم نشر التقرير',
@@ -86,6 +88,8 @@ Future<void> _shot(
   required Size size,
   required String name,
   List<Map<String, dynamic>>? rows,
+  int? total,
+  int totalPages = 1,
   bool fail = false,
   Locale locale = const Locale('en'),
   double textScale = 1.0,
@@ -96,18 +100,29 @@ Future<void> _shot(
   addTearDown(tester.view.resetDevicePixelRatio);
 
   setRemoteEnglish(locale.languageCode == 'ar' ? _arBundle : _enBundle);
+  final list = rows ?? _sampleRows();
+  final unread = list.where((r) => r['readAt'] == null).length;
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
-        technicianNotificationsProvider.overrideWith((ref) {
+        technicianInboxProvider.overrideWithBuild((ref, _) {
           if (fail) {
-            return Future<List<Map<String, dynamic>>>.error(
+            return Future<NotificationInboxState>.error(
               Exception('network'),
             );
           }
-          return Future.value(rows ?? _sampleRows());
+          return Future.value(
+            NotificationInboxState(
+              items: list,
+              page: 0,
+              size: 25,
+              total: total ?? list.length,
+              totalPages: totalPages,
+              unread: unread,
+            ),
+          );
         }),
       ],
       child: MaterialApp(
@@ -202,6 +217,17 @@ void main() {
       tester,
       size: const Size(1440, 900),
       name: 'inbox_1440',
+    );
+  });
+
+  testWidgets('inbox_390_load_more', (tester) async {
+    await _shot(
+      tester,
+      size: const Size(390, 844),
+      name: 'inbox_390_load_more',
+      rows: _sampleRows(),
+      total: 57,
+      totalPages: 3,
     );
   });
 }

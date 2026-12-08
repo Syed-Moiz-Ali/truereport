@@ -105,6 +105,14 @@ abstract class TechnicianApi {
   Future<List<int>> vehiclePhotoContent(String jobId);
 
   Future<void> deleteVehiclePhoto(String jobId);
+
+  Future<NotificationPage> notificationsPage({
+    bool unreadOnly = false,
+    int page = 0,
+    int size = 25,
+  });
+
+  Future<Map<String, dynamic>> markNotificationRead(String id);
 }
 
 class HttpTechnicianApi implements TechnicianApi {
@@ -390,6 +398,38 @@ class HttpTechnicianApi implements TechnicianApi {
   @override
   Future<void> deleteVehiclePhoto(String jobId) async {
     await _api.deleteDynamic(_endpoints.technicianCleanVehiclePhoto(jobId));
+  }
+
+  @override
+  Future<NotificationPage> notificationsPage({
+    bool unreadOnly = false,
+    int page = 0,
+    int size = 25,
+  }) async {
+    final data = await _api.getDynamic(
+      '/api/v1/technician/notifications/paged',
+      query: {
+        'unreadOnly': unreadOnly,
+        'page': page,
+        'size': size,
+      },
+    );
+    if (data is! Map) {
+      throw const FormatException('Expected notification page');
+    }
+    return NotificationPage.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  @override
+  Future<Map<String, dynamic>> markNotificationRead(String id) async {
+    final data = await _api.postDynamic(
+      '/api/v1/technician/notifications/$id/read',
+      body: const {},
+    );
+    if (data is Map) {
+      return Map<String, dynamic>.from(data);
+    }
+    return const <String, dynamic>{};
   }
 
   Map<String, String>? _idempotencyHeaders(String? idempotencyKey) {

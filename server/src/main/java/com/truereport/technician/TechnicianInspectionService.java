@@ -53,6 +53,7 @@ import com.truereport.technician.api.TechnicianDtos.MeasurementDto;
 import com.truereport.technician.api.TechnicianDtos.OptionDto;
 import com.truereport.technician.api.TechnicianDtos.PinnedDto;
 import com.truereport.technician.api.TechnicianDtos.ProgressDto;
+import com.truereport.technician.api.TechnicianDtos.ResolveConflictRequest;
 import com.truereport.technician.api.TechnicianDtos.ReviewDto;
 import com.truereport.technician.api.TechnicianDtos.ScoreBandDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureDto;
@@ -237,7 +238,7 @@ public class TechnicianInspectionService {
 
     // ----------------------------------------------------------- assessments
 
-    @Transactional
+    @Transactional(noRollbackFor = ApiException.class)
     public AssessmentDto saveAssessment(CurrentUser caller, String jobId, String itemCode,
                                         AssessmentRequest request, String idempotencyKey) {
         JobRow job = requireLockedJob(caller, jobId);
@@ -354,6 +355,61 @@ public class TechnicianInspectionService {
                 .filter(row -> row.itemCode().equals(itemCode))
                 .findFirst().map(this::conflictDetail)
                 .orElseThrow(ApiException::notFound);
+    }
+
+    @Transactional(noRollbackFor = ApiException.class)
+    public AssessmentDto resolveConflict(CurrentUser caller, String jobId, String itemCode,
+                                         ResolveConflictRequest request) {
+        JobRow job = requireLockedJob(caller, jobId);
+        requireEditable(job);
+        String resolution = request == null || request.resolution() == null
+                ? "" : request.resolution().trim();
+        if (!"KEEP_LOCAL".equals(resolution) && !"USE_SERVER".equals(resolution)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED",
+                    "error.common.validationFailed",
+                    "resolution must be KEEP_LOCAL or USE_SERVER");
+        }
+        PinnedChecklist pinned = loadChecklist(job, false);
+        ItemConfig config = requirePinnedConfig(pinned, itemCode);
+        if ("USE_SERVER".equals(resolution)) {
+            store.resolveConflicts(jobId, itemCode);
+            return store.assessment(jobId, itemCode)
+                    .map(row -> assessmentDto(job, row, config))
+                    .orElse(null);
+        }
+
+        ConflictRow open = store.conflicts(jobId, true).stream()
+                .filter(row -> row.itemCode().equals(itemCode))
+                .findFirst()
+                .orElseThrow(ApiException::notFound);
+        AssessmentRow existing = store.assessment(jobId, itemCode).orElse(null);
+        long currentRev = existing == null ? 0L : existing.serverRevision();
+        if (open.serverRevision() != null && open.serverRevision() != currentRev) {
+            String serverJson = existing == null ? null : json(assessmentDto(job, existing, config));
+            store.insertConflict(jobId, itemCode, open.clientRevision(), currentRev,
+                    serverJson, open.clientPayloadJson());
+            throw conflict(itemCode, existing);
+        }
+        AssessmentRequest local;
+        try {
+            local = objectMapper.readValue(open.clientPayloadJson(), AssessmentRequest.class);
+        } catch (JsonProcessingException exception) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "VALIDATION_FAILED",
+                    "error.common.validationFailed", "Unable to parse local conflict payload");
+        }
+        int expectedVersion = existing == null ? 0 : existing.version();
+        AssessmentRequest reapplied = new AssessmentRequest(
+                expectedVersion,
+                System.currentTimeMillis(),
+                local.resultCode(),
+                local.score(),
+                local.severityCode(),
+                local.notesEn(),
+                local.notesAr(),
+                local.reasonCode(),
+                local.issueValues(),
+                local.measurements());
+        return saveAssessment(caller, jobId, itemCode, reapplied, "resolve-keep-" + open.id());
     }
 
     private ConflictDetailDto conflictDetail(ConflictRow row) {

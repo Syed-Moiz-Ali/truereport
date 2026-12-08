@@ -13,6 +13,7 @@ import com.truereport.technician.api.TechnicianDtos.EvidenceDto;
 import com.truereport.technician.api.TechnicianDtos.EvidenceInitRequest;
 import com.truereport.technician.api.TechnicianDtos.JobPageDto;
 import com.truereport.technician.api.TechnicianDtos.JobSummaryDto;
+import com.truereport.technician.api.TechnicianDtos.ResolveConflictRequest;
 import com.truereport.technician.api.TechnicianDtos.ReviewDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureRequest;
@@ -145,6 +146,17 @@ public class TechnicianInspectionController {
                                           @PathVariable String id,
                                           @PathVariable String itemCode) {
         return service.syncConflict(currentUserService.require(authentication), id, itemCode);
+    }
+
+    @PostMapping("/jobs/{id}/sync/conflicts/{itemCode}/resolve")
+    public ResponseEntity<AssessmentDto> resolveConflict(
+            JwtAuthenticationToken authentication,
+            @PathVariable String id,
+            @PathVariable String itemCode,
+            @RequestBody ResolveConflictRequest request) {
+        AssessmentDto dto = service.resolveConflict(
+                currentUserService.require(authentication), id, itemCode, request);
+        return dto == null ? ResponseEntity.ok().build() : ResponseEntity.ok(dto);
     }
 
     @PostMapping("/jobs/{id}/items/{itemCode}/evidence/init")

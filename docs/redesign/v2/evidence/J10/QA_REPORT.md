@@ -83,3 +83,7 @@ Variants: `EN`, `AR/RTL (390)`, `200% text (390)`, `1.5x (744)`, loading/empty/e
   - `test/sync/goldens`: 11 PNGs
   - `test/profile/goldens`: 14 PNGs
   - `test/preview/screenshots`: 12 PNGs (6 unique style/bay/preview shots retained alongside `inspection/goldens`)
+
+## 6. J11 Closure
+1. **Conflict "Keep my version" (S3)**: **Closed (J11)** — Server `POST /api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve` + client `"Keep my version"` action & tests (`TechnicianConflictResolveTest`, `sync_page_test.dart`, `docs/redesign/v2/evidence/J11/conflict-keep-mine-*.png`).
+2. **Inbox Pagination (S4)**: **Closed (J11)** — Server `GET /api/v1/technician/notifications/paged` + client `TechnicianInboxController` (`Load more`) & tests (`TechnicianNotificationPagedTest`, `notification_inbox_test.dart`, `docs/redesign/v2/evidence/J11/inbox-paged-*.png`).

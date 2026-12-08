@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:auth/auth.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -18,9 +19,11 @@ import 'package:technician_app/src/features/sync/sync_conflict_page.dart';
 import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/features/sync/sync_screen.dart';
 import 'package:technician_app/src/features/sync/sync_view.dart';
+import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/offline/sync_service.dart';
+import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/pit.dart';
 
@@ -84,11 +87,19 @@ const Map<String, String> _bundle = <String, String>{
   'technicianConflictYours': 'Your version',
   'technicianConflictChanged': 'Changed',
   'technicianConflictUseWorkshop': 'Use the workshop\'s version',
+  'technicianConflictKeepMine': 'Keep my version',
   'technicianConflictLater': 'Decide later',
   'technicianConflictAlreadyResolved':
       'This conflict has already been resolved.',
   'technicianConflictWorkshopNote':
       'Your entry on this phone will be replaced by the workshop\'s version.',
+  'technicianConflictKeepMineNote':
+      'Keeping your version will overwrite the workshop\'s version.',
+  'technicianConflictCannotReapply':
+      'Could not read your saved entry. Use the workshop\'s version or re-open the item.',
+  'technicianConflictChangedAgain':
+      'The workshop changed again. Choose a version.',
+  'technicianConflictKept': 'Kept your version.',
   'technicianConflictReloaded': 'Using workshop\'s version.',
   'result': 'Result',
   'severity': 'Severity',
@@ -121,11 +132,16 @@ class _FakeSyncService implements SyncService {
 }
 
 class _FakeOfflineStore implements OfflineStore {
-  _FakeOfflineStore({this.resolveError});
+  _FakeOfflineStore({
+    this.resolveError,
+    this.operations = const [],
+  });
 
   final Object? resolveError;
+  final List<SyncOperation> operations;
   final List<String> resolvedIds = [];
   final List<(String, String)> updatedStates = [];
+  final List<(String, String)> markedReceived = [];
 
   @override
   Future<void> resolveConflict(String id) async {
@@ -136,6 +152,21 @@ class _FakeOfflineStore implements OfflineStore {
   }
 
   @override
+  Future<void> markCleanAssessmentReceived({
+    required String jobId,
+    required String itemCode,
+    Map<String, dynamic>? assessment,
+  }) async {
+    markedReceived.add((jobId, itemCode));
+  }
+
+  @override
+  Future<List<SyncOperation>> pendingOperations({String? jobId}) async {
+    if (jobId == null) return operations;
+    return operations.where((op) => op.jobId == jobId).toList(growable: false);
+  }
+
+  @override
   Future<void> setOperationState(
     String id,
     String state, {
@@ -143,6 +174,123 @@ class _FakeOfflineStore implements OfflineStore {
     int? attempts,
   }) async {
     updatedStates.add((id, state));
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _FakeTechnicianApi implements TechnicianApi {
+  _FakeTechnicianApi({
+    this.conflictsBeforeSuccess = 0,
+    this.latestChecklistVersion = 9,
+  });
+
+  final int conflictsBeforeSuccess;
+  final int latestChecklistVersion;
+  final List<(String jobId, String itemCode, AssessmentRequest req)> savedCalls =
+      [];
+
+  @override
+  Future<Assessment> saveAssessment(
+    String jobId,
+    String itemCode,
+    AssessmentRequest request, {
+    String? idempotencyKey,
+  }) async {
+    savedCalls.add((jobId, itemCode, request));
+    if (savedCalls.length <= conflictsBeforeSuccess) {
+      throw const AppFailure(
+        statusCode: 409,
+        code: 'SYNC_CONFLICT',
+        messageKey: 'error.sync.conflict',
+      );
+    }
+    return Assessment(
+      id: 'a-1',
+      itemCode: itemCode,
+      itemVersionId: 'iv-1',
+      resultCode: request.resultCode,
+      severityCode: request.severityCode,
+      score: request.score,
+      suggestedResultCode: null,
+      suggestedScore: null,
+      bandResultCode: null,
+      state: 'SAVED',
+      clientRevision: request.clientRevision,
+      serverRevision: request.baseVersion + 1,
+      notesEn: request.notesEn,
+      notesAr: request.notesAr,
+      reasonCode: request.reasonCode,
+      version: request.baseVersion + 1,
+      issueValues: const [],
+      measurements: const [],
+      evidence: const [],
+    );
+  }
+
+  @override
+  Future<Checklist> cleanChecklist(String jobId) async {
+    final base = fixtures.checklist(completed: 12);
+    final updatedItems = base.items
+        .map(
+          (item) => item.itemCode == 'brake_pads_front'
+              ? ChecklistItem(
+                  itemCode: item.itemCode,
+                  itemVersionId: item.itemVersionId,
+                  categoryCode: item.categoryCode,
+                  sortOrder: item.sortOrder,
+                  labelEn: item.labelEn,
+                  labelAr: item.labelAr,
+                  instructionEn: item.instructionEn,
+                  instructionAr: item.instructionAr,
+                  standardSpecEn: item.standardSpecEn,
+                  standardSpecAr: item.standardSpecAr,
+                  measurementUnit: item.measurementUnit,
+                  sensorTool: item.sensorTool,
+                  safetyCritical: item.safetyCritical,
+                  multiPoint: item.multiPoint,
+                  multiPointIndexes: item.multiPointIndexes,
+                  allowFreeTextNote: item.allowFreeTextNote,
+                  noteRequirement: item.noteRequirement,
+                  resultOptions: item.resultOptions,
+                  scoreBands: item.scoreBands,
+                  evidenceRules: item.evidenceRules,
+                  issueFields: item.issueFields,
+                  measurementBands: item.measurementBands,
+                  assessment: Assessment(
+                    id: 'a-srv',
+                    itemCode: item.itemCode,
+                    itemVersionId: item.itemVersionId,
+                    resultCode: 'NO_ISSUE',
+                    severityCode: null,
+                    score: null,
+                    suggestedResultCode: null,
+                    suggestedScore: null,
+                    bandResultCode: null,
+                    state: 'SAVED',
+                    clientRevision: 0,
+                    serverRevision: latestChecklistVersion + 1,
+                    notesEn: null,
+                    notesAr: null,
+                    reasonCode: null,
+                    version: latestChecklistVersion,
+                    issueValues: const [],
+                    measurements: const [],
+                    evidence: const [],
+                  ),
+                )
+              : item,
+        )
+        .toList(growable: false);
+    return Checklist(
+      job: base.job,
+      pinned: base.pinned,
+      categories: base.categories,
+      items: updatedItems,
+      progress: base.progress,
+      serverRevision: base.serverRevision + 1,
+    );
   }
 
   @override
@@ -225,6 +373,7 @@ ProviderScope _scope({
   bool online = true,
   SyncService? syncService,
   OfflineStore? store,
+  TechnicianApi? api,
   bool failOperations = false,
   Completer<List<SyncOperation>>? opsGate,
 }) {
@@ -250,6 +399,7 @@ ProviderScope _scope({
       enumsProvider('result').overrideWith((ref) async => const <ReferenceRecord>[]),
       if (syncService != null) syncServiceProvider.overrideWithValue(syncService),
       if (store != null) offlineStoreProvider.overrideWithValue(store),
+      if (api != null) technicianApiProvider.overrideWithValue(api),
     ],
     child: child,
   );
@@ -735,17 +885,249 @@ void main() {
       final bar = find.byKey(const Key('conflict-bottom-bar'));
       final note = find.byKey(const Key('conflict-workshop-note'));
       final useBtn = find.byKey(const Key('conflict-use-workshop'));
+      final keepBtn = find.byKey(const Key('conflict-keep-mine'));
       final laterBtn = find.byKey(const Key('conflict-later'));
 
       expect(bar, findsOneWidget);
       expect(note, findsOneWidget);
       expect(useBtn, findsOneWidget);
+      expect(keepBtn, findsOneWidget);
       expect(laterBtn, findsOneWidget);
 
       // Visible inside viewport without scrolling.
       expect(tester.getBottomRight(laterBtn).dy, lessThanOrEqualTo(size.height));
       expect(tester.getSize(useBtn).height, PitTokens.primaryHeight);
+      expect(tester.getSize(keepBtn).height, PitTokens.secondaryHeight);
       expect(tester.getSize(laterBtn).height, PitTokens.secondaryHeight);
     }
+  });
+
+  testWidgets('Keep my version saves over serverRevision, resolves conflict, and pops', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore();
+    final api = _FakeTechnicianApi();
+    final pushed = <String>[];
+    final c = _conflict(id: 'c-keep-1');
+
+    await tester.pumpWidget(
+      _scope(
+        operations: const [],
+        conflicts: [c],
+        store: store,
+        api: api,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(api.savedCalls.length, 1);
+    expect(api.savedCalls.first.$1, 'job-uuid-1234');
+    expect(api.savedCalls.first.$2, 'brake_pads_front');
+    expect(api.savedCalls.first.$3.baseVersion, c.serverRevision);
+    expect(api.savedCalls.first.$3.resultCode, 'DEFECT_FOUND');
+    expect(store.markedReceived, [('job-uuid-1234', 'brake_pads_front')]);
+    expect(store.resolvedIds, ['c-keep-1']);
+    expect(find.text('Kept your version.'), findsOneWidget);
+  });
+
+  testWidgets('Keep my version retries once on 409 using latest checklist version', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore();
+    final api = _FakeTechnicianApi(
+      conflictsBeforeSuccess: 1,
+      latestChecklistVersion: 11,
+    );
+    final pushed = <String>[];
+
+    await tester.pumpWidget(
+      _scope(
+        operations: const [],
+        conflicts: [_conflict(id: 'c-retry-1')],
+        store: store,
+        api: api,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(api.savedCalls.length, 2);
+    expect(api.savedCalls[0].$3.baseVersion, 4);
+    expect(api.savedCalls[1].$3.baseVersion, 11);
+    expect(store.resolvedIds, ['c-retry-1']);
+  });
+
+  testWidgets('Keep my version shows changed-again error if retry also 409s', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore();
+    final api = _FakeTechnicianApi(conflictsBeforeSuccess: 5);
+
+    await tester.pumpWidget(
+      _scope(
+        operations: const [],
+        conflicts: [_conflict(id: 'c-409-2')],
+        store: store,
+        api: api,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const TechnicianConflictPage(conflictId: 'c-409-2'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(api.savedCalls.length, 2);
+    expect(store.resolvedIds, isEmpty);
+    expect(
+      find.text('The workshop changed again. Choose a version.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Keep my version shows cannot-reapply when local payload is missing', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore();
+    final api = _FakeTechnicianApi();
+    final emptyConflict = SyncConflictRecord(
+      id: 'c-empty',
+      jobId: 'job-uuid-1234',
+      itemCode: 'brake_pads_front',
+      clientRevision: 3,
+      serverRevision: 4,
+      serverPayloadJson: '{"resultCode":"NO_ISSUE"}',
+      clientPayloadJson: '{}',
+      state: 'OPEN',
+      createdAt: DateTime(2026, 12, 7, 9, 20),
+    );
+
+    await tester.pumpWidget(
+      _scope(
+        operations: const [],
+        conflicts: [emptyConflict],
+        store: store,
+        api: api,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const TechnicianConflictPage(conflictId: 'c-empty'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(api.savedCalls, isEmpty);
+    expect(
+      find.text(
+        'Could not read your saved entry. Use the workshop\'s version or re-open the item.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Keep my version falls back to queued SyncOperation when clientPayloadJson is empty', (
+    tester,
+  ) async {
+    final op = SyncOperation(
+      id: 'assessment-clean-job-uuid-1234-brake_pads_front',
+      jobId: 'job-uuid-1234',
+      type: 'assessment_clean',
+      payload: const <String, dynamic>{
+        'itemCode': 'brake_pads_front',
+        'mutation': <String, dynamic>{
+          'resultCode': 'DEFECT_FOUND',
+          'severityCode': 'MAJOR',
+          'score': 40,
+        },
+      },
+      state: 'CONFLICT',
+      attempts: 1,
+      lastError: 'SYNC_CONFLICT',
+      createdAt: DateTime(2026, 12, 7, 9, 15),
+    );
+    final store = _FakeOfflineStore(operations: [op]);
+    final api = _FakeTechnicianApi();
+    final emptyConflict = SyncConflictRecord(
+      id: 'c-fallback',
+      jobId: 'job-uuid-1234',
+      itemCode: 'brake_pads_front',
+      clientRevision: 3,
+      serverRevision: 4,
+      serverPayloadJson: '{"resultCode":"NO_ISSUE"}',
+      clientPayloadJson: '{}',
+      state: 'OPEN',
+      createdAt: DateTime(2026, 12, 7, 9, 20),
+    );
+
+    await tester.pumpWidget(
+      _scope(
+        operations: [op],
+        conflicts: [emptyConflict],
+        store: store,
+        api: api,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: <String>[]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(api.savedCalls.length, 1);
+    expect(api.savedCalls.first.$3.resultCode, 'DEFECT_FOUND');
+    expect(store.resolvedIds, ['c-fallback']);
+  });
+
+  testWidgets('Keep my version is disabled while offline', (tester) async {
+    final api = _FakeTechnicianApi();
+
+    await tester.pumpWidget(
+      _scope(
+        operations: const [],
+        conflicts: [_conflict(id: 'c-offline')],
+        online: false,
+        api: api,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const TechnicianConflictPage(conflictId: 'c-offline'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(api.savedCalls, isEmpty);
   });
 }

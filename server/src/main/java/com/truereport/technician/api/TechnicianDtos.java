@@ -215,4 +215,7 @@ public final class TechnicianDtos {
             String itemCode, Long clientRevision, Long serverRevision, String state,
             String createdAt) {
     }
+
+    public record ResolveConflictRequest(String resolution) {
+    }
 }

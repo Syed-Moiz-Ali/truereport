@@ -103,6 +103,7 @@ const Map<String, String> _bundle = <String, String>{
   'technicianInboxHoursAgo': '{count}h ago',
   'technicianInboxMinutesAgo': '{count}m ago',
   'technicianInboxJustNow': 'Just now',
+  'technicianInboxLoadMore': 'Load more',
   'notification.JOB_ASSIGNED': 'Inspection assigned',
   'settingsLanguage': 'Language',
   'signOut': 'Sign out',
@@ -114,9 +115,12 @@ const Map<String, String> _bundle = <String, String>{
   'technicianConflictYours': 'Your version',
   'technicianConflictChanged': 'Changed',
   'technicianConflictUseWorkshop': 'Use the workshop\'s version',
+  'technicianConflictKeepMine': 'Keep my version',
   'technicianConflictLater': 'Decide later',
   'technicianConflictWorkshopNote':
       'Your entry on this phone will be replaced by the workshop\'s version.',
+  'technicianConflictKeepMineNote':
+      'Keeping your version will overwrite the workshop\'s version.',
   'technicianSignatureTitle': 'Customer signature',
   'technicianSignerNameLabel': 'Signer name',
   'technicianSignerNameHint': 'Full name',
@@ -196,16 +200,23 @@ List<Override> _overrides({String jobStatus = 'PENDING_REVIEW'}) => [
       ),
     ],
   ),
-  technicianNotificationsProvider.overrideWith(
-    (ref) async => [
-      {
-        'id': 'n-1',
-        'type': 'JOB_ASSIGNED',
-        'readAt': null,
-        'createdAt': '2026-12-03T05:12:00Z',
-        'payloadJson': '{"jobId":"job-1001","reference":"AUD-354626"}',
-      },
-    ],
+  technicianInboxProvider.overrideWithBuild(
+    (ref, _) async => const NotificationInboxState(
+      items: [
+        {
+          'id': 'n-1',
+          'type': 'JOB_ASSIGNED',
+          'readAt': null,
+          'createdAt': '2026-12-03T05:12:00Z',
+          'payloadJson': '{"jobId":"job-1001","reference":"AUD-354626"}',
+        },
+      ],
+      page: 0,
+      size: 25,
+      total: 1,
+      totalPages: 1,
+      unread: 1,
+    ),
   ),
   technicianJobSummaryProvider('job-1001').overrideWith(
     (ref) async => fixtures.jobSummary(

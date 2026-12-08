@@ -2,6 +2,7 @@ package com.truereport.technician.api;
 
 import com.truereport.jobs.JobNotificationInbox;
 import com.truereport.jobs.api.WorkshopJobDtos.NotificationDto;
+import com.truereport.jobs.api.WorkshopJobDtos.NotificationPageDto;
 import com.truereport.shared.security.CurrentUserService;
 
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,6 +27,15 @@ public class TechnicianNotificationController {
     public List<NotificationDto> list(
             JwtAuthenticationToken auth, @RequestParam(defaultValue = "false") boolean unreadOnly) {
         return inbox.list(users.require(auth), unreadOnly);
+    }
+
+    @GetMapping("/paged")
+    public NotificationPageDto listPaged(
+            JwtAuthenticationToken auth,
+            @RequestParam(defaultValue = "false") boolean unreadOnly,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        return inbox.listPage(users.require(auth), unreadOnly, page, size);
     }
 
     @PostMapping("/{id}/read")

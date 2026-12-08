@@ -40,6 +40,10 @@ class InboxView extends StatelessWidget {
     required this.markReadLabel,
     required this.items,
     required this.onRefresh,
+    this.hasMore = false,
+    this.loadingMore = false,
+    this.loadMoreLabel,
+    this.onLoadMore,
     this.subtitle,
     this.offlineMessage,
     super.key,
@@ -66,6 +70,10 @@ class InboxView extends StatelessWidget {
 
   final List<InboxItemData> items;
   final Future<void> Function() onRefresh;
+  final bool hasMore;
+  final bool loadingMore;
+  final String? loadMoreLabel;
+  final VoidCallback? onLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +194,7 @@ class InboxView extends StatelessWidget {
                                 onPressed: onBack,
                               ),
                             )
-                          else
+                          else ...[
                             PitList(
                               children: [
                                 for (final item in items)
@@ -196,6 +204,18 @@ class InboxView extends StatelessWidget {
                                   ),
                               ],
                             ),
+                            if (hasMore && loadMoreLabel != null) ...[
+                              SizedBox(height: pit.space.s12),
+                              PitButton(
+                                key: const Key('inbox-load-more'),
+                                label: loadMoreLabel!,
+                                variant: PitButtonVariant.tonal,
+                                expand: true,
+                                loading: loadingMore,
+                                onPressed: loadingMore ? null : onLoadMore,
+                              ),
+                            ],
+                          ],
                         ],
                       ),
                     ),

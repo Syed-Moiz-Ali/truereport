@@ -1834,3 +1834,38 @@ class ApiFieldError {
     return const <ApiFieldError>[];
   }
 }
+
+class NotificationPage {
+  const NotificationPage({
+    required this.items,
+    required this.page,
+    required this.size,
+    required this.total,
+    required this.totalPages,
+    required this.unread,
+  });
+
+  final List<Map<String, dynamic>> items;
+  final int page;
+  final int size;
+  final int total;
+  final int totalPages;
+  final int unread;
+
+  bool get hasMore => page + 1 < totalPages;
+
+  factory NotificationPage.fromJson(Map<String, dynamic> json) {
+    final rawItems = json['items'] is List ? json['items'] as List : const [];
+    return NotificationPage(
+      items: rawItems
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList(growable: false),
+      page: _int(json['page']),
+      size: _int(json['size']),
+      total: _int(json['total']),
+      totalPages: _int(json['totalPages']),
+      unread: _int(json['unread']),
+    );
+  }
+}

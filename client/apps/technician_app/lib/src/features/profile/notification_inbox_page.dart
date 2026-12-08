@@ -1,4 +1,3 @@
-import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,10 +18,18 @@ class NotificationInboxPage extends ConsumerWidget {
   ) async {
     final t = UiStrings.of(context);
     try {
-      await ref
-          .read(apiClientProvider)
-          .postDynamic('/api/v1/technician/notifications/$id/read', body: const {});
-      ref.invalidate(technicianNotificationsProvider);
+      await ref.read(technicianInboxProvider.notifier).markRead(id);
+    } on Object {
+      if (context.mounted) {
+        showAppSnackBar(context, message: t(TechnicianKeys.genericError));
+      }
+    }
+  }
+
+  Future<void> _loadMore(BuildContext context, WidgetRef ref) async {
+    final t = UiStrings.of(context);
+    try {
+      await ref.read(technicianInboxProvider.notifier).loadMore();
     } on Object {
       if (context.mounted) {
         showAppSnackBar(context, message: t(TechnicianKeys.genericError));
@@ -50,11 +57,12 @@ class NotificationInboxPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final locale = Localizations.localeOf(context).toString();
-    final notificationsAsync = ref.watch(technicianNotificationsProvider);
+    final inboxAsync = ref.watch(technicianInboxProvider);
     final online = ref.watch(connectivityProvider).value ?? true;
 
-    final rows = notificationsAsync.asData?.value ?? const <Map<String, dynamic>>[];
-    final unreadCount = rows.where((row) => row['readAt'] == null).length;
+    final inboxState = inboxAsync.asData?.value;
+    final rows = inboxState?.items ?? const <Map<String, dynamic>>[];
+    final unreadCount = inboxState?.unread ?? 0;
 
     final items = rows.map((row) {
       final id = (row['id'] ?? '').toString();
@@ -79,21 +87,24 @@ class NotificationInboxPage extends ConsumerWidget {
           : null,
       backTooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onBack: () => Navigator.of(context).maybePop(),
-      loading: notificationsAsync.isLoading && !notificationsAsync.hasValue,
-      hasError: notificationsAsync.hasError,
+      loading: inboxAsync.isLoading && !inboxAsync.hasValue,
+      hasError: inboxAsync.hasError,
       errorTitle: t(TechnicianKeys.error),
       errorBody: t(TechnicianKeys.genericError),
       retryLabel: t(TechnicianKeys.retryAction),
-      onRetry: () => ref.invalidate(technicianNotificationsProvider),
+      onRetry: () => ref.invalidate(technicianInboxProvider),
       emptyTitle: t(TechnicianKeys.technicianInboxEmpty),
       backLabel: t(TechnicianKeys.commonBack),
       markReadLabel: t(TechnicianKeys.technicianInboxMarkRead),
       offlineMessage: online ? null : t(TechnicianKeys.technicianInboxOffline),
       items: items,
+      hasMore: inboxState?.hasMore ?? false,
+      loadingMore: inboxState?.loadingMore ?? false,
+      loadMoreLabel: t(TechnicianKeys.technicianInboxLoadMore),
+      onLoadMore: online ? () => _loadMore(context, ref) : null,
       onRefresh: () async {
-        ref.invalidate(technicianNotificationsProvider);
         try {
-          await ref.read(technicianNotificationsProvider.future);
+          await ref.read(technicianInboxProvider.notifier).refresh();
         } on Object {
           /* Async error is rendered by provider state. */
         }

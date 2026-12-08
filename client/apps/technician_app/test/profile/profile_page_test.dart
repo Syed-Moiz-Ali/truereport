@@ -166,8 +166,8 @@ Future<void> _pumpProfile(
               ? Completer<SyncQueueStatus>().future
               : Future<SyncQueueStatus>.value(sync),
         ),
-        technicianNotificationsProvider.overrideWith(
-          (ref) async => notifications,
+        technicianUnreadNotificationsCountProvider.overrideWithValue(
+          notifications.where((row) => row['readAt'] == null).length,
         ),
         if (twoLanguages)
           languageSelectionProvider(technicianUiMessageClient)
@@ -375,7 +375,7 @@ void main() {
           authControllerProvider.overrideWith(_SignedIn.new),
           connectivityProvider.overrideWith((ref) => Stream<bool>.value(true)),
           syncQueueStatusProvider.overrideWith((ref) async => _allSynced),
-          technicianNotificationsProvider.overrideWith((ref) async => const []),
+          technicianUnreadNotificationsCountProvider.overrideWithValue(0),
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,

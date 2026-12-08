@@ -160,8 +160,8 @@ Future<void> _shot(
         authControllerProvider.overrideWith(auth),
         connectivityProvider.overrideWith((ref) => Stream<bool>.value(online)),
         syncQueueStatusProvider.overrideWith((ref) async => sync),
-        technicianNotificationsProvider.overrideWith(
-          (ref) async => notifications,
+        technicianUnreadNotificationsCountProvider.overrideWithValue(
+          notifications.where((row) => row['readAt'] == null).length,
         ),
         languageSelectionProvider(technicianUiMessageClient)
             .overrideWith(() => _TwoLanguages(technicianUiMessageClient)),

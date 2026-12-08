@@ -30,6 +30,10 @@ class ConflictView extends StatelessWidget {
     required this.laterLabel,
     required this.onUseWorkshop,
     required this.onLater,
+    this.keepMineLabel,
+    this.keepMineNote,
+    this.onKeepMine,
+    this.offline = false,
     this.counterLabel,
     this.resolving = false,
     this.resolveError,
@@ -66,9 +70,13 @@ class ConflictView extends StatelessWidget {
   final String workshopNote;
 
   final String useWorkshopLabel;
+  final String? keepMineLabel;
+  final String? keepMineNote;
   final String laterLabel;
   final VoidCallback? onUseWorkshop;
+  final VoidCallback? onKeepMine;
   final VoidCallback? onLater;
+  final bool offline;
   final bool resolving;
   final String? resolveError;
 
@@ -310,12 +318,16 @@ class ConflictView extends StatelessWidget {
             ),
             _ConflictBottomBar(
               workshopNote: workshopNote,
+              keepMineNote: keepMineNote,
               resolveError: resolveError,
               retryLabel: retryLabel,
               useWorkshopLabel: useWorkshopLabel,
+              keepMineLabel: keepMineLabel,
               laterLabel: laterLabel,
+              offline: offline,
               resolving: resolving,
               onUseWorkshop: onUseWorkshop,
+              onKeepMine: onKeepMine,
               onLater: onLater,
             ),
           ],
@@ -328,22 +340,30 @@ class ConflictView extends StatelessWidget {
 class _ConflictBottomBar extends StatelessWidget {
   const _ConflictBottomBar({
     required this.workshopNote,
+    required this.keepMineNote,
     required this.resolveError,
     required this.retryLabel,
     required this.useWorkshopLabel,
+    required this.keepMineLabel,
     required this.laterLabel,
+    required this.offline,
     required this.resolving,
     required this.onUseWorkshop,
+    required this.onKeepMine,
     required this.onLater,
   });
 
   final String workshopNote;
+  final String? keepMineNote;
   final String? resolveError;
   final String retryLabel;
   final String useWorkshopLabel;
+  final String? keepMineLabel;
   final String laterLabel;
+  final bool offline;
   final bool resolving;
   final VoidCallback? onUseWorkshop;
+  final VoidCallback? onKeepMine;
   final VoidCallback? onLater;
 
   @override
@@ -373,7 +393,9 @@ class _ConflictBottomBar extends StatelessWidget {
                   key: const Key('conflict-workshop-note'),
                   tone: PitTone.warning,
                   icon: Icons.info_outline,
-                  message: workshopNote,
+                  message: keepMineNote == null
+                      ? workshopNote
+                      : '$workshopNote $keepMineNote',
                 ),
                 if (resolveError != null) ...[
                   SizedBox(height: pit.space.s8),
@@ -397,6 +419,17 @@ class _ConflictBottomBar extends StatelessWidget {
                   loading: resolving,
                   onPressed: resolving ? null : onUseWorkshop,
                 ),
+                if (keepMineLabel != null) ...[
+                  SizedBox(height: pit.space.s8),
+                  PitButton(
+                    key: const Key('conflict-keep-mine'),
+                    label: keepMineLabel!,
+                    variant: PitButtonVariant.tonal,
+                    expand: true,
+                    loading: resolving,
+                    onPressed: (resolving || offline) ? null : onKeepMine,
+                  ),
+                ],
                 SizedBox(height: pit.space.s4),
                 PitButton(
                   key: const Key('conflict-later'),

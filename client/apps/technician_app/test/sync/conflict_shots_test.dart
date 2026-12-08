@@ -24,11 +24,14 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianConflictYours': 'Your version',
   'technicianConflictChanged': 'Changed',
   'technicianConflictUseWorkshop': 'Use the workshop\'s version',
+  'technicianConflictKeepMine': 'Keep my version',
   'technicianConflictLater': 'Decide later',
   'technicianConflictAlreadyResolved':
       'This conflict has already been resolved.',
   'technicianConflictWorkshopNote':
       'Your entry on this phone will be replaced by the workshop\'s version.',
+  'technicianConflictKeepMineNote':
+      'Keeping your version will overwrite the workshop\'s version.',
   'result': 'Result',
   'severity': 'Severity',
   'technicianScore': 'Score',
@@ -52,10 +55,13 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianConflictYours': 'نسختك',
   'technicianConflictChanged': 'تغيّر',
   'technicianConflictUseWorkshop': 'استخدام نسخة الورشة',
+  'technicianConflictKeepMine': 'الاحتفاظ بنسختي',
   'technicianConflictLater': 'البت لاحقًا',
   'technicianConflictAlreadyResolved': 'تم حل هذا التعارض بالفعل.',
   'technicianConflictWorkshopNote':
       'سيتم استبدال إدخالك على هذا الهاتف بنسخة الورشة.',
+  'technicianConflictKeepMineNote':
+      'الاحتفاظ بنسختك سيستبدل نسخة الورشة.',
   'result': 'النتيجة',
   'severity': 'الشدة',
   'technicianScore': 'الدرجة',
@@ -101,6 +107,7 @@ Future<void> _pumpConflict(
         allTechnicianConflictsProvider.overrideWith(
           (ref) async => [_conflict('c-1'), _conflict('c-2')],
         ),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
         technicianJobSummaryProvider('job-1001').overrideWith(
           (ref) async => fixtures.jobSummary(id: 'job-1001'),
         ),

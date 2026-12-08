@@ -404,4 +404,14 @@ public final class WorkshopJobDtos {
             String createdAt
     ) {
     }
+
+    public record NotificationPageDto(
+            List<NotificationDto> items,
+            int page,
+            int size,
+            long total,
+            int totalPages,
+            long unread
+    ) {
+    }
 }

@@ -83,8 +83,8 @@ flutter test test\profile\profile_shots_test.dart --update-goldens
 ---
 
 ## 7. Known Gaps & Owners (S3/S4 Only)
-1. **Conflict "Keep my version" (Backend + Sync Owner, S3)**: `OfflineStore.resolveConflict` only marks server-wins (`RESOLVED`) and has no safe re-apply API against `serverRevision`. Implementing technician-wins requires a backend endpoint accepting a client overwrite with optimistic `serverRevision` check.
-2. **Inbox Pagination (Backend Owner, S4)**: `GET /api/v1/technician/notifications` returns a flat JSON `List` rather than a paged envelope; the inbox fetches once and scrolls.
+1. **Conflict "Keep my version" (Backend + Sync Owner, S3)**: **Closed (J11)** — `POST /api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve` (`KEEP_LOCAL` / `USE_SERVER`) + client `"Keep my version"` re-applies `clientPayloadJson` (with queued `SyncOperation` fallback) over `serverRevision`, retries once on 409, and resolves the conflict.
+2. **Inbox Pagination (Backend Owner, S4)**: **Closed (J11)** — `GET /api/v1/technician/notifications/paged` returns `NotificationPageDto` (`items`, `page`, `size`, `total`, `totalPages`, `unread`); client `TechnicianInboxController` paginates (`Load more`), shares `unread` with Profile, and keeps flat `/notifications` unchanged.
 3. **`PitTheme.type` Extension Lookup (Client UI Owner, S4)**: `PitTheme.type` shadows `ThemeExtension.type`, so `Theme.of(context).extension<PitTheme>()` returns `null` and `context.pit` falls back to `PitTheme.from(Theme.of(this))`. Functional behaviour is unaffected; renaming `PitTheme.type` to `typography` in a future refactor will enable cached `extension<PitTheme>()` lookup.
 4. **Native Arabic Copy Review (Localization Owner, S4)**: All EN/AR keys are populated; native workshop Arabic review recommended prior to store release. Dark mode is intentionally absent per `DESIGN_CONTRACT.md` (only `photo_markup_page.dart` uses `FieldworkDark`).
 

@@ -1,6 +1,7 @@
 package com.truereport.jobs;
 
 import com.truereport.jobs.api.WorkshopJobDtos.NotificationDto;
+import com.truereport.jobs.api.WorkshopJobDtos.NotificationPageDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.time.InstantTimes;
@@ -28,6 +29,25 @@ public class JobNotificationInbox {
                 .stream()
                 .map(JobNotificationInbox::dto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public NotificationPageDto listPage(
+            CurrentUser caller, boolean unreadOnly, int page, int size) {
+        requireMember(caller);
+        String workshopId = caller.workshopId().toString();
+        String userId = caller.userId().toString();
+        int safePage = Math.max(0, page);
+        int safeSize = Math.max(1, Math.min(size, 100));
+        long total = store.countNotifications(workshopId, userId, unreadOnly);
+        long unread = unreadOnly ? total : store.countNotifications(workshopId, userId, true);
+        int totalPages = total == 0 ? 0 : (int) Math.ceil((double) total / safeSize);
+        List<NotificationDto> items = store
+                .notificationsPage(workshopId, userId, unreadOnly, safePage, safeSize)
+                .stream()
+                .map(JobNotificationInbox::dto)
+                .toList();
+        return new NotificationPageDto(items, safePage, safeSize, total, totalPages, unread);
     }
 
     @Transactional
