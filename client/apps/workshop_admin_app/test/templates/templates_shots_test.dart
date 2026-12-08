@@ -45,6 +45,21 @@ const Map<String, String> _enMessages = <String, String>{
   'templatesNoResults': 'No templates match these filters',
   'templatesVersionTitle': 'Version {version}',
   'templatesVersionItems': '{categories} categories · {items} items',
+  'status': 'Status',
+  'templatesAllStatuses': 'All statuses',
+  'templatesSource': 'Source',
+  'templatesCategoryOne': '{count} category',
+  'templatesCategoryMany': '{count} categories',
+  'templatesItemOne': '{count} item',
+  'templatesItemMany': '{count} items',
+  'templatesSeverity': 'Severity',
+  'templatesNote': 'Note',
+  'templatesEvidence': 'Evidence',
+  'templatesReasons': 'Reasons',
+  'templatesEquipment': 'Equipment',
+  'templatesRequirementRequired': 'Required',
+  'templatesRequirementOptional': 'Optional',
+  'templatesRequirementMinPhotos': 'Required min {count}',
   'tmplPublished': 'Published',
   'tmplDraft': 'Draft',
 };
@@ -70,6 +85,24 @@ const Map<String, String> _arMessages = <String, String>{
   'templatesScopePlatform': 'المنصة',
   'templatesVersionTitle': 'الإصدار {version}',
   'templatesVersionItems': '{categories} فئات · {items} عناصر',
+  'status': 'الحالة',
+  'templatesAllStatuses': 'كل الحالات',
+  'templatesSource': 'المصدر',
+  'templatesCategoryOne': '{count} فئة',
+  'templatesCategoryMany': '{count} فئات',
+  'templatesItemOne': '{count} عنصر',
+  'templatesItemMany': '{count} عناصر',
+  'templatesSeverity': 'الخطورة',
+  'templatesNote': 'ملاحظة',
+  'templatesEvidence': 'الدليل',
+  'templatesReasons': 'الأسباب',
+  'templatesEquipment': 'المعدات',
+  'templatesRequirementRequired': 'مطلوب',
+  'templatesRequirementOptional': 'اختياري',
+  'templatesRequirementMinPhotos': 'مطلوب {count} كحد أدنى',
+  'dashAgoMinutes': 'منذ {count} د',
+  'dashAgoHours': 'منذ {count} س',
+  'dashAgoDays': 'منذ {count} ي',
   'tmplPublished': 'منشور',
   'tmplDraft': 'مسودة',
 };
@@ -172,6 +205,7 @@ const TemplateVersionView _versionView = TemplateVersionView(
 List<Override> _shotOverrides({
   List<TemplateSummary>? templates,
   Future<List<TemplateSummary>> Function()? templatesBuilder,
+  TemplateVersionView? version,
 }) {
   return <Override>[
     ...workshopOverrides(),
@@ -181,11 +215,14 @@ List<Override> _shotOverrides({
           : Future<List<TemplateSummary>>.value(templates ?? _templates),
     ),
     templateDetailProvider.overrideWith((ref, id) async => _detail),
-    templateVersionProvider.overrideWith((ref, key) async => _versionView),
+    templateVersionProvider.overrideWith(
+      (ref, key) async => version ?? _versionView,
+    ),
     statusesProvider.overrideWith((ref, code) async {
       if (code == 'template') return _templateStatuses;
       return fixtureJobStatuses;
     }),
+    reasonsProvider.overrideWith((ref) async => const <Reason>[]),
   ];
 }
 
@@ -387,6 +424,67 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/template_version_390_rtl.png'),
+    );
+  });
+
+  testWidgets('template_version_2plus', (tester) async {
+    final multi = TemplateVersionView(
+      id: 'ver-2',
+      versionNo: 4,
+      status: 'PUBLISHED',
+      publishedAt: '2026-12-08',
+      categories: const <TemplateCategoryView>[
+        TemplateCategoryView(
+          categoryId: 'cat-1',
+          categoryCode: 'BRAKES',
+          name: 'Brakes & Tires',
+          sortOrder: 1,
+          included: true,
+        ),
+        TemplateCategoryView(
+          categoryId: 'cat-2',
+          categoryCode: 'ENGINE',
+          name: 'Engine & Electrical',
+          sortOrder: 2,
+          included: true,
+        ),
+      ],
+      items: List<TemplateItemView>.generate(
+        5,
+        (i) => TemplateItemView(
+          masterItemVersionId: 'miv-$i',
+          categoryId: i < 2 ? 'cat-1' : 'cat-2',
+          sortOrder: i,
+          stableCode: 'CHK-0${i + 1}',
+          categoryLabel: i < 2 ? 'Brakes & Tires' : 'Engine & Electrical',
+          label: 'Inspection point ${i + 1}',
+          instruction: 'Verify component condition',
+          versionNo: 1,
+          resultOptions: const <String>['PASS', 'ATTENTION'],
+          severityPolicy: 'REQUIRED_ON_DEFECT',
+          reasonCodes: const <String>['WORN'],
+          noteRequirement: 'OPTIONAL',
+          evidenceRequirement: 'REQUIRED',
+          minPhotos: 1,
+          equipmentIds: const <String>['eq-1'],
+          guideImageId: null,
+          sampleData: false,
+        ),
+      ),
+    );
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _shotOverrides(version: multi),
+      messages: _enMessages,
+      child: _shellHost(
+        const TemplateVersionPage(templateId: 'tpl-ws-1', versionId: 'ver-2'),
+        location: '/workshop/templates/tpl-ws-1/versions/ver-2',
+      ),
+    );
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/template_version_2plus.png'),
     );
   });
 }

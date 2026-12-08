@@ -13,6 +13,7 @@ import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
 import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
+import 'package:workshop_admin_app/src/workshop_clock.dart';
 
 /// Read-only view of one template version ("The Bench") — renders inside
 /// [WorkshopAdminShell] at `/workshop/templates/:id/versions/:versionId`
@@ -164,12 +165,9 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
                     WsSurface(
                       key: const Key('template-version-summary'),
                       child: Text(
-                        t(WorkshopAdminKeys.templatesVersionItems)
-                            .replaceAll('{categories}', wsLtr('${groups.length}'))
-                            .replaceAll(
-                              '{items}',
-                              wsLtr('${version.items.length}'),
-                            ),
+                        '${t(groups.length == 1 ? WorkshopAdminKeys.templatesCategoryOne : WorkshopAdminKeys.templatesCategoryMany).replaceAll('{count}', wsLtr('${groups.length}'))}'
+                        ' · '
+                        '${t(version.items.length == 1 ? WorkshopAdminKeys.templatesItemOne : WorkshopAdminKeys.templatesItemMany).replaceAll('{count}', wsLtr('${version.items.length}'))}',
                         style: context.wsType.cardTitle.copyWith(
                           color: WsPalette.ink,
                         ),
@@ -280,9 +278,17 @@ class _VersionHeader extends StatelessWidget {
                         ),
                       ?statusPill,
                       if (publishedAt.isNotEmpty)
-                        WsLtrText(
-                          publishedAt,
-                          style: type.meta.copyWith(color: WsPalette.muted),
+                        Tooltip(
+                          message: wsRelativeTime(
+                            DateTime.tryParse(publishedAt),
+                            minutes: t(WorkshopAdminKeys.dashAgoMinutes),
+                            hours: t(WorkshopAdminKeys.dashAgoHours),
+                            days: t(WorkshopAdminKeys.dashAgoDays),
+                          ),
+                          child: WsLtrText(
+                            WorkshopClock.formatDate(context, publishedAt),
+                            style: type.meta.copyWith(color: WsPalette.muted),
+                          ),
                         ),
                     ],
                   ),
@@ -361,7 +367,25 @@ class _VersionItemRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = UiStrings.of(context);
     final type = context.wsType;
+    final reasons = ref.watch(reasonsProvider).asData?.value;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+
+    final rawSeverity = item.severityPolicy.trim();
+    final severityText = rawSeverity.isEmpty || rawSeverity == '{}'
+        ? ''
+        : humanizeReferenceCode(rawSeverity);
+    final noteText = _formatRequirement(t, item.noteRequirement);
+    final evidenceText = _formatRequirement(
+      t,
+      item.evidenceRequirement,
+      minPhotos: item.minPhotos,
+    );
+    final reasonLabels = [
+      for (final code in item.reasonCodes)
+        _reasonLabel(reasons, code, isAr: isAr),
+    ].where((s) => s.isNotEmpty).toList(growable: false);
 
     return Column(
       key: Key('template-version-item-${item.masterItemVersionId}'),
@@ -411,26 +435,29 @@ class _VersionItemRow extends ConsumerWidget {
           spacing: 12,
           runSpacing: 4,
           children: [
-            Text(
-              'Severity: ${item.severityPolicy}',
-              style: type.meta.copyWith(color: WsPalette.muted),
-            ),
-            Text(
-              'Note: ${item.noteRequirement}',
-              style: type.meta.copyWith(color: WsPalette.muted),
-            ),
-            Text(
-              'Evidence: ${item.evidenceRequirement}${item.minPhotos > 0 ? ' (${wsLtr('${item.minPhotos}')})' : ''}',
-              style: type.meta.copyWith(color: WsPalette.muted),
-            ),
-            if (item.reasonCodes.isNotEmpty)
+            if (severityText.isNotEmpty)
               Text(
-                'Reasons: ${item.reasonCodes.join(', ')}',
+                '${t(WorkshopAdminKeys.templatesSeverity)}: $severityText',
+                style: type.meta.copyWith(color: WsPalette.muted),
+              ),
+            if (noteText.isNotEmpty)
+              Text(
+                '${t(WorkshopAdminKeys.templatesNote)}: $noteText',
+                style: type.meta.copyWith(color: WsPalette.muted),
+              ),
+            if (evidenceText.isNotEmpty)
+              Text(
+                '${t(WorkshopAdminKeys.templatesEvidence)}: $evidenceText',
+                style: type.meta.copyWith(color: WsPalette.muted),
+              ),
+            if (reasonLabels.isNotEmpty)
+              Text(
+                '${t(WorkshopAdminKeys.templatesReasons)}: ${reasonLabels.join(', ')}',
                 style: type.meta.copyWith(color: WsPalette.muted),
               ),
             if (item.equipmentIds.isNotEmpty)
               Text(
-                'Equipment: ${wsLtr('${item.equipmentIds.length}')}',
+                '${t(WorkshopAdminKeys.templatesEquipment)}: ${wsLtr('${item.equipmentIds.length}')}',
                 style: type.meta.copyWith(color: WsPalette.muted),
               ),
           ],
@@ -442,6 +469,42 @@ class _VersionItemRow extends ConsumerWidget {
       ],
     );
   }
+}
+
+String _formatRequirement(UiStrings t, String raw, {int minPhotos = 0}) {
+  switch (raw.trim().toUpperCase()) {
+    case '':
+    case 'NONE':
+      return '';
+    case 'REQUIRED':
+      if (minPhotos > 0) {
+        return t(WorkshopAdminKeys.templatesRequirementMinPhotos)
+            .replaceAll('{count}', wsLtr('$minPhotos'));
+      }
+      return t(WorkshopAdminKeys.templatesRequirementRequired);
+    case 'OPTIONAL':
+      return t(WorkshopAdminKeys.templatesRequirementOptional);
+    default:
+      return humanizeReferenceCode(raw);
+  }
+}
+
+String _reasonLabel(
+  List<Reason>? catalog,
+  String code, {
+  required bool isAr,
+}) {
+  if (catalog != null) {
+    for (final r in catalog) {
+      if (r.code == code) {
+        final label = isAr && r.labelAr.trim().isNotEmpty
+            ? r.labelAr.trim()
+            : r.labelEn.trim();
+        if (label.isNotEmpty) return label;
+      }
+    }
+  }
+  return humanizeReferenceCode(code);
 }
 
 class _GuideImageThumb extends ConsumerWidget {

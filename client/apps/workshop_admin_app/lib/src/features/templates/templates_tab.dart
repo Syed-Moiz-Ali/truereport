@@ -219,7 +219,13 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      Text(
+                        t(WorkshopAdminKeys.templatesSource),
+                        style: type.meta.copyWith(color: WsPalette.muted),
+                      ),
+                      const SizedBox(width: 8),
                       _FilterChip(
                         key: const Key('templates-scope-all'),
                         label: t(WorkshopAdminKeys.filterAll),
@@ -253,12 +259,17 @@ class _TemplatesTabState extends ConsumerState<TemplatesTab> {
                         },
                       ),
                       if (statusFilters.isNotEmpty) ...[
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 16),
                         Container(width: 1, height: 22, color: WsPalette.border),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 16),
+                        Text(
+                          t(WorkshopAdminKeys.status),
+                          style: type.meta.copyWith(color: WsPalette.muted),
+                        ),
+                        const SizedBox(width: 8),
                         _FilterChip(
                           key: const Key('templates-status-all'),
-                          label: t(WorkshopAdminKeys.filterAll),
+                          label: t(WorkshopAdminKeys.templatesAllStatuses),
                           count: loaded?.length,
                           selected: _status.isEmpty,
                           onTap: () {

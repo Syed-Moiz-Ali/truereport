@@ -1399,5 +1399,19 @@
   "templatesScopePlatform": "Plataforma",
   "templatesNoResults": "Ninguna plantilla coincide con estos filtros",
   "templatesVersionTitle": "Versión {version}",
-  "templatesVersionItems": "{categories} categorías · {items} elementos"
+  "templatesVersionItems": "{categories} categorías · {items} elementos",
+  "templatesAllStatuses": "Todos los estados",
+  "templatesSource": "Origen",
+  "templatesCategoryOne": "{count} categoría",
+  "templatesCategoryMany": "{count} categorías",
+  "templatesItemOne": "{count} elemento",
+  "templatesItemMany": "{count} elementos",
+  "templatesSeverity": "Gravedad",
+  "templatesNote": "Nota",
+  "templatesEvidence": "Evidencia",
+  "templatesReasons": "Motivos",
+  "templatesEquipment": "Equipo",
+  "templatesRequirementRequired": "Obligatorio",
+  "templatesRequirementOptional": "Opcional",
+  "templatesRequirementMinPhotos": "Obligatorio mín. {count}"
 }

@@ -1438,5 +1438,19 @@
   "templatesScopePlatform": "المنصة",
   "templatesNoResults": "لا توجد قوالب تطابق هذه الفلاتر",
   "templatesVersionTitle": "الإصدار {version}",
-  "templatesVersionItems": "{categories} فئات · {items} عناصر"
+  "templatesVersionItems": "{categories} فئات · {items} عناصر",
+  "templatesAllStatuses": "كل الحالات",
+  "templatesSource": "المصدر",
+  "templatesCategoryOne": "{count} فئة",
+  "templatesCategoryMany": "{count} فئات",
+  "templatesItemOne": "{count} عنصر",
+  "templatesItemMany": "{count} عناصر",
+  "templatesSeverity": "الخطورة",
+  "templatesNote": "ملاحظة",
+  "templatesEvidence": "الدليل",
+  "templatesReasons": "الأسباب",
+  "templatesEquipment": "المعدات",
+  "templatesRequirementRequired": "مطلوب",
+  "templatesRequirementOptional": "اختياري",
+  "templatesRequirementMinPhotos": "مطلوب {count} كحد أدنى"
 }

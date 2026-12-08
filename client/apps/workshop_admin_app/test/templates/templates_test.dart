@@ -40,6 +40,21 @@ const Map<String, String> _messages = <String, String>{
   'templatesNoResults': 'No templates match these filters',
   'templatesVersionTitle': 'Version {version}',
   'templatesVersionItems': '{categories} categories · {items} items',
+  'status': 'Status',
+  'templatesAllStatuses': 'All statuses',
+  'templatesSource': 'Source',
+  'templatesCategoryOne': '{count} category',
+  'templatesCategoryMany': '{count} categories',
+  'templatesItemOne': '{count} item',
+  'templatesItemMany': '{count} items',
+  'templatesSeverity': 'Severity',
+  'templatesNote': 'Note',
+  'templatesEvidence': 'Evidence',
+  'templatesReasons': 'Reasons',
+  'templatesEquipment': 'Equipment',
+  'templatesRequirementRequired': 'Required',
+  'templatesRequirementOptional': 'Optional',
+  'templatesRequirementMinPhotos': 'Required min {count}',
   'tmplPublished': 'Published',
   'tmplDraft': 'Draft',
 };
@@ -200,7 +215,9 @@ void main() {
     router.go('/workshop/templates');
     await tester.pumpAndSettle();
     expect(find.byType(TemplatesTab), findsOneWidget);
-    expect(find.textContaining('1'), findsWidgets);
+    expect(find.text('Source'), findsOneWidget);
+    expect(find.text('Status'), findsOneWidget);
+    expect(find.textContaining('All statuses'), findsOneWidget);
 
     // Filter by PLATFORM -> updates URL ?scope=PLATFORM
     await tester.tap(find.byKey(const Key('templates-scope-PLATFORM')));
@@ -211,6 +228,28 @@ void main() {
     );
     expect(find.text('50-Point Pre-Purchase'), findsNothing);
     expect(find.text('Platform Annual Safety'), findsOneWidget);
+
+    // Scope and status stay independent
+    await tester.tap(find.byKey(const Key('templates-status-DRAFT')));
+    await tester.pumpAndSettle();
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['scope'],
+      'PLATFORM',
+    );
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['status'],
+      'DRAFT',
+    );
+    await tester.tap(find.byKey(const Key('templates-status-all')));
+    await tester.pumpAndSettle();
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['scope'],
+      'PLATFORM',
+    );
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['status'],
+      isNull,
+    );
 
     // Search -> no results -> clear filters
     await tester.enterText(
@@ -277,10 +316,15 @@ void main() {
     );
 
     expect(find.byKey(const Key('template-version-summary')), findsOneWidget);
+    expect(find.text('\u20661\u2069 category · \u20661\u2069 item'), findsOneWidget);
     expect(find.text('Brakes & Tires'), findsOneWidget);
     expect(find.text('Front brake pads'), findsOneWidget);
     expect(find.text('BRK-01'), findsOneWidget);
     expect(find.text('Pass'), findsOneWidget);
+    expect(find.textContaining('REQUIRED'), findsNothing);
+    expect(find.textContaining('OPTIONAL'), findsNothing);
+    expect(find.textContaining('{}'), findsNothing);
+    expect(find.text('2026-12-08T09:00:00Z'), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(versionFetches, 1);
 
@@ -288,6 +332,72 @@ void main() {
     await tester.tap(find.byKey(const Key('template-version-lang-ar')));
     await tester.pumpAndSettle();
     expect(versionFetches, 2);
+  });
+
+  testWidgets('version view renders 2 categories / 5 items and skips {} severity', (
+    tester,
+  ) async {
+    final multi = TemplateVersionView(
+      id: 'ver-2',
+      versionNo: 4,
+      status: 'PUBLISHED',
+      publishedAt: '2026-12-08T09:00:00Z',
+      categories: const <TemplateCategoryView>[
+        TemplateCategoryView(
+          categoryId: 'cat-1',
+          categoryCode: 'BRAKES',
+          name: 'Brakes',
+          sortOrder: 1,
+          included: true,
+        ),
+        TemplateCategoryView(
+          categoryId: 'cat-2',
+          categoryCode: 'ENGINE',
+          name: 'Engine',
+          sortOrder: 2,
+          included: true,
+        ),
+      ],
+      items: List<TemplateItemView>.generate(
+        5,
+        (i) => TemplateItemView(
+          masterItemVersionId: 'miv-$i',
+          categoryId: i < 2 ? 'cat-1' : 'cat-2',
+          sortOrder: i,
+          stableCode: 'ITM-0$i',
+          categoryLabel: i < 2 ? 'Brakes' : 'Engine',
+          label: 'Check item $i',
+          instruction: 'Inspect $i',
+          versionNo: 1,
+          resultOptions: const <String>['PASS'],
+          severityPolicy: '{}',
+          reasonCodes: const <String>[],
+          noteRequirement: 'NONE',
+          evidenceRequirement: 'NONE',
+          minPhotos: 0,
+          equipmentIds: const <String>[],
+          guideImageId: null,
+          sampleData: false,
+        ),
+      ),
+    );
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _templateOverrides(versionBuilder: () async => multi),
+      messages: _messages,
+      child: const Scaffold(
+        body: TemplateVersionPage(templateId: 'tpl-ws-1', versionId: 'ver-2'),
+      ),
+    );
+
+    expect(
+      find.text('\u20662\u2069 categories · \u20665\u2069 items'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Severity:'), findsNothing);
+    expect(find.textContaining('{}'), findsNothing);
   });
 
   testWidgets('version view error state', (tester) async {

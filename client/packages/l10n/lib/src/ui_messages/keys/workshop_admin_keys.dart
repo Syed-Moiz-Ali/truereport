@@ -2983,4 +2983,42 @@ abstract final class WorkshopAdminKeys {
   static const templatesVersionItems = UiMessageKey.workshopAdmin(
     'templatesVersionItems',
   );
+  static const templatesAllStatuses = UiMessageKey.workshopAdmin(
+    'templatesAllStatuses',
+  );
+  static const templatesSource = UiMessageKey.workshopAdmin('templatesSource');
+  static const templatesCategoryOne = UiMessageKey.workshopAdmin(
+    'templatesCategoryOne',
+  );
+  static const templatesCategoryMany = UiMessageKey.workshopAdmin(
+    'templatesCategoryMany',
+  );
+  static const templatesItemOne = UiMessageKey.workshopAdmin(
+    'templatesItemOne',
+  );
+  static const templatesItemMany = UiMessageKey.workshopAdmin(
+    'templatesItemMany',
+  );
+  static const templatesSeverity = UiMessageKey.workshopAdmin(
+    'templatesSeverity',
+  );
+  static const templatesNote = UiMessageKey.workshopAdmin('templatesNote');
+  static const templatesEvidence = UiMessageKey.workshopAdmin(
+    'templatesEvidence',
+  );
+  static const templatesReasons = UiMessageKey.workshopAdmin(
+    'templatesReasons',
+  );
+  static const templatesEquipment = UiMessageKey.workshopAdmin(
+    'templatesEquipment',
+  );
+  static const templatesRequirementRequired = UiMessageKey.workshopAdmin(
+    'templatesRequirementRequired',
+  );
+  static const templatesRequirementOptional = UiMessageKey.workshopAdmin(
+    'templatesRequirementOptional',
+  );
+  static const templatesRequirementMinPhotos = UiMessageKey.workshopAdmin(
+    'templatesRequirementMinPhotos',
+  );
 }

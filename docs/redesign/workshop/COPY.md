@@ -105,3 +105,17 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `templatesNoResults` | `No templates match these filters` | `لا توجد قوالب تطابق هذه الفلاتر` | `Ninguna plantilla coincide con estos filtros` | `Aucun modèle ne correspond à ces filtres` |
 | `templatesVersionTitle` | `Version {version}` | `الإصدار {version}` | `Versión {version}` | `Version {version}` |
 | `templatesVersionItems` | `{categories} categories · {items} items` | `{categories} فئات · {items} عناصر` | `{categories} categorías · {items} éléments` | `{categories} catégories · {items} éléments` |
+| `templatesAllStatuses` | `All statuses` | `كل الحالات` | `Todos los estados` | `Tous les statuts` |
+| `templatesSource` | `Source` | `المصدر` | `Origen` | `Source` |
+| `templatesCategoryOne` | `{count} category` | `{count} فئة` | `{count} categoría` | `{count} catégorie` |
+| `templatesCategoryMany` | `{count} categories` | `{count} فئات` | `{count} categorías` | `{count} catégories` |
+| `templatesItemOne` | `{count} item` | `{count} عنصر` | `{count} elemento` | `{count} élément` |
+| `templatesItemMany` | `{count} items` | `{count} عناصر` | `{count} elementos` | `{count} éléments` |
+| `templatesSeverity` | `Severity` | `الخطورة` | `Gravedad` | `Gravité` |
+| `templatesNote` | `Note` | `ملاحظة` | `Nota` | `Note` |
+| `templatesEvidence` | `Evidence` | `الدليل` | `Evidencia` | `Preuve` |
+| `templatesReasons` | `Reasons` | `الأسباب` | `Motivos` | `Motifs` |
+| `templatesEquipment` | `Equipment` | `المعدات` | `Equipo` | `Équipement` |
+| `templatesRequirementRequired` | `Required` | `مطلوب` | `Obligatorio` | `Requis` |
+| `templatesRequirementOptional` | `Optional` | `اختياري` | `Opcional` | `Optionnel` |
+| `templatesRequirementMinPhotos` | `Required min {count}` | `{count} مطلوب كحد أدنى` | `Obligatorio mín. {count}` | `Requis min. {count}` |

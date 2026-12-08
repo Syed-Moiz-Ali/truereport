@@ -1397,5 +1397,19 @@
   "templatesScopePlatform": "Plateforme",
   "templatesNoResults": "Aucun modèle ne correspond à ces filtres",
   "templatesVersionTitle": "Version {version}",
-  "templatesVersionItems": "{categories} catégories · {items} éléments"
+  "templatesVersionItems": "{categories} catégories · {items} éléments",
+  "templatesAllStatuses": "Tous les statuts",
+  "templatesSource": "Source",
+  "templatesCategoryOne": "{count} catégorie",
+  "templatesCategoryMany": "{count} catégories",
+  "templatesItemOne": "{count} élément",
+  "templatesItemMany": "{count} éléments",
+  "templatesSeverity": "Gravité",
+  "templatesNote": "Note",
+  "templatesEvidence": "Preuve",
+  "templatesReasons": "Motifs",
+  "templatesEquipment": "Équipement",
+  "templatesRequirementRequired": "Requis",
+  "templatesRequirementOptional": "Optionnel",
+  "templatesRequirementMinPhotos": "Requis min. {count}"
 }
