@@ -12,7 +12,7 @@ import 'package:workshop_admin_app/src/features/jobs/publish/job_publish_page.da
 import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/review/job_review_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/setup/job_setup_page.dart';
-import 'package:workshop_admin_app/src/features/jobs/workshop_notifications_page.dart';
+import 'package:workshop_admin_app/src/features/notifications/notifications_page.dart';
 import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
 import 'package:workshop_admin_app/src/features/reports/job_report_page.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
@@ -252,7 +252,7 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/workshop/notifications',
-            builder: (context, state) => const WorkshopNotificationsPage(),
+            builder: (context, state) => const NotificationsPage(),
           ),
         ],
       ),

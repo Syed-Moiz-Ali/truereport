@@ -104,17 +104,6 @@ final staffProvider = FutureProvider.autoDispose<List<StaffMember>>((ref) {
   return ref.watch(adminApiProvider).staff();
 });
 
-final jobsProvider = FutureProvider.autoDispose
-    .family<List<WorkshopJob>, String>((ref, key) {
-      final parts = key.split('\u0001');
-      return ref
-          .watch(adminApiProvider)
-          .jobs(
-            search: parts.isEmpty ? '' : parts[0],
-            status: parts.length > 1 ? parts[1] : '',
-          );
-    });
-
 final workshopCategoriesProvider = FutureProvider.autoDispose<List<Category>>((
   ref,
 ) {

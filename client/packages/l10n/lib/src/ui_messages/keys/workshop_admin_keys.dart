@@ -3063,4 +3063,58 @@ abstract final class WorkshopAdminKeys {
   static const templatesSelectedOf = UiMessageKey.workshopAdmin(
     'templatesSelectedOf',
   );
+  static const settingsSignOutConfirm = UiMessageKey.workshopAdmin(
+    'settingsSignOutConfirm',
+  );
+  static const notificationsEmptyUnread = UiMessageKey.workshopAdmin(
+    'notificationsEmptyUnread',
+  );
+  static const notifJobCompleted = UiMessageKey.workshopAdmin(
+    'notifJobCompleted',
+  );
+  static const notifJobAccepted = UiMessageKey.workshopAdmin(
+    'notifJobAccepted',
+  );
+  static const notifJobDeclined = UiMessageKey.workshopAdmin(
+    'notifJobDeclined',
+  );
+  static const notifJobAssigned = UiMessageKey.workshopAdmin(
+    'notifJobAssigned',
+  );
+  static const notifJobReassigned = UiMessageKey.workshopAdmin(
+    'notifJobReassigned',
+  );
+  static const notifJobRescheduled = UiMessageKey.workshopAdmin(
+    'notifJobRescheduled',
+  );
+  static const notifJobCancelled = UiMessageKey.workshopAdmin(
+    'notifJobCancelled',
+  );
+  static const notifJobApproved = UiMessageKey.workshopAdmin(
+    'notifJobApproved',
+  );
+  static const notifJobRejected = UiMessageKey.workshopAdmin(
+    'notifJobRejected',
+  );
+  static const notifJobPublished = UiMessageKey.workshopAdmin(
+    'notifJobPublished',
+  );
+  static const notifJobUnpublished = UiMessageKey.workshopAdmin(
+    'notifJobUnpublished',
+  );
+  static const notifJobReopened = UiMessageKey.workshopAdmin(
+    'notifJobReopened',
+  );
+  static const notifJobClosed = UiMessageKey.workshopAdmin('notifJobClosed');
+  static const notifJobSigned = UiMessageKey.workshopAdmin('notifJobSigned');
+  static const notifJobResultProjected = UiMessageKey.workshopAdmin(
+    'notifJobResultProjected',
+  );
+  static const notifJobUpdated = UiMessageKey.workshopAdmin('notifJobUpdated');
+  static const notifJobVehiclePhoto = UiMessageKey.workshopAdmin(
+    'notifJobVehiclePhoto',
+  );
+  static const notifJobEvidenceDeleted = UiMessageKey.workshopAdmin(
+    'notifJobEvidenceDeleted',
+  );
 }

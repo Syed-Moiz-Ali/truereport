@@ -133,3 +133,23 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `templatesResultMany` | `{count} results` | `{count} نتائج` | `{count} resultados` | `{count} résultats` |
 | `templatesVersionCurrent` | `Current` | `الحالي` | `Actual` | `Actuel` |
 | `templatesSelectedOf` | `Selected {selected} of {total}` | `المحدد {selected} من {total}` | `Seleccionadas {selected} de {total}` | `Sélectionnées {selected} sur {total}` |
+| `settingsSignOutConfirm` | `Sign out of your account?` | `هل تريد تسجيل الخروج من حسابك؟` | `¿Cerrar sesión en tu cuenta?` | `Se déconnecter de votre compte ?` |
+| `notificationsEmptyUnread` | `All caught up — no unread notifications` | `أنت مطلع على كل شيء — لا توجد إشعارات غير مقروءة` | `Todo al día: no hay notificaciones sin leer` | `Tout est à jour — aucune notification non lue` |
+| `notifJobCompleted` | `Inspection completed` | `اكتمل الفحص` | `Inspección completada` | `Inspection terminée` |
+| `notifJobAccepted` | `Job accepted` | `تم قبول المهمة` | `Trabajo aceptado` | `Travail accepté` |
+| `notifJobDeclined` | `Job declined` | `تم رفض المهمة` | `Trabajo rechazado` | `Travail refusé` |
+| `notifJobAssigned` | `Technician assigned` | `تم تعيين فني` | `Técnico asignado` | `Technicien affecté` |
+| `notifJobReassigned` | `Technician reassigned` | `تمت إعادة تعيين الفني` | `Técnico reasignado` | `Technicien réaffecté` |
+| `notifJobRescheduled` | `Job rescheduled` | `تمت إعادة جدولة المهمة` | `Trabajo reprogramado` | `Travail replanifié` |
+| `notifJobCancelled` | `Job cancelled` | `تم إلغاء المهمة` | `Trabajo cancelado` | `Travail annulé` |
+| `notifJobApproved` | `Job approved` | `تمت الموافقة على المهمة` | `Trabajo aprobado` | `Travail approuvé` |
+| `notifJobRejected` | `Job rejected` | `تم رفض المهمة للمراجعة` | `Trabajo rechazado` | `Travail rejeté` |
+| `notifJobPublished` | `Report published` | `تم نشر التقرير` | `Informe publicado` | `Rapport publié` |
+| `notifJobUnpublished` | `Report unpublished` | `تم إلغاء نشر التقرير` | `Informe despublicado` | `Rapport dépublié` |
+| `notifJobReopened` | `Job reopened` | `تمت إعادة فتح المهمة` | `Trabajo reabierto` | `Travail rouvert` |
+| `notifJobClosed` | `Job closed` | `تم إغلاق المهمة` | `Trabajo cerrado` | `Travail clôturé` |
+| `notifJobSigned` | `Customer signed` | `وقّع العميل` | `Firma del cliente` | `Signature du client` |
+| `notifJobResultProjected` | `Results updated` | `تم تحديث النتائج` | `Resultados actualizados` | `Résultats mis à jour` |
+| `notifJobUpdated` | `Job updated` | `تم تحديث المهمة` | `Trabajo actualizado` | `Travail mis à jour` |
+| `notifJobVehiclePhoto` | `Vehicle photo updated` | `تم تحديث صورة المركبة` | `Foto del vehículo actualizada` | `Photo du véhicule mise à jour` |
+| `notifJobEvidenceDeleted` | `Evidence removed` | `تمت إزالة الدليل` | `Evidencia eliminada` | `Preuve supprimée` |

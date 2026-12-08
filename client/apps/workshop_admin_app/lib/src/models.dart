@@ -539,69 +539,6 @@ class StaffMember {
   );
 }
 
-class WorkshopJob {
-  const WorkshopJob({
-    required this.id,
-    required this.reference,
-    required this.status,
-    required this.templateVersionId,
-    required this.templateName,
-    required this.templateVersionNo,
-    required this.assignedTechnicianId,
-    required this.assignedTechnicianName,
-    required this.scheduledAt,
-    required this.customerName,
-    required this.customerPhone,
-    required this.customerEmail,
-    required this.vehicleMake,
-    required this.vehicleModel,
-    required this.vehicleYear,
-    required this.vehicleVin,
-    required this.vehiclePlate,
-    required this.scope,
-  });
-
-  final String id;
-  final String reference;
-  final String status;
-  final String templateVersionId;
-  final String templateName;
-  final int? templateVersionNo;
-  final String? assignedTechnicianId;
-  final String? assignedTechnicianName;
-  final String scheduledAt;
-  final String customerName;
-  final String? customerPhone;
-  final String? customerEmail;
-  final String vehicleMake;
-  final String vehicleModel;
-  final int? vehicleYear;
-  final String? vehicleVin;
-  final String? vehiclePlate;
-  final String scope;
-
-  factory WorkshopJob.fromJson(Map<String, dynamic> json) => WorkshopJob(
-    id: json['id'] as String,
-    reference: json['reference'] as String? ?? '',
-    status: json['status'] as String? ?? 'DRAFT',
-    templateVersionId: json['templateVersionId'] as String? ?? '',
-    templateName: json['templateName'] as String? ?? '',
-    templateVersionNo: json['templateVersionNo'] as int?,
-    assignedTechnicianId: json['assignedTechnicianId'] as String?,
-    assignedTechnicianName: json['assignedTechnicianName'] as String?,
-    scheduledAt: json['scheduledAt'] as String? ?? '',
-    customerName: json['customerName'] as String? ?? '',
-    customerPhone: json['customerPhone'] as String?,
-    customerEmail: json['customerEmail'] as String?,
-    vehicleMake: json['vehicleMake'] as String? ?? '',
-    vehicleModel: json['vehicleModel'] as String? ?? '',
-    vehicleYear: json['vehicleYear'] as int?,
-    vehicleVin: json['vehicleVin'] as String?,
-    vehiclePlate: json['vehiclePlate'] as String?,
-    scope: json['scope'] as String? ?? '',
-  );
-}
-
 class TemplateSummary {
   const TemplateSummary({
     required this.id,

@@ -135,8 +135,6 @@ abstract class AdminApi {
 
   Future<List<StaffMember>> staff();
 
-  Future<List<WorkshopJob>> jobs({String search = '', String status = ''});
-
   Future<List<Category>> workshopCategories();
 
   Future<List<PublishedItem>> publishedItems({
@@ -867,25 +865,6 @@ class HttpAdminApi implements AdminApi {
 
   /// Legacy `inspection_jobs` archive only.
   ///
-  /// TODO(phase6): `/workshop/legacy/jobs` has no clean equivalent; the clean
-  /// `/workshop/jobs` feed cannot see rows that were never migrated.
-  @override
-  Future<List<WorkshopJob>> jobs({
-    String search = '',
-    String status = '',
-  }) async {
-    final data = await _api.getDynamic(
-      _endpoints.workshopJobs,
-      query: {
-        if (search.trim().isNotEmpty) 'search': search.trim(),
-        if (status.isNotEmpty) 'status': status,
-      },
-    );
-    return (data as List<dynamic>)
-        .map((item) => WorkshopJob.fromJson(item as Map<String, dynamic>))
-        .toList(growable: false);
-  }
-
   @override
   Future<List<Category>> workshopCategories() async {
     final data = await _api.getDynamic(_endpoints.workshopMasterCategories);

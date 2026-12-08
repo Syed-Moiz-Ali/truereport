@@ -362,6 +362,8 @@ List<Override> workshopOverrides({
   Override? countsOverride,
   Override? dashboard14Override,
   Override? jobsOverride,
+  Override? notificationsAllOverride,
+  Override? notificationsUnreadOverride,
   String activeLanguage = 'en',
 }) {
   final effectiveCounts = counts ?? fixtureCounts;
@@ -392,12 +394,14 @@ List<Override> workshopOverrides({
     workshopDashboardProvider(
       30,
     ).overrideWith((ref) async => effectiveDashboard),
-    notificationsProvider(
-      false,
-    ).overrideWith((ref) async => const <WorkshopNotification>[]),
-    notificationsProvider(
-      true,
-    ).overrideWith((ref) async => const <WorkshopNotification>[]),
+    notificationsAllOverride ??
+        notificationsProvider(
+          false,
+        ).overrideWith((ref) async => const <WorkshopNotification>[]),
+    notificationsUnreadOverride ??
+        notificationsProvider(
+          true,
+        ).overrideWith((ref) async => const <WorkshopNotification>[]),
     languageSelectionProvider(adminUiMessageClient).overrideWith(
       () => TestLanguageController(
         UiMessageState(

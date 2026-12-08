@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
-import 'package:workshop_admin_app/src/features/jobs/archive/archive_route.dart';
 import 'package:workshop_admin_app/src/features/jobs/assign/assign_sheet.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_widgets.dart';
 import 'package:workshop_admin_app/src/features/jobs/publish/job_publish_page.dart';
@@ -82,13 +81,6 @@ class JobsQueueActions {
         body: JobPublishPage(jobId: job.id),
       ),
     );
-  }
-
-  Future<void> openArchivePage() async {
-    await openArchive(context);
-    if (context.mounted) {
-      onRefresh();
-    }
   }
 
   Future<void> openCreate() async {

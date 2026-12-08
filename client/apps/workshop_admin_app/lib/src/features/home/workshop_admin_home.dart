@@ -8,8 +8,10 @@ import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
 import 'package:workshop_admin_app/src/ui/ws_shell.dart';
+import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
 /// The shell's destinations.
 ///
@@ -118,6 +120,15 @@ class WorkshopAdminShell extends ConsumerWidget {
       ),
     ];
 
+    final unreadCount =
+        ref
+            .watch(notificationsProvider(false))
+            .asData
+            ?.value
+            .where((n) => !n.isRead)
+            .length ??
+        0;
+
     return WsShell(
       workshopName: workshopName,
       selectedIndex: activeSection?.index,
@@ -159,11 +170,32 @@ class WorkshopAdminShell extends ConsumerWidget {
       searchLabel: t(WorkshopAdminKeys.search),
       signOutLabel: t(WorkshopAdminKeys.signOut),
       settingsLabel: t(WorkshopAdminKeys.settings),
-      notificationsAction: WsIconButton(
-        key: const Key('workshop-notifications'),
-        icon: Icons.notifications_none,
-        semanticLabel: t(WorkshopAdminKeys.jobsNotificationsTab),
-        onPressed: () => _openNotifications(context),
+      notificationsAction: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          WsIconButton(
+            key: const Key('workshop-notifications'),
+            icon: Icons.notifications_none,
+            semanticLabel: t(WorkshopAdminKeys.jobsNotificationsTab),
+            onPressed: () => _openNotifications(context),
+          ),
+          if (unreadCount > 0)
+            PositionedDirectional(
+              top: 6,
+              end: 6,
+              child: IgnorePointer(
+                child: Container(
+                  key: const Key('workshop-notifications-badge'),
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: WsPalette.danger,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
       child: child,
     );
