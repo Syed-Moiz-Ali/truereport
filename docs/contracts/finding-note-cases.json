@@ -1,0 +1,511 @@
+[
+  {
+    "name": "en_worn_replace",
+    "language": "en",
+    "resultCode": "DEFECT_FOUND",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "valueIndex": null,
+        "optionCode": "FRONT_LEFT",
+        "optionLabel": "Front Left",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "COMPONENT",
+        "label": "Component",
+        "valueIndex": null,
+        "optionCode": "PAD",
+        "optionLabel": "Brake Pad",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 3
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "valueIndex": null,
+        "optionCode": "WORN",
+        "optionLabel": "Worn",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "SEVERITY",
+        "label": "Severity",
+        "valueIndex": null,
+        "optionCode": "MAJOR",
+        "optionLabel": "Major",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 5
+      },
+      {
+        "fieldCode": "MEASUREMENT",
+        "label": "Measured Value",
+        "valueIndex": null,
+        "optionCode": null,
+        "optionLabel": null,
+        "numericValue": 2.1,
+        "unitCode": "MM",
+        "textValue": null,
+        "sortOrder": 4
+      },
+      {
+        "fieldCode": "ACTION",
+        "label": "Recommended Action",
+        "valueIndex": null,
+        "optionCode": "REPLACE",
+        "optionLabel": "Replace",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 6
+      },
+      {
+        "fieldCode": "URGENCY",
+        "label": "Urgency",
+        "valueIndex": null,
+        "optionCode": "WITHIN_7_DAYS",
+        "optionLabel": "Within 7 days",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 7
+      }
+    ],
+    "expected": "Front Left — Brake Pad — Worn. Action: Replace. Urgency: Within 7 days."
+  },
+  {
+    "name": "en_multi_point",
+    "language": "en",
+    "resultCode": "DEFECT_FOUND",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "valueIndex": "FL",
+        "optionCode": "FRONT_LEFT",
+        "optionLabel": "Front Left",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "valueIndex": "FR",
+        "optionCode": "FRONT_RIGHT",
+        "optionLabel": "Front Right",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "COMPONENT",
+        "label": "Component",
+        "valueIndex": null,
+        "optionCode": "PAD",
+        "optionLabel": "Brake Pad",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 3
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "valueIndex": null,
+        "optionCode": "WORN",
+        "optionLabel": "Worn",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "ACTION",
+        "label": "Recommended Action",
+        "valueIndex": null,
+        "optionCode": "REPLACE",
+        "optionLabel": "Replace",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 6
+      }
+    ],
+    "expected": "Front Left, Front Right — Brake Pad — Worn. Action: Replace."
+  },
+  {
+    "name": "en_obd_with_dtc",
+    "language": "en",
+    "resultCode": "DEFECT_FOUND",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "valueIndex": null,
+        "optionCode": "CABIN",
+        "optionLabel": "Cabin",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "valueIndex": null,
+        "optionCode": "ACTIVE_DTC",
+        "optionLabel": "Active DTC",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "DTC_COUNT",
+        "label": "DTC Count",
+        "valueIndex": null,
+        "optionCode": null,
+        "optionLabel": null,
+        "numericValue": 2,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 3
+      },
+      {
+        "fieldCode": "DTC_CODE",
+        "label": "DTC Code",
+        "valueIndex": null,
+        "optionCode": null,
+        "optionLabel": null,
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": "P0300",
+        "sortOrder": 4
+      },
+      {
+        "fieldCode": "ACTION",
+        "label": "Recommended Action",
+        "valueIndex": null,
+        "optionCode": "CALIBRATE",
+        "optionLabel": "Calibrate",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 6
+      }
+    ],
+    "expected": "Cabin — Active DTC. Action: Calibrate. DTC count: 2. DTC code: P0300."
+  },
+  {
+    "name": "en_text_custom_field",
+    "language": "en",
+    "resultCode": "ATTENTION_RECOMMENDED",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "valueIndex": null,
+        "optionCode": "ENGINE_BAY",
+        "optionLabel": "Engine Bay",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "valueIndex": null,
+        "optionCode": "LEAKING",
+        "optionLabel": "Leaking",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "FLUID_COLOR",
+        "label": "Fluid color",
+        "valueIndex": null,
+        "optionCode": null,
+        "optionLabel": null,
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": "Dark brown",
+        "sortOrder": 8
+      },
+      {
+        "fieldCode": "URGENCY",
+        "label": "Urgency",
+        "valueIndex": null,
+        "optionCode": "MONITOR",
+        "optionLabel": "Monitor",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 7
+      }
+    ],
+    "expected": "Engine Bay — Leaking. Urgency: Monitor. Fluid color: Dark brown."
+  },
+  {
+    "name": "ar_worn",
+    "language": "ar",
+    "resultCode": "DEFECT_FOUND",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "الموقع",
+        "valueIndex": null,
+        "optionCode": "FRONT_LEFT",
+        "optionLabel": "أمامي يسار",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "COMPONENT",
+        "label": "الجزء",
+        "valueIndex": null,
+        "optionCode": "PAD",
+        "optionLabel": "تيل الفرامل",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 3
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "نوع العطل",
+        "valueIndex": null,
+        "optionCode": "WORN",
+        "optionLabel": "متآكل",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "ACTION",
+        "label": "الإجراء الموصى به",
+        "valueIndex": null,
+        "optionCode": "REPLACE",
+        "optionLabel": "استبدال",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 6
+      },
+      {
+        "fieldCode": "URGENCY",
+        "label": "الأولوية",
+        "valueIndex": null,
+        "optionCode": "WITHIN_7_DAYS",
+        "optionLabel": "خلال 7 أيام",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 7
+      }
+    ],
+    "expected": "أمامي يسار — تيل الفرامل — متآكل. الإجراء: استبدال. الأولوية: خلال 7 أيام."
+  },
+  {
+    "name": "es_worn",
+    "language": "es",
+    "resultCode": "DEFECT_FOUND",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Ubicación",
+        "valueIndex": null,
+        "optionCode": "FRONT_LEFT",
+        "optionLabel": "Delantero izquierdo",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "COMPONENT",
+        "label": "Componente",
+        "valueIndex": null,
+        "optionCode": "PAD",
+        "optionLabel": "Pastilla de freno",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 3
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Tipo de problema",
+        "valueIndex": null,
+        "optionCode": "WORN",
+        "optionLabel": "Desgastado",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "ACTION",
+        "label": "Acción recomendada",
+        "valueIndex": null,
+        "optionCode": "REPLACE",
+        "optionLabel": "Reemplazar",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 6
+      },
+      {
+        "fieldCode": "URGENCY",
+        "label": "Urgencia",
+        "valueIndex": null,
+        "optionCode": "WITHIN_7_DAYS",
+        "optionLabel": "En 7 días",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 7
+      }
+    ],
+    "expected": "Delantero izquierdo — Pastilla de freno — Desgastado. Acción: Reemplazar. Urgencia: En 7 días."
+  },
+  {
+    "name": "fr_worn",
+    "language": "fr",
+    "resultCode": "DEFECT_FOUND",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Emplacement",
+        "valueIndex": null,
+        "optionCode": "FRONT_LEFT",
+        "optionLabel": "Avant gauche",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      },
+      {
+        "fieldCode": "COMPONENT",
+        "label": "Composant",
+        "valueIndex": null,
+        "optionCode": "PAD",
+        "optionLabel": "Plaquette de frein",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 3
+      },
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Type de problème",
+        "valueIndex": null,
+        "optionCode": "WORN",
+        "optionLabel": "Usé",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      },
+      {
+        "fieldCode": "ACTION",
+        "label": "Action recommandée",
+        "valueIndex": null,
+        "optionCode": "REPLACE",
+        "optionLabel": "Remplacer",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 6
+      },
+      {
+        "fieldCode": "URGENCY",
+        "label": "Urgence",
+        "valueIndex": null,
+        "optionCode": "WITHIN_7_DAYS",
+        "optionLabel": "Sous 7 jours",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 7
+      }
+    ],
+    "expected": "Avant gauche — Plaquette de frein — Usé. Action: Remplacer. Urgence: Sous 7 jours."
+  },
+  {
+    "name": "no_issue_empty",
+    "language": "en",
+    "resultCode": "NO_ISSUE_OBSERVED",
+    "values": [
+      {
+        "fieldCode": "LOCATION",
+        "label": "Location",
+        "valueIndex": null,
+        "optionCode": "FRONT_LEFT",
+        "optionLabel": "Front Left",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 2
+      }
+    ],
+    "expected": ""
+  },
+  {
+    "name": "could_not_verify_empty",
+    "language": "en",
+    "resultCode": "COULD_NOT_VERIFY",
+    "values": [
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "valueIndex": null,
+        "optionCode": "MISSING",
+        "optionLabel": "Missing",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      }
+    ],
+    "expected": ""
+  },
+  {
+    "name": "attention_only_issue_type",
+    "language": "en",
+    "resultCode": "ATTENTION_RECOMMENDED",
+    "values": [
+      {
+        "fieldCode": "ISSUE_TYPE",
+        "label": "Issue Type",
+        "valueIndex": null,
+        "optionCode": "WORN",
+        "optionLabel": "Worn",
+        "numericValue": null,
+        "unitCode": null,
+        "textValue": null,
+        "sortOrder": 1
+      }
+    ],
+    "expected": "Worn."
+  }
+]

@@ -109,7 +109,7 @@ public final class TechnicianDtos {
             Integer suggestedScore, String bandResultCode, String state, Long clientRevision,
             Long serverRevision, String notesEn, String notesAr, String reasonCode, int version,
             List<IssueValueDto> issueValues, List<MeasurementDto> measurements,
-            List<EvidenceDto> evidence) {
+            List<EvidenceDto> evidence, String reportLine) {
     }
 
     public record ChecklistItemDto(

@@ -1377,5 +1377,16 @@
   "wsSearchHint" : "Ateliers de recherche par nom, branche ou statut",
   "wsStaff" : "Personnel",
   "wsSubtitle" : "Gérer les ateliers, le personnel et leurs modèles",
-  "wsWorkshopTemplates" : "Modèles"
+  "wsWorkshopTemplates" : "Modèles",
+  "technicianReportLine" : "Ligne du rapport",
+  "technicianReportLineHint" : "Voici ce qui apparaîtra dans le rapport client.",
+  "technicianSegmentIssueType" : "Type de problème",
+  "technicianSegmentLocation" : "Emplacement",
+  "technicianSegmentComponent" : "Composant",
+  "technicianSegmentCondition" : "État",
+  "technicianSegmentCause" : "Cause",
+  "technicianSegmentAction" : "Action",
+  "technicianSegmentUrgency" : "Urgence",
+  "technicianSegmentDtcCount" : "Nombre de DTC",
+  "technicianSegmentDtcCode" : "Code DTC"
 }

@@ -728,6 +728,7 @@ class Assessment {
     required this.issueValues,
     required this.measurements,
     required this.evidence,
+    this.reportLine,
   });
 
   final String? id;
@@ -749,6 +750,7 @@ class Assessment {
   final List<IssueValue> issueValues;
   final List<Measurement> measurements;
   final List<Evidence> evidence;
+  final String? reportLine;
 
   factory Assessment.fromJson(Map<String, dynamic> json) => Assessment(
     id: _stringOrNull(json['id']),
@@ -770,6 +772,7 @@ class Assessment {
     issueValues: _mapped(json['issueValues'], IssueValue.fromJson),
     measurements: _mapped(json['measurements'], Measurement.fromJson),
     evidence: _mapped(json['evidence'], Evidence.fromJson),
+    reportLine: _stringOrNull(json['reportLine']),
   );
 
   Map<String, dynamic> toJson() => {
@@ -796,6 +799,7 @@ class Assessment {
         .map((value) => value.toJson())
         .toList(growable: false),
     'evidence': evidence.map((value) => value.toJson()).toList(growable: false),
+    if (reportLine != null) 'reportLine': reportLine,
   };
 }
 

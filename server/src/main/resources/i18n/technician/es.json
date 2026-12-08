@@ -1379,5 +1379,16 @@
   "vehiclePhotoTooLarge" : "Esa foto es demasiado grande. Prueba una imagen más pequeña.",
   "vehiclePhotoTooSmall" : "Esa foto es demasiado pequeña. Use al menos 640 × 480.",
   "vehiclePhotoUnsupportedType" : "Utilice una foto JPEG, PNG o WebP.",
-  "vehiclePhotoUploading" : "Subiendo la foto del vehículo..."
+  "vehiclePhotoUploading" : "Subiendo la foto del vehículo...",
+  "technicianReportLine" : "Línea del informe",
+  "technicianReportLineHint" : "Esto es lo que mostrará el informe del cliente.",
+  "technicianSegmentIssueType" : "Tipo de problema",
+  "technicianSegmentLocation" : "Ubicación",
+  "technicianSegmentComponent" : "Componente",
+  "technicianSegmentCondition" : "Condición",
+  "technicianSegmentCause" : "Causa",
+  "technicianSegmentAction" : "Acción",
+  "technicianSegmentUrgency" : "Urgencia",
+  "technicianSegmentDtcCount" : "Cantidad de DTC",
+  "technicianSegmentDtcCode" : "Código DTC"
 }

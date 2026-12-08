@@ -515,7 +515,10 @@ public class ReportViewMapper {
             map.put("severityCode", item.severityCode());
             map.put("severity", ReportMessages.severity(language, item.severityCode()));
             map.put("severityEn", ReportMessages.severity("en", item.severityCode()));
-            map.put("note", item.note());
+            String effectiveNote = item.note() != null && !item.note().isBlank()
+                    ? item.note()
+                    : (item.generatedNote() == null ? "" : item.generatedNote());
+            map.put("note", effectiveNote);
             map.put("noteLanguage", item.noteLanguage());
             map.put("noteDir", "ar".equals(item.noteLanguage()) ? "rtl" : "ltr");
             map.put(

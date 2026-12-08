@@ -52,6 +52,17 @@ const _bundle = <String, String>{
   'technicianDocument': 'Document',
   'technicianNotes': 'Notes',
   'technicianNotesCount': '{done}/{required}',
+  'technicianReportLine': 'Report line',
+  'technicianReportLineHint': 'This is what the customer report will show.',
+  'technicianSegmentIssueType': 'Issue type',
+  'technicianSegmentLocation': 'Location',
+  'technicianSegmentComponent': 'Component',
+  'technicianSegmentCondition': 'Condition',
+  'technicianSegmentCause': 'Cause',
+  'technicianSegmentAction': 'Action',
+  'technicianSegmentUrgency': 'Urgency',
+  'technicianSegmentDtcCount': 'DTC count',
+  'technicianSegmentDtcCode': 'DTC code',
   'technicianResult': 'Result',
   'notChecked': 'Not checked',
   'technicianIssueFieldRequired': 'Select a result and required fields.',
@@ -293,7 +304,7 @@ ChecklistItem _richItem({
   String code = 'item-1',
   int sortOrder = 1,
   String? categoryCode,
-  bool allowFreeTextNote = true,
+  bool allowFreeTextNote = false,
   int minNotes = 0,
   int minPhotos = 0,
   String? requiredEvidenceType,
@@ -708,13 +719,14 @@ void main() {
         state: 'SAVED',
         clientRevision: 1,
         serverRevision: 1,
-        notesEn: 'Worn pad',
+        notesEn: null,
         notesAr: null,
         reasonCode: null,
         version: 1,
         issueValues: [],
         measurements: [],
         evidence: [],
+        reportLine: 'Front Left \u2014 Brake Pad \u2014 Worn.',
       ),
     );
     final checklist = _buildChecklist(
@@ -730,7 +742,8 @@ void main() {
     expect(find.text('Close'), findsOneWidget);
     expect(find.text('Save & next'), findsNothing);
     expect(find.text('Skip'), findsNothing);
-    expect(find.text('Worn pad'), findsOneWidget);
+    expect(find.byKey(const Key('item-sheet-report-line')), findsOneWidget);
+    expect(find.text('Front Left \u2014 Brake Pad \u2014 Worn.'), findsOneWidget);
     expect(find.text('40'), findsOneWidget);
   });
 
@@ -1360,44 +1373,138 @@ void main() {
     );
   });
 
-  testWidgets('notes EN/AR counter and minimum length validation', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+  testWidgets(
+    'no item-notes-* fields and report line updates when selections change',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    final item1 = _richItem(code: 'item-1', minNotes: 10);
-    final checklist = _buildChecklist(customItems: [item1]);
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        evidence: [
-          _evidence('PHOTO', 'ev-1'),
-          _evidence('PHOTO', 'ev-2'),
-          _evidence('VIDEO', 'ev-3'),
+      final item1 = _richItem(
+        code: 'item-1',
+        issueFields: const [
+          IssueField(
+            fieldCode: 'ISSUE_TYPE',
+            labelEn: 'Issue Type',
+            labelAr: 'نوع العطل',
+            inputType: 'SELECT',
+            optionSetCode: 'ISSUE_TYPE',
+            options: [
+              IssueOption(
+                code: 'WORN',
+                labelEn: 'Worn',
+                labelAr: 'متآكل',
+                sortOrder: 1,
+                labelKey: null,
+                label: 'Worn',
+              ),
+            ],
+            allowedOptionCodes: ['WORN'],
+            required: false,
+            requiredForStatuses: ['ATTENTION_RECOMMENDED', 'DEFECT_FOUND'],
+            minValue: null,
+            maxValue: null,
+            decimalPlaces: 0,
+            unitSetCode: null,
+            dependsOnFieldCode: null,
+            dependsOnValueCode: null,
+            allowMultiple: false,
+            allowFreeText: false,
+            sortOrder: 1,
+          ),
+          IssueField(
+            fieldCode: 'LOCATION',
+            labelEn: 'Location',
+            labelAr: 'الموقع',
+            inputType: 'SELECT',
+            optionSetCode: 'LOCATION',
+            options: [
+              IssueOption(
+                code: 'FRONT_LEFT',
+                labelEn: 'Front Left',
+                labelAr: 'أمامي يسار',
+                sortOrder: 1,
+                labelKey: null,
+                label: 'Front Left',
+              ),
+              IssueOption(
+                code: 'FRONT_RIGHT',
+                labelEn: 'Front Right',
+                labelAr: 'أمامي يمين',
+                sortOrder: 2,
+                labelKey: null,
+                label: 'Front Right',
+              ),
+            ],
+            allowedOptionCodes: ['FRONT_LEFT', 'FRONT_RIGHT'],
+            required: false,
+            requiredForStatuses: ['ATTENTION_RECOMMENDED', 'DEFECT_FOUND'],
+            minValue: null,
+            maxValue: null,
+            decimalPlaces: 0,
+            unitSetCode: null,
+            dependsOnFieldCode: null,
+            dependsOnValueCode: null,
+            allowMultiple: false,
+            allowFreeText: false,
+            sortOrder: 2,
+          ),
         ],
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      final checklist = _buildChecklist(customItems: [item1]);
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          evidence: [
+            _evidence('PHOTO', 'ev-1'),
+            _evidence('PHOTO', 'ev-2'),
+            _evidence('VIDEO', 'ev-3'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('item-notes-en')), findsOneWidget);
-    expect(find.byKey(const Key('item-notes-ar')), findsOneWidget);
-    expect(find.text('0/10'), findsOneWidget);
+      // Hidden for NO_ISSUE_OBSERVED and no free-text notes fields anywhere.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('item-notes-en')), findsNothing);
+      expect(find.byKey(const Key('item-notes-ar')), findsNothing);
+      expect(find.byKey(const Key('item-sheet-report-line')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('item-sheet-primary')));
-    await tester.pumpAndSettle();
+      // Select DEFECT_FOUND + ISSUE_TYPE + LOCATION -> report line appears and updates.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('item-notes-en')), findsNothing);
+      expect(find.byKey(const Key('item-notes-ar')), findsNothing);
 
-    expect(find.byKey(const Key('item-sheet-error-note')), findsOneWidget);
-  });
+      await tester.ensureVisible(find.text('Worn').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Worn').first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Front Left').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Front Left').first);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('item-sheet-report-line')), findsOneWidget);
+      expect(find.text('Front Left \u2014 Worn.'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Front Right').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Front Right').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Front Right \u2014 Worn.'), findsOneWidget);
+    },
+  );
 
   testWidgets('pre-answered item never auto-saves on mount', (tester) async {
     final api = _FakeApi();

@@ -50,6 +50,17 @@ const _enStrings = <String, String>{
   'technicianDocument': 'Document',
   'technicianNotes': 'Notes',
   'technicianNotesCount': '{done}/{required}',
+  'technicianReportLine': 'Report line',
+  'technicianReportLineHint': 'This is what the customer report will show.',
+  'technicianSegmentIssueType': 'Issue type',
+  'technicianSegmentLocation': 'Location',
+  'technicianSegmentComponent': 'Component',
+  'technicianSegmentCondition': 'Condition',
+  'technicianSegmentCause': 'Cause',
+  'technicianSegmentAction': 'Action',
+  'technicianSegmentUrgency': 'Urgency',
+  'technicianSegmentDtcCount': 'DTC count',
+  'technicianSegmentDtcCode': 'DTC code',
   'technicianResult': 'Result',
   'notChecked': 'Not checked',
   'technicianIssueFieldRequired': 'Select a result and required fields.',
@@ -110,6 +121,17 @@ const _arStrings = <String, String>{
   'technicianDocument': 'مستند',
   'technicianNotes': 'ملاحظات',
   'technicianNotesCount': '{done}/{required}',
+  'technicianReportLine': 'سطر التقرير',
+  'technicianReportLineHint': 'هذا ما سيظهر في تقرير العميل.',
+  'technicianSegmentIssueType': 'نوع العطل',
+  'technicianSegmentLocation': 'الموقع',
+  'technicianSegmentComponent': 'الجزء',
+  'technicianSegmentCondition': 'الحالة',
+  'technicianSegmentCause': 'السبب',
+  'technicianSegmentAction': 'الإجراء',
+  'technicianSegmentUrgency': 'الأولوية',
+  'technicianSegmentDtcCount': 'عدد رموز الأعطال',
+  'technicianSegmentDtcCode': 'رمز العطل',
   'technicianResult': 'النتيجة',
   'notChecked': 'غير مفحوص',
   'technicianIssueFieldRequired': 'اختر النتيجة والحقول المطلوبة.',
@@ -494,6 +516,239 @@ void main() {
       golden: 'goldens/item_sheet_390_error.png',
       checklist: null,
       checklistError: Exception('network'),
+    );
+  });
+
+  Checklist reportLineChecklist() {
+    final base = _checklist();
+    final updated = base.items
+        .map(
+          (item) => item.labelEn == 'Brake lines and hoses'
+              ? ChecklistItem(
+                  itemCode: item.itemCode,
+                  itemVersionId: item.itemVersionId,
+                  categoryCode: item.categoryCode,
+                  sortOrder: item.sortOrder,
+                  labelEn: item.labelEn,
+                  labelAr: item.labelAr,
+                  instructionEn: item.instructionEn,
+                  instructionAr: item.instructionAr,
+                  standardSpecEn: item.standardSpecEn,
+                  standardSpecAr: item.standardSpecAr,
+                  measurementUnit: item.measurementUnit,
+                  sensorTool: item.sensorTool,
+                  safetyCritical: item.safetyCritical,
+                  multiPoint: item.multiPoint,
+                  multiPointIndexes: item.multiPointIndexes,
+                  allowFreeTextNote: false,
+                  noteRequirement: item.noteRequirement,
+                  resultOptions: item.resultOptions,
+                  scoreBands: item.scoreBands,
+                  evidenceRules: item.evidenceRules,
+                  issueFields: const [
+                    IssueField(
+                      fieldCode: 'ISSUE_TYPE',
+                      labelEn: 'Issue Type',
+                      labelAr: 'نوع العطل',
+                      inputType: 'SELECT',
+                      optionSetCode: 'ISSUE_TYPE',
+                      options: [
+                        IssueOption(
+                          code: 'WORN',
+                          labelEn: 'Worn',
+                          labelAr: 'متآكل',
+                          sortOrder: 1,
+                          labelKey: null,
+                          label: 'Worn',
+                        ),
+                      ],
+                      allowedOptionCodes: ['WORN'],
+                      required: false,
+                      requiredForStatuses: ['ATTENTION_RECOMMENDED', 'DEFECT_FOUND'],
+                      minValue: null,
+                      maxValue: null,
+                      decimalPlaces: 0,
+                      unitSetCode: null,
+                      dependsOnFieldCode: null,
+                      dependsOnValueCode: null,
+                      allowMultiple: false,
+                      allowFreeText: false,
+                      sortOrder: 1,
+                    ),
+                    IssueField(
+                      fieldCode: 'LOCATION',
+                      labelEn: 'Location',
+                      labelAr: 'الموقع',
+                      inputType: 'SELECT',
+                      optionSetCode: 'LOCATION',
+                      options: [
+                        IssueOption(
+                          code: 'FRONT_LEFT',
+                          labelEn: 'Front Left',
+                          labelAr: 'أمامي يسار',
+                          sortOrder: 1,
+                          labelKey: null,
+                          label: 'Front Left',
+                        ),
+                      ],
+                      allowedOptionCodes: ['FRONT_LEFT'],
+                      required: false,
+                      requiredForStatuses: ['ATTENTION_RECOMMENDED', 'DEFECT_FOUND'],
+                      minValue: null,
+                      maxValue: null,
+                      decimalPlaces: 0,
+                      unitSetCode: null,
+                      dependsOnFieldCode: null,
+                      dependsOnValueCode: null,
+                      allowMultiple: false,
+                      allowFreeText: false,
+                      sortOrder: 2,
+                    ),
+                    IssueField(
+                      fieldCode: 'ACTION',
+                      labelEn: 'Recommended Action',
+                      labelAr: 'الإجراء الموصى به',
+                      inputType: 'SELECT',
+                      optionSetCode: 'ACTION',
+                      options: [
+                        IssueOption(
+                          code: 'REPLACE',
+                          labelEn: 'Replace',
+                          labelAr: 'استبدال',
+                          sortOrder: 1,
+                          labelKey: null,
+                          label: 'Replace',
+                        ),
+                      ],
+                      allowedOptionCodes: ['REPLACE'],
+                      required: false,
+                      requiredForStatuses: [],
+                      minValue: null,
+                      maxValue: null,
+                      decimalPlaces: 0,
+                      unitSetCode: null,
+                      dependsOnFieldCode: null,
+                      dependsOnValueCode: null,
+                      allowMultiple: false,
+                      allowFreeText: false,
+                      sortOrder: 6,
+                    ),
+                  ],
+                  measurementBands: item.measurementBands,
+                  assessment: Assessment(
+                    id: 'a-rl',
+                    itemCode: item.itemCode,
+                    itemVersionId: item.itemVersionId,
+                    resultCode: 'DEFECT_FOUND',
+                    severityCode: 'MAJOR',
+                    score: 45,
+                    suggestedResultCode: null,
+                    suggestedScore: null,
+                    bandResultCode: null,
+                    state: 'SAVED',
+                    clientRevision: 1,
+                    serverRevision: 1,
+                    notesEn: null,
+                    notesAr: null,
+                    reasonCode: null,
+                    version: 0,
+                    issueValues: const [
+                      IssueValue(
+                        fieldCode: 'LOCATION',
+                        valueIndex: null,
+                        optionValueCode: 'FRONT_LEFT',
+                        numericValue: null,
+                        unitCode: null,
+                        textValue: null,
+                      ),
+                      IssueValue(
+                        fieldCode: 'ISSUE_TYPE',
+                        valueIndex: null,
+                        optionValueCode: 'WORN',
+                        numericValue: null,
+                        unitCode: null,
+                        textValue: null,
+                      ),
+                      IssueValue(
+                        fieldCode: 'ACTION',
+                        valueIndex: null,
+                        optionValueCode: 'REPLACE',
+                        numericValue: null,
+                        unitCode: null,
+                        textValue: null,
+                      ),
+                    ],
+                    measurements: const [],
+                    evidence: const [],
+                  ),
+                )
+              : item,
+        )
+        .toList(growable: false);
+    return Checklist(
+      job: base.job,
+      pinned: base.pinned,
+      categories: base.categories,
+      items: updated,
+      progress: base.progress,
+      serverRevision: base.serverRevision,
+    );
+  }
+
+  Future<void> scrollToReportLine(WidgetTester tester) async {
+    final scrollable = find.byType(SingleChildScrollView).last;
+    await tester.drag(scrollable, const Offset(0, -520));
+    await tester.pumpAndSettle();
+    final target = find.byKey(const Key('item-sheet-report-line'));
+    if (target.evaluate().isNotEmpty) {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+    }
+  }
+
+  testWidgets('item_sheet_report_line_390', (tester) async {
+    await _pumpShot(
+      tester,
+      size: const Size(390, 844),
+      golden: 'goldens/item_sheet_report_line_390.png',
+      checklist: reportLineChecklist(),
+      evidence: [_photoEvidence('ev-1')],
+      afterOpen: scrollToReportLine,
+    );
+  });
+
+  testWidgets('item_sheet_report_line_1440', (tester) async {
+    await _pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      golden: 'goldens/item_sheet_report_line_1440.png',
+      checklist: reportLineChecklist(),
+      evidence: [_photoEvidence('ev-1')],
+      afterOpen: scrollToReportLine,
+    );
+  });
+
+  testWidgets('item_sheet_report_line_390_rtl', (tester) async {
+    await _pumpShot(
+      tester,
+      size: const Size(390, 844),
+      golden: 'goldens/item_sheet_report_line_390_rtl.png',
+      checklist: reportLineChecklist(),
+      evidence: [_photoEvidence('ev-1')],
+      locale: const Locale('ar'),
+      afterOpen: scrollToReportLine,
+    );
+  });
+
+  testWidgets('item_sheet_report_line_390_200', (tester) async {
+    await _pumpShot(
+      tester,
+      size: const Size(390, 844),
+      golden: 'goldens/item_sheet_report_line_390_200.png',
+      checklist: reportLineChecklist(),
+      evidence: [_photoEvidence('ev-1')],
+      textScale: 2.0,
+      afterOpen: scrollToReportLine,
     );
   });
 }

@@ -117,7 +117,8 @@ public record ReportSnapshot(
             String reasonText,
             List<String> evidenceIds,
             List<Measurement> measurements,
-            Integer score) {
+            Integer score,
+            String generatedNote) {
         public ItemSnapshot(
                 String stableCode,
                 String labelEn,
@@ -152,6 +153,46 @@ public record ReportSnapshot(
                     reasonText,
                     evidenceIds,
                     measurements,
+                    null,
+                    null);
+        }
+
+        public ItemSnapshot(
+                String stableCode,
+                String labelEn,
+                String labelAr,
+                String instructionEn,
+                String instructionAr,
+                String label,
+                String instruction,
+                String standardSpec,
+                String resultCode,
+                String severityCode,
+                String note,
+                String noteLanguage,
+                String reasonCode,
+                String reasonText,
+                List<String> evidenceIds,
+                List<Measurement> measurements,
+                Integer score) {
+            this(
+                    stableCode,
+                    labelEn,
+                    labelAr,
+                    instructionEn,
+                    instructionAr,
+                    label,
+                    instruction,
+                    standardSpec,
+                    resultCode,
+                    severityCode,
+                    note,
+                    noteLanguage,
+                    reasonCode,
+                    reasonText,
+                    evidenceIds,
+                    measurements,
+                    score,
                     null);
         }
 

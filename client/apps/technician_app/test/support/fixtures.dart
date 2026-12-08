@@ -164,7 +164,7 @@ ChecklistItem _itemFromSeed(_ItemSeed seed, int index) {
     multiPointIndexes: seed.multiPoint
         ? const <String>['L', 'R']
         : const <String>[],
-    allowFreeTextNote: true,
+    allowFreeTextNote: false,
     noteRequirement: seed.safetyCritical ? 'required' : null,
     resultOptions: const <String>['PASS', 'ADVISORY', 'FAIL', 'NA'],
     scoreBands: const <ScoreBand>[],

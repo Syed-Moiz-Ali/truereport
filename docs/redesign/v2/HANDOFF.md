@@ -6,7 +6,7 @@ The TrueReport Technician App (`client/apps/technician_app`) is the Flutter clie
 **Core Flow (5 steps):**
 1. **Sign In (`/signin`)**: Technician authenticates via email/password (`AuthController`), with offline notice and EN/AR language toggle.
 2. **Bay Home (`/jobs`)**: Paginated work queue grouped into Live, Later today, and Done today, with search and status filter sheet.
-3. **Inspection Hub (`/jobs/:id`) & Item Sheet (`/jobs/:id/items/:itemCode`)**: Vehicle cover photo gate, checklist sections, item pass/defect/severity/score/notes capture, source-only photo/video/document evidence capture, and dark-room photo markup.
+3. **Inspection Hub (`/jobs/:id`) & Item Sheet (`/jobs/:id/items/:itemCode`)**: Vehicle cover photo gate, checklist sections, item pass/defect/severity/score/structured-selections & generated report-line preview, source-only photo/video/document evidence capture, and dark-room photo markup.
 4. **Sign-Off Gate (`/jobs/:id/summary` -> `/signature` -> `/completed`)**: Server-owned score/grade/safety-cap gate with blocker deep links, customer signature capture, and handover receipt.
 5. **Outbox & Account (`/sync`, `/sync/conflicts/:id`, `/profile`, `/inbox`)**: Humanized offline outbox grouped by vehicle, side-by-side conflict resolution, technician pass card, language picker, and notification inbox.
 
@@ -85,8 +85,9 @@ flutter test test\profile\profile_shots_test.dart --update-goldens
 ## 7. Known Gaps & Owners (S3/S4 Only)
 1. **Conflict "Keep my version" (Backend + Sync Owner, S3)**: **Closed (J11)** — `POST /api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve` (`KEEP_LOCAL` / `USE_SERVER`) + client `"Keep my version"` re-applies `clientPayloadJson` (with queued `SyncOperation` fallback) over `serverRevision`, retries once on 409, and resolves the conflict.
 2. **Inbox Pagination (Backend Owner, S4)**: **Closed (J11)** — `GET /api/v1/technician/notifications/paged` returns `NotificationPageDto` (`items`, `page`, `size`, `total`, `totalPages`, `unread`); client `TechnicianInboxController` paginates (`Load more`), shares `unread` with Profile, and keeps flat `/notifications` unchanged.
-3. **`PitTheme.type` Extension Lookup (Client UI Owner, S4)**: `PitTheme.type` shadows `ThemeExtension.type`, so `Theme.of(context).extension<PitTheme>()` returns `null` and `context.pit` falls back to `PitTheme.from(Theme.of(this))`. Functional behaviour is unaffected; renaming `PitTheme.type` to `typography` in a future refactor will enable cached `extension<PitTheme>()` lookup.
-4. **Native Arabic Copy Review (Localization Owner, S4)**: All EN/AR keys are populated; native workshop Arabic review recommended prior to store release. Dark mode is intentionally absent per `DESIGN_CONTRACT.md` (only `photo_markup_page.dart` uses `FieldworkDark`).
+3. **Generated Report Line (J12)**: Technician notes are generated from structured selections (`FindingNoteComposer` + `finding_note.dart`); free text is intentionally absent; the report now shows the finding (`location/component/issue/action/urgency`). ES/FR report lines use English option labels until `OPTION_VALUE` translations are `REVIEWED` in the language module; re-issuing a report in another language keeps the original generated line.
+4. **`PitTheme.type` Extension Lookup (Client UI Owner, S4)**: `PitTheme.type` shadows `ThemeExtension.type`, so `Theme.of(context).extension<PitTheme>()` returns `null` and `context.pit` falls back to `PitTheme.from(Theme.of(this))`. Functional behaviour is unaffected; renaming `PitTheme.type` to `typography` in a future refactor will enable cached `extension<PitTheme>()` lookup.
+5. **Native Arabic Copy Review (Localization Owner, S4)**: All EN/AR keys are populated; native workshop Arabic review recommended prior to store release. Dark mode is intentionally absent per `DESIGN_CONTRACT.md` (only `photo_markup_page.dart` uses `FieldworkDark`).
 
 ---
 

@@ -13,6 +13,7 @@ import 'package:technician_app/src/features/inspection/evidence_capture_sheet.da
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart';
+import 'package:technician_app/src/features/inspection/finding_note.dart';
 import 'package:technician_app/src/features/inspection/item_sheet_view.dart';
 import 'package:technician_app/src/features/inspection/option_labels.dart';
 import 'package:technician_app/src/features/inspection/photo_markup_page.dart';
@@ -202,9 +203,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
   final _scrollController = ScrollController();
   final _score = TextEditingController();
   final _scoreFocus = FocusNode();
-  final _notesEn = TextEditingController();
-  final _notesEnFocus = FocusNode();
-  final _notesAr = TextEditingController();
   final Map<String?, TextEditingController> _measurements = {};
   final Map<String?, FocusNode> _measurementFocuses = {};
   final Map<String, Map<String?, String>> _optionValues = {};
@@ -251,10 +249,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     )..state.addListener(_onQueueChanged);
     _result = item.assessment?.resultCode;
     _score.text = item.assessment?.score?.toString() ?? '';
-    _notesEn.text = item.assessment?.notesEn ?? '';
-    _notesAr.text = item.assessment?.notesAr ?? '';
-    _notesEn.addListener(_onNotesChanged);
-    _notesAr.addListener(_onNotesChanged);
     for (final index in _measurementIndexes) {
       final controller = TextEditingController();
       final value = _assessmentMeasurement(index);
@@ -310,7 +304,7 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     _recomputeSuggestion(notify: false);
   }
 
-  void _onNotesChanged() {
+  void _onIssueTextChanged() {
     if (mounted) {
       setState(() {});
     }
@@ -329,11 +323,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     _scrollController.dispose();
     _score.dispose();
     _scoreFocus.dispose();
-    _notesEn.removeListener(_onNotesChanged);
-    _notesAr.removeListener(_onNotesChanged);
-    _notesEn.dispose();
-    _notesEnFocus.dispose();
-    _notesAr.dispose();
     for (final controller in _measurements.values) {
       controller.dispose();
     }
@@ -565,15 +554,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
   EvidenceRequirement get _evidenceRequirement =>
       EvidenceRequirement.forResult(item, _result);
 
-  bool get _notesValid {
-    final minNotes = _evidenceRequirement.minNotesChars;
-    if (!item.allowFreeTextNote || minNotes <= 0) {
-      return true;
-    }
-    return _notesEn.text.trim().length >= minNotes ||
-        _notesAr.text.trim().length >= minNotes;
-  }
-
   bool _evidenceSatisfied(List<Evidence> evidence) {
     final requirement = _evidenceRequirement;
     final photos = evidence.where((e) => e.isPhoto).length;
@@ -602,7 +582,7 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     if (_result == null || _result!.isEmpty) {
       return false;
     }
-    if (!_measurementsComplete || !_scoreValid || !_notesValid) {
+    if (!_measurementsComplete || !_scoreValid) {
       return false;
     }
     if (!_evidenceSatisfied(evidence)) {
@@ -670,15 +650,16 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
         }
       }
     }
-    if (!_notesValid) {
-      _notesEnFocus.requestFocus();
-    }
   }
 
   TextEditingController _controller(IssueField field, String? index) {
     return _fieldControllers
         .putIfAbsent(field.fieldCode, () => {})
-        .putIfAbsent(index, () => TextEditingController());
+        .putIfAbsent(index, () {
+          final ctrl = TextEditingController();
+          ctrl.addListener(_onIssueTextChanged);
+          return ctrl;
+        });
   }
 
   FocusNode _focusNodeFor(IssueField field, String? index) {
@@ -714,8 +695,8 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
       resultCode: _result!,
       score: _scoreValue,
       severityCode: _severityCode(),
-      notesEn: item.allowFreeTextNote ? _notesEn.text.trim() : null,
-      notesAr: item.allowFreeTextNote ? _notesAr.text.trim() : null,
+      notesEn: null,
+      notesAr: null,
       issueValues: _issueValues(),
       measurements: _measurementsPayload(),
     );
@@ -1211,8 +1192,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     final documents = evidence.where((value) => value.isDocument).length;
     final upload = _queue.state.value;
     final readOnly = widget.readOnly;
-    final minNotes = requirement.minNotesChars;
-    final showNotes = !readOnly && item.allowFreeTextNote;
 
     if (!readOnly &&
         !_saving &&
@@ -1431,6 +1410,11 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
             enabled: !_saving,
           ),
         ],
+        if (_composeCurrentReportLine(t, language) case final reportLine
+            when reportLine.isNotEmpty) ...[
+          SizedBox(height: pit.space.s16),
+          _reportLinePreview(t, language, reportLine),
+        ],
         SizedBox(height: pit.space.s20),
         evidenceZone,
         if (_result == 'DEFECT_FOUND' && photos > 0) ...[
@@ -1445,10 +1429,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
                     _openEvidence(firstPhoto);
                   },
           ),
-        ],
-        if (showNotes) ...[
-          SizedBox(height: pit.space.s20),
-          _notesZone(t, minNotes),
         ],
       ],
     ];
@@ -1478,58 +1458,144 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
     );
   }
 
-  Widget _notesZone(UiStrings t, int minNotes) {
-    final pit = context.pit;
-    final enLen = _notesEn.text.trim().length;
-    final arLen = _notesAr.text.trim().length;
-    final notesError = _showValidation && !_notesValid
-        ? t(TechnicianKeys.technicianNotesCount, {
-            'done': enLen,
-            'required': minNotes,
-          })
-        : null;
-    final counter = minNotes > 0
-        ? t(TechnicianKeys.technicianNotesCount, {
-            'done': enLen,
-            'required': minNotes,
-          })
-        : '$enLen';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                t(TechnicianKeys.technicianNotes),
-                style: pit.type.section,
+  Map<String, String> _segmentLabels(UiStrings t) => {
+    'ISSUE_TYPE': t(TechnicianKeys.technicianSegmentIssueType),
+    'LOCATION': t(TechnicianKeys.technicianSegmentLocation),
+    'COMPONENT': t(TechnicianKeys.technicianSegmentComponent),
+    'CONDITION': t(TechnicianKeys.technicianSegmentCondition),
+    'CAUSE': t(TechnicianKeys.technicianSegmentCause),
+    'ACTION': t(TechnicianKeys.technicianSegmentAction),
+    'URGENCY': t(TechnicianKeys.technicianSegmentUrgency),
+    'DTC_COUNT': t(TechnicianKeys.technicianSegmentDtcCount),
+    'DTC_CODE': t(TechnicianKeys.technicianSegmentDtcCode),
+  };
+
+  String _composeCurrentReportLine(UiStrings t, String language) {
+    final values = <FindingNoteValue>[];
+    for (final field in item.issueFields) {
+      if (field.fieldCode == 'MEASUREMENT' || field.fieldCode == 'SEVERITY') {
+        continue;
+      }
+      final options = _optionsFor(field);
+      for (final index in _indexesFor(field)) {
+        if (!_dependencySatisfied(field, index)) {
+          continue;
+        }
+        if (field.inputType == 'SELECT' && !field.allowMultiple) {
+          final code = _optionValues[field.fieldCode]?[index];
+          if (code != null && code.isNotEmpty) {
+            IssueOption? match;
+            for (final o in options) {
+              if (o.code == code) {
+                match = o;
+                break;
+              }
+            }
+            values.add(
+              FindingNoteValue(
+                fieldCode: field.fieldCode,
+                label: field.labelFor(language),
+                valueIndex: index,
+                optionCode: code,
+                optionLabel: match == null
+                    ? code
+                    : issueOptionLabel(t, match, language),
+                sortOrder: field.sortOrder,
               ),
+            );
+          }
+        } else if (field.inputType == 'MULTI_SELECT' ||
+            (field.inputType == 'SELECT' && field.allowMultiple)) {
+          final codes = _multiValues[field.fieldCode]?[index];
+          if (codes != null) {
+            for (final code in codes) {
+              IssueOption? match;
+              for (final o in options) {
+                if (o.code == code) {
+                  match = o;
+                  break;
+                }
+              }
+              values.add(
+                FindingNoteValue(
+                  fieldCode: field.fieldCode,
+                  label: field.labelFor(language),
+                  valueIndex: index,
+                  optionCode: code,
+                  optionLabel: match == null
+                      ? code
+                      : issueOptionLabel(t, match, language),
+                  sortOrder: field.sortOrder,
+                ),
+              );
+            }
+          }
+        } else if (field.inputType == 'NUMBER' || field.inputType == 'TEXT') {
+          final raw = _fieldControllers[field.fieldCode]?[index]?.text.trim();
+          if (raw != null && raw.isNotEmpty) {
+            values.add(
+              FindingNoteValue(
+                fieldCode: field.fieldCode,
+                label: field.labelFor(language),
+                valueIndex: index,
+                numericValue: field.inputType == 'NUMBER'
+                    ? num.tryParse(raw)
+                    : null,
+                textValue: field.inputType == 'TEXT' ? raw : null,
+                sortOrder: field.sortOrder,
+              ),
+            );
+          }
+        }
+      }
+    }
+    return composeFindingNote(
+      language: language,
+      resultCode: _result,
+      values: values,
+      standardLabels: _segmentLabels(t),
+    );
+  }
+
+  Widget _reportLinePreview(UiStrings t, String language, String line) {
+    final pit = context.pit;
+    final isAr = language == 'ar';
+    return Container(
+      key: const Key('item-sheet-report-line'),
+      padding: EdgeInsetsDirectional.symmetric(
+        horizontal: pit.space.s12,
+        vertical: pit.space.s12,
+      ),
+      decoration: BoxDecoration(
+        color: pit.colors.canvas,
+        borderRadius: BorderRadius.circular(PitTokens.radiusControl),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            t(TechnicianKeys.technicianReportLine),
+            style: pit.type.meta.copyWith(
+              color: pit.colors.ink2,
+              fontWeight: FontWeight.w600,
             ),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(counter, style: pit.type.meta),
+          ),
+          SizedBox(height: pit.space.s4),
+          Directionality(
+            textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+            child: Text(
+              line,
+              style: pit.type.bodySm.copyWith(color: pit.colors.ink),
             ),
-          ],
-        ),
-        SizedBox(height: pit.space.s12),
-        PitField(
-          key: const Key('item-notes-en'),
-          label: t(TechnicianKeys.technicianItemNotesEnglish),
-          controller: _notesEn,
-          focusNode: _notesEnFocus,
-          enabled: !_saving,
-          error: notesError,
-        ),
-        SizedBox(height: pit.space.s12),
-        PitField(
-          key: const Key('item-notes-ar'),
-          label: t(TechnicianKeys.technicianItemNotesArabic),
-          controller: _notesAr,
-          enabled: !_saving,
-          helper: '$arLen',
-        ),
-      ],
+          ),
+          SizedBox(height: pit.space.s4),
+          Text(
+            t(TechnicianKeys.technicianReportLineHint),
+            style: pit.type.meta.copyWith(color: pit.colors.ink3),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1615,6 +1681,10 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
       };
     }
     final resTone = _mapStatusTone(rawTone);
+    final serverLine = item.assessment?.reportLine?.trim() ?? '';
+    final reportLine = serverLine.isNotEmpty
+        ? serverLine
+        : _composeCurrentReportLine(t, language);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -1647,6 +1717,10 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
             ],
           ),
         ),
+        if (reportLine.isNotEmpty) ...[
+          SizedBox(height: pit.space.s12),
+          _reportLinePreview(t, language, reportLine),
+        ],
       ],
     );
   }
@@ -1762,20 +1836,6 @@ class _AssessmentSheetFormState extends ConsumerState<_AssessmentSheetForm> {
             ));
         }
       }
-    }
-    final notesEn = _notesEn.text.trim();
-    if (notesEn.isNotEmpty) {
-      values.add((
-        label: t(TechnicianKeys.technicianItemNotesEnglish),
-        value: notesEn,
-      ));
-    }
-    final notesAr = _notesAr.text.trim();
-    if (notesAr.isNotEmpty) {
-      values.add((
-        label: t(TechnicianKeys.technicianItemNotesArabic),
-        value: notesAr,
-      ));
     }
     return values;
   }

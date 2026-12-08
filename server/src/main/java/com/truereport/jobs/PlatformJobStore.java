@@ -1200,6 +1200,42 @@ public class PlatformJobStore {
             String unitCode, String resultCode, Integer score) {
     }
 
+    public record ReportIssueValueRow(
+            String itemCode, String fieldCode, String fieldId, String fieldLabelEn,
+            String optionValueId, String optionLabelEn, String valueIndex,
+            String optionValueCode, java.math.BigDecimal numericValue,
+            String unitCode, String textValue, int sortOrder) {
+    }
+
+    public List<ReportIssueValueRow> reportIssueValues(String jobId) {
+        return jdbc.query("""
+                SELECT a.item_code, iv.field_code, f.id AS field_id, f.label AS field_label_en,
+                       ov.id AS option_value_id, ov.label AS option_label_en,
+                       iv.value_index, iv.option_value_code, iv.numeric_value,
+                       iv.unit_code, iv.text_value, f.sort_order
+                FROM platform_assessment_issue_values iv
+                JOIN platform_assessments a ON a.id = iv.assessment_id
+                JOIN platform_issue_fields f ON f.item_version_id = a.item_version_id
+                                             AND f.field_code = iv.field_code
+                LEFT JOIN platform_option_values ov ON ov.option_set_id = f.option_set_id
+                                                    AND ov.code = iv.option_value_code
+                WHERE a.job_id = ?
+                ORDER BY a.item_code, f.sort_order, iv.sort_order, iv.field_code, iv.value_index
+                """, (rs, i) -> new ReportIssueValueRow(
+                rs.getString("item_code"),
+                rs.getString("field_code"),
+                rs.getString("field_id"),
+                rs.getString("field_label_en"),
+                rs.getString("option_value_id"),
+                rs.getString("option_label_en"),
+                rs.getString("value_index"),
+                rs.getString("option_value_code"),
+                rs.getBigDecimal("numeric_value"),
+                rs.getString("unit_code"),
+                rs.getString("text_value"),
+                rs.getInt("sort_order")), jobId);
+    }
+
     public List<MeasurementRow> reportMeasurements(String jobId, String itemCode) {
         return jdbc.query("""
                 SELECT m.field_code, m.value_index, m.numeric_value, m.unit_code,

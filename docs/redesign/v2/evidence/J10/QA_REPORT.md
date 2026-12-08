@@ -87,3 +87,4 @@ Variants: `EN`, `AR/RTL (390)`, `200% text (390)`, `1.5x (744)`, loading/empty/e
 ## 6. J11 Closure
 1. **Conflict "Keep my version" (S3)**: **Closed (J11)** — Server `POST /api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve` + client `"Keep my version"` action & tests (`TechnicianConflictResolveTest`, `sync_page_test.dart`, `docs/redesign/v2/evidence/J11/conflict-keep-mine-*.png`).
 2. **Inbox Pagination (S4)**: **Closed (J11)** — Server `GET /api/v1/technician/notifications/paged` + client `TechnicianInboxController` (`Load more`) & tests (`TechnicianNotificationPagedTest`, `notification_inbox_test.dart`, `docs/redesign/v2/evidence/J11/inbox-paged-*.png`).
+3. **Generated Report Line (J12)**: Technician notes are generated from structured selections; free text is intentionally absent; the report now shows the finding (`location/component/issue/action/urgency`). Evidence in `docs/redesign/v2/evidence/J12/`.

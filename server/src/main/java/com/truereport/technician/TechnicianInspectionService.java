@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.media.EvidenceContentInspector;
+import com.truereport.reports.FindingNoteComposer;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
@@ -211,7 +212,7 @@ public class TechnicianInspectionService {
         List<ChecklistItemDto> checklistItems = new ArrayList<>();
         for (ItemRow item : items) {
             checklistItems.add(checklistItem(item, assessments.get(item.itemCode()),
-                    configs.get(item.itemCode()), localization));
+                    configs.get(item.itemCode()), lang, localization));
         }
         int completed = (int) assessments.values().stream()
                 .filter(value -> value.resultCode() != null)
@@ -1245,7 +1246,7 @@ public class TechnicianInspectionService {
     }
 
     private ChecklistItemDto checklistItem(ItemRow item, AssessmentRow assessment,
-                                           ItemConfig config,
+                                           ItemConfig config, String language,
                                            ChecklistLocalization localization) {
         List<String> resultOptions = resultOptions(item.resultOptionsJson());
         List<ScoreBandDto> scoreBands = config.scoreBands().stream()
@@ -1271,7 +1272,8 @@ public class TechnicianInspectionService {
                 item.measurementUnit(), item.sensorTool(), item.safetyCritical(),
                 item.multiPoint(), multiPointIndexes, item.allowFreeTextNote(),
                 item.noteRequirement(), resultOptions, scoreBands, evidenceRules, issueFields,
-                bands, assessment == null ? null : assessmentDtoForItem(item, assessment, config),
+                bands, assessment == null ? null
+                        : assessmentDtoForItem(item, assessment, config, language, localization),
                 localization.label(item.itemVersionId(), item.labelEn()),
                 localization.instruction(item.itemVersionId(), item.instructionEn()),
                 localization.standardSpec(item.itemVersionId(), item.standardSpecEn()));
@@ -1309,21 +1311,71 @@ public class TechnicianInspectionService {
     }
 
     private AssessmentDto assessmentDtoForItem(ItemRow item, AssessmentRow assessment,
-                                               ItemConfig config) {
+                                               ItemConfig config, String language,
+                                               ChecklistLocalization localization) {
+        List<IssueValueRow> ivRows = store.issueValues(assessment.id());
+        List<IssueValueDto> ivDtos = ivRows.stream().map(this::issueValueDto).toList();
+        String reportLine = composeReportLine(
+                language, assessment.resultCode(), config, localization, ivRows);
         return new AssessmentDto(assessment.id(), assessment.itemCode(),
                 assessment.itemVersionId(), assessment.resultCode(), assessment.severityCode(),
                 assessment.score(), assessment.suggestedResultCode(), assessment.suggestedScore(),
                 assessment.suggestedResultCode(), assessment.state(), assessment.clientRevision(),
                 assessment.serverRevision(), assessment.notesEn(), assessment.notesAr(),
                 assessment.reasonCode(), assessment.version(),
-                issueValues(assessment.id()),
+                ivDtos,
                 store.measurements(assessment.id()).stream().map(this::measurementDto).toList(),
                 store.evidence(assessment.jobId(), item.itemCode()).stream()
-                        .map(this::evidenceDto).toList());
+                        .map(this::evidenceDto).toList(),
+                reportLine);
     }
 
     private AssessmentDto assessmentDto(JobRow job, AssessmentRow assessment, ItemConfig config) {
-        return assessmentDtoForItem(config.item(), assessment, config);
+        String lang = languageContext.activeLanguage();
+        ChecklistLocalization localization = checklistLocalization(
+                List.of(config.item()), Map.of(config.item().itemCode(), config), lang);
+        return assessmentDtoForItem(config.item(), assessment, config, lang, localization);
+    }
+
+    private String composeReportLine(String language, String resultCode, ItemConfig config,
+                                     ChecklistLocalization localization,
+                                     List<IssueValueRow> ivRows) {
+        if (ivRows.isEmpty()) {
+            return "";
+        }
+        Map<String, IssueFieldDef> fieldsByCode = new LinkedHashMap<>();
+        for (IssueFieldDef def : config.issueFields()) {
+            fieldsByCode.put(def.row().fieldCode(), def);
+        }
+        List<FindingNoteComposer.NoteValue> noteValues = new ArrayList<>();
+        for (IssueValueRow iv : ivRows) {
+            IssueFieldDef def = fieldsByCode.get(iv.fieldCode());
+            String fieldLabel = def == null ? iv.fieldCode() : def.row().labelEn();
+            int sortOrder = def == null ? iv.sortOrder() : def.row().sortOrder();
+            String optionLabel = null;
+            if (def != null && iv.optionValueCode() != null) {
+                for (OptionRow opt : def.options()) {
+                    if (iv.optionValueCode().equals(opt.code())) {
+                        String localized = localization.optionLabel(opt.id(), opt.labelEn());
+                        optionLabel = (localized == null || localized.isBlank())
+                                ? opt.labelEn()
+                                : localized;
+                        break;
+                    }
+                }
+            }
+            noteValues.add(new FindingNoteComposer.NoteValue(
+                    iv.fieldCode(),
+                    fieldLabel,
+                    iv.valueIndex(),
+                    iv.optionValueCode(),
+                    optionLabel,
+                    iv.numericValue(),
+                    iv.unitCode(),
+                    iv.textValue(),
+                    sortOrder));
+        }
+        return FindingNoteComposer.compose(language, resultCode, noteValues);
     }
 
     private List<IssueValueDto> issueValues(String assessmentId) {

@@ -1961,9 +1961,6 @@ abstract final class TechnicianKeys {
     'technicianNotProvided',
   );
   static const technicianNotes = UiMessageKey.technician('technicianNotes');
-  static const technicianNotesCount = UiMessageKey.technician(
-    'technicianNotesCount',
-  );
   static const technicianNotesHint = UiMessageKey.technician(
     'technicianNotesHint',
   );
@@ -2982,12 +2979,6 @@ abstract final class TechnicianKeys {
   static const technicianItemScore = UiMessageKey.technician(
     'technicianItemScore',
   );
-  static const technicianItemNotesEnglish = UiMessageKey.technician(
-    'technicianItemNotesEnglish',
-  );
-  static const technicianItemNotesArabic = UiMessageKey.technician(
-    'technicianItemNotesArabic',
-  );
   static const technicianItemEvidenceTitle = UiMessageKey.technician(
     'technicianItemEvidenceTitle',
   );
@@ -3273,5 +3264,38 @@ abstract final class TechnicianKeys {
   );
   static const technicianCompletedErrorBody = UiMessageKey.technician(
     'technicianCompletedErrorBody',
+  );
+  static const technicianReportLine = UiMessageKey.technician(
+    'technicianReportLine',
+  );
+  static const technicianReportLineHint = UiMessageKey.technician(
+    'technicianReportLineHint',
+  );
+  static const technicianSegmentIssueType = UiMessageKey.technician(
+    'technicianSegmentIssueType',
+  );
+  static const technicianSegmentLocation = UiMessageKey.technician(
+    'technicianSegmentLocation',
+  );
+  static const technicianSegmentComponent = UiMessageKey.technician(
+    'technicianSegmentComponent',
+  );
+  static const technicianSegmentCondition = UiMessageKey.technician(
+    'technicianSegmentCondition',
+  );
+  static const technicianSegmentCause = UiMessageKey.technician(
+    'technicianSegmentCause',
+  );
+  static const technicianSegmentAction = UiMessageKey.technician(
+    'technicianSegmentAction',
+  );
+  static const technicianSegmentUrgency = UiMessageKey.technician(
+    'technicianSegmentUrgency',
+  );
+  static const technicianSegmentDtcCount = UiMessageKey.technician(
+    'technicianSegmentDtcCount',
+  );
+  static const technicianSegmentDtcCode = UiMessageKey.technician(
+    'technicianSegmentDtcCode',
   );
 }

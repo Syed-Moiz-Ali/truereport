@@ -141,4 +141,75 @@ class PublicReportPdfRenderTest {
             Files.writeString(out, arabic, StandardCharsets.UTF_8);
         }
     }
+
+    @Test
+    void publicPdfRendersGeneratedFindingNoteInEnglishAndArabic() throws Exception {
+        String enNote = FindingNoteComposer.compose("en", "DEFECT_FOUND", List.of(
+                new FindingNoteComposer.NoteValue("ISSUE_TYPE", "Issue Type", null, "WORN", "Worn", null, null, null, 1),
+                new FindingNoteComposer.NoteValue("LOCATION", "Location", null, "FRONT_LEFT", "Front Left", null, null, null, 2),
+                new FindingNoteComposer.NoteValue("COMPONENT", "Component", null, "BRAKE_PAD", "Brake Pad", null, null, null, 3),
+                new FindingNoteComposer.NoteValue("ACTION", "Recommended Action", null, "REPLACE", "Replace", null, null, null, 6),
+                new FindingNoteComposer.NoteValue("URGENCY", "Urgency", null, "IMMEDIATE", "Immediate", null, null, null, 7)
+        ));
+        String arNote = FindingNoteComposer.compose("ar", "DEFECT_FOUND", List.of(
+                new FindingNoteComposer.NoteValue("ISSUE_TYPE", "نوع المشكلة", null, "WORN", "متآكل", null, null, null, 1),
+                new FindingNoteComposer.NoteValue("LOCATION", "الموقع", null, "FRONT_LEFT", "أمامي يسار", null, null, null, 2),
+                new FindingNoteComposer.NoteValue("COMPONENT", "الجزء", null, "BRAKE_PAD", "فحمات الفرامل", null, null, null, 3),
+                new FindingNoteComposer.NoteValue("ACTION", "الإجراء الموصى به", null, "REPLACE", "استبدال", null, null, null, 6),
+                new FindingNoteComposer.NoteValue("URGENCY", "الأولوية", null, "IMMEDIATE", "فوري", null, null, null, 7)
+        ));
+
+        String enHtml = renderHtml(fixtureWithGeneratedNote("en", "Front Brake Pads", enNote));
+        if (System.getProperty("pdf.preview.finding.en") != null) {
+            Path out = Path.of(System.getProperty("pdf.preview.finding.en"));
+            Files.createDirectories(out.getParent());
+            Files.writeString(out, enHtml, StandardCharsets.UTF_8);
+        }
+        assertTrue(enHtml.contains(enNote), "EN generated note rendered");
+        assertTrue(enHtml.contains("lang=\"en\""), "EN note lang");
+        assertTrue(enHtml.contains("dir=\"ltr\""), "EN note dir");
+
+        String arHtml = renderHtml(fixtureWithGeneratedNote("ar", "فحمات الفرامل الأمامية", arNote));
+        if (System.getProperty("pdf.preview.finding.ar") != null) {
+            Path out = Path.of(System.getProperty("pdf.preview.finding.ar"));
+            Files.createDirectories(out.getParent());
+            Files.writeString(out, arHtml, StandardCharsets.UTF_8);
+        }
+        assertTrue(arHtml.contains(arNote), "AR generated note rendered");
+        assertTrue(arHtml.contains("lang=\"ar\""), "AR note lang");
+        assertTrue(arHtml.contains("dir=\"rtl\""), "AR note dir");
+    }
+
+    private Fixture fixtureWithGeneratedNote(String uiLanguage, String label, String generatedNote) throws Exception {
+        UUID photo = UUID.randomUUID();
+        ReportSnapshot.ItemSnapshot item = new ReportSnapshot.ItemSnapshot(
+                "BRK-PAD-01", label, null, null, null, label, "", "",
+                "DEFECT_FOUND", "SAFETY_CRITICAL", "", uiLanguage, null, "",
+                List.of(photo.toString()), List.of(), 38, generatedNote);
+        ReportSnapshot.Category category = new ReportSnapshot.Category(
+                "ar".equals(uiLanguage) ? "الفرامل" : "Brakes", null,
+                "ar".equals(uiLanguage) ? "الفرامل" : "Brakes", List.of(item));
+        ReportSnapshot snapshot = new ReportSnapshot(
+                "PDF-J12-01", 2, "2026-12-08T10:00:00", "2026-12-08T10:30:00",
+                new ReportSnapshot.Vehicle("Toyota", "Yaris", 2022, "***KDE1",
+                        10000, "KM", "SUV", "AUTOMATIC", "PETROL"),
+                new ReportSnapshot.Inspection("FULL", 2, "2026-12-08T10:00:00"),
+                new ReportSnapshot.Workshop("TrueReport Workshop", "Main"),
+                new ReportSnapshot.Technician("QA Technician"),
+                "QA Customer", new ReportSnapshot.Coverage(1, 1, 1, 0, 0, 0),
+                new ReportSnapshot.Summary(1, 1, 0, 100.0),
+                38, "D", false, null, List.of(item), List.of(category),
+                List.of(), List.of("Limitation"), "Disclaimer", "hash", uiLanguage);
+        ReportVersion version = new ReportVersion(UUID.randomUUID(), UUID.randomUUID(), 2,
+                "PDF-J12-01", new byte[]{1, 2}, JSON.writeValueAsString(snapshot),
+                new byte[]{3}, LocalDateTime.of(2026, 12, 8, 10, 0));
+        EvidenceDerivative derivative = new EvidenceDerivative(
+                UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), photo,
+                "PUBLIC_FULL", "photo-key", SVG.getBytes(StandardCharsets.UTF_8),
+                "image/svg+xml", (long) SVG.length(), 40, 30);
+        Map<String, Object> page = new ReportViewMapper(JSON)
+                .publicPage(version, List.of(derivative), null, uiLanguage, true,
+                        "tok", null, null);
+        return new Fixture(page, List.of(derivative));
+    }
 }

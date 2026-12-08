@@ -12,8 +12,10 @@ import com.truereport.jobs.PlatformJobStore.JobRow;
 import com.truereport.jobs.PlatformJobStore.LinkRow;
 import com.truereport.jobs.PlatformJobStore.QualityRow;
 import com.truereport.jobs.PlatformJobStore.ReportCountsRow;
+import com.truereport.jobs.PlatformJobStore.ReportIssueValueRow;
 import com.truereport.jobs.PlatformJobStore.ReportItemRow;
 import com.truereport.jobs.PlatformJobStore.ReportVersionRow;
+import com.truereport.reports.FindingNoteComposer;
 import com.truereport.jobs.PlatformJobStore.ResultRow;
 import com.truereport.jobs.PlatformJobStore.TemplateItemRow;
 import com.truereport.jobs.PlatformJobStore.TemplateVersionRow;
@@ -2220,6 +2222,26 @@ public class WorkshopJobAdminService {
             JobRow job, Evaluation evaluation, ScoreResult score, int reportVersionNo) {
         String language = reportLanguage(job);
         List<ReportItemRow> rows = store.reportItems(job.id());
+        List<ReportIssueValueRow> allIssueValues = store.reportIssueValues(job.id());
+        Map<String, List<ReportIssueValueRow>> issueValuesByItem = new LinkedHashMap<>();
+        Map<String, Map<String, String>> fieldEnglish = new LinkedHashMap<>();
+        Map<String, Map<String, String>> optionEnglish = new LinkedHashMap<>();
+        for (ReportIssueValueRow iv : allIssueValues) {
+            issueValuesByItem.computeIfAbsent(iv.itemCode(), ignored -> new ArrayList<>()).add(iv);
+            if (iv.fieldId() != null && iv.fieldLabelEn() != null) {
+                fieldEnglish.put(iv.fieldId(), Map.of("label", iv.fieldLabelEn()));
+            }
+            if (iv.optionValueId() != null && iv.optionLabelEn() != null) {
+                optionEnglish.put(iv.optionValueId(), Map.of("label", iv.optionLabelEn()));
+            }
+        }
+        Map<String, Map<String, String>> localizedFields = fieldEnglish.isEmpty()
+                ? Map.of()
+                : contentTranslations.resolveMany("ISSUE_FIELD", fieldEnglish, language);
+        Map<String, Map<String, String>> localizedOptions = optionEnglish.isEmpty()
+                ? Map.of()
+                : contentTranslations.resolveMany("OPTION_VALUE", optionEnglish, language);
+
         Map<String, List<ReportItemRow>> grouped = new LinkedHashMap<>();
         for (ReportItemRow row : rows) {
             grouped.computeIfAbsent(row.categoryEn(), ignored -> new ArrayList<>()).add(row);
@@ -2245,10 +2267,49 @@ public class WorkshopJobAdminService {
                 item.put("instructionAr", row.instructionAr());
                 item.put("severityCode", row.severityCode());
                 boolean arabicNote = "ar".equals(language) && !isBlank(row.notesAr());
+                String legacyNote = arabicNote ? row.notesAr() : row.notesEn() == null ? "" : row.notesEn();
+                List<ReportIssueValueRow> rawIssueValues =
+                        issueValuesByItem.getOrDefault(row.itemCode(), List.of());
+                List<Map<String, Object>> issueValueMaps = new ArrayList<>();
+                List<FindingNoteComposer.NoteValue> noteValues = new ArrayList<>();
+                for (ReportIssueValueRow iv : rawIssueValues) {
+                    Map<String, Object> ivMap = new LinkedHashMap<>();
+                    ivMap.put("fieldCode", iv.fieldCode());
+                    ivMap.put("valueIndex", iv.valueIndex());
+                    ivMap.put("optionValueCode", iv.optionValueCode());
+                    ivMap.put("numericValue", iv.numericValue());
+                    ivMap.put("unitCode", iv.unitCode());
+                    ivMap.put("textValue", iv.textValue());
+                    issueValueMaps.add(ivMap);
+
+                    String fieldLabel = iv.fieldId() == null ? iv.fieldLabelEn()
+                            : localizedFields.getOrDefault(iv.fieldId(), Map.of())
+                                    .getOrDefault("label", iv.fieldLabelEn());
+                    String optionLabel = iv.optionValueId() == null ? iv.optionLabelEn()
+                            : localizedOptions.getOrDefault(iv.optionValueId(), Map.of())
+                                    .getOrDefault("label", iv.optionLabelEn());
+                    noteValues.add(new FindingNoteComposer.NoteValue(
+                            iv.fieldCode(),
+                            fieldLabel,
+                            iv.valueIndex(),
+                            iv.optionValueCode(),
+                            optionLabel,
+                            iv.numericValue(),
+                            iv.unitCode(),
+                            iv.textValue(),
+                            iv.sortOrder()));
+                }
+                String generatedNote = isBlank(legacyNote)
+                        ? FindingNoteComposer.compose(language, row.resultCode(), noteValues)
+                        : "";
+                item.put("note", legacyNote);
+                item.put("generatedNote", generatedNote);
                 item.put(
-                        "note",
-                        arabicNote ? row.notesAr() : row.notesEn() == null ? "" : row.notesEn());
-                item.put("noteLanguage", arabicNote ? "ar" : "en");
+                        "noteLanguage",
+                        isBlank(legacyNote) && !generatedNote.isBlank()
+                                ? language
+                                : (arabicNote ? "ar" : "en"));
+                item.put("issueValues", issueValueMaps);
                 item.put("reasonCode", row.reasonCode() == null ? "" : row.reasonCode());
                 item.put("reasonText", row.reasonCode() == null ? "" : row.reasonCode());
                 item.put("evidenceIds", store.reportEvidenceIds(job.id(), row.itemCode()));

@@ -147,7 +147,7 @@ Checklist itemSheetChecklist({
     safetyCritical: true,
     multiPoint: false,
     multiPointIndexes: const [],
-    allowFreeTextNote: true,
+    allowFreeTextNote: false,
     noteRequirement: 'OPTIONAL',
     evidenceRules: [
       EvidenceRule(

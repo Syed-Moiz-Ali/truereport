@@ -85,7 +85,8 @@ public class ReportSnapshotBuilder {
                     result, text(assessment, "severityCode"), sanitize(text(assessment, "note"), root),
                     text(assessment, "noteLanguage"), text(assessment, "reasonCode"),
                     sanitize(text(assessment, "reasonText"), root), List.copyOf(evidenceIds),
-                    List.copyOf(measurements));
+                    List.copyOf(measurements), null,
+                    sanitize(text(assessment, "generatedNote"), root));
             items.add(item);
             if (result.equals("NOT_CHECKED")) {
                 notCheckedCount++;
