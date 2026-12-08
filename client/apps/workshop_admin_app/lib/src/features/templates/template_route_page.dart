@@ -10,7 +10,7 @@ import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
 import 'package:workshop_admin_app/src/features/templates/template_selected_item.dart';
-import 'package:workshop_admin_app/src/features/templates/template_version_page.dart';
+import 'package:workshop_admin_app/src/features/templates/template_version_view_page.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/shared/translation_issue_dialog.dart';
 

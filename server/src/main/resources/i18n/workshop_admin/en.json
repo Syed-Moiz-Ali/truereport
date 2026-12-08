@@ -1444,5 +1444,12 @@
   "staffAccess": "Access",
   "staffCredentials": "Credentials",
   "staffLifecycle": "Lifecycle",
-  "staffSelfNote": "You cannot deactivate your own account."
+  "staffSelfNote": "You cannot deactivate your own account.",
+  "templatesTitle": "Templates",
+  "templatesCountSummary": "{workshop} workshop · {platform} platform",
+  "templatesScopeWorkshop": "Workshop",
+  "templatesScopePlatform": "Platform",
+  "templatesNoResults": "No templates match these filters",
+  "templatesVersionTitle": "Version {version}",
+  "templatesVersionItems": "{categories} categories · {items} items"
 }

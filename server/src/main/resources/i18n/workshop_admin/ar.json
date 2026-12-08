@@ -1431,5 +1431,12 @@
   "staffAccess": "الصلاحيات",
   "staffCredentials": "بيانات الدخول",
   "staffLifecycle": "حالة الحساب",
-  "staffSelfNote": "لا يمكنك تعطيل حسابك الشخصي."
+  "staffSelfNote": "لا يمكنك تعطيل حسابك الشخصي.",
+  "templatesTitle": "القوالب",
+  "templatesCountSummary": "{workshop} للورشة · {platform} للمنصة",
+  "templatesScopeWorkshop": "الورشة",
+  "templatesScopePlatform": "المنصة",
+  "templatesNoResults": "لا توجد قوالب تطابق هذه الفلاتر",
+  "templatesVersionTitle": "الإصدار {version}",
+  "templatesVersionItems": "{categories} فئات · {items} عناصر"
 }

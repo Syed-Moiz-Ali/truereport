@@ -98,3 +98,10 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `staffCredentials` | `Credentials` | `بيانات الدخول` | `Credenciales` | `Identifiants` |
 | `staffLifecycle` | `Lifecycle` | `حالة الحساب` | `Ciclo de vida` | `Cycle de vie` |
 | `staffSelfNote` | `You cannot deactivate your own account.` | `لا يمكنك تعطيل حسابك الشخصي.` | `No puedes desactivar tu propia cuenta.` | `Vous ne pouvez pas désactiver votre propre compte.` |
+| `templatesTitle` | `Templates` | `القوالب` | `Plantillas` | `Modèles` |
+| `templatesCountSummary` | `{workshop} workshop · {platform} platform` | `{workshop} للورشة · {platform} للمنصة` | `{workshop} del taller · {platform} de la plataforma` | `{workshop} atelier · {platform} plateforme` |
+| `templatesScopeWorkshop` | `Workshop` | `الورشة` | `Taller` | `Atelier` |
+| `templatesScopePlatform` | `Platform` | `المنصة` | `Plataforma` | `Plateforme` |
+| `templatesNoResults` | `No templates match these filters` | `لا توجد قوالب تطابق هذه الفلاتر` | `Ninguna plantilla coincide con estos filtros` | `Aucun modèle ne correspond à ces filtres` |
+| `templatesVersionTitle` | `Version {version}` | `الإصدار {version}` | `Versión {version}` | `Version {version}` |
+| `templatesVersionItems` | `{categories} categories · {items} items` | `{categories} فئات · {items} عناصر` | `{categories} categorías · {items} éléments` | `{categories} catégories · {items} éléments` |

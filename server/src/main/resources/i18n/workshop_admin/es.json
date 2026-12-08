@@ -1392,5 +1392,12 @@
   "staffAccess": "Acceso",
   "staffCredentials": "Credenciales",
   "staffLifecycle": "Ciclo de vida",
-  "staffSelfNote": "No puedes desactivar tu propia cuenta."
+  "staffSelfNote": "No puedes desactivar tu propia cuenta.",
+  "templatesTitle": "Plantillas",
+  "templatesCountSummary": "{workshop} del taller · {platform} de la plataforma",
+  "templatesScopeWorkshop": "Taller",
+  "templatesScopePlatform": "Plataforma",
+  "templatesNoResults": "Ninguna plantilla coincide con estos filtros",
+  "templatesVersionTitle": "Versión {version}",
+  "templatesVersionItems": "{categories} categorías · {items} elementos"
 }

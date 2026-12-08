@@ -2964,4 +2964,23 @@ abstract final class WorkshopAdminKeys {
   );
   static const staffLifecycle = UiMessageKey.workshopAdmin('staffLifecycle');
   static const staffSelfNote = UiMessageKey.workshopAdmin('staffSelfNote');
+  static const templatesTitle = UiMessageKey.workshopAdmin('templatesTitle');
+  static const templatesCountSummary = UiMessageKey.workshopAdmin(
+    'templatesCountSummary',
+  );
+  static const templatesScopeWorkshop = UiMessageKey.workshopAdmin(
+    'templatesScopeWorkshop',
+  );
+  static const templatesScopePlatform = UiMessageKey.workshopAdmin(
+    'templatesScopePlatform',
+  );
+  static const templatesNoResults = UiMessageKey.workshopAdmin(
+    'templatesNoResults',
+  );
+  static const templatesVersionTitle = UiMessageKey.workshopAdmin(
+    'templatesVersionTitle',
+  );
+  static const templatesVersionItems = UiMessageKey.workshopAdmin(
+    'templatesVersionItems',
+  );
 }

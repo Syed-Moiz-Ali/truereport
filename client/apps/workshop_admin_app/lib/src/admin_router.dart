@@ -19,6 +19,7 @@ import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.
 import 'package:workshop_admin_app/src/features/staff/staff_create_form_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_dossier_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
+import 'package:workshop_admin_app/src/features/templates/template_version_view_page.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
 
 /// Notifies GoRouter to re-run `redirect` when auth state changes.
@@ -205,7 +206,23 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/workshop/templates',
-            builder: (context, state) => const TemplatesTab(),
+            builder: (context, state) {
+              final qp = state.uri.queryParameters;
+              return TemplatesTab(
+                initialQuery: qp['q'] ?? '',
+                initialStatus: qp['status'] ?? '',
+                initialScope: qp['scope'] ?? '',
+              );
+            },
+            routes: [
+              GoRoute(
+                path: ':id/versions/:versionId',
+                builder: (context, state) => TemplateVersionPage(
+                  templateId: state.pathParameters['id'] ?? '',
+                  versionId: state.pathParameters['versionId'] ?? '',
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: '/workshop/settings',

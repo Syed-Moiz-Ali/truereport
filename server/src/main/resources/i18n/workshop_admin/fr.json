@@ -1390,5 +1390,12 @@
   "staffAccess": "Accès",
   "staffCredentials": "Identifiants",
   "staffLifecycle": "Cycle de vie",
-  "staffSelfNote": "Vous ne pouvez pas désactiver votre propre compte."
+  "staffSelfNote": "Vous ne pouvez pas désactiver votre propre compte.",
+  "templatesTitle": "Modèles",
+  "templatesCountSummary": "{workshop} atelier · {platform} plateforme",
+  "templatesScopeWorkshop": "Atelier",
+  "templatesScopePlatform": "Plateforme",
+  "templatesNoResults": "Aucun modèle ne correspond à ces filtres",
+  "templatesVersionTitle": "Version {version}",
+  "templatesVersionItems": "{categories} catégories · {items} éléments"
 }
