@@ -56,6 +56,10 @@ const Map<String, String> _en = <String, String>{
   'templateBuilderReadOnly': 'Platform template — clone to edit',
   'templateBuilderVersions': 'Versions',
   'templateBuilderPublishConfirm': 'Publish this template?',
+  'templatesResultOne': '{count} result',
+  'templatesResultMany': '{count} results',
+  'templatesVersionCurrent': 'Current',
+  'templatesSelectedOf': 'Selected {selected} of {total}',
   'templateName': 'Template name',
   'templateDescription': 'Description',
   'serviceType': 'Service type',
@@ -383,6 +387,11 @@ void main() {
         child: const TemplateBuilderPage(),
       );
 
+      // Categories header reads Selected 0 of 2 initially; item meta has "results".
+      expect(find.text('Selected \u20660\u2069 of \u20662\u2069'), findsOneWidget);
+      expect(find.textContaining('2\u2069 results · Evidence:'), findsAtLeastNWidgets(1));
+      expect(find.textContaining('2 · Evidence:'), findsNothing);
+
       // Submit with empty name -> shows Required, does not call API.
       await tester.tap(find.byKey(const Key('builder-primary')));
       await tester.pumpAndSettle();
@@ -647,6 +656,19 @@ void main() {
       await tester.tap(find.byKey(const Key('template-tpl-1')));
       await tester.pumpAndSettle();
       expect(find.byType(TemplateBuilderPage), findsOneWidget);
+
+      // Versions row shows Current once, Published once, and yMMMd date (not numeric-only).
+      final versionRow = find.byKey(const Key('builder-version-ver-1'));
+      expect(
+        find.descendant(of: versionRow, matching: find.text('Current')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: versionRow, matching: find.text('Published')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Dec 8, 2026'), findsOneWidget);
+      expect(find.textContaining('12/8/2026'), findsNothing);
 
       // Tap version -> version view -> back returns to builder
       await tester.ensureVisible(find.byKey(const Key('builder-version-ver-1')));

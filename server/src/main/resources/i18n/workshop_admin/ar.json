@@ -1462,5 +1462,9 @@
   "templateBuilderNoItems": "لم يتم تحديد عناصر",
   "templateBuilderReadOnly": "قالب المنصة — انسخ للتعديل",
   "templateBuilderVersions": "الإصدارات",
-  "templateBuilderPublishConfirm": "هل تريد نشر هذا القالب؟"
+  "templateBuilderPublishConfirm": "هل تريد نشر هذا القالب؟",
+  "templatesResultOne": "{count} نتيجة",
+  "templatesResultMany": "{count} نتائج",
+  "templatesVersionCurrent": "الحالي",
+  "templatesSelectedOf": "المحدد {selected} من {total}"
 }

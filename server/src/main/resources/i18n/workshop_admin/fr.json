@@ -1421,5 +1421,9 @@
   "templateBuilderNoItems": "Aucun élément sélectionné",
   "templateBuilderReadOnly": "Modèle de plateforme — cloner pour modifier",
   "templateBuilderVersions": "Versions",
-  "templateBuilderPublishConfirm": "Publier ce modèle ?"
+  "templateBuilderPublishConfirm": "Publier ce modèle ?",
+  "templatesResultOne": "{count} résultat",
+  "templatesResultMany": "{count} résultats",
+  "templatesVersionCurrent": "Actuel",
+  "templatesSelectedOf": "Sélectionnées {selected} sur {total}"
 }

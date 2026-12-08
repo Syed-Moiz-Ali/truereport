@@ -3051,4 +3051,16 @@ abstract final class WorkshopAdminKeys {
   static const templateBuilderPublishConfirm = UiMessageKey.workshopAdmin(
     'templateBuilderPublishConfirm',
   );
+  static const templatesResultOne = UiMessageKey.workshopAdmin(
+    'templatesResultOne',
+  );
+  static const templatesResultMany = UiMessageKey.workshopAdmin(
+    'templatesResultMany',
+  );
+  static const templatesVersionCurrent = UiMessageKey.workshopAdmin(
+    'templatesVersionCurrent',
+  );
+  static const templatesSelectedOf = UiMessageKey.workshopAdmin(
+    'templatesSelectedOf',
+  );
 }

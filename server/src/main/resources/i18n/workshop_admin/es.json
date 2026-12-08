@@ -1423,5 +1423,9 @@
   "templateBuilderNoItems": "No hay elementos seleccionados",
   "templateBuilderReadOnly": "Plantilla de plataforma: clona para editar",
   "templateBuilderVersions": "Versiones",
-  "templateBuilderPublishConfirm": "¿Publicar esta plantilla?"
+  "templateBuilderPublishConfirm": "¿Publicar esta plantilla?",
+  "templatesResultOne": "{count} resultado",
+  "templatesResultMany": "{count} resultados",
+  "templatesVersionCurrent": "Actual",
+  "templatesSelectedOf": "Seleccionadas {selected} de {total}"
 }

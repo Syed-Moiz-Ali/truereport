@@ -126,16 +126,18 @@ class BuilderCategoriesPane extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 10),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  t(WorkshopAdminKeys.templateBuilderCategories),
-                  style: type.cardTitle.copyWith(color: WsPalette.ink),
-                ),
-              ),
               Text(
-                wsLtr('$activeCats/${categories.length}'),
+                t(WorkshopAdminKeys.templateBuilderCategories),
+                style: type.cardTitle.copyWith(color: WsPalette.ink),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                t(WorkshopAdminKeys.templatesSelectedOf)
+                    .replaceAll('{selected}', wsLtr('$activeCats'))
+                    .replaceAll('{total}', wsLtr('${categories.length}')),
                 style: type.meta.copyWith(
                   color: WsPalette.muted,
                   fontFeatures: const [FontFeature.tabularFigures()],
@@ -487,6 +489,11 @@ class _ItemRow extends StatelessWidget {
       item.version.evidenceRequirement,
       item.version.minPhotos,
     );
+    final resultCount = item.version.resultOptions.length;
+    final resultText = (resultCount == 1
+            ? t(WorkshopAdminKeys.templatesResultOne)
+            : t(WorkshopAdminKeys.templatesResultMany))
+        .replaceAll('{count}', wsLtr('$resultCount'));
 
     return Container(
       decoration: BoxDecoration(
@@ -536,7 +543,7 @@ class _ItemRow extends StatelessWidget {
                           showDot: false,
                         ),
                         Text(
-                          '${wsLtr('${item.version.resultOptions.length}')} · '
+                          '$resultText · '
                           '${t(WorkshopAdminKeys.templatesEvidence)}: $evidenceText',
                           style: type.meta.copyWith(color: WsPalette.muted),
                         ),

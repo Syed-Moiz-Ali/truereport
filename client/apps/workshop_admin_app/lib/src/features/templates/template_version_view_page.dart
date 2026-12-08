@@ -285,8 +285,11 @@ class _VersionHeader extends StatelessWidget {
                             hours: t(WorkshopAdminKeys.dashAgoHours),
                             days: t(WorkshopAdminKeys.dashAgoDays),
                           ),
-                          child: WsLtrText(
-                            WorkshopClock.formatDate(context, publishedAt),
+                          child: Text(
+                            wsYmmmDate(
+                              context,
+                              WorkshopClock.wallTime(publishedAt),
+                            ),
                             style: type.meta.copyWith(color: WsPalette.muted),
                           ),
                         ),

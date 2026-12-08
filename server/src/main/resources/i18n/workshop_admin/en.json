@@ -1475,5 +1475,9 @@
   "templateBuilderNoItems": "No items selected",
   "templateBuilderReadOnly": "Platform template — clone to edit",
   "templateBuilderVersions": "Versions",
-  "templateBuilderPublishConfirm": "Publish this template?"
+  "templateBuilderPublishConfirm": "Publish this template?",
+  "templatesResultOne": "{count} result",
+  "templatesResultMany": "{count} results",
+  "templatesVersionCurrent": "Current",
+  "templatesSelectedOf": "Selected {selected} of {total}"
 }

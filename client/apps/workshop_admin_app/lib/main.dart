@@ -19,6 +19,9 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting('en'),
     initializeDateFormatting('ar'),
+    initializeDateFormatting('es'),
+    initializeDateFormatting('fr'),
+    initializeDateFormatting('de'),
   ]);
   configureWebUrlStrategy();
   final uiMessageStore = await createUiMessageStore();

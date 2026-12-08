@@ -129,3 +129,7 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `templateBuilderReadOnly` | `Platform template — clone to edit` | `قالب المنصة — انسخ للتعديل` | `Plantilla de plataforma: clona para editar` | `Modèle de plateforme — cloner pour modifier` |
 | `templateBuilderVersions` | `Versions` | `الإصدارات` | `Versiones` | `Versions` |
 | `templateBuilderPublishConfirm` | `Publish this template?` | `هل تريد نشر هذا القالب؟` | `¿Publicar esta plantilla?` | `Publier ce modèle ?` |
+| `templatesResultOne` | `{count} result` | `{count} نتيجة` | `{count} resultado` | `{count} résultat` |
+| `templatesResultMany` | `{count} results` | `{count} نتائج` | `{count} resultados` | `{count} résultats` |
+| `templatesVersionCurrent` | `Current` | `الحالي` | `Actual` | `Actuel` |
+| `templatesSelectedOf` | `Selected {selected} of {total}` | `المحدد {selected} من {total}` | `Seleccionadas {selected} de {total}` | `Sélectionnées {selected} sur {total}` |

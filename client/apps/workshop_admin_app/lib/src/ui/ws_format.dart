@@ -6,6 +6,17 @@ import 'package:workshop_admin_app/src/workshop_digits.dart';
 /// readable inside RTL layouts.
 String wsLtr(String text) => '\u2066$text\u2069';
 
+/// Formats [wall] with `DateFormat.yMMMd(locale)` in LTR isolation.
+String wsYmmmDate(BuildContext context, DateTime? wall) {
+  if (wall == null) return '';
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  try {
+    return wsLtr(DateFormat.yMMMd(locale).format(wall));
+  } on Object {
+    return wsLtr(DateFormat.yMMMd('en').format(wall));
+  }
+}
+
 /// Formats an integer compactly (e.g. `1.2K`, `3.4M`) using [locale] and pins
 /// Latin digits in LTR isolation.
 String wsCompactNumber(num value, {String? locale}) {

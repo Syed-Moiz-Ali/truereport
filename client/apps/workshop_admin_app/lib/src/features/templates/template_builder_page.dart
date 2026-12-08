@@ -1468,13 +1468,14 @@ class _VersionSummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final publishedFormatted = version.publishedAt.isEmpty
-        ? ''
-        : WorkshopClock.formatDate(context, version.publishedAt);
-    final publishedRelative = version.publishedAt.isEmpty
+    final publishedWall = version.publishedAt.isEmpty
+        ? null
+        : WorkshopClock.wallTime(version.publishedAt);
+    final publishedFormatted = wsYmmmDate(context, publishedWall);
+    final publishedRelative = publishedWall == null
         ? ''
         : wsRelativeTime(
-            WorkshopClock.wallTime(version.publishedAt),
+            publishedWall,
             minutes: t(WorkshopAdminKeys.dashAgoMinutes),
             hours: t(WorkshopAdminKeys.dashAgoHours),
             days: t(WorkshopAdminKeys.dashAgoDays),
@@ -1501,7 +1502,7 @@ class _VersionSummaryRow extends StatelessWidget {
           WsPill(label: statusBadge.label, tone: statusBadge.tone),
           if (isCurrentPublished)
             WsPill(
-              label: t(WorkshopAdminKeys.published),
+              label: t(WorkshopAdminKeys.templatesVersionCurrent),
               tone: WsTone.success,
               showDot: false,
             ),
