@@ -2,6 +2,7 @@ import 'package:auth/auth.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/api_language_sync.dart';
+import 'package:workshop_admin_app/src/ui/ws_theme.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -28,7 +29,7 @@ class AdminApp extends ConsumerWidget {
         onGenerateTitle: (context) =>
             UiStrings.of(context)(WorkshopAdminKeys.appTitleAdmin),
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(),
+        theme: wsTheme(),
         themeMode: ThemeMode.light,
         locale: locale,
         supportedLocales: supportedLocales,

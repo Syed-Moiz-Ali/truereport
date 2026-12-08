@@ -1,25 +1,33 @@
 import 'dart:async';
 
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_pills.dart';
-import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/jobs/queue/jobs_queue_actions.dart';
-import 'package:workshop_admin_app/src/shared/list_chrome.dart';
-import 'package:workshop_admin_app/src/workshop_clock.dart';
+import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
+import 'package:workshop_admin_app/src/ui/ws_format.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
+import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
+import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
-/// The jobs module front door: one table surface, pill filters, one row per job.
-///
-/// Same data path as before — `cleanJobsProvider` for the page and
-/// `cleanJobCountsProvider` for the filter counts — and the same navigation and
-/// mutations, delegated to [JobsQueueActions] so no behaviour is re-implemented.
+/// Workshop Admin Jobs Queue ("The Bench") — URL-driven filters, search,
+/// pagination, and a single grouped list pattern composed from `Ws*` primitives.
 class DispatchQueuePage extends ConsumerStatefulWidget {
-  const DispatchQueuePage({super.key});
+  const DispatchQueuePage({
+    this.initialStatus = '',
+    this.initialQuery = '',
+    this.initialPage = 0,
+    super.key,
+  });
+
+  final String initialStatus;
+  final String initialQuery;
+  final int initialPage;
 
   @override
   ConsumerState<DispatchQueuePage> createState() => _DispatchQueuePageState();
@@ -27,13 +35,39 @@ class DispatchQueuePage extends ConsumerStatefulWidget {
 
 class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
   static const _size = 20;
-  final _search = TextEditingController();
+  late final TextEditingController _search;
   Timer? _debounce;
-  String _query = '';
-  String _status = '';
-  int _page = 0;
-  bool _gridView = true;
+  late String _status;
+  late String _query;
+  late int _page;
   String? _banner;
+
+  @override
+  void initState() {
+    super.initState();
+    _status = widget.initialStatus.trim();
+    _query = widget.initialQuery.trim();
+    _page = widget.initialPage < 0 ? 0 : widget.initialPage;
+    _search = TextEditingController(text: _query);
+  }
+
+  @override
+  void didUpdateWidget(covariant DispatchQueuePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextStatus = widget.initialStatus.trim();
+    final nextQuery = widget.initialQuery.trim();
+    final nextPage = widget.initialPage < 0 ? 0 : widget.initialPage;
+    if (nextStatus != _status || nextQuery != _query || nextPage != _page) {
+      _debounce?.cancel();
+      _status = nextStatus;
+      _query = nextQuery;
+      _page = nextPage;
+      if (_search.text != _query) {
+        _search.text = _query;
+        _search.selection = TextSelection.collapsed(offset: _query.length);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -45,199 +79,407 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
   String get _key =>
       cleanJobsKey(page: _page, size: _size, status: _status, search: _query);
 
-  void _onSearch(String value) {
+  void _syncUrl() {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final qp = <String, String>{
+      if (_status.isNotEmpty) 'status': _status,
+      if (_query.isNotEmpty) 'q': _query,
+      if (_page > 0) 'page': '$_page',
+    };
+    final location = Uri(
+      path: '/workshop/jobs',
+      queryParameters: qp.isEmpty ? null : qp,
+    ).toString();
+    context.replace(location);
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
-      if (mounted) {
-        setState(() {
-          _query = value.trim();
-          _page = 0;
-        });
-      }
+      if (!mounted) return;
+      final trimmed = value.trim();
+      if (trimmed == _query && _page == 0) return;
+      setState(() {
+        _query = trimmed;
+        _page = 0;
+      });
+      _syncUrl();
     });
+  }
+
+  void _clearSearch() {
+    _debounce?.cancel();
+    _search.clear();
+    if (_query.isEmpty && _page == 0) {
+      setState(() {});
+      return;
+    }
+    setState(() {
+      _query = '';
+      _page = 0;
+    });
+    _syncUrl();
+  }
+
+  void _selectStatus(String status) {
+    if (_status == status && _page == 0) return;
+    setState(() {
+      _status = status;
+      _page = 0;
+    });
+    _syncUrl();
+  }
+
+  void _clearAllFilters() {
+    _debounce?.cancel();
+    _search.clear();
+    setState(() {
+      _status = '';
+      _query = '';
+      _page = 0;
+    });
+    _syncUrl();
+  }
+
+  void _goToPage(int nextPage) {
+    if (nextPage < 0 || nextPage == _page) return;
+    setState(() => _page = nextPage);
+    _syncUrl();
+  }
+
+  void _openDetail(CleanJob job) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      context.go('/workshop/jobs/${job.id}');
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          backgroundColor: WsPalette.page,
+          body: JobRecordPage(jobId: job.id),
+        ),
+      ),
+    );
+  }
+
+  void _refresh() {
+    ref.invalidate(cleanJobsProvider(_key));
+    ref.invalidate(cleanJobCountsProvider);
   }
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final ws = context.ws;
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= 1000;
-    final jobs = ref.watch(cleanJobsProvider(_key));
+    final jobsAsync = ref.watch(cleanJobsProvider(_key));
     final counts = ref.watch(cleanJobCountsProvider).value;
-    final stages = _filterStages(ref.watch(statusesProvider('job')).value);
+    final statuses =
+        ref.watch(statusesProvider('job')).value ?? const <ReferenceRecord>[];
     final actions = JobsQueueActions(
       context: context,
       ref: ref,
-      onRefresh: () => setState(() {}),
+      onRefresh: _refresh,
       onConflict: (message) => setState(() => _banner = message),
     );
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          padding: ws.pagePadding(constraints.maxWidth),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: ws.contentMaxWidth),
+    final filtered = _status.isNotEmpty || _query.isNotEmpty;
+
+    return RefreshIndicator(
+      color: WsPalette.accent,
+      backgroundColor: WsPalette.card,
+      onRefresh: () async {
+        _refresh();
+        try {
+          await ref.read(cleanJobsProvider(_key).future);
+        } catch (_) {
+          // Error state renders inline.
+        }
+      },
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: context.gutter.add(
+              const EdgeInsetsDirectional.symmetric(vertical: 24),
+            ),
+            sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const SizedBox(height: 8),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t(WorkshopAdminKeys.jobsTab),
-                              style: ws.pageTitle.copyWith(
-                                fontSize: width < 520 ? 26 : 30,
-                                letterSpacing: -0.6,
-                                color: ws.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              t(WorkshopAdminKeys.jobsQueueSubtitle),
-                              style: ws.meta.copyWith(color: ws.muted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      JobPillButton(
-                        label: t(WorkshopAdminKeys.newJob),
-                        icon: Icons.add,
-                        onPressed: actions.openCreate,
-                      ),
-                    ],
+                  _QueueHeader(
+                    counts: counts,
+                    onCreate: actions.openCreate,
                   ),
-                  const SizedBox(height: 18),
-                  WorkshopFilterToolbar(
+                  const SizedBox(height: 16),
+                  _QueueControls(
                     searchController: _search,
-                    searchKey: const Key('jobs-search'),
-                    searchHint: t(WorkshopAdminKeys.search),
-                    onSearchChanged: _onSearch,
-                    showViewToggle: width >= 680,
-                    gridView: _gridView,
-                    gridTooltip: t(WorkshopAdminKeys.templateViewGrid),
-                    listTooltip: t(WorkshopAdminKeys.templateViewList),
-                    onViewModeChanged: (v) => setState(() => _gridView = v),
-                    filters: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          JobPillChip(
-                            label: t(WorkshopAdminKeys.filterAll),
-                            count: counts?.total,
-                            selected: _status.isEmpty,
-                            onTap: () => _select(''),
-                          ),
-                          const SizedBox(width: 8),
-                          for (final stage in stages) ...[
-                            JobPillChip(
-                              label: stage.label,
-                              count: _countFor(counts, stage.code),
-                              selected: _status == stage.code,
-                              onTap: () => _select(stage.code),
-                            ),
-                            const SizedBox(width: 8),
-                          ],
-                        ],
-                      ),
-                    ),
+                    onSearchChanged: _onSearchChanged,
+                    onClearSearch: _clearSearch,
+                    onRefresh: _refresh,
+                    counts: counts,
+                    statuses: statuses,
+                    selectedStatus: _status,
+                    onSelectStatus: _selectStatus,
                   ),
                   if (_banner != null) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: ws.dangerSoft,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        _banner!,
-                        style: ws.meta.copyWith(color: ws.danger),
-                      ),
+                    const SizedBox(height: 16),
+                    WsBanner(
+                      message: _banner!,
+                      tone: WsTone.danger,
+                      onDismiss: () => setState(() => _banner = null),
                     ),
                   ],
-                  const SizedBox(height: 18),
-                  jobs.when(
+                  const SizedBox(height: 16),
+                  jobsAsync.when(
                     loading: () => const _QueueSkeleton(),
-                    error: (error, _) => _QueueError(
-                      onRetry: () => ref.invalidate(cleanJobsProvider(_key)),
+                    error: (_, _) => WsError(
+                      message: t(WorkshopAdminKeys.commonLoadFailed),
+                      retryLabel: t(WorkshopAdminKeys.retryAction),
+                      onRetry: _refresh,
                     ),
-                    data: (page) => page.items.isEmpty
-                        ? _QueueEmpty(
-                            onCreate: actions.openCreate,
-                            filtered: _status.isNotEmpty || _query.isNotEmpty,
-                            onClear: () => setState(() {
-                              _search.clear();
-                              _query = '';
-                              _status = '';
-                              _page = 0;
-                            }),
-                          )
-                        : _gridView && width >= 680
-                        ? _grid(page, actions, width)
-                        : _table(page, actions, wide),
+                    data: (page) {
+                      if (page.items.isEmpty) {
+                        return WsEmpty(
+                          icon: Icons.work_outline,
+                          title: filtered
+                              ? t(WorkshopAdminKeys.jobsNoJobsInView)
+                              : t(WorkshopAdminKeys.jobsEmptyFirstUseTitle),
+                          body: filtered
+                              ? t(WorkshopAdminKeys.noResults)
+                              : t(WorkshopAdminKeys.jobsEmptyFirstUseBody),
+                          action: WsButton(
+                            key: Key(
+                              filtered
+                                  ? 'jobs-clear-filters'
+                                  : 'jobs-empty-create',
+                            ),
+                            label: filtered
+                                ? t(WorkshopAdminKeys.jobsClearFilters)
+                                : t(WorkshopAdminKeys.jobsCreateCta),
+                            icon: filtered ? null : Icons.add,
+                            onPressed:
+                                filtered ? _clearAllFilters : actions.openCreate,
+                          ),
+                        );
+                      }
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          WsSurface(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var i = 0; i < page.items.length; i++)
+                                  _JobQueueRow(
+                                    job: page.items[i],
+                                    statuses: statuses,
+                                    showDivider: i < page.items.length - 1,
+                                    onTap: () => _openDetail(page.items[i]),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          if (page.totalPages > 1) ...[
+                            const SizedBox(height: 16),
+                            _QueuePager(
+                              page: page,
+                              onPrev: _page > 0
+                                  ? () => _goToPage(_page - 1)
+                                  : null,
+                              onNext: _page + 1 < page.totalPages
+                                  ? () => _goToPage(_page + 1)
+                                  : null,
+                            ),
+                          ],
+                        ],
+                      );
+                    },
                   ),
-                  if (jobs.value != null && jobs.value!.totalPages > 1) ...[
-                    const SizedBox(height: 14),
-                    _pager(jobs.value!),
-                  ],
-                  const SizedBox(height: 28),
                 ],
               ),
             ),
           ),
-        );
-      },
+        ],
+      ),
+    );
+  }
+}
+
+class _QueueHeader extends StatelessWidget {
+  const _QueueHeader({required this.counts, required this.onCreate});
+
+  final CleanJobCounts? counts;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final type = context.wsType;
+    final width = MediaQuery.sizeOf(context).width;
+    final locale = Localizations.localeOf(context).toString();
+    final subtitle = counts == null
+        ? t(WorkshopAdminKeys.jobsQueueSubtitle)
+        : t(WorkshopAdminKeys.jobsCountSummary)
+              .replaceAll(
+                '{total}',
+                wsCompactNumber(counts!.total, locale: locale),
+              )
+              .replaceAll(
+                '{review}',
+                wsCompactNumber(counts!.pendingReview, locale: locale),
+              );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                t(WorkshopAdminKeys.jobsTab),
+                style: type.pageFor(width).copyWith(color: WsPalette.ink),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: type.meta.copyWith(color: WsPalette.muted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 16),
+        WsButton(
+          key: const Key('jobs-new-job'),
+          label: t(WorkshopAdminKeys.newJob),
+          icon: Icons.add,
+          onPressed: onCreate,
+          variant: WsButtonVariant.primary,
+        ),
+      ],
+    );
+  }
+}
+
+class _QueueControls extends StatelessWidget {
+  const _QueueControls({
+    required this.searchController,
+    required this.onSearchChanged,
+    required this.onClearSearch,
+    required this.onRefresh,
+    required this.counts,
+    required this.statuses,
+    required this.selectedStatus,
+    required this.onSelectStatus,
+  });
+
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onClearSearch;
+  final VoidCallback onRefresh;
+  final CleanJobCounts? counts;
+  final List<ReferenceRecord> statuses;
+  final String selectedStatus;
+  final ValueChanged<String> onSelectStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final phone = context.isPhone;
+    final locale = Localizations.localeOf(context).toString();
+
+    final searchField = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: phone ? double.infinity : 320),
+      child: _QueueSearchField(
+        controller: searchController,
+        hintText: t(WorkshopAdminKeys.search),
+        onChanged: onSearchChanged,
+        onClear: onClearSearch,
+      ),
+    );
+
+    final chips = <Widget>[
+      _FilterChip(
+        key: const Key('jobs-filter-all'),
+        label: counts == null
+            ? t(WorkshopAdminKeys.filterAll)
+            : '${t(WorkshopAdminKeys.filterAll)} ${wsCompactNumber(counts!.total, locale: locale)}',
+        selected: selectedStatus.isEmpty,
+        onTap: () => onSelectStatus(''),
+      ),
+      for (final record in statuses)
+        if (_showFilter(counts, record.code, selectedStatus))
+          _FilterChip(
+            key: Key('jobs-filter-${record.code}'),
+            label:
+                '${_statusLabel(t, record)} ${wsCompactNumber(_countFor(counts, record.code) ?? 0, locale: locale)}',
+            selected: selectedStatus == record.code,
+            onTap: () => onSelectStatus(record.code),
+          ),
+    ];
+
+    final filterList = phone
+        ? SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < chips.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  chips[i],
+                ],
+              ],
+            ),
+          )
+        : Wrap(spacing: 8, runSpacing: 8, children: chips);
+
+    final refreshButton = WsIconButton(
+      key: const Key('jobs-refresh'),
+      icon: Icons.refresh,
+      semanticLabel: t(WorkshopAdminKeys.retry),
+      onPressed: onRefresh,
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            if (phone) Expanded(child: searchField) else searchField,
+            if (!phone) const Spacer(),
+            const SizedBox(width: 12),
+            refreshButton,
+          ],
+        ),
+        const SizedBox(height: 12),
+        filterList,
+      ],
     );
   }
 
-  // Fallback only while statusesProvider('job') is loading or empty; the
-  // served records replace this sequence as soon as they arrive.
-  // gate-allow: codes
-  static const _fallbackStages = <String>[
-    'DRAFT',
-    'SCHEDULED',
-    'ASSIGNED',
-    'IN_PROGRESS',
-    'PENDING_REVIEW',
-    'APPROVED',
-    'PUBLISHED',
-    'REJECTED',
-    'CANCELLED',
-    'CLOSED',
-  ];
-
-  List<({String code, String label})> _filterStages(
-    List<ReferenceRecord>? records,
+  static bool _showFilter(
+    CleanJobCounts? counts,
+    String code,
+    String selectedStatus,
   ) {
-    final byCode = {
-      for (final record in records ?? <ReferenceRecord>[]) record.code: record,
-    };
-    // Queue filters include terminal states even when they are not selectable in forms.
-    return [
-      for (final code in _fallbackStages)
-        (
-          code: code,
-          label: byCode[code] == null
-              ? humanizeReferenceCode(code)
-              : referenceLabelFor(byCode[code]!, strings: UiStrings.of(context)) ??
-                    humanizeReferenceCode(code),
-        ),
-    ];
+    if (selectedStatus == code) return true;
+    final count = _countFor(counts, code);
+    return count != null && count > 0;
   }
 
-  int? _countFor(CleanJobCounts? counts, String status) {
-    if (counts == null) {
-      return null;
-    }
+  static String _statusLabel(UiStrings t, ReferenceRecord record) {
+    return referenceLabelFor(record, strings: t) ??
+        humanizeReferenceCode(record.code);
+  }
+
+  static int? _countFor(CleanJobCounts? counts, String status) {
+    if (counts == null) return null;
     return switch (status) {
       'DRAFT' => counts.draft,
       'SCHEDULED' => counts.scheduled,
@@ -252,561 +494,384 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
       _ => null,
     };
   }
+}
 
-  void _select(String status) {
-    if (_status == status) {
-      return;
-    }
-    setState(() {
-      _status = status;
-      _page = 0;
-    });
-  }
+class _QueueSearchField extends StatelessWidget {
+  const _QueueSearchField({
+    required this.controller,
+    required this.hintText,
+    required this.onChanged,
+    required this.onClear,
+  });
 
-  Widget _grid(JobPage page, JobsQueueActions actions, double width) {
-    final cols = width >= 1060 ? 3 : 2;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 14.0;
-        final cardWidth = (constraints.maxWidth - spacing * (cols - 1)) / cols;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final job in page.items)
-              SizedBox(width: cardWidth, child: _jobCard(job, actions)),
-          ],
-        );
-      },
-    );
-  }
+  final TextEditingController controller;
+  final String hintText;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
 
-  Widget _jobCard(CleanJob job, JobsQueueActions actions) {
-    final ws = context.ws;
-    final t = UiStrings.of(context);
-    final scheduled = WorkshopClock.formatInstantWithZone(
-      context,
-      job.scheduledAt,
-    );
-    final vehicle = [
-      job.vehicleMake,
-      job.vehicleModel,
-    ].where((v) => v.isNotEmpty).join(' ');
-    final templateName = job.templateName;
-    return WorkshopHoverCard(
-      onTap: () => actions.openDetail(job),
-      child: Container(
-        key: Key('job-${job.id}'),
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                const JobGlyph(),
-                const SizedBox(width: 10),
-                Text(
-                  job.reference,
-                  style: ws.meta.copyWith(
-                    color: ws.ink,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+  @override
+  Widget build(BuildContext context) {
+    final type = context.wsType;
+    return SizedBox(
+      height: 48,
+      child: TextField(
+        key: const Key('jobs-search'),
+        controller: controller,
+        onChanged: onChanged,
+        style: type.body.copyWith(color: WsPalette.ink),
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: type.body.copyWith(color: WsPalette.muted),
+          filled: true,
+          fillColor: WsPalette.card,
+          prefixIcon: const Icon(Icons.search, size: 20, color: WsPalette.muted),
+          suffixIcon: controller.text.isEmpty
+              ? null
+              : IconButton(
+                  key: const Key('jobs-search-clear'),
+                  onPressed: onClear,
+                  tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                  icon: const Icon(Icons.close, size: 18, color: WsPalette.muted),
                 ),
-                const Spacer(),
-                JobStatusPill(status: job.status),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              job.customerName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ws.cardTitle.copyWith(color: ws.ink, fontSize: 16),
-            ),
-            if (vehicle.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                [
-                  vehicle,
-                  if (job.vehicleYear != null) '${job.vehicleYear}',
-                  if ((job.vehiclePlate ?? '').isNotEmpty) job.vehiclePlate!,
-                ].join(' · '),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: ws.meta.copyWith(color: ws.muted),
-              ),
-            ],
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (templateName.isNotEmpty)
-                  WorkshopMetaTag(
-                    label: job.templateVersionNo != null
-                        ? '$templateName · v${job.templateVersionNo}'
-                        : templateName,
-                  ),
-                WorkshopMetaTag(
-                  label: (job.assignedTechnicianName ?? '').isNotEmpty
-                      ? job.assignedTechnicianName!
-                      : t(WorkshopAdminKeys.unassigned),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Divider(height: 1, color: ws.border),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    scheduled.isNotEmpty ? scheduled : '—',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ws.meta.copyWith(color: ws.muted, fontSize: 11.5),
-                  ),
-                ),
-                Icon(Icons.arrow_forward_rounded, size: 17, color: ws.muted),
-              ],
-            ),
-          ],
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(WsShape.field),
+            borderSide: const BorderSide(color: WsPalette.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(WsShape.field),
+            borderSide: const BorderSide(color: WsPalette.focus, width: 2),
+          ),
         ),
       ),
     );
   }
+}
 
-  Widget _table(JobPage page, JobsQueueActions actions, bool wide) {
-    final ws = context.ws;
-    final t = UiStrings.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: ws.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: ws.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (wide)
-            Container(
-              color: ws.canvas,
-              padding: const EdgeInsetsDirectional.fromSTEB(18, 9, 18, 9),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 92,
-                    child: _head(context, t(WorkshopAdminKeys.jobsReference)),
-                  ),
-                  Expanded(
-                    child: _head(context, t(WorkshopAdminKeys.jobsCustomer)),
-                  ),
-                  Expanded(
-                    child: _head(context, t(WorkshopAdminKeys.jobsVehicle)),
-                  ),
-                  SizedBox(
-                    width: 132,
-                    child: _head(context, t(WorkshopAdminKeys.jobsTechnician)),
-                  ),
-                  SizedBox(
-                    width: 140,
-                    child: _head(context, t(WorkshopAdminKeys.status)),
-                  ),
-                  SizedBox(
-                    width: 132,
-                    child: _head(
-                      context,
-                      t(WorkshopAdminKeys.scheduledAt),
-                      end: true,
-                    ),
-                  ),
-                ],
-              ),
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = selected ? WsPalette.accent : WsPalette.canvas;
+    final fg = selected ? WsPalette.onAccent : WsPalette.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: bg,
+        borderRadius: BorderRadius.circular(WsShape.pill),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(WsShape.pill),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 14,
+              vertical: 8,
             ),
-          for (var i = 0; i < page.items.length; i++) ...[
-            if (i > 0 || wide) Container(height: 1, color: ws.border),
-            _row(page.items[i], actions, wide),
-          ],
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.wsType.meta.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _JobQueueRow extends StatelessWidget {
+  const _JobQueueRow({
+    required this.job,
+    required this.statuses,
+    required this.showDivider,
+    required this.onTap,
+  });
+
+  final CleanJob job;
+  final List<ReferenceRecord> statuses;
+  final bool showDivider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final phone = context.isPhone;
+    final type = context.wsType;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    final statusInfo = _resolveJobStatus(t, statuses, job.status);
+    final tileColors = wsToneColors(statusInfo.tone);
+
+    final vehicle = wsJobTitle(
+      make: job.vehicleMake,
+      model: job.vehicleModel,
+      customer: job.customerName,
+    );
+    final updatedAgo = wsRelativeTime(
+      DateTime.tryParse(job.updatedAt ?? job.createdAt ?? ''),
+      minutes: t(WorkshopAdminKeys.dashAgoMinutes),
+      hours: t(WorkshopAdminKeys.dashAgoHours),
+      days: t(WorkshopAdminKeys.dashAgoDays),
+    );
+    final technician = (job.assignedTechnicianName ?? '').trim().isNotEmpty
+        ? job.assignedTechnicianName!.trim()
+        : t(WorkshopAdminKeys.unassigned);
+    final meta = wsMetaLine([job.customerName, technician, updatedAgo]);
+
+    final statusPill = WsPill(
+      label: statusInfo.label,
+      tone: statusInfo.tone,
+    );
+
+    return WsRowTile(
+      key: Key('job-${job.id}'),
+      showDivider: showDivider,
+      onTap: onTap,
+      leading: Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: tileColors.bg,
+          borderRadius: BorderRadius.circular(WsShape.control),
+        ),
+        child: Icon(
+          Icons.directions_car_outlined,
+          size: 20,
+          color: tileColors.fg,
+        ),
+      ),
+      title: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          WsLtrText(
+            job.reference,
+            maxLines: 1,
+            overflow: TextOverflow.visible,
+            style: type.cardTitle.copyWith(color: WsPalette.ink),
+          ),
+          Text(
+            ' · ',
+            style: type.cardTitle.copyWith(color: WsPalette.muted),
+          ),
+          Expanded(
+            child: Text(
+              vehicle,
+              maxLines: phone ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              style: type.cardTitle.copyWith(color: WsPalette.ink),
+            ),
+          ),
         ],
       ),
-    );
-  }
-
-  Widget _head(BuildContext context, String label, {bool end = false}) => Text(
-    label.toUpperCase(),
-    textAlign: end ? TextAlign.end : TextAlign.start,
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: context.ws.eyebrow.copyWith(color: context.ws.muted),
-  );
-
-  Widget _row(CleanJob job, JobsQueueActions actions, bool wide) {
-    final ws = context.ws;
-    final scheduled = WorkshopClock.formatInstantWithZone(
-      context,
-      job.scheduledAt,
-    );
-    final vehicle = [
-      [job.vehicleMake, job.vehicleModel].where((v) => v.isNotEmpty).join(' '),
-      if (job.vehicleYear != null) '${job.vehicleYear}',
-      if ((job.vehiclePlate ?? '').isNotEmpty) job.vehiclePlate!,
-    ].join(' - ');
-    return _HoverRow(
-      key: Key('job-${job.id}'),
-      onTap: () => actions.openDetail(job),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 13, 18, 13),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: wide ? 92 : null,
-              child: wide
-                  ? Text(
-                      job.reference,
-                      style: ws.meta.copyWith(
-                        color: ws.ink,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    )
-                  : Row(
-                      children: [
-                        const JobGlyph(),
-                        const SizedBox(width: 12),
-                        Text(
-                          job.reference,
-                          style: ws.meta.copyWith(
-                            color: ws.muted,
-                            fontWeight: FontWeight.w600,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-            if (!wide) const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    job.customerName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ws.body.copyWith(
-                      color: ws.ink,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (!wide) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      vehicle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: ws.meta.copyWith(color: ws.muted),
-                    ),
-                  ],
-                  if (!wide) ...[
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        JobStatusPill(status: job.status),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            scheduled.isEmpty ? '—' : scheduled,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: ws.meta.copyWith(color: ws.muted),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            if (wide) ...[
-              Expanded(
-                child: Text(
-                  vehicle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ws.meta.copyWith(color: ws.muted),
-                ),
-              ),
-              SizedBox(
-                width: 132,
-                child: Text(
-                  job.assignedTechnicianName ?? '—',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ws.meta.copyWith(color: ws.ink),
-                ),
-              ),
-              SizedBox(
-                width: 140,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: JobStatusPill(status: job.status),
-                ),
-              ),
-              SizedBox(
-                width: 132,
-                child: Text(
-                  scheduled.isEmpty ? '—' : scheduled,
-                  textAlign: TextAlign.end,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ws.meta.copyWith(color: ws.muted),
-                ),
-              ),
-            ],
-            const SizedBox(width: 6),
-            Icon(Icons.chevron_right, size: 18, color: ws.muted),
-          ],
-        ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            meta,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.meta.copyWith(color: WsPalette.muted),
+          ),
+          if (phone) ...[const SizedBox(height: 6), statusPill],
+        ],
       ),
+      trailing: phone
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                statusPill,
+                const SizedBox(width: 8),
+                Icon(
+                  isRtl ? Icons.chevron_left : Icons.chevron_right,
+                  size: 18,
+                  color: WsPalette.muted,
+                ),
+              ],
+            ),
     );
   }
+}
 
-  Widget _pager(JobPage page) {
-    final ws = context.ws;
+class _QueuePager extends StatelessWidget {
+  const _QueuePager({
+    required this.page,
+    required this.onPrev,
+    required this.onNext,
+  });
+
+  final JobPage page;
+  final VoidCallback? onPrev;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    final start = page.page * page.size + 1;
+    final end = start + page.items.length - 1;
+    final range = t(WorkshopAdminKeys.jobsPageRange)
+        .replaceAll('{start}', wsCompactNumber(start, locale: locale))
+        .replaceAll('{end}', wsCompactNumber(end, locale: locale))
+        .replaceAll(
+          '{total}',
+          wsCompactNumber(page.total, locale: locale),
+        );
+
     return Row(
       children: [
         Text(
-          '${t(WorkshopAdminKeys.commonPage)} ${page.page + 1} ${t(WorkshopAdminKeys.commonOf)} ${page.totalPages}',
-          style: ws.meta.copyWith(color: ws.muted),
+          range,
+          key: const Key('jobs-pager-range'),
+          style: context.wsType.meta.copyWith(color: WsPalette.muted),
         ),
         const Spacer(),
-        JobPillButton(
-          label: t(WorkshopAdminKeys.commonPrevious),
-          icon: Icons.arrow_back,
-          variant: JobPillVariant.outline,
-          compact: true,
-          onPressed: page.page == 0
-              ? null
-              : () => setState(() => _page = page.page - 1),
+        WsIconButton(
+          key: const Key('jobs-prev-page'),
+          icon: Icons.chevron_left,
+          semanticLabel: t(WorkshopAdminKeys.commonPrevious),
+          onPressed: onPrev,
         ),
         const SizedBox(width: 8),
-        JobPillButton(
-          label: t(WorkshopAdminKeys.commonNext),
-          icon: Icons.arrow_forward,
-          variant: JobPillVariant.outline,
-          compact: true,
-          onPressed: page.page >= page.totalPages - 1
-              ? null
-              : () => setState(() => _page = page.page + 1),
+        WsIconButton(
+          key: const Key('jobs-next-page'),
+          icon: Icons.chevron_right,
+          semanticLabel: t(WorkshopAdminKeys.commonNext),
+          onPressed: onNext,
         ),
       ],
     );
   }
 }
 
-class _HoverRow extends StatefulWidget {
-  const _HoverRow({super.key, required this.child, required this.onTap});
-  final Widget child;
-  final VoidCallback onTap;
-
-  @override
-  State<_HoverRow> createState() => _HoverRowState();
-}
-
-class _HoverRowState extends State<_HoverRow> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        child: ColoredBox(
-          color: _hover ? context.ws.canvas : Colors.transparent,
-          child: widget.child,
-        ),
-      ),
-    );
-  }
-}
-
-class _QueueSkeleton extends StatefulWidget {
+class _QueueSkeleton extends StatelessWidget {
   const _QueueSkeleton();
 
   @override
-  State<_QueueSkeleton> createState() => _QueueSkeletonState();
-}
-
-class _QueueSkeletonState extends State<_QueueSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(vsync: this);
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _pulse.duration = const Duration(milliseconds: 1100);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _pulse.value = 0.55;
-      _pulse.stop();
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final ws = context.ws;
-    Widget bar(double w, double h) => Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        color: ws.border,
-        borderRadius: BorderRadius.circular(h / 2),
-      ),
-    );
-    return FadeTransition(
-      opacity: Tween<double>(
-        begin: 0.42,
-        end: 0.95,
-      ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
-      child: Container(
-        decoration: BoxDecoration(
-          color: ws.surface,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: ws.border),
-        ),
-        child: Column(
-          children: [
-            for (var i = 0; i < 6; i++)
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 16),
+    final phone = context.isPhone;
+    final rowHeight = phone ? WsRow.phone : WsRow.desktop;
+    return WsSurface(
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 6; i++) ...[
+            ConstrainedBox(
+              constraints: BoxConstraints(minHeight: rowHeight),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
-                    bar(64, 12),
-                    const SizedBox(width: 18),
-                    Expanded(child: bar(180, 12)),
-                    bar(90, 22),
-                    const SizedBox(width: 18),
-                    bar(80, 12),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: WsPalette.track,
+                        borderRadius: BorderRadius.circular(WsShape.control),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FractionallySizedBox(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: 0.65,
+                            child: Container(
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: WsPalette.track,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          FractionallySizedBox(
+                            alignment: AlignmentDirectional.centerStart,
+                            widthFactor: 0.45,
+                            child: Container(
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: WsPalette.track,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (!phone) ...[
+                      const SizedBox(width: 12),
+                      Container(
+                        width: 92,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: WsPalette.track,
+                          borderRadius: BorderRadius.circular(WsShape.pill),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
+            ),
+            if (i < 5)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 56),
+                child: Container(height: 1, color: WsPalette.border),
+              ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QueueError extends StatelessWidget {
-  const _QueueError({required this.onRetry});
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final ws = context.ws;
-    final t = UiStrings.of(context);
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(22, 30, 22, 30),
-      decoration: BoxDecoration(
-        color: ws.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: ws.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.priority_high_rounded, size: 20, color: ws.danger),
-          const SizedBox(height: 10),
-          Text(
-            t(WorkshopAdminKeys.error),
-            style: ws.sectionTitle.copyWith(color: ws.ink),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            t(WorkshopAdminKeys.commonLoadFailed),
-            style: ws.body.copyWith(color: ws.muted),
-          ),
-          const SizedBox(height: 14),
-          JobPillButton(
-            label: t(WorkshopAdminKeys.retryAction),
-            icon: Icons.refresh,
-            variant: JobPillVariant.outline,
-            onPressed: onRetry,
-          ),
         ],
       ),
     );
   }
 }
 
-class _QueueEmpty extends StatelessWidget {
-  const _QueueEmpty({
-    required this.onCreate,
-    required this.filtered,
-    required this.onClear,
-  });
-
-  final VoidCallback onCreate;
-  final bool filtered;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final ws = context.ws;
-    final t = UiStrings.of(context);
-    return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(24, 40, 24, 40),
-      decoration: BoxDecoration(
-        color: ws.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: ws.border),
-      ),
-      child: Column(
-        children: [
-          const JobGlyph(size: 52),
-          const SizedBox(height: 16),
-          Text(
-            filtered
-                ? t(WorkshopAdminKeys.jobsNoJobsInView)
-                : t(WorkshopAdminKeys.jobsEmptyFirstUseTitle),
-            textAlign: TextAlign.center,
-            style: ws.sectionTitle.copyWith(color: ws.ink),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            filtered
-                ? t(WorkshopAdminKeys.noResults)
-                : t(WorkshopAdminKeys.jobsEmptyFirstUseBody),
-            textAlign: TextAlign.center,
-            style: ws.body.copyWith(color: ws.muted),
-          ),
-          const SizedBox(height: 18),
-          JobPillButton(
-            label: filtered
-                ? t(WorkshopAdminKeys.jobsClearFilters)
-                : t(WorkshopAdminKeys.jobsCreateCta),
-            icon: filtered ? null : Icons.add,
-            onPressed: filtered ? onClear : onCreate,
-          ),
-        ],
-      ),
-    );
+({String label, WsTone tone}) _resolveJobStatus(
+  UiStrings t,
+  List<ReferenceRecord> statuses,
+  String code,
+) {
+  final record = referenceRecordFor(statuses, code);
+  if (record != null) {
+    final label = referenceLabelFor(record, strings: t) ??
+        humanizeReferenceCode(record.code);
+    return (label: label, tone: wsToneFromString(record.tone));
   }
+  return (label: humanizeReferenceCode(code), tone: WsTone.neutral);
 }

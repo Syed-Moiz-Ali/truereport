@@ -1,5 +1,3 @@
-import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
-import 'package:workshop_admin_app/src/features/auth/workshop_login_page.dart';
 import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
@@ -7,6 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:workshop_admin_app/src/features/auth/workshop_login_page.dart';
+import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
+import 'package:workshop_admin_app/src/features/jobs/jobs_tab.dart';
+import 'package:workshop_admin_app/src/features/jobs/publish/job_publish_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/review/job_review_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/setup/job_setup_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/workshop_notifications_page.dart';
+import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
+import 'package:workshop_admin_app/src/features/reports/job_report_page.dart';
+import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_create_form_page.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_dossier_page.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
+import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
 
 /// Notifies GoRouter to re-run `redirect` when auth state changes.
 ///
@@ -22,6 +35,8 @@ class _AuthRefresh extends ChangeNotifier {
 final adminRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh(ref);
   ref.onDispose(refresh.dispose);
+  var lastPath = '';
+  var lastJobsQuery = const <String, String>{};
   return GoRouter(
     initialLocation: '/signin',
     refreshListenable: refresh,
@@ -49,7 +64,23 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         if (location == '/signin' ||
             location == '/' ||
             location == '/workshop') {
+          lastPath = WorkshopSection.overview.location;
           return WorkshopSection.overview.location;
+        }
+        final prevPath = lastPath;
+        lastPath = location;
+        if (location == WorkshopSection.jobs.location) {
+          if (prevPath.startsWith('${WorkshopSection.jobs.location}/') &&
+              state.uri.queryParameters.isEmpty &&
+              lastJobsQuery.isNotEmpty) {
+            return Uri(
+              path: WorkshopSection.jobs.location,
+              queryParameters: lastJobsQuery,
+            ).toString();
+          }
+          lastJobsQuery = Map<String, String>.from(state.uri.queryParameters);
+        } else if (!location.startsWith('${WorkshopSection.jobs.location}/')) {
+          lastJobsQuery = const <String, String>{};
         }
         return null;
       }
@@ -60,20 +91,130 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         path: '/signin',
         builder: (context, state) => const WorkshopLoginPage(),
       ),
-      // Every dock tab owns a URL. Switching tabs is a route change, so the
-      // address bar, Back/Forward and a reload always show the same section.
       GoRoute(
         path: '/workshop',
-        redirect: (context, state) => state.uri.path == '/workshop'
-            ? WorkshopSection.overview.location
-            : null,
+        redirect: (context, state) => WorkshopSection.overview.location,
+      ),
+      ShellRoute(
+        builder: (context, state, child) =>
+            WorkshopAdminShell(location: state.uri.path, child: child),
         routes: [
-          for (final section in WorkshopSection.values)
-            GoRoute(
-              path: section.slug,
-              builder: (context, state) =>
-                  WorkshopAdminHomePage(section: section),
+          GoRoute(
+            path: '/workshop/overview',
+            builder: (context, state) => OverviewPage(
+              onOpenJobs: () => context.go(WorkshopSection.jobs.location),
+              onOpenJobsStatus: (status) => context.go(
+                Uri(
+                  path: WorkshopSection.jobs.location,
+                  queryParameters: {'status': status},
+                ).toString(),
+              ),
+              onOpenStaff: () => context.go(WorkshopSection.staff.location),
+              onOpenTemplates: () =>
+                  context.go(WorkshopSection.templates.location),
             ),
+          ),
+          GoRoute(
+            path: '/workshop/jobs',
+            builder: (context, state) {
+              var qp = state.uri.queryParameters;
+              if (state.uri.path != WorkshopSection.jobs.location) {
+                qp = lastJobsQuery;
+              } else if (lastPath.startsWith(
+                    '${WorkshopSection.jobs.location}/',
+                  ) &&
+                  qp.isEmpty &&
+                  lastJobsQuery.isNotEmpty) {
+                final restored = Map<String, String>.from(lastJobsQuery);
+                lastPath = WorkshopSection.jobs.location;
+                qp = restored;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (context.mounted) {
+                    context.replace(
+                      Uri(
+                        path: WorkshopSection.jobs.location,
+                        queryParameters: restored,
+                      ).toString(),
+                    );
+                  }
+                });
+              }
+              return JobsTab(
+                initialStatus: qp['status'] ?? '',
+                initialQuery: qp['q'] ?? '',
+                initialPage: int.tryParse(qp['page'] ?? '') ?? 0,
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (context, state) => const JobSetupPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    JobRecordPage(jobId: state.pathParameters['id'] ?? ''),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) =>
+                        JobSetupPage(jobId: state.pathParameters['id'] ?? ''),
+                  ),
+                  GoRoute(
+                    path: 'review',
+                    builder: (context, state) =>
+                        JobReviewPage(jobId: state.pathParameters['id'] ?? ''),
+                  ),
+                  GoRoute(
+                    path: 'publish',
+                    builder: (context, state) =>
+                        JobPublishPage(jobId: state.pathParameters['id'] ?? ''),
+                  ),
+                  GoRoute(
+                    path: 'report',
+                    builder: (context, state) => JobReportPage(
+                      jobId: state.pathParameters['id'] ?? '',
+                      returnTo: state.uri.queryParameters['from'],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/workshop/staff',
+            builder: (context, state) {
+              final qp = state.uri.queryParameters;
+              return StaffTab(
+                initialQuery: qp['q'] ?? '',
+                initialRole: qp['role'] ?? '',
+              );
+            },
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (context, state) => const StaffCreateFormPage(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) => StaffDossierPage(
+                  memberId: state.pathParameters['id'] ?? '',
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/workshop/templates',
+            builder: (context, state) => const TemplatesTab(),
+          ),
+          GoRoute(
+            path: '/workshop/settings',
+            builder: (context, state) => const WorkshopSettingsPage(),
+          ),
+          GoRoute(
+            path: '/workshop/notifications',
+            builder: (context, state) => const WorkshopNotificationsPage(),
+          ),
         ],
       ),
       GoRoute(

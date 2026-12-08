@@ -1,36 +1,52 @@
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
-import 'package:workshop_admin_app/src/features/staff/staff_atoms.dart';
-import 'package:workshop_admin_app/src/features/staff/staff_create_page.dart';
-import 'package:workshop_admin_app/src/features/staff/staff_member_page.dart';
-import 'package:workshop_admin_app/src/features/staff/staff_role_filters.dart';
-import 'package:workshop_admin_app/src/features/staff/staff_roster_row.dart';
-import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
+import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_create_form_page.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_dossier_page.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
 import 'package:workshop_admin_app/src/models.dart';
-import 'package:workshop_admin_app/src/shared/list_chrome.dart';
+import 'package:workshop_admin_app/src/ui/ws_format.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
+import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
+import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
 
-/// The staff module front door: page header, pill filters, one table surface.
-///
-/// Same data and navigation as before — `staffProvider` for the page, the
-/// member page for a tap, [StaffCreatePage] for the primary action — but the
-/// shape is the jobs queue: a header row, hairline rows, pill status and one
-/// bordered surface instead of a card-with-a-list-inside.
+/// Workshop Admin Staff Roster ("The Bench") — renders inside
+/// [WorkshopAdminShell] at `/workshop/staff`.
 class StaffTab extends ConsumerStatefulWidget {
-  const StaffTab({super.key});
+  const StaffTab({
+    this.initialQuery = '',
+    this.initialRole = '',
+    super.key,
+  });
+
+  final String initialQuery;
+  final String initialRole;
 
   @override
   ConsumerState<StaffTab> createState() => _StaffTabState();
 }
 
 class _StaffTabState extends ConsumerState<StaffTab> {
-  final _search = TextEditingController();
+  late final TextEditingController _search = TextEditingController(
+    text: widget.initialQuery,
+  );
+  late String _role = widget.initialRole;
 
-  /// '' = every role, otherwise a C0 role code.
-  String _role = '';
-  bool _gridView = true;
+  @override
+  void didUpdateWidget(StaffTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialQuery != widget.initialQuery &&
+        _search.text != widget.initialQuery) {
+      _search.text = widget.initialQuery;
+    }
+    if (oldWidget.initialRole != widget.initialRole) {
+      _role = widget.initialRole;
+    }
+  }
 
   @override
   void dispose() {
@@ -38,394 +54,355 @@ class _StaffTabState extends ConsumerState<StaffTab> {
     super.dispose();
   }
 
-  Future<void> _create() async {
-    final t = UiStrings.of(context);
-    final created = await Navigator.of(context).push<PlatformAccount>(
-      MaterialPageRoute<PlatformAccount>(
-        builder: (_) => const StaffCreatePage(),
-      ),
+  void _syncUrl() {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final qp = <String, String>{};
+    final q = _search.text.trim();
+    if (q.isNotEmpty) qp['q'] = q;
+    if (_role.isNotEmpty) qp['role'] = _role;
+    router.replace(
+      Uri(
+        path: '/workshop/staff',
+        queryParameters: qp.isEmpty ? null : qp,
+      ).toString(),
     );
-    if (created == null || !mounted) {
+  }
+
+  void _openCreate() {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/staff/new');
       return;
     }
-    ref.invalidate(staffProvider);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(t(WorkshopAdminKeys.accountCreated))),
-      );
-  }
-
-  void _open(StaffMember member) {
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => StaffMemberPage(memberId: member.userId),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    final ws = context.ws;
-    final staff = ref.watch(staffProvider);
-    final members = staff.value;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = MediaQuery.sizeOf(context).width;
-        final wide = width >= 1000;
-        return SingleChildScrollView(
-          padding: ws.pagePadding(constraints.maxWidth),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: ws.contentMaxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 10),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t(WorkshopAdminKeys.workshopStaffTitle),
-                              style: ws.pageTitle.copyWith(
-                                fontSize: width < 520 ? 26 : 30,
-                                letterSpacing: -0.6,
-                                color: ws.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              t(WorkshopAdminKeys.staffSubtitle),
-                              style: ws.meta.copyWith(color: ws.muted),
-                            ),
-                          ],
-                        ),
-                      ),
-                      TemplatePillButton(
-                        label: t(WorkshopAdminKeys.create),
-                        icon: Icons.person_add_alt_1_outlined,
-                        onPressed: _create,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  WorkshopFilterToolbar(
-                    searchController: _search,
-                    searchKey: const Key('staff-search'),
-                    searchHint: t(WorkshopAdminKeys.search),
-                    onSearchChanged: (_) => setState(() {}),
-                    showViewToggle: width >= 680,
-                    gridView: _gridView,
-                    gridTooltip: t(WorkshopAdminKeys.templateViewGrid),
-                    listTooltip: t(WorkshopAdminKeys.templateViewList),
-                    onViewModeChanged: (v) => setState(() => _gridView = v),
-                    filters: StaffRoleFilters(
-                      counts: members == null ? null : _counts(members),
-                      selected: _role,
-                      onSelected: (value) => setState(() => _role = value),
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  staff.when(
-                    loading: () => const StaffRosterSkeleton(),
-                    error: (error, _) => _errorSurface,
-                    data: (loaded) => _roster(loaded, wide, width),
-                  ),
-                  const SizedBox(height: 28),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget get _errorSurface {
-    final t = UiStrings.of(context);
-    final ws = context.ws;
-    final spacing = context.spacing;
-    return StaffSurface(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        spacing.xl,
-        spacing.xxl,
-        spacing.xl,
-        spacing.xxl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.priority_high_rounded, size: 20, color: ws.danger),
-          const SizedBox(height: 10),
-          Text(
-            t(WorkshopAdminKeys.error),
-            style: ws.sectionTitle.copyWith(color: ws.ink),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            t(WorkshopAdminKeys.commonLoadFailed),
-            style: ws.body.copyWith(color: ws.muted),
-          ),
-          const SizedBox(height: 14),
-          TemplatePillButton(
-            label: t(WorkshopAdminKeys.retryAction),
-            icon: Icons.refresh,
-            variant: TemplatePillVariant.outline,
-            onPressed: () => ref.invalidate(staffProvider),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<StaffMember> _visible(List<StaffMember> members) {
-    final query = _search.text.trim().toLowerCase();
-    return members
-        .where((member) {
-          if (_role.isNotEmpty && member.role != _role) {
-            return false;
-          }
-          if (query.isEmpty) {
-            return true;
-          }
-          return member.displayName.toLowerCase().contains(query) ||
-              member.emailMasked.toLowerCase().contains(query);
-        })
-        .toList(growable: false);
-  }
-
-  Map<String, int> _counts(List<StaffMember> members) => {
-    '': members.length,
-    'TECHNICIAN': members.where((m) => m.role == 'TECHNICIAN').length,
-    'WORKSHOP_ADMIN': members.where((m) => m.role == 'WORKSHOP_ADMIN').length,
-  };
-
-  Widget _roster(List<StaffMember> members, bool wide, double width) {
-    final visible = _visible(members);
-    if (members.isEmpty) {
-      return _EmptyRoster(onCreate: _create);
-    }
-    if (visible.isEmpty) {
-      return _NoResults(
-        onClear: () => setState(() {
-          _search.clear();
-          _role = '';
-        }),
-      );
-    }
-    if (_gridView && width >= 680) {
-      return _grid(visible, width);
-    }
-    final ws = context.ws;
-    final t = UiStrings.of(context);
-    return StaffSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (wide) ...[
-            Container(
-              color: ws.canvas,
-              padding: const EdgeInsetsDirectional.fromSTEB(18, 9, 14, 9),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _head(context, t(WorkshopAdminKeys.staffTab)),
-                  ),
-                  SizedBox(
-                    width: 110,
-                    child: _head(context, t(WorkshopAdminKeys.role)),
-                  ),
-                  SizedBox(
-                    width: 150,
-                    child: _head(context, t(WorkshopAdminKeys.status)),
-                  ),
-                  SizedBox(
-                    width: 220,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 10),
-                      child: _head(context, t(WorkshopAdminKeys.emailLabel)),
-                    ),
-                  ),
-                  const SizedBox(width: 25),
-                ],
-              ),
-            ),
-            Container(height: 1, color: ws.border),
-          ],
-          for (var i = 0; i < visible.length; i++) ...[
-            if (i > 0) Container(height: 1, color: ws.border),
-            StaffRosterRow(
-              member: visible[i],
-              wide: wide,
-              onTap: () => _open(visible[i]),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _grid(List<StaffMember> visible, double width) {
-    final cols = width >= 1060 ? 3 : 2;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const spacing = 14.0;
-        final cardWidth =
-            (constraints.maxWidth - spacing * (cols - 1)) / cols;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: [
-            for (final member in visible)
-              SizedBox(
-                width: cardWidth,
-                child: _staffCard(member),
-              ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _staffCard(StaffMember member) {
-    final ws = context.ws;
-    final roleLabel = staffRoleLabel(ref, member.role);
-    return WorkshopHoverCard(
-      onTap: () => _open(member),
-      child: Container(
-        key: Key('staff-${member.userId}'),
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              children: [
-                StaffMonogram(name: member.displayName, size: 40),
-                const Spacer(),
-                StaffStatusDot(status: member.status, pill: true),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Text(
-              member.displayName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ws.cardTitle.copyWith(color: ws.ink, fontSize: 16),
-            ),
-            const SizedBox(height: 8),
-            WorkshopMetaTag(label: roleLabel),
-            const SizedBox(height: 14),
-            Divider(height: 1, color: ws.border),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    member.emailMasked,
-                    textDirection: TextDirection.ltr,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ws.meta.copyWith(color: ws.muted, fontSize: 12),
-                  ),
-                ),
-                Icon(Icons.arrow_forward_rounded, size: 17, color: ws.muted),
-              ],
-            ),
-          ],
+        builder: (_) => const Scaffold(
+          backgroundColor: WsPalette.page,
+          body: StaffCreateFormPage(),
         ),
       ),
     );
   }
 
-  Widget _head(BuildContext context, String label) => Text(
-    label.toUpperCase(),
-    maxLines: 1,
-    overflow: TextOverflow.ellipsis,
-    style: context.ws.eyebrow.copyWith(color: context.ws.muted),
-  );
-}
+  void _openMember(StaffMember member) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/staff/${member.userId}');
+      return;
+    }
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          backgroundColor: WsPalette.page,
+          body: StaffDossierPage(memberId: member.userId),
+        ),
+      ),
+    );
+  }
 
-/// First-run / all-accounts-removed state, drawn in the table surface.
-class _EmptyRoster extends StatelessWidget {
-  const _EmptyRoster({required this.onCreate});
-
-  final VoidCallback onCreate;
+  void _clearFilters() {
+    setState(() {
+      _search.clear();
+      _role = '';
+    });
+    _syncUrl();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ws = context.ws;
-    final spacing = context.spacing;
     final t = UiStrings.of(context);
-    return StaffSurface(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        spacing.xl,
-        spacing.xxxl,
-        spacing.xl,
-        spacing.xxxl,
-      ),
-      child: Column(
-        children: [
-          const StaffGlyph(size: 52),
-          const SizedBox(height: 18),
-          Text(
-            t(WorkshopAdminKeys.noTechnicians),
-            textAlign: TextAlign.center,
-            style: ws.sectionTitle.copyWith(color: ws.ink),
+    final type = context.wsType;
+    final staffAsync = ref.watch(staffProvider);
+    final roles =
+        ref.watch(enumsProvider('role')).value ?? const <ReferenceRecord>[];
+    final loaded = staffAsync.asData?.value;
+
+    final subtitle = loaded == null
+        ? null
+        : t(WorkshopAdminKeys.staffCountSummary)
+            .replaceAll('{count}', wsLtr('${loaded.length}'))
+            .replaceAll(
+              '{active}',
+              wsLtr('${loaded.where((m) => m.status == 'ACTIVE').length}'),
+            );
+
+    final counts = loaded == null
+        ? null
+        : <String, int>{
+            '': loaded.length,
+            for (final r in roles)
+              if (r.selectable)
+                r.code: loaded.where((m) => m.role == r.code).length,
+          };
+
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: context.gutter.add(
+            const EdgeInsetsDirectional.symmetric(vertical: 24),
           ),
-          const SizedBox(height: 18),
-          TemplatePillButton(
-            label: t(WorkshopAdminKeys.createTechnicianTitle),
-            icon: Icons.person_add_alt_1_outlined,
-            onPressed: onCreate,
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            t(WorkshopAdminKeys.staffTitle),
+                            style: type.page.copyWith(color: WsPalette.ink),
+                          ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle,
+                              style: type.meta.copyWith(color: WsPalette.muted),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    WsButton(
+                      key: const Key('staff-add-button'),
+                      label: t(WorkshopAdminKeys.staffAdd),
+                      variant: WsButtonVariant.primary,
+                      onPressed: _openCreate,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                WsField(
+                  key: const Key('staff-search'),
+                  label: t(WorkshopAdminKeys.search),
+                  hintText: t(WorkshopAdminKeys.search),
+                  controller: _search,
+                  onChanged: (_) {
+                    setState(() {});
+                    _syncUrl();
+                  },
+                ),
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _RoleChip(
+                        key: const Key('staff-role-all'),
+                        label: t(WorkshopAdminKeys.filterAll),
+                        count: counts?[''],
+                        selected: _role.isEmpty,
+                        onTap: () {
+                          setState(() => _role = '');
+                          _syncUrl();
+                        },
+                      ),
+                      for (final record in roles)
+                        if (record.selectable) ...[
+                          const SizedBox(width: 8),
+                          _RoleChip(
+                            key: Key('staff-role-${record.code}'),
+                            label:
+                                referenceLabelFor(record, strings: t) ??
+                                humanizeReferenceCode(record.code),
+                            count: counts?[record.code],
+                            selected: _role == record.code,
+                            onTap: () {
+                              setState(() => _role = record.code);
+                              _syncUrl();
+                            },
+                          ),
+                        ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                staffAsync.when(
+                  loading: () => const WsSkeleton(
+                    key: Key('staff-loading'),
+                    lines: 5,
+                  ),
+                  error: (_, _) => WsError(
+                    key: const Key('staff-error'),
+                    message: t(WorkshopAdminKeys.commonLoadFailed),
+                    retryLabel: t(WorkshopAdminKeys.retryAction),
+                    onRetry: () => ref.invalidate(staffProvider),
+                  ),
+                  data: (members) {
+                    if (members.isEmpty) {
+                      return WsEmpty(
+                        key: const Key('staff-empty'),
+                        title: t(WorkshopAdminKeys.noTechnicians),
+                        action: WsButton(
+                          label: t(WorkshopAdminKeys.staffAdd),
+                          variant: WsButtonVariant.tonal,
+                          onPressed: _openCreate,
+                        ),
+                      );
+                    }
+                    final q = _search.text.trim().toLowerCase();
+                    final visible = members.where((m) {
+                      if (_role.isNotEmpty && m.role != _role) return false;
+                      if (q.isEmpty) return true;
+                      return m.displayName.toLowerCase().contains(q) ||
+                          m.emailMasked.toLowerCase().contains(q);
+                    }).toList(growable: false);
+
+                    if (visible.isEmpty) {
+                      return WsEmpty(
+                        key: const Key('staff-no-results'),
+                        title: t(WorkshopAdminKeys.staffNoResults),
+                        action: WsButton(
+                          key: const Key('staff-clear-filters'),
+                          label: t(WorkshopAdminKeys.jobsClearFilters),
+                          variant: WsButtonVariant.tonal,
+                          onPressed: _clearFilters,
+                        ),
+                      );
+                    }
+
+                    return WsSurface(
+                      key: const Key('staff-roster-surface'),
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < visible.length; i++) ...[
+                            if (i > 0)
+                              const Divider(height: 1, color: WsPalette.border),
+                            _RosterRow(
+                              member: visible[i],
+                              onTap: () => _openMember(visible[i]),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RoleChip extends StatelessWidget {
+  const _RoleChip({
+    required this.label,
+    required this.count,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final int? count;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.wsType;
+    final text = count == null ? label : '$label ${wsLtr('$count')}';
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(WsShape.pill),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? WsPalette.accent : WsPalette.card,
+            borderRadius: BorderRadius.circular(WsShape.pill),
+            border: Border.all(
+              color: selected ? WsPalette.accent : WsPalette.border,
+            ),
+          ),
+          child: Text(
+            text,
+            style: type.meta.copyWith(
+              color: selected ? WsPalette.onAccent : WsPalette.ink,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _NoResults extends StatelessWidget {
-  const _NoResults({required this.onClear});
+class _RosterRow extends ConsumerWidget {
+  const _RosterRow({
+    required this.member,
+    required this.onTap,
+  });
 
-  final VoidCallback onClear;
+  final StaffMember member;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final ws = context.ws;
-    final spacing = context.spacing;
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    return StaffSurface(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        spacing.xl,
-        spacing.xxxl,
-        spacing.xl,
-        spacing.xxxl,
-      ),
-      child: Column(
-        children: [
-          const StaffGlyph(size: 52),
-          const SizedBox(height: 18),
-          Text(
-            t(WorkshopAdminKeys.noResults),
-            textAlign: TextAlign.center,
-            style: ws.sectionTitle.copyWith(color: ws.ink),
+    final type = context.wsType;
+    final roleLabel = staffRoleLabel(ref, t, member.role);
+    final badge = staffStatusBadge(ref, t, member.status);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: Key('staff-row-${member.userId}'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              StaffAvatarTile(name: member.displayName, size: 40),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      member.displayName,
+                      style: type.cardTitle.copyWith(color: WsPalette.ink),
+                    ),
+                    const SizedBox(height: 2),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        WsLtrText(
+                          member.emailMasked,
+                          style: type.meta.copyWith(color: WsPalette.muted),
+                        ),
+                        Text(
+                          '· $roleLabel',
+                          style: type.meta.copyWith(color: WsPalette.muted),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              WsPill(label: badge.label, tone: badge.tone),
+            ],
           ),
-          const SizedBox(height: 18),
-          TemplatePillButton(
-            label: t(WorkshopAdminKeys.jobsClearFilters),
-            variant: TemplatePillVariant.outline,
-            onPressed: onClear,
-          ),
-        ],
+        ),
       ),
     );
   }

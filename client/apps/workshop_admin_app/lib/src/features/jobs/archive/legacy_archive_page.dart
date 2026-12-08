@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_chrome.dart';
 import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_pills.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_widgets.dart';
@@ -59,7 +60,7 @@ class _LegacyArchivePageState extends ConsumerState<LegacyArchivePage> {
     final jobs = ref.watch(jobsProvider(''));
     final items = jobs.hasValue ? _visible(jobs.value!) : const <WorkshopJob>[];
     return Scaffold(
-      backgroundColor: ws.canvas,
+      backgroundColor: WsPalette.page,
       body: SafeArea(
         bottom: false,
         child: Column(

@@ -1,8 +1,8 @@
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/features/jobs/dispatch/dispatch_chrome.dart';
 import 'package:workshop_admin_app/src/features/jobs/notification_center.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 
 /// Pushed notification page used by the shell bell.
 ///
@@ -15,7 +15,7 @@ class WorkshopNotificationsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     return Scaffold(
-      backgroundColor: context.ws.canvas,
+      backgroundColor: WsPalette.page,
       body: SafeArea(
         bottom: false,
         child: Column(

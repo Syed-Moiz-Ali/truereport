@@ -2756,4 +2756,212 @@ abstract final class WorkshopAdminKeys {
   static const wsWorkshopTemplates = UiMessageKey.workshopAdmin(
     'wsWorkshopTemplates',
   );
+  static const dashNeedsYou = UiMessageKey.workshopAdmin('dashNeedsYou');
+  static const dashUpdatedAgo = UiMessageKey.workshopAdmin('dashUpdatedAgo');
+  static const dashNoData = UiMessageKey.workshopAdmin('dashNoData');
+  static const dashRange7 = UiMessageKey.workshopAdmin('dashRange7');
+  static const dashRange14 = UiMessageKey.workshopAdmin('dashRange14');
+  static const dashRange30 = UiMessageKey.workshopAdmin('dashRange30');
+  static const dashSafetyCapped = UiMessageKey.workshopAdmin(
+    'dashSafetyCapped',
+  );
+  static const dashPreviousPeriod = UiMessageKey.workshopAdmin(
+    'dashPreviousPeriod',
+  );
+  static const dashDocumentsTotal = UiMessageKey.workshopAdmin(
+    'dashDocumentsTotal',
+  );
+  static const dashWithOpenJobs = UiMessageKey.workshopAdmin(
+    'dashWithOpenJobs',
+  );
+  static const dashNoScoredJobs = UiMessageKey.workshopAdmin(
+    'dashNoScoredJobs',
+  );
+  static const dashLastDays = UiMessageKey.workshopAdmin('dashLastDays');
+  static const jobsCountSummary = UiMessageKey.workshopAdmin(
+    'jobsCountSummary',
+  );
+  static const jobsPageRange = UiMessageKey.workshopAdmin('jobsPageRange');
+  static const jobsAwaitingSubmission = UiMessageKey.workshopAdmin(
+    'jobsAwaitingSubmission',
+  );
+  static const jobsAwaitingSubmissionBody = UiMessageKey.workshopAdmin(
+    'jobsAwaitingSubmissionBody',
+  );
+  static const jobsNotScored = UiMessageKey.workshopAdmin('jobsNotScored');
+  static const jobsRecordBackToJobs = UiMessageKey.workshopAdmin(
+    'jobsRecordBackToJobs',
+  );
+  static const jobsRecordReviewAndDecide = UiMessageKey.workshopAdmin(
+    'jobsRecordReviewAndDecide',
+  );
+  static const jobsRecordPublish = UiMessageKey.workshopAdmin(
+    'jobsRecordPublish',
+  );
+  static const jobsRecordCustomerLink = UiMessageKey.workshopAdmin(
+    'jobsRecordCustomerLink',
+  );
+  static const jobsRecordSubmissions = UiMessageKey.workshopAdmin(
+    'jobsRecordSubmissions',
+  );
+  static const jobsRecordRevision = UiMessageKey.workshopAdmin(
+    'jobsRecordRevision',
+  );
+  static const jobsRecordAssessed = UiMessageKey.workshopAdmin(
+    'jobsRecordAssessed',
+  );
+  static const jobsRecordReportAndLink = UiMessageKey.workshopAdmin(
+    'jobsRecordReportAndLink',
+  );
+  static const jobsRecordOpenReport = UiMessageKey.workshopAdmin(
+    'jobsRecordOpenReport',
+  );
+  static const jobsRecordDocuments = UiMessageKey.workshopAdmin(
+    'jobsRecordDocuments',
+  );
+  static const jobsRecordScore = UiMessageKey.workshopAdmin('jobsRecordScore');
+  static const jobsRecordStepOf = UiMessageKey.workshopAdmin(
+    'jobsRecordStepOf',
+  );
+  static const jobsRecordPhotoOne = UiMessageKey.workshopAdmin(
+    'jobsRecordPhotoOne',
+  );
+  static const jobsRecordPhotoMany = UiMessageKey.workshopAdmin(
+    'jobsRecordPhotoMany',
+  );
+  static const jobsRecordVideoOne = UiMessageKey.workshopAdmin(
+    'jobsRecordVideoOne',
+  );
+  static const jobsRecordVideoMany = UiMessageKey.workshopAdmin(
+    'jobsRecordVideoMany',
+  );
+  static const jobsRecordShowAll = UiMessageKey.workshopAdmin(
+    'jobsRecordShowAll',
+  );
+  static const jobsReviewApprove = UiMessageKey.workshopAdmin(
+    'jobsReviewApprove',
+  );
+  static const jobsReviewReject = UiMessageKey.workshopAdmin(
+    'jobsReviewReject',
+  );
+  static const jobsReviewReasonRequired = UiMessageKey.workshopAdmin(
+    'jobsReviewReasonRequired',
+  );
+  static const jobsReviewApproveBody = UiMessageKey.workshopAdmin(
+    'jobsReviewApproveBody',
+  );
+  static const jobsReviewNoOutcomes = UiMessageKey.workshopAdmin(
+    'jobsReviewNoOutcomes',
+  );
+  static const jobsReviewComment = UiMessageKey.workshopAdmin(
+    'jobsReviewComment',
+  );
+  static const jobsPublishTitle = UiMessageKey.workshopAdmin(
+    'jobsPublishTitle',
+  );
+  static const jobsPublishReady = UiMessageKey.workshopAdmin(
+    'jobsPublishReady',
+  );
+  static const jobsPublishBlocked = UiMessageKey.workshopAdmin(
+    'jobsPublishBlocked',
+  );
+  static const jobsPublishCopyLink = UiMessageKey.workshopAdmin(
+    'jobsPublishCopyLink',
+  );
+  static const jobsPublishOpenQr = UiMessageKey.workshopAdmin(
+    'jobsPublishOpenQr',
+  );
+  static const jobsPublishDocuments = UiMessageKey.workshopAdmin(
+    'jobsPublishDocuments',
+  );
+  static const jobsPublishRetryDocument = UiMessageKey.workshopAdmin(
+    'jobsPublishRetryDocument',
+  );
+  static const jobsPublishOpenReport = UiMessageKey.workshopAdmin(
+    'jobsPublishOpenReport',
+  );
+  static const jobsPublishScanHint = UiMessageKey.workshopAdmin(
+    'jobsPublishScanHint',
+  );
+  static const jobsReportStatusReady = UiMessageKey.workshopAdmin(
+    'jobsReportStatusReady',
+  );
+  static const jobsReportStatusPending = UiMessageKey.workshopAdmin(
+    'jobsReportStatusPending',
+  );
+  static const jobsReportStatusFailed = UiMessageKey.workshopAdmin(
+    'jobsReportStatusFailed',
+  );
+  static const jobsReportTitle = UiMessageKey.workshopAdmin('jobsReportTitle');
+  static const jobsReportStatus = UiMessageKey.workshopAdmin(
+    'jobsReportStatus',
+  );
+  static const jobsReportAttempts = UiMessageKey.workshopAdmin(
+    'jobsReportAttempts',
+  );
+  static const jobsReportDeliveries = UiMessageKey.workshopAdmin(
+    'jobsReportDeliveries',
+  );
+  static const jobsReportNoDeliveries = UiMessageKey.workshopAdmin(
+    'jobsReportNoDeliveries',
+  );
+  static const jobsReportSend = UiMessageKey.workshopAdmin('jobsReportSend');
+  static const jobsReportRetryGeneration = UiMessageKey.workshopAdmin(
+    'jobsReportRetryGeneration',
+  );
+  static const jobsReportPreview = UiMessageKey.workshopAdmin(
+    'jobsReportPreview',
+  );
+  static const jobsReportContentUnavailable = UiMessageKey.workshopAdmin(
+    'jobsReportContentUnavailable',
+  );
+  static const jobsReportSummaryNote = UiMessageKey.workshopAdmin(
+    'jobsReportSummaryNote',
+  );
+  static const jobsReportShowAllFindings = UiMessageKey.workshopAdmin(
+    'jobsReportShowAllFindings',
+  );
+  static const jobsReportVerification = UiMessageKey.workshopAdmin(
+    'jobsReportVerification',
+  );
+  static const jobsSetupTitle = UiMessageKey.workshopAdmin('jobsSetupTitle');
+  static const jobsSetupEditTitle = UiMessageKey.workshopAdmin(
+    'jobsSetupEditTitle',
+  );
+  static const jobsSetupCustomer = UiMessageKey.workshopAdmin(
+    'jobsSetupCustomer',
+  );
+  static const jobsSetupVehicle = UiMessageKey.workshopAdmin(
+    'jobsSetupVehicle',
+  );
+  static const jobsSetupInspection = UiMessageKey.workshopAdmin(
+    'jobsSetupInspection',
+  );
+  static const jobsSetupAssignment = UiMessageKey.workshopAdmin(
+    'jobsSetupAssignment',
+  );
+  static const jobsSetupReview = UiMessageKey.workshopAdmin('jobsSetupReview');
+  static const jobsSetupCreate = UiMessageKey.workshopAdmin('jobsSetupCreate');
+  static const jobsSetupSave = UiMessageKey.workshopAdmin('jobsSetupSave');
+  static const jobsSetupStartNow = UiMessageKey.workshopAdmin(
+    'jobsSetupStartNow',
+  );
+  static const jobsSetupScheduled = UiMessageKey.workshopAdmin(
+    'jobsSetupScheduled',
+  );
+  static const jobsSetupSummary = UiMessageKey.workshopAdmin(
+    'jobsSetupSummary',
+  );
+  static const staffTitle = UiMessageKey.workshopAdmin('staffTitle');
+  static const staffCountSummary = UiMessageKey.workshopAdmin(
+    'staffCountSummary',
+  );
+  static const staffNoResults = UiMessageKey.workshopAdmin('staffNoResults');
+  static const staffAdd = UiMessageKey.workshopAdmin('staffAdd');
+  static const staffAccess = UiMessageKey.workshopAdmin('staffAccess');
+  static const staffCredentials = UiMessageKey.workshopAdmin(
+    'staffCredentials',
+  );
+  static const staffLifecycle = UiMessageKey.workshopAdmin('staffLifecycle');
+  static const staffSelfNote = UiMessageKey.workshopAdmin('staffSelfNote');
 }

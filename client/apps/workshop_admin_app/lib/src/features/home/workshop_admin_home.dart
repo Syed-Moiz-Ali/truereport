@@ -1,15 +1,15 @@
 import 'package:auth/auth.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:workshop_admin_app/src/features/dashboard/dashboard_tab.dart';
 import 'package:workshop_admin_app/src/features/jobs/jobs_tab.dart';
-import 'package:workshop_admin_app/src/features/jobs/workshop_notifications_page.dart';
+import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
+import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
+import 'package:workshop_admin_app/src/ui/ws_shell.dart';
 
 /// The shell's destinations.
 ///
@@ -37,25 +37,38 @@ enum WorkshopSection {
     }
     return WorkshopSection.overview;
   }
+
+  /// Resolves the active section from a `/workshop/...` path prefix.
+  /// Returns `null` for routes outside the 5 main tabs (e.g. `/workshop/notifications`).
+  static WorkshopSection? fromLocation(String location) {
+    for (final section in values) {
+      if (location == section.location ||
+          location.startsWith('${section.location}/')) {
+        return section;
+      }
+    }
+    return null;
+  }
 }
 
-/// Workshop Admin shell host for one routed section.
-class WorkshopAdminHomePage extends ConsumerWidget {
-  const WorkshopAdminHomePage({required this.section, super.key});
+/// Workshop Admin shell host for all `/workshop/*` routes wrapped in `ShellRoute`.
+class WorkshopAdminShell extends ConsumerWidget {
+  const WorkshopAdminShell({
+    required this.location,
+    required this.child,
+    super.key,
+  });
 
-  final WorkshopSection section;
+  final String location;
+  final Widget child;
 
   void _open(BuildContext context, WorkshopSection next) {
-    if (next == section) return;
+    if (location == next.location) return;
     context.go(next.location);
   }
 
   void _openNotifications(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const WorkshopNotificationsPage(),
-      ),
-    );
+    context.go('/workshop/notifications');
   }
 
   @override
@@ -70,33 +83,34 @@ class WorkshopAdminHomePage extends ConsumerWidget {
     final accountName = displayName.isEmpty
         ? t(WorkshopAdminKeys.roleWorkshopAdmin)
         : displayName;
+    final activeSection = WorkshopSection.fromLocation(location);
 
-    final destinations = <WorkshopNavDestination>[
-      WorkshopNavDestination(
+    final destinations = <WsShellDestination>[
+      WsShellDestination(
         label: t(WorkshopAdminKeys.dashboardTab),
         icon: Icons.dashboard_outlined,
         selectedIcon: Icons.dashboard,
         key: const Key('workshop-tab-overview'),
       ),
-      WorkshopNavDestination(
+      WsShellDestination(
         label: t(WorkshopAdminKeys.jobsTab),
         icon: Icons.work_outline,
         selectedIcon: Icons.work,
         key: const Key('workshop-tab-jobs'),
       ),
-      WorkshopNavDestination(
+      WsShellDestination(
         label: t(WorkshopAdminKeys.staffTab),
         icon: Icons.groups_outlined,
         selectedIcon: Icons.groups,
         key: const Key('workshop-tab-staff'),
       ),
-      WorkshopNavDestination(
+      WsShellDestination(
         label: t(WorkshopAdminKeys.templatesTab),
         icon: Icons.dashboard_customize_outlined,
         selectedIcon: Icons.dashboard_customize,
         key: const Key('workshop-tab-templates'),
       ),
-      WorkshopNavDestination(
+      WsShellDestination(
         label: t(WorkshopAdminKeys.settings),
         icon: Icons.settings_outlined,
         selectedIcon: Icons.settings,
@@ -104,10 +118,9 @@ class WorkshopAdminHomePage extends ConsumerWidget {
       ),
     ];
 
-    return WorkshopAppShell(
+    return WsShell(
       workshopName: workshopName,
-      sectionLabel: destinations[section.index].label,
-      selectedIndex: section.index,
+      selectedIndex: activeSection?.index,
       onSelected: (index) => _open(context, WorkshopSection.values[index]),
       destinations: destinations,
       accountInitials: _initials(accountName),
@@ -142,34 +155,63 @@ class WorkshopAdminHomePage extends ConsumerWidget {
                 ?.displayName ??
             t(WorkshopAdminKeys.languageEnglish);
       }(),
-      moreLabel: t(WorkshopAdminKeys.navMore),
       navigationLabel: t(WorkshopAdminKeys.navMain),
+      searchLabel: t(WorkshopAdminKeys.search),
       signOutLabel: t(WorkshopAdminKeys.signOut),
       settingsLabel: t(WorkshopAdminKeys.settings),
-      notificationsAction: WorkshopIconButton(
+      notificationsAction: WsIconButton(
         key: const Key('workshop-notifications'),
         icon: Icons.notifications_none,
         semanticLabel: t(WorkshopAdminKeys.jobsNotificationsTab),
         onPressed: () => _openNotifications(context),
       ),
-      child: _section(context),
+      child: child,
     );
   }
+}
 
-  /// Only the routed section is mounted. There is no IndexedStack/Offstage
-  /// host keeping hidden tabs alive, so the visible screen always matches the
-  /// URL after a resume, a Back/Forward hop or a reload.
-  Widget _section(BuildContext context) {
-    return switch (section) {
-      WorkshopSection.overview => DashboardTab(
-        onOpenQueue: () => _open(context, WorkshopSection.jobs),
-        onOpenStaff: () => _open(context, WorkshopSection.staff),
+/// Standalone section host used by widget/golden tests that pump a single tab
+/// inside [WorkshopAdminShell] without mounting `GoRouter`.
+class WorkshopAdminHomePage extends StatelessWidget {
+  const WorkshopAdminHomePage({
+    required this.section,
+    this.jobsStatus = '',
+    this.jobsQuery = '',
+    this.jobsPage = 0,
+    super.key,
+  });
+
+  final WorkshopSection section;
+  final String jobsStatus;
+  final String jobsQuery;
+  final int jobsPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final child = switch (section) {
+      WorkshopSection.overview => OverviewPage(
+        onOpenJobs: () => GoRouter.maybeOf(context)?.go(WorkshopSection.jobs.location),
+        onOpenJobsStatus: (status) => GoRouter.maybeOf(context)?.go(
+          Uri(
+            path: WorkshopSection.jobs.location,
+            queryParameters: {'status': status},
+          ).toString(),
+        ),
+        onOpenStaff: () => GoRouter.maybeOf(context)?.go(WorkshopSection.staff.location),
+        onOpenTemplates: () =>
+            GoRouter.maybeOf(context)?.go(WorkshopSection.templates.location),
       ),
-      WorkshopSection.jobs => const JobsTab(),
+      WorkshopSection.jobs => JobsTab(
+        initialStatus: jobsStatus,
+        initialQuery: jobsQuery,
+        initialPage: jobsPage,
+      ),
       WorkshopSection.staff => const StaffTab(),
       WorkshopSection.templates => const TemplatesTab(),
       WorkshopSection.settings => const WorkshopSettingsPage(),
     };
+
+    return WorkshopAdminShell(location: section.location, child: child);
   }
 }
 

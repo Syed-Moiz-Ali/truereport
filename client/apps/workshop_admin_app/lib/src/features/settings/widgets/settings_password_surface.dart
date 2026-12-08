@@ -4,8 +4,8 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:workshop_admin_app/src/features/staff/staff_dossier.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
 
 import 'settings_primitives.dart';
@@ -168,7 +168,7 @@ class _SettingsPasswordSurfaceState
                   validator: (value) => staffPasswordError(t, value),
                 ),
                 const SizedBox(height: 8),
-                StaffPasswordMeter(password: _next.text),
+                StaffPasswordStrengthMeter(password: _next.text),
                 const SizedBox(height: 14),
                 WorkshopTextField(
                   key: const Key('change-password-confirm'),

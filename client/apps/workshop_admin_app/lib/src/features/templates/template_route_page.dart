@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
 import 'package:workshop_admin_app/src/features/templates/template_selected_item.dart';
@@ -86,7 +87,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
         categoriesAsync.isLoading ||
         itemsAsync.isLoading && (itemsAsync.value?.isEmpty ?? true)) {
       return Scaffold(
-        backgroundColor: ws.canvas,
+        backgroundColor: WsPalette.page,
         body: SafeArea(
           child: Column(
             children: [
@@ -115,7 +116,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
         categoriesAsync.hasError ||
         itemsAsync.hasError) {
       return Scaffold(
-        backgroundColor: ws.canvas,
+        backgroundColor: WsPalette.page,
         body: SafeArea(
           child: Column(
             children: [
@@ -173,7 +174,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     final title = isNew ? t(WorkshopAdminKeys.newTemplate) : template.name;
 
     return Scaffold(
-      backgroundColor: ws.canvas,
+      backgroundColor: WsPalette.page,
       body: SafeArea(
         bottom: false,
         child: Column(

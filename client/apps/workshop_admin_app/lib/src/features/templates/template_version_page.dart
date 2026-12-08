@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/features/templates/template_pills.dart';
 import 'package:workshop_admin_app/src/models.dart';
 
@@ -35,7 +36,7 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
     final width = MediaQuery.sizeOf(context).width;
     final version = ref.watch(templateVersionProvider(_key));
     return Scaffold(
-      backgroundColor: ws.canvas,
+      backgroundColor: WsPalette.page,
       body: SafeArea(
         bottom: false,
         child: Column(

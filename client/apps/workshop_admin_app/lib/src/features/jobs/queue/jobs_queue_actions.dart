@@ -1,22 +1,21 @@
 import 'package:workshop_admin_app/src/features/jobs/shared/reschedule_sheet.dart';
-import 'package:workshop_admin_app/src/features/jobs/edit_job_page.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
-import 'package:workshop_admin_app/src/features/jobs/approve_job_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/archive/archive_route.dart';
 import 'package:workshop_admin_app/src/features/jobs/assign/assign_sheet.dart';
-import 'package:workshop_admin_app/src/features/jobs/job_creation_wizard_page.dart';
-import 'package:workshop_admin_app/src/features/jobs/job_detail_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/job_widgets.dart';
-import 'package:workshop_admin_app/src/features/jobs/public_link_page.dart';
-import 'package:workshop_admin_app/src/features/jobs/publish_checklist_page.dart';
-import 'package:workshop_admin_app/src/features/jobs/queue/queue_theme.dart';
+import 'package:workshop_admin_app/src/features/jobs/publish/job_publish_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/review/job_review_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/setup/job_setup_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/job_actions.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/job_action_set.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/job_error_copy.dart';
+import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
@@ -43,8 +42,47 @@ class JobsQueueActions {
     }
   }
 
-  void openDetail(CleanJob job) =>
-      open(QueueTheme(child: JobDetailPage(jobId: job.id)));
+  void openDetail(CleanJob job) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/jobs/${job.id}');
+      return;
+    }
+    open(
+      Scaffold(
+        backgroundColor: WsPalette.page,
+        body: JobRecordPage(jobId: job.id),
+      ),
+    );
+  }
+
+  void openReview(CleanJob job) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/jobs/${job.id}/review');
+      return;
+    }
+    open(
+      Scaffold(
+        backgroundColor: WsPalette.page,
+        body: JobReviewPage(jobId: job.id),
+      ),
+    );
+  }
+
+  void openPublish(CleanJob job) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/jobs/${job.id}/publish');
+      return;
+    }
+    open(
+      Scaffold(
+        backgroundColor: WsPalette.page,
+        body: JobPublishPage(jobId: job.id),
+      ),
+    );
+  }
 
   Future<void> openArchivePage() async {
     await openArchive(context);
@@ -54,20 +92,30 @@ class JobsQueueActions {
   }
 
   Future<void> openCreate() async {
-    final created = await Navigator.of(context).push<CleanJob>(
-      MaterialPageRoute<CleanJob>(
-        builder: (_) => const JobCreationWizardPage(),
-      ),
-    );
-    if (created == null || !context.mounted) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/jobs/new');
       return;
     }
-    ref.invalidate(cleanJobsProvider);
-    ref.invalidate(cleanJobCountsProvider);
-    AppSnackBar.show(
-      context,
-      message: UiStrings.of(context)(WorkshopAdminKeys.jobsCreated),
-      icon: Icons.add,
+    await open(
+      const Scaffold(
+        backgroundColor: WsPalette.page,
+        body: JobSetupPage(),
+      ),
+    );
+  }
+
+  void openEdit(CleanJob job) {
+    final router = GoRouter.maybeOf(context);
+    if (router != null) {
+      router.go('/workshop/jobs/${job.id}/edit');
+      return;
+    }
+    open(
+      Scaffold(
+        backgroundColor: WsPalette.page,
+        body: JobSetupPage(jobId: job.id),
+      ),
     );
   }
 
@@ -129,13 +177,12 @@ class JobsQueueActions {
       case JobPrimaryAction.assign:
         assign(job);
       case JobPrimaryAction.reviewApprove:
-        open(ApproveIssuePage(jobId: job.id));
+        openReview(job);
       case JobPrimaryAction.publishChecklist:
-        open(PublishChecklistPage(jobId: job.id));
       case JobPrimaryAction.publicLink:
-        open(PublicLinkPage(jobId: job.id));
+        openPublish(job);
       case JobPrimaryAction.openJob:
-        open(JobDetailPage(jobId: job.id));
+        openDetail(job);
       case JobPrimaryAction.none:
         break;
     }
@@ -150,7 +197,7 @@ class JobsQueueActions {
       case 'CLOSE':
         completeJob(job, close: true);
       case 'EDIT':
-        open(EditJobPage(job: job));
+        openEdit(job);
       case 'RESCHEDULE':
         reschedule(job);
       case 'UNASSIGN':
@@ -164,11 +211,9 @@ class JobsQueueActions {
       case 'CANCEL':
         cancel(job);
       case 'APPROVE' || 'REJECT' || 'REVIEW':
-        open(ApproveIssuePage(jobId: job.id));
-      case 'PUBLISH' || 'PUBLISHCHECKLIST':
-        open(PublishChecklistPage(jobId: job.id));
-      case 'UNPUBLISH' || 'ROTATE_TOKEN' || 'REVOKE' || 'PUBLIC_LINK':
-        open(PublicLinkPage(jobId: job.id));
+        openReview(job);
+      case 'PUBLISH' || 'PUBLISHCHECKLIST' || 'UNPUBLISH' || 'ROTATE_TOKEN' || 'REVOKE' || 'PUBLIC_LINK':
+        openPublish(job);
       case 'OPEN_JOB' || 'VIEW':
         openDetail(job);
       default:
