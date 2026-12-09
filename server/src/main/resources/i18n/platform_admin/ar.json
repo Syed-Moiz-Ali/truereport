@@ -1228,5 +1228,20 @@
   "workshopRecordActivityEmpty": "لا يوجد نشاط للورشة بعد.",
   "workshopRecordNotFound": "الورشة غير موجودة",
   "workshopRecordAutoSync": "مزامنة تلقائية للدليل الرئيسي",
-  "workshopRecordCopied": "تم نسخ بريد التواصل"
+  "workshopRecordCopied": "تم نسخ بريد التواصل",
+  "checklistItemsCountOne": "{count} بند",
+  "checklistItemsCountMany": "{count} بنود",
+  "checklistPublishedOne": "{count} منشور",
+  "checklistPublishedMany": "{count} منشورة",
+  "checklistDraftOne": "{count} مسودة",
+  "checklistDraftMany": "{count} مسودات",
+  "checklistCategoriesCountOne": "{count} فئة",
+  "checklistCategoriesCountMany": "{count} فئات",
+  "checklistHealthIssuesOne": "{count} مشكلة",
+  "checklistHealthIssuesMany": "{count} مشاكل",
+  "checklistColItem": "البند",
+  "checklistColCategory": "الفئة",
+  "checklistColVersion": "الإصدار",
+  "checklistColUnitTool": "الوحدة / الأداة",
+  "checklistColSafety": "السلامة"
 }

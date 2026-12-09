@@ -9,6 +9,7 @@ import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
 import '../checklist/catalog/catalog_ui.dart';
+import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
 
@@ -55,20 +56,7 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
                     onCreate: () => _openCreateDialog(strings),
                   ),
                   const SizedBox(height: 12),
-                  CatalogTabs(
-                    labels: [
-                      strings(PlatformAdminKeys.tabChecklistItems),
-                      strings(PlatformAdminKeys.tabChecklistCategories),
-                      strings(PlatformAdminKeys.tabChecklistOptionSets),
-                      strings(PlatformAdminKeys.tabChecklistTemplates),
-                    ],
-                    selected: 3,
-                    onSelected: (index) {
-                      if (index == 0) context.go('/checklist/items');
-                      if (index == 1) context.go('/checklist/categories');
-                      if (index == 2) context.go('/checklist/option-sets');
-                    },
-                  ),
+                  const ChecklistTabBar(currentRoute: '/checklist/templates'),
                   const SizedBox(height: 12),
                   _Toolbar(
                     strings: strings,

@@ -296,55 +296,6 @@ class CatalogSearch extends StatelessWidget {
   );
 }
 
-class CatalogTabs extends StatelessWidget {
-  const CatalogTabs({
-    super.key,
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-  });
-
-  final List<String> labels;
-  final int selected;
-  final ValueChanged<int> onSelected;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 22,
-    runSpacing: 6,
-    children: [
-      for (var i = 0; i < labels.length; i++)
-        InkWell(
-          borderRadius: BorderRadius.circular(6),
-          onTap: () => onSelected(i),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  labels[i],
-                  style: Catalog.text(
-                    12.5,
-                    weight: selected == i ? FontWeight.w700 : FontWeight.w500,
-                    color: selected == i ? PtTheme.ink : PtTheme.muted,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                AnimatedContainer(
-                  duration: Catalog.fast,
-                  height: 2,
-                  width: selected == i ? 22 : 0,
-                  color: PtTheme.deepGreen,
-                ),
-              ],
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
 class CatalogField extends StatelessWidget {
   const CatalogField({
     super.key,

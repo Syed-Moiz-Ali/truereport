@@ -3,15 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
+import 'package:reference_data/reference_data.dart';
 
-import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
-import '../../platform_theme.dart';
-import '../checklist/catalog/catalog_ui.dart';
+import '../../reference_status_lookup.dart';
+import '../../ui/pt_palette.dart';
+import '../../ui/pt_primitives.dart';
+import '../../ui/pt_shell.dart';
+import '../../ui/pt_tokens.dart';
+import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
 
+/// Checklist categories index (`/checklist/categories`) built from Control Room
+/// primitives inside [PtShell].
 class CategoriesScreen extends ConsumerStatefulWidget {
   const CategoriesScreen({super.key, this.embedded = false});
 
@@ -24,136 +30,19 @@ class CategoriesScreen extends ConsumerStatefulWidget {
 class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   bool _busy = false;
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = ref.watch(uiStringsProvider);
-    final categoriesAsync = ref.watch(categoriesProvider);
-    final content = LayoutBuilder(
-      builder: (context, c) {
-        final wide = c.maxWidth >= 1000;
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(wide ? 24 : 14, 22, wide ? 24 : 14, 36),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Catalog.maxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Header(
-                    strings: strings,
-                    wide: wide,
-                    onAdd: () => _editDialog(strings),
-                  ),
-                  const SizedBox(height: 12),
-                  CatalogTabs(
-                    labels: [
-                      strings(PlatformAdminKeys.tabChecklistItems),
-                      strings(PlatformAdminKeys.tabChecklistCategories),
-                      strings(PlatformAdminKeys.tabChecklistOptionSets),
-                      strings(PlatformAdminKeys.tabChecklistTemplates),
-                    ],
-                    selected: 1,
-                    onSelected: (index) {
-                      if (index == 0) context.go('/checklist/items');
-                      if (index == 2) context.go('/checklist/option-sets');
-                      if (index == 3) context.go('/checklist/templates');
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  categoriesAsync.when(
-                    loading: () => const CatalogSkeleton(),
-                    error: (_, _) => CatalogError(
-                      strings: strings,
-                      onRetry: () => ref.invalidate(categoriesProvider),
-                    ),
-                    data: (categories) {
-                      if (categories.isEmpty) {
-                        return CatalogSurface(
-                          child: CatalogEmpty(
-                            title: strings(
-                              PlatformAdminKeys.checklistCategoriesEmptyTitle,
-                            ),
-                            body: strings(
-                              PlatformAdminKeys.checklistCategoriesEmptyBody,
-                            ),
-                            actionLabel: strings(
-                              PlatformAdminKeys.buttonCategoryAdd,
-                            ),
-                            onAction: () => _editDialog(strings),
-                          ),
-                        );
-                      }
-                      return CatalogSurface(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < categories.length; i++)
-                              _CategoryRow(
-                                strings: strings,
-                                category: categories[i],
-                                busy: _busy,
-                                first: i == 0,
-                                last: i == categories.length - 1,
-                                compact: !wide,
-                                onUp: () => _move(strings, categories, i, -1),
-                                onDown: () => _move(strings, categories, i, 1),
-                                onEdit: () =>
-                                    _editDialog(strings, categories[i]),
-                                onRetire: () => _retire(strings, categories[i]),
-                                onActivate: () =>
-                                    _activate(strings, categories[i]),
-                                onItems: () => context.go(
-                                  '/checklist/items?category=${categories[i].id}',
-                                ),
-                              ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    if (widget.embedded) return content;
-    return PtShell(
-      currentRoute: '/checklist/categories',
-      onNavigate: (route) => context.go(route),
-      child: content,
-    );
-  }
-
-  Future<void> _editDialog(
-    UiStrings strings, [
-    PlatformCategory? category,
-  ]) async {
-    final result = await showDialog<_CategoryDraft>(
-      context: context,
-      builder: (dialogContext) =>
-          _CategoryDialog(strings: strings, category: category),
-    );
-    if (result == null) return;
+  void _navigate(String route) {
     try {
-      await ref
-          .read(platformConfigActionsProvider)
-          .saveCategory(
-            id: category?.id,
-            code: result.code,
-            name: result.name,
-            sortOrder: result.order,
-            active: true,
-          );
-      ref.invalidate(categoriesProvider);
-    } catch (error) {
-      if (mounted) await _saveFailure(strings, error);
-    }
+      context.go(route);
+    } catch (_) {}
   }
 
-  /// Opens the review desk for a publish gate, otherwise keeps the existing
-  /// generic failure toast.
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _saveFailure(UiStrings strings, Object error) async {
     if (error is AppFailure && error.code == 'TRANSLATION_REVIEW_REQUIRED') {
       await showTranslationIssuesDialog(context, error);
@@ -162,90 +51,351 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     _toast(strings(CommonKeys.stateError));
   }
 
-  Future<void> _retire(
-    UiStrings strings,
-    PlatformCategory category,
-  ) async {
-    final confirmed = await showDialog<bool>(
+  Future<void> _openCategorySheet(
+    UiStrings strings, [
+    PlatformCategory? category,
+  ]) async {
+    final saved = await showModalBottomSheet<bool>(
       context: context,
-      builder: (dialogContext) => CatalogDialog(
-        title: strings(PlatformAdminKeys.dialogCategoryRetireTitle),
-        body: Text(
-          strings(PlatformAdminKeys.dialogRetireConfirm),
-          style: Catalog.body,
-        ),
-        actions: [
-          CatalogButton(
-            label: strings(CommonKeys.buttonCancel),
-            secondary: true,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-          ),
-          CatalogButton(
-            label: strings(PlatformAdminKeys.buttonRetire),
-            danger: true,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ],
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _CategoryFormSheet(
+        strings: strings,
+        category: category,
+        onSave: (draft) async {
+          await ref.read(platformConfigActionsProvider).saveCategory(
+                id: category?.id,
+                code: draft.code,
+                name: draft.name,
+                sortOrder: draft.order,
+                active: true,
+              );
+          ref.invalidate(categoriesProvider);
+        },
+        onError: (error) => _saveFailure(strings, error),
       ),
     );
-    if (confirmed != true) return;
+    if (saved == true && mounted) {
+      _toast(strings(CommonKeys.buttonSave));
+    }
+  }
+
+  Future<void> _retire(UiStrings strings, PlatformCategory category) async {
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => PtSheet(
+        key: const Key('category-retire-sheet'),
+        title: strings(PlatformAdminKeys.dialogCategoryRetireTitle),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              strings(PlatformAdminKeys.dialogRetireConfirm),
+              style: sheetContext.ptType.body,
+            ),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                PtButton(
+                  key: const Key('category-retire-cancel'),
+                  label: strings(CommonKeys.buttonCancel),
+                  variant: PtButtonVariant.ghost,
+                  onPressed: () => Navigator.of(sheetContext).pop(false),
+                ),
+                const SizedBox(width: 10),
+                PtButton(
+                  key: const Key('category-retire-confirm'),
+                  label: strings(PlatformAdminKeys.buttonRetire),
+                  variant: PtButtonVariant.danger,
+                  onPressed: () => Navigator.of(sheetContext).pop(true),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed != true || _busy) return;
+    setState(() => _busy = true);
     try {
       await ref.read(platformConfigActionsProvider).retireCategory(category.id);
       ref.invalidate(categoriesProvider);
     } catch (_) {
-      if (mounted) _toast(strings(CommonKeys.stateError));
+      _toast(strings(CommonKeys.stateError));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _activate(
-    UiStrings strings,
-    PlatformCategory category,
-  ) async {
+  Future<void> _activate(UiStrings strings, PlatformCategory category) async {
+    if (_busy) return;
+    setState(() => _busy = true);
     try {
-      await ref
-          .read(platformConfigActionsProvider)
-          .saveCategory(
+      await ref.read(platformConfigActionsProvider).saveCategory(
             id: category.id,
             code: category.code,
-            name: category.name,
+            name: category.nameEn,
             sortOrder: category.sortOrder,
             active: true,
           );
       ref.invalidate(categoriesProvider);
     } catch (error) {
       if (mounted) await _saveFailure(strings, error);
-    }
-  }
-
-  Future<void> _move(
-    UiStrings strings,
-    List<PlatformCategory> categories,
-    int index,
-    int delta,
-  ) async {
-    final target = index + delta;
-    if (target < 0 || target >= categories.length || _busy) return;
-    final ids = categories.map((category) => category.id).toList();
-    final moved = ids.removeAt(index);
-    ids.insert(target, moved);
-    setState(() => _busy = true);
-    try {
-      await ref.read(platformConfigActionsProvider).reorderCategories(ids);
-      ref.invalidate(categoriesProvider);
-    } catch (_) {
-      if (mounted) _toast(strings(CommonKeys.stateError));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  void _toast(String message) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        backgroundColor: PtTheme.rose,
-        content: Text(message, style: Catalog.text(12.5, color: PtTheme.white)),
+  @override
+  Widget build(BuildContext context) {
+    final strings = ref.watch(uiStringsProvider);
+    final categoriesAsync = ref.watch(categoriesProvider);
+    final statusCatalog =
+        ref.watch(statusesProvider('checklist')).value ??
+        const <ReferenceRecord>[];
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= PtBreakpoints.tablet;
+    final bottomPad = isDesktop ? 32.0 : 108.0;
+
+    final subtitle = categoriesAsync.maybeWhen(
+      data: (categories) => _categoriesSubtitle(strings, categories),
+      orElse: () => '',
+    );
+
+    final content = SingleChildScrollView(
+      padding: context.ptGutterInsets.add(
+        EdgeInsets.only(top: 24, bottom: bottomPad),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChecklistPageHeader(
+            title: strings(PlatformAdminKeys.tabChecklistCategories),
+            subtitle: subtitle,
+            primaryAction: PtButton(
+              key: const Key('categories-add-btn'),
+              label: strings(PlatformAdminKeys.buttonCategoryAdd),
+              icon: Icons.add_rounded,
+              onPressed: () => _openCategorySheet(strings),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const ChecklistTabBar(currentRoute: '/checklist/categories'),
+          const SizedBox(height: 16),
+          categoriesAsync.when(
+            loading: () => const _CategoriesLoadingView(),
+            error: (_, _) => PtError(
+              key: const Key('categories-error'),
+              message: strings(CommonKeys.stateError),
+              retryLabel: strings(CommonKeys.buttonRetry),
+              onRetry: () => ref.invalidate(categoriesProvider),
+            ),
+            data: (categories) {
+              if (categories.isEmpty) {
+                return PtEmpty(
+                  key: const Key('categories-empty'),
+                  icon: Icons.category_outlined,
+                  title: strings(
+                    PlatformAdminKeys.checklistCategoriesEmptyTitle,
+                  ),
+                  message: strings(
+                    PlatformAdminKeys.checklistCategoriesEmptyBody,
+                  ),
+                  action: PtButton(
+                    key: const Key('categories-empty-add-btn'),
+                    label: strings(PlatformAdminKeys.buttonCategoryAdd),
+                    icon: Icons.add_rounded,
+                    onPressed: () => _openCategorySheet(strings),
+                  ),
+                );
+              }
+
+              return PtSurface(
+                key: const Key('categories-list'),
+                padding: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < categories.length; i++) ...[
+                      if (i > 0)
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: PtPalette.border,
+                        ),
+                      _CategoryRow(
+                        strings: strings,
+                        category: categories[i],
+                        languageCode: languageCode,
+                        statusCatalog: statusCatalog,
+                        busy: _busy,
+                        onEdit: () =>
+                            _openCategorySheet(strings, categories[i]),
+                        onRetire: () => _retire(strings, categories[i]),
+                        onActivate: () => _activate(strings, categories[i]),
+                        onViewItems: () => _navigate(
+                          '/checklist/items?category=${categories[i].id}',
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+
+    if (widget.embedded) return content;
+    return PtShell(
+      currentRoute: '/checklist/categories',
+      onNavigate: _navigate,
+      child: content,
+    );
+  }
+}
+
+class _CategoryRow extends ConsumerWidget {
+  const _CategoryRow({
+    required this.strings,
+    required this.category,
+    required this.languageCode,
+    required this.statusCatalog,
+    required this.busy,
+    required this.onEdit,
+    required this.onRetire,
+    required this.onActivate,
+    required this.onViewItems,
+  });
+
+  final UiStrings strings;
+  final PlatformCategory category;
+  final String languageCode;
+  final List<ReferenceRecord> statusCatalog;
+  final bool busy;
+  final VoidCallback onEdit;
+  final VoidCallback onRetire;
+  final VoidCallback onActivate;
+  final VoidCallback onViewItems;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final type = context.ptType;
+    final isWide = MediaQuery.sizeOf(context).width >= PtBreakpoints.phone;
+    final statusCode = category.status.isNotEmpty
+        ? category.status
+        : (category.active ? 'ACTIVE' : 'RETIRED');
+    final statusRecord = referenceRecordForStatus(statusCatalog, statusCode);
+    final statusLabel =
+        referenceStatusLabelFrom(strings, statusRecord) ??
+        checklistStatusLabel(ref, statusCode);
+    final statusTone = ptToneFromString(statusRecord?.tone);
+    final countLabel = strings(
+      PlatformAdminKeys.checklistCategoriesItemCount,
+      {'count': '${category.itemCount}'},
+    );
+
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(category.nameFor(languageCode), style: type.cardTitle),
+        const SizedBox(height: 2),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            category.code,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.micro,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            PtPill(label: statusLabel, tone: statusTone),
+            PtPill(label: countLabel, showDot: false),
+          ],
+        ),
+      ],
+    );
+
+    final actions = Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        PtIconButton(
+          key: Key('category-items-${category.id}'),
+          icon: Icons.visibility_outlined,
+          semanticLabel: strings(
+            PlatformAdminKeys.checklistCategoriesButtonViewItems,
+          ),
+          onPressed: onViewItems,
+        ),
+        PtIconButton(
+          key: Key('category-edit-${category.id}'),
+          icon: Icons.edit_outlined,
+          semanticLabel: strings(CommonKeys.buttonEdit),
+          onPressed: busy ? null : onEdit,
+        ),
+        PtIconButton(
+          key: Key('category-retire-${category.id}'),
+          icon: category.active
+              ? Icons.block_outlined
+              : Icons.check_circle_outline_rounded,
+          semanticLabel: strings(
+            category.active
+                ? PlatformAdminKeys.dialogCategoryRetireTitle
+                : PlatformAdminKeys.buttonContentActivate,
+          ),
+          color: category.active ? PtPalette.danger : PtPalette.accent,
+          onPressed: busy ? null : (category.active ? onRetire : onActivate),
+        ),
+      ],
+    );
+
+    if (!isWide) {
+      return Padding(
+        key: Key('category-row-${category.id}'),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            info,
+            const SizedBox(height: 8),
+            Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      key: Key('category-row-${category.id}'),
+      padding: const EdgeInsetsDirectional.symmetric(
+        horizontal: 20,
+        vertical: 14,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: info),
+          const SizedBox(width: 12),
+          actions,
+        ],
       ),
     );
   }
@@ -263,439 +413,201 @@ class _CategoryDraft {
   final int order;
 }
 
-/// Create/edit a category with one obvious field.
-///
-/// The code used to be typed by hand; it is now derived from the name as an
-/// upper-snake slug and stays editable for anyone who needs a specific code.
-class _CategoryDialog extends StatefulWidget {
-  const _CategoryDialog({required this.strings, this.category});
+class _CategoryFormSheet extends StatefulWidget {
+  const _CategoryFormSheet({
+    required this.strings,
+    required this.onSave,
+    required this.onError,
+    this.category,
+  });
 
   final UiStrings strings;
   final PlatformCategory? category;
+  final Future<void> Function(_CategoryDraft draft) onSave;
+  final Future<void> Function(Object error) onError;
 
   @override
-  State<_CategoryDialog> createState() => _CategoryDialogState();
+  State<_CategoryFormSheet> createState() => _CategoryFormSheetState();
 }
 
-class _CategoryDialogState extends State<_CategoryDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name;
+class _CategoryFormSheetState extends State<_CategoryFormSheet> {
   late final TextEditingController _code;
+  late final TextEditingController _name;
   late final TextEditingController _order;
-  bool _codeTouched = false;
+  final _codeFocus = FocusNode();
+  final _nameFocus = FocusNode();
+  bool _busy = false;
+  String? _codeError;
+  String? _nameError;
 
   @override
   void initState() {
     super.initState();
-    final category = widget.category;
-    _name = TextEditingController(text: category?.name ?? '');
-    _code = TextEditingController(text: category?.code ?? '');
-    _order = TextEditingController(text: '${category?.sortOrder ?? 0}');
-    _name.addListener(_syncCodeFromName);
+    _code = TextEditingController(text: widget.category?.code ?? '');
+    _name = TextEditingController(text: widget.category?.nameEn ?? '');
+    _order = TextEditingController(
+      text: '${widget.category?.sortOrder ?? 10}',
+    );
   }
 
   @override
   void dispose() {
-    _name
-      ..removeListener(_syncCodeFromName)
-      ..dispose();
     _code.dispose();
+    _name.dispose();
     _order.dispose();
+    _codeFocus.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
-  void _syncCodeFromName() {
-    if (_codeTouched) return;
-    final next = _slug(_name.text);
-    if (next == _code.text) return;
-    _code.value = TextEditingValue(
-      text: next,
-      selection: TextSelection.collapsed(offset: next.length),
-    );
-  }
-
-  static String _slug(String value) => value
-      .toUpperCase()
-      .replaceAll(RegExp(r'[^A-Z0-9]+'), '_')
-      .replaceAll(RegExp(r'^_+|_+$'), '');
-
-  void _submit() {
-    if (_formKey.currentState?.validate() != true) return;
-    Navigator.of(context).pop(
-      _CategoryDraft(
-        code: _code.text.trim(),
-        name: _name.text.trim(),
-        order: int.tryParse(_order.text.trim()) ?? 0,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = widget.strings;
-    return CatalogDialog(
-      title: strings(
-        widget.category == null
-            ? PlatformAdminKeys.buttonCategoryAdd
-            : PlatformAdminKeys.dialogCategoryEditTitle,
-      ),
-      body: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CatalogField(
-              controller: _name,
-              label: strings(PlatformAdminKeys.fieldCategoryNameEn),
-              hint: strings(PlatformAdminKeys.fieldCategoryNameEn),
-              autofocus: widget.category == null,
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? strings(CommonKeys.validationRequiredField)
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            CatalogField(
-              controller: _code,
-              label: strings(PlatformAdminKeys.fieldCategoryCode),
-              helper: strings(PlatformAdminKeys.fieldCategoryCodeHelper),
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? strings(CommonKeys.validationRequiredField)
-                  : null,
-              onChanged: (_) => _codeTouched = true,
-            ),
-            const SizedBox(height: 12),
-            CatalogField(
-              controller: _order,
-              label: strings(PlatformAdminKeys.fieldCategoryOrder),
-              keyboardType: TextInputType.number,
-              validator: (value) => int.tryParse((value ?? '').trim()) == null
-                  ? strings(CommonKeys.validationRequiredField)
-                  : null,
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        CatalogButton(
-          label: strings(CommonKeys.buttonCancel),
-          secondary: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        CatalogButton(
-          key: const Key('category-dialog-save'),
-          label: strings(CommonKeys.buttonSave),
-          onPressed: _submit,
-        ),
-      ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({
-    required this.strings,
-    required this.wide,
-    required this.onAdd,
-  });
-
-  final UiStrings strings;
-  final bool wide;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final block = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          strings(PlatformAdminKeys.pageMasterLibraryHeading),
-          style: Catalog.eyebrow,
-        ),
-        const SizedBox(height: 7),
-        Text(
-          strings(PlatformAdminKeys.tabChecklistCategories),
-          style: Catalog.pageTitle,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          strings(PlatformAdminKeys.checklistCategoriesEmptyBody),
-          style: Catalog.body,
-        ),
-      ],
-    );
-    final add = CatalogButton(
-      label: strings(PlatformAdminKeys.buttonCategoryAdd),
-      icon: Icons.add_rounded,
-      onPressed: onAdd,
-    );
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          block,
-          const SizedBox(height: 12),
-          Align(alignment: AlignmentDirectional.centerStart, child: add),
-        ],
-      );
+  Future<void> _submit() async {
+    final s = widget.strings;
+    final code = _code.text.trim();
+    final name = _name.text.trim();
+    final codeErr = code.isEmpty ? s(CommonKeys.validationRequiredField) : null;
+    final nameErr = name.isEmpty ? s(CommonKeys.validationRequiredField) : null;
+    setState(() {
+      _codeError = codeErr;
+      _nameError = nameErr;
+    });
+    if (codeErr != null) {
+      _codeFocus.requestFocus();
+      return;
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: block),
-        add,
-      ],
-    );
+    if (nameErr != null) {
+      _nameFocus.requestFocus();
+      return;
+    }
+    if (_busy) return;
+
+    setState(() => _busy = true);
+    try {
+      await widget.onSave(
+        _CategoryDraft(
+          code: code,
+          name: name,
+          order: int.tryParse(_order.text.trim()) ?? 10,
+        ),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      await widget.onError(error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
-}
-
-class _CategoryRow extends ConsumerWidget {
-  const _CategoryRow({
-    required this.strings,
-    required this.category,
-    required this.busy,
-    required this.first,
-    required this.last,
-    required this.compact,
-    required this.onUp,
-    required this.onDown,
-    required this.onEdit,
-    required this.onRetire,
-    required this.onActivate,
-    required this.onItems,
-  });
-
-  final UiStrings strings;
-  final PlatformCategory category;
-  final bool busy;
-  final bool first;
-  final bool last;
-  final bool compact;
-  final VoidCallback onUp;
-  final VoidCallback onDown;
-  final VoidCallback onEdit;
-  final VoidCallback onRetire;
-  final VoidCallback onActivate;
-  final VoidCallback onItems;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final active =
-        category.active && category.status.toUpperCase() != 'RETIRED';
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onItems,
-        hoverColor: Catalog.neutralTint.withValues(alpha: 0.55),
-        child: Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: PtTheme.border)),
-          ),
-          child: Row(
+  Widget build(BuildContext context) {
+    final s = widget.strings;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(bottom: bottomInset),
+      child: SingleChildScrollView(
+        child: PtSheet(
+          key: const Key('category-form-sheet'),
+          title: widget.category == null
+              ? s(PlatformAdminKeys.buttonCategoryAdd)
+              : s(CommonKeys.buttonEdit),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Tooltip(
-                message: strings(PlatformAdminKeys.fieldCategoryOrder),
-                child: SizedBox(
-                  width: 34,
-                  child: Text(
-                    '#${category.sortOrder}',
-                    style: Catalog.text(
-                      10.5,
-                      weight: FontWeight.w700,
-                      tabular: true,
-                      color: PtTheme.muted,
-                    ),
-                  ),
-                ),
+              PtField(
+                key: const Key('category-field-code'),
+                label: '${s(PlatformAdminKeys.fieldCategoryCode)} *',
+                controller: _code,
+                focusNode: _codeFocus,
+                errorText: _codeError,
+                onChanged: (_) {
+                  if (_codeError != null) setState(() => _codeError = null);
+                },
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      category.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Catalog.text(13.5, weight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${category.code} Â· ${strings(PlatformAdminKeys.checklistCategoriesItemCount, {'count': category.itemCount})}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Catalog.text(10.5, color: PtTheme.muted),
-                    ),
-                  ],
-                ),
+              const SizedBox(height: 12),
+              PtField(
+                key: const Key('category-field-name'),
+                label: '${s(PlatformAdminKeys.fieldCategoryNameEn)} *',
+                controller: _name,
+                focusNode: _nameFocus,
+                errorText: _nameError,
+                onChanged: (_) {
+                  if (_nameError != null) setState(() => _nameError = null);
+                },
               ),
-              const SizedBox(width: 8),
-              // Every live category used to carry an identical "Active" pill;
-              // only the retired ones need to say something.
-              if (!active)
-                CatalogPill(
-                  label: checklistStatusLabel(ref, category.status),
-                  tone: CatalogTone.bad,
-                ),
-              const SizedBox(width: 6),
-              if (compact) ...[
-                _Icon(
-                  icon: Icons.visibility_outlined,
-                  tooltip: strings(
-                    PlatformAdminKeys.checklistCategoriesButtonViewItems,
+              const SizedBox(height: 12),
+              PtField(
+                key: const Key('category-field-order'),
+                label: s(PlatformAdminKeys.fieldCategoryOrder),
+                controller: _order,
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  PtButton(
+                    key: const Key('category-sheet-cancel'),
+                    label: s(CommonKeys.buttonCancel),
+                    variant: PtButtonVariant.ghost,
+                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
                   ),
-                  onPressed: onItems,
-                ),
-                PopupMenuButton<String>(
-                  tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-                  icon: const Icon(
-                    Icons.more_vert_rounded,
-                    size: 19,
-                    color: PtTheme.muted,
+                  const SizedBox(width: 10),
+                  PtButton(
+                    key: const Key('category-sheet-save'),
+                    label: s(CommonKeys.buttonSave),
+                    busy: _busy,
+                    onPressed: _busy ? null : _submit,
                   ),
-                  padding: EdgeInsets.zero,
-                  onSelected: (value) {
-                    switch (value) {
-                      case 'up':
-                        onUp();
-                      case 'down':
-                        onDown();
-                      case 'edit':
-                        onEdit();
-                      case 'toggle':
-                        active ? onRetire() : onActivate();
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    _menuItem(
-                      strings,
-                      value: 'up',
-                      icon: Icons.arrow_upward_rounded,
-                      label: CommonKeys.buttonMoveUp,
-                      enabled: !busy && !first,
-                    ),
-                    _menuItem(
-                      strings,
-                      value: 'down',
-                      icon: Icons.arrow_downward_rounded,
-                      label: CommonKeys.buttonMoveDown,
-                      enabled: !busy && !last,
-                    ),
-                    _menuItem(
-                      strings,
-                      value: 'edit',
-                      icon: Icons.edit_outlined,
-                      label: CommonKeys.buttonEdit,
-                      enabled: !busy,
-                    ),
-                    _menuItem(
-                      strings,
-                      value: 'toggle',
-                      icon: active
-                          ? Icons.block_outlined
-                          : Icons.check_circle_outlined,
-                      label: active
-                          ? PlatformAdminKeys.dialogCategoryRetireTitle
-                          : PlatformAdminKeys.buttonContentActivate,
-                      enabled: !busy,
-                      danger: active,
-                    ),
-                  ],
-                ),
-              ] else ...[
-                _Icon(
-                  icon: Icons.arrow_upward_rounded,
-                  tooltip: strings(CommonKeys.buttonMoveUp),
-                  onPressed: busy || first ? null : onUp,
-                ),
-                _Icon(
-                  icon: Icons.arrow_downward_rounded,
-                  tooltip: strings(CommonKeys.buttonMoveDown),
-                  onPressed: busy || last ? null : onDown,
-                ),
-                _Icon(
-                  icon: Icons.visibility_outlined,
-                  tooltip: strings(
-                    PlatformAdminKeys.checklistCategoriesButtonViewItems,
-                  ),
-                  onPressed: onItems,
-                ),
-                _Icon(
-                  icon: Icons.edit_outlined,
-                  tooltip: strings(CommonKeys.buttonEdit),
-                  onPressed: onEdit,
-                ),
-                _Icon(
-                  icon: active
-                      ? Icons.block_outlined
-                      : Icons.check_circle_outlined,
-                  tooltip: strings(
-                    active
-                        ? PlatformAdminKeys.dialogCategoryRetireTitle
-                        : PlatformAdminKeys.buttonContentActivate,
-                  ),
-                  danger: active,
-                  onPressed: active ? onRetire : onActivate,
-                ),
-              ],
+                ],
+              ),
             ],
           ),
         ),
       ),
     );
   }
+}
 
-  PopupMenuItem<String> _menuItem(
-    UiStrings strings, {
-    required String value,
-    required IconData icon,
-    required UiMessageKey label,
-    required bool enabled,
-    bool danger = false,
-  }) {
-    final color = danger ? PtTheme.rose : PtTheme.ink;
-    return PopupMenuItem<String>(
-      value: value,
-      enabled: enabled,
-      child: Row(
+class _CategoriesLoadingView extends StatelessWidget {
+  const _CategoriesLoadingView();
+
+  @override
+  Widget build(BuildContext context) {
+    return const PtSurface(
+      key: Key('categories-loading'),
+      padding: EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, size: 17, color: enabled ? color : PtTheme.muted),
-          const SizedBox(width: 10),
-          Text(
-            strings(label),
-            style: Catalog.text(13, weight: FontWeight.w600, color: color),
-          ),
+          PtSkeleton(height: 24),
+          SizedBox(height: 14),
+          PtSkeleton(height: 24),
+          SizedBox(height: 14),
+          PtSkeleton(height: 24),
         ],
       ),
     );
   }
 }
 
-class _Icon extends StatelessWidget {
-  const _Icon({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.danger = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: IconButton(
-      icon: Icon(icon, size: 19),
-      color: danger ? PtTheme.rose : PtTheme.muted,
-      onPressed: onPressed,
-      visualDensity: VisualDensity.standard,
-      constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
-      padding: EdgeInsets.zero,
-    ),
+String _categoriesSubtitle(
+  UiStrings strings,
+  List<PlatformCategory> categories,
+) {
+  final total = categories.length;
+  final totalItems = categories.fold<int>(0, (acc, c) => acc + c.itemCount);
+  final catLabel = strings(
+    total == 1
+        ? PlatformAdminKeys.checklistCategoriesCountOne
+        : PlatformAdminKeys.checklistCategoriesCountMany,
+    {'count': '$total'},
   );
+  final itemLabel = strings(
+    totalItems == 1
+        ? PlatformAdminKeys.checklistItemsCountOne
+        : PlatformAdminKeys.checklistItemsCountMany,
+    {'count': '$totalItems'},
+  );
+  return '$catLabel · $itemLabel';
 }

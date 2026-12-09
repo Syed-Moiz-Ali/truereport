@@ -67,3 +67,18 @@
 | `workshopRecordNotFound` | `Workshop not found` | `الورشة غير موجودة` | `Taller no encontrado` | `Atelier introuvable` |
 | `workshopRecordAutoSync` | `Auto-sync master catalog` | `مزامنة تلقائية للدليل الرئيسي` | `Sincronización automática del catálogo` | `Synchronisation automatique du catalogue` |
 | `workshopRecordCopied` | `Contact email copied` | `تم نسخ بريد التواصل` | `Correo de contacto copiado` | `E-mail de contact copié` |
+| `checklistItemsCountOne` | `{count} item` | `{count} بند` | `{count} elemento` | `{count} élément` |
+| `checklistItemsCountMany` | `{count} items` | `{count} بنود` | `{count} elementos` | `{count} éléments` |
+| `checklistPublishedOne` | `{count} published` | `{count} منشور` | `{count} publicado` | `{count} publié` |
+| `checklistPublishedMany` | `{count} published` | `{count} منشورة` | `{count} publicados` | `{count} publiés` |
+| `checklistDraftOne` | `{count} draft` | `{count} مسودة` | `{count} borrador` | `{count} brouillon` |
+| `checklistDraftMany` | `{count} drafts` | `{count} مسودات` | `{count} borradores` | `{count} brouillons` |
+| `checklistCategoriesCountOne` | `{count} category` | `{count} فئة` | `{count} categoría` | `{count} catégorie` |
+| `checklistCategoriesCountMany` | `{count} categories` | `{count} فئات` | `{count} catégories` | `{count} catégories` |
+| `checklistHealthIssuesOne` | `{count} issue` | `{count} مشكلة` | `{count} incidencia` | `{count} anomalie` |
+| `checklistHealthIssuesMany` | `{count} issues` | `{count} مشاكل` | `{count} incidencias` | `{count} anomalies` |
+| `checklistColItem` | `Item` | `البند` | `Elemento` | `Élément` |
+| `checklistColCategory` | `Category` | `الفئة` | `Categoría` | `Catégorie` |
+| `checklistColVersion` | `Version` | `الإصدار` | `Versión` | `Version` |
+| `checklistColUnitTool` | `Unit / tool` | `الوحدة / الأداة` | `Unidad / herramienta` | `Unité / outil` |
+| `checklistColSafety` | `Safety` | `السلامة` | `Seguridad` | `Sécurité` |

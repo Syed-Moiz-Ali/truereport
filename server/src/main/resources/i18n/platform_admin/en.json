@@ -1246,5 +1246,20 @@
   "workshopRecordActivityEmpty": "No workshop activity yet.",
   "workshopRecordNotFound": "Workshop not found",
   "workshopRecordAutoSync": "Auto-sync master catalog",
-  "workshopRecordCopied": "Contact email copied"
+  "workshopRecordCopied": "Contact email copied",
+  "checklistItemsCountOne": "{count} item",
+  "checklistItemsCountMany": "{count} items",
+  "checklistPublishedOne": "{count} published",
+  "checklistPublishedMany": "{count} published",
+  "checklistDraftOne": "{count} draft",
+  "checklistDraftMany": "{count} drafts",
+  "checklistCategoriesCountOne": "{count} category",
+  "checklistCategoriesCountMany": "{count} categories",
+  "checklistHealthIssuesOne": "{count} issue",
+  "checklistHealthIssuesMany": "{count} issues",
+  "checklistColItem": "Item",
+  "checklistColCategory": "Category",
+  "checklistColVersion": "Version",
+  "checklistColUnitTool": "Unit / tool",
+  "checklistColSafety": "Safety"
 }

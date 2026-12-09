@@ -1,24 +1,36 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
+import 'package:reference_data/reference_data.dart';
 
-import '../../components/platform_form.dart';
-import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
-import '../../platform_theme.dart';
-import '../checklist/catalog/catalog_ui.dart';
+import '../../reference_status_lookup.dart';
+import '../../ui/pt_palette.dart';
+import '../../ui/pt_primitives.dart';
+import '../../ui/pt_shell.dart';
+import '../../ui/pt_tokens.dart';
+import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
-import '../localization/translation_issue_dialog.dart';
 
+/// Checklist items index (`/checklist/items?q=&category=&status=`) built from
+/// Control Room primitives inside [PtShell].
 class MasterLibraryScreen extends ConsumerStatefulWidget {
-  const MasterLibraryScreen({super.key, this.embedded = false});
+  const MasterLibraryScreen({
+    super.key,
+    this.embedded = false,
+    this.initialQuery = '',
+    this.initialCategory = '',
+    this.initialStatus = '',
+  });
 
   final bool embedded;
+  final String initialQuery;
+  final String initialCategory;
+  final String initialStatus;
 
   @override
   ConsumerState<MasterLibraryScreen> createState() =>
@@ -26,13 +38,39 @@ class MasterLibraryScreen extends ConsumerStatefulWidget {
 }
 
 class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
-  final _searchController = TextEditingController();
+  late final TextEditingController _searchController;
   Timer? _debounce;
-  String _search = '';
-  String _categoryId = '';
-  String _status = '';
-  String? _selectedId;
-  bool _acting = false;
+  late String _search;
+  late String _categoryId;
+  late String _status;
+
+  @override
+  void initState() {
+    super.initState();
+    _search = widget.initialQuery;
+    _categoryId = widget.initialCategory;
+    _status = widget.initialStatus.trim().toUpperCase();
+    _searchController = TextEditingController(text: _search);
+  }
+
+  @override
+  void didUpdateWidget(covariant MasterLibraryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialQuery != oldWidget.initialQuery &&
+        widget.initialQuery != _search) {
+      _search = widget.initialQuery;
+      _searchController.text = _search;
+    }
+    if (widget.initialCategory != oldWidget.initialCategory &&
+        widget.initialCategory != _categoryId) {
+      _categoryId = widget.initialCategory;
+    }
+    final nextStatus = widget.initialStatus.trim().toUpperCase();
+    if (nextStatus != oldWidget.initialStatus.trim().toUpperCase() &&
+        nextStatus != _status) {
+      _status = nextStatus;
+    }
+  }
 
   @override
   void dispose() {
@@ -41,11 +79,55 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     super.dispose();
   }
 
-  void _onSearch(String value) {
+  void _syncUrl() {
+    final params = <String, String>{
+      if (_search.trim().isNotEmpty) 'q': _search.trim(),
+      if (_categoryId.isNotEmpty) 'category': _categoryId,
+      if (_status.isNotEmpty) 'status': _status,
+    };
+    final target = Uri(
+      path: '/checklist/items',
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+    try {
+      context.replace(target);
+    } catch (_) {}
+  }
+
+  void _onSearchChanged(String value) {
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 350), () {
-      if (mounted) setState(() => _search = value);
+    _debounce = Timer(const Duration(milliseconds: 250), () {
+      if (!mounted) return;
+      setState(() => _search = value);
+      _syncUrl();
     });
+  }
+
+  void _setCategory(String categoryId) {
+    setState(() => _categoryId = categoryId);
+    _syncUrl();
+  }
+
+  void _setStatus(String status) {
+    setState(() => _status = status.trim().toUpperCase());
+    _syncUrl();
+  }
+
+  void _clearFilters() {
+    _debounce?.cancel();
+    setState(() {
+      _searchController.clear();
+      _search = '';
+      _categoryId = '';
+      _status = '';
+    });
+    _syncUrl();
+  }
+
+  void _navigate(String route) {
+    try {
+      context.go(route);
+    } catch (_) {}
   }
 
   @override
@@ -54,517 +136,339 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     final categories =
         ref.watch(categoriesProvider).asData?.value ??
         const <PlatformCategory>[];
+    final statusCatalog =
+        ref.watch(statusesProvider('checklist')).value ??
+        const <ReferenceRecord>[];
     final query = ItemQuery(
-      search: _search,
+      search: _search.trim(),
       categoryId: _categoryId,
       status: _status,
     );
     final itemsAsync = ref.watch(itemsProvider(query));
-    final health = ref.watch(configHealthProvider).asData?.value;
+    final hasFilters =
+        _search.trim().isNotEmpty ||
+        _categoryId.isNotEmpty ||
+        _status.isNotEmpty;
 
-    final content = LayoutBuilder(
-      builder: (context, c) {
-        final wide = c.maxWidth >= 1000;
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(wide ? 24 : 14, 22, wide ? 24 : 14, 36),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: Catalog.maxWidth),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Header(
-                    strings: strings,
-                    wide: wide,
-                    onAdd: () => context.go('/checklist/items/new'),
-                  ),
-                  const SizedBox(height: 12),
-                  CatalogTabs(
-                    labels: [
-                      strings(PlatformAdminKeys.tabChecklistItems),
-                      strings(PlatformAdminKeys.tabChecklistCategories),
-                      strings(PlatformAdminKeys.tabChecklistOptionSets),
-                      strings(PlatformAdminKeys.tabChecklistTemplates),
-                    ],
-                    selected: 0,
-                    onSelected: (index) {
-                      if (index == 1) context.go('/checklist/categories');
-                      if (index == 2) context.go('/checklist/option-sets');
-                      if (index == 3) context.go('/checklist/templates');
-                    },
-                  ),
-                  if (health != null && !health.healthy) ...[
-                    const SizedBox(height: 12),
-                    _HealthStrip(
-                      strings: strings,
-                      count: health.checks.where((check) => !check.ok).length,
-                      onOpen: () => context.go('/checklist/health'),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  _Toolbar(
-                    strings: strings,
-                    controller: _searchController,
-                    onSearch: _onSearch,
-                    categories: categories,
-                    categoryId: _categoryId,
-                    status: _status,
-                    onCategory: (value) => setState(() => _categoryId = value),
-                    onStatus: (value) => setState(() => _status = value),
-                    countLabel: itemsAsync.maybeWhen(
-                      data: (items) => strings(
-                        PlatformAdminKeys.pageChecklistItemsResultCount,
-                        {'count': items.length},
-                      ),
-                      orElse: () => '',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  itemsAsync.when(
-                    loading: () => const CatalogSkeleton(),
-                    error: (_, _) => CatalogError(
-                      strings: strings,
-                      onRetry: () => ref.invalidate(itemsProvider),
-                    ),
-                    data: (items) {
-                      if (items.isEmpty) {
-                        final filtered =
-                            _search.isNotEmpty ||
-                            _categoryId.isNotEmpty ||
-                            _status.isNotEmpty;
-                        return CatalogSurface(
-                          child: CatalogEmpty(
-                            title: strings(
-                              filtered
-                                  ? PlatformAdminKeys
-                                        .checklistItemsEmptyFilteredTitle
-                                  : PlatformAdminKeys
-                                        .checklistItemsEmptyInitialTitle,
-                            ),
-                            body: strings(
-                              filtered
-                                  ? PlatformAdminKeys
-                                        .checklistItemsEmptyFilteredBody
-                                  : PlatformAdminKeys
-                                        .checklistItemsEmptyInitialBody,
-                            ),
-                            actionLabel: filtered
-                                ? null
-                                : strings(PlatformAdminKeys.buttonItemAdd),
-                            onAction: filtered
-                                ? null
-                                : () => context.go('/checklist/items/new'),
-                          ),
-                        );
-                      }
-                      final selected = items.firstWhere(
-                        (item) => item.id == _selectedId,
-                        orElse: () => items.first,
-                      );
-                      if (wide) {
-                        return Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: 380,
-                              child: _IndexPane(
-                                strings: strings,
-                                items: items,
-                                selectedId: selected.id,
-                                onSelect: (item) =>
-                                    setState(() => _selectedId = item.id),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: _RecordPane(
-                                strings: strings,
-                                item: selected,
-                                acting: _acting,
-                                onEdit: () => context.go(
-                                  '/checklist/items/${selected.id}/edit',
-                                ),
-                                onDraft: () => _draft(strings, selected),
-                                onPublish: () => _publish(strings, selected),
-                                onRetire: () => _retire(strings, selected),
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-                      return _IndexPane(
-                        strings: strings,
-                        items: items,
-                        selectedId: null,
-                        onSelect: (item) =>
-                            context.go('/checklist/items/${item.id}/edit'),
-                      );
-                    },
-                  ),
-                ],
-              ),
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= PtBreakpoints.tablet;
+    final bottomPad = isDesktop ? 32.0 : 108.0;
+
+    final subtitle = itemsAsync.maybeWhen(
+      data: (items) => _itemsSubtitle(strings, items),
+      orElse: () => '',
+    );
+
+    final statusCodes = <String>[
+      for (final rec in [...statusCatalog]
+        ..sort((a, b) => a.order.compareTo(b.order)))
+        rec.code.toUpperCase(),
+    ];
+
+    final categoryById = <String, PlatformCategory>{
+      for (final c in categories) c.id: c,
+    };
+    final languageCode = Localizations.localeOf(context).languageCode;
+
+    final content = SingleChildScrollView(
+      padding: context.ptGutterInsets.add(
+        EdgeInsets.only(top: 24, bottom: bottomPad),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ChecklistPageHeader(
+            title: strings(PlatformAdminKeys.tabChecklistItems),
+            subtitle: subtitle,
+            primaryAction: PtButton(
+              key: const Key('checklist-items-new-btn'),
+              label: strings(PlatformAdminKeys.buttonItemAdd),
+              icon: Icons.add_rounded,
+              onPressed: () => _navigate('/checklist/items/new'),
             ),
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          const ChecklistTabBar(currentRoute: '/checklist/items'),
+          const SizedBox(height: 16),
+          _ItemsToolbar(
+            strings: strings,
+            searchController: _searchController,
+            search: _search,
+            categories: categories,
+            categoryId: _categoryId,
+            languageCode: languageCode,
+            statusCodes: statusCodes,
+            statusCatalog: statusCatalog,
+            statusFilter: _status,
+            onSearchChanged: _onSearchChanged,
+            onClearSearch: () {
+              _debounce?.cancel();
+              _searchController.clear();
+              setState(() => _search = '');
+              _syncUrl();
+            },
+            onCategoryChanged: _setCategory,
+            onStatusChanged: _setStatus,
+          ),
+          const SizedBox(height: 16),
+          itemsAsync.when(
+            loading: () => const _ItemsLoadingView(),
+            error: (_, _) => PtError(
+              key: const Key('checklist-items-error'),
+              message: strings(CommonKeys.stateError),
+              retryLabel: strings(CommonKeys.buttonRetry),
+              onRetry: () => ref.invalidate(itemsProvider),
+            ),
+            data: (items) {
+              if (items.isEmpty) {
+                if (hasFilters) {
+                  return PtEmpty(
+                    key: const Key('checklist-items-no-results'),
+                    icon: Icons.search_off_rounded,
+                    title: strings(
+                      PlatformAdminKeys.checklistItemsEmptyFilteredTitle,
+                    ),
+                    message: strings(
+                      PlatformAdminKeys.checklistItemsEmptyFilteredBody,
+                    ),
+                    action: PtButton(
+                      key: const Key('checklist-items-clear-filters-btn'),
+                      label: strings(PlatformAdminKeys.buttonClearFilters),
+                      variant: PtButtonVariant.tonal,
+                      onPressed: _clearFilters,
+                    ),
+                  );
+                }
+                return PtEmpty(
+                  key: const Key('checklist-items-empty'),
+                  icon: Icons.checklist_rounded,
+                  title: strings(
+                    PlatformAdminKeys.checklistItemsEmptyInitialTitle,
+                  ),
+                  message: strings(
+                    PlatformAdminKeys.checklistItemsEmptyInitialBody,
+                  ),
+                  action: PtButton(
+                    key: const Key('checklist-items-empty-new-btn'),
+                    label: strings(PlatformAdminKeys.buttonItemAdd),
+                    icon: Icons.add_rounded,
+                    onPressed: () => _navigate('/checklist/items/new'),
+                  ),
+                );
+              }
+
+              if (isDesktop) {
+                return _ItemsDesktopTable(
+                  items: items,
+                  strings: strings,
+                  categoryById: categoryById,
+                  languageCode: languageCode,
+                  statusCatalog: statusCatalog,
+                  onOpen: (item) => _navigate('/checklist/items/${item.id}/edit'),
+                );
+              }
+
+              return _ItemsPhoneList(
+                items: items,
+                strings: strings,
+                categoryById: categoryById,
+                languageCode: languageCode,
+                statusCatalog: statusCatalog,
+                onOpen: (item) => _navigate('/checklist/items/${item.id}/edit'),
+              );
+            },
+          ),
+        ],
+      ),
     );
+
     if (widget.embedded) return content;
     return PtShell(
       currentRoute: '/checklist/items',
-      onNavigate: (route) => context.go(route),
+      onNavigate: _navigate,
       child: content,
     );
   }
-
-  Future<void> _draft(UiStrings strings, PlatformItem item) async {
-    if (_acting) return;
-    setState(() => _acting = true);
-    try {
-      await ref.read(platformConfigActionsProvider).createDraft(item.id);
-      if (!mounted) return;
-      _toast(
-        strings(PlatformAdminKeys.checklistEditorButtonCreateDraftToEdit),
-      );
-      ref.invalidate(itemsProvider);
-    } catch (_) {
-      if (mounted) _toast(strings(CommonKeys.stateError), error: true);
-    } finally {
-      if (mounted) setState(() => _acting = false);
-    }
-  }
-
-  Future<void> _publish(UiStrings strings, PlatformItem item) async {
-    if (_acting) return;
-    setState(() => _acting = true);
-    try {
-      final api = ref.read(platformConfigApiProvider);
-      final actions = ref.read(platformConfigActionsProvider);
-      final detail = await api.itemDetail(item.id);
-      final draft =
-          detail.draftVersion ??
-          (await actions.createDraft(item.id)).draftVersion;
-      if (draft == null) return;
-      if (!mounted) return;
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => CatalogDialog(
-          title: strings(PlatformAdminKeys.buttonItemPublish),
-          body: Text(
-            '${item.code} Â· v${draft.versionNo}',
-            style: Catalog.text(12.5),
-          ),
-          actions: [
-            CatalogButton(
-              label: strings(CommonKeys.buttonCancel),
-              secondary: true,
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-            ),
-            CatalogButton(
-              label: strings(PlatformAdminKeys.buttonPublish),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-      await actions.publishItem(item.id, draft.id);
-      if (!mounted) return;
-      _toast(strings(PlatformAdminKeys.toastItemPublished));
-      ref.invalidate(itemsProvider);
-    } catch (error) {
-      if (!mounted) return;
-      if (error is AppFailure && error.code == 'TRANSLATION_REVIEW_REQUIRED') {
-        await showTranslationIssuesDialog(context, error);
-        return;
-      }
-      _toast(strings(CommonKeys.stateError), error: true);
-    } finally {
-      if (mounted) setState(() => _acting = false);
-    }
-  }
-
-  Future<void> _retire(UiStrings strings, PlatformItem item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => CatalogDialog(
-        title: strings(PlatformAdminKeys.buttonItemRetire),
-        body: Text(
-          strings(PlatformAdminKeys.dialogRetireConfirm),
-          style: Catalog.body,
-        ),
-        actions: [
-          CatalogButton(
-            label: strings(CommonKeys.buttonCancel),
-            secondary: true,
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-          ),
-          CatalogButton(
-            label: strings(PlatformAdminKeys.buttonRetire),
-            danger: true,
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await ref.read(platformConfigActionsProvider).retireItem(item.id);
-      if (!mounted) return;
-      _toast(strings(PlatformAdminKeys.toastItemRetired));
-      ref.invalidate(itemsProvider);
-    } catch (_) {
-      if (mounted) _toast(strings(CommonKeys.stateError), error: true);
-    }
-  }
-
-  void _toast(String message, {bool error = false}) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.clearSnackBars();
-    messenger.showSnackBar(
-      SnackBar(
-        backgroundColor: error ? PtTheme.rose : PtTheme.deepGreen,
-        content: Text(message, style: Catalog.text(12.5, color: PtTheme.white)),
-      ),
-    );
-  }
 }
 
-class _Header extends StatelessWidget {
-  const _Header({
+class _ItemsToolbar extends ConsumerWidget {
+  const _ItemsToolbar({
     required this.strings,
-    required this.wide,
-    required this.onAdd,
-  });
-
-  final UiStrings strings;
-  final bool wide;
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    final block = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          strings(PlatformAdminKeys.pageMasterLibraryHeading),
-          style: Catalog.eyebrow,
-        ),
-        const SizedBox(height: 7),
-        Text(
-          strings(PlatformAdminKeys.pageChecklistItemsTitle),
-          style: Catalog.pageTitle,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          strings(PlatformAdminKeys.checklistItemsEmptyInitialBody),
-          style: Catalog.body,
-        ),
-      ],
-    );
-    final add = CatalogButton(
-      label: strings(PlatformAdminKeys.buttonItemAdd),
-      icon: Icons.add_rounded,
-      onPressed: onAdd,
-    );
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          block,
-          const SizedBox(height: 12),
-          Align(alignment: AlignmentDirectional.centerStart, child: add),
-        ],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(child: block),
-        add,
-      ],
-    );
-  }
-}
-
-class _HealthStrip extends StatelessWidget {
-  const _HealthStrip({
-    required this.strings,
-    required this.count,
-    required this.onOpen,
-  });
-
-  final UiStrings strings;
-  final int count;
-  final VoidCallback onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: Catalog.amberTint,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFF1DFC2)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.warning_amber_rounded,
-            size: 17,
-            color: PtTheme.gold,
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              strings(PlatformAdminKeys.checklistHealthAffectedCount, {
-                'count': count,
-              }),
-              style: Catalog.text(
-                11.5,
-                weight: FontWeight.w700,
-                color: const Color(0xFF7C4A05),
-              ),
-            ),
-          ),
-          CatalogButton(
-            label: strings(
-              PlatformAdminKeys.dashboardQuickActionsViewHealth,
-            ),
-            secondary: true,
-            compact: true,
-            onPressed: onOpen,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Toolbar extends ConsumerWidget {
-  const _Toolbar({
-    required this.strings,
-    required this.controller,
-    required this.onSearch,
+    required this.searchController,
+    required this.search,
     required this.categories,
     required this.categoryId,
-    required this.status,
-    required this.onCategory,
-    required this.onStatus,
-    required this.countLabel,
+    required this.languageCode,
+    required this.statusCodes,
+    required this.statusCatalog,
+    required this.statusFilter,
+    required this.onSearchChanged,
+    required this.onClearSearch,
+    required this.onCategoryChanged,
+    required this.onStatusChanged,
   });
 
   final UiStrings strings;
-  final TextEditingController controller;
-  final ValueChanged<String> onSearch;
+  final TextEditingController searchController;
+  final String search;
   final List<PlatformCategory> categories;
   final String categoryId;
-  final String status;
-  final ValueChanged<String> onCategory;
-  final ValueChanged<String> onStatus;
-  final String countLabel;
+  final String languageCode;
+  final List<String> statusCodes;
+  final List<ReferenceRecord> statusCatalog;
+  final String statusFilter;
+  final ValueChanged<String> onSearchChanged;
+  final VoidCallback onClearSearch;
+  final ValueChanged<String> onCategoryChanged;
+  final ValueChanged<String> onStatusChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final narrow = c.maxWidth < 720;
-        final search = CatalogSearch(
-          controller: controller,
-          hint: strings(PlatformAdminKeys.checklistBuilderSearchItems),
-          onChanged: onSearch,
-        );
-        // Item lifecycle filter, not a taxonomy list: platform_items only ever
-        // has these three statuses; labels resolve from the API.
-        // gate-allow: codes
-        final statusFilters = Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            for (final value in const ['', 'PUBLISHED', 'DRAFT', 'RETIRED'])
-              _FilterPill(
-                label: value.isEmpty
-                    ? strings(CommonKeys.filterAll)
-                    : checklistStatusLabel(ref, value),
-                selected: status == value,
-                onTap: () => onStatus(value),
-              ),
-          ],
-        );
-        // A dozen categories as pills used to overflow into a clipped row; one
-        // dropdown stays readable and shows every category by name.
-        final categoryFilter = SizedBox(
-          width: narrow ? double.infinity : 240,
-          child: PlatformDropdown<String>(
-            key: const Key('checklist-category-filter'),
-            value: categoryId,
-            items: [
-              DropdownMenuItem<String>(
-                value: '',
-                child: Text(
-                  strings(PlatformAdminKeys.filterAllCategories),
-                ),
-              ),
-              for (final category in categories)
-                DropdownMenuItem<String>(
-                  value: category.id,
-                  child: Text(
-                    category.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
-            onChanged: (value) => onCategory(value ?? ''),
+    final type = context.ptType;
+    final isWide = MediaQuery.sizeOf(context).width >= PtBreakpoints.phone;
+
+    final searchField = SizedBox(
+      height: 48,
+      child: TextField(
+        key: const Key('checklist-items-search'),
+        controller: searchController,
+        onChanged: onSearchChanged,
+        style: type.body,
+        decoration: InputDecoration(
+          hintText: strings(CommonKeys.filterSearch),
+          hintStyle: type.body.copyWith(color: PtPalette.muted),
+          prefixIcon: const Icon(
+            Icons.search_rounded,
+            size: 20,
+            color: PtPalette.muted,
           ),
-        );
-        if (narrow) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              search,
-              const SizedBox(height: 8),
-              categoryFilter,
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: statusFilters,
-              ),
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                SizedBox(width: 360, child: search),
-                const SizedBox(width: 12),
-                categoryFilter,
-                const SizedBox(width: 16),
-                Expanded(
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: statusFilters,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(countLabel, style: Catalog.text(11, color: PtTheme.muted)),
-              ],
+          suffixIcon: search.isNotEmpty
+              ? PtIconButton(
+                  icon: Icons.close_rounded,
+                  semanticLabel: strings(PlatformAdminKeys.buttonClearFilters),
+                  onPressed: onClearSearch,
+                )
+              : null,
+          filled: true,
+          fillColor: PtPalette.card,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(PtShape.field),
+            borderSide: const BorderSide(color: PtPalette.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(PtShape.field),
+            borderSide: const BorderSide(color: PtPalette.focus, width: 2),
+          ),
+        ),
+      ),
+    );
+
+    final selectedCat = categories.any((c) => c.id == categoryId)
+        ? categoryId
+        : '';
+
+    final categorySelect = SizedBox(
+      height: 48,
+      child: DropdownButtonFormField<String>(
+        key: const Key('checklist-items-category-select'),
+        initialValue: selectedCat,
+        isExpanded: true,
+        style: type.body,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: PtPalette.card,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 14,
+            vertical: 12,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(PtShape.field),
+            borderSide: const BorderSide(color: PtPalette.border),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(PtShape.field),
+            borderSide: const BorderSide(color: PtPalette.focus, width: 2),
+          ),
+        ),
+        items: [
+          DropdownMenuItem<String>(
+            value: '',
+            child: Text(
+              strings(PlatformAdminKeys.filterAllCategories),
+              overflow: TextOverflow.ellipsis,
             ),
-          ],
-        );
-      },
+          ),
+          for (final category in categories)
+            DropdownMenuItem<String>(
+              value: category.id,
+              child: Text(
+                category.nameFor(languageCode),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+        ],
+        onChanged: (value) => onCategoryChanged(value ?? ''),
+      ),
+    );
+
+    final chips = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _FilterChipPill(
+          key: const Key('checklist-items-status-ALL'),
+          label: strings(CommonKeys.filterAll),
+          selected: statusFilter.isEmpty,
+          onTap: () => onStatusChanged(''),
+        ),
+        for (final code in statusCodes)
+          _FilterChipPill(
+            key: Key('checklist-items-status-$code'),
+            label:
+                referenceStatusLabelFrom(
+                  strings,
+                  referenceRecordForStatus(statusCatalog, code),
+                ) ??
+                checklistStatusLabel(ref, code),
+            selected: statusFilter == code,
+            onTap: () => onStatusChanged(code),
+          ),
+      ],
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (isWide)
+          Row(
+            children: [
+              Expanded(flex: 3, child: searchField),
+              const SizedBox(width: 12),
+              Expanded(flex: 2, child: categorySelect),
+            ],
+          )
+        else ...[
+          searchField,
+          const SizedBox(height: 10),
+          categorySelect,
+        ],
+        const SizedBox(height: 12),
+        chips,
+      ],
     );
   }
 }
 
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
+class _FilterChipPill extends StatelessWidget {
+  const _FilterChipPill({
     required this.label,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
   final String label;
@@ -572,145 +476,259 @@ class _FilterPill extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      borderRadius: BorderRadius.circular(999),
-      onTap: onTap,
-      hoverColor: Catalog.neutralTint,
-      child: Padding(
-        // 7px above/below the 30px pill keeps the 44px touch target.
-        padding: const EdgeInsetsDirectional.symmetric(vertical: 7),
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Material(
+      color: selected ? PtPalette.accentSoft : PtPalette.card,
+      borderRadius: BorderRadius.circular(PtShape.pill),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(PtShape.pill),
         child: Container(
-          height: 30,
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 12),
+          constraints: const BoxConstraints(minHeight: 36),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
           decoration: BoxDecoration(
-            color: selected ? Catalog.tint : PtTheme.white,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: selected ? Catalog.tint : PtTheme.border),
+            borderRadius: BorderRadius.circular(PtShape.pill),
+            border: Border.all(
+              color: selected ? PtPalette.accent : PtPalette.border,
+            ),
           ),
-          alignment: Alignment.center,
           child: Text(
             label,
-            style: Catalog.text(
-              11,
-              weight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: selected ? PtTheme.deepGreen : PtTheme.muted,
+            style: type.meta.copyWith(
+              color: selected ? PtPalette.accent : PtPalette.ink,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-class _IndexPane extends StatelessWidget {
-  const _IndexPane({
-    required this.strings,
+class _ItemsDesktopTable extends StatelessWidget {
+  const _ItemsDesktopTable({
     required this.items,
-    required this.selectedId,
-    required this.onSelect,
+    required this.strings,
+    required this.categoryById,
+    required this.languageCode,
+    required this.statusCatalog,
+    required this.onOpen,
   });
 
-  final UiStrings strings;
   final List<PlatformItem> items;
-  final String? selectedId;
-  final ValueChanged<PlatformItem> onSelect;
+  final UiStrings strings;
+  final Map<String, PlatformCategory> categoryById;
+  final String languageCode;
+  final List<ReferenceRecord> statusCatalog;
+  final ValueChanged<PlatformItem> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    return CatalogSurface(
+    final type = context.ptType;
+    return PtSurface(
+      key: const Key('checklist-items-table'),
+      tone: PtSurfaceTone.table,
       padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          Container(
+            color: PtPalette.sunken,
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 20,
+              vertical: 12,
+            ),
             child: Row(
               children: [
                 Expanded(
+                  flex: 3,
                   child: Text(
-                    strings(PlatformAdminKeys.tabChecklistItems),
-                    style: Catalog.eyebrow,
+                    strings(PlatformAdminKeys.checklistColItem),
+                    style: type.micro,
                   ),
                 ),
-                Text(
-                  strings(
-                    PlatformAdminKeys.pageChecklistItemsResultCount,
-                    {'count': items.length},
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    strings(PlatformAdminKeys.checklistColCategory),
+                    style: type.micro,
                   ),
-                  style: Catalog.text(10.5, color: PtTheme.muted),
                 ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    strings(PlatformAdminKeys.workshopsColStatus),
+                    style: type.micro,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 1,
+                  child: Text(
+                    strings(PlatformAdminKeys.checklistColVersion),
+                    style: type.micro,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    strings(PlatformAdminKeys.checklistColUnitTool),
+                    style: type.micro,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    strings(PlatformAdminKeys.checklistColSafety),
+                    style: type.micro,
+                  ),
+                ),
+                const SizedBox(width: 24),
               ],
             ),
           ),
-          const Divider(height: 1, color: PtTheme.border),
-          for (final item in items)
-            _ItemRow(
-              strings: strings,
+          for (final item in items) ...[
+            const Divider(height: 1, thickness: 1, color: PtPalette.border),
+            _ItemDesktopRow(
               item: item,
-              selected: item.id == selectedId,
-              onTap: () => onSelect(item),
+              strings: strings,
+              categoryName: _categoryName(item, categoryById, languageCode),
+              statusCatalog: statusCatalog,
+              onTap: () => onOpen(item),
             ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _ItemRow extends ConsumerWidget {
-  const _ItemRow({
-    required this.strings,
+class _ItemDesktopRow extends ConsumerWidget {
+  const _ItemDesktopRow({
     required this.item,
-    required this.selected,
+    required this.strings,
+    required this.categoryName,
+    required this.statusCatalog,
     required this.onTap,
   });
 
-  final UiStrings strings;
   final PlatformItem item;
-  final bool selected;
+  final UiStrings strings;
+  final String categoryName;
+  final List<ReferenceRecord> statusCatalog;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Material(
-      color: selected
-          ? Catalog.tint.withValues(alpha: 0.55)
-          : Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 11, 10, 11),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: PtTheme.border)),
+    final type = context.ptType;
+    final statusRecord = referenceRecordForStatus(statusCatalog, item.status);
+    final statusLabel =
+        referenceStatusLabelFrom(strings, statusRecord) ??
+        checklistStatusLabel(ref, item.status);
+    final statusTone = ptToneFromString(statusRecord?.tone);
+    final unitTool = _unitToolLabel(item);
+
+    return InkWell(
+      key: Key('checklist-item-row-${item.id}'),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: PtRow.desktop),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 20,
+            vertical: 10,
           ),
           child: Row(
             children: [
               Expanded(
+                flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      item.label.isNotEmpty ? item.label : item.code,
-                      style: Catalog.text(12, weight: FontWeight.w700),
+                      item.labelFor(Localizations.localeOf(context).languageCode),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.cardTitle,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${item.code} Â· ${item.categoryLabelEn}',
-                      style: Catalog.text(9.5, color: PtTheme.muted),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        item.code,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.micro,
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              CatalogPill(
-                label: checklistStatusLabel(ref, item.status),
-                tone: item.status == 'PUBLISHED' || item.status == 'ACTIVE'
-                    ? CatalogTone.good
-                    : item.status == 'RETIRED'
-                    ? CatalogTone.bad
-                    : CatalogTone.warn,
+              Expanded(
+                flex: 2,
+                child: Text(
+                  categoryName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.meta,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: PtPill(label: statusLabel, tone: statusTone),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 1,
+                child: Text(_versionLabel(item), style: type.number),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: Text(
+                  unitTool,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.meta,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 2,
+                child: item.safetyCritical
+                    ? Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: PtPill(
+                            label: strings(PlatformAdminKeys.badgeSafetyCritical),
+                            tone: PtTone.warning,
+                          ),
+                        ),
+                      )
+                    : Text(_emptyDash, style: type.meta),
+              ),
+              const SizedBox(
+                width: 24,
+                child: Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: PtPalette.muted,
+                ),
               ),
             ],
           ),
@@ -720,183 +738,41 @@ class _ItemRow extends ConsumerWidget {
   }
 }
 
-class _RecordPane extends ConsumerWidget {
-  const _RecordPane({
+class _ItemsPhoneList extends StatelessWidget {
+  const _ItemsPhoneList({
+    required this.items,
     required this.strings,
-    required this.item,
-    required this.acting,
-    required this.onEdit,
-    required this.onDraft,
-    required this.onPublish,
-    required this.onRetire,
+    required this.categoryById,
+    required this.languageCode,
+    required this.statusCatalog,
+    required this.onOpen,
   });
 
+  final List<PlatformItem> items;
   final UiStrings strings;
-  final PlatformItem item;
-  final bool acting;
-  final VoidCallback onEdit;
-  final VoidCallback onDraft;
-  final VoidCallback onPublish;
-  final VoidCallback onRetire;
+  final Map<String, PlatformCategory> categoryById;
+  final String languageCode;
+  final List<ReferenceRecord> statusCatalog;
+  final ValueChanged<PlatformItem> onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final published = item.status.toUpperCase() == 'PUBLISHED';
-    final retired = item.status.toUpperCase() == 'RETIRED';
-    return CatalogSurface(
+  Widget build(BuildContext context) {
+    return PtSurface(
+      key: const Key('checklist-items-phone-list'),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      item.code,
-                      style: Catalog.text(
-                        10.5,
-                        weight: FontWeight.w800,
-                        color: PtTheme.deepGreen,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.label.isNotEmpty ? item.label : item.code,
-                      style: Catalog.text(
-                        20,
-                        weight: FontWeight.w800,
-                        tracking: -0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.categoryLabelEn,
-                      style: Catalog.text(11, color: PtTheme.muted),
-                    ),
-                  ],
-                ),
-              ),
-              CatalogPill(
-                label: checklistStatusLabel(ref, item.status),
-                tone: item.status == 'PUBLISHED' || item.status == 'ACTIVE'
-                    ? CatalogTone.good
-                    : retired
-                    ? CatalogTone.bad
-                    : CatalogTone.warn,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          const Divider(height: 1, color: PtTheme.border),
-          const SizedBox(height: 12),
-          _Fact(
-            label: strings(PlatformAdminKeys.fieldItemCode),
-            value: item.code,
-          ),
-          if (item.measurementUnit.isNotEmpty)
-            _Fact(
-              label: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
-              value: item.measurementUnit,
-            ),
-          if (item.sensorTool.isNotEmpty)
-            _Fact(
-              label: strings(PlatformAdminKeys.fieldItemSensorTool),
-              value: item.sensorTool,
-            ),
-          if (item.standardSpec.isNotEmpty)
-            _Fact(
-              label: strings(PlatformAdminKeys.fieldItemStandardSpecEn),
-              value: item.standardSpec,
-            ),
-          _Fact(
-            label: strings(PlatformAdminKeys.fieldCategoryOrder),
-            value: '${item.sortOrder}',
-          ),
-          if (item.instruction.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(
-              strings(PlatformAdminKeys.fieldItemInstructionEn),
-              style: Catalog.text(
-                10.5,
-                weight: FontWeight.w700,
-                color: PtTheme.muted,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(item.instruction, style: Catalog.text(12.5)),
-          ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              if (item.safetyCritical)
-                CatalogPill(
-                  label: strings(PlatformAdminKeys.badgeSafetyCritical),
-                  tone: CatalogTone.bad,
-                ),
-              if (item.multiPoint)
-                CatalogPill(
-                  label: strings(PlatformAdminKeys.fieldItemMultiPoint),
-                  tone: CatalogTone.info,
-                ),
-              if (item.allowFreeTextNote)
-                CatalogPill(
-                  label: strings(PlatformAdminKeys.fieldItemAllowFreeText),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              // Published items are immutable, so the useful action is a draft;
-              // retire is destructive and stays a quiet secondary action.
-              if (item.draftVersionExists) ...[
-                CatalogButton(
-                  label: strings(PlatformAdminKeys.buttonPublish),
-                  icon: Icons.check_rounded,
-                  onPressed: acting ? null : onPublish,
-                ),
-                CatalogButton(
-                  label: strings(CommonKeys.buttonEdit),
-                  icon: Icons.edit_outlined,
-                  secondary: true,
-                  onPressed: onEdit,
-                ),
-              ] else if (published)
-                CatalogButton(
-                  label: strings(
-                    PlatformAdminKeys.checklistEditorButtonCreateDraftToEdit,
-                  ),
-                  icon: Icons.edit_note_rounded,
-                  onPressed: acting ? null : onDraft,
-                )
-              else
-                CatalogButton(
-                  label: strings(CommonKeys.buttonEdit),
-                  icon: Icons.edit_outlined,
-                  onPressed: onEdit,
-                ),
-              if (!retired)
-                CatalogButton(
-                  label: strings(PlatformAdminKeys.buttonItemRetire),
-                  secondary: true,
-                  onPressed: acting ? null : onRetire,
-                ),
-            ],
-          ),
-          if (published) ...[
-            const SizedBox(height: 12),
-            Text(
-              strings(PlatformAdminKeys.alertVersionImmutable),
-              style: Catalog.text(10.5, color: PtTheme.muted),
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0)
+              const Divider(height: 1, thickness: 1, color: PtPalette.border),
+            _ItemPhoneRow(
+              item: items[i],
+              strings: strings,
+              categoryName: _categoryName(items[i], categoryById, languageCode),
+              statusCatalog: statusCatalog,
+              onTap: () => onOpen(items[i]),
             ),
           ],
         ],
@@ -905,32 +781,171 @@ class _RecordPane extends ConsumerWidget {
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
-  final String label;
-  final String value;
+class _ItemPhoneRow extends ConsumerWidget {
+  const _ItemPhoneRow({
+    required this.item,
+    required this.strings,
+    required this.categoryName,
+    required this.statusCatalog,
+    required this.onTap,
+  });
+
+  final PlatformItem item;
+  final UiStrings strings;
+  final String categoryName;
+  final List<ReferenceRecord> statusCatalog;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 9),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 130,
-          child: Text(label, style: Catalog.text(10.5, color: PtTheme.muted)),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final type = context.ptType;
+    final statusRecord = referenceRecordForStatus(statusCatalog, item.status);
+    final statusLabel =
+        referenceStatusLabelFrom(strings, statusRecord) ??
+        checklistStatusLabel(ref, item.status);
+    final statusTone = ptToneFromString(statusRecord?.tone);
+
+    return InkWell(
+      key: Key('checklist-item-row-${item.id}'),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 16,
+          vertical: 14,
         ),
-        Expanded(
-          child: Text(
-            value,
-            style: Catalog.text(11.5, weight: FontWeight.w600),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        item.labelFor(
+                          Localizations.localeOf(context).languageCode,
+                        ),
+                        style: type.cardTitle,
+                      ),
+                      const SizedBox(height: 2),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          item.code,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.micro,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 18,
+                  color: PtPalette.muted,
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(categoryName, style: type.meta),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                PtPill(label: statusLabel, tone: statusTone),
+                PtPill(label: 'v${item.currentVersion}', showDot: false),
+                if (item.safetyCritical)
+                  PtPill(
+                    label: strings(PlatformAdminKeys.badgeSafetyCritical),
+                    tone: PtTone.warning,
+                  ),
+              ],
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
-extension on PlatformItem {
-  bool get draftVersionExists => status.toUpperCase() == 'DRAFT';
+class _ItemsLoadingView extends StatelessWidget {
+  const _ItemsLoadingView();
+
+  @override
+  Widget build(BuildContext context) {
+    return const PtSurface(
+      key: Key('checklist-items-loading'),
+      padding: EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PtSkeleton(height: 24),
+          SizedBox(height: 14),
+          PtSkeleton(height: 24),
+          SizedBox(height: 14),
+          PtSkeleton(height: 24),
+          SizedBox(height: 14),
+          PtSkeleton(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+const String _emptyDash = '—';
+
+String _versionLabel(PlatformItem item) => 'v${item.currentVersion}';
+
+String _categoryName(
+  PlatformItem item,
+  Map<String, PlatformCategory> categoryById,
+  String languageCode,
+) {
+  final cat = categoryById[item.categoryId];
+  if (cat != null) return cat.nameFor(languageCode);
+  return item.categoryLabelEn.isNotEmpty ? item.categoryLabelEn : '—';
+}
+
+String _unitToolLabel(PlatformItem item) {
+  final parts = <String>[
+    if (item.measurementUnit.trim().isNotEmpty) item.measurementUnit.trim(),
+    if (item.sensorTool.trim().isNotEmpty) item.sensorTool.trim(),
+  ];
+  return parts.isEmpty ? '—' : parts.join(' · ');
+}
+
+String _itemsSubtitle(UiStrings strings, List<PlatformItem> items) {
+  final total = items.length;
+  final published = items
+      .where((i) => i.status.toUpperCase() == 'PUBLISHED')
+      .length;
+  final drafts = items.where((i) => i.status.toUpperCase() == 'DRAFT').length;
+
+  final totalLabel = strings(
+    total == 1
+        ? PlatformAdminKeys.checklistItemsCountOne
+        : PlatformAdminKeys.checklistItemsCountMany,
+    {'count': '$total'},
+  );
+  final pubLabel = strings(
+    published == 1
+        ? PlatformAdminKeys.checklistPublishedOne
+        : PlatformAdminKeys.checklistPublishedMany,
+    {'count': '$published'},
+  );
+  final draftLabel = strings(
+    drafts == 1
+        ? PlatformAdminKeys.checklistDraftOne
+        : PlatformAdminKeys.checklistDraftMany,
+    {'count': '$drafts'},
+  );
+  return '$totalLabel · $pubLabel · $draftLabel';
 }

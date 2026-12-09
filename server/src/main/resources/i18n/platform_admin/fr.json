@@ -1166,5 +1166,20 @@
   "workshopRecordActivityEmpty" : "Aucune activité pour cet atelier.",
   "workshopRecordNotFound" : "Atelier introuvable",
   "workshopRecordAutoSync" : "Synchronisation automatique du catalogue",
-  "workshopRecordCopied" : "E-mail de contact copié"
+  "workshopRecordCopied" : "E-mail de contact copié",
+  "checklistItemsCountOne" : "{count} élément",
+  "checklistItemsCountMany" : "{count} éléments",
+  "checklistPublishedOne" : "{count} publié",
+  "checklistPublishedMany" : "{count} publiés",
+  "checklistDraftOne" : "{count} brouillon",
+  "checklistDraftMany" : "{count} brouillons",
+  "checklistCategoriesCountOne" : "{count} catégorie",
+  "checklistCategoriesCountMany" : "{count} catégories",
+  "checklistHealthIssuesOne" : "{count} anomalie",
+  "checklistHealthIssuesMany" : "{count} anomalies",
+  "checklistColItem" : "Élément",
+  "checklistColCategory" : "Catégorie",
+  "checklistColVersion" : "Version",
+  "checklistColUnitTool" : "Unité / outil",
+  "checklistColSafety" : "Sécurité"
 }

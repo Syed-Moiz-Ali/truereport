@@ -100,7 +100,11 @@ List<RouteBase> _buildRoutes() {
     GoRoute(path: '/checklist', redirect: (_, _) => '/checklist/items'),
     GoRoute(
       path: '/checklist/items',
-      builder: (context, state) => const MasterLibraryScreen(),
+      builder: (context, state) => MasterLibraryScreen(
+        initialQuery: state.uri.queryParameters['q'] ?? '',
+        initialCategory: state.uri.queryParameters['category'] ?? '',
+        initialStatus: state.uri.queryParameters['status'] ?? '',
+      ),
       routes: [
         GoRoute(
           path: 'new',

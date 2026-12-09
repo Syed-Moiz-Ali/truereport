@@ -3505,4 +3505,49 @@ abstract final class PlatformAdminKeys {
   static const workshopRecordCopied = UiMessageKey.platformAdmin(
     'workshopRecordCopied',
   );
+  static const checklistItemsCountOne = UiMessageKey.platformAdmin(
+    'checklistItemsCountOne',
+  );
+  static const checklistItemsCountMany = UiMessageKey.platformAdmin(
+    'checklistItemsCountMany',
+  );
+  static const checklistPublishedOne = UiMessageKey.platformAdmin(
+    'checklistPublishedOne',
+  );
+  static const checklistPublishedMany = UiMessageKey.platformAdmin(
+    'checklistPublishedMany',
+  );
+  static const checklistDraftOne = UiMessageKey.platformAdmin(
+    'checklistDraftOne',
+  );
+  static const checklistDraftMany = UiMessageKey.platformAdmin(
+    'checklistDraftMany',
+  );
+  static const checklistCategoriesCountOne = UiMessageKey.platformAdmin(
+    'checklistCategoriesCountOne',
+  );
+  static const checklistCategoriesCountMany = UiMessageKey.platformAdmin(
+    'checklistCategoriesCountMany',
+  );
+  static const checklistHealthIssuesOne = UiMessageKey.platformAdmin(
+    'checklistHealthIssuesOne',
+  );
+  static const checklistHealthIssuesMany = UiMessageKey.platformAdmin(
+    'checklistHealthIssuesMany',
+  );
+  static const checklistColItem = UiMessageKey.platformAdmin(
+    'checklistColItem',
+  );
+  static const checklistColCategory = UiMessageKey.platformAdmin(
+    'checklistColCategory',
+  );
+  static const checklistColVersion = UiMessageKey.platformAdmin(
+    'checklistColVersion',
+  );
+  static const checklistColUnitTool = UiMessageKey.platformAdmin(
+    'checklistColUnitTool',
+  );
+  static const checklistColSafety = UiMessageKey.platformAdmin(
+    'checklistColSafety',
+  );
 }

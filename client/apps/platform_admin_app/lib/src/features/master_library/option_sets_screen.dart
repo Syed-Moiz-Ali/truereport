@@ -9,6 +9,7 @@ import '../../platform_features.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
 import '../checklist/catalog/catalog_ui.dart';
+import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
 import 'option_label.dart';
 
@@ -182,20 +183,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
                 children: [
                   _Header(strings: strings, wide: wide, tab: _tab),
                   const SizedBox(height: 12),
-                  CatalogTabs(
-                    labels: [
-                      strings(PlatformAdminKeys.tabChecklistItems),
-                      strings(PlatformAdminKeys.tabChecklistCategories),
-                      strings(PlatformAdminKeys.tabChecklistOptionSets),
-                      strings(PlatformAdminKeys.tabChecklistTemplates),
-                    ],
-                    selected: 2,
-                    onSelected: (index) {
-                      if (index == 0) context.go('/checklist/items');
-                      if (index == 1) context.go('/checklist/categories');
-                      if (index == 3) context.go('/checklist/templates');
-                    },
-                  ),
+                  const ChecklistTabBar(currentRoute: '/checklist/option-sets'),
                   const SizedBox(height: 14),
                   _KindTabs(
                     strings: strings,
