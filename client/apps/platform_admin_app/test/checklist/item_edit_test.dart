@@ -70,7 +70,70 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'label.evidenceType.none': 'None',
   'filter.search': 'Search',
   'button.edit': 'Choose',
+  'help.step.evidence': 'What the technician must capture for each result.',
+  'field.evidence.requiredEvidenceType': 'Required evidence',
+  'field.evidence.minPhotos': 'Minimum photos',
+  'field.evidence.minVideos': 'Minimum videos',
+  'field.evidence.minDuration': 'Min duration (s)',
+  'field.evidence.maxDuration': 'Max duration (s)',
+  'field.evidence.durationHelper': 'Video duration window in seconds (0-600)',
+  'evidence.rules.invalidDuration': 'Enter valid duration bounds (0-600 s, min <= max).',
+  'evidence.rules.saveFailed': 'Could not save evidence rules.',
+  'resultPass': 'Pass',
+  'resultAttention': 'Attention',
+  'resultDefect': 'Defect',
+  'evidencePhoto': 'Photo',
+  'evidenceVideo': 'Video',
+  'evidenceDocument': 'Document',
 };
+
+const List<ReferenceRecord> w4dResultRecords = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'PASS',
+    labelKey: 'resultPass',
+    tone: 'success',
+    order: 1,
+    selectable: true,
+  ),
+  ReferenceRecord(
+    code: 'ATTENTION_RECOMMENDED',
+    labelKey: 'resultAttention',
+    tone: 'warning',
+    order: 2,
+    selectable: true,
+  ),
+  ReferenceRecord(
+    code: 'DEFECT_FOUND',
+    labelKey: 'resultDefect',
+    tone: 'danger',
+    order: 3,
+    selectable: true,
+  ),
+];
+
+const List<ReferenceRecord> w4dEvidenceTypeRecords = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'PHOTO',
+    labelKey: 'evidencePhoto',
+    tone: 'neutral',
+    order: 1,
+    selectable: true,
+  ),
+  ReferenceRecord(
+    code: 'VIDEO',
+    labelKey: 'evidenceVideo',
+    tone: 'neutral',
+    order: 2,
+    selectable: true,
+  ),
+  ReferenceRecord(
+    code: 'DOCUMENT',
+    labelKey: 'evidenceDocument',
+    tone: 'neutral',
+    order: 3,
+    selectable: true,
+  ),
+];
 
 final Uint8List w4c1TinyPng = Uint8List.fromList(const <int>[
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
@@ -198,6 +261,7 @@ class _RecordingEditApi implements PlatformConfigApi {
   final List<String> createDraftCalls = [];
   final List<({String itemId, String versionId})> publishCalls = [];
   final List<String> retireCalls = [];
+  final List<List<EvidenceRule>> evidenceRulesCalls = [];
 
   @override
   Future<List<PlatformCategory>> categories() async => w4aCategoriesFixture;
@@ -275,6 +339,16 @@ class _RecordingEditApi implements PlatformConfigApi {
   }
 
   @override
+  Future<List<EvidenceRule>> replaceEvidenceRules(
+    String itemId,
+    String versionId,
+    List<EvidenceRule> rules,
+  ) async {
+    evidenceRulesCalls.add(rules);
+    return rules;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
@@ -324,17 +398,9 @@ Future<GoRouter> _pumpEditRouter(
         messages: itemEditTestMessages,
         extra: [
           platformConfigApiProvider.overrideWithValue(api),
-          enumsProvider('result').overrideWith(
-            (_) async => const <ReferenceRecord>[
-              ReferenceRecord(
-                code: 'PASS',
-                labelKey: 'resultPass',
-                tone: 'success',
-                order: 1,
-                selectable: true,
-              ),
-            ],
-          ),
+          enumsProvider('result').overrideWith((_) async => w4dResultRecords),
+          enumsProvider('evidence-type')
+              .overrideWith((_) async => w4dEvidenceTypeRecords),
         ],
       ),
       child: UiStringsScope(
@@ -589,11 +655,122 @@ void main() {
       textScale: 2.0,
       overrides: platformBaseOverrides(
         messages: itemEditTestMessages,
-        extra: [platformConfigApiProvider.overrideWithValue(okApi)],
+        extra: [
+          platformConfigApiProvider.overrideWithValue(okApi),
+          enumsProvider('result').overrideWith((_) async => w4dResultRecords),
+          enumsProvider('evidence-type')
+              .overrideWith((_) async => w4dEvidenceTypeRecords),
+        ],
       ),
       messages: itemEditTestMessages,
-      child: const ItemEditPage(itemId: 'item-1'),
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('evidence rules render per result, update summary, validate duration, and save payload', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi();
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+    expect(find.text('Guide image'), findsOneWidget);
+    expect(find.text('Guide image ID'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('item-edit-step-evidence')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('evidence-rule-card-PASS')), findsOneWidget);
+    expect(
+      find.byKey(const Key('evidence-rule-card-ATTENTION_RECOMMENDED')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('evidence-rule-card-DEFECT_FOUND')),
+      findsOneWidget,
+    );
+    expect(find.text('Minimum notes (chars)'), findsNothing);
+
+    // Check required evidence dropdown options: None / Photo / Video / Document
+    await tester.tap(find.byKey(const Key('evidence-rule-type-DEFECT_FOUND')));
+    await tester.pumpAndSettle();
+    expect(find.text('None'), findsWidgets);
+    expect(find.text('Photo'), findsWidgets);
+    expect(find.text('Video'), findsWidgets);
+    expect(find.text('Document'), findsWidgets);
+    await tester.tap(find.text('Video').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(
+      find.byKey(const Key('evidence-photos-inc-DEFECT_FOUND')),
+    );
+    await tester.tap(find.byKey(const Key('evidence-photos-inc-DEFECT_FOUND')));
+    await tester.tap(find.byKey(const Key('evidence-videos-inc-DEFECT_FOUND')));
+    await tester.pumpAndSettle();
+
+    // Invalid duration: min > max blocks save
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('evidence-min-duration-DEFECT_FOUND')),
+        matching: find.byType(TextField),
+      ),
+      '40',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('evidence-max-duration-DEFECT_FOUND')),
+        matching: find.byType(TextField),
+      ),
+      '10',
+    );
+    await tester.ensureVisible(find.byKey(const Key('item-edit-primary')));
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('evidence-rules-error')), findsOneWidget);
+    expect(api.evidenceRulesCalls, isEmpty);
+
+    // Valid duration: 5..30 s
+    await tester.ensureVisible(
+      find.byKey(const Key('evidence-min-duration-DEFECT_FOUND')),
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('evidence-min-duration-DEFECT_FOUND')),
+        matching: find.byType(TextField),
+      ),
+      '5',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('evidence-max-duration-DEFECT_FOUND')),
+        matching: find.byType(TextField),
+      ),
+      '30',
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Defect: 2 photos + 1 video + 5–30 s'),
+      findsOneWidget,
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('item-edit-primary')));
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+
+    expect(api.evidenceRulesCalls.length, 1);
+    final saved = api.evidenceRulesCalls.first;
+    expect(saved.length, 3);
+    expect(saved.every((r) => r.minNotesChars == 0), isTrue);
+    final defect = saved.firstWhere((r) => r.resultCode == 'DEFECT_FOUND');
+    expect(defect.requiredEvidenceType, 'VIDEO');
+    expect(defect.minPhotos, 2);
+    expect(defect.minVideos, 1);
+    expect(defect.minDurationSeconds, 5);
+    expect(defect.maxDurationSeconds, 30);
   });
 }

@@ -372,6 +372,11 @@ class GuideImagePicker extends ConsumerWidget {
   final ValueChanged<String> onChanged;
   final bool enabled;
 
+  String _guideImageTitle(UiStrings strings) {
+    final raw = strings(PlatformAdminKeys.sectionItemGuideImage);
+    return raw.endsWith(' ID') ? raw.substring(0, raw.length - 3) : raw;
+  }
+
   Future<void> _openSheet(BuildContext context, WidgetRef ref) async {
     final strings = ref.read(uiStringsProvider);
     final images =
@@ -384,7 +389,7 @@ class GuideImagePicker extends ConsumerWidget {
       builder: (_) => _GuideImagePickerSheet(
         images: images,
         currentId: guideImageId.trim(),
-        title: strings(PlatformAdminKeys.sectionItemGuideImage),
+        title: _guideImageTitle(strings),
         noneLabel: strings(PlatformAdminKeys.labelEvidenceTypeNone),
       ),
     );
@@ -410,7 +415,7 @@ class GuideImagePicker extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          strings(PlatformAdminKeys.sectionItemGuideImage),
+          _guideImageTitle(strings),
           style: type.meta.copyWith(color: PtPalette.ink),
         ),
         const SizedBox(height: 6),
@@ -479,13 +484,7 @@ class _GuideThumbnail extends ConsumerWidget {
                   errorBuilder: (_, _, _) =>
                       const Icon(Icons.broken_image_outlined, color: PtPalette.muted),
                 ),
-          loading: () => const Center(
-            child: SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
+          loading: () => PtSkeleton(width: size, height: size, radius: 8),
           error: (_, _) =>
               const Icon(Icons.image_outlined, color: PtPalette.muted),
         ),

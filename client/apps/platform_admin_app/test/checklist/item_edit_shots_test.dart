@@ -36,17 +36,9 @@ void main() {
       equipmentProvider.overrideWith((_) async => w4c1EquipmentFixture),
       guideImagesProvider.overrideWith((_) async => w4c1GuideImagesFixture),
       guideImageContentProvider('guide-1').overrideWith((_) async => w4c1TinyPng),
-      enumsProvider('result').overrideWith(
-        (_) async => const <ReferenceRecord>[
-          ReferenceRecord(
-            code: 'PASS',
-            labelKey: 'resultPass',
-            tone: 'success',
-            order: 1,
-            selectable: true,
-          ),
-        ],
-      ),
+      enumsProvider('result').overrideWith((_) async => w4dResultRecords),
+      enumsProvider('evidence-type')
+          .overrideWith((_) async => w4dEvidenceTypeRecords),
     ],
   );
 
@@ -138,6 +130,103 @@ void main() {
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
     await expectShot(tester, 'goldens/item_edit_evidence.png');
+  });
+
+  testWidgets('item_edit_evidence_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
+    );
+    await expectShot(tester, 'goldens/item_edit_evidence_390.png');
+  });
+
+  testWidgets('item_edit_evidence_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
+    );
+    await expectShot(tester, 'goldens/item_edit_evidence_390_rtl.png');
+  });
+
+  testWidgets('item_edit_evidence_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
+    );
+    await expectShot(tester, 'goldens/item_edit_evidence_390_200.png');
+  });
+
+  testWidgets('item_edit_evidence_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
+    );
+    await expectShot(tester, 'goldens/item_edit_evidence_1440.png');
+  });
+
+  testWidgets('item_edit_evidence_video', (tester) async {
+    final videoConfig = ItemConfig.fromJson(const <String, dynamic>{
+      'metadata': <String, dynamic>{
+        'itemId': 'item-1',
+        'measurementUnit': 'bar',
+        'sensorTool': 'Pressure Tester',
+        'standardSpec': '2.5 - 4.5 bar at idle',
+        'safetyCritical': true,
+        'multiPoint': false,
+        'allowFreeTextNote': false,
+        'sortOrder': 10,
+        'guideImageId': 'guide-1',
+      },
+      'evidenceRules': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'resultCode': 'PASS',
+          'minPhotos': 0,
+          'minVideos': 0,
+          'minNotesChars': 0,
+          'requiredEvidenceType': 'NONE',
+        },
+        <String, dynamic>{
+          'resultCode': 'ATTENTION_RECOMMENDED',
+          'minPhotos': 1,
+          'minVideos': 0,
+          'minNotesChars': 0,
+          'requiredEvidenceType': 'PHOTO',
+        },
+        <String, dynamic>{
+          'resultCode': 'DEFECT_FOUND',
+          'minPhotos': 2,
+          'minVideos': 1,
+          'minNotesChars': 0,
+          'requiredEvidenceType': 'VIDEO',
+          'minDurationSeconds': 5,
+          'maxDurationSeconds': 30,
+        },
+      ],
+      'issueFields': <Map<String, dynamic>>[],
+      'measurementBands': <Map<String, dynamic>>[],
+    });
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: videoConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
+    );
+    await expectShot(tester, 'goldens/item_edit_evidence_video.png');
   });
 
   testWidgets('item_edit_fields', (tester) async {

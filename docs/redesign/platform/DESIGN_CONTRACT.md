@@ -106,6 +106,10 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
   - **No free-text notes**: The `"Allow free-text note"` toggle is removed from create and edit; payloads always send `allowFreeTextNote: false` and `noteRequirement: 'NONE'`.
   - **Basics (`?step=basics`)**: Immutable category rendered as a read-only fact row (never a greyed input), plus catalog unit/tool/guide-image pickers, `standardSpec`, `maxTyreAgeYears`, `sortOrder`, and `safetyCritical` / `multiPoint` toggle chips saved via `saveMetadata` (`ItemMetadata`) with numeric validation and focus-first-invalid.
   - **Source content (`?step=content`)**: Required `label` + `instruction` saved via `saveSourceContent` (`updateTranslation(..., 'en', ...)`), plus a `"Translations"` note linking to `/configuration/translations?scope=ITEM` (no inline translation editing).
-- **Deferred legacy sections (W4d/W4e)**: `evidence`, `fields`, and `bands` mount `LegacyEvidenceRulesSection`, `LegacyIssueFieldsSection`, and `LegacyMeasurementBandsSection` unchanged until W4d/W4e.
+- **Deferred legacy sections (W4d/W4e)**: `fields` and `bands` mount `LegacyIssueFieldsSection` and `LegacyMeasurementBandsSection` unchanged until W4e.
 - **Immutable & empty states**: Non-draft versions show a warning `PtBanner` (`alertVersionImmutable`) with `"Create draft"` when no draft exists; 404 shows `PtEmpty` with back to `/checklist/items`.
+
+## 12. Evidence Rules (`EvidenceRulesSection`, `?step=evidence`)
+- **Per-result cards**: Renders one `PtSurface` card per supported result code (`version.resultOptions`, falling back to selectable `enumsProvider('result')`), `2`-up at `>= 1024` and stacked on `< 1024`.
+- **Card anatomy**: Result title + `PtPill` (served tone), `Required evidence` selector (`None` / `Photo` / `Video` / `Document`, stored as `NONE` / `PHOTO` / `VIDEO` / `DOCUMENT`), `Minimum photos` stepper (`0..10`), `Minimum videos` stepper (`0..5`), video duration window (`0..600` s, `min <= max`) shown only when video evidence is required, and a live one-line summary (`"{Result}: 2 photos + 1 video + 5–30 s"`). No free-text notes field (`minNotesChars` is always `0`).
 

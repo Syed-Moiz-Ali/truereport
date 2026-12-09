@@ -14,6 +14,7 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
+import 'item_evidence_section.dart';
 import 'item_parameter_pickers.dart';
 import 'master_item_editor_screen.dart';
 import 'master_item_error_messages.dart';
@@ -65,7 +66,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
 
   final _basicsKey = GlobalKey<_BasicsSectionState>();
   final _contentKey = GlobalKey<_SourceContentSectionState>();
-  final _evidenceKey = GlobalKey<LegacyEvidenceRulesSectionState>();
+  final _evidenceKey = GlobalKey<EvidenceRulesSectionState>();
   final _issueFieldsKey = GlobalKey<LegacyIssueFieldsSectionState>();
   final _bandsKey = GlobalKey<LegacyMeasurementBandsSectionState>();
 
@@ -715,8 +716,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(itemConfigProvider(key)),
           ),
-          data: (config) => LegacyEvidenceRulesSection(
+          data: (config) => EvidenceRulesSection(
             key: _evidenceKey,
+            resultOptions: version.resultOptions,
             rules: config.evidenceRules,
             editable: editable,
             onSave: (rules) => ref
