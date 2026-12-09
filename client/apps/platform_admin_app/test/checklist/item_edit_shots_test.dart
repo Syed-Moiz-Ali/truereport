@@ -10,11 +10,13 @@ import 'package:reference_data/reference_data.dart';
 import '../support/overrides.dart';
 import '../support/shot.dart';
 import 'checklist_test.dart';
+import 'item_create_test.dart';
 import 'item_edit_test.dart';
 
 void main() {
   List<Override> overrides({
     PlatformItemDetail? detail,
+    ItemConfig? config,
     Object? detailError,
   }) => platformBaseOverrides(
     messages: itemEditTestMessages,
@@ -29,8 +31,11 @@ void main() {
           'item-1',
           (detail ?? w4cDraftDetail).versions.first.id,
         ),
-      ).overrideWith((_) async => w4cConfig),
-      optionSetsProvider.overrideWith((_) async => const <OptionSet>[]),
+      ).overrideWith((_) async => config ?? w4cConfig),
+      optionSetsProvider.overrideWith((_) async => w4c1UnitOptionSetsFixture),
+      equipmentProvider.overrideWith((_) async => w4c1EquipmentFixture),
+      guideImagesProvider.overrideWith((_) async => w4c1GuideImagesFixture),
+      guideImageContentProvider('guide-1').overrideWith((_) async => w4c1TinyPng),
       enumsProvider('result').overrideWith(
         (_) async => const <ReferenceRecord>[
           ReferenceRecord(
@@ -194,5 +199,30 @@ void main() {
       child: const ItemEditPage(itemId: 'item-1'),
     );
     await expectShot(tester, 'goldens/item_edit_not_found.png');
+  });
+
+  testWidgets('item_edit_basics_legacy', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4c1LegacyConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_basics_legacy.png');
+  });
+
+  testWidgets('item_edit_guide_picker', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await tester.ensureVisible(find.byKey(const Key('item-guide-image-pick')));
+    await tester.tap(find.byKey(const Key('item-guide-image-pick')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/item_edit_guide_picker.png');
   });
 }

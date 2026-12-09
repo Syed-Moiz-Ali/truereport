@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -16,6 +18,7 @@ import 'package:reference_data/reference_data.dart';
 import '../support/overrides.dart';
 import '../support/shot.dart';
 import 'checklist_test.dart';
+import 'item_create_test.dart';
 
 final Map<String, String> itemEditTestMessages = <String, String>{
   ...checklistTestMessages,
@@ -64,7 +67,30 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'validation.required': 'Required.',
   'empty.title': 'No draft available',
   'error.generic': 'Something went wrong.',
+  'label.evidenceType.none': 'None',
+  'filter.search': 'Search',
+  'button.edit': 'Choose',
 };
+
+final Uint8List w4c1TinyPng = Uint8List.fromList(const <int>[
+  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
+  0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
+  0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+]);
+
+final List<PlatformGuideImage> w4c1GuideImagesFixture = <PlatformGuideImage>[
+  PlatformGuideImage.fromJson(const <String, dynamic>{
+    'id': 'guide-1',
+    'status': 'ACTIVE',
+    'mime': 'image/png',
+    'bytes': 67,
+    'alt': 'Valve cover oil seal diagram',
+    'altEn': 'Valve cover oil seal diagram',
+  }),
+];
 
 final PlatformItemDetail w4cDraftDetail = PlatformItemDetail.fromJson(
   const <String, dynamic>{
@@ -117,13 +143,32 @@ final ItemConfig w4cConfig = ItemConfig.fromJson(
     'metadata': <String, dynamic>{
       'itemId': 'item-1',
       'measurementUnit': 'bar',
-      'sensorTool': 'Pressure gauge',
+      'sensorTool': 'Pressure Tester',
       'standardSpec': '2.5 - 4.5 bar at idle',
       'safetyCritical': true,
       'multiPoint': false,
-      'allowFreeTextNote': true,
+      'allowFreeTextNote': false,
       'sortOrder': 10,
       'guideImageId': 'guide-1',
+    },
+    'evidenceRules': <Map<String, dynamic>>[],
+    'issueFields': <Map<String, dynamic>>[],
+    'measurementBands': <Map<String, dynamic>>[],
+  },
+);
+
+final ItemConfig w4c1LegacyConfig = ItemConfig.fromJson(
+  const <String, dynamic>{
+    'metadata': <String, dynamic>{
+      'itemId': 'item-1',
+      'measurementUnit': 'psi_legacy',
+      'sensorTool': 'Legacy Gauge',
+      'standardSpec': '2.5 - 4.5 bar at idle',
+      'safetyCritical': true,
+      'multiPoint': false,
+      'allowFreeTextNote': false,
+      'sortOrder': 10,
+      'guideImageId': '',
     },
     'evidenceRules': <Map<String, dynamic>>[],
     'issueFields': <Map<String, dynamic>>[],
@@ -134,11 +179,17 @@ final ItemConfig w4cConfig = ItemConfig.fromJson(
 class _RecordingEditApi implements PlatformConfigApi {
   _RecordingEditApi({
     PlatformItemDetail? detail,
+    ItemConfig? config,
+    List<PlatformGuideImage>? guideImagesList,
     this.detailError,
     this.publishError,
-  }) : detail = detail ?? w4cDraftDetail;
+  }) : detail = detail ?? w4cDraftDetail,
+       config = config ?? w4cConfig,
+       guideImagesList = guideImagesList ?? w4c1GuideImagesFixture;
 
   PlatformItemDetail detail;
+  final ItemConfig config;
+  final List<PlatformGuideImage> guideImagesList;
   final Object? detailError;
   final Object? publishError;
   final List<ItemMetadata> metadataCalls = [];
@@ -159,10 +210,19 @@ class _RecordingEditApi implements PlatformConfigApi {
 
   @override
   Future<ItemConfig> itemConfig(String itemId, String versionId) async =>
-      w4cConfig;
+      config;
 
   @override
-  Future<List<OptionSet>> optionSets() async => const <OptionSet>[];
+  Future<List<OptionSet>> optionSets() async => w4c1UnitOptionSetsFixture;
+
+  @override
+  Future<List<PlatformEquipment>> equipment() async => w4c1EquipmentFixture;
+
+  @override
+  Future<List<PlatformGuideImage>> guideImages() async => guideImagesList;
+
+  @override
+  Future<Uint8List> guideImageContent(String id) async => w4c1TinyPng;
 
   @override
   Future<ItemMetadata> updateItemMetadata(
@@ -340,22 +400,36 @@ void main() {
       initialLocation: '/checklist/items/item-1/edit?step=basics',
     );
 
+    expect(find.byKey(const Key('item-edit-toggle-freetext')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('item-unit-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('mm').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-tool-picker')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-tool-option-OLD_GAUGE')), findsNothing);
     await tester.enterText(
       find.descendant(
-        of: find.byKey(const Key('item-edit-unit')),
+        of: find.byKey(const Key('item-tool-search')),
         matching: find.byType(TextField),
       ),
-      'kPa',
+      'OBD',
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-tool-option-OBD_SCANNER')));
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('item-edit-primary')));
     await tester.pumpAndSettle();
 
     expect(api.metadataCalls.length, 1);
-    expect(api.metadataCalls.first.measurementUnit, 'kPa');
-    expect(api.metadataCalls.first.sensorTool, 'Pressure gauge');
+    expect(api.metadataCalls.first.measurementUnit, 'mm');
+    expect(api.metadataCalls.first.sensorTool, 'OBD Scanner');
     expect(api.metadataCalls.first.standardSpec, '2.5 - 4.5 bar at idle');
     expect(api.metadataCalls.first.safetyCritical, true);
-    expect(api.metadataCalls.first.allowFreeTextNote, true);
+    expect(api.metadataCalls.first.allowFreeTextNote, false);
     expect(api.metadataCalls.first.sortOrder, 10);
     expect(api.metadataCalls.first.guideImageId, 'guide-1');
 
@@ -448,6 +522,48 @@ void main() {
 
     expect(api.retireCalls, ['item-1']);
     expect(find.text('ITEMS_INDEX'), findsOneWidget);
+  });
+
+  testWidgets('legacy unit/tool show warnings and guide image picker selects/clears/shows empty', (
+    tester,
+  ) async {
+    final legacyApi = _RecordingEditApi(
+      config: w4c1LegacyConfig,
+      guideImagesList: const <PlatformGuideImage>[],
+    );
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: legacyApi,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+    expect(find.byKey(const Key('item-legacy-unit-warning')), findsOneWidget);
+    expect(find.byKey(const Key('item-legacy-tool-warning')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('item-guide-image-pick')));
+    await tester.tap(find.byKey(const Key('item-guide-image-pick')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-guide-images-empty')), findsOneWidget);
+    expect(find.text('No guide images uploaded yet'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    final catalogApi = _RecordingEditApi(config: w4c1LegacyConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: catalogApi,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+    await tester.ensureVisible(find.byKey(const Key('item-guide-image-pick')));
+    await tester.tap(find.byKey(const Key('item-guide-image-pick')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-guide-image-option-guide-1')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+    expect(catalogApi.metadataCalls.last.guideImageId, 'guide-1');
   });
 
   testWidgets('not found, RTL, and 200% scale render cleanly', (tester) async {

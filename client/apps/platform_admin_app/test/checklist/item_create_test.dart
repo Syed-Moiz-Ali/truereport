@@ -18,7 +18,7 @@ import '../support/overrides.dart';
 import '../support/shot.dart';
 import 'checklist_test.dart';
 
-const Map<String, String> itemCreateTestMessages = <String, String>{
+final Map<String, String> itemCreateTestMessages = <String, String>{
   ...checklistTestMessages,
   'page.item.create.title': 'New item',
   'section.item.create.required': 'Required fields',
@@ -58,7 +58,63 @@ const Map<String, String> itemCreateTestMessages = <String, String>{
   'page.translationReview.blocked.body':
       'Complete translations before publishing this item.',
   'page.translationReview.blocked.open': 'Open translation review',
+  'label.evidenceType.none': 'None',
+  'filter.search': 'Search',
+  'button.edit': 'Choose',
 };
+
+final List<OptionSet> w4c1UnitOptionSetsFixture = <OptionSet>[
+  OptionSet.fromJson(const <String, dynamic>{
+    'id': 'os-unit',
+    'code': 'UNIT',
+    'name': 'Measurement Units',
+    'status': 'ACTIVE',
+    'sortOrder': 1,
+    'values': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'u-bar',
+        'code': 'BAR',
+        'label': 'bar',
+        'status': 'ACTIVE',
+        'sortOrder': 1,
+      },
+      <String, dynamic>{
+        'id': 'u-mm',
+        'code': 'MM',
+        'label': 'mm',
+        'status': 'ACTIVE',
+        'sortOrder': 2,
+      },
+    ],
+  }),
+];
+
+final List<PlatformEquipment> w4c1EquipmentFixture = <PlatformEquipment>[
+  PlatformEquipment.fromJson(const <String, dynamic>{
+    'id': 'eq-1',
+    'code': 'PRESSURE_TESTER',
+    'status': 'ACTIVE',
+    'sortOrder': 1,
+    'labelEn': 'Pressure Tester',
+    'label': 'Pressure Tester',
+  }),
+  PlatformEquipment.fromJson(const <String, dynamic>{
+    'id': 'eq-2',
+    'code': 'OBD_SCANNER',
+    'status': 'ACTIVE',
+    'sortOrder': 2,
+    'labelEn': 'OBD Scanner',
+    'label': 'OBD Scanner',
+  }),
+  PlatformEquipment.fromJson(const <String, dynamic>{
+    'id': 'eq-retired',
+    'code': 'OLD_GAUGE',
+    'status': 'RETIRED',
+    'sortOrder': 3,
+    'labelEn': 'Old Gauge',
+    'label': 'Old Gauge',
+  }),
+];
 
 final PlatformItemDetail w4bCreatedDetail = PlatformItemDetail.fromJson(
   const <String, dynamic>{
@@ -91,6 +147,16 @@ class _RecordingCreateApi implements PlatformConfigApi {
 
   @override
   Future<List<PlatformCategory>> categories() async => w4aCategoriesFixture;
+
+  @override
+  Future<List<OptionSet>> optionSets() async => w4c1UnitOptionSetsFixture;
+
+  @override
+  Future<List<PlatformEquipment>> equipment() async => w4c1EquipmentFixture;
+
+  @override
+  Future<List<PlatformGuideImage>> guideImages() async =>
+      const <PlatformGuideImage>[];
 
   @override
   Future<PlatformItemDetail> createItem(Map<String, dynamic> body) async {
@@ -261,7 +327,22 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('item-new-toggle-safety')));
     await tester.tap(find.byKey(const Key('item-new-toggle-safety')));
     await tester.tap(find.byKey(const Key('item-new-toggle-multipoint')));
-    await tester.tap(find.byKey(const Key('item-new-toggle-freetext')));
+    expect(find.byKey(const Key('item-new-toggle-freetext')), findsNothing);
+    expect(find.byKey(const Key('item-new-unit')), findsOneWidget);
+    expect(find.byKey(const Key('item-new-sensor')), findsOneWidget);
+    expect(find.byKey(const Key('item-new-guide-image')), findsOneWidget);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('item-unit-dropdown')));
+    await tester.tap(find.byKey(const Key('item-unit-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('bar').last);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('item-tool-picker')));
+    await tester.tap(find.byKey(const Key('item-tool-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-tool-option-PRESSURE_TESTER')));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const Key('item-create-draft')));
@@ -278,15 +359,17 @@ void main() {
     expect(payload['severityPolicy'], '{}');
     expect(payload['applicability'], '{}');
     expect(payload['reasonCodes'], const <String>[]);
-    expect(payload['noteRequirement'], 'OPTIONAL');
+    expect(payload['noteRequirement'], 'NONE');
     expect(payload['evidenceRequirement'], 'NONE');
     expect(payload['minPhotos'], 0);
     expect(payload['equipmentIds'], const <String>[]);
     expect(payload['guideImageId'], isNull);
+    expect(payload['measurementUnit'], 'bar');
+    expect(payload['sensorTool'], 'Pressure Tester');
     expect(payload['safetyCritical'], true);
     expect(payload['multiPoint'], true);
     expect(payload['maxTyreAgeYears'], isNull);
-    expect(payload['allowFreeTextNote'], true);
+    expect(payload['allowFreeTextNote'], false);
     expect(payload['sortOrder'], 0);
     expect(api.publishCalls, isEmpty);
     expect(

@@ -12,6 +12,7 @@ import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../localization/translation_issue_dialog.dart';
+import 'item_parameter_pickers.dart';
 import 'master_item_error_messages.dart';
 
 /// New checklist item flow (`/checklist/items/new`) built from Control Room
@@ -29,18 +30,18 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   final _codeController = TextEditingController();
   final _labelController = TextEditingController();
   final _instructionController = TextEditingController();
-  final _unitController = TextEditingController();
-  final _sensorController = TextEditingController();
 
   final _codeFocus = FocusNode();
   final _categoryFocus = FocusNode();
   final _labelFocus = FocusNode();
 
   String _categoryId = '';
+  String _measurementUnit = '';
+  String _sensorTool = '';
+  String _guideImageId = '';
   bool _codeTouched = false;
   bool _safetyCritical = false;
   bool _multiPoint = false;
-  bool _allowFreeTextNote = false;
   late bool _advancedOpen;
   bool _saving = false;
 
@@ -56,8 +57,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
     _labelController.addListener(_onLabelChanged);
     _codeController.addListener(_onFieldEdited);
     _instructionController.addListener(_onFieldEdited);
-    _unitController.addListener(_onFieldEdited);
-    _sensorController.addListener(_onFieldEdited);
   }
 
   @override
@@ -66,8 +65,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
     _codeController.dispose();
     _labelController.dispose();
     _instructionController.dispose();
-    _unitController.dispose();
-    _sensorController.dispose();
     _codeFocus.dispose();
     _categoryFocus.dispose();
     _labelFocus.dispose();
@@ -176,17 +173,17 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
           'severityPolicy': '{}',
           'applicability': '{}',
           'reasonCodes': const <String>[],
-          'noteRequirement': _allowFreeTextNote ? 'OPTIONAL' : 'NONE',
+          'noteRequirement': 'NONE',
           'evidenceRequirement': 'NONE',
           'minPhotos': 0,
           'equipmentIds': const <String>[],
-          'guideImageId': null,
-          'measurementUnit': _unitController.text.trim(),
-          'sensorTool': _sensorController.text.trim(),
+          'guideImageId': _guideImageId.isEmpty ? null : _guideImageId,
+          'measurementUnit': _measurementUnit,
+          'sensorTool': _sensorTool,
           'safetyCritical': _safetyCritical,
           'multiPoint': _multiPoint,
           'maxTyreAgeYears': null,
-          'allowFreeTextNote': _allowFreeTextNote,
+          'allowFreeTextNote': false,
           'sortOrder': 0,
         });
       } catch (error) {
@@ -353,17 +350,20 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
       ),
     );
 
-    final unitField = PtField(
+    final unitField = MeasurementUnitPicker(
       key: const Key('item-new-unit'),
-      label: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
-      helperText: strings(PlatformAdminKeys.fieldItemUnitHelper),
-      controller: _unitController,
+      value: _measurementUnit,
+      onChanged: (value) => setState(() => _measurementUnit = value),
     );
-    final sensorField = PtField(
+    final sensorField = EquipmentToolPicker(
       key: const Key('item-new-sensor'),
-      label: strings(PlatformAdminKeys.fieldItemSensorTool),
-      helperText: strings(PlatformAdminKeys.fieldItemSensorHelper),
-      controller: _sensorController,
+      value: _sensorTool,
+      onChanged: (value) => setState(() => _sensorTool = value),
+    );
+    final guideImageField = GuideImagePicker(
+      key: const Key('item-new-guide-image'),
+      guideImageId: _guideImageId,
+      onChanged: (value) => setState(() => _guideImageId = value),
     );
 
     final contentCard = PtSurface(
@@ -418,6 +418,8 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
             const SizedBox(height: 16),
             sensorField,
           ],
+          const SizedBox(height: 16),
+          guideImageField,
         ],
       ),
     );
@@ -481,14 +483,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
                   selected: _multiPoint,
                   onTap: () => setState(() => _multiPoint = !_multiPoint),
                 ),
-                _ToggleChip(
-                  key: const Key('item-new-toggle-freetext'),
-                  label: strings(PlatformAdminKeys.fieldItemAllowFreeText),
-                  selected: _allowFreeTextNote,
-                  onTap: () => setState(
-                    () => _allowFreeTextNote = !_allowFreeTextNote,
-                  ),
-                ),
               ],
             ),
           ],
@@ -550,14 +544,14 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
                         label: strings(PlatformAdminKeys.badgeSafetyCritical),
                         tone: PtTone.warning,
                       ),
-                    if (_unitController.text.trim().isNotEmpty)
+                    if (_measurementUnit.isNotEmpty)
                       PtPill(
-                        label: _unitController.text.trim(),
+                        label: _measurementUnit,
                         showDot: false,
                       ),
-                    if (_sensorController.text.trim().isNotEmpty)
+                    if (_sensorTool.isNotEmpty)
                       PtPill(
-                        label: _sensorController.text.trim(),
+                        label: _sensorTool,
                         showDot: false,
                       ),
                   ],

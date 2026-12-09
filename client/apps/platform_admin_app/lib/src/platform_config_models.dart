@@ -2062,3 +2062,78 @@ class PlatformTemplateSummary {
         translations: _translationMap(json['translations']),
       );
 }
+
+@immutable
+class PlatformEquipment {
+  const PlatformEquipment({
+    required this.id,
+    required this.code,
+    required this.status,
+    required this.sortOrder,
+    this.labelEn = '',
+    this.labelAr = '',
+    this.label = '',
+  });
+
+  final String id;
+  final String code;
+  final String status;
+  final int sortOrder;
+  final String labelEn;
+  final String labelAr;
+  final String label;
+
+  String get displayLabel =>
+      label.trim().isNotEmpty ? label.trim() : labelEn.trim();
+
+  factory PlatformEquipment.fromJson(Map<String, dynamic> json) =>
+      PlatformEquipment(
+        id: _str(json['id']),
+        code: _str(json['code']),
+        status: _str(json['status']).isEmpty ? 'ACTIVE' : _str(json['status']),
+        sortOrder: _int(json['sortOrder']),
+        labelEn: _str(json['labelEn']),
+        labelAr: _str(json['labelAr']),
+        label: _str(json['label']),
+      );
+}
+
+@immutable
+class PlatformGuideImage {
+  const PlatformGuideImage({
+    required this.id,
+    required this.status,
+    this.mime = '',
+    this.bytes = 0,
+    this.licenceNote = '',
+    this.alt = '',
+    this.contentUrl = '',
+    this.altEn = '',
+    this.altAr = '',
+  });
+
+  final String id;
+  final String status;
+  final String mime;
+  final int bytes;
+  final String licenceNote;
+  final String alt;
+  final String contentUrl;
+  final String altEn;
+  final String altAr;
+
+  String get displayAlt => alt.trim().isNotEmpty ? alt.trim() : altEn.trim();
+
+  factory PlatformGuideImage.fromJson(Map<String, dynamic> json) =>
+      PlatformGuideImage(
+        id: _str(json['id']),
+        status: _str(json['status']).isEmpty ? 'ACTIVE' : _str(json['status']),
+        mime: _str(json['mime']),
+        bytes: _int(json['bytes']),
+        licenceNote: _str(json['licenceNote']),
+        alt: _str(json['alt']),
+        contentUrl: _str(json['contentUrl']),
+        altEn: _str(json['altEn']),
+        altAr: _str(json['altAr']),
+      );
+}

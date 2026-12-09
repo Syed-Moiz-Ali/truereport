@@ -51,4 +51,11 @@ class DefaultChecklistSeederRulesTest {
         assertEquals(2, obdDefect.minPhotos());
         assertEquals("DOCUMENT", obdDefect.requiredEvidenceType());
     }
+
+    @Test
+    void starterEquipmentCatalogHas14UniqueCodes() {
+        var equipment = DefaultChecklistSeeder.starterEquipment();
+        assertEquals(14, equipment.size());
+        assertEquals(14, equipment.stream().map(DefaultChecklistSeeder.EquipmentSeed::code).distinct().count());
+    }
 }

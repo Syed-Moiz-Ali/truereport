@@ -64,6 +64,15 @@ public class DefaultChecklistSeeder {
             created += ensureOptionValues(definition);
         }
 
+        // 1b. Starter equipment catalog
+        for (EquipmentSeed eq : starterEquipment()) {
+            if (ensureEquipment(eq)) {
+                created++;
+            } else {
+                skipped++;
+            }
+        }
+
         // 2. Categories
         Map<String, UUID> categoryIds = new LinkedHashMap<>();
         for (CategorySeed category : categories()) {
@@ -809,6 +818,54 @@ public class DefaultChecklistSeeder {
                         "Ø£Ø¯Ø§Ø¡ Ù…Ø§ Ø¨Ø¹Ø¯ Ø§Ø®ØªØ¨Ø§Ø± Ø§Ù„Ø·Ø±ÙŠÙ‚", 4),
                 new DocumentTypeSeed("TYRE_ALIGNMENT", "Tyre Alignment & Laser Wear Analysis",
                         "ØªØ­Ù„ÙŠÙ„ Ø§Ø³ØªÙ‚Ø§Ù…Ø© Ø§Ù„Ø¥Ø·Ø§Ø±Ø§Øª ÙˆØªØ¢ÙƒÙ„Ù‡Ø§ Ø¨Ø§Ù„Ù„ÙŠØ²Ø±", 5));
+    }
+
+    public record EquipmentSeed(String code, String labelEn, int sortOrder) {
+    }
+
+    static List<EquipmentSeed> starterEquipment() {
+        return List.of(
+                new EquipmentSeed("OPTICAL_REFRACTOMETER_DIPSTICK", "Optical Refractometer / Dipstick", 1),
+                new EquipmentSeed("VISUAL_AIRFLOW_GAUGE", "Visual / Airflow Gauge", 2),
+                new EquipmentSeed("DIPSTICK_SIGHT_TUBE", "Dipstick / Sight Tube", 3),
+                new EquipmentSeed("PRESSURE_TESTER", "Pressure Tester", 4),
+                new EquipmentSeed("BELT_WEAR_GAUGE_STETHOSCOPE", "Belt Wear Gauge & Stethoscope", 5),
+                new EquipmentSeed("THERMAL_GUN", "Thermal Gun", 6),
+                new EquipmentSeed("PRY_BAR_BOUNCE_TESTER", "Pry Bar & Bounce Tester", 7),
+                new EquipmentSeed("PRY_BAR", "Pry Bar", 8),
+                new EquipmentSeed("DIAL_INDICATOR", "Dial Indicator", 9),
+                new EquipmentSeed("BALL_JOINT_GAUGE", "Ball Joint Gauge", 10),
+                new EquipmentSeed("CALIPER", "Caliper", 11),
+                new EquipmentSeed("TYRE_TREAD_GAUGE", "Tyre Tread Gauge", 12),
+                new EquipmentSeed("OBD_SCANNER", "OBD Scanner", 13),
+                new EquipmentSeed("MULTIMETER", "Multimeter", 14));
+    }
+
+    private boolean ensureEquipment(EquipmentSeed seed) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM equipment WHERE code = ?", Integer.class, seed.code());
+        if (count != null && count > 0) {
+            return false;
+        }
+        UUID id = UuidV7.generate();
+        UUID textId = UuidV7.generate();
+        jdbc.update("""
+                INSERT INTO equipment (id, code, status, sort_order, created_at, updated_at, version)
+                VALUES (?, ?, 'ACTIVE', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, uuidBytes(id), seed.code(), seed.sortOrder());
+        jdbc.update("""
+                INSERT INTO localized_content
+                    (id, entity_type, entity_id, locale, field_key, text_value, created_at, updated_at, version)
+                VALUES (?, 'EQUIPMENT', ?, 'en', 'label', ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, uuidBytes(textId), uuidBytes(id), seed.labelEn());
+        return true;
+    }
+
+    private static byte[] uuidBytes(UUID id) {
+        java.nio.ByteBuffer buf = java.nio.ByteBuffer.wrap(new byte[16]);
+        buf.putLong(id.getMostSignificantBits());
+        buf.putLong(id.getLeastSignificantBits());
+        return buf.array();
     }
 }
 

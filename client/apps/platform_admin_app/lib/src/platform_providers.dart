@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:auth/auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -194,6 +196,47 @@ final optionSetValuesProvider = FutureProvider.autoDispose
     .family<List<OptionValue>, String>(
       (ref, setId) =>
           ref.watch(platformConfigApiProvider).optionSetValues(setId),
+    );
+
+/// ACTIVE measurement units from the `UNIT` option set.
+final measurementUnitsProvider =
+    FutureProvider.autoDispose<List<OptionValue>>((ref) async {
+      final sets = await ref.watch(optionSetsProvider.future);
+      final unitSet = sets
+          .where((s) => s.code.trim().toUpperCase() == 'UNIT')
+          .firstOrNull;
+      if (unitSet == null) return const <OptionValue>[];
+      final values = unitSet.values.isNotEmpty
+          ? unitSet.values
+          : await ref.watch(optionSetValuesProvider(unitSet.id).future);
+      return values
+          .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
+          .toList(growable: false)
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    });
+
+/// ACTIVE equipment / sensor tools from `/platform/master/equipment`.
+final equipmentProvider =
+    FutureProvider.autoDispose<List<PlatformEquipment>>((ref) async {
+      final list = await ref.watch(platformConfigApiProvider).equipment();
+      return list
+          .where((e) => e.status.trim().toUpperCase() == 'ACTIVE')
+          .toList(growable: false)
+        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    });
+
+/// ACTIVE guide images from `/platform/master/guide-images`.
+final guideImagesProvider =
+    FutureProvider.autoDispose<List<PlatformGuideImage>>((ref) async {
+      final list = await ref.watch(platformConfigApiProvider).guideImages();
+      return list
+          .where((g) => g.status.trim().toUpperCase() == 'ACTIVE')
+          .toList(growable: false);
+    });
+
+final guideImageContentProvider =
+    FutureProvider.autoDispose.family<Uint8List, String>(
+      (ref, id) => ref.watch(platformConfigApiProvider).guideImageContent(id),
     );
 
 final documentTypesProvider =

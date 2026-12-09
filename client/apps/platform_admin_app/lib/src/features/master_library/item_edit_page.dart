@@ -14,6 +14,7 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
+import 'item_parameter_pickers.dart';
 import 'master_item_editor_screen.dart';
 import 'master_item_error_messages.dart';
 
@@ -911,17 +912,16 @@ class _BasicsSection extends ConsumerStatefulWidget {
 }
 
 class _BasicsSectionState extends ConsumerState<_BasicsSection> {
-  late final TextEditingController _unit;
-  late final TextEditingController _sensor;
   late final TextEditingController _standardSpec;
   late final TextEditingController _maxTyreAge;
   late final TextEditingController _sortOrder;
-  late final TextEditingController _guideImage;
   final _maxTyreAgeFocus = FocusNode();
   final _sortOrderFocus = FocusNode();
+  late String _measurementUnit;
+  late String _sensorTool;
+  late String _guideImageId;
   late bool _safetyCritical;
   late bool _multiPoint;
-  late bool _allowFreeText;
   String? _maxTyreAgeError;
   String? _sortOrderError;
   bool _saving = false;
@@ -929,8 +929,9 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
   @override
   void initState() {
     super.initState();
-    _unit = TextEditingController(text: widget.metadata.measurementUnit);
-    _sensor = TextEditingController(text: widget.metadata.sensorTool);
+    _measurementUnit = widget.metadata.measurementUnit;
+    _sensorTool = widget.metadata.sensorTool;
+    _guideImageId = widget.metadata.guideImageId;
     _standardSpec = TextEditingController(text: widget.metadata.standardSpec);
     _maxTyreAge = TextEditingController(
       text: widget.metadata.maxTyreAgeYears?.toString() ?? '',
@@ -938,36 +939,30 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     _sortOrder = TextEditingController(
       text: widget.metadata.sortOrder.toString(),
     );
-    _guideImage = TextEditingController(text: widget.metadata.guideImageId);
     _safetyCritical = widget.metadata.safetyCritical;
     _multiPoint = widget.metadata.multiPoint;
-    _allowFreeText = widget.metadata.allowFreeTextNote;
   }
 
   @override
   void didUpdateWidget(covariant _BasicsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.metadata, widget.metadata)) {
-      _unit.text = widget.metadata.measurementUnit;
-      _sensor.text = widget.metadata.sensorTool;
+      _measurementUnit = widget.metadata.measurementUnit;
+      _sensorTool = widget.metadata.sensorTool;
+      _guideImageId = widget.metadata.guideImageId;
       _standardSpec.text = widget.metadata.standardSpec;
       _maxTyreAge.text = widget.metadata.maxTyreAgeYears?.toString() ?? '';
       _sortOrder.text = widget.metadata.sortOrder.toString();
-      _guideImage.text = widget.metadata.guideImageId;
       _safetyCritical = widget.metadata.safetyCritical;
       _multiPoint = widget.metadata.multiPoint;
-      _allowFreeText = widget.metadata.allowFreeTextNote;
     }
   }
 
   @override
   void dispose() {
-    _unit.dispose();
-    _sensor.dispose();
     _standardSpec.dispose();
     _maxTyreAge.dispose();
     _sortOrder.dispose();
-    _guideImage.dispose();
     _maxTyreAgeFocus.dispose();
     _sortOrderFocus.dispose();
     super.dispose();
@@ -1006,15 +1001,15 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
       await widget.onSave(
         ItemMetadata(
           itemId: widget.item.id,
-          measurementUnit: _unit.text.trim(),
-          sensorTool: _sensor.text.trim(),
+          measurementUnit: _measurementUnit.trim(),
+          sensorTool: _sensorTool.trim(),
           standardSpec: _standardSpec.text.trim(),
           safetyCritical: _safetyCritical,
           multiPoint: _multiPoint,
           maxTyreAgeYears: parsedTyre,
-          allowFreeTextNote: _allowFreeText,
+          allowFreeTextNote: false,
           sortOrder: parsedOrder ?? 0,
-          guideImageId: _guideImage.text.trim(),
+          guideImageId: _guideImageId.trim(),
         ),
       );
       if (!mounted) return;
@@ -1072,38 +1067,38 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                key: const Key('item-edit-category'),
                 children: [
                   Text(
                     strings(CommonKeys.labelCategory),
-                    style: type.meta.copyWith(color: PtPalette.ink),
+                    style: type.meta,
                   ),
-                  const SizedBox(height: 6),
-                  PtSurface(
-                    key: const Key('item-edit-category'),
-                    tone: PtSurfaceTone.sunken,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      categoryName,
+                      textAlign: TextAlign.end,
+                      style: type.body.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    child: Text(categoryName, style: type.body),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const Divider(height: 24),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final twoCol = constraints.maxWidth >= PtBreakpoints.phone;
-                  final unit = PtField(
+                  final unit = MeasurementUnitPicker(
                     key: const Key('item-edit-unit'),
-                    label: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
-                    controller: _unit,
+                    value: _measurementUnit,
+                    enabled: widget.editable,
+                    onChanged: (v) => setState(() => _measurementUnit = v),
                   );
-                  final sensor = PtField(
+                  final sensor = EquipmentToolPicker(
                     key: const Key('item-edit-sensor'),
-                    label: strings(PlatformAdminKeys.fieldItemSensorTool),
-                    controller: _sensor,
+                    value: _sensorTool,
+                    enabled: widget.editable,
+                    onChanged: (v) => setState(() => _sensorTool = v),
                   );
                   if (!twoCol) {
                     return Column(
@@ -1160,13 +1155,11 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                 },
               ),
               const SizedBox(height: 16),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: PtField(
-                  key: const Key('item-edit-guide-image'),
-                  label: strings(PlatformAdminKeys.sectionItemGuideImage),
-                  controller: _guideImage,
-                ),
+              GuideImagePicker(
+                key: const Key('item-edit-guide-image'),
+                guideImageId: _guideImageId,
+                enabled: widget.editable,
+                onChanged: (v) => setState(() => _guideImageId = v),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -1187,14 +1180,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                     selected: _multiPoint,
                     enabled: widget.editable,
                     onTap: () => setState(() => _multiPoint = !_multiPoint),
-                  ),
-                  _BasicsToggleChip(
-                    key: const Key('item-edit-toggle-freetext'),
-                    label: strings(PlatformAdminKeys.fieldItemAllowFreeText),
-                    selected: _allowFreeText,
-                    enabled: widget.editable,
-                    onTap: () =>
-                        setState(() => _allowFreeText = !_allowFreeText),
                   ),
                 ],
               ),
