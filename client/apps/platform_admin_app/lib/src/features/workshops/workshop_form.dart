@@ -3,35 +3,100 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../ui/pt_shell.dart';
 import '../../platform_models.dart';
 import '../../platform_providers.dart';
-import '../../platform_theme.dart';
-import 'atlas/atlas_ui.dart';
+import '../../ui/pt_primitives.dart';
+import '../../ui/pt_shell.dart';
+import '../../ui/pt_tokens.dart';
 import 'atlas/password_policy.dart';
 import 'atlas/staff_error_messages.dart';
-import 'workshop_reason_dialog.dart';
 
-class WorkshopForm extends ConsumerStatefulWidget {
-  const WorkshopForm({
+/// Workshop create (`/workshops/new`) and edit (`/workshops/:id/edit`) page
+/// rendered inside [PtShell].
+class WorkshopFormPage extends ConsumerWidget {
+  const WorkshopFormPage({
     super.key,
+    this.workshopId,
     this.workshop,
-    this.onSaved,
-    this.embedded = false,
   });
 
+  final String? workshopId;
   final HierarchyWorkshop? workshop;
-  final ValueChanged<HierarchyWorkshop>? onSaved;
 
-  /// Embedded in a dialog: groups are plain, not separate surfaces.
-  final bool embedded;
+  void _navigate(BuildContext context, String route) {
+    try {
+      context.go(route);
+    } catch (_) {}
+  }
 
   @override
-  ConsumerState<WorkshopForm> createState() => _WorkshopFormState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(uiStringsProvider);
+
+    if (workshop != null || workshopId == null) {
+      return PtShell(
+        currentRoute: '/workshops',
+        onNavigate: (route) => _navigate(context, route),
+        child: _WorkshopFormBody(workshop: workshop),
+      );
+    }
+
+    final hierarchyAsync = ref.watch(hierarchyStateProvider);
+    return PtShell(
+      currentRoute: '/workshops',
+      onNavigate: (route) => _navigate(context, route),
+      child: hierarchyAsync.when(
+        loading: () => const _WorkshopFormLoading(),
+        error: (_, _) => Padding(
+          padding: context.ptGutterInsets.add(
+            const EdgeInsets.symmetric(vertical: 24),
+          ),
+          child: PtError(
+            key: const Key('workshop-form-load-error'),
+            message: strings(CommonKeys.stateError),
+            retryLabel: strings(PlatformAdminKeys.dashboardInsightsRetry),
+            onRetry: () => ref.invalidate(hierarchyStateProvider),
+          ),
+        ),
+        data: (response) {
+          final match = response.workshops
+              .where((w) => w.id == workshopId)
+              .firstOrNull;
+          if (match == null) {
+            return Padding(
+              padding: context.ptGutterInsets.add(
+                const EdgeInsets.symmetric(vertical: 24),
+              ),
+              child: PtEmpty(
+                key: const Key('workshop-form-not-found'),
+                icon: Icons.storefront_outlined,
+                title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
+                message: strings(CommonKeys.stateError),
+                action: PtButton(
+                  label: strings(CommonKeys.buttonBack),
+                  variant: PtButtonVariant.tonal,
+                  onPressed: () => _navigate(context, '/workshops'),
+                ),
+              ),
+            );
+          }
+          return _WorkshopFormBody(workshop: match);
+        },
+      ),
+    );
+  }
 }
 
-class _WorkshopFormState extends ConsumerState<WorkshopForm> {
-  final _formKey = GlobalKey<FormState>();
+class _WorkshopFormBody extends ConsumerStatefulWidget {
+  const _WorkshopFormBody({this.workshop});
+
+  final HierarchyWorkshop? workshop;
+
+  @override
+  ConsumerState<_WorkshopFormBody> createState() => _WorkshopFormBodyState();
+}
+
+class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
   final _nameFocus = FocusNode();
@@ -40,10 +105,16 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
   final _adminConfirmController = TextEditingController();
   final _adminPasswordFocus = FocusNode();
   final _adminConfirmFocus = FocusNode();
-  bool _obscurePassword = true;
 
+  bool _obscurePassword = true;
   bool _submitting = false;
-  String? _error;
+  String? _formError;
+  String? _nameError;
+  String? _emailError;
+  String? _passwordError;
+  String? _confirmError;
+  String? _partialCreatedWorkshopId;
+  String? _partialAdminError;
 
   bool get _isCreate => widget.workshop == null;
 
@@ -72,8 +143,7 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
 
   String? _validateName(String? value, UiStrings strings) {
     final text = value?.trim() ?? '';
-    if (text.isEmpty) return strings(CommonKeys.validationRequiredField);
-    if (text.length < 2) {
+    if (text.isEmpty || text.length < 2) {
       return strings(CommonKeys.validationRequiredField);
     }
     return null;
@@ -89,39 +159,76 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
     return null;
   }
 
-  void _focusFirstInvalid(UiStrings strings) {
-    if (_validateName(_nameController.text, strings) != null) {
+  bool _validateAndFocus(UiStrings strings) {
+    final nameErr = _validateName(_nameController.text, strings);
+    final emailErr = _validateEmail(_emailController.text, strings);
+    final passErr = _isCreate
+        ? accountPasswordError(strings, _adminPasswordController.text)
+        : null;
+    final confirmErr = _isCreate
+        ? accountPasswordConfirmError(
+            strings,
+            _adminPasswordController.text,
+            _adminConfirmController.text,
+          )
+        : null;
+
+    setState(() {
+      _nameError = nameErr;
+      _emailError = emailErr;
+      _passwordError = passErr;
+      _confirmError = confirmErr;
+    });
+
+    if (nameErr != null) {
       _nameFocus.requestFocus();
-      return;
+      return false;
     }
-    if (_validateEmail(_emailController.text, strings) != null) {
+    if (emailErr != null) {
       _emailFocus.requestFocus();
-      return;
+      return false;
     }
-    if (!_isCreate) {
-      return;
-    }
-    if (accountPasswordError(strings, _adminPasswordController.text) != null) {
+    if (passErr != null) {
       _adminPasswordFocus.requestFocus();
-      return;
+      return false;
     }
-    _adminConfirmFocus.requestFocus();
+    if (confirmErr != null) {
+      _adminConfirmFocus.requestFocus();
+      return false;
+    }
+    return true;
+  }
+
+  void _navigate(String route) {
+    try {
+      context.go(route);
+    } catch (_) {}
+  }
+
+  void _back() {
+    final w = widget.workshop;
+    if (w != null) {
+      _navigate('/workshops/${w.id}');
+    } else {
+      _navigate('/workshops');
+    }
   }
 
   Future<void> _submit() async {
     final strings = ref.read(uiStringsProvider);
-    if (!(_formKey.currentState?.validate() ?? false)) {
-      _focusFirstInvalid(strings);
-      return;
-    }
+    if (!_validateAndFocus(strings)) return;
     if (_submitting) return;
+
     final name = _nameController.text.trim();
     final email = _emailController.text.trim();
 
     setState(() {
       _submitting = true;
-      _error = null;
+      _formError = null;
+      _partialCreatedWorkshopId = null;
+      _partialAdminError = null;
     });
+
     try {
       final api = ref.read(platformApiProvider);
       final saved = _isCreate
@@ -131,11 +238,8 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
               name: name,
               contactEmail: email,
             );
-      String? adminError;
+
       if (_isCreate) {
-        // One email, one name: the contact address is also the first
-        // administrator's sign-in, and the workshop name is their display
-        // name. Asking for both twice was the confusing part of this form.
         try {
           await api.createUser(
             email: email,
@@ -145,331 +249,241 @@ class _WorkshopFormState extends ConsumerState<WorkshopForm> {
             workshopId: saved.id,
           );
         } catch (error) {
-          adminError = staffErrorMessage(strings, error);
+          ref.invalidate(hierarchyStateProvider);
+          if (!mounted) return;
+          setState(() {
+            _partialCreatedWorkshopId = saved.id;
+            _partialAdminError = staffErrorMessage(strings, error);
+          });
+          return;
         }
       }
+
       ref.invalidate(hierarchyStateProvider);
       if (!mounted) return;
-      if (adminError != null) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(adminError)));
-      }
-      widget.onSaved?.call(saved);
-    } catch (_) {
+      _navigate('/workshops/${saved.id}');
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _error = strings(CommonKeys.stateError));
+      setState(() => _formError = staffErrorMessage(strings, error));
     } finally {
       if (mounted) setState(() => _submitting = false);
-    }
-  }
-
-  void _cancel() {
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
-    } else {
-      context.go('/workshops');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
-    final identity = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AtlasTextField(
-          key: const Key('input-workshop-name'),
-          controller: _nameController,
-          focusNode: _nameFocus,
-          label: strings(PlatformAdminKeys.fieldWorkshopName),
-          hint: strings(PlatformAdminKeys.fieldWorkshopName),
-          textInputAction: TextInputAction.next,
-          onFieldSubmitted: (_) => _emailFocus.requestFocus(),
-          validator: (value) => _validateName(value, strings),
-        ),
-      ],
-    );
-    final contact = AtlasTextField(
-      key: const Key('input-workshop-email'),
-      controller: _emailController,
-      focusNode: _emailFocus,
-      label: strings(PlatformAdminKeys.fieldWorkshopContactEmail),
-      hint: strings(PlatformAdminKeys.fieldWorkshopContactEmail),
-      helperText: _isCreate
-          ? strings(PlatformAdminKeys.fieldWorkshopEmailHelper)
-          : null,
-      keyboardType: TextInputType.emailAddress,
-      textInputAction: _isCreate ? TextInputAction.next : TextInputAction.done,
-      onFieldSubmitted: (_) =>
-          _isCreate ? _adminPasswordFocus.requestFocus() : _submit(),
-      autofillHints: const [AutofillHints.email],
-      validator: (value) => _validateEmail(value, strings),
-    );
+    final type = context.ptType;
+    final isDesktop = MediaQuery.sizeOf(context).width >= PtBreakpoints.tablet;
+    final bottomPad = isDesktop ? 32.0 : 108.0;
+    final title = _isCreate
+        ? strings(PlatformAdminKeys.workshopsNew)
+        : strings(PlatformAdminKeys.pageWorkshopsEdit);
+    final partialId = _partialCreatedWorkshopId;
 
-    // The first login for the workshop is created together with the workshop,
-    // so the platform admin never has to share an account without a password.
-    // Its email is the contact email above and its display name the workshop
-    // name: no field is asked twice.
-    final administrator = _isCreate
-        ? Column(
+    return SingleChildScrollView(
+      padding: context.ptGutterInsets.add(
+        EdgeInsets.only(top: 24, bottom: bottomPad),
+      ),
+      child: Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: PtLayout.maxReading),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AtlasTextField(
-                key: const Key('input-workshop-admin-password'),
-                controller: _adminPasswordController,
-                focusNode: _adminPasswordFocus,
-                label: strings(CommonKeys.fieldTemporaryPassword),
-                hint: strings(CommonKeys.fieldTemporaryPassword),
-                helperText: strings(
-                  PlatformAdminKeys.addStaffHelperTemporaryPassword,
-                ),
-                obscureText: _obscurePassword,
-                keyboardType: TextInputType.visiblePassword,
-                autofillHints: const [AutofillHints.newPassword],
-                textInputAction: TextInputAction.next,
-                onFieldSubmitted: (_) => _adminConfirmFocus.requestFocus(),
-                suffixIcon: IconButton(
-                  icon: Icon(
-                    _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                    size: 18,
-                  ),
-                  tooltip: strings(CommonKeys.buttonShowPassword),
-                  onPressed: () =>
-                      setState(() => _obscurePassword = !_obscurePassword),
-                ),
-                validator: (value) =>
-                    accountPasswordError(strings, value ?? ''),
-              ),
-              const SizedBox(height: 14),
-              AtlasTextField(
-                key: const Key('input-workshop-admin-password-confirm'),
-                controller: _adminConfirmController,
-                focusNode: _adminConfirmFocus,
-                label: strings(CommonKeys.fieldConfirmPassword),
-                hint: strings(CommonKeys.fieldConfirmPassword),
-                obscureText: true,
-                keyboardType: TextInputType.visiblePassword,
-                autofillHints: const [AutofillHints.newPassword],
-                textInputAction: TextInputAction.done,
-                onFieldSubmitted: (_) => _submit(),
-                validator: (value) => accountPasswordConfirmError(
-                  strings,
-                  _adminPasswordController.text,
-                  value ?? '',
-                ),
-              ),
-            ],
-          )
-        : null;
-
-    final actions = Wrap(
-      alignment: WrapAlignment.end,
-      spacing: 10,
-      runSpacing: 10,
-      children: [
-        AtlasButton(
-          label: strings(CommonKeys.buttonCancel),
-          onPressed: _submitting ? null : _cancel,
-          variant: AtlasButtonVariant.secondary,
-        ),
-        AtlasButton(
-          label: strings(
-            widget.workshop == null
-                ? PlatformAdminKeys.pageWorkshopsAdd
-                : CommonKeys.buttonSave,
-          ),
-          onPressed: _submitting ? null : _submit,
-          isLoading: _submitting,
-        ),
-      ],
-    );
-
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (_error != null) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: Atlas.roseTint,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: PtTheme.rose.withValues(alpha: 0.4)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.error_outline_rounded,
-                  size: 18,
-                  color: PtTheme.rose,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _error!,
-                    style: Atlas.text(
-                      12.5,
-                      weight: FontWeight.w600,
-                      color: PtTheme.rose,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        if (widget.embedded) ...[
-          Text(
-            strings(PlatformAdminKeys.tabWorkshopOverview),
-            style: Atlas.eyebrow,
-          ),
-          const SizedBox(height: 12),
-          identity,
-          const SizedBox(height: 22),
-          Text(
-            strings(PlatformAdminKeys.sectionWorkshopContact),
-            style: Atlas.eyebrow,
-          ),
-          const SizedBox(height: 12),
-          contact,
-          if (administrator != null) ...[
-            const SizedBox(height: 22),
-            Text(
-              strings(PlatformAdminKeys.sectionWorkshopAdministrator),
-              style: Atlas.eyebrow,
-            ),
-            const SizedBox(height: 12),
-            administrator,
-          ],
-        ] else ...[
-          AtlasSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  strings(PlatformAdminKeys.tabWorkshopOverview),
-                  style: Atlas.sectionTitle,
-                ),
-                const SizedBox(height: 18),
-                identity,
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          AtlasSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  strings(PlatformAdminKeys.sectionWorkshopContact),
-                  style: Atlas.sectionTitle,
-                ),
-                const SizedBox(height: 18),
-                contact,
-              ],
-            ),
-          ),
-          if (administrator != null) ...[
-            const SizedBox(height: 16),
-            AtlasSurface(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              Row(
                 children: [
-                  Text(
-                    strings(
-                      PlatformAdminKeys.sectionWorkshopAdministrator,
-                    ),
-                    style: Atlas.sectionTitle,
+                  PtIconButton(
+                    key: const Key('workshop-form-back'),
+                    icon: Icons.arrow_back_rounded,
+                    semanticLabel: strings(CommonKeys.buttonBack),
+                    onPressed: _submitting ? null : _back,
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    strings(
-                      PlatformAdminKeys.sectionWorkshopAdministratorHelp,
-                    ),
-                    style: Atlas.text(11.5, height: 1.45, color: PtTheme.muted),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(title, style: type.display),
                   ),
-                  const SizedBox(height: 18),
-                  administrator,
                 ],
               ),
-            ),
-          ],
-        ],
-        const SizedBox(height: 24),
-        actions,
-      ],
-    );
-
-    return Form(key: _formKey, child: content);
-  }
-}
-
-class WorkshopFormPage extends ConsumerWidget {
-  const WorkshopFormPage({super.key, this.workshop});
-
-  final HierarchyWorkshop? workshop;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = ref.watch(uiStringsProvider);
-    return PtShell(
-      currentRoute: '/workshops',
-      onNavigate: (route) => context.go(route),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 26, 24, 48),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AtlasButton(
-                    label: strings(PlatformAdminKeys.navWorkshops),
-                    icon: Icons.arrow_back_rounded,
-                    variant: AtlasButtonVariant.ghost,
-                    compact: true,
-                    onPressed: () => context.go('/workshops'),
+              const SizedBox(height: 16),
+              if (partialId != null && _partialAdminError != null) ...[
+                PtBanner(
+                  key: const Key('workshop-partial-admin-banner'),
+                  tone: PtTone.warning,
+                  title: strings(PlatformAdminKeys.workshopsPartialAdminTitle),
+                  message: _partialAdminError!,
+                  action: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      PtButton(
+                        key: const Key('workshop-partial-add-admin'),
+                        label: strings(PlatformAdminKeys.workshopsAddAdmin),
+                        variant: PtButtonVariant.tonal,
+                        onPressed: () =>
+                            _navigate('/workshops/$partialId?tab=staff'),
+                      ),
+                      PtButton(
+                        key: const Key('workshop-partial-continue'),
+                        label: strings(PlatformAdminKeys.workshopsContinue),
+                        variant: PtButtonVariant.ghost,
+                        onPressed: () => _navigate('/workshops/$partialId'),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  strings(
-                    workshop == null
-                        ? PlatformAdminKeys.pageWorkshopsAdd
-                        : PlatformAdminKeys.pageWorkshopsEdit,
+                const SizedBox(height: 16),
+              ],
+              if (_formError != null) ...[
+                PtBanner(
+                  key: const Key('workshop-form-error'),
+                  tone: PtTone.danger,
+                  message: _formError!,
+                ),
+                const SizedBox(height: 16),
+              ],
+              PtSurface(
+                key: const Key('workshop-form-identity-card'),
+                header: Text(
+                  strings(PlatformAdminKeys.sectionWorkshopIdentity),
+                  style: type.panelTitle,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PtField(
+                      key: const Key('input-workshop-name'),
+                      label:
+                          '${strings(PlatformAdminKeys.fieldWorkshopName)} *',
+                      hintText: strings(PlatformAdminKeys.fieldWorkshopName),
+                      controller: _nameController,
+                      focusNode: _nameFocus,
+                      errorText: _nameError,
+                      onChanged: (_) {
+                        if (_nameError != null) {
+                          setState(() => _nameError = null);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    PtField(
+                      key: const Key('input-workshop-email'),
+                      label:
+                          '${strings(PlatformAdminKeys.fieldWorkshopContactEmail)} *',
+                      hintText: strings(
+                        PlatformAdminKeys.fieldWorkshopContactEmail,
+                      ),
+                      helperText: _isCreate
+                          ? strings(PlatformAdminKeys.fieldWorkshopEmailHelper)
+                          : null,
+                      controller: _emailController,
+                      focusNode: _emailFocus,
+                      errorText: _emailError,
+                      onChanged: (_) {
+                        if (_emailError != null) {
+                          setState(() => _emailError = null);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              if (_isCreate) ...[
+                const SizedBox(height: 16),
+                PtSurface(
+                  key: const Key('workshop-form-admin-card'),
+                  header: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        strings(PlatformAdminKeys.sectionWorkshopAdministrator),
+                        style: type.panelTitle,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        strings(
+                          PlatformAdminKeys.sectionWorkshopAdministratorHelp,
+                        ),
+                        style: type.meta,
+                      ),
+                    ],
                   ),
-                  style: Atlas.pageTitle,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  strings(PlatformAdminKeys.pageWorkshopsSubtitle),
-                  style: Atlas.body.copyWith(color: PtTheme.muted),
-                ),
-                const SizedBox(height: 24),
-                WorkshopForm(
-                  workshop: workshop,
-                  onSaved: (saved) {
-                    if (workshop == null) {
-                      // A new workshop has no login yet. Take the admin
-                      // straight to the staff tab so they can create the
-                      // workshop administrator before leaving the flow.
-                      context.go('/workshops/${saved.id}?tab=staff');
-                    } else if (context.canPop()) {
-                      context.pop();
-                    } else {
-                      context.go('/workshops');
-                    }
-                  },
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PtField(
+                        key: const Key('input-workshop-admin-password'),
+                        label:
+                            '${strings(CommonKeys.fieldTemporaryPassword)} *',
+                        hintText: strings(CommonKeys.fieldTemporaryPassword),
+                        helperText: strings(
+                          PlatformAdminKeys.addStaffHelperTemporaryPassword,
+                        ),
+                        controller: _adminPasswordController,
+                        focusNode: _adminPasswordFocus,
+                        errorText: _passwordError,
+                        obscureText: _obscurePassword,
+                        suffixIcon: PtIconButton(
+                          icon: _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          semanticLabel: strings(CommonKeys.buttonShowPassword),
+                          onPressed: () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
+                        ),
+                        onChanged: (_) {
+                          if (_passwordError != null) {
+                            setState(() => _passwordError = null);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      PtField(
+                        key: const Key('input-workshop-admin-password-confirm'),
+                        label: '${strings(CommonKeys.fieldConfirmPassword)} *',
+                        hintText: strings(CommonKeys.fieldConfirmPassword),
+                        controller: _adminConfirmController,
+                        focusNode: _adminConfirmFocus,
+                        errorText: _confirmError,
+                        obscureText: true,
+                        onChanged: (_) {
+                          if (_confirmError != null) {
+                            setState(() => _confirmError = null);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ],
-            ),
+              const SizedBox(height: 20),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  PtButton(
+                    key: const Key('workshop-form-cancel'),
+                    label: strings(CommonKeys.buttonCancel),
+                    variant: PtButtonVariant.ghost,
+                    onPressed: _submitting ? null : _back,
+                  ),
+                  PtButton(
+                    key: const Key('workshop-form-submit'),
+                    label: strings(
+                      _isCreate
+                          ? PlatformAdminKeys.workshopsCreate
+                          : CommonKeys.buttonSave,
+                    ),
+                    busy: _submitting,
+                    onPressed: _submitting ? null : _submit,
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -477,50 +491,31 @@ class WorkshopFormPage extends ConsumerWidget {
   }
 }
 
-Future<void> showWorkshopFormDialog({
-  required BuildContext context,
-  required UiStrings strings,
-  HierarchyWorkshop? workshop,
-  required VoidCallback onSaved,
-}) {
-  return showDialog<void>(
-    context: context,
-    builder: (dialogContext) => AtlasDialogShell(
-      title: strings(
-        workshop == null
-            ? PlatformAdminKeys.pageWorkshopsAdd
-            : PlatformAdminKeys.pageWorkshopsEdit,
-      ),
-      body: WorkshopForm(
-        workshop: workshop,
-        embedded: true,
-        onSaved: (_) {
-          Navigator.of(dialogContext).pop();
-          onSaved();
-        },
-      ),
-      actions: const [],
-    ),
-  );
-}
+class _WorkshopFormLoading extends StatelessWidget {
+  const _WorkshopFormLoading();
 
-/// Dialog used for deactivation/reactivation and staff state changes.
-Future<String?> showReasonDialog({
-  required BuildContext context,
-  required UiStrings strings,
-  required String title,
-  String? body,
-  required String confirmLabel,
-  bool destructive = false,
-}) {
-  return showDialog<String>(
-    context: context,
-    builder: (dialogContext) => WorkshopReasonDialog(
-      strings: strings,
-      title: title,
-      body: body,
-      confirmLabel: confirmLabel,
-      destructive: destructive,
-    ),
-  );
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: context.ptGutterInsets.add(
+        const EdgeInsets.symmetric(vertical: 24),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: PtLayout.maxReading),
+        child: const PtSurface(
+          padding: EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PtSkeleton(height: 24),
+              SizedBox(height: 16),
+              PtSkeleton(height: 48, radius: PtShape.field),
+              SizedBox(height: 16),
+              PtSkeleton(height: 48, radius: PtShape.field),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

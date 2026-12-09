@@ -1214,5 +1214,18 @@
   "dashAdmins": "Admins",
   "dashCreatedInRange": "Created in range",
   "dashTemplateUsage": "{jobs} jobs · {published} published",
-  "dashReadyOfTotal": "{ready} of {total} ready"
+  "dashReadyOfTotal": "{ready} of {total} ready",
+  "workshopsCountSummary": "{total} workshops · {active} active",
+  "workshopsNew": "New workshop",
+  "workshopsMembersSummary": "{admins} admins · {techs} technicians · {pending} pending",
+  "workshopsListView": "List view",
+  "workshopsGridView": "Grid view",
+  "workshopsCreate": "Create",
+  "workshopsPartialAdminTitle": "Workshop created — administrator not added",
+  "workshopsAddAdmin": "Add administrator",
+  "workshopsContinue": "Continue",
+  "workshopsColName": "Workshop",
+  "workshopsColStatus": "Status",
+  "workshopsColMembers": "Members",
+  "workshopsColContact": "Contact"
 }

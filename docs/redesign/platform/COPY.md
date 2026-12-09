@@ -35,3 +35,16 @@
 | `dashCreatedInRange` | `Created in range` | `أُنشئت في النطاق` | `Creados en rango` | `Créés sur la période` |
 | `dashTemplateUsage` | `{jobs} jobs · {published} published` | `{jobs} مهمة · {published} منشورة` | `{jobs} trabajos · {published} publicados` | `{jobs} missions · {published} publiées` |
 | `dashReadyOfTotal` | `{ready} of {total} ready` | `{ready} من {total} جاهز` | `{ready} de {total} listos` | `{ready} sur {total} prêts` |
+| `workshopsCountSummary` | `{total} workshops · {active} active` | `{total} ورشة · {active} نشطة` | `{total} talleres · {active} activos` | `{total} ateliers · {active} actifs` |
+| `workshopsNew` | `New workshop` | `ورشة جديدة` | `Nuevo taller` | `Nouvel atelier` |
+| `workshopsMembersSummary` | `{admins} admins · {techs} technicians · {pending} pending` | `{admins} مديرين · {techs} فنيين · {pending} قيد الانتظار` | `{admins} admins · {techs} técnicos · {pending} pendientes` | `{admins} admins · {techs} techniciens · {pending} en attente` |
+| `workshopsListView` | `List view` | `عرض القائمة` | `Vista de lista` | `Vue liste` |
+| `workshopsGridView` | `Grid view` | `عرض الشبكة` | `Vista de cuadrícula` | `Vue grille` |
+| `workshopsCreate` | `Create` | `إنشاء` | `Crear` | `Créer` |
+| `workshopsPartialAdminTitle` | `Workshop created — administrator not added` | `تم إنشاء الورشة — لم تتم إضافة المدير` | `Taller creado — administrador no añadido` | `Atelier créé — administrateur non ajouté` |
+| `workshopsAddAdmin` | `Add administrator` | `إضافة مدير` | `Añadir administrador` | `Ajouter un administrateur` |
+| `workshopsContinue` | `Continue` | `متابعة` | `Continuar` | `Continuer` |
+| `workshopsColName` | `Workshop` | `الورشة` | `Taller` | `Atelier` |
+| `workshopsColStatus` | `Status` | `الحالة` | `Estado` | `Statut` |
+| `workshopsColMembers` | `Members` | `الأعضاء` | `Miembros` | `Membres` |
+| `workshopsColContact` | `Contact` | `التواصل` | `Contacto` | `Contact` |

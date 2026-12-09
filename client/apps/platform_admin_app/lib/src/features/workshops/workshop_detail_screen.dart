@@ -11,7 +11,7 @@ import 'atlas/atlas_ui.dart';
 import 'atlas/workshop_activity_section.dart';
 import 'atlas/workshop_record_parts.dart';
 import 'atlas/workshop_staff_section.dart';
-import 'workshop_form.dart';
+import 'workshop_reason_dialog.dart';
 
 /// Atlas record page: the same instrument band as the workspace, with the
 /// staff and activity depth that does not fit in the index pane.
@@ -157,15 +157,7 @@ class _WorkshopDetailScreenState extends ConsumerState<WorkshopDetailScreen> {
     UiStrings strings,
     HierarchyWorkshop workshop,
   ) async {
-    await showWorkshopFormDialog(
-      context: context,
-      strings: strings,
-      workshop: workshop,
-      onSaved: () {
-        _refresh();
-        ref.invalidate(hierarchyStateProvider);
-      },
-    );
+    context.go('/workshops/${workshop.id}/edit');
   }
 
   Future<void> _toggleStatus(

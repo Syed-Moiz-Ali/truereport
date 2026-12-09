@@ -68,3 +68,12 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 - **Phone order (`< 600`)**: ribbon, watchlist (when visible), flow, quality, workshops, jobs, config, reports, templates, staff, activity.
 - **Alerts own their routes**: Watchlist actions always navigate to the server-provided `alert.actionRoute` (`OverviewLocalizedAlert.actionRoute`); the client never invents an alert destination.
 
+## 7. Workshops Index & Form (`WorkshopsScreen`, `WorkshopFormPage`)
+- **URL-backed index (`/workshops`)**: `?q=&status=&view=` seeded from the route and written with `context.replace`. Default view is list (including on phone); grid is toggled via two `PtIconButton` controls (`3` cols `>= 1024`, `2` cols `600–1023`, `1` col `< 600`).
+- **Index row anatomy**:
+  - Desktop (`>= 1024`): one `PtSurface` table (`PtRow.desktop` 52 h) with Name (+ branch), Status `PtPill` (`statusesProvider('workshop')`), Members (`"{admins} admins · {techs} technicians · {pending} pending"`), Contact email (LTR-isolated, truncated), and trailing chevron.
+  - Phone (`< 1024`): stacked `Column` rows (name + chevron, members summary, LTR contact email, status `PtPill`) — never a fixed-width `Row`, eliminating the legacy 72 px overflow at 390 px.
+- **Form routes (`/workshops/new`, `/workshops/:id/edit`)**:
+  - One composition (`WorkshopFormPage`) inside `PtShell`. Edit exposes `name` + `contactEmail` only (`updateWorkshop`); create adds `temporaryPassword` + `confirmPassword` (`registerWorkshop` + `createUser` with `role: 'WORKSHOP_ADMIN'`).
+  - **Partial-create rule**: If `registerWorkshop` succeeds but `createUser` fails, the form never navigates away or pretends success. It renders a blocking `PtBanner` (`"Workshop created — administrator not added"`) with `"Add administrator"` (`-> /workshops/{id}?tab=staff`) and `"Continue"` (`-> /workshops/{id}`).
+

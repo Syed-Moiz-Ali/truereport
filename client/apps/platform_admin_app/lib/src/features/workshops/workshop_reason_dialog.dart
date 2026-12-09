@@ -104,3 +104,23 @@ class _WorkshopReasonDialogState extends State<WorkshopReasonDialog> {
     );
   }
 }
+
+Future<String?> showReasonDialog({
+  required BuildContext context,
+  required UiStrings strings,
+  required String title,
+  required String confirmLabel,
+  bool destructive = false,
+  String? body,
+}) {
+  return showDialog<String>(
+    context: context,
+    builder: (dialogContext) => WorkshopReasonDialog(
+      strings: strings,
+      title: title,
+      confirmLabel: confirmLabel,
+      destructive: destructive,
+      body: body,
+    ),
+  );
+}

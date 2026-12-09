@@ -1196,5 +1196,18 @@
   "dashAdmins": "المديرون",
   "dashCreatedInRange": "أُنشئت في النطاق",
   "dashTemplateUsage": "{jobs} مهمة · {published} منشورة",
-  "dashReadyOfTotal": "{ready} من {total} جاهز"
+  "dashReadyOfTotal": "{ready} من {total} جاهز",
+  "workshopsCountSummary": "{total} ورشة · {active} نشطة",
+  "workshopsNew": "ورشة جديدة",
+  "workshopsMembersSummary": "{admins} مديرين · {techs} فنيين · {pending} قيد الانتظار",
+  "workshopsListView": "عرض القائمة",
+  "workshopsGridView": "عرض الشبكة",
+  "workshopsCreate": "إنشاء",
+  "workshopsPartialAdminTitle": "تم إنشاء الورشة — لم تتم إضافة المدير",
+  "workshopsAddAdmin": "إضافة مدير",
+  "workshopsContinue": "متابعة",
+  "workshopsColName": "الورشة",
+  "workshopsColStatus": "الحالة",
+  "workshopsColMembers": "الأعضاء",
+  "workshopsColContact": "التواصل"
 }

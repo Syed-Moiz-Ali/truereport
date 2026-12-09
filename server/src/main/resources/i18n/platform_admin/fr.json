@@ -1134,5 +1134,18 @@
   "dashAdmins" : "Administrateurs",
   "dashCreatedInRange" : "Créés sur la période",
   "dashTemplateUsage" : "{jobs} missions · {published} publiées",
-  "dashReadyOfTotal" : "{ready} sur {total} prêts"
+  "dashReadyOfTotal" : "{ready} sur {total} prêts",
+  "workshopsCountSummary" : "{total} ateliers · {active} actifs",
+  "workshopsNew" : "Nouvel atelier",
+  "workshopsMembersSummary" : "{admins} admins · {techs} techniciens · {pending} en attente",
+  "workshopsListView" : "Vue liste",
+  "workshopsGridView" : "Vue grille",
+  "workshopsCreate" : "Créer",
+  "workshopsPartialAdminTitle" : "Atelier créé — administrateur non ajouté",
+  "workshopsAddAdmin" : "Ajouter un administrateur",
+  "workshopsContinue" : "Continuer",
+  "workshopsColName" : "Atelier",
+  "workshopsColStatus" : "Statut",
+  "workshopsColMembers" : "Membres",
+  "workshopsColContact" : "Contact"
 }

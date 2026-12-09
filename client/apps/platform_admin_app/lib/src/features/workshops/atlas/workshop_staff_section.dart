@@ -5,7 +5,7 @@ import 'package:l10n/l10n.dart';
 import '../../../platform_models.dart';
 import '../../../platform_providers.dart';
 import '../../../platform_theme.dart';
-import '../workshop_form.dart';
+import '../workshop_reason_dialog.dart';
 import '../workshop_status.dart';
 import 'atlas_ui.dart';
 import 'password_policy.dart';

@@ -60,7 +60,11 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/workshops',
-      builder: (context, state) => const WorkshopsScreen(),
+      builder: (context, state) => WorkshopsScreen(
+        initialQuery: state.uri.queryParameters['q'] ?? '',
+        initialStatus: state.uri.queryParameters['status'] ?? '',
+        initialView: state.uri.queryParameters['view'],
+      ),
       routes: [
         // Static children first: go_router matches in order, so 'new'
         // (and the legacy aliases below) must precede ':id'.
@@ -77,6 +81,12 @@ List<RouteBase> _buildRoutes() {
             final id = state.uri.queryParameters['id'];
             return id == null || id.isEmpty ? '/workshops' : '/workshops/$id';
           },
+        ),
+        GoRoute(
+          path: ':id/edit',
+          builder: (context, state) => WorkshopFormPage(
+            workshopId: state.pathParameters['id'],
+          ),
         ),
         GoRoute(
           path: ':id',

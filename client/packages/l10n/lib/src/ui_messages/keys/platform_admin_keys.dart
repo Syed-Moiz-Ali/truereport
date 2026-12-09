@@ -3413,4 +3413,39 @@ abstract final class PlatformAdminKeys {
   static const dashReadyOfTotal = UiMessageKey.platformAdmin(
     'dashReadyOfTotal',
   );
+  static const workshopsCountSummary = UiMessageKey.platformAdmin(
+    'workshopsCountSummary',
+  );
+  static const workshopsNew = UiMessageKey.platformAdmin('workshopsNew');
+  static const workshopsMembersSummary = UiMessageKey.platformAdmin(
+    'workshopsMembersSummary',
+  );
+  static const workshopsListView = UiMessageKey.platformAdmin(
+    'workshopsListView',
+  );
+  static const workshopsGridView = UiMessageKey.platformAdmin(
+    'workshopsGridView',
+  );
+  static const workshopsCreate = UiMessageKey.platformAdmin('workshopsCreate');
+  static const workshopsPartialAdminTitle = UiMessageKey.platformAdmin(
+    'workshopsPartialAdminTitle',
+  );
+  static const workshopsAddAdmin = UiMessageKey.platformAdmin(
+    'workshopsAddAdmin',
+  );
+  static const workshopsContinue = UiMessageKey.platformAdmin(
+    'workshopsContinue',
+  );
+  static const workshopsColName = UiMessageKey.platformAdmin(
+    'workshopsColName',
+  );
+  static const workshopsColStatus = UiMessageKey.platformAdmin(
+    'workshopsColStatus',
+  );
+  static const workshopsColMembers = UiMessageKey.platformAdmin(
+    'workshopsColMembers',
+  );
+  static const workshopsColContact = UiMessageKey.platformAdmin(
+    'workshopsColContact',
+  );
 }

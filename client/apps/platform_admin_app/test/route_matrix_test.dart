@@ -82,6 +82,7 @@ void main() {
       '/dashboard': find.byType(DashboardPage),
       '/workshops': find.byType(WorkshopsScreen),
       '/workshops/new': find.byType(WorkshopFormPage),
+      '/workshops/ws-1/edit': find.byType(WorkshopFormPage),
       '/workshops/ws-1': find.byType(WorkshopDetailScreen),
       '/checklist/items': find.byType(MasterLibraryScreen),
       '/checklist/items/new': find.byType(MasterItemEditorScreen),

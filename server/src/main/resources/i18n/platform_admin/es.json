@@ -1142,5 +1142,18 @@
   "dashAdmins" : "Administradores",
   "dashCreatedInRange" : "Creados en rango",
   "dashTemplateUsage" : "{jobs} trabajos · {published} publicados",
-  "dashReadyOfTotal" : "{ready} de {total} listos"
+  "dashReadyOfTotal" : "{ready} de {total} listos",
+  "workshopsCountSummary" : "{total} talleres · {active} activos",
+  "workshopsNew" : "Nuevo taller",
+  "workshopsMembersSummary" : "{admins} admins · {techs} técnicos · {pending} pendientes",
+  "workshopsListView" : "Vista de lista",
+  "workshopsGridView" : "Vista de cuadrícula",
+  "workshopsCreate" : "Crear",
+  "workshopsPartialAdminTitle" : "Taller creado — administrador no añadido",
+  "workshopsAddAdmin" : "Añadir administrador",
+  "workshopsContinue" : "Continuar",
+  "workshopsColName" : "Taller",
+  "workshopsColStatus" : "Estado",
+  "workshopsColMembers" : "Miembros",
+  "workshopsColContact" : "Contacto"
 }
