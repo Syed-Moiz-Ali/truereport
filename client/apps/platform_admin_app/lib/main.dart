@@ -8,7 +8,8 @@ import 'package:l10n/ui_strings.dart';
 
 import 'src/platform_providers.dart';
 import 'src/platform_router.dart';
-import 'src/platform_theme.dart';
+import 'src/ui/pt_palette.dart';
+import 'src/ui/pt_tokens.dart';
 import 'src/web_url_strategy_stub.dart'
     if (dart.library.html) 'src/web_url_strategy_web.dart';
 
@@ -80,103 +81,118 @@ class PlatformAdminApp extends ConsumerWidget {
 ThemeData platformTheme() {
   final base = AppTheme.light;
   return base.copyWith(
+    scaffoldBackgroundColor: PtPalette.canvas,
+    colorScheme: base.colorScheme.copyWith(
+      primary: PtPalette.accent,
+      onPrimary: PtPalette.onAccent,
+      surface: PtPalette.card,
+      onSurface: PtPalette.ink,
+      error: PtPalette.danger,
+    ),
     dialogTheme: DialogThemeData(
-      backgroundColor: PtTheme.white,
+      backgroundColor: PtPalette.card,
       surfaceTintColor: Colors.transparent,
       elevation: 12,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      titleTextStyle: PtTheme.font(
-        18,
-        lineHeight: 24,
-        weight: FontWeight.w800,
-        color: PtTheme.ink,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(PtShape.card),
       ),
-      contentTextStyle: PtTheme.body,
+      titleTextStyle: Fx.text(
+        18,
+        24,
+        FontWeight.w700,
+        0,
+        color: PtPalette.ink,
+      ),
+      contentTextStyle: Fx.text(
+        14,
+        20,
+        FontWeight.w400,
+        0,
+        color: PtPalette.ink,
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: PtTheme.deepGreen,
-        foregroundColor: PtTheme.white,
-        disabledBackgroundColor: PtTheme.border,
-        disabledForegroundColor: PtTheme.muted,
-        minimumSize: const Size(44, PtTheme.controlHeight),
+        backgroundColor: PtPalette.accent,
+        foregroundColor: PtPalette.onAccent,
+        disabledBackgroundColor: PtPalette.border,
+        disabledForegroundColor: PtPalette.muted,
+        minimumSize: const Size(44, 48),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        textStyle: PtTheme.font(13, weight: FontWeight.w700),
+        textStyle: Fx.text(14, 20, FontWeight.w600, 0),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PtTheme.controlRadius),
+          borderRadius: BorderRadius.circular(PtShape.pill),
         ),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: PtTheme.deepGreen,
-        foregroundColor: PtTheme.white,
-        minimumSize: const Size(44, PtTheme.controlHeight),
+        backgroundColor: PtPalette.accent,
+        foregroundColor: PtPalette.onAccent,
+        minimumSize: const Size(44, 48),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         elevation: 0,
-        textStyle: PtTheme.font(13, weight: FontWeight.w700),
+        textStyle: Fx.text(14, 20, FontWeight.w600, 0),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PtTheme.controlRadius),
+          borderRadius: BorderRadius.circular(PtShape.pill),
         ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: PtTheme.deepGreen,
-        minimumSize: const Size(44, PtTheme.controlHeight),
+        foregroundColor: PtPalette.accent,
+        minimumSize: const Size(44, 48),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        side: const BorderSide(color: PtTheme.border),
-        textStyle: PtTheme.font(13, weight: FontWeight.w600),
+        side: const BorderSide(color: PtPalette.border),
+        textStyle: Fx.text(14, 20, FontWeight.w600, 0),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PtTheme.controlRadius),
+          borderRadius: BorderRadius.circular(PtShape.pill),
         ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: PtTheme.deepGreen,
-        minimumSize: const Size(44, PtTheme.controlHeight),
+        foregroundColor: PtPalette.accent,
+        minimumSize: const Size(44, 48),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        textStyle: PtTheme.font(13, weight: FontWeight.w600),
+        textStyle: Fx.text(14, 20, FontWeight.w600, 0),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PtTheme.controlRadius),
+          borderRadius: BorderRadius.circular(PtShape.pill),
         ),
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: PtTheme.canvas,
-      selectedColor: PtTheme.deepGreen.withValues(alpha: 0.12),
-      side: const BorderSide(color: PtTheme.border),
+      backgroundColor: PtPalette.sunken,
+      selectedColor: PtPalette.accentSoft,
+      side: const BorderSide(color: PtPalette.border),
       shape: const StadiumBorder(),
-      labelStyle: PtTheme.font(12, weight: FontWeight.w600, color: PtTheme.ink),
-      secondaryLabelStyle: PtTheme.font(
+      labelStyle: Fx.text(12, 16, FontWeight.w600, 0, color: PtPalette.ink),
+      secondaryLabelStyle: Fx.text(
         12,
-        weight: FontWeight.w600,
-        color: PtTheme.deepGreen,
+        16,
+        FontWeight.w600,
+        0,
+        color: PtPalette.accent,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       labelPadding: const EdgeInsets.symmetric(horizontal: 4),
     ),
     inputDecorationTheme: base.inputDecorationTheme.copyWith(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-      constraints: const BoxConstraints(minHeight: PtTheme.fieldHeight),
-      hintStyle: PtTheme.font(13, color: PtTheme.muted),
-      labelStyle: PtTheme.font(
-        12,
-        weight: FontWeight.w600,
-        color: PtTheme.muted,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      constraints: const BoxConstraints(minHeight: 48),
+      hintStyle: Fx.text(14, 20, FontWeight.w400, 0, color: PtPalette.muted),
+      labelStyle: Fx.text(13, 18, FontWeight.w500, 0, color: PtPalette.muted),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(PtTheme.fieldRadius),
-        borderSide: const BorderSide(color: PtTheme.border),
+        borderRadius: BorderRadius.circular(PtShape.field),
+        borderSide: const BorderSide(color: PtPalette.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(PtTheme.fieldRadius),
-        borderSide: const BorderSide(color: PtTheme.border),
+        borderRadius: BorderRadius.circular(PtShape.field),
+        borderSide: const BorderSide(color: PtPalette.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(PtTheme.fieldRadius),
-        borderSide: const BorderSide(color: PtTheme.deepGreen, width: 1.4),
+        borderRadius: BorderRadius.circular(PtShape.field),
+        borderSide: const BorderSide(color: PtPalette.focus, width: 2),
       ),
     ),
   );

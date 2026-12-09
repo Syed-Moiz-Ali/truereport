@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -64,7 +64,7 @@ class _TemplateBuilderScreenState extends ConsumerState<TemplateBuilderScreen> {
       itemsProvider(const ItemQuery(status: 'PUBLISHED')),
     );
 
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/checklist/templates',
       onNavigate: (route) => context.go(route),
       child: detailAsync.when(

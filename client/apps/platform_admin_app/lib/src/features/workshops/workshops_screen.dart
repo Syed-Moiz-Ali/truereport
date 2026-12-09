@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -63,7 +63,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
     final hierarchy = ref.watch(hierarchyStateProvider);
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/workshops',
       onNavigate: (route) => context.go(route),
       child: hierarchy.when(

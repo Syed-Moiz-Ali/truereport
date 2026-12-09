@@ -1,0 +1,898 @@
+import 'package:flutter/material.dart';
+import 'package:platform_admin_app/src/ui/pt_palette.dart';
+import 'package:platform_admin_app/src/ui/pt_tokens.dart';
+
+/// Semantic tone shared across pills, banners, and status indicators.
+enum PtTone { neutral, info, success, warning, danger }
+
+/// Surface variant for [PtSurface].
+enum PtSurfaceTone { card, hero, sunken, table }
+
+/// Button variants for [PtButton].
+enum PtButtonVariant { primary, tonal, ghost, danger, onHero }
+
+/// Resolves [PtTone] into foreground and soft background colors from [PtPalette].
+({Color fg, Color bg}) ptToneColors(PtTone tone) {
+  return switch (tone) {
+    PtTone.neutral => (fg: PtPalette.muted, bg: PtPalette.sunken),
+    PtTone.info => (fg: PtPalette.info, bg: PtPalette.infoSoft),
+    PtTone.success => (fg: PtPalette.success, bg: PtPalette.successSoft),
+    PtTone.warning => (fg: PtPalette.warning, bg: PtPalette.warningSoft),
+    PtTone.danger => (fg: PtPalette.danger, bg: PtPalette.dangerSoft),
+  };
+}
+
+/// Parses a reference-data tone string (`neutral`, `info`, `success`, `warning`,
+/// `danger`) into [PtTone].
+PtTone ptToneFromString(String? raw) {
+  return switch ((raw ?? '').trim().toLowerCase()) {
+    'info' => PtTone.info,
+    'success' => PtTone.success,
+    'warning' => PtTone.warning,
+    'danger' || 'error' => PtTone.danger,
+    _ => PtTone.neutral,
+  };
+}
+
+/// Primary Control Room surface: 20 px radius, 1 px border, and [PtPalette.lift1].
+class PtSurface extends StatelessWidget {
+  const PtSurface({
+    required this.child,
+    this.tone = PtSurfaceTone.card,
+    this.header,
+    this.trailing,
+    this.padding,
+    super.key,
+  });
+
+  final Widget child;
+  final PtSurfaceTone tone;
+  final Widget? header;
+  final Widget? trailing;
+  final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final defaultPad = tone == PtSurfaceTone.table
+        ? EdgeInsets.zero
+        : EdgeInsetsDirectional.all(context.isPhone ? 16 : 20);
+    final pad = padding ?? defaultPad;
+
+    final decoration = switch (tone) {
+      PtSurfaceTone.card => BoxDecoration(
+        color: PtPalette.card,
+        border: Border.all(color: PtPalette.border),
+        borderRadius: BorderRadius.circular(PtShape.card),
+        boxShadow: PtPalette.lift1,
+      ),
+      PtSurfaceTone.hero => BoxDecoration(
+        gradient: PtPalette.heroGradient,
+        borderRadius: BorderRadius.circular(PtShape.card),
+        boxShadow: PtPalette.lift2,
+      ),
+      PtSurfaceTone.sunken => BoxDecoration(
+        color: PtPalette.sunken,
+        border: Border.all(color: PtPalette.border),
+        borderRadius: BorderRadius.circular(PtShape.card),
+      ),
+      PtSurfaceTone.table => BoxDecoration(
+        color: PtPalette.card,
+        border: Border.all(color: PtPalette.border),
+        borderRadius: BorderRadius.circular(PtShape.card),
+        boxShadow: PtPalette.lift1,
+      ),
+    };
+
+    final inner = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (header != null || trailing != null) ...[
+          Padding(
+            padding: tone == PtSurfaceTone.table
+                ? const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 12)
+                : EdgeInsets.zero,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (header != null) Expanded(child: header!),
+                if (trailing != null) ...[
+                  const SizedBox(width: 12),
+                  trailing!,
+                ],
+              ],
+            ),
+          ),
+          if (tone != PtSurfaceTone.table) const SizedBox(height: 16),
+        ],
+        child,
+      ],
+    );
+
+    return Container(
+      decoration: decoration,
+      clipBehavior: tone == PtSurfaceTone.table ? Clip.antiAlias : Clip.none,
+      padding: pad,
+      child: inner,
+    );
+  }
+}
+
+/// Section header inside or above a [PtSurface].
+class PtSectionHeader extends StatelessWidget {
+  const PtSectionHeader({
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(title, style: type.section),
+              if (subtitle != null && subtitle!.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(subtitle!, style: type.meta),
+              ],
+            ],
+          ),
+        ),
+        if (trailing != null) ...[
+          const SizedBox(width: 12),
+          trailing!,
+        ],
+      ],
+    );
+  }
+}
+
+/// List row tile: 52 desktop / 64 phone min height, 36 leading tile, inset divider.
+class PtRowTile extends StatelessWidget {
+  const PtRowTile({
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.showDivider = false,
+    super.key,
+  });
+
+  final Widget title;
+  final Widget? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final minHeight = PtRow.heightFor(width);
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: minHeight),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 16,
+          vertical: 10,
+        ),
+        child: Row(
+          children: [
+            if (leading != null) ...[
+              SizedBox(width: 36, height: 36, child: Center(child: leading)),
+              const SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  title,
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    subtitle!,
+                  ],
+                ],
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 12),
+              trailing!,
+            ],
+          ],
+        ),
+      ),
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (onTap != null)
+          InkWell(
+            onTap: onTap,
+            focusColor: PtPalette.accentSoft,
+            hoverColor: PtPalette.sunken,
+            child: row,
+          )
+        else
+          row,
+        if (showDivider)
+          const Divider(
+            height: 1,
+            thickness: 1,
+            indent: 16,
+            endIndent: 16,
+            color: PtPalette.border,
+          ),
+      ],
+    );
+  }
+}
+
+/// Clean table primitive with a header row and hairline-separated data rows.
+class PtTable extends StatelessWidget {
+  const PtTable({
+    required this.columns,
+    required this.rows,
+    this.columnFlex,
+    super.key,
+  });
+
+  final List<Widget> columns;
+  final List<List<Widget>> rows;
+  final List<int>? columnFlex;
+
+  @override
+  Widget build(BuildContext context) {
+    final flexes = columnFlex ?? List<int>.filled(columns.length, 1);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          color: PtPalette.sunken,
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: 16,
+            vertical: 10,
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < columns.length; i++)
+                Expanded(flex: flexes[i], child: columns[i]),
+            ],
+          ),
+        ),
+        for (var r = 0; r < rows.length; r++) ...[
+          const Divider(height: 1, thickness: 1, color: PtPalette.border),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: PtRow.desktop),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 16,
+                vertical: 10,
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < rows[r].length; i++)
+                    Expanded(flex: flexes[i], child: rows[r][i]),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Filled tonal pill (30 px height) with a leading dot.
+class PtPill extends StatelessWidget {
+  const PtPill({
+    required this.label,
+    this.tone = PtTone.neutral,
+    this.showDot = true,
+    super.key,
+  });
+
+  final String label;
+  final PtTone tone;
+  final bool showDot;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ptToneColors(tone);
+    final type = context.ptType;
+    return Container(
+      height: 30,
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(PtShape.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (showDot) ...[
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(
+                color: colors.fg,
+                shape: BoxShape.circle,
+              ),
+            ),
+            const SizedBox(width: 6),
+          ],
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.micro.copyWith(
+              color: colors.fg,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Action button: 48 desktop / 52 phone height, pill radius, 5 variants.
+class PtButton extends StatelessWidget {
+  const PtButton({
+    required this.label,
+    required this.onPressed,
+    this.variant = PtButtonVariant.primary,
+    this.icon,
+    this.busy = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final PtButtonVariant variant;
+  final IconData? icon;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = context.isPhone ? 52.0 : 48.0;
+    final type = context.ptType;
+
+    final ({Color bg, Color fg, Color border}) colors = switch (variant) {
+      PtButtonVariant.primary => (
+        bg: PtPalette.accent,
+        fg: PtPalette.onAccent,
+        border: PtPalette.accent,
+      ),
+      PtButtonVariant.tonal => (
+        bg: PtPalette.accentSoft,
+        fg: PtPalette.accent,
+        border: PtPalette.accentSoft,
+      ),
+      PtButtonVariant.ghost => (
+        bg: Colors.transparent,
+        fg: PtPalette.ink,
+        border: PtPalette.border,
+      ),
+      PtButtonVariant.danger => (
+        bg: PtPalette.dangerSoft,
+        fg: PtPalette.danger,
+        border: PtPalette.dangerSoft,
+      ),
+      PtButtonVariant.onHero => (
+        bg: PtPalette.onAccent,
+        fg: PtPalette.accent,
+        border: PtPalette.onAccent,
+      ),
+    };
+
+    final effectiveOnPressed = busy ? null : onPressed;
+    final child = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (busy) ...[
+          SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(colors.fg),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ] else if (icon != null) ...[
+          Icon(icon, size: 18, color: colors.fg),
+          const SizedBox(width: 8),
+        ],
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.body.copyWith(
+              color: colors.fg,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height, minWidth: 44),
+      child: Material(
+        color: effectiveOnPressed == null
+            ? colors.bg.withValues(alpha: 0.6)
+            : colors.bg,
+        shape: StadiumBorder(
+          side: variant == PtButtonVariant.ghost
+              ? BorderSide(color: colors.border)
+              : BorderSide.none,
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: effectiveOnPressed,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.symmetric(
+              horizontal: 18,
+              vertical: 12,
+            ),
+            child: Center(widthFactor: 1, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 44x44 minimum icon-only button with semantic label and focus ring.
+class PtIconButton extends StatelessWidget {
+  const PtIconButton({
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+    this.color = PtPalette.ink,
+    super.key,
+  });
+
+  final IconData icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Tooltip(
+        message: semanticLabel,
+        child: InkResponse(
+          onTap: onPressed,
+          radius: 22,
+          focusColor: PtPalette.accentSoft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            child: Icon(icon, size: 20, color: color),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Text field: 48 px height, 14 px radius, label, helper, and error text.
+class PtField extends StatelessWidget {
+  const PtField({
+    required this.label,
+    this.controller,
+    this.focusNode,
+    this.helperText,
+    this.errorText,
+    this.hintText,
+    this.onChanged,
+    this.obscureText = false,
+    this.suffixIcon,
+    super.key,
+  });
+
+  final String label;
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final String? helperText;
+  final String? errorText;
+  final String? hintText;
+  final ValueChanged<String>? onChanged;
+  final bool obscureText;
+  final Widget? suffixIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: type.meta.copyWith(color: PtPalette.ink)),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 48,
+          child: TextField(
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: onChanged,
+            obscureText: obscureText,
+            style: type.body,
+            decoration: InputDecoration(
+              hintText: hintText,
+              suffixIcon: suffixIcon,
+              filled: true,
+              fillColor: PtPalette.card,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(PtShape.field),
+                borderSide: BorderSide(
+                  color: errorText != null
+                      ? PtPalette.danger
+                      : PtPalette.border,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(PtShape.field),
+                borderSide: BorderSide(
+                  color: errorText != null
+                      ? PtPalette.danger
+                      : PtPalette.focus,
+                  width: 2,
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (errorText != null) ...[
+          const SizedBox(height: 4),
+          Text(errorText!, style: type.micro.copyWith(color: PtPalette.danger)),
+        ] else if (helperText != null) ...[
+          const SizedBox(height: 4),
+          Text(helperText!, style: type.micro),
+        ],
+      ],
+    );
+  }
+}
+
+/// Segmented control with track + animated thumb (160 ms).
+class PtSegmented<T> extends StatelessWidget {
+  const PtSegmented({
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onChanged,
+    super.key,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T value) labelOf;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: PtPalette.track,
+        borderRadius: BorderRadius.circular(PtShape.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final v in values)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onChanged(v),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOut,
+                  constraints: const BoxConstraints(minHeight: 36),
+                  padding: const EdgeInsetsDirectional.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: v == selected ? PtPalette.card : Colors.transparent,
+                    borderRadius: BorderRadius.circular(PtShape.pill),
+                    boxShadow: v == selected ? PtPalette.lift1 : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      labelOf(v),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.meta.copyWith(
+                        color: v == selected ? PtPalette.ink : PtPalette.muted,
+                        fontWeight:
+                            v == selected ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tone-based status banner with optional action.
+class PtBanner extends StatelessWidget {
+  const PtBanner({
+    required this.message,
+    this.tone = PtTone.info,
+    this.title,
+    this.action,
+    super.key,
+  });
+
+  final String message;
+  final PtTone tone;
+  final String? title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ptToneColors(tone);
+    final type = context.ptType;
+    final icon = switch (tone) {
+      PtTone.neutral => Icons.info_outline_rounded,
+      PtTone.info => Icons.info_outline_rounded,
+      PtTone.success => Icons.check_circle_outline_rounded,
+      PtTone.warning => Icons.warning_amber_rounded,
+      PtTone.danger => Icons.error_outline_rounded,
+    };
+
+    return Container(
+      padding: const EdgeInsetsDirectional.all(14),
+      decoration: BoxDecoration(
+        color: colors.bg,
+        borderRadius: BorderRadius.circular(PtShape.control),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: colors.fg),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (title != null && title!.isNotEmpty) ...[
+                  Text(
+                    title!,
+                    style: type.body.copyWith(
+                      color: colors.fg,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                ],
+                Text(message, style: type.body.copyWith(color: colors.fg)),
+              ],
+            ),
+          ),
+          if (action != null) ...[const SizedBox(width: 12), ?action],
+        ],
+      ),
+    );
+  }
+}
+
+/// Neutral track skeleton placeholder.
+class PtSkeleton extends StatelessWidget {
+  const PtSkeleton({
+    this.width,
+    this.height = 16,
+    this.radius = PtShape.control,
+    super.key,
+  });
+
+  final double? width;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: PtPalette.track,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+/// Empty state card with icon, title, message, and optional action.
+class PtEmpty extends StatelessWidget {
+  const PtEmpty({
+    required this.title,
+    required this.message,
+    this.icon = Icons.inbox_outlined,
+    this.action,
+    super.key,
+  });
+
+  final String title;
+  final String message;
+  final IconData icon;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return PtSurface(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsetsDirectional.symmetric(vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 32, color: PtPalette.muted),
+              const SizedBox(height: 12),
+              Text(title, style: type.cardTitle, textAlign: TextAlign.center),
+              const SizedBox(height: 4),
+              Text(message, style: type.meta, textAlign: TextAlign.center),
+              if (action != null) ...[const SizedBox(height: 16), action!],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Error state card with retry button.
+class PtError extends StatelessWidget {
+  const PtError({
+    required this.message,
+    this.retryLabel,
+    this.onRetry,
+    super.key,
+  });
+
+  final String message;
+  final String? retryLabel;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return PtBanner(
+      tone: PtTone.danger,
+      message: message,
+      action: onRetry != null && retryLabel != null
+          ? PtButton(
+              label: retryLabel!,
+              variant: PtButtonVariant.danger,
+              onPressed: onRetry,
+            )
+          : null,
+    );
+  }
+}
+
+/// Modal bottom/side sheet with 24 px top radius.
+class PtSheet extends StatelessWidget {
+  const PtSheet({
+    required this.title,
+    required this.child,
+    this.trailing,
+    super.key,
+  });
+
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Container(
+      decoration: const BoxDecoration(
+        color: PtPalette.card,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(PtShape.sheet),
+        ),
+      ),
+      padding: EdgeInsetsDirectional.fromSTEB(
+        24,
+        16,
+        24,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: PtPalette.border,
+                  borderRadius: BorderRadius.circular(PtShape.pill),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(child: Text(title, style: type.section)),
+                ?trailing,
+              ],
+            ),
+            const SizedBox(height: 16),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Compact KPI stat tile with tabular number/hero readout.
+class PtStat extends StatelessWidget {
+  const PtStat({
+    required this.label,
+    required this.value,
+    this.meta,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+  final String? meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return PtSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: type.meta),
+          const SizedBox(height: 6),
+          Text(value, style: type.hero),
+          if (meta != null && meta!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(meta!, style: type.micro),
+          ],
+        ],
+      ),
+    );
+  }
+}

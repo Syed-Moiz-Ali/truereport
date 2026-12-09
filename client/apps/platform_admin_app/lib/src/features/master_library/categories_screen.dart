@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -119,7 +119,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       },
     );
     if (widget.embedded) return content;
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/checklist/categories',
       onNavigate: (route) => context.go(route),
       child: content,

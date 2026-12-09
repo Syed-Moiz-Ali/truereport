@@ -63,11 +63,16 @@ List<String> findDisallowedTextLiterals(String source) {
   return bad;
 }
 
+const Set<String> paletteAllowlist = <String>{
+  'lib/src/ui/pt_palette.dart',
+};
+
 String? checkRawColorRatchet(
   Map<String, String> sourcesByRelativePath, {
   Map<String, int> allowlist = rawColorAllowlist,
 }) {
   for (final entry in sourcesByRelativePath.entries) {
+    if (paletteAllowlist.contains(entry.key)) continue;
     final count = countRawHexColors(entry.value);
     if (count == 0) continue;
     final allowed = allowlist[entry.key];

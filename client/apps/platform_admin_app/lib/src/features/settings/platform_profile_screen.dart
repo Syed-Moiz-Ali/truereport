@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../components/platform_shell_sheets.dart';
 import '../../platform_features.dart';
 import '../../platform_providers.dart';
@@ -105,9 +105,8 @@ class _PlatformProfileScreenState extends ConsumerState<PlatformProfileScreen> {
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
 
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/profile',
-      showSearch: false,
       showStrip: false,
       child: PlatformPage(
         maxWidth: 1040,

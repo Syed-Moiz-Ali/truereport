@@ -6,7 +6,7 @@ import 'package:l10n/l10n.dart';
 import '../../components/platform_buttons.dart';
 import '../../components/platform_chips.dart';
 import '../../components/platform_context_bar.dart';
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../components/platform_states.dart';
 import '../../download_file_stub.dart'
     if (dart.library.html) '../../download_file_web.dart';
@@ -91,7 +91,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     final strings = ref.watch(uiStringsProvider);
     final auditEvents = ref.watch(auditEventsPageProvider(_query));
 
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/audit-log',
       onNavigate: (route) => context.go(route),
       contextBar: PlatformContextBar(

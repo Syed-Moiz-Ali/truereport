@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -42,10 +42,8 @@ class ChecklistPageFrame extends ConsumerWidget {
     final optionsAsync = ref.watch(optionSetsProvider);
     final healthAsync = ref.watch(configHealthProvider);
 
-    return PlatformShell(
+    return PtShell(
       currentRoute: currentRoute,
-      onSearchChanged: onSearchChanged,
-      showSearch: showSearch,
       onNavigate: (route) => context.go(route),
       child: PlatformPage(
         child: Column(

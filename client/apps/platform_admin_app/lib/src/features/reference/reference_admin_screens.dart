@@ -7,7 +7,7 @@ import 'package:reference_data/reference_data.dart';
 
 import '../../components/platform_buttons.dart';
 import '../../components/platform_chips.dart';
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_providers.dart';
 import '../../platform_features.dart';
 import '../../platform_theme.dart';
@@ -64,7 +64,7 @@ class ReferenceStatusesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PlatformShell(
+    return const PtShell(
       currentRoute: '/configuration/statuses',
       child: ReferenceStatusesBody(),
     );
@@ -76,7 +76,7 @@ class ReferenceEnumsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PlatformShell(
+    return const PtShell(
       currentRoute: '/configuration/enums',
       child: ReferenceEnumsBody(),
     );
@@ -88,7 +88,7 @@ class ReferenceDropdownsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const PlatformShell(
+    return const PtShell(
       currentRoute: '/configuration/dropdowns',
       child: ReferenceDropdownsBody(),
     );

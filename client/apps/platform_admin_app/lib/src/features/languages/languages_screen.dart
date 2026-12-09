@@ -7,7 +7,7 @@ import '../../components/platform_buttons.dart';
 import '../../components/platform_chips.dart';
 import '../../components/platform_context_bar.dart';
 import '../../components/platform_form.dart';
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../components/platform_states.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
@@ -80,7 +80,7 @@ class LanguagesScreen extends ConsumerWidget {
       );
     }
 
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/profile/languages',
       contextBar: PlatformContextBar(
         breadcrumbs: [

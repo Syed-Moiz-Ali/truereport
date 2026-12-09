@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../components/platform_form.dart';
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -209,7 +209,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
       },
     );
     if (widget.embedded) return content;
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/checklist/items',
       onNavigate: (route) => context.go(route),
       child: content,

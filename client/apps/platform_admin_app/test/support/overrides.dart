@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:platform_admin_app/src/components/platform_shell.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_models.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_providers.dart';
 import 'package:platform_admin_app/src/platform_catalogue_models.dart';
@@ -13,6 +12,7 @@ import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
 import 'package:platform_admin_app/src/platform_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
+import 'package:platform_admin_app/src/ui/pt_shell.dart';
 import 'package:reference_data/reference_data.dart';
 
 import 'shot.dart';
@@ -281,7 +281,7 @@ List<Override> platformBaseOverrides({
   ];
 }
 
-/// Mounts [child] inside [PlatformShell] at [route] using [pumpShot].
+/// Mounts [child] inside [PtShell] at [route] using [pumpShot].
 Future<void> mountInShell(
   WidgetTester tester, {
   required String route,
@@ -291,7 +291,6 @@ Future<void> mountInShell(
   double textScale = 1.0,
   List<Override> overrides = const <Override>[],
   bool showStrip = true,
-  bool showSearch = true,
 }) {
   return pumpShot(
     tester,
@@ -299,10 +298,9 @@ Future<void> mountInShell(
     locale: locale,
     textScale: textScale,
     overrides: platformBaseOverrides(extra: overrides),
-    child: PlatformShell(
+    child: PtShell(
       currentRoute: route,
       showStrip: showStrip,
-      showSearch: showSearch,
       child: child,
     ),
   );

@@ -8,7 +8,7 @@ import '../../components/platform_chips.dart';
 import '../../components/platform_context_bar.dart';
 import '../../components/platform_dialogs.dart';
 import '../../components/platform_form.dart';
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../components/platform_states.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
@@ -115,7 +115,7 @@ class _EditorShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/checklist/items',
       contextBar: contextBar,
       child: PlatformPage(maxWidth: 1100, footer: footer, child: child),

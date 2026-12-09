@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_catalogue_models.dart';
 import '../../platform_config_models.dart';
 import '../../platform_dashboard_models.dart';
@@ -52,9 +52,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ref.invalidate(platformDashboardProvider(_days));
     }
 
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/dashboard',
-      showSearch: false,
       onNavigate: (route) => context.go(route),
       child: overview.when(
         loading: () => const TrellisSkeleton(),

@@ -6,7 +6,7 @@ import '../../components/platform_buttons.dart';
 import '../../components/platform_chips.dart';
 import '../../components/platform_dialogs.dart';
 import '../../components/platform_form.dart';
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../components/platform_states.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
@@ -43,7 +43,6 @@ class _ConfigHealthScreenState extends ConsumerState<ConfigHealthScreen> {
     return ChecklistPageFrame(
       currentRoute: '/checklist/health',
       currentTab: ChecklistTab.health,
-      showSearch: false,
       actions: [
         PlatformPrimaryButton(
           label: strings(CommonKeys.buttonRefresh),

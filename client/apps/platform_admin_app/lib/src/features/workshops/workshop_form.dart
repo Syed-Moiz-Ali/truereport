@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_models.dart';
 import '../../platform_providers.dart';
 import '../../platform_theme.dart';
@@ -417,7 +417,7 @@ class WorkshopFormPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/workshops',
       onNavigate: (route) => context.go(route),
       child: SingleChildScrollView(

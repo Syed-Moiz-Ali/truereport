@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_shell.dart';
+import '../../ui/pt_shell.dart';
 import '../../platform_config_models.dart';
 import '../../platform_features.dart';
 import '../../platform_providers.dart';
@@ -248,7 +248,7 @@ class _OptionSetsScreenState extends ConsumerState<OptionSetsScreen> {
       },
     );
     if (widget.embedded) return content;
-    return PlatformShell(
+    return PtShell(
       currentRoute: '/checklist/option-sets',
       onNavigate: (route) => context.go(route),
       child: content,

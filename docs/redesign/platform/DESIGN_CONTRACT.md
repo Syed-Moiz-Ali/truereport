@@ -1,0 +1,58 @@
+# Platform Admin — Control Room Design Contract
+
+## 1. Visual Direction & Tokens (`lib/src/ui/`)
+Platform Admin uses the **Control Room** design language: cool slate-white canvas, crisp white surfaces, 1 px hairline borders, and a single emerald accent (with blue reserved for charts).
+
+### Palette (`pt_palette.dart` — `PtPalette`)
+- **Surfaces**: `canvas` `#F6F7F8`, `card` `#FFFFFF`, `rail` `#FBFCFC`, `sunken` `#F1F3F2`, `track` `#ECEFEE`, `border` `#E7EAE9`
+- **Ink**: `ink` `#171A18`, `muted` `#69706C`
+- **Accent**: `accent` `#006C49`, `accentHover` `#00583C`, `accentSoft` `#E7F2EC`, `onAccent` `#FFFFFF`, `focus = accent`
+- **Semantic tones**: `success` `#15803D` / `#E9F5EE`, `warning` `#B45309` / `#FDF1E3`, `danger` `#B42318` / `#FDECEA`, `info` `#1D4ED8` / `#E9EEFC` (charts)
+- **Elevation**: `lift1` (`0 1 2` + `0 8 20` at 8% `#171A18`), `lift2` (`0 16 40` at 10% `#171A18`)
+- **Strict rule**: Zero raw `Color(0x...)` outside `pt_palette.dart` (enforced by `test/hygiene_test.dart`).
+
+### Layout, Shape & Type (`pt_tokens.dart`)
+- **Breakpoints (`PtBreakpoints`)**: `phone = 600`, `tablet = 1024`, `wide = 1440`
+- **Gutters (`ptGutter`)**: `20` (`< 600`), `28` (`600..1023`), `40` (`>= 1024`)
+- **Content constraints (`PtLayout`)**: `maxContent = 1440`, `maxReading = 1120`
+- **Radii (`PtShape`)**: `card = 20`, `large = 24`, `control = 14`, `field = 14`, `pill = 999`, `sheet = 24`
+- **Row heights (`PtRow`)**: `desktop = 52`, `phone = 64`
+- **Type scale (`PtType`)**: `page` `28/34`, `section` `18/24`, `cardTitle` `15/21`, `body` `14/20` (`15/22` phone), `meta` `13/18`, `micro` `11.5/16`, `number` `14` tabular, `hero` `36` tabular.
+- **Context accessors**: `context.ptPalette`, `context.ptType`, `context.ptShape`, `context.ptLayout`, `context.ptGutterInsets`, `context.isPhone`, `context.isDesktop`.
+
+## 2. Adaptive Shell Rules (`lib/src/ui/pt_shell.dart` — `PtShell`)
+- **`>= 1024` (Desktop / Tablet Landscape)**:
+  - Persistent left rail (`240` px at `1024..1439`, `264` px at `>= 1440`) on `PtPalette.rail`.
+  - Brand block (`TrueReport`) + 5 primary destinations from `PlatformNavData.primaryItems` (`Dashboard`, `Workshops`, `Checklist`, `Reports`, `Profile`) using keys `nav-<id>`.
+  - Bottom account card with initials, display name, email, `"Platform Admin"` role label, language toggle, and account menu (`Profile`, `Languages`, `Audit log`, `Sign out` with confirmation `PtSheet`).
+  - `64` px top strip carrying section title, language selector, notifications/help triggers, account menu, and optional `contextBar` slot.
+- **`< 1024` (Phone / Tablet Portrait)**:
+  - `56` px identity strip (brand mark, section title, language selector, account menu).
+  - Frosted floating bottom dock (`68` px height, `24` px radius, `PtPalette.lift2`, safe-area) with the same 5 `nav-<id>` destinations; content reserves `84` px at the bottom.
+- **No dead global search**: `PtShell` has no global search bar (`onSearchChanged` / `showSearch` removed); screens that filter lists own their local search fields.
+- **Focus & A11y**: Ordered `FocusTraversalGroup` (rail/strip -> content -> dock), `>= 44` px tap targets, visible focus rings, semantic labels on all icon-only controls.
+
+## 3. "Pages Own Padding" Rule
+- `PtShell` constrains content to `PtLayout.maxContent` (`1440`) with **zero horizontal padding**.
+- Every page applies its own horizontal gutter (`context.ptGutterInsets` or legacy `PlatformPage`) so screens are never double-guttered.
+
+## 4. Kit Inventory (`lib/src/ui/pt_primitives.dart`)
+- `PtSurface` (`card`, `hero`, `sunken`, `table`)
+- `PtSectionHeader`
+- `PtRowTile`
+- `PtTable`
+- `PtPill`
+- `PtButton` (`primary`, `tonal`, `ghost`, `danger`, `onHero`)
+- `PtIconButton`
+- `PtField`
+- `PtSegmented`
+- `PtBanner`
+- `PtSkeleton`
+- `PtEmpty`
+- `PtError`
+- `PtSheet`
+- `PtStat`
+
+## 5. Sign-In (`PlatformLoginPage`)
+- Reuses the shared `SignInBayView` (`packages/auth`) unchanged in behaviour and composition (no 2FA challenge field unless issued by server).
+- Host theme uses `platformTheme()` backed by `PtPalette` and `PtShape`.
