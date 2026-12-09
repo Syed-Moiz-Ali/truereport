@@ -1165,5 +1165,14 @@
   "membersTechniciansOne" : "{count} técnico",
   "membersTechniciansMany" : "{count} técnicos",
   "membersPendingOne" : "{count} pendiente",
-  "membersPendingMany" : "{count} pendientes"
+  "membersPendingMany" : "{count} pendientes",
+  "workshopRecordOverview" : "Resumen",
+  "workshopRecordStaff" : "Personal",
+  "workshopRecordActivity" : "Actividad",
+  "workshopAddAdministrator" : "Añadir administrador",
+  "workshopRecordResetPassword" : "Restablecer contraseña",
+  "workshopRecordActivityEmpty" : "Sin actividad del taller todavía.",
+  "workshopRecordNotFound" : "Taller no encontrado",
+  "workshopRecordAutoSync" : "Sincronización automática del catálogo",
+  "workshopRecordCopied" : "Correo de contacto copiado"
 }

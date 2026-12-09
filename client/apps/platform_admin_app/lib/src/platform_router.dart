@@ -19,7 +19,7 @@ import 'features/governance/config_health_screen.dart';
 import 'features/settings/platform_profile_screen.dart';
 import 'features/templates/template_builder_screen.dart';
 import 'features/templates/templates_screen.dart';
-import 'features/workshops/workshop_detail_screen.dart';
+import 'features/workshops/workshop_record_page.dart';
 import 'features/workshops/workshops_screen.dart';
 import 'features/workshops/workshop_form.dart';
 import 'platform_features.dart';
@@ -90,7 +90,7 @@ List<RouteBase> _buildRoutes() {
         ),
         GoRoute(
           path: ':id',
-          builder: (context, state) => WorkshopDetailScreen(
+          builder: (context, state) => WorkshopRecordPage(
             workshopId: state.pathParameters['id']!,
             initialTab: state.uri.queryParameters['tab'],
           ),

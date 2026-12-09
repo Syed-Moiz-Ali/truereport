@@ -1157,5 +1157,14 @@
   "membersTechniciansOne" : "{count} technicien",
   "membersTechniciansMany" : "{count} techniciens",
   "membersPendingOne" : "{count} en attente",
-  "membersPendingMany" : "{count} en attente"
+  "membersPendingMany" : "{count} en attente",
+  "workshopRecordOverview" : "Aperçu",
+  "workshopRecordStaff" : "Équipe",
+  "workshopRecordActivity" : "Activité",
+  "workshopAddAdministrator" : "Ajouter un administrateur",
+  "workshopRecordResetPassword" : "Réinitialiser le mot de passe",
+  "workshopRecordActivityEmpty" : "Aucune activité pour cet atelier.",
+  "workshopRecordNotFound" : "Atelier introuvable",
+  "workshopRecordAutoSync" : "Synchronisation automatique du catalogue",
+  "workshopRecordCopied" : "E-mail de contact copié"
 }

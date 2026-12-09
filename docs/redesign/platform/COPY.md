@@ -58,3 +58,12 @@
 | `membersTechniciansMany` | `{count} technicians` | `{count} فنيين` | `{count} técnicos` | `{count} techniciens` |
 | `membersPendingOne` | `{count} pending` | `{count} قيد الانتظار` | `{count} pendiente` | `{count} en attente` |
 | `membersPendingMany` | `{count} pending` | `{count} قيد الانتظار` | `{count} pendientes` | `{count} en attente` |
+| `workshopRecordOverview` | `Overview` | `نظرة عامة` | `Resumen` | `Aperçu` |
+| `workshopRecordStaff` | `Staff` | `الفريق` | `Personal` | `Équipe` |
+| `workshopRecordActivity` | `Activity` | `النشاط` | `Actividad` | `Activité` |
+| `workshopAddAdministrator` | `Add administrator` | `إضافة مدير` | `Añadir administrador` | `Ajouter un administrateur` |
+| `workshopRecordResetPassword` | `Reset password` | `إعادة تعيين كلمة المرور` | `Restablecer contraseña` | `Réinitialiser le mot de passe` |
+| `workshopRecordActivityEmpty` | `No workshop activity yet.` | `لا يوجد نشاط للورشة بعد.` | `Sin actividad del taller todavía.` | `Aucune activité pour cet atelier.` |
+| `workshopRecordNotFound` | `Workshop not found` | `الورشة غير موجودة` | `Taller no encontrado` | `Atelier introuvable` |
+| `workshopRecordAutoSync` | `Auto-sync master catalog` | `مزامنة تلقائية للدليل الرئيسي` | `Sincronización automática del catálogo` | `Synchronisation automatique du catalogue` |
+| `workshopRecordCopied` | `Contact email copied` | `تم نسخ بريد التواصل` | `Correo de contacto copiado` | `E-mail de contact copié` |

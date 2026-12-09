@@ -77,3 +77,10 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
   - One composition (`WorkshopFormPage`) inside `PtShell`. Edit exposes `name` + `contactEmail` only (`updateWorkshop`); create adds `temporaryPassword` + `confirmPassword` (`registerWorkshop` + `createUser` with `role: 'WORKSHOP_ADMIN'`).
   - **Partial-create rule**: If `registerWorkshop` succeeds but `createUser` fails, the form never navigates away or pretends success. It renders a blocking `PtBanner` (`"Workshop created — administrator not added"`) with `"Add administrator"` (`-> /workshops/{id}?tab=staff`) and `"Continue"` (`-> /workshops/{id}`).
 
+## 8. Workshop Record (`WorkshopRecordPage`, `workshop_record_sheets.dart`)
+- **Route & tabs (`/workshops/:id?tab=overview|staff|activity`)**: `PtSegmented` tabs seed from `?tab=` and sync via `context.replace`.
+- **Header anatomy**: Back button (`-> /workshops`), workshop name, served status `PtPill`, LTR-isolated truncated contact email with copy action, `Edit` (`PtButtonVariant.tonal` -> `/workshops/{id}/edit`), and `Deactivate` (`PtButtonVariant.danger`) or `Reactivate` (`PtButtonVariant.primary`). One primary action per screen.
+- **Overview tab**: Counts band (admins / technicians / pending invitations), facts card (branch, contact email, status, initial template, auto-sync master catalog), and people groups for admins and technicians with per-group empty states.
+- **Staff tab ("Add administrator" rule)**: The creation action is labelled `"Add administrator"` because `createUser` creates `role: 'WORKSHOP_ADMIN'` (never a technician). Staff rows show initials avatar, name, masked/LTR email, role pill, served status pill, `Reset password` (`PtSheet` with `password_policy.dart`), and `Disable`/`Reactivate` (required reason `PtSheet`).
+- **Activity tab**: Reads `auditEventsProvider` filtered to the workshop, mapping action codes through `workshop_activity.dart` (`auditActionLabel`), actor role, and relative time (tooltip shows localized timestamp). Never renders raw action codes.
+

@@ -3478,4 +3478,31 @@ abstract final class PlatformAdminKeys {
   static const membersPendingMany = UiMessageKey.platformAdmin(
     'membersPendingMany',
   );
+  static const workshopRecordOverview = UiMessageKey.platformAdmin(
+    'workshopRecordOverview',
+  );
+  static const workshopRecordStaff = UiMessageKey.platformAdmin(
+    'workshopRecordStaff',
+  );
+  static const workshopRecordActivity = UiMessageKey.platformAdmin(
+    'workshopRecordActivity',
+  );
+  static const workshopAddAdministrator = UiMessageKey.platformAdmin(
+    'workshopAddAdministrator',
+  );
+  static const workshopRecordResetPassword = UiMessageKey.platformAdmin(
+    'workshopRecordResetPassword',
+  );
+  static const workshopRecordActivityEmpty = UiMessageKey.platformAdmin(
+    'workshopRecordActivityEmpty',
+  );
+  static const workshopRecordNotFound = UiMessageKey.platformAdmin(
+    'workshopRecordNotFound',
+  );
+  static const workshopRecordAutoSync = UiMessageKey.platformAdmin(
+    'workshopRecordAutoSync',
+  );
+  static const workshopRecordCopied = UiMessageKey.platformAdmin(
+    'workshopRecordCopied',
+  );
 }

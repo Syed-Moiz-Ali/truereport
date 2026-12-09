@@ -15,7 +15,6 @@ const Map<String, int> rawColorAllowlist = <String, int>{
   'lib/src/features/master_library/master_library_screen.dart': 2,
   'lib/src/features/reference/reference_rows.dart': 1,
   'lib/src/features/settings/settings_tokens.dart': 20,
-  'lib/src/features/workshops/atlas/atlas_ui.dart': 8,
   'lib/src/platform_theme.dart': 11,
 };
 

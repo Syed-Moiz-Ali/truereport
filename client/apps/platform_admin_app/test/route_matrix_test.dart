@@ -17,7 +17,7 @@ import 'package:platform_admin_app/src/features/master_library/option_sets_scree
 import 'package:platform_admin_app/src/features/settings/platform_profile_screen.dart';
 import 'package:platform_admin_app/src/features/templates/template_builder_screen.dart';
 import 'package:platform_admin_app/src/features/templates/templates_screen.dart';
-import 'package:platform_admin_app/src/features/workshops/workshop_detail_screen.dart';
+import 'package:platform_admin_app/src/features/workshops/workshop_record_page.dart';
 import 'package:platform_admin_app/src/features/workshops/workshop_form.dart';
 import 'package:platform_admin_app/src/features/workshops/workshops_screen.dart';
 import 'package:platform_admin_app/src/platform_api.dart';
@@ -83,7 +83,7 @@ void main() {
       '/workshops': find.byType(WorkshopsScreen),
       '/workshops/new': find.byType(WorkshopFormPage),
       '/workshops/ws-1/edit': find.byType(WorkshopFormPage),
-      '/workshops/ws-1': find.byType(WorkshopDetailScreen),
+      '/workshops/ws-1': find.byType(WorkshopRecordPage),
       '/checklist/items': find.byType(MasterLibraryScreen),
       '/checklist/items/new': find.byType(MasterItemEditorScreen),
       '/checklist/items/item-1/edit': find.byType(MasterItemEditorScreen),

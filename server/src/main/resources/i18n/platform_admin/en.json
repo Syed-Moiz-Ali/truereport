@@ -1237,5 +1237,14 @@
   "membersTechniciansOne": "{count} technician",
   "membersTechniciansMany": "{count} technicians",
   "membersPendingOne": "{count} pending",
-  "membersPendingMany": "{count} pending"
+  "membersPendingMany": "{count} pending",
+  "workshopRecordOverview": "Overview",
+  "workshopRecordStaff": "Staff",
+  "workshopRecordActivity": "Activity",
+  "workshopAddAdministrator": "Add administrator",
+  "workshopRecordResetPassword": "Reset password",
+  "workshopRecordActivityEmpty": "No workshop activity yet.",
+  "workshopRecordNotFound": "Workshop not found",
+  "workshopRecordAutoSync": "Auto-sync master catalog",
+  "workshopRecordCopied": "Contact email copied"
 }

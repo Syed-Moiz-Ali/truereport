@@ -1219,5 +1219,14 @@
   "membersTechniciansOne": "{count} فني",
   "membersTechniciansMany": "{count} فنيين",
   "membersPendingOne": "{count} قيد الانتظار",
-  "membersPendingMany": "{count} قيد الانتظار"
+  "membersPendingMany": "{count} قيد الانتظار",
+  "workshopRecordOverview": "نظرة عامة",
+  "workshopRecordStaff": "الفريق",
+  "workshopRecordActivity": "النشاط",
+  "workshopAddAdministrator": "إضافة مدير",
+  "workshopRecordResetPassword": "إعادة تعيين كلمة المرور",
+  "workshopRecordActivityEmpty": "لا يوجد نشاط للورشة بعد.",
+  "workshopRecordNotFound": "الورشة غير موجودة",
+  "workshopRecordAutoSync": "مزامنة تلقائية للدليل الرئيسي",
+  "workshopRecordCopied": "تم نسخ بريد التواصل"
 }
