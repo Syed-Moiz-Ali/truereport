@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:platform_admin_app/main.dart';
+
+/// Pumps [child] inside a real-font [MaterialApp] with [platformTheme()],
+/// [UiStringsScope], [ProviderScope], fixed DPR (1.0), [size], [locale], and
+/// [textScale].
+Future<void> pumpShot(
+  WidgetTester tester, {
+  required Widget child,
+  Size size = const Size(1440, 900),
+  Locale locale = const Locale('en'),
+  double textScale = 1.0,
+  List<Override> overrides = const <Override>[],
+  Map<String, String>? messages,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+
+  final strings = messages == null
+      ? UiStrings.fromRemoteEnglish()
+      : UiStrings.fromMessages(messages);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: overrides,
+      child: UiStringsScope(
+        strings: strings,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: platformTheme(),
+          locale: locale,
+          supportedLocales: const <Locale>[
+            Locale('en'),
+            Locale('ar'),
+            Locale('es'),
+            Locale('fr'),
+          ],
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          builder: (context, inner) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            child: inner ?? const SizedBox.shrink(),
+          ),
+          home: child,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Asserts that the root widget matches [golden] via [matchesGoldenFile].
+Future<void> expectShot(WidgetTester tester, String golden) async {
+  await expectLater(find.byType(MaterialApp), matchesGoldenFile(golden));
+}

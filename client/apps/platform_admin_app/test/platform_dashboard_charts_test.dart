@@ -5,6 +5,9 @@ import 'package:platform_admin_app/src/features/dashboard/platform_charts.dart';
 import 'package:platform_admin_app/src/features/dashboard/platform_quality_charts.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
 
+import 'support/overrides.dart';
+import 'support/shot.dart';
+
 void main() {
   test('PlatformDashboard.fromJson parses turnaround, quality grades, deltas, and topTemplates', () {
     final dash = PlatformDashboard.fromJson(<String, dynamic>{
@@ -152,40 +155,39 @@ void main() {
       activity: [],
     );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) {
-            final strings = UiStrings.of(context);
-            return Scaffold(
-              body: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    PlatformFlowCard(
-                      data: dash,
-                      days: 14,
-                      onDaysChanged: (_) {},
-                      refreshing: false,
-                      strings: strings,
-                    ),
-                    PlatformQualityCard(
-                      quality: dash.quality,
-                      turnaround: dash.turnaround,
-                      days: 14,
-                    ),
-                    PlatformTopTemplatesCard(
-                      templates: dash.topTemplates,
-                      days: 14,
-                    ),
-                  ],
-                ),
+    await pumpShot(
+      tester,
+      overrides: platformBaseOverrides(),
+      child: Builder(
+        builder: (context) {
+          final strings = UiStrings.of(context);
+          return Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: [
+                  PlatformFlowCard(
+                    data: dash,
+                    days: 14,
+                    onDaysChanged: (_) {},
+                    refreshing: false,
+                    strings: strings,
+                  ),
+                  PlatformQualityCard(
+                    quality: dash.quality,
+                    turnaround: dash.turnaround,
+                    days: 14,
+                  ),
+                  PlatformTopTemplatesCard(
+                    templates: dash.topTemplates,
+                    days: 14,
+                  ),
+                ],
               ),
-            );
-          },
-        ),
+            ),
+          );
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.text('Quality & Turnaround'), findsOneWidget);
     expect(find.text('87'), findsOneWidget);

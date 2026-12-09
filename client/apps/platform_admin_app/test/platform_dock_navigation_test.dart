@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:platform_admin_app/main.dart';
 import 'package:platform_admin_app/src/components/shell/platform_dock.dart';
-import 'package:platform_admin_app/src/platform_providers.dart';
+
+import 'support/overrides.dart';
 
 void main() {
   testWidgets(
@@ -32,14 +34,17 @@ void main() {
 
       await tester.pumpWidget(
         ProviderScope(
-          overrides: [
-            uiStringsProvider.overrideWithValue(
-              UiStrings.fromMessages(const {}),
+          overrides: platformBaseOverrides(),
+          child: UiStringsScope(
+            strings: UiStrings.fromRemoteEnglish(),
+            child: MaterialApp.router(
+              theme: platformTheme(),
+              routerConfig: router,
             ),
-          ],
-          child: MaterialApp.router(routerConfig: router),
+          ),
         ),
       );
+      await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('nav-workshops')));
       await tester.pumpAndSettle();

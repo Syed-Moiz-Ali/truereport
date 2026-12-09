@@ -19,6 +19,8 @@ Future<void> main() async {
   await Future.wait([
     initializeDateFormatting('en'),
     initializeDateFormatting('ar'),
+    initializeDateFormatting('es'),
+    initializeDateFormatting('fr'),
   ]);
   configureWebUrlStrategy();
   final uiMessageStore = await createPlatformUiMessageStore();
@@ -49,7 +51,7 @@ class PlatformAdminApp extends ConsumerWidget {
       child: MaterialApp.router(
         onGenerateTitle: (_) => title,
         debugShowCheckedModeBanner: false,
-        theme: _platformTheme(),
+        theme: platformTheme(),
         locale: locale,
         supportedLocales: supportedLocales,
         localizationsDelegates: const [
@@ -75,7 +77,7 @@ class PlatformAdminApp extends ConsumerWidget {
   }
 }
 
-ThemeData _platformTheme() {
+ThemeData platformTheme() {
   final base = AppTheme.light;
   return base.copyWith(
     dialogTheme: DialogThemeData(

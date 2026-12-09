@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:platform_admin_app/src/features/workshops/atlas/workshop_grid_view.dart';
 import 'package:platform_admin_app/src/platform_models.dart';
+
+import 'support/overrides.dart';
+import 'support/shot.dart';
 
 void main() {
   testWidgets('WorkshopGrid renders cards with staff counts, sync badge, and quick actions', (
@@ -59,30 +61,27 @@ void main() {
       autoSyncMasterCatalog: true,
     );
 
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) {
-              final strings = UiStrings.of(context);
-              return Scaffold(
-                body: SingleChildScrollView(
-                  child: WorkshopGrid(
-                    columns: 2,
-                    workshops: const [workshop],
-                    strings: strings,
-                    onOpen: (_) => opened = true,
-                    onEdit: (_) => edited = true,
-                    onToggleStatus: (_) => toggled = true,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+    await pumpShot(
+      tester,
+      overrides: platformBaseOverrides(),
+      child: Builder(
+        builder: (context) {
+          final strings = UiStrings.of(context);
+          return Scaffold(
+            body: SingleChildScrollView(
+              child: WorkshopGrid(
+                columns: 2,
+                workshops: const [workshop],
+                strings: strings,
+                onOpen: (_) => opened = true,
+                onEdit: (_) => edited = true,
+                onToggleStatus: (_) => toggled = true,
+              ),
+            ),
+          );
+        },
       ),
     );
-    await tester.pumpAndSettle();
 
     expect(find.text('Apex Motors Dubai'), findsOneWidget);
     expect(find.text('Al Quoz Branch'), findsOneWidget);

@@ -252,13 +252,6 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
-final platformRouter = GoRouter(
-  initialLocation: '/signin',
-  errorBuilder: (context, state) =>
-      _PlatformNotFoundPage(location: state.uri.path),
-  routes: _buildRoutes(),
-);
-
 /// QB-6 404: unknown platform route with a way home.
 class _PlatformNotFoundPage extends StatelessWidget {
   const _PlatformNotFoundPage({required this.location});

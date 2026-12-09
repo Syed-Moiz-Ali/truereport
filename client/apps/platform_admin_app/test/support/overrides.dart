@@ -1,0 +1,797 @@
+import 'package:auth/auth.dart';
+import 'package:domain/domain.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:platform_admin_app/src/components/platform_shell.dart';
+import 'package:platform_admin_app/src/features/localization/translation_review_models.dart';
+import 'package:platform_admin_app/src/features/localization/translation_review_providers.dart';
+import 'package:platform_admin_app/src/platform_catalogue_models.dart';
+import 'package:platform_admin_app/src/platform_config_models.dart';
+import 'package:platform_admin_app/src/platform_dashboard_models.dart';
+import 'package:platform_admin_app/src/platform_models.dart';
+import 'package:platform_admin_app/src/platform_providers.dart';
+import 'package:reference_data/reference_data.dart';
+
+import 'shot.dart';
+
+class TestPlatformAuthController extends AuthController {
+  TestPlatformAuthController([this._session = fixturePlatformSession]);
+
+  final Session? _session;
+
+  @override
+  Future<Session?> build() async => _session;
+
+  @override
+  Future<void> signOut() async {
+    state = const AsyncValue<Session?>.data(null);
+  }
+}
+
+const Session fixturePlatformSession = Session(
+  accessToken: 'test-token',
+  refreshToken: 'test-refresh',
+  user: User(
+    id: 'platform-admin-1',
+    email: 'platform.admin@truereport.test',
+    displayName: 'Amina Al Mansoor',
+    platformAdmin: true,
+    totpEnabled: false,
+  ),
+  memberships: <Membership>[],
+);
+
+final UiMessageManifest fixtureUiManifest = UiMessageManifest.fromJson(
+  const <String, dynamic>{
+    'defaultLanguage': 'en',
+    'namespaceVersions': <String, int>{'platform_admin': 1, 'common': 1},
+    'languages': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'code': 'en',
+        'name': 'English',
+        'nativeName': 'English',
+        'direction': 'LTR',
+      },
+      <String, dynamic>{
+        'code': 'ar',
+        'name': 'Arabic',
+        'nativeName': 'العربية',
+        'direction': 'RTL',
+      },
+      <String, dynamic>{
+        'code': 'es',
+        'name': 'Spanish',
+        'nativeName': 'Español',
+        'direction': 'LTR',
+      },
+      <String, dynamic>{
+        'code': 'fr',
+        'name': 'French',
+        'nativeName': 'Français',
+        'direction': 'LTR',
+      },
+    ],
+  },
+);
+
+const List<ReferenceRecord> fixtureWorkshopStatuses = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'ACTIVE',
+    labelKey: 'statusActive',
+    tone: 'success',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'DISABLED',
+    labelKey: 'statusDisabled',
+    tone: 'danger',
+    order: 2,
+  ),
+];
+
+const List<ReferenceRecord> fixtureChecklistStatuses = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'DRAFT',
+    labelKey: 'statusDraft',
+    tone: 'neutral',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'PUBLISHED',
+    labelKey: 'statusPublished',
+    tone: 'success',
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'RETIRED',
+    labelKey: 'statusRetired',
+    tone: 'danger',
+    order: 3,
+  ),
+];
+
+const List<ReferenceRecord> fixtureHealthStatuses = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'OK',
+    labelKey: 'statusHealthy',
+    tone: 'success',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'WARNING',
+    labelKey: 'statusWarning',
+    tone: 'warning',
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'ERROR',
+    labelKey: 'statusError',
+    tone: 'danger',
+    order: 3,
+  ),
+];
+
+const List<ReferenceRecord> fixtureDocumentTypeStatuses = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'ACTIVE',
+    labelKey: 'statusActive',
+    tone: 'success',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'RETIRED',
+    labelKey: 'statusRetired',
+    tone: 'neutral',
+    order: 2,
+  ),
+];
+
+const List<ReferenceRecord> fixtureResultEnums = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'PASS',
+    labelKey: 'resultPass',
+    tone: 'success',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'ATTENTION',
+    labelKey: 'resultAttention',
+    tone: 'warning',
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'DEFECT',
+    labelKey: 'resultDefect',
+    tone: 'danger',
+    order: 3,
+  ),
+];
+
+const List<ReferenceRecord> fixtureEvidenceTypeEnums = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'PHOTO',
+    labelKey: 'evidencePhoto',
+    tone: 'info',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'VIDEO',
+    labelKey: 'evidenceVideo',
+    tone: 'info',
+    order: 2,
+  ),
+];
+
+const List<ReferenceRecord> fixtureInputTypeEnums = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'PASS_FAIL',
+    labelKey: 'inputPassFail',
+    tone: 'neutral',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'MEASUREMENT',
+    labelKey: 'inputMeasurement',
+    tone: 'neutral',
+    order: 2,
+  ),
+];
+
+const List<ReferenceRecord> fixtureMeasurementDirectionEnums =
+    <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'HIGHER_IS_BETTER',
+    labelKey: 'directionHigherIsBetter',
+    tone: 'neutral',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'LOWER_IS_BETTER',
+    labelKey: 'directionLowerIsBetter',
+    tone: 'neutral',
+    order: 2,
+  ),
+];
+
+const List<ReferenceRecord> fixtureContentTypeEnums = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'CATEGORY',
+    labelKey: 'contentCategory',
+    tone: 'neutral',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'ITEM',
+    labelKey: 'contentItem',
+    tone: 'neutral',
+    order: 2,
+  ),
+];
+
+List<Override> platformBaseOverrides({
+  Session? session = fixturePlatformSession,
+  List<Override> extra = const <Override>[],
+}) {
+  return <Override>[
+    authControllerProvider.overrideWith(
+      () => TestPlatformAuthController(session),
+    ),
+    uiStringsProvider.overrideWithValue(UiStrings.fromRemoteEnglish()),
+    platformUiReadyProvider.overrideWithValue(true),
+    platformUiManifestProvider.overrideWithValue(fixtureUiManifest),
+    platformUiDefaultLanguageProvider.overrideWithValue('en'),
+    statusesProvider.overrideWith((ref, domain) async {
+      switch (domain) {
+        case 'workshop':
+          return fixtureWorkshopStatuses;
+        case 'checklist':
+          return fixtureChecklistStatuses;
+        case 'health':
+          return fixtureHealthStatuses;
+        case 'document-type':
+        case 'documentType':
+          return fixtureDocumentTypeStatuses;
+        default:
+          return const <ReferenceRecord>[];
+      }
+    }),
+    enumsProvider.overrideWith((ref, code) async {
+      switch (code) {
+        case 'result':
+          return fixtureResultEnums;
+        case 'evidence-type':
+          return fixtureEvidenceTypeEnums;
+        case 'input-type':
+        case 'input_type':
+          return fixtureInputTypeEnums;
+        case 'measurement-direction':
+        case 'measurement_direction':
+          return fixtureMeasurementDirectionEnums;
+        case 'content-type':
+        case 'content_type':
+          return fixtureContentTypeEnums;
+        default:
+          return const <ReferenceRecord>[];
+      }
+    }),
+    ...extra,
+  ];
+}
+
+/// Mounts [child] inside [PlatformShell] at [route] using [pumpShot].
+Future<void> mountInShell(
+  WidgetTester tester, {
+  required String route,
+  required Widget child,
+  Size size = const Size(1440, 900),
+  Locale locale = const Locale('en'),
+  double textScale = 1.0,
+  List<Override> overrides = const <Override>[],
+  bool showStrip = true,
+  bool showSearch = true,
+}) {
+  return pumpShot(
+    tester,
+    size: size,
+    locale: locale,
+    textScale: textScale,
+    overrides: platformBaseOverrides(extra: overrides),
+    child: PlatformShell(
+      currentRoute: route,
+      showStrip: showStrip,
+      showSearch: showSearch,
+      child: child,
+    ),
+  );
+}
+
+final HierarchyWorkshop fixtureWorkshop = HierarchyWorkshop.fromJson(
+  const <String, dynamic>{
+    'id': 'ws-1',
+    'name': 'Al Rashid Motors',
+    'branchName': 'Dubai Al Quoz',
+    'status': 'ACTIVE',
+    'memberCount': 4,
+    'contactEmail': 'ops@alrashid.ae',
+    'autoSyncMasterCatalog': true,
+    'admins': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'userId': 'u-admin-1',
+        'displayName': 'Nora Al Mansoor',
+        'email': 'nora@alrashid.ae',
+        'emailMasked': 'n***@alrashid.ae',
+        'role': 'WORKSHOP_ADMIN',
+        'status': 'ACTIVE',
+        'workshopId': 'ws-1',
+        'primary': true,
+      },
+    ],
+    'technicians': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'userId': 'u-tech-1',
+        'displayName': 'Tariq Hassan',
+        'email': 'tariq@alrashid.ae',
+        'emailMasked': 't***@alrashid.ae',
+        'role': 'TECHNICIAN',
+        'status': 'ACTIVE',
+        'workshopId': 'ws-1',
+        'primary': false,
+      },
+    ],
+    'pendingInvitations': <Map<String, dynamic>>[],
+  },
+);
+
+final HierarchyResponse fixtureHierarchy = HierarchyResponse(
+  workshops: <HierarchyWorkshop>[
+    fixtureWorkshop,
+    HierarchyWorkshop.fromJson(const <String, dynamic>{
+      'id': 'ws-2',
+      'name': 'Gulf Star Auto',
+      'branchName': 'Abu Dhabi Mussafah',
+      'status': 'DISABLED',
+      'memberCount': 2,
+      'contactEmail': 'info@gulfstar.ae',
+      'autoSyncMasterCatalog': false,
+      'admins': <Map<String, dynamic>>[],
+      'technicians': <Map<String, dynamic>>[],
+      'pendingInvitations': <Map<String, dynamic>>[],
+    }),
+  ],
+  totalWorkshops: 2,
+  totalAccounts: 6,
+);
+
+final PlatformDashboard fixtureDashboard = PlatformDashboard.fromJson(
+  const <String, dynamic>{
+    'days': 14,
+    'generatedAt': '2026-12-03T07:00:00Z',
+    'today': <String, dynamic>{
+      'date': '2026-12-03',
+      'created': 8,
+      'published': 6,
+    },
+    'previousCreated': 22,
+    'previousPublished': 18,
+    'trend': <Map<String, dynamic>>[
+      <String, dynamic>{'date': '2026-12-01', 'created': 4, 'published': 3},
+      <String, dynamic>{'date': '2026-12-02', 'created': 6, 'published': 5},
+      <String, dynamic>{'date': '2026-12-03', 'created': 8, 'published': 6},
+    ],
+    'turnaround': <String, dynamic>{'averageMinutes': 135, 'sampleSize': 14},
+    'quality': <String, dynamic>{
+      'averageScore': 86,
+      'scoredJobs': 14,
+      'safetyCappedJobs': 2,
+      'grades': <Map<String, dynamic>>[
+        <String, dynamic>{'grade': 'A', 'count': 7},
+        <String, dynamic>{'grade': 'B', 'count': 5},
+        <String, dynamic>{'grade': 'C', 'count': 2},
+      ],
+    },
+    'workshops': <String, dynamic>{
+      'total': 12,
+      'active': 10,
+      'disabled': 2,
+      'createdInRange': 2,
+      'top': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'workshopId': 'ws-1',
+          'name': 'Al Rashid Motors',
+          'jobs': 18,
+          'published': 14,
+        },
+      ],
+    },
+    'staff': <String, dynamic>{
+      'admins': 14,
+      'technicians': 42,
+      'createdInRange': 4,
+    },
+    'jobs': <String, dynamic>{
+      'total': 120,
+      'active': 18,
+      'pendingReview': 5,
+      'published': 97,
+      'publishedInRange': 24,
+      'byStatus': <String, dynamic>{
+        'PUBLISHED': 97,
+        'PENDING_REVIEW': 5,
+        'IN_PROGRESS': 18,
+      },
+    },
+    'config': <String, dynamic>{
+      'templates': 4,
+      'templateVersions': 7,
+      'categories': 10,
+      'items': 68,
+      'languagesLive': 2,
+      'languagesTranslating': 1,
+      'languagesReview': 1,
+      'languagesDraft': 0,
+    },
+    'reports': <String, dynamic>{
+      'versions': 97,
+      'published': 97,
+      'documents': 97,
+      'readyDocuments': 95,
+      'failedDocuments': 2,
+      'exportBytes': 524288,
+      'activeLinks': 61,
+      'revokedLinks': 3,
+    },
+    'topTemplates': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'templateId': 'tpl-1',
+        'name': '50-Point Pre-Purchase',
+        'jobs': 18,
+        'published': 14,
+      },
+    ],
+    'activity': <Map<String, dynamic>>[],
+  },
+);
+
+final List<PlatformCategory> fixtureCategories = <PlatformCategory>[
+  PlatformCategory.fromJson(const <String, dynamic>{
+    'id': 'cat-1',
+    'code': 'ENGINE_BAY',
+    'name': 'Engine & Drivetrain',
+    'description': 'Core powertrain and fluid checks',
+    'sortOrder': 1,
+    'active': true,
+    'itemCount': 2,
+  }),
+  PlatformCategory.fromJson(const <String, dynamic>{
+    'id': 'cat-2',
+    'code': 'BRAKES_SUSPENSION',
+    'name': 'Brakes & Suspension',
+    'description': 'Pads, rotors, dampers and alignment',
+    'sortOrder': 2,
+    'active': true,
+    'itemCount': 1,
+  }),
+];
+
+final List<PlatformItem> fixtureItems = <PlatformItem>[
+  PlatformItem.fromJson(const <String, dynamic>{
+    'id': 'item-1',
+    'stableCode': 'ENG-OIL-LEAK',
+    'categoryId': 'cat-1',
+    'categoryName': 'Engine & Drivetrain',
+    'label': 'Engine oil leak check',
+    'status': 'PUBLISHED',
+    'versionNo': 2,
+    'safetyCritical': true,
+    'inputType': 'PASS_FAIL',
+    'evidenceRequirement': 'REQUIRED',
+  }),
+  PlatformItem.fromJson(const <String, dynamic>{
+    'id': 'item-2',
+    'stableCode': 'BRK-PAD-DEPTH',
+    'categoryId': 'cat-2',
+    'categoryName': 'Brakes & Suspension',
+    'label': 'Front brake pad thickness',
+    'status': 'DRAFT',
+    'versionNo': 1,
+    'safetyCritical': false,
+    'inputType': 'MEASUREMENT',
+    'evidenceRequirement': 'OPTIONAL',
+  }),
+];
+
+final PlatformItemDetail fixtureItemDetail = PlatformItemDetail.fromJson(
+  const <String, dynamic>{
+    'id': 'item-1',
+    'stableCode': 'ENG-OIL-LEAK',
+    'categoryId': 'cat-1',
+    'categoryName': 'Engine & Drivetrain',
+    'label': 'Engine oil leak check',
+    'status': 'PUBLISHED',
+    'currentVersionNo': 2,
+    'versions': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'iv-2',
+        'versionNo': 2,
+        'status': 'PUBLISHED',
+        'label': 'Engine oil leak check',
+        'instruction': 'Inspect valve cover, oil pan and main seals.',
+        'safetyCritical': true,
+        'translations': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'lang': 'en',
+            'label': 'Engine oil leak check',
+            'instruction': 'Inspect valve cover, oil pan and main seals.',
+          },
+        ],
+      },
+    ],
+  },
+);
+
+final ItemConfig fixtureItemConfig = ItemConfig.fromJson(
+  const <String, dynamic>{
+    'itemId': 'item-1',
+    'versionId': 'iv-2',
+    'inputType': 'PASS_FAIL',
+    'evidenceRequirement': 'REQUIRED',
+    'minPhotos': 1,
+  },
+);
+
+final List<OptionSet> fixtureOptionSets = <OptionSet>[
+  OptionSet.fromJson(const <String, dynamic>{
+    'id': 'os-1',
+    'code': 'STANDARD_PASS_FAIL',
+    'name': 'Standard Pass / Attention / Defect',
+    'status': 'ACTIVE',
+    'values': <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'ov-1', 'code': 'PASS', 'label': 'Pass'},
+      <String, dynamic>{
+        'id': 'ov-2',
+        'code': 'ATTENTION',
+        'label': 'Attention',
+      },
+      <String, dynamic>{'id': 'ov-3', 'code': 'DEFECT', 'label': 'Defect'},
+    ],
+  }),
+];
+
+final List<PlatformTemplateSummary> fixtureTemplates =
+    <PlatformTemplateSummary>[
+      PlatformTemplateSummary.fromJson(const <String, dynamic>{
+        'id': 'tpl-1',
+        'code': 'PRE-PURCHASE-50',
+        'name': '50-Point Pre-Purchase',
+        'description': 'Full diagnostic and safety inspection',
+        'status': 'ACTIVE',
+        'currentPublishedVersionId': 'tv-1',
+        'versionCount': 1,
+        'currentVersionNo': 1,
+        'versions': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 'tv-1',
+            'versionNo': 1,
+            'status': 'PUBLISHED',
+            'publishedAt': '2026-11-15T10:00:00Z',
+          },
+        ],
+        'categories': <Map<String, dynamic>>[],
+      }),
+    ];
+
+final PlatformTemplateVersion fixtureTemplateVersion =
+    PlatformTemplateVersion.fromJson(const <String, dynamic>{
+      'id': 'tv-1',
+      'templateId': 'tpl-1',
+      'versionNo': 1,
+      'status': 'PUBLISHED',
+      'categoryCount': 1,
+      'itemCount': 1,
+      'categories': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'categoryId': 'cat-1',
+          'code': 'ENGINE_BAY',
+          'name': 'Engine & Drivetrain',
+          'sortOrder': 1,
+          'items': <Map<String, dynamic>>[
+            <String, dynamic>{
+              'itemId': 'item-1',
+              'versionId': 'iv-2',
+              'stableCode': 'ENG-OIL-LEAK',
+              'label': 'Engine oil leak check',
+              'sortOrder': 1,
+            },
+          ],
+        },
+      ],
+    });
+
+final ConfigHealth fixtureConfigHealth = ConfigHealth.fromJson(
+  const <String, dynamic>{
+    'healthy': true,
+    'checks': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'code': 'PUBLISHED_ITEMS',
+        'status': 'OK',
+        'message': 'All active templates reference published item versions.',
+      },
+    ],
+  },
+);
+
+final List<PlatformLanguage> fixturePlatformLanguages = <PlatformLanguage>[
+  PlatformLanguage.fromJson(const <String, dynamic>{
+    'code': 'en',
+    'name': 'English',
+    'nativeName': 'English',
+    'direction': 'LTR',
+    'status': 'LIVE',
+    'active': true,
+    'isDefault': true,
+  }),
+  PlatformLanguage.fromJson(const <String, dynamic>{
+    'code': 'ar',
+    'name': 'Arabic',
+    'nativeName': 'العربية',
+    'direction': 'RTL',
+    'status': 'LIVE',
+    'active': true,
+    'isDefault': false,
+  }),
+];
+
+final List<LanguageCatalogEntry> fixtureLanguageCatalog =
+    <LanguageCatalogEntry>[
+      LanguageCatalogEntry.fromJson(const <String, dynamic>{
+        'code': 'es',
+        'name': 'Spanish',
+        'nativeName': 'Español',
+        'direction': 'LTR',
+      }),
+      LanguageCatalogEntry.fromJson(const <String, dynamic>{
+        'code': 'fr',
+        'name': 'French',
+        'nativeName': 'Français',
+        'direction': 'LTR',
+      }),
+    ];
+
+final TranslationCoverage fixtureTranslationCoverage =
+    TranslationCoverage.fromJson(const <String, dynamic>{
+      'languages': <Map<String, dynamic>>[],
+      'namespaces': <Map<String, dynamic>>[],
+    });
+
+final List<ReportDocumentType> fixtureDocumentTypes = <ReportDocumentType>[
+  ReportDocumentType.fromJson(const <String, dynamic>{
+    'id': 'doc-1',
+    'code': 'CUSTOMER_PDF',
+    'name': 'Customer Inspection PDF',
+    'status': 'ACTIVE',
+    'sortOrder': 1,
+  }),
+];
+
+final AuditEventPage fixtureAuditEventPage = AuditEventPage(
+  items: <PlatformAuditEvent>[
+    PlatformAuditEvent.fromJson(const <String, dynamic>{
+      'id': 'aud-1',
+      'action': 'WORKSHOP_CREATED',
+      'entityType': 'WORKSHOP',
+      'entityId': 'ws-1',
+      'actorRole': 'PLATFORM_ADMIN',
+      'occurredAt': '2026-12-03T09:30:00Z',
+      'reasonCode': 'ONBOARDING',
+      'metadataJson': '{"name":"Al Rashid Motors"}',
+    }),
+  ],
+  total: 1,
+  page: 0,
+  size: 25,
+);
+
+final List<TranslationReviewItem> fixtureTranslationReviewItems =
+    <TranslationReviewItem>[
+      TranslationReviewItem.fromJson(const <String, dynamic>{
+        'entityType': 'ITEM',
+        'entityId': 'item-1',
+        'field': 'label',
+        'lang': 'ar',
+        'body': 'فحص تسرب زيت المحرك',
+        'origin': 'MACHINE',
+        'status': 'PENDING_REVIEW',
+        'provider': 'GEMINI',
+        'sourceText': 'Engine oil leak check',
+        'safetyCritical': true,
+        'reviewNote': '',
+      }),
+    ];
+
+final TranslationReviewSummary fixtureTranslationReviewSummary =
+    TranslationReviewSummary.fromJson(const <String, dynamic>{
+      'lang': 'ar',
+      'states': <String, dynamic>{
+        'PENDING_REVIEW': 1,
+        'REVIEWED': 42,
+        'STALE': 0,
+      },
+      'safetyCriticalPendingReview': 1,
+      'safetyCriticalBlocked': 0,
+      'targets': 43,
+      'jobs': <String, dynamic>{'queued': 0, 'running': 0, 'failed': 0},
+    });
+
+/// Provider overrides for all screens in route matrix and baseline shots.
+List<Override> platformScreenOverrides({List<Override> extra = const []}) {
+  return platformBaseOverrides(
+    extra: <Override>[
+      hierarchyStateProvider.overrideWith((ref) async => fixtureHierarchy),
+      platformDashboardProvider.overrideWith(
+        (ref, days) async => fixtureDashboard,
+      ),
+      overviewProvider.overrideWith(
+        (ref) async => OverviewSummary.fromJson(const <String, dynamic>{}),
+      ),
+      categoriesProvider.overrideWith((ref) async => fixtureCategories),
+      itemsProvider.overrideWith((ref, query) async => fixtureItems),
+      itemDetailProvider.overrideWith((ref, id) async => fixtureItemDetail),
+      itemConfigProvider.overrideWith((ref, key) async => fixtureItemConfig),
+      optionSetsProvider.overrideWith((ref) async => fixtureOptionSets),
+      optionSetValuesProvider.overrideWith(
+        (ref, id) async => fixtureOptionSets.first.values,
+      ),
+      masterTemplatesProvider.overrideWith((ref) async => fixtureTemplates),
+      masterTemplateDetailProvider.overrideWith(
+        (ref, id) async => fixtureTemplates.first,
+      ),
+      masterTemplateVersionProvider.overrideWith(
+        (ref, key) async => fixtureTemplateVersion,
+      ),
+      impactProvider.overrideWith(
+        (ref, key) async => ImpactAnalysis.fromJson(const <String, dynamic>{}),
+      ),
+      configHealthProvider.overrideWith((ref) async => fixtureConfigHealth),
+      configReleasesProvider.overrideWith(
+        (ref) async => const <ConfigRelease>[],
+      ),
+      documentTypesProvider.overrideWith((ref) async => fixtureDocumentTypes),
+      platformLanguagesProvider.overrideWith(
+        (ref) async => fixturePlatformLanguages,
+      ),
+      languageCatalogProvider.overrideWith((ref) async => fixtureLanguageCatalog),
+      translationCoverageProvider.overrideWith(
+        (ref) async => fixtureTranslationCoverage,
+      ),
+      appCoverageProvider.overrideWith(
+        (ref, code) async => const <AppCoverageRow>[],
+      ),
+      readinessProvider.overrideWith(
+        (ref, code) async =>
+            LanguageReadiness.fromJson(<String, dynamic>{'code': code}),
+      ),
+      auditEventsProvider.overrideWith(
+        (ref) async => fixtureAuditEventPage.items,
+      ),
+      auditEventsPageProvider.overrideWith(
+        (ref, query) async => fixtureAuditEventPage,
+      ),
+      translationReviewLanguagesProvider.overrideWith(
+        (ref) async => fixturePlatformLanguages,
+      ),
+      translationReviewQueueProvider.overrideWith(
+        (ref, key) async => fixtureTranslationReviewItems,
+      ),
+      failedTranslationJobsProvider.overrideWith(
+        (ref, key) async => const <FailedTranslationJob>[],
+      ),
+      translationReviewSummaryProvider.overrideWith(
+        (ref, key) async => fixtureTranslationReviewSummary,
+      ),
+      ...extra,
+    ],
+  );
+}
