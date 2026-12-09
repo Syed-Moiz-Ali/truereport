@@ -316,22 +316,103 @@ void main() {
     await pumpShot(
       tester,
       size: const Size(1440, 900),
-      overrides: overrides(),
+      overrides: overrides(config: w4fBandsConfig),
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
     );
     await expectShot(tester, 'goldens/item_edit_bands.png');
   });
 
+  testWidgets('item_edit_bands_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    await expectShot(tester, 'goldens/item_edit_bands_390.png');
+  });
+
+  testWidgets('item_edit_bands_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    await expectShot(tester, 'goldens/item_edit_bands_390_rtl.png');
+  });
+
+  testWidgets('item_edit_bands_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    await expectShot(tester, 'goldens/item_edit_bands_390_200.png');
+  });
+
+  testWidgets('item_edit_bands_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    await expectShot(tester, 'goldens/item_edit_bands_1440.png');
+  });
+
+  testWidgets('item_edit_band_editor', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    await tester.tap(find.byKey(const Key('band-edit-0')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/item_edit_band_editor.png');
+  });
+
   testWidgets('item_edit_review', (tester) async {
     await pumpShot(
       tester,
       size: const Size(1440, 900),
-      overrides: overrides(),
+      overrides: overrides(config: w4fBandsConfig),
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'review'),
     );
     await expectShot(tester, 'goldens/item_edit_review.png');
+  });
+
+  testWidgets('item_edit_review_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'review'),
+    );
+    await expectShot(tester, 'goldens/item_edit_review_1440.png');
+  });
+
+  testWidgets('item_edit_basics_derived_standard', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4fBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'basics'),
+    );
+    await expectShot(tester, 'goldens/item_edit_basics_derived_standard.png');
   });
 
   testWidgets('item_edit_immutable', (tester) async {

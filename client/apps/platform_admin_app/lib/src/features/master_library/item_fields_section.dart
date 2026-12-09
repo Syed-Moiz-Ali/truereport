@@ -431,13 +431,57 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
           if (field.dependsOnFieldCode.isNotEmpty) ...[
             const SizedBox(height: 6),
             Text(
-              '${strings(PlatformAdminKeys.fieldIssueDependsOn)}: ${field.dependsOnFieldCode}${field.dependsOnValueCode.isNotEmpty ? ' = ${field.dependsOnValueCode}' : ''}',
+              _dependencySummary(
+                strings,
+                field,
+                languageCode: languageCode,
+                allSets: allSets,
+              ),
               style: type.meta,
             ),
           ],
         ],
       ),
     );
+  }
+
+  String _dependencySummary(
+    UiStrings strings,
+    IssueField field, {
+    required String languageCode,
+    required List<OptionSet> allSets,
+  }) {
+    final parent = _fields
+        .where((f) => f.fieldCode == field.dependsOnFieldCode)
+        .firstOrNull;
+    final parentLabel =
+        parent != null && parent.labelFor(languageCode).trim().isNotEmpty
+        ? parent.labelFor(languageCode).trim()
+        : referenceCodeLabel(strings, null, field.dependsOnFieldCode);
+
+    var valueLabel = '';
+    if (field.dependsOnValueCode.isNotEmpty) {
+      if (parent != null && parent.optionSetCode.isNotEmpty) {
+        final set = allSets
+            .where((s) => s.code == parent.optionSetCode)
+            .firstOrNull;
+        final opt = set?.values
+            .where((v) => v.code == field.dependsOnValueCode)
+            .firstOrNull;
+        if (opt != null) {
+          final localized = opt.labelFor(languageCode).trim();
+          valueLabel = localized.isNotEmpty
+              ? localized
+              : (opt.label.trim().isNotEmpty
+                    ? opt.label.trim()
+                    : referenceCodeLabel(strings, null, opt.code));
+        }
+      }
+      if (valueLabel.isEmpty) {
+        valueLabel = referenceCodeLabel(strings, null, field.dependsOnValueCode);
+      }
+    }
+    return '${strings(PlatformAdminKeys.fieldIssueDependsOn)}: $parentLabel${valueLabel.isNotEmpty ? ' = $valueLabel' : ''}';
   }
 }
 
@@ -546,6 +590,29 @@ class _IssueFieldEditorSheetState
         .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
         .map((v) => v.code)
         .toList(growable: false);
+  }
+
+  String _dependencyValueLabel(
+    UiStrings strings,
+    String parentCode,
+    String valueCode,
+    String languageCode,
+  ) {
+    final parent = widget.otherFields
+        .where((f) => f.fieldCode == parentCode)
+        .firstOrNull;
+    if (parent != null && parent.optionSetCode.isNotEmpty) {
+      final set = widget.allOptionSets
+          .where((s) => s.code == parent.optionSetCode)
+          .firstOrNull;
+      final opt = set?.values.where((v) => v.code == valueCode).firstOrNull;
+      if (opt != null) {
+        final localized = opt.labelFor(languageCode).trim();
+        if (localized.isNotEmpty) return localized;
+        if (opt.label.trim().isNotEmpty) return opt.label.trim();
+      }
+    }
+    return referenceCodeLabel(strings, null, valueCode);
   }
 
   void _submit(UiStrings strings) {
@@ -1073,7 +1140,14 @@ class _IssueFieldEditorSheetState
                             for (final val in depValues)
                               DropdownMenuItem<String>(
                                 value: val,
-                                child: Text(val),
+                                child: Text(
+                                  _dependencyValueLabel(
+                                    strings,
+                                    _dependsOnFieldCode,
+                                    val,
+                                    languageCode,
+                                  ),
+                                ),
                               ),
                           ],
                           onChanged: (v) =>

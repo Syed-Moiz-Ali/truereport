@@ -14,10 +14,10 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
+import 'item_bands_section.dart';
 import 'item_evidence_section.dart';
 import 'item_fields_section.dart';
 import 'item_parameter_pickers.dart';
-import 'master_item_editor_screen.dart';
 import 'master_item_error_messages.dart';
 
 /// Supported `?step=` slugs for [ItemEditPage].
@@ -69,7 +69,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
   final _contentKey = GlobalKey<_SourceContentSectionState>();
   final _evidenceKey = GlobalKey<EvidenceRulesSectionState>();
   final _issueFieldsKey = GlobalKey<IssueFieldsSectionState>();
-  final _bandsKey = GlobalKey<LegacyMeasurementBandsSectionState>();
+  final _bandsKey = GlobalKey<MeasurementBandsSectionState>();
 
   @override
   void initState() {
@@ -392,6 +392,13 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
               icon: Icons.add_rounded,
               onPressed: () => _issueFieldsKey.currentState?.addField(),
             );
+          } else if (_step == ItemEditStep.bands && editable) {
+            floatingAction = PtFloatingAction(
+              key: const Key('measurement-bands-add'),
+              label: strings(PlatformAdminKeys.buttonItemAdd),
+              icon: Icons.add_rounded,
+              onPressed: () => _bandsKey.currentState?.addBand(),
+            );
           } else if (editable && _step != ItemEditStep.review) {
             floatingAction = PtFloatingAction(
               key: const Key('item-edit-primary'),
@@ -693,6 +700,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             key: _basicsKey,
             item: detail.item,
             metadata: config.metadata,
+            bands: config.measurementBands,
             editable: editable,
             onSave: (metadata) => ref
                 .read(platformConfigActionsProvider)
@@ -769,17 +777,38 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(itemConfigProvider(key)),
           ),
-          data: (config) => LegacyMeasurementBandsSection(
+          data: (config) => MeasurementBandsSection(
             key: _bandsKey,
             bands: config.measurementBands,
+            issueFields: config.issueFields,
+            defaultUnit: config.metadata.measurementUnit,
             editable: editable,
-            onSave: (bands) => ref
-                .read(platformConfigActionsProvider)
-                .saveConfig(
-                  itemId: widget.itemId,
-                  versionId: version.id,
-                  measurementBands: bands,
-                ),
+            onSave: (bands) async {
+              final actions = ref.read(platformConfigActionsProvider);
+              await actions.saveConfig(
+                itemId: widget.itemId,
+                versionId: version.id,
+                measurementBands: bands,
+              );
+              final derived = deriveStandardSpec(bands);
+              if (derived != config.metadata.standardSpec) {
+                await actions.saveMetadata(
+                  widget.itemId,
+                  ItemMetadata(
+                    itemId: widget.itemId,
+                    measurementUnit: config.metadata.measurementUnit,
+                    sensorTool: config.metadata.sensorTool,
+                    standardSpec: derived,
+                    safetyCritical: config.metadata.safetyCritical,
+                    multiPoint: config.metadata.multiPoint,
+                    maxTyreAgeYears: config.metadata.maxTyreAgeYears,
+                    allowFreeTextNote: false,
+                    sortOrder: config.metadata.sortOrder,
+                    guideImageId: '',
+                  ),
+                );
+              }
+            },
           ),
         );
       case ItemEditStep.review:
@@ -814,73 +843,128 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
         retryLabel: strings(CommonKeys.buttonRetry),
         onRetry: () => ref.invalidate(itemConfigProvider(key)),
       ),
-      data: (config) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PtSurface(
-            key: const Key('item-edit-review-card'),
-            header: Text(
-              strings(PlatformAdminKeys.stepItemReview),
-              style: type.panelTitle,
+      data: (config) {
+        final derivedStandard = deriveStandardSpec(config.measurementBands);
+        final standardDisplay = derivedStandard.isNotEmpty
+            ? derivedStandard
+            : (config.metadata.standardSpec.trim().isNotEmpty
+                  ? config.metadata.standardSpec.trim()
+                  : '—');
+        final readyToPublish = _canPublishDraft(detail, draft);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PtSurface(
+              key: const Key('item-edit-review-card'),
+              header: Text(
+                strings(PlatformAdminKeys.stepItemReview),
+                style: type.panelTitle,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ReviewFact(
+                    key: const Key('item-edit-review-standard'),
+                    label: strings(PlatformAdminKeys.fieldItemStandardSpecEn),
+                    value: standardDisplay,
+                  ),
+                  const Divider(height: 16),
+                  _ReviewFact(
+                    label: strings(PlatformAdminKeys.sectionItemIssueFields),
+                    value: '${config.issueFields.length}',
+                  ),
+                  const Divider(height: 16),
+                  _ReviewFact(
+                    label: strings(PlatformAdminKeys.sectionItemEvidenceRules),
+                    value: '${config.evidenceRules.length}',
+                  ),
+                  const Divider(height: 16),
+                  _ReviewFact(
+                    label: strings(
+                      PlatformAdminKeys.sectionItemMeasurementBands,
+                    ),
+                    value: '${config.measurementBands.length}',
+                  ),
+                  const Divider(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings(PlatformAdminKeys.pageTranslationReviewTitle),
+                          style: type.meta,
+                        ),
+                      ),
+                      PtPill(
+                        key: const Key('item-edit-review-translations-status'),
+                        label: strings(
+                          PlatformAdminKeys.textNeedsTranslation,
+                        ),
+                        tone: PtTone.info,
+                        showDot: false,
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          strings(PlatformAdminKeys.buttonItemPublish),
+                          style: type.meta,
+                        ),
+                      ),
+                      PtPill(
+                        key: const Key('item-edit-review-readiness'),
+                        label: readyToPublish
+                            ? strings(
+                                PlatformAdminKeys
+                                    .checklistTemplatesReadinessReady,
+                              )
+                            : strings(
+                                PlatformAdminKeys
+                                    .checklistBuilderPublishBlockedTitle,
+                              ),
+                        tone: readyToPublish
+                            ? PtTone.success
+                            : PtTone.warning,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              alignment: WrapAlignment.end,
               children: [
-                _ReviewFact(
-                  label: strings(PlatformAdminKeys.fieldItemMeasurementUnit),
-                  value: config.metadata.measurementUnit.isEmpty
-                      ? '—'
-                      : config.metadata.measurementUnit,
+                PtButton(
+                  key: const Key('item-edit-review-translations'),
+                  label: strings(PlatformAdminKeys.textNeedsTranslation),
+                  variant: PtButtonVariant.tonal,
+                  onPressed: () =>
+                      _navigate('/configuration/translations?scope=ITEM'),
                 ),
-                const Divider(height: 16),
-                _ReviewFact(
-                  label: strings(PlatformAdminKeys.sectionItemIssueFields),
-                  value: '${config.issueFields.length}',
-                ),
-                const Divider(height: 16),
-                _ReviewFact(
-                  label: strings(PlatformAdminKeys.sectionItemEvidenceRules),
-                  value: '${config.evidenceRules.length}',
-                ),
-                const Divider(height: 16),
-                _ReviewFact(
-                  label: strings(PlatformAdminKeys.sectionItemMeasurementBands),
-                  value: '${config.measurementBands.length}',
-                ),
+                if (detail.item.status != 'RETIRED')
+                  PtButton(
+                    key: const Key('item-edit-retire'),
+                    label: strings(PlatformAdminKeys.buttonItemRetire),
+                    variant: PtButtonVariant.danger,
+                    busy: _retiring,
+                    onPressed: _retiring ? null : () => _retire(detail.item),
+                  ),
               ],
             ),
-          ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            alignment: WrapAlignment.end,
-            children: [
-              PtButton(
-                key: const Key('item-edit-review-translations'),
-                label: strings(PlatformAdminKeys.textNeedsTranslation),
-                variant: PtButtonVariant.tonal,
-                onPressed: () =>
-                    _navigate('/configuration/translations?scope=ITEM'),
-              ),
-              if (detail.item.status != 'RETIRED')
-                PtButton(
-                  key: const Key('item-edit-retire'),
-                  label: strings(PlatformAdminKeys.buttonItemRetire),
-                  variant: PtButtonVariant.danger,
-                  busy: _retiring,
-                  onPressed: _retiring ? null : () => _retire(detail.item),
-                ),
-            ],
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
 
 class _ReviewFact extends StatelessWidget {
-  const _ReviewFact({required this.label, required this.value});
+  const _ReviewFact({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
@@ -909,12 +993,14 @@ class _BasicsSection extends ConsumerStatefulWidget {
     super.key,
     required this.item,
     required this.metadata,
+    required this.bands,
     required this.editable,
     required this.onSave,
   });
 
   final PlatformItem item;
   final ItemMetadata metadata;
+  final List<MeasurementBand> bands;
   final bool editable;
   final Future<void> Function(ItemMetadata metadata) onSave;
 
@@ -923,7 +1009,6 @@ class _BasicsSection extends ConsumerStatefulWidget {
 }
 
 class _BasicsSectionState extends ConsumerState<_BasicsSection> {
-  late final TextEditingController _standardSpec;
   late final TextEditingController _maxTyreAge;
   late final TextEditingController _sortOrder;
   final _maxTyreAgeFocus = FocusNode();
@@ -941,7 +1026,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     super.initState();
     _measurementUnit = widget.metadata.measurementUnit;
     _sensorTool = widget.metadata.sensorTool;
-    _standardSpec = TextEditingController(text: widget.metadata.standardSpec);
     _maxTyreAge = TextEditingController(
       text: widget.metadata.maxTyreAgeYears?.toString() ?? '',
     );
@@ -958,7 +1042,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     if (!identical(oldWidget.metadata, widget.metadata)) {
       _measurementUnit = widget.metadata.measurementUnit;
       _sensorTool = widget.metadata.sensorTool;
-      _standardSpec.text = widget.metadata.standardSpec;
       _maxTyreAge.text = widget.metadata.maxTyreAgeYears?.toString() ?? '';
       _sortOrder.text = widget.metadata.sortOrder.toString();
       _safetyCritical = widget.metadata.safetyCritical;
@@ -968,7 +1051,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
 
   @override
   void dispose() {
-    _standardSpec.dispose();
     _maxTyreAge.dispose();
     _sortOrder.dispose();
     _maxTyreAgeFocus.dispose();
@@ -1005,13 +1087,17 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     }
 
     setState(() => _saving = true);
+    final derived = deriveStandardSpec(widget.bands);
+    final effectiveStandard = derived.isNotEmpty
+        ? derived
+        : widget.metadata.standardSpec.trim();
     try {
       await widget.onSave(
         ItemMetadata(
           itemId: widget.item.id,
           measurementUnit: _measurementUnit.trim(),
           sensorTool: _sensorTool.trim(),
-          standardSpec: _standardSpec.text.trim(),
+          standardSpec: effectiveStandard,
           safetyCritical: _safetyCritical,
           multiPoint: _multiPoint,
           maxTyreAgeYears: parsedTyre,
@@ -1044,6 +1130,60 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  Widget _buildReadOnlyStandardRow(
+    BuildContext context,
+    UiStrings strings,
+    PtType type,
+  ) {
+    final derived = deriveStandardSpec(widget.bands);
+    final legacy = widget.metadata.standardSpec.trim();
+    final isLegacy = derived.isEmpty && legacy.isNotEmpty;
+    final display = derived.isNotEmpty
+        ? derived
+        : (legacy.isNotEmpty ? legacy : '—');
+    return Container(
+      key: const Key('item-edit-standard-readonly'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: PtPalette.sunken,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: PtPalette.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  strings(PlatformAdminKeys.fieldItemStandardSpecEn),
+                  style: type.meta,
+                ),
+                const SizedBox(height: 4),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    display,
+                    style: type.body.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (isLegacy) ...[
+            const SizedBox(width: 8),
+            const PtPill(
+              key: Key('item-edit-legacy-standard-note'),
+              label: 'Legacy standard',
+              tone: PtTone.warning,
+              showDot: false,
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -1124,11 +1264,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                 },
               ),
               const SizedBox(height: 16),
-              PtField(
-                key: const Key('item-standard-spec-edit'),
-                label: strings(PlatformAdminKeys.fieldItemStandardSpecEn),
-                controller: _standardSpec,
-              ),
+              _buildReadOnlyStandardRow(context, strings, type),
               const SizedBox(height: 16),
               LayoutBuilder(
                 builder: (context, constraints) {

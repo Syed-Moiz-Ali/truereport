@@ -94,6 +94,12 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'field.issue.dependsOnValue': 'Depends on value',
   'field.measure.min': 'Min',
   'field.measure.max': 'Max',
+  'field.measure.direction': 'Direction',
+  'help.step.measurements': 'Ranges that turn a measured value into a result.',
+  'directionHigherIsBetter': 'Higher is better',
+  'directionLowerIsBetter': 'Lower is better',
+  'checklist.templates.readinessReady': 'Ready to publish',
+  'checklist.builder.publishBlockedTitle': 'Not ready to publish',
   'button.delete': 'Delete',
   'inputSelect': 'Select',
   'inputMultiSelect': 'Multi-select',
@@ -126,6 +132,90 @@ final List<OptionSet> w4eOptionSetsFixture = <OptionSet>[
     ],
   }),
 ];
+
+final ItemConfig w4fBandsConfig = ItemConfig.fromJson(
+  const <String, dynamic>{
+    'metadata': <String, dynamic>{
+      'itemId': 'item-1',
+      'measurementUnit': 'bar',
+      'sensorTool': 'Pressure Tester',
+      'standardSpec': '2.5-4.5 bar / >= 3 mm',
+      'safetyCritical': true,
+      'multiPoint': false,
+      'allowFreeTextNote': false,
+      'sortOrder': 10,
+    },
+    'evidenceRules': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'resultCode': 'DEFECT_FOUND',
+        'minPhotos': 1,
+        'minVideos': 0,
+        'minNotesChars': 0,
+        'requiredEvidenceType': 'PHOTO',
+      },
+    ],
+    'issueFields': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'if-1',
+        'fieldCode': 'SEVERITY',
+        'label': 'Severity',
+        'inputType': 'SELECT',
+        'optionSetCode': 'SEVERITY_TIER',
+        'unitSetCode': '',
+        'required': true,
+        'requiredForStatuses': <String>['DEFECT_FOUND'],
+        'decimalPlaces': 0,
+        'dependsOnFieldCode': '',
+        'dependsOnValueCode': '',
+        'allowMultiple': false,
+        'allowFreeText': false,
+        'sortOrder': 0,
+        'allowedValues': <String>['MINOR', 'MODERATE', 'CRITICAL'],
+      },
+      <String, dynamic>{
+        'id': 'if-2',
+        'fieldCode': 'PAD_THICKNESS',
+        'label': 'Pad thickness',
+        'inputType': 'NUMBER',
+        'optionSetCode': '',
+        'unitSetCode': 'UNIT',
+        'required': false,
+        'requiredForStatuses': <String>[],
+        'minValue': 1.0,
+        'maxValue': 15.0,
+        'decimalPlaces': 1,
+        'dependsOnFieldCode': 'SEVERITY',
+        'dependsOnValueCode': 'CRITICAL',
+        'allowMultiple': false,
+        'allowFreeText': false,
+        'sortOrder': 1,
+        'allowedValues': <String>[],
+      },
+    ],
+    'measurementBands': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'fieldCode': 'MEASUREMENT',
+        'unitCode': 'bar',
+        'direction': 'HIGHER_IS_BETTER',
+        'minValue': 2.5,
+        'maxValue': 4.5,
+        'resultCode': 'PASS',
+        'label': '2.5-4.5 bar',
+        'sortOrder': 0,
+      },
+      <String, dynamic>{
+        'fieldCode': 'PAD_THICKNESS',
+        'unitCode': 'mm',
+        'direction': 'HIGHER_IS_BETTER',
+        'minValue': 3.0,
+        'maxValue': 3.0,
+        'resultCode': 'PASS',
+        'label': '>= 3 mm',
+        'sortOrder': 1,
+      },
+    ],
+  },
+);
 
 final ItemConfig w4eFieldsConfig = ItemConfig.fromJson(
   const <String, dynamic>{
@@ -335,6 +425,7 @@ class _RecordingEditApi implements PlatformConfigApi {
   final List<String> retireCalls = [];
   final List<List<EvidenceRule>> evidenceRulesCalls = [];
   final List<List<IssueField>> issueFieldsCalls = [];
+  final List<List<MeasurementBand>> measurementBandsCalls = [];
 
   @override
   Future<List<PlatformCategory>> categories() async => w4aCategoriesFixture;
@@ -423,6 +514,16 @@ class _RecordingEditApi implements PlatformConfigApi {
   ) async {
     issueFieldsCalls.add(fields);
     return fields;
+  }
+
+  @override
+  Future<List<MeasurementBand>> replaceMeasurementBands(
+    String itemId,
+    String versionId,
+    List<MeasurementBand> bands,
+  ) async {
+    measurementBandsCalls.add(bands);
+    return bands;
   }
 
   @override
@@ -928,5 +1029,166 @@ void main() {
     );
     expect(find.byKey(const Key('issue-fields-add')), findsOneWidget);
     expect(find.byType(PtFloatingAction), findsOneWidget);
+  });
+
+  testWidgets('dependency summary resolves option label instead of raw code', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4eFieldsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=fields',
+    );
+
+    expect(find.text('Depends on field: Severity = Critical'), findsOneWidget);
+    expect(find.textContaining('CRITICAL'), findsNothing);
+  });
+
+  testWidgets('basics shows read-only derived standard or legacy standard note', (
+    tester,
+  ) async {
+    final legacyApi = _RecordingEditApi(config: w4cConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: legacyApi,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+
+    expect(find.byKey(const Key('item-standard-spec-edit')), findsNothing);
+    expect(find.byKey(const Key('item-edit-standard-readonly')), findsOneWidget);
+    expect(
+      find.byKey(const Key('item-edit-legacy-standard-note')),
+      findsOneWidget,
+    );
+    expect(find.text('2.5 - 4.5 bar at idle'), findsOneWidget);
+
+    final derivedApi = _RecordingEditApi(config: w4fBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: derivedApi,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+
+    expect(
+      find.byKey(const Key('item-edit-legacy-standard-note')),
+      findsNothing,
+    );
+    expect(find.text('2.5-4.5 bar / >= 3 mm'), findsOneWidget);
+  });
+
+  testWidgets('measurement bands editor validates, derives labels, and writes standardSpec', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4fBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=bands',
+    );
+
+    expect(find.byKey(const Key('band-row-0')), findsOneWidget);
+    expect(find.byKey(const Key('band-row-1')), findsOneWidget);
+
+    // Reorder band 1 up
+    await tester.tap(find.byKey(const Key('band-up-1')));
+    await tester.pumpAndSettle();
+
+    // Remove band 1 (which was previously band 0)
+    await tester.tap(find.byKey(const Key('band-remove-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-row-1')), findsNothing);
+
+    // Add a band via sheet
+    await tester.tap(find.byKey(const Key('measurement-bands-add')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-editor-sheet')), findsOneWidget);
+
+    // Only NUMBER fields + MEASUREMENT default are selectable (not SELECT SEVERITY)
+    await tester.tap(find.byKey(const Key('band-field')));
+    await tester.pumpAndSettle();
+    expect(find.text('Pad thickness'), findsWidgets);
+    expect(find.text('Severity'), findsNothing);
+    await tester.tap(find.text('Measurement bands').last);
+    await tester.pumpAndSettle();
+
+    // Invalid min > max blocks save
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('band-min')), matching: find.byType(TextField)),
+      '5',
+    );
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('band-max')), matching: find.byType(TextField)),
+      '2',
+    );
+    await tester.tap(find.byKey(const Key('band-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-editor-sheet')), findsOneWidget);
+
+    // Enter valid range and save
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('band-min')), matching: find.byType(TextField)),
+      '2.5',
+    );
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('band-max')), matching: find.byType(TextField)),
+      '4.5',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-derived-label')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('band-editor-save')));
+    await tester.tap(find.byKey(const Key('band-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Required.'), findsNothing);
+    expect(find.byKey(const Key('band-editor-overlap-error')), findsNothing);
+    expect(find.byKey(const Key('band-editor-sheet')), findsNothing);
+
+    // Save bands -> sends exact bands + updates standardSpec in metadata
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+
+    expect(api.measurementBandsCalls.length, 1);
+    expect(api.measurementBandsCalls.first.length, 2);
+    expect(api.measurementBandsCalls.first[0].fieldCode, 'PAD_THICKNESS');
+    expect(api.measurementBandsCalls.first[0].label, '>= 3 mm');
+    expect(api.measurementBandsCalls.first[1].fieldCode, 'MEASUREMENT');
+    expect(api.measurementBandsCalls.first[1].label, '2.5-4.5 bar');
+    expect(api.metadataCalls.length, 1);
+    expect(api.metadataCalls.first.standardSpec, '>= 3 mm / 2.5-4.5 bar');
+
+    // Phone uses floating "Add band"
+    await _pumpEditRouter(
+      tester,
+      size: const Size(390, 844),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=bands',
+    );
+    expect(find.byKey(const Key('measurement-bands-add')), findsOneWidget);
+    expect(find.byType(PtFloatingAction), findsOneWidget);
+  });
+
+  testWidgets('review step shows counts, derived standard, translations, and readiness', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4fBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=review',
+    );
+
+    expect(find.byKey(const Key('item-edit-review-standard')), findsOneWidget);
+    expect(find.text('2.5-4.5 bar / >= 3 mm'), findsOneWidget);
+    expect(
+      find.byKey(const Key('item-edit-review-translations-status')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('item-edit-review-readiness')), findsOneWidget);
+    expect(find.text('Ready to publish'), findsOneWidget);
   });
 }
