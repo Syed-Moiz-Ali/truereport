@@ -38,7 +38,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   String _categoryId = '';
   String _measurementUnit = '';
   String _sensorTool = '';
-  String _guideImageId = '';
   bool _codeTouched = false;
   bool _safetyCritical = false;
   bool _multiPoint = false;
@@ -177,7 +176,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
           'evidenceRequirement': 'NONE',
           'minPhotos': 0,
           'equipmentIds': const <String>[],
-          'guideImageId': _guideImageId.isEmpty ? null : _guideImageId,
+          'guideImageId': null,
           'measurementUnit': _measurementUnit,
           'sensorTool': _sensorTool,
           'safetyCritical': _safetyCritical,
@@ -360,11 +359,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
       value: _sensorTool,
       onChanged: (value) => setState(() => _sensorTool = value),
     );
-    final guideImageField = GuideImagePicker(
-      key: const Key('item-new-guide-image'),
-      guideImageId: _guideImageId,
-      onChanged: (value) => setState(() => _guideImageId = value),
-    );
 
     final contentCard = PtSurface(
       key: const Key('item-new-content-card'),
@@ -418,8 +412,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
             const SizedBox(height: 16),
             sensorField,
           ],
-          const SizedBox(height: 16),
-          guideImageField,
         ],
       ),
     );

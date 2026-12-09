@@ -34,8 +34,6 @@ void main() {
       ).overrideWith((_) async => config ?? w4cConfig),
       optionSetsProvider.overrideWith((_) async => w4c1UnitOptionSetsFixture),
       equipmentProvider.overrideWith((_) async => w4c1EquipmentFixture),
-      guideImagesProvider.overrideWith((_) async => w4c1GuideImagesFixture),
-      guideImageContentProvider('guide-1').overrideWith((_) async => w4c1TinyPng),
       enumsProvider('result').overrideWith((_) async => w4dResultRecords),
       enumsProvider('evidence-type')
           .overrideWith((_) async => w4dEvidenceTypeRecords),
@@ -299,19 +297,5 @@ void main() {
       child: const ItemEditPage(itemId: 'item-1'),
     );
     await expectShot(tester, 'goldens/item_edit_basics_legacy.png');
-  });
-
-  testWidgets('item_edit_guide_picker', (tester) async {
-    await pumpShot(
-      tester,
-      size: const Size(1440, 900),
-      overrides: overrides(),
-      messages: itemEditTestMessages,
-      child: const ItemEditPage(itemId: 'item-1'),
-    );
-    await tester.ensureVisible(find.byKey(const Key('item-guide-image-pick')));
-    await tester.tap(find.byKey(const Key('item-guide-image-pick')));
-    await tester.pumpAndSettle();
-    await expectShot(tester, 'goldens/item_edit_guide_picker.png');
   });
 }

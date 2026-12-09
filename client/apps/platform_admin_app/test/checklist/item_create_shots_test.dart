@@ -15,7 +15,6 @@ void main() {
       categoriesProvider.overrideWith((ref) async => w4aCategoriesFixture),
       optionSetsProvider.overrideWith((ref) async => w4c1UnitOptionSetsFixture),
       equipmentProvider.overrideWith((ref) async => w4c1EquipmentFixture),
-      guideImagesProvider.overrideWith((ref) async => const []),
     ],
   );
 

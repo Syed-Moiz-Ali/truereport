@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 
@@ -140,7 +140,7 @@ class MeasurementUnitPicker extends ConsumerWidget {
           const SizedBox(height: 6),
           const PtPill(
             key: Key('item-legacy-unit-warning'),
-            label: 'Legacy unit — pick from the list',
+            label: 'Legacy unit â€” pick from the list',
             tone: PtTone.warning,
           ),
         ],
@@ -251,7 +251,7 @@ class EquipmentToolPicker extends ConsumerWidget {
           const SizedBox(height: 6),
           const PtPill(
             key: Key('item-legacy-tool-warning'),
-            label: 'Legacy tool — pick from the list',
+            label: 'Legacy tool â€” pick from the list',
             tone: PtTone.warning,
           ),
         ],
@@ -355,206 +355,5 @@ class _EquipmentPickerSheetState extends State<_EquipmentPickerSheet> {
       ),
     ),
   );
-  }
-}
-
-/// Guide image picker backed by [guideImagesProvider] and
-/// [guideImageContentProvider]. Never exposes a free-text ID field.
-class GuideImagePicker extends ConsumerWidget {
-  const GuideImagePicker({
-    super.key,
-    required this.guideImageId,
-    required this.onChanged,
-    this.enabled = true,
-  });
-
-  final String guideImageId;
-  final ValueChanged<String> onChanged;
-  final bool enabled;
-
-  String _guideImageTitle(UiStrings strings) {
-    final raw = strings(PlatformAdminKeys.sectionItemGuideImage);
-    return raw.endsWith(' ID') ? raw.substring(0, raw.length - 3) : raw;
-  }
-
-  Future<void> _openSheet(BuildContext context, WidgetRef ref) async {
-    final strings = ref.read(uiStringsProvider);
-    final images =
-        ref.read(guideImagesProvider).asData?.value ??
-        const <PlatformGuideImage>[];
-    final selected = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _GuideImagePickerSheet(
-        images: images,
-        currentId: guideImageId.trim(),
-        title: _guideImageTitle(strings),
-        noneLabel: strings(PlatformAdminKeys.labelEvidenceTypeNone),
-      ),
-    );
-    if (selected != null) onChanged(selected);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = ref.watch(uiStringsProvider);
-    final type = context.ptType;
-    final images =
-        ref.watch(guideImagesProvider).asData?.value ??
-        const <PlatformGuideImage>[];
-    final trimmed = guideImageId.trim();
-    final selected = images.where((g) => g.id == trimmed).firstOrNull;
-    final label = selected != null
-        ? (selected.displayAlt.isNotEmpty ? selected.displayAlt : selected.id)
-        : (trimmed.isNotEmpty
-              ? trimmed
-              : strings(PlatformAdminKeys.labelEvidenceTypeNone));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          _guideImageTitle(strings),
-          style: type.meta.copyWith(color: PtPalette.ink),
-        ),
-        const SizedBox(height: 6),
-        PtSurface(
-          tone: PtSurfaceTone.sunken,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              if (trimmed.isNotEmpty) ...[
-                _GuideThumbnail(imageId: trimmed, size: 40),
-                const SizedBox(width: 12),
-              ] else ...[
-                const Icon(
-                  Icons.image_outlined,
-                  size: 20,
-                  color: PtPalette.muted,
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: trimmed.isEmpty
-                      ? type.body.copyWith(color: PtPalette.muted)
-                      : type.body,
-                ),
-              ),
-              const SizedBox(width: 10),
-              PtButton(
-                key: const Key('item-guide-image-pick'),
-                label: strings(CommonKeys.buttonEdit),
-                variant: PtButtonVariant.tonal,
-                onPressed: enabled ? () => _openSheet(context, ref) : null,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _GuideThumbnail extends ConsumerWidget {
-  const _GuideThumbnail({required this.imageId, required this.size});
-
-  final String imageId;
-  final double size;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final bytesAsync = ref.watch(guideImageContentProvider(imageId));
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        width: size,
-        height: size,
-        color: PtPalette.card,
-        child: bytesAsync.when(
-          data: (bytes) => bytes.isEmpty
-              ? const Icon(Icons.image_outlined, color: PtPalette.muted)
-              : Image.memory(
-                  bytes,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.broken_image_outlined, color: PtPalette.muted),
-                ),
-          loading: () => PtSkeleton(width: size, height: size, radius: 8),
-          error: (_, _) =>
-              const Icon(Icons.image_outlined, color: PtPalette.muted),
-        ),
-      ),
-    );
-  }
-}
-
-class _GuideImagePickerSheet extends StatelessWidget {
-  const _GuideImagePickerSheet({
-    required this.images,
-    required this.currentId,
-    required this.title,
-    required this.noneLabel,
-  });
-
-  final List<PlatformGuideImage> images;
-  final String currentId;
-  final String title;
-  final String noneLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.ptType;
-    return PtSheet(
-      key: const Key('item-guide-image-sheet'),
-      title: title,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 420),
-        child: images.isEmpty
-            ? PtEmpty(
-                key: const Key('item-guide-images-empty'),
-                icon: Icons.image_not_supported_outlined,
-                title: title,
-                message: 'No guide images uploaded yet',
-              )
-            : Material(
-                type: MaterialType.transparency,
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    ListTile(
-                      key: const Key('item-guide-image-none'),
-                      leading: const Icon(Icons.block_rounded, color: PtPalette.muted),
-                      title: Text(noneLabel, style: type.body),
-                      trailing: currentId.isEmpty
-                          ? const Icon(Icons.check_rounded, color: PtPalette.accent)
-                          : null,
-                      onTap: () => Navigator.of(context).pop(''),
-                    ),
-                    for (final img in images)
-                      ListTile(
-                        key: Key('item-guide-image-option-${img.id}'),
-                        leading: _GuideThumbnail(imageId: img.id, size: 48),
-                        title: Text(
-                          img.displayAlt.isNotEmpty ? img.displayAlt : img.id,
-                          style: type.body,
-                        ),
-                        trailing: img.id == currentId
-                            ? const Icon(
-                                Icons.check_rounded,
-                                color: PtPalette.accent,
-                              )
-                            : null,
-                        onTap: () => Navigator.of(context).pop(img.id),
-                      ),
-                  ],
-                ),
-              ),
-      ),
-    );
   }
 }

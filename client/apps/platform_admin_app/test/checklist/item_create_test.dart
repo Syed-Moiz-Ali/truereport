@@ -155,10 +155,6 @@ class _RecordingCreateApi implements PlatformConfigApi {
   Future<List<PlatformEquipment>> equipment() async => w4c1EquipmentFixture;
 
   @override
-  Future<List<PlatformGuideImage>> guideImages() async =>
-      const <PlatformGuideImage>[];
-
-  @override
   Future<PlatformItemDetail> createItem(Map<String, dynamic> body) async {
     createCalls.add(body);
     return w4bCreatedDetail;
@@ -330,7 +326,6 @@ void main() {
     expect(find.byKey(const Key('item-new-toggle-freetext')), findsNothing);
     expect(find.byKey(const Key('item-new-unit')), findsOneWidget);
     expect(find.byKey(const Key('item-new-sensor')), findsOneWidget);
-    expect(find.byKey(const Key('item-new-guide-image')), findsOneWidget);
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.byKey(const Key('item-unit-dropdown')));

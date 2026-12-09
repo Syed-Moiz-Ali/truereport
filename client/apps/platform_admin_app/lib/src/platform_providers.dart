@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:auth/auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -224,20 +222,6 @@ final equipmentProvider =
           .toList(growable: false)
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
     });
-
-/// ACTIVE guide images from `/platform/master/guide-images`.
-final guideImagesProvider =
-    FutureProvider.autoDispose<List<PlatformGuideImage>>((ref) async {
-      final list = await ref.watch(platformConfigApiProvider).guideImages();
-      return list
-          .where((g) => g.status.trim().toUpperCase() == 'ACTIVE')
-          .toList(growable: false);
-    });
-
-final guideImageContentProvider =
-    FutureProvider.autoDispose.family<Uint8List, String>(
-      (ref, id) => ref.watch(platformConfigApiProvider).guideImageContent(id),
-    );
 
 final documentTypesProvider =
     FutureProvider.autoDispose<List<ReportDocumentType>>(

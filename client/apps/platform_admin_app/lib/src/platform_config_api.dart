@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:api_client/api_client.dart';
 
 import 'platform_catalogue_models.dart';
@@ -891,26 +889,12 @@ class PlatformConfigApi {
     return PlatformDashboard.fromJson(_map(data));
   }
 
-  // --------------------------------------------------- equipment & guide images
+  // ---------------------------------------------------------------- equipment
 
   Future<List<PlatformEquipment>> equipment() async {
     final data = await _api.getDynamic(_endpoints.equipment);
     return _list(data)
         .map((item) => PlatformEquipment.fromJson(item as Map<String, dynamic>))
         .toList(growable: false);
-  }
-
-  Future<List<PlatformGuideImage>> guideImages() async {
-    final data = await _api.getDynamic(_endpoints.guideImages);
-    return _list(data)
-        .map(
-          (item) => PlatformGuideImage.fromJson(item as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-  }
-
-  Future<Uint8List> guideImageContent(String id) async {
-    final bytes = await _api.getBytes(_endpoints.guideImageContent(id));
-    return Uint8List.fromList(bytes);
   }
 }

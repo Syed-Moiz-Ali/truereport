@@ -921,7 +921,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
   final _sortOrderFocus = FocusNode();
   late String _measurementUnit;
   late String _sensorTool;
-  late String _guideImageId;
   late bool _safetyCritical;
   late bool _multiPoint;
   String? _maxTyreAgeError;
@@ -933,7 +932,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     super.initState();
     _measurementUnit = widget.metadata.measurementUnit;
     _sensorTool = widget.metadata.sensorTool;
-    _guideImageId = widget.metadata.guideImageId;
     _standardSpec = TextEditingController(text: widget.metadata.standardSpec);
     _maxTyreAge = TextEditingController(
       text: widget.metadata.maxTyreAgeYears?.toString() ?? '',
@@ -951,7 +949,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     if (!identical(oldWidget.metadata, widget.metadata)) {
       _measurementUnit = widget.metadata.measurementUnit;
       _sensorTool = widget.metadata.sensorTool;
-      _guideImageId = widget.metadata.guideImageId;
       _standardSpec.text = widget.metadata.standardSpec;
       _maxTyreAge.text = widget.metadata.maxTyreAgeYears?.toString() ?? '';
       _sortOrder.text = widget.metadata.sortOrder.toString();
@@ -1011,7 +1008,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
           maxTyreAgeYears: parsedTyre,
           allowFreeTextNote: false,
           sortOrder: parsedOrder ?? 0,
-          guideImageId: _guideImageId.trim(),
+          guideImageId: '',
         ),
       );
       if (!mounted) return;
@@ -1155,13 +1152,6 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                     ],
                   );
                 },
-              ),
-              const SizedBox(height: 16),
-              GuideImagePicker(
-                key: const Key('item-edit-guide-image'),
-                guideImageId: _guideImageId,
-                enabled: widget.editable,
-                onChanged: (v) => setState(() => _guideImageId = v),
               ),
               const SizedBox(height: 16),
               Wrap(

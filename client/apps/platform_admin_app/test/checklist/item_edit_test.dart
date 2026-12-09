@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -32,7 +30,6 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'section.item.issueFields': 'Issue fields',
   'section.item.evidenceRules': 'Evidence rules',
   'section.item.measurementBands': 'Measurement bands',
-  'section.item.guideImage': 'Guide image ID',
   'field.item.measurementUnit': 'Measurement unit',
   'field.item.sensorTool': 'Sensor / tool',
   'field.item.standardSpecEn': 'Standard spec',
@@ -135,26 +132,6 @@ const List<ReferenceRecord> w4dEvidenceTypeRecords = <ReferenceRecord>[
   ),
 ];
 
-final Uint8List w4c1TinyPng = Uint8List.fromList(const <int>[
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-  0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-  0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
-]);
-
-final List<PlatformGuideImage> w4c1GuideImagesFixture = <PlatformGuideImage>[
-  PlatformGuideImage.fromJson(const <String, dynamic>{
-    'id': 'guide-1',
-    'status': 'ACTIVE',
-    'mime': 'image/png',
-    'bytes': 67,
-    'alt': 'Valve cover oil seal diagram',
-    'altEn': 'Valve cover oil seal diagram',
-  }),
-];
-
 final PlatformItemDetail w4cDraftDetail = PlatformItemDetail.fromJson(
   const <String, dynamic>{
     'item': <String, dynamic>{
@@ -243,16 +220,13 @@ class _RecordingEditApi implements PlatformConfigApi {
   _RecordingEditApi({
     PlatformItemDetail? detail,
     ItemConfig? config,
-    List<PlatformGuideImage>? guideImagesList,
     this.detailError,
     this.publishError,
   }) : detail = detail ?? w4cDraftDetail,
-       config = config ?? w4cConfig,
-       guideImagesList = guideImagesList ?? w4c1GuideImagesFixture;
+       config = config ?? w4cConfig;
 
   PlatformItemDetail detail;
   final ItemConfig config;
-  final List<PlatformGuideImage> guideImagesList;
   final Object? detailError;
   final Object? publishError;
   final List<ItemMetadata> metadataCalls = [];
@@ -281,12 +255,6 @@ class _RecordingEditApi implements PlatformConfigApi {
 
   @override
   Future<List<PlatformEquipment>> equipment() async => w4c1EquipmentFixture;
-
-  @override
-  Future<List<PlatformGuideImage>> guideImages() async => guideImagesList;
-
-  @override
-  Future<Uint8List> guideImageContent(String id) async => w4c1TinyPng;
 
   @override
   Future<ItemMetadata> updateItemMetadata(
@@ -497,7 +465,7 @@ void main() {
     expect(api.metadataCalls.first.safetyCritical, true);
     expect(api.metadataCalls.first.allowFreeTextNote, false);
     expect(api.metadataCalls.first.sortOrder, 10);
-    expect(api.metadataCalls.first.guideImageId, 'guide-1');
+    expect(api.metadataCalls.first.toJson()['guideImageId'], isNull);
 
     await tester.tap(find.byKey(const Key('item-edit-step-content')));
     await tester.pumpAndSettle();
@@ -590,13 +558,10 @@ void main() {
     expect(find.text('ITEMS_INDEX'), findsOneWidget);
   });
 
-  testWidgets('legacy unit/tool show warnings and guide image picker selects/clears/shows empty', (
+  testWidgets('legacy unit/tool show warnings without guide image UI', (
     tester,
   ) async {
-    final legacyApi = _RecordingEditApi(
-      config: w4c1LegacyConfig,
-      guideImagesList: const <PlatformGuideImage>[],
-    );
+    final legacyApi = _RecordingEditApi(config: w4c1LegacyConfig);
     await _pumpEditRouter(
       tester,
       size: const Size(1440, 900),
@@ -605,31 +570,8 @@ void main() {
     );
     expect(find.byKey(const Key('item-legacy-unit-warning')), findsOneWidget);
     expect(find.byKey(const Key('item-legacy-tool-warning')), findsOneWidget);
-
-    await tester.ensureVisible(find.byKey(const Key('item-guide-image-pick')));
-    await tester.tap(find.byKey(const Key('item-guide-image-pick')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('item-guide-images-empty')), findsOneWidget);
-    expect(find.text('No guide images uploaded yet'), findsOneWidget);
-    await tester.tapAt(const Offset(10, 10));
-    await tester.pumpAndSettle();
-
-    final catalogApi = _RecordingEditApi(config: w4c1LegacyConfig);
-    await _pumpEditRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: catalogApi,
-      initialLocation: '/checklist/items/item-1/edit?step=basics',
-    );
-    await tester.ensureVisible(find.byKey(const Key('item-guide-image-pick')));
-    await tester.tap(find.byKey(const Key('item-guide-image-pick')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('item-guide-image-option-guide-1')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('item-edit-primary')));
-    await tester.pumpAndSettle();
-    expect(catalogApi.metadataCalls.last.guideImageId, 'guide-1');
+    expect(find.text('Guide image'), findsNothing);
+    expect(find.text('Guide image ID'), findsNothing);
   });
 
   testWidgets('not found, RTL, and 200% scale render cleanly', (tester) async {
@@ -676,13 +618,8 @@ void main() {
       tester,
       size: const Size(1440, 900),
       api: api,
-      initialLocation: '/checklist/items/item-1/edit?step=basics',
+      initialLocation: '/checklist/items/item-1/edit?step=evidence',
     );
-    expect(find.text('Guide image'), findsOneWidget);
-    expect(find.text('Guide image ID'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('item-edit-step-evidence')));
-    await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('evidence-rule-card-PASS')), findsOneWidget);
     expect(
