@@ -334,7 +334,7 @@ class MeasurementBandsSectionState
                 const SizedBox(width: 12),
                 PtButton(
                   key: const Key('measurement-bands-add'),
-                  label: strings(PlatformAdminKeys.buttonItemAdd),
+                  label: strings(PlatformAdminKeys.buttonMeasureBandAdd),
                   variant: PtButtonVariant.tonal,
                   onPressed: addBand,
                 ),
@@ -359,7 +359,7 @@ class MeasurementBandsSectionState
             message: strings(PlatformAdminKeys.helpStepMeasurements),
             action: widget.editable && isDesktop
                 ? PtButton(
-                    label: strings(PlatformAdminKeys.buttonItemAdd),
+                    label: strings(PlatformAdminKeys.buttonMeasureBandAdd),
                     variant: PtButtonVariant.tonal,
                     onPressed: addBand,
                   )
@@ -797,7 +797,7 @@ class _MeasurementBandEditorSheetState
     return PtSheet(
       key: const Key('band-editor-sheet'),
       title: widget.initial == null
-          ? strings(PlatformAdminKeys.buttonItemAdd)
+          ? strings(PlatformAdminKeys.buttonMeasureBandAdd)
           : strings(CommonKeys.buttonEdit),
       child: ConstrainedBox(
         constraints: BoxConstraints(

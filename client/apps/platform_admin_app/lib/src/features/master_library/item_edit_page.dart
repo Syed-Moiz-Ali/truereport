@@ -395,7 +395,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
           } else if (_step == ItemEditStep.bands && editable) {
             floatingAction = PtFloatingAction(
               key: const Key('measurement-bands-add'),
-              label: strings(PlatformAdminKeys.buttonItemAdd),
+              label: strings(PlatformAdminKeys.buttonMeasureBandAdd),
               icon: Icons.add_rounded,
               onPressed: () => _bandsKey.currentState?.addBand(),
             );
@@ -816,6 +816,21 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
     }
   }
 
+  bool _hasTranslations(PlatformItemVersion draft) {
+    final hasNonEnLocale = draft.translations.entries.any(
+      (e) => e.key != 'en' && e.value.label.trim().isNotEmpty,
+    );
+    if (hasNonEnLocale) return true;
+    final labelByLang = draft.fieldTranslations['label'];
+    if (labelByLang != null &&
+        labelByLang.entries.any(
+          (e) => e.key != 'en' && e.value.trim().isNotEmpty,
+        )) {
+      return true;
+    }
+    return false;
+  }
+
   Widget _buildReviewStep(UiStrings strings, PlatformItemDetail detail) {
     final draft = detail.draftVersion;
     if (draft == null) {
@@ -850,7 +865,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             : (config.metadata.standardSpec.trim().isNotEmpty
                   ? config.metadata.standardSpec.trim()
                   : '—');
-        final readyToPublish = _canPublishDraft(detail, draft);
+        final needsTranslation = !_hasTranslations(draft);
+        final readyToPublish =
+            !needsTranslation && _canPublishDraft(detail, draft);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -896,10 +913,15 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                       ),
                       PtPill(
                         key: const Key('item-edit-review-translations-status'),
-                        label: strings(
-                          PlatformAdminKeys.textNeedsTranslation,
-                        ),
-                        tone: PtTone.info,
+                        label: needsTranslation
+                            ? strings(PlatformAdminKeys.textNeedsTranslation)
+                            : strings(
+                                PlatformAdminKeys
+                                    .checklistTemplatesReadinessReady,
+                              ),
+                        tone: needsTranslation
+                            ? PtTone.warning
+                            : PtTone.success,
                         showDot: false,
                       ),
                     ],
@@ -915,15 +937,17 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                       ),
                       PtPill(
                         key: const Key('item-edit-review-readiness'),
-                        label: readyToPublish
-                            ? strings(
-                                PlatformAdminKeys
-                                    .checklistTemplatesReadinessReady,
-                              )
-                            : strings(
-                                PlatformAdminKeys
-                                    .checklistBuilderPublishBlockedTitle,
-                              ),
+                        label: needsTranslation
+                            ? strings(PlatformAdminKeys.textNeedsTranslation)
+                            : (readyToPublish
+                                  ? strings(
+                                      PlatformAdminKeys
+                                          .checklistTemplatesReadinessReady,
+                                    )
+                                  : strings(
+                                      PlatformAdminKeys
+                                          .checklistBuilderPublishBlockedTitle,
+                                    )),
                         tone: readyToPublish
                             ? PtTone.success
                             : PtTone.warning,
@@ -941,7 +965,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
               children: [
                 PtButton(
                   key: const Key('item-edit-review-translations'),
-                  label: strings(PlatformAdminKeys.textNeedsTranslation),
+                  label: strings(
+                    PlatformAdminKeys.pageTranslationReviewBlockedOpen,
+                  ),
                   variant: PtButtonVariant.tonal,
                   onPressed: () =>
                       _navigate('/configuration/translations?scope=ITEM'),
@@ -1143,44 +1169,36 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     final display = derived.isNotEmpty
         ? derived
         : (legacy.isNotEmpty ? legacy : '—');
-    return Container(
+    return Padding(
       key: const Key('item-edit-standard-readonly'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: PtPalette.sunken,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: PtPalette.border),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings(PlatformAdminKeys.fieldItemStandardSpecEn),
-                  style: type.meta,
-                ),
-                const SizedBox(height: 4),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    display,
-                    style: type.body.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
+            child: Text(
+              strings(PlatformAdminKeys.fieldItemStandardSpecEn),
+              style: type.meta,
             ),
           ),
           if (isLegacy) ...[
-            const SizedBox(width: 8),
             const PtPill(
               key: Key('item-edit-legacy-standard-note'),
               label: 'Legacy standard',
               tone: PtTone.warning,
               showDot: false,
             ),
+            const SizedBox(width: 8),
           ],
+          Flexible(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                display,
+                textAlign: TextAlign.end,
+                style: type.body.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
         ],
       ),
     );

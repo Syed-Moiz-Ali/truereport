@@ -84,6 +84,7 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'evidenceDocument': 'Document',
   'help.step.issueOptions': 'Structured follow-up fields for findings.',
   'button.item.add': 'Add field',
+  'button.measureBand.add': 'Add band',
   'field.issue.code': 'Field code',
   'field.issue.inputType': 'Input type',
   'field.issue.optionSet': 'Option set',
@@ -1168,6 +1169,7 @@ void main() {
       initialLocation: '/checklist/items/item-1/edit?step=bands',
     );
     expect(find.byKey(const Key('measurement-bands-add')), findsOneWidget);
+    expect(find.text('Add band'), findsOneWidget);
     expect(find.byType(PtFloatingAction), findsOneWidget);
   });
 
@@ -1189,6 +1191,46 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const Key('item-edit-review-readiness')), findsOneWidget);
-    expect(find.text('Ready to publish'), findsOneWidget);
+    expect(find.text('Ready to publish'), findsNothing);
+    expect(find.text('Needs translation'), findsNWidgets(2));
+    expect(find.text('Open translation review'), findsOneWidget);
+    final publishButton = tester.widget<PtButton>(
+      find.byKey(const Key('item-edit-primary')),
+    );
+    expect(publishButton.onPressed, isNotNull);
+
+    final translatedDetail = PlatformItemDetail.fromJson(const <String, dynamic>{
+      'item': <String, dynamic>{
+        'id': 'item-1',
+        'stableCode': 'ENG_OIL_LEAK',
+        'categoryId': 'cat-1',
+        'categoryName': 'Engine & Drivetrain',
+        'label': 'Engine oil leak check',
+        'status': 'DRAFT',
+        'versionNo': 1,
+      },
+      'versions': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'iv-1',
+          'versionNo': 1,
+          'status': 'DRAFT',
+          'label': 'Engine oil leak check',
+          'instruction': 'Inspect valve cover, oil pan, and main seals.',
+          'translations': <String, dynamic>{
+            'label': <String, dynamic>{
+              'en': 'Engine oil leak check',
+              'ar': 'فحص تسرب زيت المحرك',
+            },
+          },
+        },
+      ],
+    });
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: _RecordingEditApi(detail: translatedDetail, config: w4fBandsConfig),
+      initialLocation: '/checklist/items/item-1/edit?step=review',
+    );
+    expect(find.text('Ready to publish'), findsNWidgets(2));
   });
 }

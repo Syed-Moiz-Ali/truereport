@@ -384,6 +384,9 @@ abstract final class PlatformAdminKeys {
     'button.health.review',
   );
   static const buttonItemAdd = UiMessageKey.platformAdmin('button.item.add');
+  static const buttonMeasureBandAdd = UiMessageKey.platformAdmin(
+    'button.measureBand.add',
+  );
   static const buttonItemCreateDraft = UiMessageKey.platformAdmin(
     'button.item.createDraft',
   );
