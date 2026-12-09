@@ -1383,6 +1383,7 @@
     "jobsSetupStartNow":  "Démarrer immédiatement",
     "jobsSetupScheduled":  "Planifié",
     "jobsSetupSummary":  "Résumé de la mission",
+    "jobsSetupVinHelper":  "Facultatif - 17 caractères si saisi",
     "staffTitle":  "Équipe",
     "staffCountSummary":  "{count} membres · {active} actifs",
     "staffNoResults":  "Aucun membre ne correspond à ces filtres",

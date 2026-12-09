@@ -1385,6 +1385,7 @@
     "jobsSetupStartNow":  "Iniciar de inmediato",
     "jobsSetupScheduled":  "Programado",
     "jobsSetupSummary":  "Resumen del trabajo",
+    "jobsSetupVinHelper":  "Opcional - 17 caracteres si se introduce",
     "staffTitle":  "Personal",
     "staffCountSummary":  "{count} miembros · {active} activos",
     "staffNoResults":  "Ningún miembro coincide con estos filtros",

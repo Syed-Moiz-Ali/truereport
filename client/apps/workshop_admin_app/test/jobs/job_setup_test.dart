@@ -103,6 +103,7 @@ const Map<String, String> _messages = <String, String>{
   'vehicleYear': 'Vehicle year',
   'vehiclePlate': 'Plate',
   'vehicleVin': 'VIN',
+  'jobsSetupVinHelper': 'Optional - 17 characters if entered',
   'jobsFieldOdometer': 'Odometer',
   'jobsFieldOdometerUnit': 'Odometer unit',
   'jobsFieldTransmission': 'Transmission',
@@ -559,5 +560,148 @@ void main() {
       router.routeInformationProvider.value.uri.path,
       '/workshop/jobs/job-1',
     );
+  });
+
+  testWidgets('optional VIN, year and odometer: minimal create saves nulls and invalid values block', (
+    tester,
+  ) async {
+    final api = _RecordingSetupApi();
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _setupOverrides(api: api),
+      messages: _messages,
+      child: const Scaffold(body: JobSetupPage()),
+    );
+
+    // Labels: make/model/plate have '*', VIN/year/odometer do not, VIN has helper.
+    expect(find.text('Vehicle make *'), findsOneWidget);
+    expect(find.text('Vehicle model *'), findsOneWidget);
+    expect(find.text('Plate *'), findsOneWidget);
+    expect(find.text('Vehicle year'), findsOneWidget);
+    expect(find.text('VIN'), findsOneWidget);
+    expect(find.text('Odometer'), findsOneWidget);
+    expect(find.text('Optional - 17 characters if entered'), findsOneWidget);
+
+    // Fill only required fields: name, phone, make, model, plate, template.
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-customer-name')),
+        matching: find.byType(TextField),
+      ),
+      'Khalid Al Mansoor',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-customer-phone')),
+        matching: find.byType(TextField),
+      ),
+      '+971501234567',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-make')),
+        matching: find.byType(TextField),
+      ),
+      'Toyota',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-model')),
+        matching: find.byType(TextField),
+      ),
+      'Camry',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-plate')),
+        matching: find.byType(TextField),
+      ),
+      'DXB 48210',
+    );
+    await tester.ensureVisible(find.byKey(const Key('setup-template-tv-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup-template-tv-1')));
+    await tester.pumpAndSettle();
+
+    // Non-empty invalid VIN blocks with VIN message.
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-vin')),
+        matching: find.byType(TextField),
+      ),
+      'SHORTVIN',
+    );
+    await tester.ensureVisible(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    expect(api.createCalls, 0);
+    expect(find.text('VIN must be 17 characters.'), findsWidgets);
+
+    // Clear VIN; invalid year (1800) blocks.
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-vin')),
+        matching: find.byType(TextField),
+      ),
+      '',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-year')),
+        matching: find.byType(TextField),
+      ),
+      '1800',
+    );
+    await tester.ensureVisible(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    expect(api.createCalls, 0);
+    expect(find.text('This field is required.'), findsWidgets);
+
+    // Clear year; invalid odometer (-1) blocks.
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-year')),
+        matching: find.byType(TextField),
+      ),
+      '',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-odometer')),
+        matching: find.byType(TextField),
+      ),
+      '-1',
+    );
+    await tester.ensureVisible(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    expect(api.createCalls, 0);
+    expect(find.text('This field is required.'), findsWidgets);
+
+    // Clear odometer; minimal create succeeds with null VIN, year, odometer.
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('setup-vehicle-odometer')),
+        matching: find.byType(TextField),
+      ),
+      '',
+    );
+    await tester.ensureVisible(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('setup-submit-button')));
+    await tester.pumpAndSettle();
+
+    expect(api.createCalls, 1);
+    expect(api.lastCreate!.vehicleMake, 'Toyota');
+    expect(api.lastCreate!.vehicleModel, 'Camry');
+    expect(api.lastCreate!.vehiclePlate, 'DXB 48210');
+    expect(api.lastCreate!.vehicleVin, isNull);
+    expect(api.lastCreate!.vehicleYear, isNull);
+    expect(api.lastCreate!.odometerValue, isNull);
   });
 }

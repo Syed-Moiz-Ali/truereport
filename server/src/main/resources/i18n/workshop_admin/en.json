@@ -1437,6 +1437,7 @@
   "jobsSetupStartNow": "Start immediately",
   "jobsSetupScheduled": "Scheduled",
   "jobsSetupSummary": "Job summary",
+  "jobsSetupVinHelper": "Optional - 17 characters if entered",
   "staffTitle": "Staff",
   "staffCountSummary": "{count} members · {active} active",
   "staffNoResults": "No staff match these filters",

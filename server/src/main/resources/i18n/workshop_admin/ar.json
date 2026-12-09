@@ -1424,6 +1424,7 @@
     "jobsSetupStartNow":  "البدء فوراً",
     "jobsSetupScheduled":  "مجدولة",
     "jobsSetupSummary":  "ملخص المهمة",
+    "jobsSetupVinHelper":  "اختياري - 17 حرفاً في حال الإدخال",
     "staffTitle":  "الفريق",
     "staffCountSummary":  "{count} أعضاء · {active} نشط",
     "staffNoResults":  "لا يوجد أعضاء يطابقون هذه الفلاتر",

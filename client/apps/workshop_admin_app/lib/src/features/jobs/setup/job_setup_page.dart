@@ -188,23 +188,25 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
 
     final step1 = _form.validateStep(1, t);
     if (step1 != null) {
+      final vin = _form.vehicleVin.text.trim();
+      final yearText = _form.vehicleYear.text.trim();
+      final distText = _form.odometer.text.trim();
+      final year = yearText.isEmpty ? null : int.tryParse(yearText);
+      final dist = distText.isEmpty ? null : int.tryParse(distText);
       if (_form.vehicleMake.text.trim().isEmpty) {
         fail('make', step1, _makeFocus);
       } else if (_form.vehicleModel.text.trim().isEmpty) {
         fail('model', step1, _modelFocus);
-      } else if (!RegExp(r'^[A-HJ-NPR-Z0-9]{17}$')
-          .hasMatch(_form.vehicleVin.text.trim().toUpperCase())) {
+      } else if (_form.vehiclePlate.text.trim().isEmpty) {
+        fail('plate', step1, _plateFocus);
+      } else if (vin.isNotEmpty &&
+          !RegExp(r'^[A-HJ-NPR-Z0-9]{17}$').hasMatch(vin.toUpperCase())) {
         fail('vin', step1, _vinFocus);
-      } else {
-        final year = int.tryParse(_form.vehicleYear.text.trim());
-        final dist = int.tryParse(_form.odometer.text.trim());
-        if (year == null || year < 1900 || year > 2100) {
-          fail('year', step1, _yearFocus);
-        } else if (_form.vehiclePlate.text.trim().isEmpty) {
-          fail('plate', step1, _plateFocus);
-        } else if (dist == null || dist < 0) {
-          fail('odometer', step1, _odometerFocus);
-        }
+      } else if (yearText.isNotEmpty &&
+          (year == null || year < 1900 || year > 2100)) {
+        fail('year', step1, _yearFocus);
+      } else if (distText.isNotEmpty && (dist == null || dist < 0)) {
+        fail('odometer', step1, _odometerFocus);
       }
     }
 
@@ -925,7 +927,7 @@ class _VehicleCard extends StatelessWidget {
               ),
               WsField(
                 key: const Key('setup-vehicle-year'),
-                label: '${t(WorkshopAdminKeys.vehicleYear)} *',
+                label: t(WorkshopAdminKeys.vehicleYear),
                 controller: form.vehicleYear,
                 focusNode: yearFocus,
                 errorText: fieldErrors['year'],
@@ -941,7 +943,8 @@ class _VehicleCard extends StatelessWidget {
               ),
               WsField(
                 key: const Key('setup-vehicle-vin'),
-                label: '${t(WorkshopAdminKeys.vehicleVin)} *',
+                label: t(WorkshopAdminKeys.vehicleVin),
+                helperText: t(WorkshopAdminKeys.jobsSetupVinHelper),
                 controller: form.vehicleVin,
                 focusNode: vinFocus,
                 errorText: fieldErrors['vin'],
@@ -949,7 +952,7 @@ class _VehicleCard extends StatelessWidget {
               ),
               WsField(
                 key: const Key('setup-vehicle-odometer'),
-                label: '${t(WorkshopAdminKeys.jobsFieldOdometer)} *',
+                label: t(WorkshopAdminKeys.jobsFieldOdometer),
                 controller: form.odometer,
                 focusNode: odometerFocus,
                 errorText: fieldErrors['odometer'],

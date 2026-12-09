@@ -76,22 +76,29 @@ class WizardFormState {
         return t(WorkshopAdminKeys.jobsValidationEmailInvalid);
       }
     } else if (step == 1) {
-      if (vehicleMake.text.trim().isEmpty || vehicleModel.text.trim().isEmpty) {
+      if (vehicleMake.text.trim().isEmpty ||
+          vehicleModel.text.trim().isEmpty ||
+          vehiclePlate.text.trim().isEmpty) {
         return t(WorkshopAdminKeys.requiredField);
       }
       final vin = vehicleVin.text.trim();
-      if (!RegExp(r'^[A-HJ-NPR-Z0-9]{17}$').hasMatch(vin.toUpperCase())) {
+      if (vin.isNotEmpty &&
+          !RegExp(r'^[A-HJ-NPR-Z0-9]{17}$').hasMatch(vin.toUpperCase())) {
         return t(WorkshopAdminKeys.jobsValidationVin);
       }
-      final year = int.tryParse(vehicleYear.text.trim());
-      final distance = int.tryParse(odometer.text.trim());
-      if (year == null ||
-          year < 1900 ||
-          year > 2100 ||
-          vehiclePlate.text.trim().isEmpty ||
-          distance == null ||
-          distance < 0) {
-        return t(WorkshopAdminKeys.requiredField);
+      final yearText = vehicleYear.text.trim();
+      if (yearText.isNotEmpty) {
+        final year = int.tryParse(yearText);
+        if (year == null || year < 1900 || year > 2100) {
+          return t(WorkshopAdminKeys.requiredField);
+        }
+      }
+      final distanceText = odometer.text.trim();
+      if (distanceText.isNotEmpty) {
+        final distance = int.tryParse(distanceText);
+        if (distance == null || distance < 0) {
+          return t(WorkshopAdminKeys.requiredField);
+        }
       }
     } else if (step == 2 && templateVersionId == null) {
       return t(WorkshopAdminKeys.requiredField);

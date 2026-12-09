@@ -2952,6 +2952,9 @@ abstract final class WorkshopAdminKeys {
   static const jobsSetupSummary = UiMessageKey.workshopAdmin(
     'jobsSetupSummary',
   );
+  static const jobsSetupVinHelper = UiMessageKey.workshopAdmin(
+    'jobsSetupVinHelper',
+  );
   static const staffTitle = UiMessageKey.workshopAdmin('staffTitle');
   static const staffCountSummary = UiMessageKey.workshopAdmin(
     'staffCountSummary',

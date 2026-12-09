@@ -90,6 +90,7 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `jobsSetupStartNow` | `Start immediately` | `البدء فوراً` | `Iniciar de inmediato` | `Démarrer immédiatement` |
 | `jobsSetupScheduled` | `Scheduled` | `مجدولة` | `Programado` | `Planifié` |
 | `jobsSetupSummary` | `Job summary` | `ملخص المهمة` | `Resumen del trabajo` | `Résumé de la mission` |
+| `jobsSetupVinHelper` | `Optional - 17 characters if entered` | `اختياري - 17 حرفاً في حال الإدخال` | `Opcional - 17 caracteres si se introduce` | `Facultatif - 17 caractères si saisi` |
 | `staffTitle` | `Staff` | `الفريق` | `Personal` | `Équipe` |
 | `staffCountSummary` | `{count} members · {active} active` | `{count} أعضاء · {active} نشط` | `{count} miembros · {active} activos` | `{count} membres · {active} actifs` |
 | `staffNoResults` | `No staff match these filters` | `لا يوجد أعضاء يطابقون هذه الفلاتر` | `Ningún miembro coincide con estos filtros` | `Aucun membre ne correspond à ces filtres` |
