@@ -32,6 +32,16 @@ const Map<String, String> workshopsTestMessages = <String, String>{
   'workshopsColStatus': 'Status',
   'workshopsColMembers': 'Members',
   'workshopsColContact': 'Contact',
+  'workshopsCountOne': '{count} workshop',
+  'workshopsCountMany': '{count} workshops',
+  'workshopsActiveOne': '{count} active',
+  'workshopsActiveMany': '{count} active',
+  'membersAdminsOne': '{count} admin',
+  'membersAdminsMany': '{count} admins',
+  'membersTechniciansOne': '{count} technician',
+  'membersTechniciansMany': '{count} technicians',
+  'membersPendingOne': '{count} pending',
+  'membersPendingMany': '{count} pending',
   'filter.all': 'All',
   'filter.workshops.search': 'Search workshops by name, branch, or status',
   'button.clearFilters': 'Clear filters',
@@ -416,14 +426,16 @@ void main() {
 
     expect(find.byKey(const Key('workshops-table')), findsOneWidget);
     expect(find.text('Al Rashid Motors'), findsOneWidget);
-    expect(find.text('3 admins · 1 technicians · 1 pending'), findsOneWidget);
+    expect(find.text('3 admins · 1 technician · 1 pending'), findsOneWidget);
+    expect(find.text('1 admin · 0 technicians · 0 pending'), findsNWidgets(2));
+    expect(find.textContaining('1 admins'), findsNothing);
     expect(find.text('ops@alrashidmotors.ae'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('workshops-view-grid')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('workshops-grid')), findsOneWidget);
     expect(find.text('Al Rashid Motors'), findsOneWidget);
-    expect(find.text('3 admins · 1 technicians · 1 pending'), findsOneWidget);
+    expect(find.text('3 admins · 1 technician · 1 pending'), findsOneWidget);
     expect(find.text('ops@alrashidmotors.ae'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('workshop-card-ws-1')));
@@ -521,6 +533,19 @@ void main() {
       size: const Size(1440, 900),
       initialLocation: '/workshops/new',
       api: api,
+    );
+
+    expect(
+      tester.getSize(find.byKey(const Key('workshop-form-column'))).width,
+      lessThanOrEqualTo(720.0),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('input-workshop-name'))).width,
+      lessThanOrEqualTo(720.0),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('input-workshop-email'))).width,
+      lessThanOrEqualTo(720.0),
     );
 
     // Invalid submit focuses first invalid field (name)

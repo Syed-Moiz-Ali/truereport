@@ -1209,5 +1209,15 @@
   "workshopsColName": "الورشة",
   "workshopsColStatus": "الحالة",
   "workshopsColMembers": "الأعضاء",
-  "workshopsColContact": "التواصل"
+  "workshopsColContact": "التواصل",
+  "workshopsCountOne": "{count} ورشة",
+  "workshopsCountMany": "{count} ورش",
+  "workshopsActiveOne": "{count} نشطة",
+  "workshopsActiveMany": "{count} نشطة",
+  "membersAdminsOne": "{count} مدير",
+  "membersAdminsMany": "{count} مديرين",
+  "membersTechniciansOne": "{count} فني",
+  "membersTechniciansMany": "{count} فنيين",
+  "membersPendingOne": "{count} قيد الانتظار",
+  "membersPendingMany": "{count} قيد الانتظار"
 }

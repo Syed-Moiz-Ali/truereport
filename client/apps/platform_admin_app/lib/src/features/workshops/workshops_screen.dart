@@ -204,10 +204,11 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
               children: [
                 _WorkshopsHeader(
                   title: strings(PlatformAdminKeys.navWorkshops),
-                  subtitle: strings(PlatformAdminKeys.workshopsCountSummary, {
-                    'total': '${workshops.length}',
-                    'active': '$activeCount',
-                  }),
+                  subtitle: _workshopsSubtitle(
+                    strings,
+                    total: workshops.length,
+                    active: activeCount,
+                  ),
                   newLabel: strings(PlatformAdminKeys.workshopsNew),
                   onNew: () => _navigate('/workshops/new'),
                 ),
@@ -1059,10 +1060,53 @@ class _WorkshopsLoadingView extends StatelessWidget {
   }
 }
 
+String _countLabel(
+  UiStrings strings,
+  int count,
+  UiMessageKey one,
+  UiMessageKey many,
+) {
+  return strings(count == 1 ? one : many, {'count': '$count'});
+}
+
+String _workshopsSubtitle(
+  UiStrings strings, {
+  required int total,
+  required int active,
+}) {
+  final totalLabel = _countLabel(
+    strings,
+    total,
+    PlatformAdminKeys.workshopsCountOne,
+    PlatformAdminKeys.workshopsCountMany,
+  );
+  final activeLabel = _countLabel(
+    strings,
+    active,
+    PlatformAdminKeys.workshopsActiveOne,
+    PlatformAdminKeys.workshopsActiveMany,
+  );
+  return '$totalLabel · $activeLabel';
+}
+
 String _membersSummary(UiStrings strings, HierarchyWorkshop workshop) {
-  return strings(PlatformAdminKeys.workshopsMembersSummary, {
-    'admins': '${workshop.admins.length}',
-    'techs': '${workshop.technicians.length}',
-    'pending': '${workshop.pendingInvitations.length}',
-  });
+  final admins = _countLabel(
+    strings,
+    workshop.admins.length,
+    PlatformAdminKeys.membersAdminsOne,
+    PlatformAdminKeys.membersAdminsMany,
+  );
+  final techs = _countLabel(
+    strings,
+    workshop.technicians.length,
+    PlatformAdminKeys.membersTechniciansOne,
+    PlatformAdminKeys.membersTechniciansMany,
+  );
+  final pending = _countLabel(
+    strings,
+    workshop.pendingInvitations.length,
+    PlatformAdminKeys.membersPendingOne,
+    PlatformAdminKeys.membersPendingMany,
+  );
+  return '$admins · $techs · $pending';
 }

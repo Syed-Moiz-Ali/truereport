@@ -1155,5 +1155,15 @@
   "workshopsColName" : "Taller",
   "workshopsColStatus" : "Estado",
   "workshopsColMembers" : "Miembros",
-  "workshopsColContact" : "Contacto"
+  "workshopsColContact" : "Contacto",
+  "workshopsCountOne" : "{count} taller",
+  "workshopsCountMany" : "{count} talleres",
+  "workshopsActiveOne" : "{count} activo",
+  "workshopsActiveMany" : "{count} activos",
+  "membersAdminsOne" : "{count} admin",
+  "membersAdminsMany" : "{count} admins",
+  "membersTechniciansOne" : "{count} técnico",
+  "membersTechniciansMany" : "{count} técnicos",
+  "membersPendingOne" : "{count} pendiente",
+  "membersPendingMany" : "{count} pendientes"
 }

@@ -1147,5 +1147,15 @@
   "workshopsColName" : "Atelier",
   "workshopsColStatus" : "Statut",
   "workshopsColMembers" : "Membres",
-  "workshopsColContact" : "Contact"
+  "workshopsColContact" : "Contact",
+  "workshopsCountOne" : "{count} atelier",
+  "workshopsCountMany" : "{count} ateliers",
+  "workshopsActiveOne" : "{count} actif",
+  "workshopsActiveMany" : "{count} actifs",
+  "membersAdminsOne" : "{count} admin",
+  "membersAdminsMany" : "{count} admins",
+  "membersTechniciansOne" : "{count} technicien",
+  "membersTechniciansMany" : "{count} techniciens",
+  "membersPendingOne" : "{count} en attente",
+  "membersPendingMany" : "{count} en attente"
 }

@@ -5,6 +5,7 @@ import 'package:l10n/l10n.dart';
 
 import '../../platform_models.dart';
 import '../../platform_providers.dart';
+import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
@@ -274,39 +275,48 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
-    final isDesktop = MediaQuery.sizeOf(context).width >= PtBreakpoints.tablet;
-    final bottomPad = isDesktop ? 32.0 : 108.0;
+    final width = MediaQuery.sizeOf(context).width;
+    final isPhone = width < PtBreakpoints.phone;
+    final isDesktop = width >= PtBreakpoints.tablet;
     final title = _isCreate
         ? strings(PlatformAdminKeys.workshopsNew)
         : strings(PlatformAdminKeys.pageWorkshopsEdit);
     final partialId = _partialCreatedWorkshopId;
 
-    return SingleChildScrollView(
-      padding: context.ptGutterInsets.add(
-        EdgeInsets.only(top: 24, bottom: bottomPad),
+    final cancelButton = PtButton(
+      key: const Key('workshop-form-cancel'),
+      label: strings(CommonKeys.buttonCancel),
+      variant: PtButtonVariant.ghost,
+      onPressed: _submitting ? null : _back,
+    );
+    final submitButton = PtButton(
+      key: const Key('workshop-form-submit'),
+      label: strings(
+        _isCreate ? PlatformAdminKeys.workshopsCreate : CommonKeys.buttonSave,
       ),
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: PtLayout.maxReading),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      busy: _submitting,
+      onPressed: _submitting ? null : _submit,
+    );
+
+    final formColumn = ConstrainedBox(
+      key: const Key('workshop-form-column'),
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  PtIconButton(
-                    key: const Key('workshop-form-back'),
-                    icon: Icons.arrow_back_rounded,
-                    semanticLabel: strings(CommonKeys.buttonBack),
-                    onPressed: _submitting ? null : _back,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(title, style: type.display),
-                  ),
-                ],
+              PtIconButton(
+                key: const Key('workshop-form-back'),
+                icon: Icons.arrow_back_rounded,
+                semanticLabel: strings(CommonKeys.buttonBack),
+                onPressed: _submitting ? null : _back,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: type.display)),
+            ],
+          ),
+          const SizedBox(height: 16),
               if (partialId != null && _partialAdminError != null) ...[
                 PtBanner(
                   key: const Key('workshop-partial-admin-banner'),
@@ -459,34 +469,58 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
                   ),
                 ),
               ],
-              const SizedBox(height: 20),
-              Wrap(
-                alignment: WrapAlignment.end,
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  PtButton(
-                    key: const Key('workshop-form-cancel'),
-                    label: strings(CommonKeys.buttonCancel),
-                    variant: PtButtonVariant.ghost,
-                    onPressed: _submitting ? null : _back,
+              if (!isPhone) ...[
+                const SizedBox(height: 20),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [cancelButton, submitButton],
                   ),
-                  PtButton(
-                    key: const Key('workshop-form-submit'),
-                    label: strings(
-                      _isCreate
-                          ? PlatformAdminKeys.workshopsCreate
-                          : CommonKeys.buttonSave,
-                    ),
-                    busy: _submitting,
-                    onPressed: _submitting ? null : _submit,
-                  ),
-                ],
-              ),
+                ),
+              ],
             ],
           ),
-        ),
+        );
+
+    if (isPhone) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: context.ptGutterInsets.add(
+                const EdgeInsets.only(top: 24, bottom: 24),
+              ),
+              child: formColumn,
+            ),
+          ),
+          Container(
+            key: const Key('workshop-form-sticky-bar'),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            decoration: const BoxDecoration(
+              color: PtPalette.card,
+              border: Border(top: BorderSide(color: PtPalette.border)),
+            ),
+            child: Row(
+              children: [
+                Expanded(child: cancelButton),
+                const SizedBox(width: 12),
+                Expanded(child: submitButton),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
+    return SingleChildScrollView(
+      padding: context.ptGutterInsets.add(
+        EdgeInsets.only(top: 24, bottom: isDesktop ? 32.0 : 24.0),
       ),
+      child: Center(child: formColumn),
     );
   }
 }

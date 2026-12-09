@@ -3448,4 +3448,34 @@ abstract final class PlatformAdminKeys {
   static const workshopsColContact = UiMessageKey.platformAdmin(
     'workshopsColContact',
   );
+  static const workshopsCountOne = UiMessageKey.platformAdmin(
+    'workshopsCountOne',
+  );
+  static const workshopsCountMany = UiMessageKey.platformAdmin(
+    'workshopsCountMany',
+  );
+  static const workshopsActiveOne = UiMessageKey.platformAdmin(
+    'workshopsActiveOne',
+  );
+  static const workshopsActiveMany = UiMessageKey.platformAdmin(
+    'workshopsActiveMany',
+  );
+  static const membersAdminsOne = UiMessageKey.platformAdmin(
+    'membersAdminsOne',
+  );
+  static const membersAdminsMany = UiMessageKey.platformAdmin(
+    'membersAdminsMany',
+  );
+  static const membersTechniciansOne = UiMessageKey.platformAdmin(
+    'membersTechniciansOne',
+  );
+  static const membersTechniciansMany = UiMessageKey.platformAdmin(
+    'membersTechniciansMany',
+  );
+  static const membersPendingOne = UiMessageKey.platformAdmin(
+    'membersPendingOne',
+  );
+  static const membersPendingMany = UiMessageKey.platformAdmin(
+    'membersPendingMany',
+  );
 }

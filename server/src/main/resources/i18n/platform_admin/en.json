@@ -1227,5 +1227,15 @@
   "workshopsColName": "Workshop",
   "workshopsColStatus": "Status",
   "workshopsColMembers": "Members",
-  "workshopsColContact": "Contact"
+  "workshopsColContact": "Contact",
+  "workshopsCountOne": "{count} workshop",
+  "workshopsCountMany": "{count} workshops",
+  "workshopsActiveOne": "{count} active",
+  "workshopsActiveMany": "{count} active",
+  "membersAdminsOne": "{count} admin",
+  "membersAdminsMany": "{count} admins",
+  "membersTechniciansOne": "{count} technician",
+  "membersTechniciansMany": "{count} technicians",
+  "membersPendingOne": "{count} pending",
+  "membersPendingMany": "{count} pending"
 }

@@ -48,3 +48,13 @@
 | `workshopsColStatus` | `Status` | `الحالة` | `Estado` | `Statut` |
 | `workshopsColMembers` | `Members` | `الأعضاء` | `Miembros` | `Membres` |
 | `workshopsColContact` | `Contact` | `التواصل` | `Contacto` | `Contact` |
+| `workshopsCountOne` | `{count} workshop` | `{count} ورشة` | `{count} taller` | `{count} atelier` |
+| `workshopsCountMany` | `{count} workshops` | `{count} ورش` | `{count} talleres` | `{count} ateliers` |
+| `workshopsActiveOne` | `{count} active` | `{count} نشطة` | `{count} activo` | `{count} actif` |
+| `workshopsActiveMany` | `{count} active` | `{count} نشطة` | `{count} activos` | `{count} actifs` |
+| `membersAdminsOne` | `{count} admin` | `{count} مدير` | `{count} admin` | `{count} admin` |
+| `membersAdminsMany` | `{count} admins` | `{count} مديرين` | `{count} admins` | `{count} admins` |
+| `membersTechniciansOne` | `{count} technician` | `{count} فني` | `{count} técnico` | `{count} technicien` |
+| `membersTechniciansMany` | `{count} technicians` | `{count} فنيين` | `{count} técnicos` | `{count} techniciens` |
+| `membersPendingOne` | `{count} pending` | `{count} قيد الانتظار` | `{count} pendiente` | `{count} en attente` |
+| `membersPendingMany` | `{count} pending` | `{count} قيد الانتظار` | `{count} pendientes` | `{count} en attente` |
