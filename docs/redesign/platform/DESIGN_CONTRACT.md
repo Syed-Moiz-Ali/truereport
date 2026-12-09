@@ -91,7 +91,7 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 - **Categories (`/checklist/categories`)**: `PtSurface` list showing localized category name (`nameFor(language)`), LTR code, item count, served status pill, `View items` (`-> /checklist/items?category={id}`), `Edit` (`PtSheet` preserving `code`, `name`, `sortOrder`, `active`), and `Retire` (confirm `PtSheet` -> `retireCategory`). No client-invented ordering controls.
 
 ## 10. New Item Flow (`ItemCreatePage`)
-- **Route & chrome (`/checklist/items/new`)**: Uses `ChecklistTabBar` inside `PtShell` with back link to `/checklist/items`.
+- **Route & chrome (`/checklist/items/new`)**: Sub-page inside `PtShell` with back link to `/checklist/items` (`PtIconButton`), `PtType.display` `"New item"` title, and `"Required fields"` subtitle (no `ChecklistTabBar`, which belongs only to checklist index screens).
 - **Anatomy (`3/2` split `>= 1024`, stacked `< 1024`)**:
   - Main column (`3`): Identity (`stableCode*` uppercase LTR auto-slugged until manually edited, `categoryId*` from `categoriesProvider`), Source content (`label*`, `instruction`, `measurementUnit`, `sensorTool`), and collapsible Advanced flags (`Safety critical`, `Multi-point`, `Allow free-text note` toggle chips).
   - Side column (`2`): Live preview (code, category, label, safety flag, or empty prompt) and What happens next card.

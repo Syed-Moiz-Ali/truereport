@@ -11,7 +11,6 @@ import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
-import '../checklist/checklist_chrome.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'master_item_error_messages.dart';
 
@@ -243,7 +242,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= PtBreakpoints.tablet;
     final isTabletUp = width >= PtBreakpoints.phone;
-    final bottomPad = isDesktop ? 32.0 : 96.0;
+    final bottomPad = isDesktop ? 32.0 : 180.0;
 
     final draftButton = PtButton(
       key: const Key('item-create-draft'),
@@ -662,8 +661,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
                 ],
               ],
             ),
-            const SizedBox(height: 16),
-            const ChecklistTabBar(currentRoute: '/checklist/items'),
             if (_serverError != null) ...[
               const SizedBox(height: 16),
               PtBanner(

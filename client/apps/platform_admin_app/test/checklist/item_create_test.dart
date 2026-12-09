@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
+import 'package:platform_admin_app/src/features/checklist/checklist_chrome.dart';
 import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
@@ -19,7 +20,7 @@ import 'checklist_test.dart';
 
 const Map<String, String> itemCreateTestMessages = <String, String>{
   ...checklistTestMessages,
-  'page.itemCreate.title': 'New item',
+  'page.item.create.title': 'New item',
   'section.item.create.required': 'Required fields',
   'section.item.create.identity': 'Identity',
   'section.item.create.content': 'Source content',
@@ -380,6 +381,8 @@ void main() {
       size: const Size(390, 844),
       api: api,
     );
+    expect(find.text('New item'), findsOneWidget);
+    expect(find.byType(ChecklistTabBar), findsNothing);
     expect(find.byType(PtFloatingAction), findsOneWidget);
     expect(
       tester.getRect(find.byType(PtFloatingAction)).bottom,
@@ -394,6 +397,8 @@ void main() {
       size: const Size(1440, 900),
       api: api,
     );
+    expect(find.text('New item'), findsOneWidget);
+    expect(find.byType(ChecklistTabBar), findsNothing);
     expect(find.byType(PtFloatingAction), findsNothing);
     expect(find.byKey(const Key('item-create-publish')), findsOneWidget);
 
