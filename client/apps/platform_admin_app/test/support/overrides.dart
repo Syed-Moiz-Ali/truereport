@@ -134,6 +134,51 @@ const List<ReferenceRecord> fixtureHealthStatuses = <ReferenceRecord>[
   ),
 ];
 
+const List<ReferenceRecord> fixtureJobStatuses = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'DRAFT',
+    labelKey: 'statusDraft',
+    tone: 'neutral',
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'ASSIGNED',
+    labelKey: 'statusAssigned',
+    tone: 'neutral',
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'IN_PROGRESS',
+    labelKey: 'statusInProgress',
+    tone: 'neutral',
+    order: 3,
+  ),
+  ReferenceRecord(
+    code: 'PENDING_REVIEW',
+    labelKey: 'statusPendingReview',
+    tone: 'warning',
+    order: 4,
+  ),
+  ReferenceRecord(
+    code: 'APPROVED',
+    labelKey: 'statusApproved',
+    tone: 'success',
+    order: 5,
+  ),
+  ReferenceRecord(
+    code: 'PUBLISHED',
+    labelKey: 'statusPublished',
+    tone: 'success',
+    order: 6,
+  ),
+  ReferenceRecord(
+    code: 'REJECTED',
+    labelKey: 'statusRejected',
+    tone: 'danger',
+    order: 7,
+  ),
+];
+
 const List<ReferenceRecord> fixtureDocumentTypeStatuses = <ReferenceRecord>[
   ReferenceRecord(
     code: 'ACTIVE',
@@ -281,6 +326,8 @@ List<Override> platformBaseOverrides({
       switch (domain) {
         case 'workshop':
           return fixtureWorkshopStatuses;
+        case 'job':
+          return fixtureJobStatuses;
         case 'checklist':
           return fixtureChecklistStatuses;
         case 'health':

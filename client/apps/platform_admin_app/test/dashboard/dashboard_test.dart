@@ -43,6 +43,12 @@ const Map<String, String> dashboardTestMessages = <String, String>{
   'dashActiveOfTotal': '{active} of {total} active',
   'dashTotalCount': '{count} total',
   'dashLiveOfTotal': '{live} live of {total}',
+  'dashOther': 'Other',
+  'dashAvgScore': 'Avg score',
+  'dashAdmins': 'Admins',
+  'dashCreatedInRange': 'Created in range',
+  'dashTemplateUsage': '{jobs} jobs · {published} published',
+  'dashReadyOfTotal': '{ready} of {total} ready',
   'page.dashboard.subtitle': 'Platform overview and recent activity',
   'dashboard.days': '{count} days',
   'dashActiveWorkshops': 'Active workshops',
@@ -268,7 +274,10 @@ void main() {
 
     expect(requestedDays, [14]);
     expect(find.text('Control Room'), findsOneWidget);
-    expect(find.text('84'), findsOneWidget);
+    expect(find.text('84/100'), findsOneWidget);
+    expect(find.text('Avg score'), findsOneWidget);
+    expect(find.text('94 of 97 ready'), findsOneWidget);
+    expect(find.text('54 jobs · 48 published'), findsOneWidget);
     expect(find.text('Al Rashid Motors'), findsOneWidget);
     expect(find.text('50-Point Pre-Purchase'), findsOneWidget);
     expect(find.text('3 failed report exports'), findsOneWidget);
@@ -493,4 +502,165 @@ void main() {
     expect(sections.contains('PtPalette.info'), isFalse);
     expect(page.contains('PtPalette.info'), isFalse);
   });
+
+  testWidgets('jobs stacked bar sums to total and omits Other when byStatus is complete', (
+    tester,
+  ) async {
+    final completeDashboard = PlatformDashboard.fromJson(<String, dynamic>{
+      ...w2DashboardFixtureJson(),
+      'jobs': <String, dynamic>{
+        'total': 145,
+        'active': 41,
+        'pendingReview': 7,
+        'published': 97,
+        'publishedInRange': 68,
+        'byStatus': <String, dynamic>{
+          'PUBLISHED': 97,
+          'IN_PROGRESS': 26,
+          'PENDING_REVIEW': 7,
+          'CREATED': 15,
+        },
+      },
+    });
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: platformBaseOverrides(
+        messages: dashboardTestMessages,
+        extra: [
+          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+          platformDashboardProvider.overrideWith(
+            (ref, days) async => completeDashboard,
+          ),
+        ],
+      ),
+      messages: dashboardTestMessages,
+      child: const DashboardPage(),
+    );
+
+    final bar = find.byKey(const Key('dash-jobs-stacked-bar'));
+    final segments = tester
+        .widgetList<Expanded>(
+          find.descendant(of: bar, matching: find.byType(Expanded)),
+        )
+        .toList();
+    final flexSum = segments.fold<int>(0, (acc, e) => acc + e.flex);
+    expect(flexSum, 145);
+    expect(find.byKey(const Key('dash-jobs-segment-OTHER')), findsNothing);
+    expect(find.byKey(const Key('dash-jobs-row-OTHER')), findsNothing);
+    expect(find.byKey(const Key('dash-jobs-row-CREATED')), findsOneWidget);
+
+    // Incomplete byStatus adds Other segment so stacked bar still sums to 145.
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: platformBaseOverrides(
+        messages: dashboardTestMessages,
+        extra: [
+          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+          platformDashboardProvider.overrideWith(
+            (ref, days) async => w2DashboardFixture,
+          ),
+        ],
+      ),
+      messages: dashboardTestMessages,
+      child: const DashboardPage(),
+    );
+
+    final incompleteSegments = tester
+        .widgetList<Expanded>(
+          find.descendant(of: bar, matching: find.byType(Expanded)),
+        )
+        .toList();
+    final incompleteFlexSum = incompleteSegments.fold<int>(
+      0,
+      (acc, e) => acc + e.flex,
+    );
+    expect(incompleteFlexSum, 145);
+    expect(find.byKey(const Key('dash-jobs-segment-OTHER')), findsOneWidget);
+    expect(find.byKey(const Key('dash-jobs-row-OTHER')), findsOneWidget);
+  });
 }
+
+Map<String, dynamic> w2DashboardFixtureJson() => <String, dynamic>{
+  'days': 14,
+  'generatedAt': '2026-12-01T06:00:00Z',
+  'today': <String, dynamic>{'date': '2026-12-09', 'created': 9, 'published': 7},
+  'previousCreated': 64,
+  'previousPublished': 58,
+  'trend': w2DashboardFixture.trend
+      .map(
+        (t) => <String, dynamic>{
+          'date': t.date,
+          'created': t.created,
+          'published': t.published,
+        },
+      )
+      .toList(),
+  'turnaround': <String, dynamic>{
+    'averageMinutes': w2DashboardFixture.turnaround.averageMinutes,
+    'sampleSize': w2DashboardFixture.turnaround.sampleSize,
+  },
+  'quality': <String, dynamic>{
+    'averageScore': w2DashboardFixture.quality.averageScore,
+    'scoredJobs': w2DashboardFixture.quality.scoredJobs,
+    'safetyCappedJobs': w2DashboardFixture.quality.safetyCappedJobs,
+    'grades': w2DashboardFixture.quality.grades
+        .map((g) => <String, dynamic>{'grade': g.grade, 'count': g.count})
+        .toList(),
+  },
+  'workshops': <String, dynamic>{
+    'total': w2DashboardFixture.workshops.total,
+    'active': w2DashboardFixture.workshops.active,
+    'disabled': w2DashboardFixture.workshops.disabled,
+    'createdInRange': w2DashboardFixture.workshops.createdInRange,
+    'top': w2DashboardFixture.workshops.top
+        .map((w) => <String, dynamic>{'id': w.id, 'name': w.name, 'jobs': w.jobs})
+        .toList(),
+  },
+  'staff': <String, dynamic>{
+    'admins': w2DashboardFixture.staff.admins,
+    'technicians': w2DashboardFixture.staff.technicians,
+    'createdInRange': w2DashboardFixture.staff.createdInRange,
+  },
+  'jobs': <String, dynamic>{
+    'total': w2DashboardFixture.jobs.total,
+    'active': w2DashboardFixture.jobs.active,
+    'pendingReview': w2DashboardFixture.jobs.pendingReview,
+    'published': w2DashboardFixture.jobs.published,
+    'publishedInRange': w2DashboardFixture.jobs.publishedInRange,
+    'byStatus': w2DashboardFixture.jobs.byStatus,
+  },
+  'config': <String, dynamic>{
+    'templates': w2DashboardFixture.config.templates,
+    'templateVersions': w2DashboardFixture.config.templateVersions,
+    'categories': w2DashboardFixture.config.categories,
+    'items': w2DashboardFixture.config.items,
+    'languagesLive': w2DashboardFixture.config.languagesLive,
+    'languagesTranslating': w2DashboardFixture.config.languagesTranslating,
+    'languagesReview': w2DashboardFixture.config.languagesReview,
+    'languagesDraft': w2DashboardFixture.config.languagesDraft,
+  },
+  'reports': <String, dynamic>{
+    'versions': w2DashboardFixture.reports.versions,
+    'published': w2DashboardFixture.reports.published,
+    'documents': w2DashboardFixture.reports.documents,
+    'readyDocuments': w2DashboardFixture.reports.readyDocuments,
+    'failedDocuments': w2DashboardFixture.reports.failedDocuments,
+    'exportBytes': w2DashboardFixture.reports.exportBytes,
+    'activeLinks': w2DashboardFixture.reports.activeLinks,
+    'revokedLinks': w2DashboardFixture.reports.revokedLinks,
+  },
+  'topTemplates': w2DashboardFixture.topTemplates
+      .map(
+        (t) => <String, dynamic>{
+          'templateId': t.templateId,
+          'name': t.name,
+          'jobs': t.jobs,
+          'published': t.published,
+        },
+      )
+      .toList(),
+  'activity': const <dynamic>[],
+};

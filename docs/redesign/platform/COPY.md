@@ -29,3 +29,9 @@
 | `dashActiveOfTotal` | `{active} of {total} active` | `{active} نشطة من {total}` | `{active} de {total} activos` | `{active} sur {total} actifs` |
 | `dashTotalCount` | `{count} total` | `{count} إجمالي` | `{count} total` | `{count} au total` |
 | `dashLiveOfTotal` | `{live} live of {total}` | `{live} منشورة من {total}` | `{live} activos de {total}` | `{live} actives sur {total}` |
+| `dashOther` | `Other` | `أخرى` | `Otros` | `Autres` |
+| `dashAvgScore` | `Avg score` | `متوسط التقييم` | `Puntuación media` | `Score moyen` |
+| `dashAdmins` | `Admins` | `المديرون` | `Administradores` | `Administrateurs` |
+| `dashCreatedInRange` | `Created in range` | `أُنشئت في النطاق` | `Creados en rango` | `Créés sur la période` |
+| `dashTemplateUsage` | `{jobs} jobs · {published} published` | `{jobs} مهمة · {published} منشورة` | `{jobs} trabajos · {published} publicados` | `{jobs} missions · {published} publiées` |
+| `dashReadyOfTotal` | `{ready} of {total} ready` | `{ready} من {total} جاهز` | `{ready} de {total} listos` | `{ready} sur {total} prêts` |

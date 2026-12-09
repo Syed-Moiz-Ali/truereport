@@ -5,9 +5,11 @@ import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
+import 'package:platform_admin_app/src/reference_status_lookup.dart';
 import 'package:platform_admin_app/src/ui/pt_palette.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 import 'package:platform_admin_app/src/ui/pt_tokens.dart';
+import 'package:reference_data/reference_data.dart';
 
 String formatBytesCompact(int bytes) {
   if (bytes <= 0) return '0 B';
@@ -239,12 +241,18 @@ class _HeroTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          item.label.toUpperCase(),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: type.eyebrow.copyWith(
-            color: PtPalette.onAccent.withValues(alpha: 0.72),
+        SizedBox(
+          height: 30,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Text(
+              item.label.toUpperCase(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: type.eyebrow.copyWith(
+                color: PtPalette.onAccent.withValues(alpha: 0.72),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 6),
@@ -695,22 +703,41 @@ class DashboardQualityCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SizedBox(
-            width: 88,
-            height: 88,
-            child: CustomPaint(
-              painter: _RadialScorePainter(
-                fraction: avg == null ? 0 : (avg / 100).clamp(0.0, 1.0),
-                trackColor: PtPalette.track,
-                arcColor: PtPalette.accent,
-              ),
-              child: Center(
-                child: Text(
-                  avg == null ? strings(PlatformAdminKeys.dashNoData) : '$avg',
-                  style: avg == null ? type.micro : type.stat,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 88,
+                height: 88,
+                child: CustomPaint(
+                  painter: _RadialScorePainter(
+                    fraction: avg == null ? 0 : (avg / 100).clamp(0.0, 1.0),
+                    trackColor: PtPalette.track,
+                    arcColor: PtPalette.accent,
+                  ),
+                  child: Center(
+                    child: avg == null
+                        ? Text(
+                            strings(PlatformAdminKeys.dashNoData),
+                            style: type.micro,
+                          )
+                        : Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: '$avg', style: type.stat),
+                                TextSpan(text: '/100', style: type.micro),
+                              ],
+                            ),
+                          ),
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(height: 6),
+              Text(
+                strings(PlatformAdminKeys.dashAvgScore),
+                style: type.micro,
+              ),
+            ],
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -917,7 +944,7 @@ class DashboardStaffCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _StatBlock(
-            label: strings(CommonKeys.roleWorkshopAdmin),
+            label: strings(PlatformAdminKeys.dashAdmins),
             value: '${staff.admins}',
           ),
           const SizedBox(height: 12),
@@ -927,7 +954,7 @@ class DashboardStaffCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _StatBlock(
-            label: strings(PlatformAdminKeys.dashboardFlowCreated),
+            label: strings(PlatformAdminKeys.dashCreatedInRange),
             value: '+${staff.createdInRange}',
           ),
         ],
@@ -936,36 +963,64 @@ class DashboardStaffCard extends StatelessWidget {
   }
 }
 
-/// Jobs by status: single 100% stacked bar (accent / accentSoft / warning / muted)
-/// plus rows with status pill, count, share %.
+/// Jobs by status: single 100% stacked bar plus rows for every entry in
+/// [PlatformDashboardJobs.byStatus] (sorted by count descending) using served
+/// status labels and tones, plus an "Other" muted segment if incomplete.
 class DashboardJobsCard extends StatelessWidget {
   const DashboardJobsCard({
     required this.strings,
     required this.jobs,
+    this.jobStatuses = const <ReferenceRecord>[],
     super.key,
   });
 
   final UiStrings strings;
   final PlatformDashboardJobs jobs;
+  final List<ReferenceRecord> jobStatuses;
+
+  static Color _segmentColorForTone(PtTone tone) {
+    return switch (tone) {
+      PtTone.success => PtPalette.accent,
+      PtTone.warning => PtPalette.warning,
+      PtTone.danger => PtPalette.danger,
+      PtTone.info => PtPalette.accentSoft,
+      PtTone.neutral => PtPalette.muted,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final entries = jobs.byStatus.entries.toList(growable: false);
+    final entries = jobs.byStatus.entries.toList(growable: false)
+      ..sort((a, b) {
+        final byCount = b.value.compareTo(a.value);
+        return byCount != 0 ? byCount : a.key.compareTo(b.key);
+      });
     final sum = entries.fold<int>(0, (acc, e) => acc + e.value);
-    final total = sum > 0 ? sum : (jobs.total > 0 ? jobs.total : 1);
+    final remainder = jobs.total > sum ? jobs.total - sum : 0;
+    final denominator = (sum + remainder) > 0 ? (sum + remainder) : 1;
 
-    const segmentColors = <Color>[
-      PtPalette.accent,
-      PtPalette.accentSoft,
-      PtPalette.warning,
-      PtPalette.muted,
-    ];
-    const segmentTones = <PtTone>[
-      PtTone.success,
-      PtTone.neutral,
-      PtTone.warning,
-      PtTone.neutral,
+    final rows = <_JobStatusSegment>[
+      for (final entry in entries)
+        () {
+          final record = referenceRecordForStatus(jobStatuses, entry.key);
+          final tone = ptToneFromString(record?.tone);
+          return _JobStatusSegment(
+            code: entry.key,
+            label: referenceCodeLabel(strings, jobStatuses, entry.key),
+            tone: tone,
+            color: _segmentColorForTone(tone),
+            count: entry.value,
+          );
+        }(),
+      if (remainder > 0)
+        _JobStatusSegment(
+          code: 'OTHER',
+          label: strings(PlatformAdminKeys.dashOther),
+          tone: PtTone.neutral,
+          color: PtPalette.muted,
+          count: remainder,
+        ),
     ];
 
     return PtSurface(
@@ -996,38 +1051,38 @@ class DashboardJobsCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(PtShape.pill),
             child: SizedBox(
               height: 10,
-              child: entries.isEmpty || sum == 0
+              child: rows.isEmpty || (sum + remainder) == 0
                   ? Container(color: PtPalette.track)
                   : Row(
                       children: [
-                        for (var i = 0; i < entries.length; i++)
-                          if (entries[i].value > 0)
+                        for (final row in rows)
+                          if (row.count > 0)
                             Expanded(
-                              flex: entries[i].value,
-                              child: Container(
-                                color: segmentColors[i % segmentColors.length],
-                              ),
+                              key: Key('dash-jobs-segment-${row.code}'),
+                              flex: row.count,
+                              child: Container(color: row.color),
                             ),
                       ],
                     ),
             ),
           ),
           const SizedBox(height: 14),
-          for (var i = 0; i < entries.length; i++) ...[
+          for (var i = 0; i < rows.length; i++) ...[
             if (i > 0) const SizedBox(height: 8),
             Row(
+              key: Key('dash-jobs-row-${rows[i].code}'),
               children: [
                 PtPill(
-                  label: humanizePlatformCode(entries[i].key),
-                  tone: segmentTones[i % segmentTones.length],
+                  label: rows[i].label,
+                  tone: rows[i].tone,
                 ),
                 const Spacer(),
-                Text('${entries[i].value}', style: type.number),
+                Text('${rows[i].count}', style: type.number),
                 const SizedBox(width: 12),
                 SizedBox(
                   width: 40,
                   child: Text(
-                    '${((entries[i].value / total) * 100).round()}%',
+                    '${((rows[i].count / denominator) * 100).round()}%',
                     textAlign: TextAlign.end,
                     style: type.meta,
                   ),
@@ -1039,6 +1094,22 @@ class DashboardJobsCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _JobStatusSegment {
+  const _JobStatusSegment({
+    required this.code,
+    required this.label,
+    required this.tone,
+    required this.color,
+    required this.count,
+  });
+
+  final String code;
+  final String label;
+  final PtTone tone;
+  final Color color;
+  final int count;
 }
 
 class DashboardConfigCard extends StatelessWidget {
@@ -1164,7 +1235,10 @@ class DashboardReportsCard extends StatelessWidget {
           ),
           _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsDocumentsReady),
-            value: '${reports.readyDocuments} / ${reports.documents}',
+            value: strings(PlatformAdminKeys.dashReadyOfTotal, {
+              'ready': '${reports.readyDocuments}',
+              'total': '${reports.documents}',
+            }),
           ),
           _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsDocumentsFailed),
@@ -1229,20 +1303,23 @@ class DashboardTemplatesCard extends StatelessWidget {
                       thickness: 1,
                       color: PtPalette.border,
                     ),
-                  Row(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Text(
-                          items[i].name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.body.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
                       Text(
-                        '${items[i].published} / ${items[i].jobs}',
-                        style: type.number,
+                        items[i].name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: type.body.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        strings(PlatformAdminKeys.dashTemplateUsage, {
+                          'jobs': '${items[i].jobs}',
+                          'published': '${items[i].published}',
+                        }),
+                        style: type.micro,
                       ),
                     ],
                   ),
@@ -1458,14 +1535,13 @@ class _StatBlock extends StatelessWidget {
       children: [
         Text(label, style: type.micro),
         const SizedBox(height: 2),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
+          runSpacing: 2,
           children: [
             Text(value, style: type.stat),
-            if (subline != null && subline!.isNotEmpty) ...[
-              const SizedBox(width: 6),
+            if (subline != null && subline!.isNotEmpty)
               Text(
                 subline!,
                 style: type.micro.copyWith(
@@ -1473,7 +1549,6 @@ class _StatBlock extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            ],
           ],
         ),
       ],

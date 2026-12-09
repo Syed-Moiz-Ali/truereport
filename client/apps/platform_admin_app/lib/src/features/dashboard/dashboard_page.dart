@@ -10,6 +10,7 @@ import 'package:platform_admin_app/src/ui/pt_palette.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 import 'package:platform_admin_app/src/ui/pt_shell.dart';
 import 'package:platform_admin_app/src/ui/pt_tokens.dart';
+import 'package:reference_data/reference_data.dart';
 
 /// Platform Admin Control Room dashboard (`/dashboard`).
 class DashboardPage extends ConsumerStatefulWidget {
@@ -39,6 +40,8 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     final strings = ref.watch(uiStringsProvider);
     final overviewAsync = ref.watch(overviewProvider);
     final dashboardAsync = ref.watch(platformDashboardProvider(_days));
+    final jobStatuses =
+        ref.watch(statusesProvider('job')).value ?? const <ReferenceRecord>[];
     final latest = dashboardAsync.value;
     if (latest != null) {
       _lastDashboard = latest;
@@ -84,6 +87,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
             strings: strings,
             summary: summary,
             dashboard: _lastDashboard,
+            jobStatuses: jobStatuses,
             dashboardFailed: dashboardAsync.hasError,
             days: _days,
             onDaysChanged: (value) => setState(() => _days = value),
@@ -103,6 +107,7 @@ class _DashboardBody extends StatelessWidget {
     required this.strings,
     required this.summary,
     required this.dashboard,
+    required this.jobStatuses,
     required this.dashboardFailed,
     required this.days,
     required this.onDaysChanged,
@@ -114,6 +119,7 @@ class _DashboardBody extends StatelessWidget {
   final UiStrings strings;
   final OverviewSummary summary;
   final PlatformDashboard? dashboard;
+  final List<ReferenceRecord> jobStatuses;
   final bool dashboardFailed;
   final int days;
   final ValueChanged<int> onDaysChanged;
@@ -209,7 +215,11 @@ class _DashboardBody extends StatelessWidget {
       onOpenWorkshop: (id) => onNavigate('/workshops/$id'),
     );
     final staff = DashboardStaffCard(strings: strings, staff: d.staff);
-    final jobs = DashboardJobsCard(strings: strings, jobs: d.jobs);
+    final jobs = DashboardJobsCard(
+      strings: strings,
+      jobs: d.jobs,
+      jobStatuses: jobStatuses,
+    );
     final config = DashboardConfigCard(
       strings: strings,
       config: d.config,
@@ -437,7 +447,50 @@ class _DashboardHeader extends StatelessWidget {
           const SizedBox(height: 4),
           Text(subtitle, style: type.meta),
           const SizedBox(height: 12),
-          controls,
+          Row(
+            children: [
+              SizedBox(
+                width: 152,
+                child: PtSegmented<int>(
+                  key: const Key('dash-range-segmented'),
+                  values: const <int>[7, 14, 30],
+                  selected: days,
+                  labelOf: daysLabelOf,
+                  onChanged: onDaysChanged,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (updatedText.isNotEmpty) ...[
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 14,
+                        color: PtPalette.muted,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          updatedText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.micro,
+                        ),
+                      ),
+                    ],
+                    PtIconButton(
+                      key: const Key('dash-refresh-button'),
+                      icon: Icons.refresh_rounded,
+                      semanticLabel: refreshLabel,
+                      onPressed: onRefresh,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       );
     }
@@ -470,16 +523,14 @@ class _WeightedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(width: 16),
-            Expanded(flex: children[i].flex, child: children[i].child),
-          ],
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: 16),
+          Expanded(flex: children[i].flex, child: children[i].child),
         ],
-      ),
+      ],
     );
   }
 }

@@ -3401,4 +3401,16 @@ abstract final class PlatformAdminKeys {
   );
   static const dashTotalCount = UiMessageKey.platformAdmin('dashTotalCount');
   static const dashLiveOfTotal = UiMessageKey.platformAdmin('dashLiveOfTotal');
+  static const dashOther = UiMessageKey.platformAdmin('dashOther');
+  static const dashAvgScore = UiMessageKey.platformAdmin('dashAvgScore');
+  static const dashAdmins = UiMessageKey.platformAdmin('dashAdmins');
+  static const dashCreatedInRange = UiMessageKey.platformAdmin(
+    'dashCreatedInRange',
+  );
+  static const dashTemplateUsage = UiMessageKey.platformAdmin(
+    'dashTemplateUsage',
+  );
+  static const dashReadyOfTotal = UiMessageKey.platformAdmin(
+    'dashReadyOfTotal',
+  );
 }

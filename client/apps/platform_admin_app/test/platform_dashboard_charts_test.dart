@@ -163,10 +163,12 @@ void main() {
         'dashboard.flow.created': 'Created',
         'dashboard.flow.published': 'Published',
         'dashQuality': 'Quality',
+        'dashAvgScore': 'Avg score',
         'dashScoredSummary': '{scored} scored · {capped} safety-capped',
         'dashTurnaround': 'Turnaround',
         'dashNoData': 'No data',
         'dashTemplates': 'Top templates',
+        'dashTemplateUsage': '{jobs} jobs · {published} published',
         'nav.checklist': 'Checklist',
       },
       child: Builder(
@@ -199,9 +201,10 @@ void main() {
     );
 
     expect(find.text('Quality'), findsOneWidget);
-    expect(find.text('87'), findsOneWidget);
+    expect(find.text('87/100'), findsOneWidget);
+    expect(find.text('Avg score'), findsOneWidget);
     expect(find.text('Top templates'), findsOneWidget);
     expect(find.text('Platform Standard'), findsOneWidget);
-    expect(find.text('7 / 10'), findsOneWidget);
+    expect(find.text('10 jobs · 7 published'), findsOneWidget);
   });
 }

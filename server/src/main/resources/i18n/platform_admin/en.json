@@ -1208,5 +1208,11 @@
   "dashScoredSummary": "{scored} scored · {capped} safety-capped",
   "dashActiveOfTotal": "{active} of {total} active",
   "dashTotalCount": "{count} total",
-  "dashLiveOfTotal": "{live} live of {total}"
+  "dashLiveOfTotal": "{live} live of {total}",
+  "dashOther": "Other",
+  "dashAvgScore": "Avg score",
+  "dashAdmins": "Admins",
+  "dashCreatedInRange": "Created in range",
+  "dashTemplateUsage": "{jobs} jobs · {published} published",
+  "dashReadyOfTotal": "{ready} of {total} ready"
 }

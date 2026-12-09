@@ -1190,5 +1190,11 @@
   "dashScoredSummary": "{scored} مقيمة · {capped} مقيدة بالسلامة",
   "dashActiveOfTotal": "{active} نشطة من {total}",
   "dashTotalCount": "{count} إجمالي",
-  "dashLiveOfTotal": "{live} منشورة من {total}"
+  "dashLiveOfTotal": "{live} منشورة من {total}",
+  "dashOther": "أخرى",
+  "dashAvgScore": "متوسط التقييم",
+  "dashAdmins": "المديرون",
+  "dashCreatedInRange": "أُنشئت في النطاق",
+  "dashTemplateUsage": "{jobs} مهمة · {published} منشورة",
+  "dashReadyOfTotal": "{ready} من {total} جاهز"
 }

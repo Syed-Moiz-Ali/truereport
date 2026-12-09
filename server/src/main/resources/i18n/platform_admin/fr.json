@@ -1128,5 +1128,11 @@
   "dashScoredSummary" : "{scored} notées · {capped} plafonnées",
   "dashActiveOfTotal" : "{active} sur {total} actifs",
   "dashTotalCount" : "{count} au total",
-  "dashLiveOfTotal" : "{live} actives sur {total}"
+  "dashLiveOfTotal" : "{live} actives sur {total}",
+  "dashOther" : "Autres",
+  "dashAvgScore" : "Score moyen",
+  "dashAdmins" : "Administrateurs",
+  "dashCreatedInRange" : "Créés sur la période",
+  "dashTemplateUsage" : "{jobs} missions · {published} publiées",
+  "dashReadyOfTotal" : "{ready} sur {total} prêts"
 }
