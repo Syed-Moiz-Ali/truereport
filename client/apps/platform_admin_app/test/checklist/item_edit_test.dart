@@ -82,7 +82,105 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'evidencePhoto': 'Photo',
   'evidenceVideo': 'Video',
   'evidenceDocument': 'Document',
+  'help.step.issueOptions': 'Structured follow-up fields for findings.',
+  'button.item.add': 'Add field',
+  'field.issue.code': 'Field code',
+  'field.issue.inputType': 'Input type',
+  'field.issue.optionSet': 'Option set',
+  'field.issue.decimalPlaces': 'Decimals',
+  'field.issue.requiredForStatuses': 'Required for',
+  'field.issue.allowMultiple': 'Allow multiple',
+  'field.issue.dependsOn': 'Depends on field',
+  'field.issue.dependsOnValue': 'Depends on value',
+  'field.measure.min': 'Min',
+  'field.measure.max': 'Max',
+  'button.delete': 'Delete',
+  'inputSelect': 'Select',
+  'inputMultiSelect': 'Multi-select',
+  'inputBoolean': 'Yes / No',
+  'inputNumber': 'Number',
+  'inputText': 'Text',
 };
+
+const List<ReferenceRecord> w4eInputTypeRecords = <ReferenceRecord>[
+  ReferenceRecord(code: 'SELECT', labelKey: 'inputSelect', tone: 'neutral', order: 1, selectable: true),
+  ReferenceRecord(code: 'MULTI_SELECT', labelKey: 'inputMultiSelect', tone: 'neutral', order: 2, selectable: true),
+  ReferenceRecord(code: 'BOOLEAN', labelKey: 'inputBoolean', tone: 'neutral', order: 3, selectable: true),
+  ReferenceRecord(code: 'NUMBER', labelKey: 'inputNumber', tone: 'neutral', order: 4, selectable: true),
+  ReferenceRecord(code: 'TEXT', labelKey: 'inputText', tone: 'neutral', order: 5, selectable: true),
+];
+
+final List<OptionSet> w4eOptionSetsFixture = <OptionSet>[
+  ...w4c1UnitOptionSetsFixture,
+  OptionSet.fromJson(const <String, dynamic>{
+    'id': 'os-sev',
+    'code': 'SEVERITY_TIER',
+    'name': 'Severity Tier',
+    'status': 'ACTIVE',
+    'sortOrder': 2,
+    'kind': 'CHECKLIST',
+    'values': <Map<String, dynamic>>[
+      <String, dynamic>{'id': 'sv-1', 'code': 'MINOR', 'label': 'Minor', 'status': 'ACTIVE', 'sortOrder': 1},
+      <String, dynamic>{'id': 'sv-2', 'code': 'MODERATE', 'label': 'Moderate', 'status': 'ACTIVE', 'sortOrder': 2},
+      <String, dynamic>{'id': 'sv-3', 'code': 'CRITICAL', 'label': 'Critical', 'status': 'ACTIVE', 'sortOrder': 3},
+    ],
+  }),
+];
+
+final ItemConfig w4eFieldsConfig = ItemConfig.fromJson(
+  const <String, dynamic>{
+    'metadata': <String, dynamic>{
+      'itemId': 'item-1',
+      'measurementUnit': 'bar',
+      'sensorTool': 'Pressure Tester',
+      'standardSpec': '2.5 - 4.5 bar at idle',
+      'safetyCritical': true,
+      'multiPoint': false,
+      'allowFreeTextNote': false,
+      'sortOrder': 10,
+    },
+    'evidenceRules': <Map<String, dynamic>>[],
+    'issueFields': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'if-1',
+        'fieldCode': 'SEVERITY',
+        'label': 'Severity',
+        'inputType': 'SELECT',
+        'optionSetCode': 'SEVERITY_TIER',
+        'unitSetCode': '',
+        'required': true,
+        'requiredForStatuses': <String>['DEFECT_FOUND'],
+        'decimalPlaces': 0,
+        'dependsOnFieldCode': '',
+        'dependsOnValueCode': '',
+        'allowMultiple': false,
+        'allowFreeText': false,
+        'sortOrder': 0,
+        'allowedValues': <String>['MINOR', 'MODERATE', 'CRITICAL'],
+      },
+      <String, dynamic>{
+        'id': 'if-2',
+        'fieldCode': 'PAD_THICKNESS',
+        'label': 'Pad thickness',
+        'inputType': 'NUMBER',
+        'optionSetCode': '',
+        'unitSetCode': 'UNIT',
+        'required': false,
+        'requiredForStatuses': <String>[],
+        'minValue': 1.0,
+        'maxValue': 15.0,
+        'decimalPlaces': 1,
+        'dependsOnFieldCode': 'SEVERITY',
+        'dependsOnValueCode': 'CRITICAL',
+        'allowMultiple': false,
+        'allowFreeText': false,
+        'sortOrder': 1,
+        'allowedValues': <String>[],
+      },
+    ],
+    'measurementBands': <Map<String, dynamic>>[],
+  },
+);
 
 const List<ReferenceRecord> w4dResultRecords = <ReferenceRecord>[
   ReferenceRecord(
@@ -236,6 +334,7 @@ class _RecordingEditApi implements PlatformConfigApi {
   final List<({String itemId, String versionId})> publishCalls = [];
   final List<String> retireCalls = [];
   final List<List<EvidenceRule>> evidenceRulesCalls = [];
+  final List<List<IssueField>> issueFieldsCalls = [];
 
   @override
   Future<List<PlatformCategory>> categories() async => w4aCategoriesFixture;
@@ -251,7 +350,7 @@ class _RecordingEditApi implements PlatformConfigApi {
       config;
 
   @override
-  Future<List<OptionSet>> optionSets() async => w4c1UnitOptionSetsFixture;
+  Future<List<OptionSet>> optionSets() async => w4eOptionSetsFixture;
 
   @override
   Future<List<PlatformEquipment>> equipment() async => w4c1EquipmentFixture;
@@ -317,6 +416,16 @@ class _RecordingEditApi implements PlatformConfigApi {
   }
 
   @override
+  Future<List<IssueField>> replaceIssueFields(
+    String itemId,
+    String versionId,
+    List<IssueField> fields,
+  ) async {
+    issueFieldsCalls.add(fields);
+    return fields;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
@@ -369,6 +478,8 @@ Future<GoRouter> _pumpEditRouter(
           enumsProvider('result').overrideWith((_) async => w4dResultRecords),
           enumsProvider('evidence-type')
               .overrideWith((_) async => w4dEvidenceTypeRecords),
+          enumsProvider('input-type')
+              .overrideWith((_) async => w4eInputTypeRecords),
         ],
       ),
       child: UiStringsScope(
@@ -602,6 +713,8 @@ void main() {
           enumsProvider('result').overrideWith((_) async => w4dResultRecords),
           enumsProvider('evidence-type')
               .overrideWith((_) async => w4dEvidenceTypeRecords),
+          enumsProvider('input-type')
+              .overrideWith((_) async => w4eInputTypeRecords),
         ],
       ),
       messages: itemEditTestMessages,
@@ -709,5 +822,111 @@ void main() {
     expect(defect.minVideos, 1);
     expect(defect.minDurationSeconds, 5);
     expect(defect.maxDurationSeconds, 30);
+  });
+
+  testWidgets('issue fields add/edit/reorder/remove, type switches, validation, and exact payload', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4eFieldsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=fields',
+    );
+
+    expect(find.byKey(const Key('issue-field-row-SEVERITY')), findsOneWidget);
+    expect(find.byKey(const Key('issue-field-row-PAD_THICKNESS')), findsOneWidget);
+    expect(find.text('Allow free-text note'), findsNothing);
+
+    // Reorder down on first item
+    await tester.tap(find.byKey(const Key('issue-field-down-0')));
+    await tester.pumpAndSettle();
+
+    // Remove second item (was SEVERITY, now at index 1)
+    await tester.tap(find.byKey(const Key('issue-field-remove-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-row-SEVERITY')), findsNothing);
+
+    // Add a new SELECT field via PtSheet
+    await tester.tap(find.byKey(const Key('issue-fields-add')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
+    expect(find.text('Allow free-text note'), findsNothing);
+
+    // Validation: missing label & option set blocks
+    await tester.tap(find.byKey(const Key('issue-field-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('issue-field-label')),
+        matching: find.byType(TextField),
+      ),
+      'Leak severity',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('LEAK_SEVERITY'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('issue-field-option-set')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Severity Tier').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-allowed-values')), findsOneWidget);
+    expect(find.text('Critical'), findsWidgets);
+
+    // Switch to NUMBER, validate min > max blocks, then switch back to SELECT
+    await tester.tap(find.byKey(const Key('issue-field-input-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Number').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-unit-set')), findsOneWidget);
+    expect(find.byKey(const Key('issue-field-option-set')), findsNothing);
+
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('issue-field-min')), matching: find.byType(TextField)),
+      '10',
+    );
+    await tester.enterText(
+      find.descendant(of: find.byKey(const Key('issue-field-max')), matching: find.byType(TextField)),
+      '5',
+    );
+    await tester.tap(find.byKey(const Key('issue-field-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('issue-field-input-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('issue-field-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('item-edit-primary')));
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+
+    expect(api.issueFieldsCalls.length, 1);
+    final saved = api.issueFieldsCalls.first;
+    expect(saved.length, 2);
+    expect(saved.every((f) => f.allowFreeText == false), isTrue);
+    expect(saved[0].sortOrder, 0);
+    expect(saved[1].fieldCode, 'LEAK_SEVERITY');
+    expect(saved[1].optionSetCode, 'SEVERITY_TIER');
+    expect(saved[1].allowedValues, ['MINOR', 'MODERATE', 'CRITICAL']);
+    expect(saved[1].sortOrder, 1);
+
+    // Phone uses floating "Add field" above dock
+    await _pumpEditRouter(
+      tester,
+      size: const Size(390, 844),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=fields',
+    );
+    expect(find.byKey(const Key('issue-fields-add')), findsOneWidget);
+    expect(find.byType(PtFloatingAction), findsOneWidget);
   });
 }

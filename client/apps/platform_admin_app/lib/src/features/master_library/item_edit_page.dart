@@ -15,6 +15,7 @@ import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'item_evidence_section.dart';
+import 'item_fields_section.dart';
 import 'item_parameter_pickers.dart';
 import 'master_item_editor_screen.dart';
 import 'master_item_error_messages.dart';
@@ -67,7 +68,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
   final _basicsKey = GlobalKey<_BasicsSectionState>();
   final _contentKey = GlobalKey<_SourceContentSectionState>();
   final _evidenceKey = GlobalKey<EvidenceRulesSectionState>();
-  final _issueFieldsKey = GlobalKey<LegacyIssueFieldsSectionState>();
+  final _issueFieldsKey = GlobalKey<IssueFieldsSectionState>();
   final _bandsKey = GlobalKey<LegacyMeasurementBandsSectionState>();
 
   @override
@@ -383,6 +384,13 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
               loading: _publishing,
               onPressed:
                   canPublish && !_publishing ? () => _publish(draft) : null,
+            );
+          } else if (_step == ItemEditStep.fields && editable) {
+            floatingAction = PtFloatingAction(
+              key: const Key('issue-fields-add'),
+              label: strings(PlatformAdminKeys.buttonItemAdd),
+              icon: Icons.add_rounded,
+              onPressed: () => _issueFieldsKey.currentState?.addField(),
             );
           } else if (editable && _step != ItemEditStep.review) {
             floatingAction = PtFloatingAction(
@@ -738,10 +746,11 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(itemConfigProvider(key)),
           ),
-          data: (config) => LegacyIssueFieldsSection(
+          data: (config) => IssueFieldsSection(
             key: _issueFieldsKey,
             fields: config.issueFields,
             optionSets: optionSets,
+            resultOptions: version.resultOptions,
             editable: editable,
             onSave: (fields) => ref
                 .read(platformConfigActionsProvider)

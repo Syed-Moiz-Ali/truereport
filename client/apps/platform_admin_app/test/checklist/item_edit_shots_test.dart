@@ -32,11 +32,13 @@ void main() {
           (detail ?? w4cDraftDetail).versions.first.id,
         ),
       ).overrideWith((_) async => config ?? w4cConfig),
-      optionSetsProvider.overrideWith((_) async => w4c1UnitOptionSetsFixture),
+      optionSetsProvider.overrideWith((_) async => w4eOptionSetsFixture),
       equipmentProvider.overrideWith((_) async => w4c1EquipmentFixture),
       enumsProvider('result').overrideWith((_) async => w4dResultRecords),
       enumsProvider('evidence-type')
           .overrideWith((_) async => w4dEvidenceTypeRecords),
+      enumsProvider('input-type')
+          .overrideWith((_) async => w4eInputTypeRecords),
     ],
   );
 
@@ -231,11 +233,83 @@ void main() {
     await pumpShot(
       tester,
       size: const Size(1440, 900),
-      overrides: overrides(),
+      overrides: overrides(config: w4eFieldsConfig),
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
     );
     await expectShot(tester, 'goldens/item_edit_fields.png');
+  });
+
+  testWidgets('item_edit_fields_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: overrides(config: w4eFieldsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await expectShot(tester, 'goldens/item_edit_fields_390.png');
+  });
+
+  testWidgets('item_edit_fields_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(config: w4eFieldsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await expectShot(tester, 'goldens/item_edit_fields_390_rtl.png');
+  });
+
+  testWidgets('item_edit_fields_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: overrides(config: w4eFieldsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await expectShot(tester, 'goldens/item_edit_fields_390_200.png');
+  });
+
+  testWidgets('item_edit_fields_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4eFieldsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await expectShot(tester, 'goldens/item_edit_fields_1440.png');
+  });
+
+  testWidgets('item_edit_field_editor', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4eFieldsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await tester.tap(find.byKey(const Key('issue-field-edit-0')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/item_edit_field_editor.png');
+  });
+
+  testWidgets('item_edit_field_number', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(config: w4eFieldsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await tester.tap(find.byKey(const Key('issue-field-edit-1')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/item_edit_field_number.png');
   });
 
   testWidgets('item_edit_bands', (tester) async {
