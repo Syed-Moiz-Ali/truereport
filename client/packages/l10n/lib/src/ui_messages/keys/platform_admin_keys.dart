@@ -3368,4 +3368,16 @@ abstract final class PlatformAdminKeys {
   static const validationPasswordPolicy = UiMessageKey.platformAdmin(
     'validation.password.policy',
   );
+  static const dashControlRoom = UiMessageKey.platformAdmin('dashControlRoom');
+  static const dashUpdated = UiMessageKey.platformAdmin('dashUpdated');
+  static const dashWatchlist = UiMessageKey.platformAdmin('dashWatchlist');
+  static const dashFlow = UiMessageKey.platformAdmin('dashFlow');
+  static const dashWorkshops = UiMessageKey.platformAdmin('dashWorkshops');
+  static const dashStaff = UiMessageKey.platformAdmin('dashStaff');
+  static const dashJobs = UiMessageKey.platformAdmin('dashJobs');
+  static const dashConfig = UiMessageKey.platformAdmin('dashConfig');
+  static const dashReports = UiMessageKey.platformAdmin('dashReports');
+  static const dashTemplates = UiMessageKey.platformAdmin('dashTemplates');
+  static const dashActivity = UiMessageKey.platformAdmin('dashActivity');
+  static const dashNoData = UiMessageKey.platformAdmin('dashNoData');
 }

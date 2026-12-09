@@ -262,6 +262,7 @@ const Map<String, String> platformShellMessages = <String, String>{
 
 List<Override> platformBaseOverrides({
   Session? session = fixturePlatformSession,
+  Map<String, String>? messages,
   List<Override> extra = const <Override>[],
 }) {
   return <Override>[
@@ -269,7 +270,9 @@ List<Override> platformBaseOverrides({
       () => TestPlatformAuthController(session),
     ),
     uiStringsProvider.overrideWithValue(
-      UiStrings.fromRemoteEnglish(platformShellMessages),
+      messages == null
+          ? UiStrings.fromRemoteEnglish(platformShellMessages)
+          : UiStrings.fromMessages(messages),
     ),
     platformUiReadyProvider.overrideWithValue(true),
     platformUiManifestProvider.overrideWithValue(fixtureUiManifest),

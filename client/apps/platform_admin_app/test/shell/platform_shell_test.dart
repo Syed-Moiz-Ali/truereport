@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
-import 'package:platform_admin_app/src/features/dashboard/dashboard_screen.dart';
+import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 import 'package:platform_admin_app/src/ui/pt_shell.dart';
 
@@ -168,7 +168,7 @@ void main() {
       tester,
       size: const Size(1440, 900),
       overrides: platformScreenOverrides(),
-      child: const DashboardScreen(),
+      child: const DashboardPage(),
     );
 
     final boxRect = tester.getRect(

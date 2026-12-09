@@ -677,32 +677,45 @@ class PtBanner extends StatelessWidget {
         color: colors.bg,
         borderRadius: BorderRadius.circular(PtShape.control),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: colors.fg),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title != null && title!.isNotEmpty) ...[
-                  Text(
-                    title!,
-                    style: type.body.copyWith(
-                      color: colors.fg,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                ],
-                Text(message, style: type.body.copyWith(color: colors.fg)),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stackAction =
+              action != null && constraints.maxWidth < 360;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(icon, size: 18, color: colors.fg),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (title != null && title!.isNotEmpty) ...[
+                      Text(
+                        title!,
+                        style: type.body.copyWith(
+                          color: colors.fg,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                    ],
+                    Text(message, style: type.body.copyWith(color: colors.fg)),
+                    if (stackAction) ...[
+                      const SizedBox(height: 10),
+                      ?action,
+                    ],
+                  ],
+                ),
+              ),
+              if (!stackAction && action != null) ...[
+                const SizedBox(width: 12),
+                ?action,
               ],
-            ),
-          ),
-          if (action != null) ...[const SizedBox(width: 12), ?action],
-        ],
+            ],
+          );
+        },
       ),
     );
   }

@@ -6,7 +6,7 @@ import 'package:l10n/ui_strings.dart';
 
 import 'features/auth/platform_login_page.dart';
 import 'features/audit/audit_log_screen.dart';
-import 'features/dashboard/dashboard_screen.dart';
+import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_screen.dart';
 import 'features/languages/languages_screen.dart';
 import 'features/localization/translation_review_screen.dart';
@@ -56,7 +56,7 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/dashboard',
-      builder: (context, state) => const DashboardScreen(),
+      builder: (context, state) => const DashboardPage(),
     ),
     GoRoute(
       path: '/workshops',

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
-import 'package:platform_admin_app/src/features/dashboard/platform_charts.dart';
-import 'package:platform_admin_app/src/features/dashboard/platform_quality_charts.dart';
+import 'package:platform_admin_app/src/features/dashboard/dashboard_sections.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
 
 import 'support/overrides.dart';
@@ -158,6 +157,15 @@ void main() {
     await pumpShot(
       tester,
       overrides: platformBaseOverrides(),
+      messages: const <String, String>{
+        'dashFlow': 'Flow',
+        'dashboard.days': '{count} days',
+        'dashboard.flow.created': 'Created',
+        'dashboard.flow.published': 'Published',
+        'dashJobs': 'Quality',
+        'dashTemplates': 'Top templates',
+        'nav.checklist': 'Checklist',
+      },
       child: Builder(
         builder: (context) {
           final strings = UiStrings.of(context);
@@ -165,21 +173,19 @@ void main() {
             body: SingleChildScrollView(
               child: Column(
                 children: [
-                  PlatformFlowCard(
-                    data: dash,
-                    days: 14,
-                    onDaysChanged: (_) {},
-                    refreshing: false,
+                  DashboardFlowCard(
                     strings: strings,
+                    dashboard: dash,
+                    days: 14,
                   ),
-                  PlatformQualityCard(
+                  DashboardQualityCard(
+                    strings: strings,
                     quality: dash.quality,
-                    turnaround: dash.turnaround,
-                    days: 14,
                   ),
-                  PlatformTopTemplatesCard(
-                    templates: dash.topTemplates,
-                    days: 14,
+                  DashboardTemplatesCard(
+                    strings: strings,
+                    topTemplates: dash.topTemplates,
+                    onOpenTemplates: () {},
                   ),
                 ],
               ),
@@ -189,15 +195,10 @@ void main() {
       ),
     );
 
-    expect(find.text('Quality & Turnaround'), findsOneWidget);
-    expect(find.text('87'), findsOneWidget);
-    expect(find.text('2h 5m'), findsOneWidget);
-    expect(find.text('1 capped'), findsOneWidget);
-    expect(find.text('Top Templates'), findsOneWidget);
+    expect(find.text('Quality'), findsOneWidget);
+    expect(find.text('87 / 100'), findsOneWidget);
+    expect(find.text('Top templates'), findsOneWidget);
     expect(find.text('Platform Standard'), findsOneWidget);
-    expect(find.text('+75%'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.show_chart_rounded));
-    await tester.pump();
+    expect(find.text('7 / 10'), findsOneWidget);
   });
 }

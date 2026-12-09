@@ -1181,5 +1181,17 @@
   "jobsAcknowledge": "Record receipt",
   "jobsClose": "Close job",
   "jobsReceiptReason": "How did the customer confirm receipt?",
-  "jobsHistory": "Job activity"
+  "jobsHistory": "Job activity",
+  "dashControlRoom": "Control Room",
+  "dashUpdated": "Updated {time}",
+  "dashWatchlist": "Watchlist",
+  "dashFlow": "Flow",
+  "dashWorkshops": "Workshops",
+  "dashStaff": "Staff",
+  "dashJobs": "Jobs",
+  "dashConfig": "Configuration",
+  "dashReports": "Reports",
+  "dashTemplates": "Top templates",
+  "dashActivity": "Recent activity",
+  "dashNoData": "No data"
 }

@@ -1109,5 +1109,17 @@
   "page.translationReview.failedErrorOther" : "La traducción falló",
   "page.translationReview.failedErrorPlaceholder" : "Un marcador de posición fue dañado",
   "page.translationReview.failedErrorRateLimited" : "El proveedor era limitado",
-  "page.translationReview.failedErrorTruncated" : "La sentencia fue cortada"
+  "page.translationReview.failedErrorTruncated" : "La sentencia fue cortada",
+  "dashControlRoom" : "Sala de control",
+  "dashUpdated" : "Actualizado {time}",
+  "dashWatchlist" : "Lista de vigilancia",
+  "dashFlow" : "Flujo",
+  "dashWorkshops" : "Talleres",
+  "dashStaff" : "Personal",
+  "dashJobs" : "Trabajos",
+  "dashConfig" : "Configuración",
+  "dashReports" : "Informes",
+  "dashTemplates" : "Plantillas principales",
+  "dashActivity" : "Actividad reciente",
+  "dashNoData" : "Sin datos"
 }

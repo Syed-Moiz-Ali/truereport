@@ -56,3 +56,15 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 ## 5. Sign-In (`PlatformLoginPage`)
 - Reuses the shared `SignInBayView` (`packages/auth`) unchanged in behaviour and composition (no 2FA challenge field unless issued by server).
 - Host theme uses `platformTheme()` backed by `PtPalette` and `PtShape`.
+
+## 6. Dashboard (`lib/src/features/dashboard/dashboard_page.dart`)
+- **Module map (`>= 1024`, 12-col)**:
+  - Row 1 (`12`): Hero KPI ribbon (`Active workshops`, `Active jobs`, `Pending review`, `Published reports`, `Languages live`). Falls back to `summary.metricCards` when `platformDashboardProvider` fails.
+  - Row 2 (`4 / 8`): Watchlist (`summary.localizedAlerts` + `summary.checklist.issues`, hidden when empty) / Flow (`trend` paired bars, `previousCreated`/`previousPublished`, `turnaround`).
+  - Row 3 (`4 / 8`): Quality (`averageScore`, `scoredJobs`, `safetyCappedJobs`, `grades`) / Jobs (`byStatus` bars).
+  - Row 4 (`4 / 4 / 4`): Workshops (`top` leaders -> `/workshops/{id}`) / Staff / Configuration (`-> /checklist/health`).
+  - Row 5 (`8 / 4`): Reports (`-> /reports/document-types`) / Top templates (`-> /checklist/templates`).
+  - Row 6 (`12`): Recent activity (`-> /audit-log`, workshop rows link only when `entityType == WORKSHOP`).
+- **Phone order (`< 600`)**: ribbon, watchlist (when visible), flow, quality, workshops, jobs, config, reports, templates, staff, activity.
+- **Alerts own their routes**: Watchlist actions always navigate to the server-provided `alert.actionRoute` (`OverviewLocalizedAlert.actionRoute`); the client never invents an alert destination.
+

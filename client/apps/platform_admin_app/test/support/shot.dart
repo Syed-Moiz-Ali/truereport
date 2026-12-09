@@ -33,6 +33,7 @@ Future<void> pumpShot(
 
   await tester.pumpWidget(
     ProviderScope(
+      key: UniqueKey(),
       retry: (_, _) => null,
       overrides: overrides,
       child: UiStringsScope(

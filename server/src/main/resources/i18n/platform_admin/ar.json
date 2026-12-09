@@ -1163,5 +1163,17 @@
   "jobsAcknowledge": "تسجيل الاستلام",
   "jobsClose": "إغلاق المهمة",
   "jobsReceiptReason": "كيف أكد العميل استلام التقرير؟",
-  "jobsHistory": "سجل نشاط المهمة"
+  "jobsHistory": "سجل نشاط المهمة",
+  "dashControlRoom": "غرفة التحكم",
+  "dashUpdated": "تم التحديث {time}",
+  "dashWatchlist": "قائمة المتابعة",
+  "dashFlow": "التدفق",
+  "dashWorkshops": "الورش",
+  "dashStaff": "الفريق",
+  "dashJobs": "المهام",
+  "dashConfig": "الإعدادات",
+  "dashReports": "التقارير",
+  "dashTemplates": "أبرز القوالب",
+  "dashActivity": "النشاط الأخير",
+  "dashNoData": "لا توجد بيانات"
 }

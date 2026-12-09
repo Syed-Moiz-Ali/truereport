@@ -1100,6 +1100,18 @@
   "page.translationReview.failedErrorNoChange" : "Le fournisseur a retourné le texte anglais",
   "page.translationReview.failedErrorOther" : "La traduction a échoué",
   "page.translationReview.failedErrorPlaceholder" : "Un titulaire a été endommagé",
-  "page.translationReview.failedErrorRateLimited" : "Le fournisseur était limité",
-  "page.translationReview.failedErrorTruncated" : "La phrase a été raccourcie"
+  "page.translationReview.failedErrorRateLimited" : "Le fournisseur était limitÃ©",
+  "page.translationReview.failedErrorTruncated" : "La phrase a été raccourcie",
+  "dashControlRoom" : "Salle de contrôle",
+  "dashUpdated" : "Mis à jour {time}",
+  "dashWatchlist" : "Surveillance",
+  "dashFlow" : "Flux",
+  "dashWorkshops" : "Ateliers",
+  "dashStaff" : "Équipe",
+  "dashJobs" : "Missions",
+  "dashConfig" : "Configuration",
+  "dashReports" : "Rapports",
+  "dashTemplates" : "Modèles principaux",
+  "dashActivity" : "Activité récente",
+  "dashNoData" : "Aucune donnée"
 }

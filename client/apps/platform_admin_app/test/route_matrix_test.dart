@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
 import 'package:platform_admin_app/src/features/audit/audit_log_screen.dart';
-import 'package:platform_admin_app/src/features/dashboard/dashboard_screen.dart';
+import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
 import 'package:platform_admin_app/src/features/documents/document_types_screen.dart';
 import 'package:platform_admin_app/src/features/governance/config_health_screen.dart';
 import 'package:platform_admin_app/src/features/languages/languages_screen.dart';
@@ -79,7 +79,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final routeAssertions = <String, Finder>{
-      '/dashboard': find.byType(DashboardScreen),
+      '/dashboard': find.byType(DashboardPage),
       '/workshops': find.byType(WorkshopsScreen),
       '/workshops/new': find.byType(WorkshopFormPage),
       '/workshops/ws-1': find.byType(WorkshopDetailScreen),
