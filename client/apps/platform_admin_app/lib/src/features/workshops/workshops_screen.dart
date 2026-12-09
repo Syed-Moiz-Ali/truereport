@@ -149,10 +149,22 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
     final statusCatalog =
         ref.watch(statusesProvider('workshop')).value ??
         const <ReferenceRecord>[];
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= PtBreakpoints.tablet;
+    final isTablet = width >= PtBreakpoints.phone;
+    final hasData = hierarchy.asData?.value != null;
 
     return PtShell(
       currentRoute: '/workshops',
       onNavigate: _navigate,
+      floatingAction: !isDesktop && hasData
+          ? PtFloatingAction(
+              key: const Key('workshops-new-btn'),
+              label: strings(PlatformAdminKeys.workshopsNew),
+              icon: Icons.add_rounded,
+              onPressed: () => _navigate('/workshops/new'),
+            )
+          : null,
       child: hierarchy.when(
         loading: () => _WorkshopsLoadingView(
           title: strings(PlatformAdminKeys.navWorkshops),
@@ -190,10 +202,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
           }).toList()..sort();
           final statuses = <String>[...catalogCodes, ...extraCodes];
 
-          final width = MediaQuery.sizeOf(context).width;
-          final isDesktop = width >= PtBreakpoints.tablet;
-          final isTablet = width >= PtBreakpoints.phone;
-          final bottomPad = isDesktop ? 32.0 : 108.0;
+          final bottomPad = isDesktop ? 32.0 : 96.0;
 
           return SingleChildScrollView(
             padding: context.ptGutterInsets.add(
@@ -209,8 +218,14 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                     total: workshops.length,
                     active: activeCount,
                   ),
-                  newLabel: strings(PlatformAdminKeys.workshopsNew),
-                  onNew: () => _navigate('/workshops/new'),
+                  primaryAction: isDesktop
+                      ? PtButton(
+                          key: const Key('workshops-new-btn'),
+                          label: strings(PlatformAdminKeys.workshopsNew),
+                          icon: Icons.add_rounded,
+                          onPressed: () => _navigate('/workshops/new'),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: 16),
                 _WorkshopsToolbar(
@@ -236,12 +251,14 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                     icon: Icons.storefront_outlined,
                     title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
                     message: strings(PlatformAdminKeys.emptyWorkshopsBody),
-                    action: PtButton(
-                      key: const Key('workshops-empty-new-btn'),
-                      label: strings(PlatformAdminKeys.workshopsNew),
-                      icon: Icons.add_rounded,
-                      onPressed: () => _navigate('/workshops/new'),
-                    ),
+                    action: isDesktop
+                        ? PtButton(
+                            key: const Key('workshops-empty-new-btn'),
+                            label: strings(PlatformAdminKeys.workshopsNew),
+                            icon: Icons.add_rounded,
+                            onPressed: () => _navigate('/workshops/new'),
+                          )
+                        : null,
                   )
                 else if (filtered.isEmpty)
                   PtEmpty(
@@ -299,19 +316,16 @@ class _WorkshopsHeader extends StatelessWidget {
   const _WorkshopsHeader({
     required this.title,
     required this.subtitle,
-    required this.newLabel,
-    required this.onNew,
+    this.primaryAction,
   });
 
   final String title;
   final String subtitle;
-  final String newLabel;
-  final VoidCallback onNew;
+  final Widget? primaryAction;
 
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final isWide = MediaQuery.sizeOf(context).width >= PtBreakpoints.phone;
 
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -323,30 +337,14 @@ class _WorkshopsHeader extends StatelessWidget {
       ],
     );
 
-    final primaryButton = PtButton(
-      key: const Key('workshops-new-btn'),
-      label: newLabel,
-      icon: Icons.add_rounded,
-      onPressed: onNew,
-    );
-
-    if (!isWide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          titleBlock,
-          const SizedBox(height: 12),
-          Align(alignment: AlignmentDirectional.centerStart, child: primaryButton),
-        ],
-      );
-    }
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(child: titleBlock),
-        const SizedBox(width: 16),
-        primaryButton,
+        if (primaryAction != null) ...[
+          const SizedBox(width: 16),
+          primaryAction!,
+        ],
       ],
     );
   }

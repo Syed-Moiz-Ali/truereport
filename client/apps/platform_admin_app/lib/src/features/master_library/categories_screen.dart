@@ -160,7 +160,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final languageCode = Localizations.localeOf(context).languageCode;
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= PtBreakpoints.tablet;
-    final bottomPad = isDesktop ? 32.0 : 108.0;
+    final bottomPad = isDesktop ? 32.0 : 96.0;
 
     final subtitle = categoriesAsync.maybeWhen(
       data: (categories) => _categoriesSubtitle(strings, categories),
@@ -177,12 +177,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           ChecklistPageHeader(
             title: strings(PlatformAdminKeys.tabChecklistCategories),
             subtitle: subtitle,
-            primaryAction: PtButton(
-              key: const Key('categories-add-btn'),
-              label: strings(PlatformAdminKeys.buttonCategoryAdd),
-              icon: Icons.add_rounded,
-              onPressed: () => _openCategorySheet(strings),
-            ),
+            primaryAction: isDesktop
+                ? PtButton(
+                    key: const Key('categories-add-btn'),
+                    label: strings(PlatformAdminKeys.buttonCategoryAdd),
+                    icon: Icons.add_rounded,
+                    onPressed: () => _openCategorySheet(strings),
+                  )
+                : null,
           ),
           const SizedBox(height: 16),
           const ChecklistTabBar(currentRoute: '/checklist/categories'),
@@ -206,12 +208,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   message: strings(
                     PlatformAdminKeys.checklistCategoriesEmptyBody,
                   ),
-                  action: PtButton(
-                    key: const Key('categories-empty-add-btn'),
-                    label: strings(PlatformAdminKeys.buttonCategoryAdd),
-                    icon: Icons.add_rounded,
-                    onPressed: () => _openCategorySheet(strings),
-                  ),
+                  action: isDesktop
+                      ? PtButton(
+                          key: const Key('categories-empty-add-btn'),
+                          label: strings(PlatformAdminKeys.buttonCategoryAdd),
+                          icon: Icons.add_rounded,
+                          onPressed: () => _openCategorySheet(strings),
+                        )
+                      : null,
                 );
               }
 
@@ -257,6 +261,14 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     return PtShell(
       currentRoute: '/checklist/categories',
       onNavigate: _navigate,
+      floatingAction: isDesktop
+          ? null
+          : PtFloatingAction(
+              key: const Key('categories-add-btn'),
+              label: strings(PlatformAdminKeys.buttonCategoryAdd),
+              icon: Icons.add_rounded,
+              onPressed: () => _openCategorySheet(strings),
+            ),
       child: content,
     );
   }

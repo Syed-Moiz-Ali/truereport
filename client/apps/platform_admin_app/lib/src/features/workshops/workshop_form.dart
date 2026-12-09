@@ -5,7 +5,6 @@ import 'package:l10n/l10n.dart';
 
 import '../../platform_models.dart';
 import '../../platform_providers.dart';
-import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
@@ -35,20 +34,20 @@ class WorkshopFormPage extends ConsumerWidget {
     final strings = ref.watch(uiStringsProvider);
 
     if (workshop != null || workshopId == null) {
-      return PtShell(
-        currentRoute: '/workshops',
-        onNavigate: (route) => _navigate(context, route),
-        child: _WorkshopFormBody(workshop: workshop),
-      );
+      return _WorkshopFormBody(workshop: workshop);
     }
 
     final hierarchyAsync = ref.watch(hierarchyStateProvider);
-    return PtShell(
-      currentRoute: '/workshops',
-      onNavigate: (route) => _navigate(context, route),
-      child: hierarchyAsync.when(
-        loading: () => const _WorkshopFormLoading(),
-        error: (_, _) => Padding(
+    return hierarchyAsync.when(
+      loading: () => PtShell(
+        currentRoute: '/workshops',
+        onNavigate: (route) => _navigate(context, route),
+        child: const _WorkshopFormLoading(),
+      ),
+      error: (_, _) => PtShell(
+        currentRoute: '/workshops',
+        onNavigate: (route) => _navigate(context, route),
+        child: Padding(
           padding: context.ptGutterInsets.add(
             const EdgeInsets.symmetric(vertical: 24),
           ),
@@ -59,12 +58,16 @@ class WorkshopFormPage extends ConsumerWidget {
             onRetry: () => ref.invalidate(hierarchyStateProvider),
           ),
         ),
-        data: (response) {
-          final match = response.workshops
-              .where((w) => w.id == workshopId)
-              .firstOrNull;
-          if (match == null) {
-            return Padding(
+      ),
+      data: (response) {
+        final match = response.workshops
+            .where((w) => w.id == workshopId)
+            .firstOrNull;
+        if (match == null) {
+          return PtShell(
+            currentRoute: '/workshops',
+            onNavigate: (route) => _navigate(context, route),
+            child: Padding(
               padding: context.ptGutterInsets.add(
                 const EdgeInsets.symmetric(vertical: 24),
               ),
@@ -79,11 +82,11 @@ class WorkshopFormPage extends ConsumerWidget {
                   onPressed: () => _navigate(context, '/workshops'),
                 ),
               ),
-            );
-          }
-          return _WorkshopFormBody(workshop: match);
-        },
-      ),
+            ),
+          );
+        }
+        return _WorkshopFormBody(workshop: match);
+      },
     );
   }
 }
@@ -276,12 +279,14 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
     final width = MediaQuery.sizeOf(context).width;
-    final isPhone = width < PtBreakpoints.phone;
     final isDesktop = width >= PtBreakpoints.tablet;
     final title = _isCreate
         ? strings(PlatformAdminKeys.workshopsNew)
         : strings(PlatformAdminKeys.pageWorkshopsEdit);
     final partialId = _partialCreatedWorkshopId;
+    final submitLabel = strings(
+      _isCreate ? PlatformAdminKeys.workshopsCreate : CommonKeys.buttonSave,
+    );
 
     final cancelButton = PtButton(
       key: const Key('workshop-form-cancel'),
@@ -291,9 +296,7 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
     );
     final submitButton = PtButton(
       key: const Key('workshop-form-submit'),
-      label: strings(
-        _isCreate ? PlatformAdminKeys.workshopsCreate : CommonKeys.buttonSave,
-      ),
+      label: submitLabel,
       busy: _submitting,
       onPressed: _submitting ? null : _submit,
     );
@@ -469,8 +472,8 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
                   ),
                 ),
               ],
-              if (!isPhone) ...[
-                const SizedBox(height: 20),
+              const SizedBox(height: 20),
+              if (isDesktop)
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: Wrap(
@@ -479,48 +482,34 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
                     runSpacing: 12,
                     children: [cancelButton, submitButton],
                   ),
+                )
+              else
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: cancelButton,
                 ),
-              ],
             ],
           ),
         );
 
-    if (isPhone) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: context.ptGutterInsets.add(
-                const EdgeInsets.only(top: 24, bottom: 24),
-              ),
-              child: formColumn,
+    return PtShell(
+      currentRoute: '/workshops',
+      onNavigate: _navigate,
+      floatingAction: isDesktop
+          ? null
+          : PtFloatingAction(
+              key: const Key('workshop-form-submit'),
+              label: submitLabel,
+              icon: Icons.check_rounded,
+              loading: _submitting,
+              onPressed: _submitting ? null : _submit,
             ),
-          ),
-          Container(
-            key: const Key('workshop-form-sticky-bar'),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            decoration: const BoxDecoration(
-              color: PtPalette.card,
-              border: Border(top: BorderSide(color: PtPalette.border)),
-            ),
-            child: Row(
-              children: [
-                Expanded(child: cancelButton),
-                const SizedBox(width: 12),
-                Expanded(child: submitButton),
-              ],
-            ),
-          ),
-        ],
-      );
-    }
-
-    return SingleChildScrollView(
-      padding: context.ptGutterInsets.add(
-        EdgeInsets.only(top: 24, bottom: isDesktop ? 32.0 : 24.0),
+      child: SingleChildScrollView(
+        padding: context.ptGutterInsets.add(
+          EdgeInsets.only(top: 24, bottom: isDesktop ? 32.0 : 96.0),
+        ),
+        child: Center(child: formColumn),
       ),
-      child: Center(child: formColumn),
     );
   }
 }

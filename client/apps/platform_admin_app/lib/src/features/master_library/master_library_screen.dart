@@ -152,7 +152,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
 
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= PtBreakpoints.tablet;
-    final bottomPad = isDesktop ? 32.0 : 108.0;
+    final bottomPad = isDesktop ? 32.0 : 96.0;
 
     final subtitle = itemsAsync.maybeWhen(
       data: (items) => _itemsSubtitle(strings, items),
@@ -180,12 +180,14 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
           ChecklistPageHeader(
             title: strings(PlatformAdminKeys.tabChecklistItems),
             subtitle: subtitle,
-            primaryAction: PtButton(
-              key: const Key('checklist-items-new-btn'),
-              label: strings(PlatformAdminKeys.buttonItemAdd),
-              icon: Icons.add_rounded,
-              onPressed: () => _navigate('/checklist/items/new'),
-            ),
+            primaryAction: isDesktop
+                ? PtButton(
+                    key: const Key('checklist-items-new-btn'),
+                    label: strings(PlatformAdminKeys.buttonItemAdd),
+                    icon: Icons.add_rounded,
+                    onPressed: () => _navigate('/checklist/items/new'),
+                  )
+                : null,
           ),
           const SizedBox(height: 16),
           const ChecklistTabBar(currentRoute: '/checklist/items'),
@@ -248,12 +250,14 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                   message: strings(
                     PlatformAdminKeys.checklistItemsEmptyInitialBody,
                   ),
-                  action: PtButton(
-                    key: const Key('checklist-items-empty-new-btn'),
-                    label: strings(PlatformAdminKeys.buttonItemAdd),
-                    icon: Icons.add_rounded,
-                    onPressed: () => _navigate('/checklist/items/new'),
-                  ),
+                  action: isDesktop
+                      ? PtButton(
+                          key: const Key('checklist-items-empty-new-btn'),
+                          label: strings(PlatformAdminKeys.buttonItemAdd),
+                          icon: Icons.add_rounded,
+                          onPressed: () => _navigate('/checklist/items/new'),
+                        )
+                      : null,
                 );
               }
 
@@ -286,6 +290,14 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     return PtShell(
       currentRoute: '/checklist/items',
       onNavigate: _navigate,
+      floatingAction: isDesktop
+          ? null
+          : PtFloatingAction(
+              key: const Key('checklist-items-new-btn'),
+              label: strings(PlatformAdminKeys.buttonItemAdd),
+              icon: Icons.add_rounded,
+              onPressed: () => _navigate('/checklist/items/new'),
+            ),
       child: content,
     );
   }

@@ -10,6 +10,7 @@ import 'package:platform_admin_app/src/features/master_library/master_library_sc
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
+import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
 import '../support/overrides.dart';
 import '../support/shot.dart';
@@ -497,5 +498,74 @@ void main() {
       child: const CategoriesScreen(),
     );
     expect(find.byKey(const Key('categories-error')), findsOneWidget);
+  });
+
+  testWidgets('ChecklistTabBar shows all four labels without overflow at 390, 1024, and 1440', (
+    tester,
+  ) async {
+    final api = _RecordingConfigApi();
+    for (final size in const <Size>[
+      Size(390, 844),
+      Size(1024, 768),
+      Size(1440, 900),
+    ]) {
+      await _pumpChecklistRouter(
+        tester,
+        size: size,
+        initialLocation: '/checklist/items',
+        api: api,
+      );
+      expect(tester.takeException(), isNull);
+      for (final label in const ['Items', 'Categories', 'Option sets', 'Templates']) {
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('checklist-tab-strip')),
+            matching: find.text(label),
+          ),
+          findsOneWidget,
+        );
+      }
+    }
+  });
+
+  testWidgets('floating primary renders above dock at 390 and inline at 1024/1440', (
+    tester,
+  ) async {
+    final api = _RecordingConfigApi();
+    await _pumpChecklistRouter(
+      tester,
+      size: const Size(390, 844),
+      initialLocation: '/checklist/items',
+      api: api,
+    );
+    final fabFinder = find.byType(PtFloatingAction);
+    final dockFinder = find.byKey(const Key('pt-shell-dock'));
+    expect(fabFinder, findsOneWidget);
+    expect(dockFinder, findsOneWidget);
+    expect(
+      tester.getRect(fabFinder).bottom,
+      lessThanOrEqualTo(tester.getRect(dockFinder).top),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(SingleChildScrollView).first,
+        matching: find.byKey(const Key('checklist-items-new-btn')),
+      ),
+      findsNothing,
+    );
+
+    for (final size in const <Size>[Size(1024, 768), Size(1440, 900)]) {
+      await _pumpChecklistRouter(
+        tester,
+        size: size,
+        initialLocation: '/checklist/items',
+        api: api,
+      );
+      expect(find.byType(PtFloatingAction), findsNothing);
+      expect(
+        find.byKey(const Key('checklist-items-new-btn')),
+        findsOneWidget,
+      );
+    }
   });
 }

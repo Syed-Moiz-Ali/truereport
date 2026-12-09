@@ -909,3 +909,201 @@ class PtStat extends StatelessWidget {
     );
   }
 }
+
+/// Horizontal underline tab bar: equal-width tabs at `>= 600` and horizontally
+/// scrollable with soft edge fade and auto-scroll-into-view at `< 600`.
+class PtTabBar<T> extends StatefulWidget {
+  const PtTabBar({
+    required this.values,
+    required this.selected,
+    required this.labelOf,
+    required this.onChanged,
+    super.key,
+  });
+
+  final List<T> values;
+  final T selected;
+  final String Function(T value) labelOf;
+  final ValueChanged<T> onChanged;
+
+  @override
+  State<PtTabBar<T>> createState() => _PtTabBarState<T>();
+}
+
+class _PtTabBarState<T> extends State<PtTabBar<T>> {
+  final ScrollController _scrollController = ScrollController();
+  late List<GlobalKey> _tabKeys;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabKeys = List<GlobalKey>.generate(
+      widget.values.length,
+      (_) => GlobalKey(),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollSelected());
+  }
+
+  @override
+  void didUpdateWidget(covariant PtTabBar<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.values.length != widget.values.length) {
+      _tabKeys = List<GlobalKey>.generate(
+        widget.values.length,
+        (_) => GlobalKey(),
+      );
+    }
+    if (oldWidget.selected != widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollSelected());
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollSelected() {
+    if (!mounted) return;
+    final idx = widget.values.indexOf(widget.selected);
+    if (idx < 0 || idx >= _tabKeys.length) return;
+    final ctx = _tabKeys[idx].currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        alignment: 0.5,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    final isPhone = MediaQuery.sizeOf(context).width < PtBreakpoints.phone;
+    final labelStyle = type.meta.copyWith(
+      fontSize: 12.5,
+      fontWeight: FontWeight.w600,
+    );
+
+    Widget buildTab(int i, {required bool equalWidth}) {
+      final value = widget.values[i];
+      final active = value == widget.selected;
+      final tab = InkWell(
+        key: _tabKeys[i],
+        onTap: () => widget.onChanged(value),
+        child: Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: PtPalette.border)),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Text(
+                widget.labelOf(value),
+                maxLines: 1,
+                softWrap: false,
+                style: labelStyle.copyWith(
+                  color: active ? PtPalette.ink : PtPalette.muted,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  curve: Curves.easeOut,
+                  height: 2,
+                  color: active ? PtPalette.accent : Colors.transparent,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      return equalWidth ? Expanded(child: tab) : tab;
+    }
+
+    if (!isPhone) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          for (var i = 0; i < widget.values.length; i++)
+            buildTab(i, equalWidth: true),
+        ],
+      );
+    }
+
+    return ShaderMask(
+      shaderCallback: (bounds) => const LinearGradient(
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+        colors: <Color>[
+          Colors.transparent,
+          Colors.white,
+          Colors.white,
+          Colors.transparent,
+        ],
+        stops: <double>[0.0, 0.03, 0.94, 1.0],
+      ).createShader(bounds),
+      blendMode: BlendMode.dstIn,
+      child: SingleChildScrollView(
+        controller: _scrollController,
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (var i = 0; i < widget.values.length; i++)
+              buildTab(i, equalWidth: false),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating primary pill (`56` h, [PtPalette.lift2]) used by [PtShell] on
+/// `< 1024` viewports.
+class PtFloatingAction extends StatelessWidget {
+  const PtFloatingAction({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.loading = false,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final bool loading;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(PtShape.pill),
+          boxShadow: PtPalette.lift2,
+        ),
+        child: SizedBox(
+          height: 56,
+          child: PtButton(
+            label: label,
+            icon: icon,
+            onPressed: onPressed,
+            busy: loading,
+            variant: PtButtonVariant.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}

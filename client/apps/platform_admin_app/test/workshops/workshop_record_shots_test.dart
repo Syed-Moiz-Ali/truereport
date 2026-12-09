@@ -185,6 +185,17 @@ void main() {
     await expectShot(tester, 'goldens/workshop_record_staff.png');
   });
 
+  testWidgets('workshop_record_staff_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: okOverrides,
+      messages: workshopRecordTestMessages,
+      child: const WorkshopRecordPage(workshopId: 'ws-1', initialTab: 'staff'),
+    );
+    await expectShot(tester, 'goldens/workshop_record_staff_390.png');
+  });
+
   testWidgets('workshop_record_activity', (tester) async {
     await pumpShot(
       tester,

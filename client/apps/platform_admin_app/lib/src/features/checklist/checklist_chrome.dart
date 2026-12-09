@@ -7,8 +7,7 @@ import '../../platform_providers.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
 
-/// Shared Control Room tab strip + Config health status action for every
-/// `/checklist/*` screen.
+/// Shared Control Room tab bar for every `/checklist/*` screen.
 class ChecklistTabBar extends ConsumerWidget {
   const ChecklistTabBar({
     super.key,
@@ -34,98 +33,55 @@ class ChecklistTabBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
-    final healthAsync = ref.watch(configHealthProvider);
     final selected = _routes.contains(currentRoute) ? currentRoute : _routes.first;
-    final isWide = MediaQuery.sizeOf(context).width >= PtBreakpoints.tablet;
 
-    final tabs = SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 360, maxWidth: 540),
-        child: PtSegmented<String>(
-          key: const Key('checklist-tab-strip'),
-          values: _routes,
-          selected: selected,
-          labelOf: (route) => switch (route) {
-            '/checklist/categories' =>
-              strings(PlatformAdminKeys.tabChecklistCategories),
-            '/checklist/option-sets' =>
-              strings(PlatformAdminKeys.tabChecklistOptionSets),
-            '/checklist/templates' =>
-              strings(PlatformAdminKeys.tabChecklistTemplates),
-            _ => strings(PlatformAdminKeys.tabChecklistItems),
-          },
-          onChanged: (route) => _navigate(context, route),
-        ),
-      ),
-    );
-
-    final health = healthAsync.asData?.value;
-    final Widget? healthAction;
-    if (health == null) {
-      healthAction = null;
-    } else {
-      final issues = health.checks.where((c) => !c.ok).length;
-      final healthy = health.healthy && issues == 0;
-      final label = healthy
-          ? '${strings(PlatformAdminKeys.pageHealthTitle)} · ${strings(PlatformAdminKeys.checklistHealthSeverityBadgeHealthy)}'
-          : '${strings(PlatformAdminKeys.pageHealthTitle)} · ${strings(issues == 1 ? PlatformAdminKeys.checklistHealthIssuesOne : PlatformAdminKeys.checklistHealthIssuesMany, {'count': '$issues'})}';
-      healthAction = _HealthChipButton(
-        key: const Key('checklist-health-btn'),
-        label: label,
-        healthy: healthy,
-        onTap: () => _navigate(context, '/checklist/health'),
-      );
-    }
-
-    if (isWide) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Flexible(child: tabs),
-          if (healthAction != null) ...[
-            const Spacer(),
-            const SizedBox(width: 12),
-            healthAction,
-          ],
-        ],
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        tabs,
-        if (healthAction != null) ...[
-          const SizedBox(height: 10),
-          healthAction,
-        ],
-      ],
+    return PtTabBar<String>(
+      key: const Key('checklist-tab-strip'),
+      values: _routes,
+      selected: selected,
+      labelOf: (route) => switch (route) {
+        '/checklist/categories' =>
+          strings(PlatformAdminKeys.tabChecklistCategories),
+        '/checklist/option-sets' =>
+          strings(PlatformAdminKeys.tabChecklistOptionSets),
+        '/checklist/templates' =>
+          strings(PlatformAdminKeys.tabChecklistTemplates),
+        _ => strings(PlatformAdminKeys.tabChecklistItems),
+      },
+      onChanged: (route) => _navigate(context, route),
     );
   }
 }
 
-class _HealthChipButton extends StatelessWidget {
-  const _HealthChipButton({
-    required this.label,
-    required this.healthy,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final bool healthy;
-  final VoidCallback onTap;
+/// Config health status pill linking to `/checklist/health`.
+class ChecklistHealthPill extends ConsumerWidget {
+  const ChecklistHealthPill({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(uiStringsProvider);
+    final health = ref.watch(configHealthProvider).asData?.value;
+    if (health == null) return const SizedBox.shrink();
+
+    final issues = health.checks.where((c) => !c.ok).length;
+    final healthy = health.healthy && issues == 0;
+    final label = healthy
+        ? '${strings(PlatformAdminKeys.pageHealthTitle)} · ${strings(PlatformAdminKeys.checklistHealthSeverityBadgeHealthy)}'
+        : '${strings(PlatformAdminKeys.pageHealthTitle)} · ${strings(issues == 1 ? PlatformAdminKeys.checklistHealthIssuesOne : PlatformAdminKeys.checklistHealthIssuesMany, {'count': '$issues'})}';
+
     final type = context.ptType;
     final colors = ptToneColors(healthy ? PtTone.success : PtTone.warning);
+
     return Material(
+      key: const Key('checklist-health-btn'),
       color: colors.bg,
       borderRadius: BorderRadius.circular(PtShape.pill),
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          try {
+            context.go('/checklist/health');
+          } catch (_) {}
+        },
         borderRadius: BorderRadius.circular(PtShape.pill),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40),
@@ -159,22 +115,27 @@ class _HealthChipButton extends StatelessWidget {
 }
 
 /// Standard Control Room page header used by Checklist tabs.
+///
+/// Places [ChecklistHealthPill] next to [primaryAction] at `>= 1024`, and
+/// auto-width below the title/subtitle at `< 1024`.
 class ChecklistPageHeader extends StatelessWidget {
   const ChecklistPageHeader({
     super.key,
     required this.title,
     required this.subtitle,
     this.primaryAction,
+    this.showHealth = true,
   });
 
   final String title;
   final String subtitle;
   final Widget? primaryAction;
+  final bool showHealth;
 
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final isWide = MediaQuery.sizeOf(context).width >= PtBreakpoints.phone;
+    final isDesktop = MediaQuery.sizeOf(context).width >= PtBreakpoints.tablet;
 
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -188,16 +149,16 @@ class ChecklistPageHeader extends StatelessWidget {
       ],
     );
 
-    if (!isWide) {
+    if (!isDesktop) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           titleBlock,
-          if (primaryAction != null) ...[
-            const SizedBox(height: 12),
-            Align(
+          if (showHealth) ...[
+            const SizedBox(height: 10),
+            const Align(
               alignment: AlignmentDirectional.centerStart,
-              child: primaryAction!,
+              child: ChecklistHealthPill(),
             ),
           ],
         ],
@@ -208,8 +169,12 @@ class ChecklistPageHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(child: titleBlock),
+        if (showHealth) ...[
+          const SizedBox(width: 12),
+          const ChecklistHealthPill(),
+        ],
         if (primaryAction != null) ...[
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           primaryAction!,
         ],
       ],

@@ -32,6 +32,7 @@ class PtShell extends ConsumerWidget {
     this.onNavigate,
     this.contextBar,
     this.showStrip = true,
+    this.floatingAction,
   });
 
   final String currentRoute;
@@ -39,6 +40,7 @@ class PtShell extends ConsumerWidget {
   final ValueChanged<String>? onNavigate;
   final Widget? contextBar;
   final bool showStrip;
+  final Widget? floatingAction;
 
   void _navigate(BuildContext context, String route) {
     if (onNavigate != null) {
@@ -221,6 +223,16 @@ class PtShell extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (floatingAction != null)
+                Positioned.directional(
+                  textDirection: Directionality.of(context),
+                  end: 16,
+                  bottom: 100,
+                  child: FocusTraversalOrder(
+                    order: const NumericFocusOrder(2.5),
+                    child: floatingAction!,
+                  ),
+                ),
               Positioned(
                 left: 0,
                 right: 0,

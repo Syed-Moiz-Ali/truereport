@@ -246,19 +246,25 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
     final statusCatalog =
         ref.watch(statusesProvider('workshop')).value ??
         const <ReferenceRecord>[];
+    final width = MediaQuery.sizeOf(context).width;
+    final isDesktop = width >= PtBreakpoints.tablet;
 
-    return PtShell(
-      currentRoute: '/workshops',
-      onNavigate: _navigate,
-      child: FutureBuilder<HierarchyWorkshop>(
-        future: _future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const _RecordLoadingView();
-          }
-          if (snapshot.hasError || !snapshot.hasData) {
-            if (_isNotFoundError(snapshot.error)) {
-              return Padding(
+    return FutureBuilder<HierarchyWorkshop>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return PtShell(
+            currentRoute: '/workshops',
+            onNavigate: _navigate,
+            child: const _RecordLoadingView(),
+          );
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          if (_isNotFoundError(snapshot.error)) {
+            return PtShell(
+              currentRoute: '/workshops',
+              onNavigate: _navigate,
+              child: Padding(
                 padding: context.ptGutterInsets.add(
                   const EdgeInsets.symmetric(vertical: 24),
                 ),
@@ -273,9 +279,13 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
                     onPressed: () => _navigate('/workshops'),
                   ),
                 ),
-              );
-            }
-            return Padding(
+              ),
+            );
+          }
+          return PtShell(
+            currentRoute: '/workshops',
+            onNavigate: _navigate,
+            child: Padding(
               padding: context.ptGutterInsets.add(
                 const EdgeInsets.symmetric(vertical: 24),
               ),
@@ -285,15 +295,25 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
                 retryLabel: strings(CommonKeys.buttonRetry),
                 onRetry: _refresh,
               ),
-            );
-          }
+            ),
+          );
+        }
 
-          final workshop = snapshot.data!;
-          final width = MediaQuery.sizeOf(context).width;
-          final isDesktop = width >= PtBreakpoints.tablet;
-          final bottomPad = isDesktop ? 32.0 : 108.0;
+        final workshop = snapshot.data!;
+        final bottomPad = isDesktop ? 32.0 : 96.0;
 
-          return SingleChildScrollView(
+        return PtShell(
+          currentRoute: '/workshops',
+          onNavigate: _navigate,
+          floatingAction: !isDesktop && _tab == 'staff'
+              ? PtFloatingAction(
+                  key: const Key('workshop-add-admin-btn'),
+                  label: strings(PlatformAdminKeys.workshopAddAdministrator),
+                  icon: Icons.person_add_outlined,
+                  onPressed: () => _openAddAdmin(strings, workshop),
+                )
+              : null,
+          child: SingleChildScrollView(
             padding: context.ptGutterInsets.add(
               EdgeInsets.only(top: 24, bottom: bottomPad),
             ),
@@ -363,9 +383,9 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
                 },
               ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -836,22 +856,25 @@ class _StaffTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isActive = workshop.status.toUpperCase() == 'ACTIVE';
+    final isDesktop = MediaQuery.sizeOf(context).width >= PtBreakpoints.tablet;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: PtButton(
-            key: const Key('workshop-add-admin-btn'),
-            label: strings(PlatformAdminKeys.workshopAddAdministrator),
-            icon: Icons.person_add_outlined,
-            variant: isActive
-                ? PtButtonVariant.primary
-                : PtButtonVariant.tonal,
-            onPressed: onAddAdmin,
+        if (isDesktop) ...[
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: PtButton(
+              key: const Key('workshop-add-admin-btn'),
+              label: strings(PlatformAdminKeys.workshopAddAdministrator),
+              icon: Icons.person_add_outlined,
+              variant: isActive
+                  ? PtButtonVariant.primary
+                  : PtButtonVariant.tonal,
+              onPressed: onAddAdmin,
+            ),
           ),
-        ),
-        const SizedBox(height: 16),
+          const SizedBox(height: 16),
+        ],
         _StaffGroupCard(
           key: const Key('workshop-staff-admins'),
           strings: strings,
