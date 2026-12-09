@@ -159,7 +159,7 @@ class _SettingsRecordPlate extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             workshopName,
-            style: type.section.copyWith(color: WsPalette.card, fontSize: 22),
+            style: type.recordTitle.copyWith(color: WsPalette.card),
           ),
           const SizedBox(height: 18),
           Container(height: 1, color: WsPalette.card.withValues(alpha: 0.18)),

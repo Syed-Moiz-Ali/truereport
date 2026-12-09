@@ -230,7 +230,6 @@ class _CategoryRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.meta.copyWith(
-                        fontSize: 13,
                         color: focused ? WsPalette.accent : WsPalette.ink,
                         fontWeight: focused || hasItems
                             ? FontWeight.w600
@@ -240,8 +239,7 @@ class _CategoryRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       wsLtr('$selectedCount/$totalCount'),
-                      style: type.meta.copyWith(
-                        fontSize: 11.5,
+                      style: type.micro.copyWith(
                         color: hasItems ? WsPalette.accent : WsPalette.muted,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
@@ -521,11 +519,7 @@ class _ItemRow extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: type.body.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: WsPalette.ink,
-                      ),
+                      style: type.cardTitle.copyWith(color: WsPalette.ink),
                     ),
                     const SizedBox(height: 4),
                     Wrap(
@@ -673,8 +667,7 @@ class _SelectedRow extends StatelessWidget {
             ),
             child: Text(
               wsLtr('${index + 1}'),
-              style: type.meta.copyWith(
-                fontSize: 11,
+              style: type.micro.copyWith(
                 fontWeight: FontWeight.w700,
                 color: WsPalette.accent,
                 fontFeatures: const [FontFeature.tabularFigures()],
@@ -699,10 +692,7 @@ class _SelectedRow extends StatelessWidget {
                   '${wsLtr(item.stableCode)} · ${item.categoryLabel}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: type.meta.copyWith(
-                    fontSize: 11.5,
-                    color: WsPalette.muted,
-                  ),
+                  style: type.micro.copyWith(color: WsPalette.muted),
                 ),
               ],
             ),

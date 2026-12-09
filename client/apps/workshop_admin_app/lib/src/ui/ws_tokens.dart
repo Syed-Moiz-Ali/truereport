@@ -82,6 +82,13 @@ class WsType {
     fontWeight: FontWeight.w600,
   );
 
+  /// Record plate title: 22/28 semibold.
+  TextStyle get recordTitle => _ws.sectionTitle.copyWith(
+    fontSize: 22,
+    height: 28 / 22,
+    fontWeight: FontWeight.w600,
+  );
+
   /// Card title: 16/22 semibold.
   TextStyle get cardTitle => _ws.cardTitle.copyWith(
     fontSize: 16,
@@ -103,6 +110,13 @@ class WsType {
   /// Metadata / labels: 13/18 medium.
   TextStyle get meta =>
       _ws.meta.copyWith(fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w500);
+
+  /// Compact micro labels: 11.5/16 medium.
+  TextStyle get micro => _ws.meta.copyWith(
+    fontSize: 11.5,
+    height: 16 / 11.5,
+    fontWeight: FontWeight.w500,
+  );
 
   /// Tabular figure style: 16/22 semibold.
   TextStyle get number => _ws.bodyStrong.copyWith(
