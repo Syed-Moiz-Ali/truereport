@@ -11,7 +11,7 @@ import 'features/documents/document_types_screen.dart';
 import 'features/languages/languages_screen.dart';
 import 'features/localization/translation_review_screen.dart';
 import 'features/master_library/item_create_page.dart';
-import 'features/master_library/master_item_editor_screen.dart';
+import 'features/master_library/item_edit_page.dart';
 import 'features/master_library/master_library_screen.dart';
 import 'features/master_library/categories_screen.dart';
 import 'features/master_library/option_sets_screen.dart';
@@ -113,8 +113,10 @@ List<RouteBase> _buildRoutes() {
         ),
         GoRoute(
           path: ':id/edit',
-          builder: (context, state) =>
-              MasterItemEditorScreen(itemId: state.pathParameters['id']),
+          builder: (context, state) => ItemEditPage(
+            itemId: state.pathParameters['id'] ?? '',
+            stepSlug: state.uri.queryParameters['step'],
+          ),
         ),
       ],
     ),

@@ -1,0 +1,198 @@
+﻿import 'package:core/core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
+import 'package:platform_admin_app/src/platform_config_models.dart';
+import 'package:platform_admin_app/src/platform_providers.dart';
+import 'package:reference_data/reference_data.dart';
+
+import '../support/overrides.dart';
+import '../support/shot.dart';
+import 'checklist_test.dart';
+import 'item_edit_test.dart';
+
+void main() {
+  List<Override> overrides({
+    PlatformItemDetail? detail,
+    Object? detailError,
+  }) => platformBaseOverrides(
+    messages: itemEditTestMessages,
+    extra: [
+      categoriesProvider.overrideWith((_) async => w4aCategoriesFixture),
+      itemDetailProvider('item-1').overrideWith((_) async {
+        if (detailError != null) throw detailError;
+        return detail ?? w4cDraftDetail;
+      }),
+      itemConfigProvider(
+        ItemVersionKey(
+          'item-1',
+          (detail ?? w4cDraftDetail).versions.first.id,
+        ),
+      ).overrideWith((_) async => w4cConfig),
+      optionSetsProvider.overrideWith((_) async => const <OptionSet>[]),
+      enumsProvider('result').overrideWith(
+        (_) async => const <ReferenceRecord>[
+          ReferenceRecord(
+            code: 'PASS',
+            labelKey: 'resultPass',
+            tone: 'success',
+            order: 1,
+            selectable: true,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  testWidgets('item_edit_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_390.png');
+  });
+
+  testWidgets('item_edit_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_390_rtl.png');
+  });
+
+  testWidgets('item_edit_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_390_200.png');
+  });
+
+  testWidgets('item_edit_768', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(768, 1024),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_768.png');
+  });
+
+  testWidgets('item_edit_1024', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1024, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_1024.png');
+  });
+
+  testWidgets('item_edit_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_1440.png');
+  });
+
+  testWidgets('item_edit_content', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'content'),
+    );
+    await expectShot(tester, 'goldens/item_edit_content.png');
+  });
+
+  testWidgets('item_edit_evidence', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
+    );
+    await expectShot(tester, 'goldens/item_edit_evidence.png');
+  });
+
+  testWidgets('item_edit_fields', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await expectShot(tester, 'goldens/item_edit_fields.png');
+  });
+
+  testWidgets('item_edit_bands', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    await expectShot(tester, 'goldens/item_edit_bands.png');
+  });
+
+  testWidgets('item_edit_review', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'review'),
+    );
+    await expectShot(tester, 'goldens/item_edit_review.png');
+  });
+
+  testWidgets('item_edit_immutable', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(detail: w4cPublishedDetail),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_immutable.png');
+  });
+
+  testWidgets('item_edit_not_found', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(
+        detailError: const AppFailure(
+          statusCode: 404,
+          code: 'NOT_FOUND',
+          messageKey: 'error.generic',
+        ),
+      ),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1'),
+    );
+    await expectShot(tester, 'goldens/item_edit_not_found.png');
+  });
+}

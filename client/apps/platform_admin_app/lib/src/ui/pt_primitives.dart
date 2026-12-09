@@ -586,6 +586,7 @@ class PtSegmented<T> extends StatelessWidget {
     required this.selected,
     required this.labelOf,
     required this.onChanged,
+    this.scrollable = false,
     super.key,
   });
 
@@ -593,53 +594,56 @@ class PtSegmented<T> extends StatelessWidget {
   final T selected;
   final String Function(T value) labelOf;
   final ValueChanged<T> onChanged;
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
+    Widget segment(T v) => GestureDetector(
+      onTap: () => onChanged(v),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        constraints: const BoxConstraints(minHeight: 36),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: 12,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: v == selected ? PtPalette.card : Colors.transparent,
+          borderRadius: BorderRadius.circular(PtShape.pill),
+          boxShadow: v == selected ? PtPalette.lift1 : null,
+        ),
+        child: Center(
+          child: Text(
+            labelOf(v),
+            maxLines: 1,
+            overflow: scrollable ? null : TextOverflow.ellipsis,
+            softWrap: !scrollable,
+            style: type.meta.copyWith(
+              color: v == selected ? PtPalette.ink : PtPalette.muted,
+              fontWeight: v == selected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+    );
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final v in values)
+          if (scrollable) segment(v) else Expanded(child: segment(v)),
+      ],
+    );
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: PtPalette.track,
         borderRadius: BorderRadius.circular(PtShape.pill),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final v in values)
-            Expanded(
-              child: GestureDetector(
-                onTap: () => onChanged(v),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  curve: Curves.easeOut,
-                  constraints: const BoxConstraints(minHeight: 36),
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: v == selected ? PtPalette.card : Colors.transparent,
-                    borderRadius: BorderRadius.circular(PtShape.pill),
-                    boxShadow: v == selected ? PtPalette.lift1 : null,
-                  ),
-                  child: Center(
-                    child: Text(
-                      labelOf(v),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.meta.copyWith(
-                        color: v == selected ? PtPalette.ink : PtPalette.muted,
-                        fontWeight:
-                            v == selected ? FontWeight.w600 : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      child: scrollable
+          ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row)
+          : row,
     );
   }
 }

@@ -12,7 +12,7 @@ import 'package:platform_admin_app/src/features/languages/languages_screen.dart'
 import 'package:platform_admin_app/src/features/localization/translation_review_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/categories_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
-import 'package:platform_admin_app/src/features/master_library/master_item_editor_screen.dart';
+import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
 import 'package:platform_admin_app/src/features/master_library/master_library_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/option_sets_screen.dart';
 import 'package:platform_admin_app/src/features/settings/platform_profile_screen.dart';
@@ -87,7 +87,7 @@ void main() {
       '/workshops/ws-1': find.byType(WorkshopRecordPage),
       '/checklist/items': find.byType(MasterLibraryScreen),
       '/checklist/items/new': find.byType(ItemCreatePage),
-      '/checklist/items/item-1/edit': find.byType(MasterItemEditorScreen),
+      '/checklist/items/item-1/edit': find.byType(ItemEditPage),
       '/checklist/categories': find.byType(CategoriesScreen),
       '/checklist/option-sets': find.byType(OptionSetsScreen),
       '/checklist/templates': find.byType(TemplatesScreen),
