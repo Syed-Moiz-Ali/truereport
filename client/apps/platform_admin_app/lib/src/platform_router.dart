@@ -10,6 +10,7 @@ import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_screen.dart';
 import 'features/languages/languages_screen.dart';
 import 'features/localization/translation_review_screen.dart';
+import 'features/master_library/item_create_page.dart';
 import 'features/master_library/master_item_editor_screen.dart';
 import 'features/master_library/master_library_screen.dart';
 import 'features/master_library/categories_screen.dart';
@@ -108,7 +109,7 @@ List<RouteBase> _buildRoutes() {
       routes: [
         GoRoute(
           path: 'new',
-          builder: (context, state) => const MasterItemEditorScreen(),
+          builder: (context, state) => const ItemCreatePage(),
         ),
         GoRoute(
           path: ':id/edit',

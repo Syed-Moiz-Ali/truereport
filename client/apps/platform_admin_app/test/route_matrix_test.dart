@@ -11,6 +11,7 @@ import 'package:platform_admin_app/src/features/governance/config_health_screen.
 import 'package:platform_admin_app/src/features/languages/languages_screen.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/categories_screen.dart';
+import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
 import 'package:platform_admin_app/src/features/master_library/master_item_editor_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/master_library_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/option_sets_screen.dart';
@@ -85,7 +86,7 @@ void main() {
       '/workshops/ws-1/edit': find.byType(WorkshopFormPage),
       '/workshops/ws-1': find.byType(WorkshopRecordPage),
       '/checklist/items': find.byType(MasterLibraryScreen),
-      '/checklist/items/new': find.byType(MasterItemEditorScreen),
+      '/checklist/items/new': find.byType(ItemCreatePage),
       '/checklist/items/item-1/edit': find.byType(MasterItemEditorScreen),
       '/checklist/categories': find.byType(CategoriesScreen),
       '/checklist/option-sets': find.byType(OptionSetsScreen),
