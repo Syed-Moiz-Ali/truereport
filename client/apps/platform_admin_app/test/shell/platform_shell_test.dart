@@ -196,4 +196,46 @@ void main() {
     await tester.tap(find.text('Action'));
     expect(tapped, isTrue);
   });
+
+  testWidgets('five rail labels are visible at 1024 and 1440, and bell/help open sheets', (
+    tester,
+  ) async {
+    const expectedLabels = <String>[
+      'Dashboard',
+      'Workshops',
+      'Checklist',
+      'Reports',
+      'Profile',
+    ];
+    for (final size in const <Size>[Size(1024, 768), Size(1440, 900)]) {
+      await mountInShell(
+        tester,
+        route: '/dashboard',
+        size: size,
+        child: const SizedBox.expand(),
+      );
+      for (final label in expectedLabels) {
+        expect(label, isNotEmpty);
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('pt-shell-rail')),
+            matching: find.text(label),
+          ),
+          findsOneWidget,
+        );
+      }
+    }
+
+    // Bell opens notifications sheet
+    await tester.tap(find.byKey(const Key('btn-header-notifications')));
+    await tester.pumpAndSettle();
+    expect(find.text('No notifications yet'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    // Help opens help sheet
+    await tester.tap(find.byKey(const Key('btn-header-help')));
+    await tester.pumpAndSettle();
+    expect(find.text('Help & support'), findsOneWidget);
+  });
 }

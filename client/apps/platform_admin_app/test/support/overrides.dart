@@ -231,6 +231,35 @@ const List<ReferenceRecord> fixtureContentTypeEnums = <ReferenceRecord>[
   ),
 ];
 
+/// English copy seeded for shell chrome and navigation labels in tests/shots.
+const Map<String, String> platformShellMessages = <String, String>{
+  'nav.dashboard': 'Dashboard',
+  'nav.workshops': 'Workshops',
+  'nav.checklist': 'Checklist',
+  'nav.reports': 'Reports',
+  'nav.settings': 'Settings',
+  'page.profile.title': 'Profile',
+  'page.languages.title': 'Language registry',
+  'page.audit.title': 'Audit Log',
+  'header.title': 'Platform Admin',
+  'header.account': 'Account',
+  'header.language': 'Language',
+  'header.languageSelector': 'Select language',
+  'header.notifications': 'Notifications',
+  'header.help': 'Help',
+  'header.help.title': 'Help & support',
+  'header.help.body': 'Contact platform support or read the admin guide.',
+  'header.help.contact': 'support@truereport.test',
+  'header.help.docs': 'Open admin guide',
+  'header.notifications.title': 'Notifications',
+  'header.notifications.empty': 'No notifications yet',
+  'header.notifications.emptyBody':
+      "You're all caught up. New platform alerts will appear here.",
+  'role.platformAdmin': 'Platform Admin',
+  'button.signOut': 'Sign out',
+  'button.cancel': 'Cancel',
+};
+
 List<Override> platformBaseOverrides({
   Session? session = fixturePlatformSession,
   List<Override> extra = const <Override>[],
@@ -239,7 +268,9 @@ List<Override> platformBaseOverrides({
     authControllerProvider.overrideWith(
       () => TestPlatformAuthController(session),
     ),
-    uiStringsProvider.overrideWithValue(UiStrings.fromRemoteEnglish()),
+    uiStringsProvider.overrideWithValue(
+      UiStrings.fromRemoteEnglish(platformShellMessages),
+    ),
     platformUiReadyProvider.overrideWithValue(true),
     platformUiManifestProvider.overrideWithValue(fixtureUiManifest),
     platformUiDefaultLanguageProvider.overrideWithValue('en'),

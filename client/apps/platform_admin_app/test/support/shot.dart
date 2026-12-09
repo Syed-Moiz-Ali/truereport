@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
 
+import 'overrides.dart';
+
 /// Pumps [child] inside a real-font [MaterialApp] with [platformTheme()],
 /// [UiStringsScope], [ProviderScope], fixed DPR (1.0), [size], [locale], and
 /// [textScale].
@@ -26,7 +28,7 @@ Future<void> pumpShot(
   });
 
   final strings = messages == null
-      ? UiStrings.fromRemoteEnglish()
+      ? UiStrings.fromRemoteEnglish(platformShellMessages)
       : UiStrings.fromMessages(messages);
 
   await tester.pumpWidget(
