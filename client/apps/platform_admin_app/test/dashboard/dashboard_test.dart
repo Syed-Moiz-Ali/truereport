@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +28,21 @@ const Map<String, String> dashboardTestMessages = <String, String>{
   'dashTemplates': 'Top templates',
   'dashActivity': 'Recent activity',
   'dashNoData': 'No data',
+  'dashRange7d': '7D',
+  'dashRange14d': '14D',
+  'dashRange30d': '30D',
+  'dashChecklistIssues': 'Checklist issues',
+  'dashQuality': 'Quality',
+  'dashTurnaround': 'Turnaround',
+  'dashJustNow': 'just now',
+  'dashMinutesAgo': '{count} min ago',
+  'dashHoursAgo': '{count} hr ago',
+  'dashDaysAgo': '{count} days ago',
+  'dashJobsInRange': '{count} jobs in range',
+  'dashScoredSummary': '{scored} scored · {capped} safety-capped',
+  'dashActiveOfTotal': '{active} of {total} active',
+  'dashTotalCount': '{count} total',
+  'dashLiveOfTotal': '{live} live of {total}',
   'page.dashboard.subtitle': 'Platform overview and recent activity',
   'dashboard.days': '{count} days',
   'dashActiveWorkshops': 'Active workshops',
@@ -251,16 +268,18 @@ void main() {
 
     expect(requestedDays, [14]);
     expect(find.text('Control Room'), findsOneWidget);
-    expect(find.text('84 / 100'), findsOneWidget);
+    expect(find.text('84'), findsOneWidget);
     expect(find.text('Al Rashid Motors'), findsOneWidget);
     expect(find.text('50-Point Pre-Purchase'), findsOneWidget);
     expect(find.text('3 failed report exports'), findsOneWidget);
+    expect(find.byKey(const Key('dash-hero-grid-3x2')), findsNothing);
+    expect(find.byKey(const Key('dash-jobs-stacked-bar')), findsOneWidget);
 
-    await tester.tap(find.text('7 days'));
+    await tester.tap(find.text('7D'));
     await tester.pumpAndSettle();
     expect(requestedDays, [14, 7]);
 
-    await tester.tap(find.text('30 days'));
+    await tester.tap(find.text('30D'));
     await tester.pumpAndSettle();
     expect(requestedDays, [14, 7, 30]);
   });
@@ -421,6 +440,8 @@ void main() {
       child: const DashboardPage(),
     );
 
+    expect(find.byKey(const Key('dash-hero-grid-3x2')), findsOneWidget);
+
     const keys = <String>[
       'dash-kpi-ribbon',
       'dash-watchlist-card',
@@ -460,5 +481,16 @@ void main() {
       child: const DashboardPage(),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  test('dashboard sections use no PtPalette.info (green-only palette)', () {
+    final sections = File(
+      'lib/src/features/dashboard/dashboard_sections.dart',
+    ).readAsStringSync();
+    final page = File(
+      'lib/src/features/dashboard/dashboard_page.dart',
+    ).readAsStringSync();
+    expect(sections.contains('PtPalette.info'), isFalse);
+    expect(page.contains('PtPalette.info'), isFalse);
   });
 }

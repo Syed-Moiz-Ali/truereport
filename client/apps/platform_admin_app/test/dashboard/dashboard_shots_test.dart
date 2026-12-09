@@ -90,6 +90,17 @@ void main() {
     await expectShot(tester, 'goldens/dashboard_1440.png');
   });
 
+  testWidgets('dashboard_1440_full', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 1400),
+      overrides: overrides,
+      messages: dashboardTestMessages,
+      child: const DashboardPage(),
+    );
+    await expectShot(tester, 'goldens/dashboard_1440_full.png');
+  });
+
   testWidgets('dashboard_loading', (tester) async {
     final pendingOverview = Completer<OverviewSummary>();
     final pendingDash = Completer<PlatformDashboard>();

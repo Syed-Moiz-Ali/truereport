@@ -1193,5 +1193,20 @@
   "dashReports": "Reports",
   "dashTemplates": "Top templates",
   "dashActivity": "Recent activity",
-  "dashNoData": "No data"
+  "dashNoData": "No data",
+  "dashRange7d": "7D",
+  "dashRange14d": "14D",
+  "dashRange30d": "30D",
+  "dashChecklistIssues": "Checklist issues",
+  "dashQuality": "Quality",
+  "dashTurnaround": "Turnaround",
+  "dashJustNow": "just now",
+  "dashMinutesAgo": "{count} min ago",
+  "dashHoursAgo": "{count} hr ago",
+  "dashDaysAgo": "{count} days ago",
+  "dashJobsInRange": "{count} jobs in range",
+  "dashScoredSummary": "{scored} scored · {capped} safety-capped",
+  "dashActiveOfTotal": "{active} of {total} active",
+  "dashTotalCount": "{count} total",
+  "dashLiveOfTotal": "{live} live of {total}"
 }

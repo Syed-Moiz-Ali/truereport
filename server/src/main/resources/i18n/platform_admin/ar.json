@@ -1175,5 +1175,20 @@
   "dashReports": "التقارير",
   "dashTemplates": "أبرز القوالب",
   "dashActivity": "النشاط الأخير",
-  "dashNoData": "لا توجد بيانات"
+  "dashNoData": "لا توجد بيانات",
+  "dashRange7d": "7أ",
+  "dashRange14d": "14أ",
+  "dashRange30d": "30أ",
+  "dashChecklistIssues": "مشاكل القائمة",
+  "dashQuality": "الجودة",
+  "dashTurnaround": "مدة الإنجاز",
+  "dashJustNow": "الآن",
+  "dashMinutesAgo": "منذ {count} د",
+  "dashHoursAgo": "منذ {count} س",
+  "dashDaysAgo": "منذ {count} أيام",
+  "dashJobsInRange": "{count} مهمة في النطاق",
+  "dashScoredSummary": "{scored} مقيمة · {capped} مقيدة بالسلامة",
+  "dashActiveOfTotal": "{active} نشطة من {total}",
+  "dashTotalCount": "{count} إجمالي",
+  "dashLiveOfTotal": "{live} منشورة من {total}"
 }

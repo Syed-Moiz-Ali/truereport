@@ -85,6 +85,9 @@ class PtType {
         : style;
   }
 
+  /// Display page title: 30/36 bold.
+  TextStyle get display => _base(30, 36, FontWeight.w700, tracking: -0.5);
+
   /// Page title: 28/34 bold.
   TextStyle get page => _base(28, 34, FontWeight.w700, tracking: -0.4);
 
@@ -93,6 +96,9 @@ class PtType {
 
   /// Card title: 15/21 semibold.
   TextStyle get cardTitle => _base(15, 21, FontWeight.w600);
+
+  /// Dashboard panel title: 16/22 semibold.
+  TextStyle get panelTitle => _base(16, 22, FontWeight.w600);
 
   /// Standard body: 14/20 regular (15/22 on phone).
   TextStyle get body => _base(14, 20, FontWeight.w400);
@@ -107,6 +113,15 @@ class PtType {
   TextStyle get meta =>
       _base(13, 18, FontWeight.w500, color: PtPalette.muted);
 
+  /// Eyebrow label: 11/15 semibold +0.6 tracking.
+  TextStyle get eyebrow => _base(
+    11,
+    15,
+    FontWeight.w600,
+    tracking: 0.6,
+    color: PtPalette.muted,
+  );
+
   /// Micro label: 11.5/16 medium.
   TextStyle get micro =>
       _base(11.5, 16, FontWeight.w500, color: PtPalette.muted);
@@ -114,6 +129,14 @@ class PtType {
   /// Tabular numeric readout: 14/20 semibold.
   TextStyle get number =>
       _base(14, 20, FontWeight.w600, tabular: true);
+
+  /// Section stat readout: 24/30 bold tabular.
+  TextStyle get stat =>
+      _base(24, 30, FontWeight.w700, tracking: -0.3, tabular: true);
+
+  /// Hero command readout: 32/36 bold tabular.
+  TextStyle get heroStat =>
+      _base(32, 36, FontWeight.w700, tracking: -0.5, tabular: true);
 
   /// Hero metric: 36/42 bold tabular.
   TextStyle get hero =>

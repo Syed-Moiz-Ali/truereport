@@ -1113,5 +1113,20 @@
   "dashReports" : "Rapports",
   "dashTemplates" : "Modèles principaux",
   "dashActivity" : "Activité récente",
-  "dashNoData" : "Aucune donnée"
+  "dashNoData" : "Aucune donnée",
+  "dashRange7d" : "7J",
+  "dashRange14d" : "14J",
+  "dashRange30d" : "30J",
+  "dashChecklistIssues" : "Anomalies",
+  "dashQuality" : "Qualité",
+  "dashTurnaround" : "Délai moyen",
+  "dashJustNow" : "à l'instant",
+  "dashMinutesAgo" : "il y a {count} min",
+  "dashHoursAgo" : "il y a {count} h",
+  "dashDaysAgo" : "il y a {count} jours",
+  "dashJobsInRange" : "{count} missions sur la période",
+  "dashScoredSummary" : "{scored} notées · {capped} plafonnées",
+  "dashActiveOfTotal" : "{active} sur {total} actifs",
+  "dashTotalCount" : "{count} au total",
+  "dashLiveOfTotal" : "{live} actives sur {total}"
 }

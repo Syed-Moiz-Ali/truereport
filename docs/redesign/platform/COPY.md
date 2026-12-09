@@ -14,3 +14,18 @@
 | `dashTemplates` | `Top templates` | `أبرز القوالب` | `Plantillas principales` | `Modèles principaux` |
 | `dashActivity` | `Recent activity` | `النشاط الأخير` | `Actividad reciente` | `Activité récente` |
 | `dashNoData` | `No data` | `لا توجد بيانات` | `Sin datos` | `Aucune donnée` |
+| `dashRange7d` | `7D` | `7أ` | `7D` | `7J` |
+| `dashRange14d` | `14D` | `14أ` | `14D` | `14J` |
+| `dashRange30d` | `30D` | `30أ` | `30D` | `30J` |
+| `dashChecklistIssues` | `Checklist issues` | `مشاكل القائمة` | `Incidencias` | `Anomalies` |
+| `dashQuality` | `Quality` | `الجودة` | `Calidad` | `Qualité` |
+| `dashTurnaround` | `Turnaround` | `مدة الإنجاز` | `Tiempo medio` | `Délai moyen` |
+| `dashJustNow` | `just now` | `الآن` | `ahora` | `à l'instant` |
+| `dashMinutesAgo` | `{count} min ago` | `منذ {count} د` | `hace {count} min` | `il y a {count} min` |
+| `dashHoursAgo` | `{count} hr ago` | `منذ {count} س` | `hace {count} h` | `il y a {count} h` |
+| `dashDaysAgo` | `{count} days ago` | `منذ {count} أيام` | `hace {count} días` | `il y a {count} jours` |
+| `dashJobsInRange` | `{count} jobs in range` | `{count} مهمة في النطاق` | `{count} trabajos en rango` | `{count} missions sur la période` |
+| `dashScoredSummary` | `{scored} scored · {capped} safety-capped` | `{scored} مقيمة · {capped} مقيدة بالسلامة` | `{scored} evaluados · {capped} con límite` | `{scored} notées · {capped} plafonnées` |
+| `dashActiveOfTotal` | `{active} of {total} active` | `{active} نشطة من {total}` | `{active} de {total} activos` | `{active} sur {total} actifs` |
+| `dashTotalCount` | `{count} total` | `{count} إجمالي` | `{count} total` | `{count} au total` |
+| `dashLiveOfTotal` | `{live} live of {total}` | `{live} منشورة من {total}` | `{live} activos de {total}` | `{live} actives sur {total}` |

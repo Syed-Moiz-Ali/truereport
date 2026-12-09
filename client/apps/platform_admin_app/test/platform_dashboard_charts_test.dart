@@ -162,7 +162,10 @@ void main() {
         'dashboard.days': '{count} days',
         'dashboard.flow.created': 'Created',
         'dashboard.flow.published': 'Published',
-        'dashJobs': 'Quality',
+        'dashQuality': 'Quality',
+        'dashScoredSummary': '{scored} scored · {capped} safety-capped',
+        'dashTurnaround': 'Turnaround',
+        'dashNoData': 'No data',
         'dashTemplates': 'Top templates',
         'nav.checklist': 'Checklist',
       },
@@ -196,7 +199,7 @@ void main() {
     );
 
     expect(find.text('Quality'), findsOneWidget);
-    expect(find.text('87 / 100'), findsOneWidget);
+    expect(find.text('87'), findsOneWidget);
     expect(find.text('Top templates'), findsOneWidget);
     expect(find.text('Platform Standard'), findsOneWidget);
     expect(find.text('7 / 10'), findsOneWidget);

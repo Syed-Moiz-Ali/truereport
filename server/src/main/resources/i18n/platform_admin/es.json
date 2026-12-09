@@ -1121,5 +1121,20 @@
   "dashReports" : "Informes",
   "dashTemplates" : "Plantillas principales",
   "dashActivity" : "Actividad reciente",
-  "dashNoData" : "Sin datos"
+  "dashNoData" : "Sin datos",
+  "dashRange7d" : "7D",
+  "dashRange14d" : "14D",
+  "dashRange30d" : "30D",
+  "dashChecklistIssues" : "Incidencias",
+  "dashQuality" : "Calidad",
+  "dashTurnaround" : "Tiempo medio",
+  "dashJustNow" : "ahora",
+  "dashMinutesAgo" : "hace {count} min",
+  "dashHoursAgo" : "hace {count} h",
+  "dashDaysAgo" : "hace {count} días",
+  "dashJobsInRange" : "{count} trabajos en rango",
+  "dashScoredSummary" : "{scored} evaluados · {capped} con límite",
+  "dashActiveOfTotal" : "{active} de {total} activos",
+  "dashTotalCount" : "{count} total",
+  "dashLiveOfTotal" : "{live} activos de {total}"
 }

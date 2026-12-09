@@ -6,6 +6,7 @@ import 'package:platform_admin_app/src/features/dashboard/dashboard_sections.dar
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
+import 'package:platform_admin_app/src/ui/pt_palette.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 import 'package:platform_admin_app/src/ui/pt_shell.dart';
 import 'package:platform_admin_app/src/ui/pt_tokens.dart';
@@ -123,6 +124,7 @@ class _DashboardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    final isPhone = width < PtBreakpoints.phone;
     final hasWatchlist =
         summary.localizedAlerts.isNotEmpty || summary.checklist.issues > 0;
     final d = dashboard;
@@ -130,17 +132,25 @@ class _DashboardBody extends StatelessWidget {
     final updatedText = d == null
         ? ''
         : strings(PlatformAdminKeys.dashUpdated, {
-            'time': formatRelativeTime(DateTime.tryParse(d.generatedAt)),
+            'time': formatRelativeWords(
+              strings,
+              DateTime.tryParse(d.generatedAt),
+            ),
           });
     final dateText = formatHeaderDate(context, d?.today.date ?? '');
+
+    String rangeLabel(int v) => switch (v) {
+      7 => strings(PlatformAdminKeys.dashRange7d),
+      30 => strings(PlatformAdminKeys.dashRange30d),
+      _ => strings(PlatformAdminKeys.dashRange14d),
+    };
 
     final header = _DashboardHeader(
       title: strings(PlatformAdminKeys.dashControlRoom),
       subtitle: '${strings(PlatformAdminKeys.pageDashboardSubtitle)} · $dateText',
       updatedText: updatedText,
       days: days,
-      daysLabelOf: (v) =>
-          strings(PlatformAdminKeys.dashboardDays, {'count': '$v'}),
+      daysLabelOf: rangeLabel,
       refreshLabel: strings(PlatformAdminKeys.dashboardInsightsRetry),
       onDaysChanged: onDaysChanged,
       onRefresh: onRefresh,
@@ -160,11 +170,13 @@ class _DashboardBody extends StatelessWidget {
           )
         : null;
 
+    final scrollPadding = context.ptGutterInsets.add(
+      EdgeInsets.only(top: 24, bottom: isPhone ? 108 : 24),
+    );
+
     if (d == null) {
       return SingleChildScrollView(
-        padding: context.ptGutterInsets.add(
-          const EdgeInsets.symmetric(vertical: 24),
-        ),
+        padding: scrollPadding,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -246,20 +258,19 @@ class _DashboardBody extends StatelessWidget {
           const SizedBox(height: 16),
           _WeightedRow(
             children: [
-              (flex: 4, child: workshops),
-              (flex: 4, child: staff),
+              (flex: 5, child: workshops),
+              (flex: 3, child: staff),
               (flex: 4, child: config),
             ],
           ),
           const SizedBox(height: 16),
           _WeightedRow(
             children: [
-              (flex: 8, child: reports),
-              (flex: 4, child: templates),
+              (flex: 6, child: reports),
+              (flex: 3, child: templates),
+              (flex: 3, child: activity),
             ],
           ),
-          const SizedBox(height: 16),
-          activity,
         ],
       );
     } else if (width >= PtBreakpoints.phone) {
@@ -301,9 +312,6 @@ class _DashboardBody extends StatelessWidget {
         ],
       );
     } else {
-      // Phone stacked order:
-      // ribbon, watchlist, flow, quality, workshops, jobs, config, reports,
-      // templates, staff, activity.
       body = Column(
         key: const Key('dash-phone-stack'),
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -333,9 +341,7 @@ class _DashboardBody extends StatelessWidget {
     }
 
     return SingleChildScrollView(
-      padding: context.ptGutterInsets.add(
-        const EdgeInsets.symmetric(vertical: 24),
-      ),
+      padding: scrollPadding,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -391,9 +397,8 @@ class _DashboardHeader extends StatelessWidget {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        if (updatedText.isNotEmpty) Text(updatedText, style: type.micro),
         SizedBox(
-          width: isWide ? 240 : 210,
+          width: 180,
           child: PtSegmented<int>(
             key: const Key('dash-range-segmented'),
             values: const <int>[7, 14, 30],
@@ -402,6 +407,19 @@ class _DashboardHeader extends StatelessWidget {
             onChanged: onDaysChanged,
           ),
         ),
+        if (updatedText.isNotEmpty)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.schedule_rounded,
+                size: 14,
+                color: PtPalette.muted,
+              ),
+              const SizedBox(width: 4),
+              Text(updatedText, style: type.micro),
+            ],
+          ),
         PtIconButton(
           key: const Key('dash-refresh-button'),
           icon: Icons.refresh_rounded,
@@ -415,7 +433,7 @@ class _DashboardHeader extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: type.page),
+          Text(title, style: type.display),
           const SizedBox(height: 4),
           Text(subtitle, style: type.meta),
           const SizedBox(height: 12),
@@ -432,7 +450,7 @@ class _DashboardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: type.page),
+              Text(title, style: type.display),
               const SizedBox(height: 4),
               Text(subtitle, style: type.meta),
             ],
@@ -452,14 +470,16 @@ class _WeightedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < children.length; i++) ...[
-          if (i > 0) const SizedBox(width: 16),
-          Expanded(flex: children[i].flex, child: children[i].child),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const SizedBox(width: 16),
+            Expanded(flex: children[i].flex, child: children[i].child),
+          ],
         ],
-      ],
+      ),
     );
   }
 }

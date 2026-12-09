@@ -3380,4 +3380,25 @@ abstract final class PlatformAdminKeys {
   static const dashTemplates = UiMessageKey.platformAdmin('dashTemplates');
   static const dashActivity = UiMessageKey.platformAdmin('dashActivity');
   static const dashNoData = UiMessageKey.platformAdmin('dashNoData');
+  static const dashRange7d = UiMessageKey.platformAdmin('dashRange7d');
+  static const dashRange14d = UiMessageKey.platformAdmin('dashRange14d');
+  static const dashRange30d = UiMessageKey.platformAdmin('dashRange30d');
+  static const dashChecklistIssues = UiMessageKey.platformAdmin(
+    'dashChecklistIssues',
+  );
+  static const dashQuality = UiMessageKey.platformAdmin('dashQuality');
+  static const dashTurnaround = UiMessageKey.platformAdmin('dashTurnaround');
+  static const dashJustNow = UiMessageKey.platformAdmin('dashJustNow');
+  static const dashMinutesAgo = UiMessageKey.platformAdmin('dashMinutesAgo');
+  static const dashHoursAgo = UiMessageKey.platformAdmin('dashHoursAgo');
+  static const dashDaysAgo = UiMessageKey.platformAdmin('dashDaysAgo');
+  static const dashJobsInRange = UiMessageKey.platformAdmin('dashJobsInRange');
+  static const dashScoredSummary = UiMessageKey.platformAdmin(
+    'dashScoredSummary',
+  );
+  static const dashActiveOfTotal = UiMessageKey.platformAdmin(
+    'dashActiveOfTotal',
+  );
+  static const dashTotalCount = UiMessageKey.platformAdmin('dashTotalCount');
+  static const dashLiveOfTotal = UiMessageKey.platformAdmin('dashLiveOfTotal');
 }

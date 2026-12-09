@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:l10n/l10n.dart';
@@ -16,17 +18,35 @@ String formatBytesCompact(int bytes) {
     value /= 1024;
     idx++;
   }
-  final formatted = idx == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
+  final formatted =
+      idx == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
   return '$formatted ${units[idx]}';
 }
 
-String formatRelativeTime(DateTime? dt) {
+String formatRelativeWords(UiStrings strings, DateTime? dt) {
   if (dt == null) return '';
   final diff = DateTime.now().toUtc().difference(dt.toUtc());
-  if (diff.inMinutes < 1) return '<1m';
-  if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-  if (diff.inHours < 24) return '${diff.inHours}h';
-  return '${diff.inDays}d';
+  if (diff.inMinutes < 1) {
+    return strings(PlatformAdminKeys.dashJustNow);
+  }
+  if (diff.inMinutes < 60) {
+    return strings(PlatformAdminKeys.dashMinutesAgo, {
+      'count': '${diff.inMinutes}',
+    });
+  }
+  if (diff.inHours < 24) {
+    return strings(PlatformAdminKeys.dashHoursAgo, {
+      'count': '${diff.inHours}',
+    });
+  }
+  return strings(PlatformAdminKeys.dashDaysAgo, {'count': '${diff.inDays}'});
+}
+
+String formatTurnaroundDuration(int minutes) {
+  if (minutes < 60) return '${minutes}m';
+  final hours = minutes ~/ 60;
+  final rem = minutes % 60;
+  return rem == 0 ? '${hours}h' : '${hours}h ${rem}m';
 }
 
 String humanizePlatformCode(String raw) {
@@ -61,6 +81,15 @@ String _resolveAlertKey(
   return value;
 }
 
+class _HeroMetric {
+  const _HeroMetric({required this.label, required this.value, this.subline});
+
+  final String label;
+  final String value;
+  final String? subline;
+}
+
+/// 6-up hero command bar at `>= 1024`, 3x2 grid below `1024`.
 class DashboardRibbon extends StatelessWidget {
   const DashboardRibbon({
     required this.strings,
@@ -76,49 +105,67 @@ class DashboardRibbon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final wide = MediaQuery.sizeOf(context).width >= PtBreakpoints.phone;
+    final desktop = MediaQuery.sizeOf(context).width >= PtBreakpoints.tablet;
     final d = dashboard;
 
-    final List<({String label, String value, String? meta})> items;
+    final List<_HeroMetric> items;
     if (d != null) {
-      items = <({String label, String value, String? meta})>[
-        (
+      final totalLangs =
+          d.config.languagesLive +
+          d.config.languagesTranslating +
+          d.config.languagesReview +
+          d.config.languagesDraft;
+      items = <_HeroMetric>[
+        _HeroMetric(
           label: strings(PlatformAdminKeys.dashActiveWorkshops),
           value: '${d.workshops.active}',
-          meta: '${d.workshops.active} / ${d.workshops.total}',
+          subline: strings(PlatformAdminKeys.dashActiveOfTotal, {
+            'active': '${d.workshops.active}',
+            'total': '${d.workshops.total}',
+          }),
         ),
-        (
+        _HeroMetric(
           label: strings(PlatformAdminKeys.dashActiveJobs),
           value: '${d.jobs.active}',
-          meta: null,
+          subline: strings(PlatformAdminKeys.dashTotalCount, {
+            'count': '${d.jobs.total}',
+          }),
         ),
-        (
+        _HeroMetric(
           label: strings(PlatformAdminKeys.dashPendingReviews),
           value: '${d.jobs.pendingReview}',
-          meta: null,
         ),
-        (
+        _HeroMetric(
           label: strings(PlatformAdminKeys.dashPublishedReports),
           value: '${d.reports.published}',
-          meta: null,
+          subline: strings(PlatformAdminKeys.dashActiveOfTotal, {
+            'active': '${d.reports.activeLinks}',
+            'total': '${d.reports.published}',
+          }),
         ),
-        (
+        _HeroMetric(
           label: strings(PlatformAdminKeys.dashLanguagesLive),
           value: '${d.config.languagesLive}',
-          meta: null,
+          subline: strings(PlatformAdminKeys.dashLiveOfTotal, {
+            'live': '${d.config.languagesLive}',
+            'total': '$totalLangs',
+          }),
+        ),
+        _HeroMetric(
+          label: strings(PlatformAdminKeys.dashChecklistIssues),
+          value: '${summary.checklist.issues}',
         ),
       ];
     } else if (summary.metricCards.isNotEmpty) {
       items = [
         for (final card in summary.metricCards)
-          (
+          _HeroMetric(
             label: strings.resolveFlatKey(card.labelKey) ?? card.code,
             value: card.value,
-            meta: null,
           ),
       ];
     } else {
-      items = const <({String label, String value, String? meta})>[];
+      items = const <_HeroMetric>[];
     }
 
     return PtSurface(
@@ -129,48 +176,122 @@ class DashboardRibbon extends StatelessWidget {
               strings(PlatformAdminKeys.dashboardInsightsError),
               style: type.body.copyWith(color: PtPalette.onAccent),
             )
-          : Wrap(
-              spacing: 24,
-              runSpacing: 16,
+          : desktop
+          ? IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0)
+                      VerticalDivider(
+                        width: 24,
+                        thickness: 1,
+                        color: PtPalette.onAccent.withValues(alpha: 0.12),
+                      ),
+                    Expanded(child: _HeroTile(item: items[i])),
+                  ],
+                ],
+              ),
+            )
+          : Column(
+              key: const Key('dash-hero-grid-3x2'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final item in items)
-                  SizedBox(
-                    width: wide ? 190 : 140,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: type.meta.copyWith(
-                            color: PtPalette.onAccent.withValues(alpha: 0.84),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          item.value,
-                          style: type.hero.copyWith(color: PtPalette.onAccent),
-                        ),
-                        if (item.meta != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            item.meta!,
-                            style: type.micro.copyWith(
-                              color: PtPalette.onAccent.withValues(alpha: 0.78),
-                            ),
-                          ),
-                        ],
-                      ],
+                for (var row = 0; row < items.length; row += 3) ...[
+                  if (row > 0)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: PtPalette.onAccent.withValues(alpha: 0.12),
+                      ),
                     ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var col = 0; col < 3; col++) ...[
+                        if (col > 0) const SizedBox(width: 12),
+                        Expanded(
+                          child: row + col < items.length
+                              ? _HeroTile(item: items[row + col])
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
+                    ],
                   ),
+                ],
               ],
             ),
     );
   }
 }
 
+class _HeroTile extends StatelessWidget {
+  const _HeroTile({required this.item});
+
+  final _HeroMetric item;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          item.label.toUpperCase(),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: type.eyebrow.copyWith(
+            color: PtPalette.onAccent.withValues(alpha: 0.72),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          item.value,
+          style: type.heroStat.copyWith(color: PtPalette.onAccent),
+        ),
+        if (item.subline != null && item.subline!.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            item.subline!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: type.eyebrow.copyWith(
+              letterSpacing: 0,
+              fontWeight: FontWeight.w500,
+              color: PtPalette.onAccent.withValues(alpha: 0.60),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _WatchlistEntry {
+  const _WatchlistEntry({
+    required this.key,
+    required this.severityColor,
+    required this.title,
+    required this.body,
+    required this.actionLabel,
+    required this.actionKey,
+    required this.route,
+  });
+
+  final Key key;
+  final Color severityColor;
+  final String title;
+  final String body;
+  final String actionLabel;
+  final Key actionKey;
+  final String route;
+}
+
+/// Flat watchlist card: 3 px severity bar, 14/600 title, 13 muted body,
+/// right-aligned text action, hairline separators, max 3 rows.
 class DashboardWatchlistCard extends StatelessWidget {
   const DashboardWatchlistCard({
     required this.strings,
@@ -185,43 +306,67 @@ class DashboardWatchlistCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alerts = summary.localizedAlerts;
-    final checklistIssues = summary.checklist.issues;
+    final type = context.ptType;
+    final entries = <_WatchlistEntry>[];
+
+    for (final alert in summary.localizedAlerts) {
+      final color = switch (alert.severity.toUpperCase()) {
+        'CRITICAL' || 'DANGER' || 'ERROR' => PtPalette.danger,
+        'INFO' => PtPalette.accent,
+        _ => PtPalette.warning,
+      };
+      final title = _resolveAlertKey(strings, alert.titleKey, alert.args);
+      entries.add(
+        _WatchlistEntry(
+          key: Key('dash-alert-${alert.code}'),
+          severityColor: color,
+          title: title.isEmpty ? humanizePlatformCode(alert.code) : title,
+          body: _resolveAlertKey(strings, alert.bodyKey, alert.args),
+          actionLabel:
+              _resolveAlertKey(strings, alert.actionLabelKey, alert.args),
+          actionKey: Key('dash-alert-action-${alert.code}'),
+          route: alert.actionRoute.trim(),
+        ),
+      );
+    }
+
+    if (summary.checklist.issues > 0) {
+      entries.add(
+        _WatchlistEntry(
+          key: const Key('dash-watchlist-checklist-issues'),
+          severityColor: PtPalette.warning,
+          title: strings(PlatformAdminKeys.dashChecklistIssues),
+          body: '${summary.checklist.issues}',
+          actionLabel: strings(PlatformAdminKeys.dashboardAlertChecklistAction),
+          actionKey: const Key('dash-watchlist-checklist-action'),
+          route: '/checklist/health',
+        ),
+      );
+    }
+
+    final visible = entries.take(3).toList(growable: false);
 
     return PtSurface(
       key: const Key('dash-watchlist-card'),
-      header: PtSectionHeader(
-        title: strings(PlatformAdminKeys.dashWatchlist),
+      header: Text(
+        strings(PlatformAdminKeys.dashWatchlist),
+        style: type.panelTitle,
       ),
-      trailing: PtPill(
-        label: '${alerts.length + (checklistIssues > 0 ? 1 : 0)}',
-        tone: PtTone.warning,
-      ),
+      trailing: PtPill(label: '${entries.length}', tone: PtTone.warning),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < alerts.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            _WatchlistAlertRow(
-              alert: alerts[i],
-              strings: strings,
-              onNavigate: onNavigate,
-            ),
-          ],
-          if (checklistIssues > 0) ...[
-            if (alerts.isNotEmpty) const SizedBox(height: 10),
-            PtBanner(
-              key: const Key('dash-watchlist-checklist-issues'),
-              tone: PtTone.warning,
-              title: strings(PlatformAdminKeys.dashChecklistHealth),
-              message: '$checklistIssues',
-              action: PtButton(
-                key: const Key('dash-watchlist-checklist-action'),
-                label: strings(PlatformAdminKeys.dashboardAlertChecklistAction),
-                variant: PtButtonVariant.tonal,
-                onPressed: () => onNavigate('/checklist/health'),
+          for (var i = 0; i < visible.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                height: 20,
+                thickness: 1,
+                color: PtPalette.border,
               ),
+            _FlatWatchlistRow(
+              entry: visible[i],
+              onNavigate: onNavigate,
             ),
           ],
         ],
@@ -230,48 +375,92 @@ class DashboardWatchlistCard extends StatelessWidget {
   }
 }
 
-class _WatchlistAlertRow extends StatelessWidget {
-  const _WatchlistAlertRow({
-    required this.alert,
-    required this.strings,
-    required this.onNavigate,
-  });
+class _FlatWatchlistRow extends StatelessWidget {
+  const _FlatWatchlistRow({required this.entry, required this.onNavigate});
 
-  final OverviewLocalizedAlert alert;
-  final UiStrings strings;
+  final _WatchlistEntry entry;
   final ValueChanged<String> onNavigate;
 
   @override
   Widget build(BuildContext context) {
-    final tone = switch (alert.severity.toUpperCase()) {
-      'CRITICAL' || 'DANGER' || 'ERROR' => PtTone.danger,
-      'INFO' => PtTone.info,
-      _ => PtTone.warning,
-    };
-    final title = _resolveAlertKey(strings, alert.titleKey, alert.args);
-    final body = _resolveAlertKey(strings, alert.bodyKey, alert.args);
-    final actionLabel =
-        _resolveAlertKey(strings, alert.actionLabelKey, alert.args);
-
-    return PtBanner(
-      key: Key('dash-alert-${alert.code}'),
-      tone: tone,
-      title: title.isEmpty ? humanizePlatformCode(alert.code) : title,
-      message: body,
-      action: alert.actionRoute.trim().isNotEmpty && actionLabel.isNotEmpty
-          ? PtButton(
-              key: Key('dash-alert-action-${alert.code}'),
-              label: actionLabel,
-              variant: tone == PtTone.danger
-                  ? PtButtonVariant.danger
-                  : PtButtonVariant.tonal,
-              onPressed: () => onNavigate(alert.actionRoute),
-            )
-          : null,
+    final type = context.ptType;
+    return IntrinsicHeight(
+      key: entry.key,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 3,
+            decoration: BoxDecoration(
+              color: entry.severityColor,
+              borderRadius: BorderRadius.circular(PtShape.pill),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  entry.title,
+                  style: type.body.copyWith(fontWeight: FontWeight.w600),
+                ),
+                if (entry.body.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(entry.body, style: type.meta),
+                ],
+                if (entry.route.isNotEmpty && entry.actionLabel.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: InkWell(
+                      key: entry.actionKey,
+                      borderRadius: BorderRadius.circular(PtShape.pill),
+                      onTap: () => onNavigate(entry.route),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                entry.actionLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: type.meta.copyWith(
+                                  color: PtPalette.accent,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 16,
+                              color: PtPalette.accent,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
+/// Flow chart: green tints only (`accentSoft` + `accent` border for created,
+/// `accent` solid for published), 3 gridlines, first/last date labels,
+/// and 3 stat blocks (Created, Published, Turnaround).
 class DashboardFlowCard extends StatelessWidget {
   const DashboardFlowCard({
     required this.strings,
@@ -287,34 +476,60 @@ class DashboardFlowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
+    final locale = Localizations.localeOf(context).toString();
     final trend = dashboard.trend;
     var maxVal = 1;
+    var sumCreated = 0;
+    var sumPublished = 0;
     for (final day in trend) {
       if (day.created > maxVal) maxVal = day.created;
       if (day.published > maxVal) maxVal = day.published;
+      sumCreated += day.created;
+      sumPublished += day.published;
     }
 
+    final createdDelta = sumCreated - dashboard.previousCreated;
+    final publishedDelta = sumPublished - dashboard.previousPublished;
+    String deltaLabel(int delta) => delta >= 0 ? '+$delta' : '$delta';
+
     final turnaround = dashboard.turnaround;
-    final turnaroundText = turnaround.sampleSize == 0 ||
+    final turnaroundValue = turnaround.sampleSize == 0 ||
             turnaround.averageMinutes == null
         ? strings(PlatformAdminKeys.dashNoData)
-        : '${turnaround.averageMinutes}m (${turnaround.sampleSize})';
+        : formatTurnaroundDuration(turnaround.averageMinutes!);
+    final turnaroundSub = turnaround.sampleSize == 0
+        ? null
+        : '${turnaround.sampleSize}';
+
+    String shortDate(String raw) {
+      final dt = DateTime.tryParse(raw);
+      return dt == null ? raw : DateFormat.MMMd(locale).format(dt);
+    }
 
     return PtSurface(
       key: const Key('dash-flow-card'),
-      header: PtSectionHeader(
-        title: strings(PlatformAdminKeys.dashFlow),
-        subtitle: strings(PlatformAdminKeys.dashboardDays, {'count': '$days'}),
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(strings(PlatformAdminKeys.dashFlow), style: type.panelTitle),
+          const SizedBox(height: 2),
+          Text(
+            strings(PlatformAdminKeys.dashboardDays, {'count': '$days'}),
+            style: type.meta,
+          ),
+        ],
       ),
       trailing: Wrap(
         spacing: 12,
         children: [
           _LegendDot(
-            color: PtPalette.accent,
+            color: PtPalette.accentSoft,
+            borderColor: PtPalette.accent,
             label: strings(PlatformAdminKeys.dashboardFlowCreated),
           ),
           _LegendDot(
-            color: PtPalette.info,
+            color: PtPalette.accent,
             label: strings(PlatformAdminKeys.dashboardFlowPublished),
           ),
         ],
@@ -331,80 +546,107 @@ class DashboardFlowCard extends StatelessWidget {
                 style: type.meta,
               ),
             )
-          else
+          else ...[
             SizedBox(
-              height: 112,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+              height: 120,
+              child: Stack(
                 children: [
-                  for (final day in trend)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Expanded(
-                              child: FractionallySizedBox(
-                                heightFactor: (day.created / maxVal).clamp(
-                                  0.06,
-                                  1.0,
-                                ),
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                    color: PtPalette.accent,
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(4),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            Expanded(
-                              child: FractionallySizedBox(
-                                heightFactor: (day.published / maxVal).clamp(
-                                  0.06,
-                                  1.0,
-                                ),
-                                alignment: Alignment.bottomCenter,
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                    color: PtPalette.info,
-                                    borderRadius: BorderRadius.vertical(
-                                      top: Radius.circular(4),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                  const Positioned.fill(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Divider(height: 1, thickness: 1, color: PtPalette.border),
+                        Divider(height: 1, thickness: 1, color: PtPalette.border),
+                        Divider(height: 1, thickness: 1, color: PtPalette.border),
+                      ],
                     ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final day in trend)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Expanded(
+                                  child: FractionallySizedBox(
+                                    heightFactor: (day.created / maxVal).clamp(
+                                      0.06,
+                                      1.0,
+                                    ),
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: PtPalette.accentSoft,
+                                        border: Border.all(
+                                          color: PtPalette.accent,
+                                        ),
+                                        borderRadius:
+                                            const BorderRadius.vertical(
+                                              top: Radius.circular(4),
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                Expanded(
+                                  child: FractionallySizedBox(
+                                    heightFactor: (day.published / maxVal)
+                                        .clamp(0.06, 1.0),
+                                    alignment: Alignment.bottomCenter,
+                                    child: Container(
+                                      decoration: const BoxDecoration(
+                                        color: PtPalette.accent,
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(4),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
+            const SizedBox(height: 6),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(shortDate(trend.first.date), style: type.micro),
+                Text(shortDate(trend.last.date), style: type.micro),
+              ],
+            ),
+          ],
           const SizedBox(height: 14),
           const Divider(height: 1, color: PtPalette.border),
           const SizedBox(height: 12),
           Wrap(
-            spacing: 24,
-            runSpacing: 8,
+            spacing: 28,
+            runSpacing: 10,
             children: [
-              _MiniMetric(
+              _StatBlock(
                 label: strings(PlatformAdminKeys.dashboardFlowCreated),
                 value: '${dashboard.previousCreated}',
+                subline: deltaLabel(createdDelta),
               ),
-              _MiniMetric(
+              _StatBlock(
                 label: strings(PlatformAdminKeys.dashboardFlowPublished),
                 value: '${dashboard.previousPublished}',
+                subline: deltaLabel(publishedDelta),
               ),
-              _MiniMetric(
-                label: strings(PlatformAdminKeys.dashFlow),
-                value: turnaroundText,
+              _StatBlock(
+                label: strings(PlatformAdminKeys.dashTurnaround),
+                value: turnaroundValue,
+                subline: turnaroundSub,
               ),
             ],
           ),
@@ -414,6 +656,7 @@ class DashboardFlowCard extends StatelessWidget {
   }
 }
 
+/// Quality card with radial progress arc and compact grade rows.
 class DashboardQualityCard extends StatelessWidget {
   const DashboardQualityCard({
     required this.strings,
@@ -435,50 +678,120 @@ class DashboardQualityCard extends StatelessWidget {
 
     return PtSurface(
       key: const Key('dash-quality-card'),
-      header: PtSectionHeader(
-        title: strings(PlatformAdminKeys.dashJobs),
-        subtitle: '${quality.scoredJobs} · ${quality.safetyCappedJobs}',
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: avg == null
-                      ? strings(PlatformAdminKeys.dashNoData)
-                      : '$avg',
-                  style: type.hero,
+          Text(strings(PlatformAdminKeys.dashQuality), style: type.panelTitle),
+          const SizedBox(height: 2),
+          Text(
+            strings(PlatformAdminKeys.dashScoredSummary, {
+              'scored': '${quality.scoredJobs}',
+              'capped': '${quality.safetyCappedJobs}',
+            }),
+            style: type.meta,
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 88,
+            height: 88,
+            child: CustomPaint(
+              painter: _RadialScorePainter(
+                fraction: avg == null ? 0 : (avg / 100).clamp(0.0, 1.0),
+                trackColor: PtPalette.track,
+                arcColor: PtPalette.accent,
+              ),
+              child: Center(
+                child: Text(
+                  avg == null ? strings(PlatformAdminKeys.dashNoData) : '$avg',
+                  style: avg == null ? type.micro : type.stat,
                 ),
-                if (avg != null)
-                  TextSpan(
-                    text: ' / 100',
-                    style: type.meta,
-                  ),
-              ],
+              ),
             ),
           ),
-          const SizedBox(height: 14),
-          if (quality.grades.isEmpty)
-            Text(strings(PlatformAdminKeys.dashNoData), style: type.meta)
-          else
-            for (final g in quality.grades) ...[
-              _BarRow(
-                label: g.grade,
-                value: g.count,
-                max: maxGrade,
-                color: PtPalette.accent,
-              ),
-              const SizedBox(height: 8),
-            ],
+          const SizedBox(width: 16),
+          Expanded(
+            child: quality.grades.isEmpty
+                ? Text(
+                    strings(PlatformAdminKeys.dashNoData),
+                    style: type.meta,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var i = 0; i < quality.grades.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 8),
+                        _BarRow(
+                          label: quality.grades[i].grade,
+                          value: quality.grades[i].count,
+                          max: maxGrade,
+                          color: PtPalette.accent,
+                          labelWidth: 24,
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
         ],
       ),
     );
   }
 }
 
+class _RadialScorePainter extends CustomPainter {
+  const _RadialScorePainter({
+    required this.fraction,
+    required this.trackColor,
+    required this.arcColor,
+  });
+
+  final double fraction;
+  final Color trackColor;
+  final Color arcColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const stroke = 8.0;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - stroke) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+
+    final arcPaint = Paint()
+      ..color = arcColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(rect, -math.pi / 2, math.pi * 2, false, trackPaint);
+    if (fraction > 0) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        math.pi * 2 * fraction,
+        false,
+        arcPaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RadialScorePainter oldDelegate) =>
+      oldDelegate.fraction != fraction ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.arcColor != arcColor;
+}
+
+/// Workshops leaderboard (top 5 rows: name + jobs + thin 6 px bar).
 class DashboardWorkshopsCard extends StatelessWidget {
   const DashboardWorkshopsCard({
     required this.strings,
@@ -494,38 +807,91 @@ class DashboardWorkshopsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
+    final leaders = workshops.top.take(5).toList(growable: false);
+    final maxJobs = leaders.fold<int>(
+      1,
+      (best, w) => w.jobs > best ? w.jobs : best,
+    );
+
     return PtSurface(
       key: const Key('dash-workshops-card'),
-      header: PtSectionHeader(
-        title: strings(PlatformAdminKeys.dashWorkshops),
-        subtitle:
-            '${workshops.active} / ${workshops.total} · ${workshops.disabled}',
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (workshops.top.isEmpty)
-            Text(
+          Text(
+            strings(PlatformAdminKeys.dashWorkshops),
+            style: type.panelTitle,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            strings(PlatformAdminKeys.dashActiveOfTotal, {
+              'active': '${workshops.active}',
+              'total': '${workshops.total}',
+            }),
+            style: type.meta,
+          ),
+        ],
+      ),
+      child: leaders.isEmpty
+          ? Text(
               strings(PlatformAdminKeys.dashboardWorkshopsEmpty),
               style: type.meta,
             )
-          else
-            for (var i = 0; i < workshops.top.length; i++)
-              PtRowTile(
-                key: Key('dash-workshop-leader-${workshops.top[i].id}'),
-                showDivider: i < workshops.top.length - 1,
-                title: Text(
-                  workshops.top[i].name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.body.copyWith(fontWeight: FontWeight.w600),
-                ),
-                trailing: Text('${workshops.top[i].jobs}', style: type.number),
-                onTap: () => onOpenWorkshop(workshops.top[i].id),
-              ),
-        ],
-      ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < leaders.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  InkWell(
+                    key: Key('dash-workshop-leader-${leaders[i].id}'),
+                    borderRadius: BorderRadius.circular(PtShape.control),
+                    onTap: () => onOpenWorkshop(leaders[i].id),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  leaders[i].name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.body.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text('${leaders[i].jobs}', style: type.number),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(PtShape.pill),
+                            child: LinearProgressIndicator(
+                              value: (leaders[i].jobs / maxJobs).clamp(
+                                0.0,
+                                1.0,
+                              ),
+                              minHeight: 6,
+                              backgroundColor: PtPalette.track,
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                PtPalette.accent,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
     );
   }
 }
@@ -542,22 +908,25 @@ class DashboardStaffCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = context.ptType;
     return PtSurface(
       key: const Key('dash-staff-card'),
-      header: PtSectionHeader(title: strings(PlatformAdminKeys.dashStaff)),
-      child: Wrap(
-        spacing: 20,
-        runSpacing: 12,
+      header: Text(strings(PlatformAdminKeys.dashStaff), style: type.panelTitle),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _MiniMetric(
+          _StatBlock(
             label: strings(CommonKeys.roleWorkshopAdmin),
             value: '${staff.admins}',
           ),
-          _MiniMetric(
+          const SizedBox(height: 12),
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashTechnicians),
             value: '${staff.technicians}',
           ),
-          _MiniMetric(
+          const SizedBox(height: 12),
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardFlowCreated),
             value: '+${staff.createdInRange}',
           ),
@@ -567,6 +936,8 @@ class DashboardStaffCard extends StatelessWidget {
   }
 }
 
+/// Jobs by status: single 100% stacked bar (accent / accentSoft / warning / muted)
+/// plus rows with status pill, count, share %.
 class DashboardJobsCard extends StatelessWidget {
   const DashboardJobsCard({
     required this.strings,
@@ -579,29 +950,90 @@ class DashboardJobsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxCount = jobs.byStatus.values.fold<int>(
-      1,
-      (best, v) => v > best ? v : best,
-    );
+    final type = context.ptType;
+    final entries = jobs.byStatus.entries.toList(growable: false);
+    final sum = entries.fold<int>(0, (acc, e) => acc + e.value);
+    final total = sum > 0 ? sum : (jobs.total > 0 ? jobs.total : 1);
+
+    const segmentColors = <Color>[
+      PtPalette.accent,
+      PtPalette.accentSoft,
+      PtPalette.warning,
+      PtPalette.muted,
+    ];
+    const segmentTones = <PtTone>[
+      PtTone.success,
+      PtTone.neutral,
+      PtTone.warning,
+      PtTone.neutral,
+    ];
+
     return PtSurface(
       key: const Key('dash-jobs-card'),
-      header: PtSectionHeader(
-        title: strings(PlatformAdminKeys.dashboardStatusTitle),
-        subtitle:
-            '${jobs.total} · ${jobs.active} · ${jobs.pendingReview} · ${jobs.published}',
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            strings(PlatformAdminKeys.dashboardStatusTitle),
+            style: type.panelTitle,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            strings(PlatformAdminKeys.dashJobsInRange, {
+              'count': '${jobs.total}',
+            }),
+            style: type.meta,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final entry in jobs.byStatus.entries) ...[
-            _BarRow(
-              label: humanizePlatformCode(entry.key),
-              value: entry.value,
-              max: maxCount,
-              color: PtPalette.info,
+          ClipRRect(
+            key: const Key('dash-jobs-stacked-bar'),
+            borderRadius: BorderRadius.circular(PtShape.pill),
+            child: SizedBox(
+              height: 10,
+              child: entries.isEmpty || sum == 0
+                  ? Container(color: PtPalette.track)
+                  : Row(
+                      children: [
+                        for (var i = 0; i < entries.length; i++)
+                          if (entries[i].value > 0)
+                            Expanded(
+                              flex: entries[i].value,
+                              child: Container(
+                                color: segmentColors[i % segmentColors.length],
+                              ),
+                            ),
+                      ],
+                    ),
             ),
-            const SizedBox(height: 8),
+          ),
+          const SizedBox(height: 14),
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) const SizedBox(height: 8),
+            Row(
+              children: [
+                PtPill(
+                  label: humanizePlatformCode(entries[i].key),
+                  tone: segmentTones[i % segmentTones.length],
+                ),
+                const Spacer(),
+                Text('${entries[i].value}', style: type.number),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 40,
+                  child: Text(
+                    '${((entries[i].value / total) * 100).round()}%',
+                    textAlign: TextAlign.end,
+                    style: type.meta,
+                  ),
+                ),
+              ],
+            ),
           ],
         ],
       ),
@@ -623,9 +1055,13 @@ class DashboardConfigCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = context.ptType;
     return PtSurface(
       key: const Key('dash-config-card'),
-      header: PtSectionHeader(title: strings(PlatformAdminKeys.dashConfig)),
+      header: Text(
+        strings(PlatformAdminKeys.dashConfig),
+        style: type.panelTitle,
+      ),
       trailing: PtIconButton(
         key: const Key('dash-config-health-action'),
         icon: Icons.arrow_outward_rounded,
@@ -637,22 +1073,22 @@ class DashboardConfigCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Wrap(
-            spacing: 16,
+            spacing: 20,
             runSpacing: 12,
             children: [
-              _MiniMetric(
+              _StatBlock(
                 label: strings(PlatformAdminKeys.dashboardConfigTemplates),
                 value: '${config.templates}',
               ),
-              _MiniMetric(
+              _StatBlock(
                 label: strings(PlatformAdminKeys.dashboardConfigVersions),
                 value: '${config.templateVersions}',
               ),
-              _MiniMetric(
+              _StatBlock(
                 label: strings(PlatformAdminKeys.dashboardConfigCategories),
                 value: '${config.categories}',
               ),
-              _MiniMetric(
+              _StatBlock(
                 label: strings(PlatformAdminKeys.dashboardConfigItems),
                 value: '${config.items}',
               ),
@@ -671,7 +1107,7 @@ class DashboardConfigCard extends StatelessWidget {
               PtPill(
                 label:
                     '${strings(PlatformAdminKeys.dashboardLanguagesTranslating)}: ${config.languagesTranslating}',
-                tone: PtTone.info,
+                tone: PtTone.neutral,
               ),
               PtPill(
                 label:
@@ -705,9 +1141,13 @@ class DashboardReportsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final type = context.ptType;
     return PtSurface(
       key: const Key('dash-reports-card'),
-      header: PtSectionHeader(title: strings(PlatformAdminKeys.dashReports)),
+      header: Text(
+        strings(PlatformAdminKeys.dashReports),
+        style: type.panelTitle,
+      ),
       trailing: PtIconButton(
         key: const Key('dash-reports-action'),
         icon: Icons.arrow_outward_rounded,
@@ -718,31 +1158,27 @@ class DashboardReportsCard extends StatelessWidget {
         spacing: 24,
         runSpacing: 14,
         children: [
-          _MiniMetric(
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsVersions),
             value: '${reports.versions}',
           ),
-          _MiniMetric(
-            label: strings(PlatformAdminKeys.dashboardFlowPublished),
-            value: '${reports.published}',
-          ),
-          _MiniMetric(
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsDocumentsReady),
             value: '${reports.readyDocuments} / ${reports.documents}',
           ),
-          _MiniMetric(
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsDocumentsFailed),
             value: '${reports.failedDocuments}',
           ),
-          _MiniMetric(
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsExports),
             value: formatBytesCompact(reports.exportBytes),
           ),
-          _MiniMetric(
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsActiveLinks),
             value: '${reports.activeLinks}',
           ),
-          _MiniMetric(
+          _StatBlock(
             label: strings(PlatformAdminKeys.dashboardReportsRevokedLinks),
             value: '${reports.revokedLinks}',
           ),
@@ -770,7 +1206,10 @@ class DashboardTemplatesCard extends StatelessWidget {
     final items = topTemplates.take(3).toList(growable: false);
     return PtSurface(
       key: const Key('dash-templates-card'),
-      header: PtSectionHeader(title: strings(PlatformAdminKeys.dashTemplates)),
+      header: Text(
+        strings(PlatformAdminKeys.dashTemplates),
+        style: type.panelTitle,
+      ),
       trailing: PtIconButton(
         key: const Key('dash-templates-action'),
         icon: Icons.arrow_outward_rounded,
@@ -783,20 +1222,31 @@ class DashboardTemplatesCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < items.length; i++)
-                  PtRowTile(
-                    showDivider: i < items.length - 1,
-                    title: Text(
-                      items[i].name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: type.body.copyWith(fontWeight: FontWeight.w600),
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 16,
+                      thickness: 1,
+                      color: PtPalette.border,
                     ),
-                    trailing: Text(
-                      '${items[i].published} / ${items[i].jobs}',
-                      style: type.number,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          items[i].name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.body.copyWith(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${items[i].published} / ${items[i].jobs}',
+                        style: type.number,
+                      ),
+                    ],
                   ),
+                ],
               ],
             ),
     );
@@ -820,16 +1270,20 @@ class DashboardActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
+    final visible = activity.take(4).toList(growable: false);
     return PtSurface(
       key: const Key('dash-activity-card'),
-      header: PtSectionHeader(title: strings(PlatformAdminKeys.dashActivity)),
-      trailing: PtButton(
+      header: Text(
+        strings(PlatformAdminKeys.dashActivity),
+        style: type.panelTitle,
+      ),
+      trailing: PtIconButton(
         key: const Key('dash-activity-view-all'),
-        label: strings(PlatformAdminKeys.buttonAuditViewAll),
-        variant: PtButtonVariant.ghost,
+        icon: Icons.arrow_outward_rounded,
+        semanticLabel: strings(PlatformAdminKeys.buttonAuditViewAll),
         onPressed: onViewAll,
       ),
-      child: activity.isEmpty
+      child: visible.isEmpty
           ? Text(
               strings(PlatformAdminKeys.emptyActivityTitle),
               style: type.meta,
@@ -838,12 +1292,19 @@ class DashboardActivityCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (var i = 0; i < activity.length; i++)
+                for (var i = 0; i < visible.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 16,
+                      thickness: 1,
+                      color: PtPalette.border,
+                    ),
                   _ActivityRow(
-                    entry: activity[i],
-                    showDivider: i < activity.length - 1,
+                    strings: strings,
+                    entry: visible[i],
                     onOpenWorkshop: onOpenWorkshop,
                   ),
+                ],
               ],
             ),
     );
@@ -852,13 +1313,13 @@ class DashboardActivityCard extends StatelessWidget {
 
 class _ActivityRow extends StatelessWidget {
   const _ActivityRow({
+    required this.strings,
     required this.entry,
-    required this.showDivider,
     required this.onOpenWorkshop,
   });
 
+  final UiStrings strings;
   final PlatformDashboardActivity entry;
-  final bool showDivider;
   final ValueChanged<String> onOpenWorkshop;
 
   @override
@@ -874,32 +1335,44 @@ class _ActivityRow extends StatelessWidget {
       if (actor.isNotEmpty) actor,
     ].join(' · ');
 
-    return PtRowTile(
-      showDivider: showDivider,
-      leading: const Icon(
-        Icons.history_rounded,
-        size: 18,
-        color: PtPalette.muted,
-      ),
-      title: Text(
-        humanizePlatformCode(entry.action),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: type.body.copyWith(fontWeight: FontWeight.w600),
-      ),
-      subtitle: meta.isEmpty
-          ? null
-          : Text(
-              meta,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: type.meta,
-            ),
-      trailing: Text(
-        formatRelativeTime(entry.occurredAt),
-        style: type.micro,
-      ),
-      onTap: canOpenWorkshop ? () => onOpenWorkshop(entry.entityId) : null,
+    final content = Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                humanizePlatformCode(entry.action),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: type.body.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (meta.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  meta,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.micro,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          formatRelativeWords(strings, entry.occurredAt),
+          style: type.micro,
+        ),
+      ],
+    );
+
+    if (!canOpenWorkshop) return content;
+    return InkWell(
+      borderRadius: BorderRadius.circular(PtShape.control),
+      onTap: () => onOpenWorkshop(entry.entityId),
+      child: content,
     );
   }
 }
@@ -916,7 +1389,7 @@ class DashboardSkeleton extends StatelessWidget {
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PtSkeleton(height: 34, width: 220),
+          PtSkeleton(height: 36, width: 220),
           SizedBox(height: 16),
           PtSkeleton(height: 120, radius: PtShape.card),
           SizedBox(height: 16),
@@ -937,9 +1410,14 @@ class DashboardSkeleton extends StatelessWidget {
 }
 
 class _LegendDot extends StatelessWidget {
-  const _LegendDot({required this.color, required this.label});
+  const _LegendDot({
+    required this.color,
+    required this.label,
+    this.borderColor,
+  });
 
   final Color color;
+  final Color? borderColor;
   final String label;
 
   @override
@@ -949,9 +1427,13 @@ class _LegendDot extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: borderColor == null ? null : Border.all(color: borderColor!),
+          ),
         ),
         const SizedBox(width: 6),
         Text(label, style: type.micro),
@@ -960,11 +1442,12 @@ class _LegendDot extends StatelessWidget {
   }
 }
 
-class _MiniMetric extends StatelessWidget {
-  const _MiniMetric({required this.label, required this.value});
+class _StatBlock extends StatelessWidget {
+  const _StatBlock({required this.label, required this.value, this.subline});
 
   final String label;
   final String value;
+  final String? subline;
 
   @override
   Widget build(BuildContext context) {
@@ -975,7 +1458,24 @@ class _MiniMetric extends StatelessWidget {
       children: [
         Text(label, style: type.micro),
         const SizedBox(height: 2),
-        Text(value, style: type.number),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(value, style: type.stat),
+            if (subline != null && subline!.isNotEmpty) ...[
+              const SizedBox(width: 6),
+              Text(
+                subline!,
+                style: type.micro.copyWith(
+                  color: PtPalette.accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }
@@ -987,12 +1487,14 @@ class _BarRow extends StatelessWidget {
     required this.value,
     required this.max,
     required this.color,
+    this.labelWidth = 96,
   });
 
   final String label;
   final int value;
   final int max;
   final Color color;
+  final double labelWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -1001,7 +1503,7 @@ class _BarRow extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: 96,
+          width: labelWidth,
           child: Text(
             label,
             maxLines: 1,
@@ -1015,7 +1517,7 @@ class _BarRow extends StatelessWidget {
             borderRadius: BorderRadius.circular(PtShape.pill),
             child: LinearProgressIndicator(
               value: ratio,
-              minHeight: 8,
+              minHeight: 6,
               backgroundColor: PtPalette.track,
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
