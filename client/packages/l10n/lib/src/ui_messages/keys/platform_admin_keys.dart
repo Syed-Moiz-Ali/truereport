@@ -3610,4 +3610,34 @@ abstract final class PlatformAdminKeys {
   static const languagesReviewAction = UiMessageKey.platformAdmin(
     'languagesReviewAction',
   );
+  static const translationReviewDeskTitle = UiMessageKey.platformAdmin(
+    'translationReviewDeskTitle',
+  );
+  static const translationReviewSubtitle = UiMessageKey.platformAdmin(
+    'translationReviewSubtitle',
+  );
+  static const translationReviewSelectAllPage = UiMessageKey.platformAdmin(
+    'translationReviewSelectAllPage',
+  );
+  static const translationReviewPageLabel = UiMessageKey.platformAdmin(
+    'translationReviewPageLabel',
+  );
+  static const translationReviewRowsOne = UiMessageKey.platformAdmin(
+    'translationReviewRowsOne',
+  );
+  static const translationReviewRowsMany = UiMessageKey.platformAdmin(
+    'translationReviewRowsMany',
+  );
+  static const translationReviewEntityAll = UiMessageKey.platformAdmin(
+    'translationReviewEntityAll',
+  );
+  static const translationReviewEmptyForState = UiMessageKey.platformAdmin(
+    'translationReviewEmptyForState',
+  );
+  static const translationReviewOriginMachine = UiMessageKey.platformAdmin(
+    'translationReviewOriginMachine',
+  );
+  static const translationReviewOriginManual = UiMessageKey.platformAdmin(
+    'translationReviewOriginManual',
+  );
 }

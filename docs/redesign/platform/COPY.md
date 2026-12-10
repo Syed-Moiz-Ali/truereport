@@ -101,3 +101,13 @@
 | `languagesAddSubmitNamed` | `Add {language}` | `إضافة {language}` | `Añadir {language}` | `Ajouter {language}` |
 | `languagesCoverageDetails` | `Coverage details` | `تفاصيل التغطية` | `Detalles de cobertura` | `Détails de couverture` |
 | `languagesReviewAction` | `Review translations` | `مراجعة الترجمات` | `Revisar traducciones` | `Relire les traductions` |
+| `translationReviewDeskTitle` | `Translation review` | `مراجعة الترجمة` | `Revisión de traducciones` | `Révision des traductions` |
+| `translationReviewSubtitle` | `{language} · {covered} of {targets} approved · {missing} missing` | `{language} · {covered} من {targets} معتمدة · {missing} مفقودة` | `{language} · {covered} de {targets} aprobadas · {missing} faltantes` | `{language} · {covered} sur {targets} approuvées · {missing} manquantes` |
+| `translationReviewSelectAllPage` | `Select all · {count} on this page` | `تحديد الكل · {count} في هذه الصفحة` | `Seleccionar todo · {count} en esta página` | `Tout sélectionner · {count} sur cette page` |
+| `translationReviewPageLabel` | `Page {page} of {pages}` | `صفحة {page} من {pages}` | `Página {page} de {pages}` | `Page {page} sur {pages}` |
+| `translationReviewRowsOne` | `{count} row` | `{count} سطر` | `{count} fila` | `{count} ligne` |
+| `translationReviewRowsMany` | `{count} rows` | `{count} أسطر` | `{count} filas` | `{count} lignes` |
+| `translationReviewEntityAll` | `All types` | `كل الأنواع` | `Todos los tipos` | `Tous les types` |
+| `translationReviewEmptyForState` | `Nothing {state} for {language}` | `لا يوجد {state} لـ {language}` | `Nada {state} para {language}` | `Aucun élément {state} pour {language}` |
+| `translationReviewOriginMachine` | `Machine` | `آلي` | `Automática` | `Automatique` |
+| `translationReviewOriginManual` | `Manual` | `يدوي` | `Manual` | `Manuelle` |

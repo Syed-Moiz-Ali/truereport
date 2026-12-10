@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 
-import '../../components/platform_buttons.dart';
-import '../../components/platform_dialogs.dart';
 import '../../platform_providers.dart';
-import '../../platform_theme.dart';
+import '../../ui/pt_palette.dart';
+import '../../ui/pt_primitives.dart';
+import '../../ui/pt_tokens.dart';
 
 /// Shows the 409 publish-gate issue list with a link to the review queue.
 ///
@@ -23,44 +23,84 @@ Future<bool> showTranslationIssuesDialog(
     listen: false,
   ).read(uiStringsProvider);
   final lang = issues.isEmpty ? '' : issues.first.lang;
-  final opened = await showPlatformDialog<bool>(
+  final opened = await showModalBottomSheet<bool>(
     context: context,
-    title: strings(PlatformAdminKeys.pageTranslationReviewBlockedTitle),
-    maxWidth: 640,
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          strings(PlatformAdminKeys.pageTranslationReviewBlockedBody),
-          style: PtTheme.font(13, lineHeight: 19, color: PtTheme.muted),
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 640,
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.8,
         ),
-        const SizedBox(height: 12),
-        for (final issue in issues.take(8))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: TranslationIssueRow(issue: issue, strings: strings),
+        child: PtSheet(
+          title: strings(PlatformAdminKeys.pageTranslationReviewBlockedTitle),
+          trailing: PtIconButton(
+            icon: Icons.close_rounded,
+            semanticLabel: strings(CommonKeys.buttonClose),
+            onPressed: () => Navigator.of(sheetContext).pop(false),
           ),
-        if (issues.length > 8)
-          Text(
-            strings(PlatformAdminKeys.pageTranslationReviewIssueMore, {
-              'count': issues.length - 8,
-            }),
-            style: PtTheme.font(12, color: PtTheme.muted),
+          child: Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  strings(PlatformAdminKeys.pageTranslationReviewBlockedBody),
+                  style: sheetContext.ptType.body.copyWith(
+                    color: PtPalette.muted,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final issue in issues.take(8)) ...[
+                          TranslationIssueRow(issue: issue, strings: strings),
+                          const SizedBox(height: 8),
+                        ],
+                        if (issues.length > 8)
+                          Text(
+                            strings(
+                              PlatformAdminKeys.pageTranslationReviewIssueMore,
+                              {'count': issues.length - 8},
+                            ),
+                            style: sheetContext.ptType.meta,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.end,
+                  children: [
+                    PtButton(
+                      label: strings(CommonKeys.buttonClose),
+                      variant: PtButtonVariant.ghost,
+                      onPressed: () => Navigator.of(sheetContext).pop(false),
+                    ),
+                    PtButton(
+                      key: const Key('translation-issues-open-review'),
+                      label: strings(
+                        PlatformAdminKeys.pageTranslationReviewBlockedOpen,
+                      ),
+                      onPressed: () => Navigator.of(sheetContext).pop(true),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-      ],
+        ),
+      ),
     ),
-    actionsBuilder: (dialogContext) => [
-      TextButton(
-        onPressed: () => Navigator.of(dialogContext).pop(false),
-        child: Text(strings(CommonKeys.buttonClose)),
-      ),
-      PlatformPrimaryButton(
-        key: const Key('translation-issues-open-review'),
-        label: strings(PlatformAdminKeys.pageTranslationReviewBlockedOpen),
-        onPressed: () => Navigator.of(dialogContext).pop(true),
-      ),
-    ],
   );
   if (opened != true || !context.mounted) return false;
   final query = lang.isEmpty ? '' : '?lang=$lang';
@@ -82,26 +122,23 @@ class TranslationIssueRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsetsDirectional.all(12),
       decoration: BoxDecoration(
-        color: PtTheme.canvas,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: PtTheme.border),
+        color: PtPalette.sunken,
+        borderRadius: BorderRadius.circular(PtShape.control),
+        border: Border.all(color: PtPalette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${issue.entityType} Â· ${issue.entityId} Â· ${issue.field} Â· '
+            '${issue.entityType} · ${issue.entityId} · ${issue.field} · '
             '${issue.lang}',
-            style: PtTheme.font(12, weight: FontWeight.w700),
+            style: context.ptType.body.copyWith(fontWeight: FontWeight.w600),
           ),
           if (issue.reason.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(
-              issue.reason,
-              style: PtTheme.font(12, lineHeight: 17, color: PtTheme.muted),
-            ),
+            Text(issue.reason, style: context.ptType.body),
           ],
         ],
       ),

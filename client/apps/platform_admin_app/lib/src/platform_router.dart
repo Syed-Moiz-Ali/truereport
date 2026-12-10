@@ -9,7 +9,7 @@ import 'features/audit/audit_log_screen.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_page.dart';
 import 'features/languages/languages_page.dart';
-import 'features/localization/translation_review_screen.dart';
+import 'features/localization/translation_review_page.dart';
 import 'features/master_library/item_create_page.dart';
 import 'features/master_library/item_edit_page.dart';
 import 'features/master_library/master_library_screen.dart';
@@ -177,9 +177,13 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/configuration/translations',
-      builder: (context, state) => TranslationReviewScreen(
+      builder: (context, state) => TranslationReviewPage(
         initialLanguage: state.uri.queryParameters['lang'],
         initialScope: state.uri.queryParameters['scope'],
+        initialState: state.uri.queryParameters['state'],
+        initialEntity: state.uri.queryParameters['entity'],
+        initialPage: state.uri.queryParameters['page'],
+        initialItem: state.uri.queryParameters['item'],
       ),
     ),
     GoRoute(path: '/reports', redirect: (_, _) => '/reports/document-types'),
