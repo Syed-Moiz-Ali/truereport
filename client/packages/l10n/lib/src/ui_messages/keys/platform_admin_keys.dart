@@ -3601,4 +3601,10 @@ abstract final class PlatformAdminKeys {
   static const languagesEmptyTargetBody = UiMessageKey.platformAdmin(
     'languagesEmptyTargetBody',
   );
+  static const languagesAddSubmitNamed = UiMessageKey.platformAdmin(
+    'languagesAddSubmitNamed',
+  );
+  static const languagesCoverageDetails = UiMessageKey.platformAdmin(
+    'languagesCoverageDetails',
+  );
 }

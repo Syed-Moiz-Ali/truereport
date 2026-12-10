@@ -36,6 +36,9 @@ class LanguagesPage extends ConsumerWidget {
             return order != 0 ? order : a.code.compareTo(b.code);
           });
 
+    final defaultLanguages = activeLanguages
+        .where((lang) => lang.isDefault)
+        .toList(growable: false);
     final targetLanguages = activeLanguages
         .where((lang) => !lang.isDefault)
         .toList(growable: false);
@@ -88,7 +91,7 @@ class LanguagesPage extends ConsumerWidget {
         builder: (context, constraints) {
           final gutterInsets = ptGutter(constraints.maxWidth);
           final gutter = gutterInsets.horizontal / 2;
-          final bottomPad = wide ? 40.0 : 96.0;
+          final bottomPad = wide ? 40.0 : 120.0;
 
           return Align(
             alignment: Alignment.topCenter,
@@ -133,33 +136,23 @@ class LanguagesPage extends ConsumerWidget {
                         targetLanguages: targetLanguages,
                         translationCoverage: coverageAsync.asData?.value,
                       ),
-                      const SizedBox(height: 20),
-                      if (targetLanguages.isEmpty) ...[
-                        if (activeLanguages.isNotEmpty) ...[
-                          _LanguageGrid(
-                            wide: wide,
-                            children: [
-                              for (final lang in activeLanguages)
-                                _LanguageCard(
-                                  key: ValueKey('language-card-${lang.code}'),
-                                  language: lang,
-                                  languageStatuses: languageStatuses,
-                                  onInvalidated: () {
-                                    ref.invalidate(platformLanguagesProvider);
-                                    ref.invalidate(languageCatalogProvider);
-                                    ref.invalidate(platformUiManifestProvider);
-                                    ref.invalidate(
-                                      translationCoverageProvider,
-                                    );
-                                    ref.invalidate(
-                                      readinessProvider(lang.code),
-                                    );
-                                  },
-                                ),
-                            ],
+                      if (defaultLanguages.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        for (var i = 0; i < defaultLanguages.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 12),
+                          _SourceLanguageStrip(
+                            key: i == 0
+                                ? const Key('language-source-strip')
+                                : ValueKey(
+                                    'language-source-strip-${defaultLanguages[i].code}',
+                                  ),
+                            language: defaultLanguages[i],
+                            languageStatuses: languageStatuses,
                           ),
-                          const SizedBox(height: 16),
                         ],
+                      ],
+                      const SizedBox(height: 20),
+                      if (targetLanguages.isEmpty)
                         PtEmpty(
                           icon: Icons.translate_rounded,
                           title: strings(
@@ -178,12 +171,12 @@ class LanguagesPage extends ConsumerWidget {
                                   onPressed: addLanguage,
                                 )
                               : null,
-                        ),
-                      ] else
+                        )
+                      else
                         _LanguageGrid(
                           wide: wide,
                           children: [
-                            for (final lang in activeLanguages)
+                            for (final lang in targetLanguages)
                               _LanguageCard(
                                 key: ValueKey('language-card-${lang.code}'),
                                 language: lang,
@@ -402,6 +395,22 @@ class _CoverageSummaryBand extends ConsumerWidget {
       key: const Key('languages-coverage-summary'),
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+          if (largeText || constraints.maxWidth < 340) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < stats.length; i++) ...[
+                  if (i > 0) ...[
+                    const SizedBox(height: 12),
+                    const Divider(height: 1, color: PtPalette.border),
+                    const SizedBox(height: 12),
+                  ],
+                  stats[i],
+                ],
+              ],
+            );
+          }
           if (wide || constraints.maxWidth >= 680) {
             return Row(
               children: [
@@ -449,8 +458,6 @@ class _SummaryStatTile extends StatelessWidget {
         Text(
           label,
           style: type.meta,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 6),
         Directionality(
@@ -461,11 +468,79 @@ class _SummaryStatTile extends StatelessWidget {
               fontWeight: FontWeight.w700,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _SourceLanguageStrip extends ConsumerWidget {
+  const _SourceLanguageStrip({
+    super.key,
+    required this.language,
+    required this.languageStatuses,
+  });
+
+  final PlatformLanguage language;
+  final List<ReferenceRecord>? languageStatuses;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = ref.watch(uiStringsProvider);
+    final type = context.ptType;
+    final isRtl = language.direction.toLowerCase() == 'rtl';
+    final statusPill = _buildLanguageStatusPill(
+      strings,
+      language.status,
+      languageStatuses,
+    );
+
+    return PtSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                language.displayName,
+                style: type.section,
+              ),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  language.code,
+                  style: type.meta.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              PtPill(
+                label: strings(
+                  isRtl
+                      ? PlatformAdminKeys.labelDirectionRtl
+                      : PlatformAdminKeys.labelDirectionLtr,
+                ),
+                tone: PtTone.neutral,
+                showDot: false,
+              ),
+              PtPill(
+                label: strings(PlatformAdminKeys.pageLanguagesSourceDefault),
+                tone: PtTone.info,
+                showDot: false,
+              ),
+              statusPill,
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            strings(PlatformAdminKeys.languagesSourceLanguage),
+            style: type.body.copyWith(color: PtPalette.muted),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -489,18 +564,33 @@ class _LanguageGrid extends StatelessWidget {
         ],
       );
     }
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cardWidth = (constraints.maxWidth - 16) / 2;
-        return Wrap(
-          spacing: 16,
-          runSpacing: 16,
-          children: [
-            for (final child in children)
-              SizedBox(width: cardWidth, child: child),
-          ],
-        );
-      },
+    final rows = <List<Widget>>[];
+    for (var i = 0; i < children.length; i += 2) {
+      rows.add(
+        children.sublist(i, i + 2 > children.length ? children.length : i + 2),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var r = 0; r < rows.length; r++) ...[
+          if (r > 0) const SizedBox(height: 16),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: rows[r][0]),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: rows[r].length > 1
+                      ? rows[r][1]
+                      : const SizedBox.shrink(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -527,7 +617,11 @@ class _LanguageCard extends ConsumerWidget {
     final readiness = readinessAsync?.asData?.value;
     final isRtl = language.direction.toLowerCase() == 'rtl';
 
-    final statusPill = _buildStatusPill(strings);
+    final statusPill = _buildLanguageStatusPill(
+      strings,
+      language.status,
+      languageStatuses,
+    );
 
     return PtSurface(
       child: Column(
@@ -616,30 +710,6 @@ class _LanguageCard extends ConsumerWidget {
               label: strings(PlatformAdminKeys.pageLanguagesCardContent),
               approved: readiness.contentApproved,
               total: readiness.contentTotal,
-              trailing: readiness.content.isNotEmpty
-                  ? InkWell(
-                      key: ValueKey('language-content-details-${language.code}'),
-                      onTap: () => _showContentDetails(
-                        context,
-                        strings,
-                        readiness,
-                      ),
-                      borderRadius: BorderRadius.circular(PtShape.control),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        child: Text(
-                          strings(PlatformAdminKeys.languagesContentDetails),
-                          style: type.meta.copyWith(
-                            color: PtPalette.accent,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    )
-                  : null,
             ),
             if (readiness.blockers.isNotEmpty) ...[
               const SizedBox(height: 14),
@@ -685,6 +755,18 @@ class _LanguageCard extends ConsumerWidget {
                   variant: PtButtonVariant.ghost,
                   onPressed: () => _showAppCoverage(context, ref, strings),
                 ),
+                if (readiness != null && readiness.content.isNotEmpty)
+                  PtButton(
+                    key: ValueKey('language-coverage-${language.code}'),
+                    label: strings(PlatformAdminKeys.languagesCoverageDetails),
+                    icon: Icons.analytics_outlined,
+                    variant: PtButtonVariant.ghost,
+                    onPressed: () => _showContentDetails(
+                      context,
+                      strings,
+                      readiness,
+                    ),
+                  ),
                 PtButton(
                   key: ValueKey('retire-${language.code}'),
                   label: strings(PlatformAdminKeys.languagesRetireAction),
@@ -698,54 +780,6 @@ class _LanguageCard extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Widget _buildStatusPill(UiStrings strings) {
-    final code = language.status;
-    ReferenceRecord? matched;
-    if (languageStatuses != null) {
-      final target = normalizeStatusCode(code);
-      for (final record in languageStatuses!) {
-        if (normalizeStatusCode(record.code) == target) {
-          matched = record;
-          break;
-        }
-      }
-    }
-
-    final resolvedLabel = matched != null && matched.labelKey.isNotEmpty
-        ? (strings.resolveFlatKey(matched.labelKey) ??
-              strings(_languageStatusKey(code)))
-        : strings(_languageStatusKey(code));
-
-    final PtTone tone;
-    if (matched != null && matched.tone.isNotEmpty) {
-      tone = ptToneFromString(matched.tone);
-    } else {
-      tone = switch (code.toUpperCase()) {
-        'LIVE' => PtTone.success,
-        'RETIRED' => PtTone.neutral,
-        _ => PtTone.warning,
-      };
-    }
-    return PtPill(label: resolvedLabel, tone: tone);
-  }
-
-  UiMessageKey _languageStatusKey(String status) {
-    switch (status.toUpperCase()) {
-      case 'LIVE':
-        return PlatformAdminKeys.statusLanguageLive;
-      case 'DRAFT':
-        return PlatformAdminKeys.statusLanguageDraft;
-      case 'TRANSLATING':
-        return PlatformAdminKeys.statusLanguageTranslating;
-      case 'REVIEW':
-        return PlatformAdminKeys.statusLanguageReview;
-      case 'RETIRED':
-        return PlatformAdminKeys.statusLanguageRetired;
-      default:
-        return PlatformAdminKeys.statusLanguageDraft;
-    }
   }
 
   Future<void> _showContentDetails(
@@ -1006,39 +1040,98 @@ class _CoverageMetricRow extends StatelessWidget {
     required this.label,
     required this.approved,
     required this.total,
-    this.trailing,
   });
 
   final String label;
   final int approved;
   final int total;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
     final counts = total > 0 ? '$approved / $total' : '$approved';
+    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+
+    if (largeText) {
+      return SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            Text(label, style: type.meta),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(counts, style: type.number),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Row(
       children: [
-        Expanded(
-          child: Text(
-            label,
-            style: type.meta,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        if (trailing != null) ...[
-          trailing!,
-          const SizedBox(width: 8),
-        ],
+        Expanded(child: Text(label, style: type.meta)),
+        const SizedBox(width: 12),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Text(counts, style: type.number),
         ),
       ],
     );
+  }
+}
+
+Widget _buildLanguageStatusPill(
+  UiStrings strings,
+  String code,
+  List<ReferenceRecord>? languageStatuses,
+) {
+  ReferenceRecord? matched;
+  if (languageStatuses != null) {
+    final target = normalizeStatusCode(code);
+    for (final record in languageStatuses) {
+      if (normalizeStatusCode(record.code) == target) {
+        matched = record;
+        break;
+      }
+    }
+  }
+
+  final resolvedLabel = matched != null && matched.labelKey.isNotEmpty
+      ? (strings.resolveFlatKey(matched.labelKey) ??
+            strings(_languageStatusFallbackKey(code)))
+      : strings(_languageStatusFallbackKey(code));
+
+  final PtTone tone;
+  if (matched != null && matched.tone.isNotEmpty) {
+    tone = ptToneFromString(matched.tone);
+  } else {
+    tone = switch (code.toUpperCase()) {
+      'LIVE' => PtTone.success,
+      'RETIRED' => PtTone.neutral,
+      _ => PtTone.warning,
+    };
+  }
+  return PtPill(label: resolvedLabel, tone: tone);
+}
+
+UiMessageKey _languageStatusFallbackKey(String status) {
+  switch (status.toUpperCase()) {
+    case 'LIVE':
+      return PlatformAdminKeys.statusLanguageLive;
+    case 'DRAFT':
+      return PlatformAdminKeys.statusLanguageDraft;
+    case 'TRANSLATING':
+      return PlatformAdminKeys.statusLanguageTranslating;
+    case 'REVIEW':
+      return PlatformAdminKeys.statusLanguageReview;
+    case 'RETIRED':
+      return PlatformAdminKeys.statusLanguageRetired;
+    default:
+      return PlatformAdminKeys.statusLanguageDraft;
   }
 }
 

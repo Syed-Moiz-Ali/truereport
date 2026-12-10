@@ -61,6 +61,8 @@ final Map<String, String> w7aTestMessages = <String, String>{
   'languagesBlockersLabel': 'Blockers',
   'languagesMoreBlockers': '+{count} more',
   'languagesContentDetails': 'Details',
+  'languagesAddSubmitNamed': 'Add {language}',
+  'languagesCoverageDetails': 'Coverage details',
   'languagesEmptyTargetTitle': 'No target languages yet',
   'languagesEmptyTargetBody': 'Add a language from the catalog to start translating.',
   'common.state.error': 'Could not load data',
@@ -453,7 +455,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('add-language-option-fr')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('add-language-summary')), findsOneWidget);
+      expect(find.byKey(const Key('add-language-summary')), findsNothing);
+      expect(find.text('Add Français'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('add-language-submit')));
       await tester.pumpAndSettle();
@@ -464,7 +467,7 @@ void main() {
       final conflictApi = RecordingLanguagesApi(
         createError: const AppFailure(
           code: 'LANGUAGE_EXISTS',
-          messageKey: 'languages.add.errorExists',
+          messageKey: 'languages.add.error.exists',
           statusCode: 409,
         ),
       );
@@ -487,7 +490,7 @@ void main() {
         find.text('This language already exists in the registry.'),
         findsOneWidget,
       );
-      expect(find.byKey(const Key('add-language-summary')), findsOneWidget);
+      expect(find.text('Add Français'), findsOneWidget);
     },
   );
 
@@ -511,6 +514,22 @@ void main() {
       expect(find.text('Platform Admin'), findsOneWidget);
       expect(find.text('180 / 185'), findsOneWidget);
       expect(find.text('Catalog file not shipped yet'), findsOneWidget);
+
+      // Coverage details ghost button opens per-namespace sheet.
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
+      );
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('language-coverage-ar')),
+      );
+      await tester.tap(find.byKey(const ValueKey('language-coverage-ar')));
+      await tester.pumpAndSettle();
+      expect(find.text('items'), findsOneWidget);
+      expect(find.text('115 / 120'), findsOneWidget);
 
       // Empty (source language only).
       await pumpShot(
@@ -557,6 +576,20 @@ void main() {
     );
     expect(find.byType(PtFloatingAction), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      messages: w7aTestMessages,
+      overrides: w7aOverrides(),
+      child: const LanguagesPage(),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('language-source-strip')), findsOneWidget);
+    expect(find.text('98%'), findsOneWidget);
+    expect(find.text('828 / 840'), findsOneWidget);
+    expect(find.text('253 / 258'), findsOneWidget);
 
     await pumpShot(
       tester,

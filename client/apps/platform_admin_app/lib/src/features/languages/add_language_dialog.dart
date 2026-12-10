@@ -188,10 +188,6 @@ class _AddLanguageSheetState extends ConsumerState<AddLanguageSheet> {
                   ),
                 ),
               ),
-              if (choice != null) ...[
-                const SizedBox(height: 12),
-                _SelectionSummary(entry: choice),
-              ],
               if (_serverError != null) ...[
                 const SizedBox(height: 12),
                 Semantics(
@@ -216,7 +212,11 @@ class _AddLanguageSheetState extends ConsumerState<AddLanguageSheet> {
                   const SizedBox(width: 8),
                   PtButton(
                     key: const Key('add-language-submit'),
-                    label: strings(PlatformAdminKeys.languagesAddSubmit),
+                    label: choice == null
+                        ? strings(PlatformAdminKeys.languagesAddSubmit)
+                        : strings(PlatformAdminKeys.languagesAddSubmitNamed, {
+                            'language': choice.displayName,
+                          }),
                     variant: PtButtonVariant.primary,
                     busy: _busy,
                     onPressed: choice == null ? null : _submit,
@@ -312,66 +312,6 @@ class _CatalogRow extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _SelectionSummary extends ConsumerWidget {
-  const _SelectionSummary({required this.entry});
-
-  final LanguageCatalogEntry entry;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = ref.watch(uiStringsProvider);
-    final type = context.ptType;
-    return PtSurface(
-      key: const Key('add-language-summary'),
-      tone: PtSurfaceTone.sunken,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    entry.displayName,
-                    style: type.body.copyWith(fontWeight: FontWeight.w600),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    entry.code,
-                    style: type.meta,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            entry.isRtl
-                ? Icons.format_textdirection_r_to_l
-                : Icons.format_textdirection_l_to_r,
-            size: 16,
-            color: PtPalette.muted,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            strings(
-              entry.isRtl
-                  ? PlatformAdminKeys.labelDirectionRtl
-                  : PlatformAdminKeys.labelDirectionLtr,
-            ),
-            style: type.meta,
-          ),
-        ],
       ),
     );
   }
