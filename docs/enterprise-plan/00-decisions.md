@@ -1,0 +1,103 @@
+Status: DRAFT, last updated 2026-12-10
+
+# Decisions — fixed inputs for all modules
+
+Business decisions are the founder's. Technical decisions below were made by
+the architect from repo evidence. Agents do not relitigate either set; to
+change a decision, add a dated superseding entry here first.
+
+## Founder business decisions (2026-12-10)
+
+| # | Decision | Detail / consequence |
+|---|---|---|
+| 1 | **No prod data today** | No live customer data. Secret rotation simplifies accordingly; legacy-data checks become row-count verifications. **Re-verify row counts at implementation start** — if any real data is found, stop and re-plan affected cards |
+| 2 | **UAE, AED + 5% VAT** | Launch market/currency/tax. Matches existing `Asia/Dubai` default (`server/src/main/java/com/truereport/tenancy/Workshop.java:31`). All pricing/invoice specs in AED incl. VAT fields |
+| 3 | **Manual invoicing first** | Gateway seam (provider interface + signed idempotent webhook intake) is built in M3; Razorpay/Stripe plugged in later. Manual ledger must be able to become subscription state without schema change |
+| 4 | **Own-server Compose hosting** | Existing `deploy/docker-compose.yml` path stays. Filesystem storage stays (prod guard `shared/config/ProductionSafetyGuard.java:37-38` unchanged); S3 enablement deferred post-MVP |
+| 5 | **Hybrid meters** | Hard limits: seats = unique active users per organisation + jobs/month. Soft meters: storage bytes, deliveries sent. Server-side enforcement only (ADR-3) |
+| 6 | **Mid-market pricing** | Serious per-org pricing (entry tier in the tens-to-low-hundreds AED/month range — concrete tiers are specified in M3, not here) |
+| 7 | **Team = 2 devs + part-time QA** | Task cards sized ≈1 dev-day each; parallelism in rollout plans assumes two implementers |
+| 8 | **No fixed deadline** | Quality/sequence first; no date-driven scope cuts |
+
+## Earlier fixed decisions (carried in, unchanged)
+
+| Decision | Rule |
+|---|---|
+| Target customers | **Chains/multi-branch groups AND single workshops.** Single workshop = Organisation with 1 branch; its UX must not change |
+| ADR-1 v2 tenant model | **Organisation = SaaS tenant/account. Workshop = branch.** Org owns billing + branding + subscription. Workshop is the data-isolation boundary for jobs/evidence/customer-vehicle data. Platform admin sits above orgs (not a member) |
+| ADR-2 schema | `platform_*` (JDBC stores) is the target for **jobs, templates, execution, master items/categories/guide-images**. The legacy-modelled **core stays and is extended**: `users`, `workshops`, `workshop_memberships`, `refresh_tokens`, delivery, audit. Org tables follow the `workshops` pattern (BaseEntity, `BINARY(16)` UUIDs) |
+| Legacy deletion gate | Nothing legacy is deleted until ALL THREE hold: (a) hybrids split (`reports/ReportService.java`, `reports/PublicReportService.java`, `masterdata/MasterContentService.java`), (b) prod traffic/data checked per table, (c) live public-link tokens counted. Endpoint-by-endpoint only |
+| ADR-3 billing | One subscription per **Organisation** (no franchise level for now). Meters computed server-side from DB state; prices never trusted from client. Trial/grace/suspension at org level via org status |
+| ADR-4 white-label | Brand profile owned by **Organisation**, inherited by branches. One app binary, dynamic in-app branding after login. **Subdomain only in v1** (`{org-slug}.…`). Per-branch brand overrides deferred. No per-tenant store builds at MVP |
+| Customer/vehicle history | Stays **per-branch** in v1 (no cross-branch customer record merging) |
+| Roles (6) | `PLATFORM_ADMIN` (global) > `ORG_OWNER` (org: everything incl. payment ownership/transfer) > `ORG_ADMIN` (org: all branches ops/users/templates/reports, billing view) > `AREA_MANAGER` (assigned branches only, **edit + report**) > `WORKSHOP_ADMIN` (one branch) > `TECHNICIAN` (one branch) |
+| JWT v2 | Claims: `uid`, `role`, `scope` ∈ {PLATFORM, ORG, WORKSHOP}, `oid`, `wid`. Branch lists stay server-side (resolved per request — existing pattern `shared/security/CurrentUserService.java:46-70`). Two-level switch: select organisation → select workshop. Technicians land directly in their branch. Every switch audit-logged. Platform admin: `oid=wid=null` |
+| SSO | **Not in v1** — fast-follow in M5, configured per Organisation |
+| Impersonation | **Skipped at MVP** — no "act as customer" feature until separately designed (audited, time-boxed) |
+| Seat rule | Unique active users across the org (same person in 2 branches counts once) |
+| Area manager rights | Can operate (edit) inside assigned branches + cross-branch reporting filtered to assigned branches |
+
+## Technical decisions derived from the above (architect-owned)
+
+| # | Decision | Why |
+|---|---|---|
+| T1 | Shared DB, `workshop_id` isolation + FKs; no DB/schema-per-tenant | Existing model; FK-less `platform_*` tables get FKs in M1 (debt, not pattern to copy) |
+| T2 | Modular monolith stays; new modules `billing`, org tenancy extensions beside `tenancy/` | Modulith boundaries exist; no broker/queue infra to justify microservices |
+| T3 | In-process DB-polling schedulers stay for v1 | Externalising queues is M6, gated on multi-instance need |
+| T4 | Testcontainers MySQL for hermetic backend tests | Migrations/triggers are MySQL-specific; H2 would lie |
+| T5 | Additive-only API changes under `/api/v1`; forward-only Flyway (expand→backfill→enforce) | Shipped mobile clients; no down-migration infra exists |
+| T6 | Manual-invoicing ledger designed as future subscription state | Avoids rework when the gateway lands in M3/M5 |
+
+## DECISION CHANGE: NO 2FA (appended 2026-12-10)
+
+Founder decision: **2FA/TOTP is NOT needed.** Not enforced, no enrol UI, no
+verify UI work, no recovery-code UI. Existing server TOTP code stays dormant
+(flag off); removal is optional later cleanup.
+
+Compensating controls KEPT: password policy, account lockout, M0-07 auth rate
+limiter (with the XFF fix), forgot-password flow.
+
+Superseded by this decision, everywhere in the plan:
+- Issues W-G1 and P-G2 (TOTP lockout / missing enrol UI) = **SUPERSEDED (moot)**.
+- M0 rule G7 and the M0-08 TOTP scope and the `ADMIN_TOTP_REQUIRED` flip in
+  M0-03 / §0.2 = **REMOVED**. `ProductionSafetyGuard` must NOT require TOTP;
+  the TOTP guard test is dropped.
+- KEPT from those sections: guard tests for placeholder secrets, XFF fix,
+  iOS plist card, reconnect-sync tests.
+- New open item: "optional later: re-evaluate 2FA for PLATFORM_ADMIN before
+  enterprise/SSO sales (SSO in Phase 5 will cover most customers)" — see
+  `open-questions.md`.
+
+## DECISIONS RECORDED 2026-12-10 (suspension + upload limits)
+
+| # | Decision | Detail |
+|---|---|---|
+| 9 | **Suspended organisation: existing public report links stay readable; only new publishing, new jobs and new users are blocked** | Resolves X-G5 / Q54. Enforcement points (M3): block publish endpoint, job-create, user-create/invite for orgs whose subscription is suspended/past-grace; public `/r/{token}` resolution unchanged. Reactivation on payment resumes all three |
+| 10 | **Upload limits aligned server-side (must-fix BEFORE any pilot)** | Chosen values: prod multipart `max-file-size: 50MB`, `max-request-size: 55MB` (raised from 10MB/12MB, `application-prod.yml:9-10`); explicit octet-stream evidence cap **50MB** (new config, evidence PUTs are `@RequestBody byte[]`, `TechnicianInspectionController.java:171-177`); client caps **unchanged** (photo 20MB, video 15MB, vehicle photo 8MB, `evidence_validation.dart:50,69,73`). Reverse-proxy/tunnel: the 16MB Microsoft Dev Tunnels limit (`evidence_validation.dart:70`) is dev-only; production (own-server Compose, no shipped proxy) must accept ≥50MB — any TLS proxy added in M1/M6 MUST set body limit ≥50MB (e.g. nginx `client_max_body_size 50m`) as a pre-pilot checklist item. Verify pre-pilot: 15MB video + 20MB photo upload through prod profile succeeds |
+
+## DECISION CHANGE: TECHNICIAN CAN CREATE JOBS (appended 2026-12-10)
+
+Founder requirement: technicians can also create a job card and perform it
+themselves. Verified today: **no technician create path exists** (server routes
+`TechnicianInspectionController.java:56-213`, client api surface, e2e tool uses
+workshop route `tools/e2e_create_job.js:34`). Design: `technician-job-creation.md`
+(shared creation core, `POST /technician/jobs`, self-assignment ACCEPTED,
+offline-first via Drift `job_create` op, source column ADMIN|TECHNICIAN).
+Defaults adopted: D-J1 branch toggle ON + per-tech override; D-J2 offline
+creation allowed; D-J3 no admin pre-approval (normal review is the gate);
+D-J4 offline replay accepted over meter (flagged), suspended-org replay
+rejected-but-retained; D-J5 templates opt-in per version (`self_service_enabled`).
+Supersedes/incompletes: hierarchy TECHNICIAN row, cross-cutting lifecycle/authz,
+logic-spec lifecycle sections (full list in technician-job-creation.md).
+
+## FOUNDER CONFIRMATIONS 2026-12-10 (technician job creation details)
+
+- **Suspended-org offline replay: rejected-but-retained, syncs after
+  reactivation — CONFIRMED** (JC-08/M3 must implement exactly this; Q63 closed).
+- **Consent: technician records customer consent in the New job form;
+  toggle REQUIRED before submit** (server enforces `consentGranted=true` for
+  technician creates); workshop admin sees consent on review. (JC-06/JC-02; Q64 closed.)
+- **Per-user job-create rate limit added to JC-02: default 20 creates/hour,
+  configurable** (env name in M1 spec). (Q65 closed.)
+- **Prefetch self-service template details into Drift while online** (JC-06) so
+  offline checklist work is possible for cached templates.
