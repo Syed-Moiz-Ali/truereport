@@ -2,39 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 
-import '../../components/platform_buttons.dart';
-import '../../components/platform_dialogs.dart';
-import '../../components/platform_form.dart';
 import '../../platform_config_models.dart';
 import '../../platform_providers.dart';
-import '../../platform_theme.dart';
+import '../../ui/pt_palette.dart';
+import '../../ui/pt_primitives.dart';
+import '../../ui/pt_tokens.dart';
 import 'language_failures.dart';
 
-/// Opens the Add-language dialog and returns the created/reactivated language.
+/// Opens the Add-language sheet and returns the created/reactivated language.
 ///
-/// The dialog owns the POST so a 409 can keep the chosen language on screen; the
-/// calling page only navigates and confirms.
-Future<PlatformLanguage?> showAddLanguageDialog(BuildContext context) {
-  return showDialog<PlatformLanguage>(
+/// The sheet owns the POST so a 409 can keep the chosen language on screen;
+/// the calling page only invalidates providers and shows confirmation.
+Future<PlatformLanguage?> showAddLanguageSheet(BuildContext context) {
+  return showModalBottomSheet<PlatformLanguage>(
     context: context,
-    builder: (dialogContext) => const Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: EdgeInsets.zero,
-      child: AddLanguageDialog(),
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 560,
+          maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.88,
+        ),
+        child: const AddLanguageSheet(),
+      ),
     ),
   );
 }
 
-/// Adds a language from the curated list, so the admin never has to invent a
+/// Adds a language from the curated catalog so the admin never has to invent a
 /// language tag or know whether it reads right-to-left.
-class AddLanguageDialog extends ConsumerStatefulWidget {
-  const AddLanguageDialog({super.key});
+class AddLanguageSheet extends ConsumerStatefulWidget {
+  const AddLanguageSheet({super.key});
 
   @override
-  ConsumerState<AddLanguageDialog> createState() => _AddLanguageDialogState();
+  ConsumerState<AddLanguageSheet> createState() => _AddLanguageSheetState();
 }
 
-class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
+class _AddLanguageSheetState extends ConsumerState<AddLanguageSheet> {
   final TextEditingController _searchController = TextEditingController();
   LanguageCatalogEntry? _selected;
   String? _serverError;
@@ -70,94 +76,6 @@ class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = ref.watch(uiStringsProvider);
-    final catalog = ref.watch(languageCatalogProvider);
-    final choice = _selected;
-
-    return PlatformDialogShell(
-      title: strings(PlatformAdminKeys.languagesAddButton),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PlatformTextField(
-            key: const Key('add-language-search'),
-            controller: _searchController,
-            autofocus: true,
-            label: strings(PlatformAdminKeys.languagesAddSearch),
-            hint: strings(PlatformAdminKeys.languagesAddSearchHint),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 268,
-            child: catalog.when(
-              loading: () => const Center(
-                child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-              error: (error, _) => Center(
-                child: Text(
-                  languageCreateErrorText(strings, error),
-                  style: PtTheme.bodyMuted,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              data: (entries) {
-                final results = _filter(entries, _searchController.text);
-                if (results.isEmpty) {
-                  return Center(
-                    child: Text(
-                      strings(PlatformAdminKeys.languagesAddSearchEmpty),
-                      style: PtTheme.bodyMuted,
-                    ),
-                  );
-                }
-                return ListView.separated(
-                  key: const Key('add-language-results'),
-                  itemCount: results.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) => _CatalogRow(
-                    entry: results[index],
-                    selected: results[index].code == choice?.code,
-                    onTap: () => setState(() => _selected = results[index]),
-                  ),
-                );
-              },
-            ),
-          ),
-          if (choice != null) ...[
-            const SizedBox(height: 12),
-            _SelectionSummary(entry: choice),
-          ],
-          if (_serverError != null) ...[
-            const SizedBox(height: 12),
-            _DialogError(message: _serverError!),
-          ],
-        ],
-      ),
-      actions: [
-        PlatformGhostButton(
-          key: const Key('add-language-cancel'),
-          label: strings(CommonKeys.buttonCancel),
-          onPressed: _busy ? null : () => Navigator.of(context).pop(),
-        ),
-        PlatformPrimaryButton(
-          key: const Key('add-language-submit'),
-          label: strings(PlatformAdminKeys.languagesAddSubmit),
-          isLoading: _busy,
-          onPressed: choice == null ? null : _submit,
-        ),
-      ],
-    );
-  }
-
-  /// Languages that are already live are hidden: adding them again would 409.
   List<LanguageCatalogEntry> _filter(
     List<LanguageCatalogEntry> entries,
     String query,
@@ -173,67 +91,138 @@ class _AddLanguageDialogState extends ConsumerState<AddLanguageDialog> {
         })
         .toList(growable: false);
   }
-}
-
-class _CatalogRow extends StatelessWidget {
-  const _CatalogRow({
-    required this.entry,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final LanguageCatalogEntry entry;
-  final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected
-          ? PtTheme.deepGreen.withValues(alpha: 0.06)
-          : PtTheme.white,
-      child: InkWell(
-        key: Key('add-language-option-${entry.code}'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          child: Row(
+    final strings = ref.watch(uiStringsProvider);
+    final catalog = ref.watch(languageCatalogProvider);
+    final choice = _selected;
+    final type = context.ptType;
+
+    return PtSheet(
+      title: strings(PlatformAdminKeys.languagesAddButton),
+      trailing: IconButton(
+        onPressed: _busy ? null : () => Navigator.of(context).pop(),
+        icon: const Icon(Icons.close_rounded, color: PtPalette.muted),
+        tooltip: strings(CommonKeys.buttonClose),
+      ),
+      child: Flexible(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.displayName,
-                      style: PtTheme.font(
-                        13,
-                        lineHeight: 18,
-                        weight: FontWeight.w700,
-                        color: PtTheme.ink,
+              PtField(
+                key: const Key('add-language-search'),
+                controller: _searchController,
+                label: strings(PlatformAdminKeys.languagesAddSearch),
+                hintText: strings(PlatformAdminKeys.languagesAddSearchHint),
+                suffixIcon: const Icon(
+                  Icons.search_rounded,
+                  size: 18,
+                  color: PtPalette.muted,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: 160,
+                  maxHeight: 260,
+                ),
+                child: PtSurface(
+                  padding: EdgeInsets.zero,
+                  child: catalog.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          PtSkeleton(height: 44),
+                          SizedBox(height: 8),
+                          PtSkeleton(height: 44),
+                          SizedBox(height: 8),
+                          PtSkeleton(height: 44),
+                        ],
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${entry.name} Â· ${entry.code}',
-                      style: PtTheme.font(
-                        11.5,
-                        lineHeight: 15,
-                        color: PtTheme.muted,
+                    error: (error, _) => Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(
+                        languageCreateErrorText(strings, error),
+                        style: type.meta.copyWith(color: PtPalette.danger),
+                        textAlign: TextAlign.center,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
+                    data: (entries) {
+                      final results = _filter(entries, _searchController.text);
+                      if (results.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            strings(PlatformAdminKeys.languagesAddSearchEmpty),
+                            style: type.meta,
+                            textAlign: TextAlign.center,
+                          ),
+                        );
+                      }
+                      return ListView.separated(
+                        key: const Key('add-language-results'),
+                        shrinkWrap: true,
+                        itemCount: results.length,
+                        separatorBuilder: (_, _) =>
+                            const Divider(height: 1, color: PtPalette.border),
+                        itemBuilder: (context, index) => _CatalogRow(
+                          entry: results[index],
+                          selected: results[index].code == choice?.code,
+                          directionLabel: strings(
+                            results[index].isRtl
+                                ? PlatformAdminKeys.labelDirectionRtl
+                                : PlatformAdminKeys.labelDirectionLtr,
+                          ),
+                          onTap: () =>
+                              setState(() => _selected = results[index]),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
-              if (selected)
-                const Icon(
-                  Icons.check_circle_rounded,
-                  size: 18,
-                  color: PtTheme.deepGreen,
+              if (choice != null) ...[
+                const SizedBox(height: 12),
+                _SelectionSummary(entry: choice),
+              ],
+              if (_serverError != null) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: PtBanner(
+                    key: const Key('add-language-error'),
+                    tone: PtTone.danger,
+                    message: _serverError!,
+                  ),
                 ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  PtButton(
+                    key: const Key('add-language-cancel'),
+                    label: strings(CommonKeys.buttonCancel),
+                    variant: PtButtonVariant.ghost,
+                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: 8),
+                  PtButton(
+                    key: const Key('add-language-submit'),
+                    label: strings(PlatformAdminKeys.languagesAddSubmit),
+                    variant: PtButtonVariant.primary,
+                    busy: _busy,
+                    onPressed: choice == null ? null : _submit,
+                  ),
+                ],
+              ),
             ],
           ),
         ),
@@ -242,8 +231,92 @@ class _CatalogRow extends StatelessWidget {
   }
 }
 
-/// What the admin is about to add: label, tag and the writing direction the
-/// apps will use.
+class _CatalogRow extends StatelessWidget {
+  const _CatalogRow({
+    required this.entry,
+    required this.selected,
+    required this.directionLabel,
+    required this.onTap,
+  });
+
+  final LanguageCatalogEntry entry;
+  final bool selected;
+  final String directionLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Material(
+      color: selected ? PtPalette.accentSoft : PtPalette.card,
+      child: InkWell(
+        key: Key('add-language-option-${entry.code}'),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: PtRow.desktop),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        entry.displayName,
+                        style: type.cardTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              entry.name,
+                              style: type.meta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text(
+                              entry.code,
+                              style: type.micro.copyWith(
+                                color: PtPalette.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                PtPill(
+                  label: directionLabel,
+                  tone: PtTone.neutral,
+                  showDot: false,
+                ),
+                if (selected) ...[
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 18,
+                    color: PtPalette.accent,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SelectionSummary extends ConsumerWidget {
   const _SelectionSummary({required this.entry});
 
@@ -252,33 +325,42 @@ class _SelectionSummary extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
-    return Container(
+    final type = context.ptType;
+    return PtSurface(
       key: const Key('add-language-summary'),
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: PtTheme.canvas,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: PtTheme.border),
-      ),
+      tone: PtSurfaceTone.sunken,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
           Expanded(
-            child: Text(
-              '${entry.displayName} Â· ${entry.code}',
-              style: PtTheme.font(
-                12.5,
-                lineHeight: 17,
-                weight: FontWeight.w600,
-                color: PtTheme.ink,
-              ),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    entry.displayName,
+                    style: type.body.copyWith(fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    entry.code,
+                    style: type.meta,
+                  ),
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: 8),
           Icon(
             entry.isRtl
                 ? Icons.format_textdirection_r_to_l
                 : Icons.format_textdirection_l_to_r,
             size: 16,
-            color: PtTheme.muted,
+            color: PtPalette.muted,
           ),
           const SizedBox(width: 6),
           Text(
@@ -287,49 +369,9 @@ class _SelectionSummary extends ConsumerWidget {
                   ? PlatformAdminKeys.labelDirectionRtl
                   : PlatformAdminKeys.labelDirectionLtr,
             ),
-            style: PtTheme.font(11.5, lineHeight: 16, color: PtTheme.muted),
+            style: type.meta,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Server rejection (409 / 422) shown inside the still-open dialog.
-class _DialogError extends StatelessWidget {
-  const _DialogError({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        key: const Key('add-language-error'),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: PtTheme.rose.withValues(alpha: 0.06),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: PtTheme.rose.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(
-              Icons.error_outline_rounded,
-              size: 16,
-              color: PtTheme.rose,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                message,
-                style: PtTheme.font(12, lineHeight: 17, color: PtTheme.ink),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

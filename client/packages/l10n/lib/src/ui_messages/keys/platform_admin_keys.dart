@@ -3571,4 +3571,34 @@ abstract final class PlatformAdminKeys {
   static const templateVersionsMany = UiMessageKey.platformAdmin(
     'templateVersionsMany',
   );
+  static const languagesCountOne = UiMessageKey.platformAdmin(
+    'languagesCountOne',
+  );
+  static const languagesCountMany = UiMessageKey.platformAdmin(
+    'languagesCountMany',
+  );
+  static const languagesLiveCount = UiMessageKey.platformAdmin(
+    'languagesLiveCount',
+  );
+  static const languagesTranslatingCount = UiMessageKey.platformAdmin(
+    'languagesTranslatingCount',
+  );
+  static const languagesOverallReadiness = UiMessageKey.platformAdmin(
+    'languagesOverallReadiness',
+  );
+  static const languagesBlockersLabel = UiMessageKey.platformAdmin(
+    'languagesBlockersLabel',
+  );
+  static const languagesMoreBlockers = UiMessageKey.platformAdmin(
+    'languagesMoreBlockers',
+  );
+  static const languagesContentDetails = UiMessageKey.platformAdmin(
+    'languagesContentDetails',
+  );
+  static const languagesEmptyTargetTitle = UiMessageKey.platformAdmin(
+    'languagesEmptyTargetTitle',
+  );
+  static const languagesEmptyTargetBody = UiMessageKey.platformAdmin(
+    'languagesEmptyTargetBody',
+  );
 }

@@ -8,7 +8,7 @@ import 'features/auth/platform_login_page.dart';
 import 'features/audit/audit_log_screen.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_page.dart';
-import 'features/languages/languages_screen.dart';
+import 'features/languages/languages_page.dart';
 import 'features/localization/translation_review_screen.dart';
 import 'features/master_library/item_create_page.dart';
 import 'features/master_library/item_edit_page.dart';
@@ -193,7 +193,7 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/profile/languages',
-      builder: (context, state) => const LanguagesScreen(),
+      builder: (context, state) => const LanguagesPage(),
     ),
     // The screen lives at /profile now; keep the old settings URLs working so
     // bookmarks and shared links do not 404.

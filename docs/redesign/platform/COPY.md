@@ -88,3 +88,13 @@
 | `templateItemsMany` | `{count} items` | `{count} بنود` | `{count} elementos` | `{count} éléments` |
 | `templateVersionsOne` | `{count} version` | `{count} إصدار` | `{count} versión` | `{count} version` |
 | `templateVersionsMany` | `{count} versions` | `{count} إصدارات` | `{count} versiones` | `{count} versions` |
+| `languagesCountOne` | `{count} language` | `{count} لغة` | `{count} idioma` | `{count} langue` |
+| `languagesCountMany` | `{count} languages` | `{count} لغات` | `{count} idiomas` | `{count} langues` |
+| `languagesLiveCount` | `{count} live` | `{count} نشطة` | `{count} activas` | `{count} actives` |
+| `languagesTranslatingCount` | `{count} translating` | `{count} قيد الترجمة` | `{count} traduciendo` | `{count} en traduction` |
+| `languagesOverallReadiness` | `Overall readiness` | `الجاهزية العامة` | `Preparación general` | `Préparation globale` |
+| `languagesBlockersLabel` | `Blockers` | `المعوقات` | `Bloqueos` | `Blocages` |
+| `languagesMoreBlockers` | `+{count} more` | `+{count} أخرى` | `+{count} más` | `+{count} de plus` |
+| `languagesContentDetails` | `Details` | `التفاصيل` | `Detalles` | `Détails` |
+| `languagesEmptyTargetTitle` | `No target languages yet` | `لا توجد لغات مستهدفة بعد` | `Aún no hay idiomas de destino` | `Aucune langue cible pour le moment` |
+| `languagesEmptyTargetBody` | `Add a language from the catalog to start translating UI messages and content.` | `أضف لغة من الفهرس لبدء ترجمة رسائل الواجهة والمحتوى.` | `Añade un idioma del catálogo para comenzar a traducir la interfaz y el contenido.` | `Ajoutez une langue du catalogue pour commencer à traduire l'interface et le contenu.` |
