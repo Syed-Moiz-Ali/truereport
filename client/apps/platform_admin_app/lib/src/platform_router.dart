@@ -7,7 +7,7 @@ import 'package:l10n/ui_strings.dart';
 import 'features/auth/platform_login_page.dart';
 import 'features/audit/audit_log_screen.dart';
 import 'features/dashboard/dashboard_page.dart';
-import 'features/documents/document_types_screen.dart';
+import 'features/documents/document_types_page.dart';
 import 'features/languages/languages_screen.dart';
 import 'features/localization/translation_review_screen.dart';
 import 'features/master_library/item_create_page.dart';
@@ -16,7 +16,7 @@ import 'features/master_library/master_library_screen.dart';
 import 'features/master_library/categories_screen.dart';
 import 'features/master_library/option_sets_page.dart';
 import 'features/reference/reference_transitions_screen.dart';
-import 'features/governance/config_health_screen.dart';
+import 'features/governance/config_health_page.dart';
 import 'features/settings/platform_profile_screen.dart';
 import 'features/templates/template_builder_page.dart';
 import 'features/templates/templates_page.dart';
@@ -151,7 +151,9 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/checklist/health',
-      builder: (context, state) => const ConfigHealthScreen(),
+      builder: (context, state) => ConfigHealthPage(
+        initialEntity: state.uri.queryParameters['entity'] ?? '',
+      ),
     ),
     GoRoute(
       path: '/configuration',
@@ -183,7 +185,7 @@ List<RouteBase> _buildRoutes() {
     GoRoute(path: '/reports', redirect: (_, _) => '/reports/document-types'),
     GoRoute(
       path: '/reports/document-types',
-      builder: (context, state) => const DocumentTypesScreen(),
+      builder: (context, state) => const DocumentTypesPage(),
     ),
     GoRoute(
       path: '/profile',

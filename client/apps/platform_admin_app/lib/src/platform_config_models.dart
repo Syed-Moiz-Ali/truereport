@@ -1026,6 +1026,7 @@ class HealthCheck {
     this.descriptionKey = '',
     this.tone = '',
     this.status = '',
+    this.entityType = '',
   });
 
   final String code;
@@ -1044,7 +1045,29 @@ class HealthCheck {
   /// Backend status token (OK / WARNING / ERROR); mirrors [severity].
   final String status;
 
+  /// Optional entity type token (`ITEM`, `OPTION_SET`, `TEMPLATE`, etc.).
+  final String entityType;
+
   bool get ok => severity == 'OK';
+
+  String get resolvedEntityType {
+    final explicit = entityType.trim().toUpperCase();
+    if (explicit.isNotEmpty) return explicit;
+    final upper = code.trim().toUpperCase();
+    if (upper.contains('TEMPLATE')) return 'TEMPLATE';
+    if (upper.contains('OPTION')) return 'OPTION_SET';
+    if (upper.contains('LANGUAGE') || upper.contains('TRANSLATION')) {
+      return 'LANGUAGE';
+    }
+    if (upper.contains('DOCUMENT')) return 'DOCUMENT_TYPE';
+    if (upper.contains('CATEGORY')) return 'CATEGORY';
+    if (upper.contains('ITEM') ||
+        upper.contains('MEASUREMENT') ||
+        upper.contains('SAFETY_EVIDENCE')) {
+      return 'ITEM';
+    }
+    return '';
+  }
 
   factory HealthCheck.fromJson(Map<String, dynamic> json) => HealthCheck(
     code: _str(json['code']),
@@ -1058,6 +1081,7 @@ class HealthCheck {
     descriptionKey: _str(json['descriptionKey']),
     tone: _str(json['tone']),
     status: _str(json['status']),
+    entityType: _str(json['entityType']),
   );
 }
 

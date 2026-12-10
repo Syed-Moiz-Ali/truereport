@@ -24,7 +24,6 @@ const Set<String> brandTextAllowlist = <String>{"'TrueReport'", "'404'"};
 const Map<String, int> legacyTextLiteralBudget = <String, int>{
   'lib/src/components/platform_context_bar.dart': 1,
   'lib/src/features/audit/audit_log_screen.dart': 1,
-  'lib/src/features/governance/config_health_screen.dart': 1,
   'lib/src/features/languages/languages_screen.dart': 1,
   'lib/src/features/localization/translation_review_screen.dart': 1,
 };

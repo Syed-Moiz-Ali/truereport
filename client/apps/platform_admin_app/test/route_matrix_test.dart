@@ -6,8 +6,8 @@ import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
 import 'package:platform_admin_app/src/features/audit/audit_log_screen.dart';
 import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
-import 'package:platform_admin_app/src/features/documents/document_types_screen.dart';
-import 'package:platform_admin_app/src/features/governance/config_health_screen.dart';
+import 'package:platform_admin_app/src/features/documents/document_types_page.dart';
+import 'package:platform_admin_app/src/features/governance/config_health_page.dart';
 import 'package:platform_admin_app/src/features/languages/languages_screen.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/categories_screen.dart';
@@ -92,9 +92,9 @@ void main() {
       '/checklist/option-sets': find.byType(OptionSetsPage),
       '/checklist/templates': find.byType(TemplatesPage),
       '/checklist/templates/tpl-1': find.byType(TemplateBuilderPage),
-      '/checklist/health': find.byType(ConfigHealthScreen),
+      '/checklist/health': find.byType(ConfigHealthPage),
       '/configuration/translations': find.byType(TranslationReviewScreen),
-      '/reports/document-types': find.byType(DocumentTypesScreen),
+      '/reports/document-types': find.byType(DocumentTypesPage),
       '/profile': find.byType(PlatformProfileScreen),
       '/profile/languages': find.byType(LanguagesScreen),
       '/audit-log': find.byType(AuditLogScreen),

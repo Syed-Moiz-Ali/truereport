@@ -132,6 +132,11 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 - **Auto-code rule**: Template creation `PtSheet` authors only `name` (required) and `description`; `code` is auto-slugged (`slugTemplateCode`) and read-only.
 - **Builder (`/checklist/templates/:id?versionId=`)**: One primary in the header/floating action (`Publish` for draft, `Approve` for pending approval, or `Create draft` when no draft/pending exists); overflow menu holds only the remaining server-allowed lifecycle actions (`Create draft`, `Reject`, `Retire`). Version strip formats `publishedAt` with `DateFormat.yMMMd(locale)` and syncs `?versionId=`. Read-only banner locks editing on published/retired versions.
 
+## 17. Document Types & Config Health (`DocumentTypesPage`, `ConfigHealthPage`)
+- **Document types (`/reports/document-types`)**: `PtSurface` list with localized name, LTR `code`, `Required` pill, status pill, sort order, up/down reorder (`reorderDocumentTypes`), and retire/activate actions. Add/edit `PtSheet` authors only `name` and `Required`; `code` is auto-slugged (`slugDocumentTypeCode`) on create and immutable on edit.
+- **Config health routing rule (`/checklist/health`)**: Checks are grouped by severity (`critical`, `warning`, `info`) with localized messages, affected counts, and max-3 reference previews (`+N`). The `"Review"` / `"Fix"` action routes strictly by known entity type (`ITEM` -> `/checklist/items`, `OPTION_SET` -> `/checklist/option-sets`, `TEMPLATE` -> `/checklist/templates`, `LANGUAGE` -> `/profile/languages`, `DOCUMENT_TYPE` -> `/reports/document-types`, `CATEGORY` -> `/checklist/categories`). Unknown entity types render no action and never invent a route.
+
+
 
 
 
