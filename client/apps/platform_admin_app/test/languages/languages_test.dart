@@ -28,7 +28,8 @@ final Map<String, String> w7aTestMessages = <String, String>{
   'languages.add.submit': 'Add language',
   'languages.add.toastReady': 'Language added',
   'languages.add.error.exists': 'This language already exists in the registry.',
-  'languages.sourceLanguage': 'Source language — all other languages translate from this.',
+  'languages.sourceLanguage':
+      'Source language — all other languages translate from this.',
   'page.languages.sourceDefault': 'Source',
   'page.languages.card.interfaceText': 'UI messages',
   'page.languages.card.content': 'Content',
@@ -42,7 +43,8 @@ final Map<String, String> w7aTestMessages = <String, String>{
   'page.languages.apps.noCatalog': 'Catalog file not shipped yet',
   'languages.retire.action': 'Retire',
   'languages.retire.title': 'Retire language',
-  'languages.retire.body': 'Retiring hides this language from apps without deleting translations.',
+  'languages.retire.body':
+      'Retiring hides this language from apps without deleting translations.',
   'languages.retire.confirm': 'Retire',
   'languages.retire.toast': 'Language retired',
   'languages.card.noContent': 'No readiness data yet',
@@ -65,7 +67,8 @@ final Map<String, String> w7aTestMessages = <String, String>{
   'languagesCoverageDetails': 'Coverage details',
   'languagesReviewAction': 'Review translations',
   'languagesEmptyTargetTitle': 'No target languages yet',
-  'languagesEmptyTargetBody': 'Add a language from the catalog to start translating.',
+  'languagesEmptyTargetBody':
+      'Add a language from the catalog to start translating.',
   'common.state.error': 'Could not load data',
   'common.status.unhealthy': 'Could not load languages',
   'common.button.retry': 'Retry',
@@ -123,9 +126,24 @@ final Map<String, LanguageReadiness> w7aReadinessFixture =
           'categories': <String, dynamic>{'total': 18, 'approved': 18},
         },
         'blockers': <Map<String, dynamic>>[
-          {'code': 'UI_MISSING', 'tab': 'ui', 'count': 12, 'message': '12 UI messages missing'},
-          {'code': 'ITEM_MISSING', 'tab': 'items', 'count': 5, 'message': '5 checklist items untranslated'},
-          {'code': 'REVIEW_PENDING', 'tab': 'review', 'count': 2, 'message': '2 items awaiting approval'},
+          {
+            'code': 'UI_MISSING',
+            'tab': 'ui',
+            'count': 12,
+            'message': '12 UI messages missing',
+          },
+          {
+            'code': 'ITEM_MISSING',
+            'tab': 'items',
+            'count': 5,
+            'message': '5 checklist items untranslated',
+          },
+          {
+            'code': 'REVIEW_PENDING',
+            'tab': 'review',
+            'count': 2,
+            'message': '2 items awaiting approval',
+          },
         ],
       }),
       'es': LanguageReadiness.fromJson(const <String, dynamic>{
@@ -410,37 +428,34 @@ void main() {
     },
   );
 
-  testWidgets(
-    'retire confirms in PtSheet and calls retireLanguage',
-    (tester) async {
-      final api = RecordingLanguagesApi();
-      await pumpShot(
-        tester,
-        size: const Size(1440, 900),
-        messages: w7aTestMessages,
-        overrides: w7aOverrides(api: api),
-        child: const LanguagesPage(),
-      );
+  testWidgets('retire confirms in PtSheet and calls retireLanguage', (
+    tester,
+  ) async {
+    final api = RecordingLanguagesApi();
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7aTestMessages,
+      overrides: w7aOverrides(api: api),
+      child: const LanguagesPage(),
+    );
 
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('language-menu-ar')),
-      );
-      await tester.tap(find.byKey(const ValueKey('language-menu-ar')));
-      await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('language-menu-ar')));
+    await tester.tap(find.byKey(const ValueKey('language-menu-ar')));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const ValueKey('retire-ar')));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('retire-ar')));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Retire language'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('retire-confirm-ar')));
-      await tester.pumpAndSettle();
+    expect(find.text('Retire language'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('retire-confirm-ar')));
+    await tester.pumpAndSettle();
 
-      expect(api.retireCalls, ['ar']);
-    },
-  );
+    expect(api.retireCalls, ['ar']);
+  });
 
   testWidgets(
-    'at 1024 cards are 2-up and at 1440 no footer action label is ellipsized',
+    'at 1024 cards are 2-up and no footer action label is ellipsized at 1024, 768 or 1440',
     (tester) async {
       await pumpShot(
         tester,
@@ -459,35 +474,42 @@ void main() {
       expect((arCard.top - esCard.top).abs(), lessThan(1.0));
       expect(arCard.left, lessThan(esCard.left));
 
-      await pumpShot(
-        tester,
-        size: const Size(1440, 900),
-        messages: w7aTestMessages,
-        overrides: w7aOverrides(),
-        child: const LanguagesPage(),
-      );
-
-      for (final key in const [
-        ValueKey('review-ar'),
-        ValueKey('language-apps-ar'),
-        ValueKey('language-coverage-ar'),
+      for (final size in const <Size>[
+        Size(1024, 900),
+        Size(768, 1024),
+        Size(1440, 900),
       ]) {
-        final textFinder = find.descendant(
-          of: find.byKey(key),
-          matching: find.byType(Text),
+        await pumpShot(
+          tester,
+          size: size,
+          messages: w7aTestMessages,
+          overrides: w7aOverrides(),
+          child: const LanguagesPage(),
         );
-        final textWidget = tester.widget<Text>(textFinder);
-        final textBox = tester.renderObject<RenderBox>(textFinder);
-        final painter = TextPainter(
-          text: TextSpan(text: textWidget.data, style: textWidget.style),
-          textDirection: TextDirection.ltr,
-          maxLines: 1,
-        )..layout();
-        expect(
-          painter.width,
-          lessThanOrEqualTo(textBox.size.width + 0.5),
-          reason: 'Action label "${textWidget.data}" was ellipsized at 1440',
-        );
+
+        for (final key in const [
+          ValueKey('review-ar'),
+          ValueKey('language-apps-ar'),
+          ValueKey('language-coverage-ar'),
+        ]) {
+          final textFinder = find.descendant(
+            of: find.byKey(key),
+            matching: find.byType(Text),
+          );
+          final textWidget = tester.widget<Text>(textFinder);
+          final textBox = tester.renderObject<RenderBox>(textFinder);
+          final painter = TextPainter(
+            text: TextSpan(text: textWidget.data, style: textWidget.style),
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout();
+          expect(
+            painter.width,
+            lessThanOrEqualTo(textBox.size.width + 0.5),
+            reason:
+                'Action label "${textWidget.data}" was ellipsized at ${size.width}',
+          );
+        }
       }
     },
   );
@@ -604,9 +626,7 @@ void main() {
         tester,
         size: const Size(1440, 900),
         messages: w7aTestMessages,
-        overrides: w7aOverrides(
-          languages: [w7aLanguagesFixture.first],
-        ),
+        overrides: w7aOverrides(languages: [w7aLanguagesFixture.first]),
         child: const LanguagesPage(),
       );
       expect(find.text('No target languages yet'), findsOneWidget);
@@ -633,41 +653,43 @@ void main() {
     },
   );
 
-  testWidgets('phone 390 uses floating primary, RTL and 200% scale render cleanly',
-      (tester) async {
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      messages: w7aTestMessages,
-      overrides: w7aOverrides(),
-      child: const LanguagesPage(),
-    );
-    expect(find.byType(PtFloatingAction), findsOneWidget);
-    expect(tester.takeException(), isNull);
+  testWidgets(
+    'phone 390 uses floating primary, RTL and 200% scale render cleanly',
+    (tester) async {
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
+      );
+      expect(find.byType(PtFloatingAction), findsOneWidget);
+      expect(tester.takeException(), isNull);
 
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      textScale: 2.0,
-      messages: w7aTestMessages,
-      overrides: w7aOverrides(),
-      child: const LanguagesPage(),
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('language-source-strip')), findsOneWidget);
-    expect(find.text('98%'), findsOneWidget);
-    expect(find.text('828 / 840'), findsOneWidget);
-    expect(find.text('253 / 258'), findsOneWidget);
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        textScale: 2.0,
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('language-source-strip')), findsOneWidget);
+      expect(find.text('98%'), findsOneWidget);
+      expect(find.text('828 / 840'), findsOneWidget);
+      expect(find.text('253 / 258'), findsOneWidget);
 
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      locale: const Locale('ar'),
-      textScale: 2.0,
-      messages: w7aTestMessages,
-      overrides: w7aOverrides(),
-      child: const LanguagesPage(),
-    );
-    expect(tester.takeException(), isNull);
-  });
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        locale: const Locale('ar'),
+        textScale: 2.0,
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

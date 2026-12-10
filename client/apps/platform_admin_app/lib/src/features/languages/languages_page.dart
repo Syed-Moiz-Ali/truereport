@@ -108,15 +108,16 @@ class LanguagesPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _LanguagesHeader(
-                      title: strings(PlatformAdminKeys.sectionLanguagesCoverage),
+                      title: strings(
+                        PlatformAdminKeys.sectionLanguagesCoverage,
+                      ),
                       subtitle: subtitle,
                       wide: wide,
                       reviewLabel: strings(
                         PlatformAdminKeys.pageTranslationReviewTitle,
                       ),
                       addLabel: strings(PlatformAdminKeys.languagesAddButton),
-                      onReview: () =>
-                          context.go('/configuration/translations'),
+                      onReview: () => context.go('/configuration/translations'),
                       onAdd: addLanguage,
                     ),
                     const SizedBox(height: 20),
@@ -434,8 +435,7 @@ class _CoverageSummaryBand extends ConsumerWidget {
             spacing: 16,
             runSpacing: 16,
             children: [
-              for (final stat in stats)
-                SizedBox(width: tileWidth, child: stat),
+              for (final stat in stats) SizedBox(width: tileWidth, child: stat),
             ],
           );
         },
@@ -457,10 +457,7 @@ class _SummaryStatTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: type.meta,
-        ),
+        Text(label, style: type.meta),
         const SizedBox(height: 6),
         Directionality(
           textDirection: TextDirection.ltr,
@@ -508,10 +505,7 @@ class _SourceLanguageStrip extends ConsumerWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(
-                language.displayName,
-                style: type.section,
-              ),
+              Text(language.displayName, style: type.section),
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Text(
@@ -568,8 +562,9 @@ class _LanguageGrid extends StatelessWidget {
             ? (constraints.maxWidth - 16) / 2
             : constraints.maxWidth;
         final cardInnerWidth = cardWidth - cardPad;
-        final items =
-            builder != null ? builder!(twoUp, cardInnerWidth) : children;
+        final items = builder != null
+            ? builder!(twoUp, cardInnerWidth)
+            : children;
         if (!twoUp) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -754,10 +749,7 @@ class _LanguageCard extends ConsumerWidget {
             ),
             if (readiness.blockers.isNotEmpty) ...[
               const SizedBox(height: 14),
-              _BlockersPreview(
-                strings: strings,
-                blockers: readiness.blockers,
-              ),
+              _BlockersPreview(strings: strings, blockers: readiness.blockers),
             ],
           ] else ...[
             Text(
@@ -788,7 +780,8 @@ class _LanguageCard extends ConsumerWidget {
                 );
               },
               onApps: () => _showAppCoverage(context, ref, strings),
-              onCoverageDetails: readiness != null && readiness.content.isNotEmpty
+              onCoverageDetails:
+                  readiness != null && readiness.content.isNotEmpty
                   ? () => _showContentDetails(context, strings, readiness)
                   : null,
             ),
@@ -834,10 +827,7 @@ class _LanguageCard extends ConsumerWidget {
                   itemBuilder: (context, index) {
                     final entry = entries[index];
                     return PtRowTile(
-                      title: Text(
-                        entry.key,
-                        style: context.ptType.cardTitle,
-                      ),
+                      title: Text(entry.key, style: context.ptType.cardTitle),
                       trailing: Directionality(
                         textDirection: TextDirection.ltr,
                         child: Text(
@@ -883,7 +873,9 @@ class _LanguageCard extends ConsumerWidget {
             child: Flexible(
               child: Consumer(
                 builder: (context, ref, _) {
-                  final coverage = ref.watch(appCoverageProvider(language.code));
+                  final coverage = ref.watch(
+                    appCoverageProvider(language.code),
+                  );
                   return coverage.when(
                     loading: () => const Column(
                       mainAxisSize: MainAxisSize.min,
@@ -1240,8 +1232,9 @@ class _AppCoverageRow extends StatelessWidget {
     final type = context.ptType;
     final labelKey = _appLabelKeys[row.app];
     final label = labelKey == null ? row.app : strings(labelKey);
-    final ratio =
-        row.total > 0 ? (row.translated / row.total).clamp(0.0, 1.0) : 0.0;
+    final ratio = row.total > 0
+        ? (row.translated / row.total).clamp(0.0, 1.0)
+        : 0.0;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -1397,6 +1390,58 @@ class _LanguageCardFooter extends StatelessWidget {
       );
     }
 
+    // The two-ghost row underneath must be measured too: at narrow card
+    // widths (e.g. 1024 px viewports, two-up cards) each ghost would only
+    // get half the card, which truncates "App coverage" / "Coverage
+    // details". Only keep the side-by-side ghosts when both measured
+    // widths (icon + gap + padding, at the active text scale) fit.
+    final ghostRowWidth =
+        _measureButtonWidth(context, appsLabel) +
+        (hasContentDetails
+            ? 8.0 + _measureButtonWidth(context, coverageLabel)
+            : 0.0);
+
+    if (ghostRowWidth <= cardInnerWidth) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PtButton(
+            key: ValueKey('review-$languageCode'),
+            label: reviewLabel,
+            icon: Icons.rate_review_outlined,
+            variant: PtButtonVariant.tonal,
+            onPressed: onReview,
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: PtButton(
+                  key: ValueKey('language-apps-$languageCode'),
+                  label: appsLabel,
+                  icon: Icons.apps_rounded,
+                  variant: PtButtonVariant.ghost,
+                  onPressed: onApps,
+                ),
+              ),
+              if (hasContentDetails) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PtButton(
+                    key: ValueKey('language-coverage-$languageCode'),
+                    label: coverageLabel,
+                    icon: Icons.analytics_outlined,
+                    variant: PtButtonVariant.ghost,
+                    onPressed: onCoverageDetails,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1408,31 +1453,23 @@ class _LanguageCardFooter extends StatelessWidget {
           onPressed: onReview,
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: PtButton(
-                key: ValueKey('language-apps-$languageCode'),
-                label: appsLabel,
-                icon: Icons.apps_rounded,
-                variant: PtButtonVariant.ghost,
-                onPressed: onApps,
-              ),
-            ),
-            if (hasContentDetails) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: PtButton(
-                  key: ValueKey('language-coverage-$languageCode'),
-                  label: coverageLabel,
-                  icon: Icons.analytics_outlined,
-                  variant: PtButtonVariant.ghost,
-                  onPressed: onCoverageDetails,
-                ),
-              ),
-            ],
-          ],
+        PtButton(
+          key: ValueKey('language-apps-$languageCode'),
+          label: appsLabel,
+          icon: Icons.apps_rounded,
+          variant: PtButtonVariant.ghost,
+          onPressed: onApps,
         ),
+        if (hasContentDetails) ...[
+          const SizedBox(height: 8),
+          PtButton(
+            key: ValueKey('language-coverage-$languageCode'),
+            label: coverageLabel,
+            icon: Icons.analytics_outlined,
+            variant: PtButtonVariant.ghost,
+            onPressed: onCoverageDetails,
+          ),
+        ],
       ],
     );
   }
