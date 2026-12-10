@@ -18,8 +18,8 @@ import 'features/master_library/option_sets_page.dart';
 import 'features/reference/reference_transitions_screen.dart';
 import 'features/governance/config_health_screen.dart';
 import 'features/settings/platform_profile_screen.dart';
-import 'features/templates/template_builder_screen.dart';
-import 'features/templates/templates_screen.dart';
+import 'features/templates/template_builder_page.dart';
+import 'features/templates/templates_page.dart';
 import 'features/workshops/workshop_record_page.dart';
 import 'features/workshops/workshops_screen.dart';
 import 'features/workshops/workshop_form.dart';
@@ -134,11 +134,15 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/checklist/templates',
-      builder: (context, state) => const TemplatesScreen(),
+      builder: (context, state) => TemplatesPage(
+        initialQuery: state.uri.queryParameters['q'] ?? '',
+        initialStatus: state.uri.queryParameters['status'] ?? '',
+        initialView: state.uri.queryParameters['view'] ?? '',
+      ),
       routes: [
         GoRoute(
           path: ':id',
-          builder: (context, state) => TemplateBuilderScreen(
+          builder: (context, state) => TemplateBuilderPage(
             templateId: state.pathParameters['id']!,
             initialVersionId: state.uri.queryParameters['versionId'],
           ),

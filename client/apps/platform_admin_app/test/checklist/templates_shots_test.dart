@@ -1,0 +1,237 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:platform_admin_app/src/features/templates/template_builder_page.dart';
+import 'package:platform_admin_app/src/features/templates/templates_page.dart';
+import 'package:platform_admin_app/src/platform_config_models.dart';
+import 'package:platform_admin_app/src/platform_providers.dart';
+
+import '../support/overrides.dart';
+import '../support/shot.dart';
+import 'checklist_test.dart';
+import 'templates_test.dart';
+
+void main() {
+  List<Override> overrides({
+    List<PlatformTemplateSummary>? templates,
+    PlatformTemplateSummary? detail,
+    PlatformTemplateVersion? version,
+    Object? error,
+    bool neverComplete = false,
+  }) => platformBaseOverrides(
+    messages: templatesTestMessages,
+    extra: [
+      masterTemplatesProvider.overrideWith((_) {
+        if (neverComplete) {
+          return Completer<List<PlatformTemplateSummary>>().future;
+        }
+        if (error != null) return Future.error(error);
+        return Future.value(templates ?? w5TemplatesFixture);
+      }),
+      masterTemplateDetailProvider.overrideWith(
+        (_, id) async => detail ?? w5TemplatesFixture.first,
+      ),
+      masterTemplateVersionProvider.overrideWith(
+        (_, k) async => k.versionId == 'tv-1'
+            ? w5PublishedVersionFixture
+            : (version ?? w5DraftVersionFixture),
+      ),
+      categoriesProvider.overrideWith((_) async => w4aCategoriesFixture),
+    ],
+  );
+
+  testWidgets('templates_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_390.png');
+  });
+
+  testWidgets('templates_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_390_rtl.png');
+  });
+
+  testWidgets('templates_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_390_200.png');
+  });
+
+  testWidgets('templates_1024', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1024, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_1024.png');
+  });
+
+  testWidgets('templates_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_1440.png');
+  });
+
+  testWidgets('templates_loading', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(neverComplete: true),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_loading.png');
+  });
+
+  testWidgets('templates_empty', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(templates: const []),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_empty.png');
+  });
+
+  testWidgets('templates_no_results', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(initialQuery: 'nonexistent'),
+    );
+    await expectShot(tester, 'goldens/templates_no_results.png');
+  });
+
+  testWidgets('templates_error', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(
+        error: const AppFailure(
+          statusCode: 500,
+          code: 'ERR',
+          messageKey: 'state.error',
+        ),
+      ),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await expectShot(tester, 'goldens/templates_error.png');
+  });
+
+  testWidgets('template_create_sheet', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(),
+    );
+    await tester.tap(find.byKey(const Key('templates-create')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/template_create_sheet.png');
+  });
+
+  testWidgets('template_builder_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(templateId: 'tpl-1'),
+    );
+    await expectShot(tester, 'goldens/template_builder_390.png');
+  });
+
+  testWidgets('template_builder_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(templateId: 'tpl-1'),
+    );
+    await expectShot(tester, 'goldens/template_builder_390_rtl.png');
+  });
+
+  testWidgets('template_builder_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(templateId: 'tpl-1'),
+    );
+    await expectShot(tester, 'goldens/template_builder_1440.png');
+  });
+
+  testWidgets('template_builder_versions', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(templateId: 'tpl-1'),
+    );
+    await expectShot(tester, 'goldens/template_builder_versions.png');
+  });
+
+  testWidgets('template_builder_read_only', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(
+        templateId: 'tpl-1',
+        initialVersionId: 'tv-1',
+      ),
+    );
+    await expectShot(tester, 'goldens/template_builder_read_only.png');
+  });
+
+  testWidgets('template_publish_sheet', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(templateId: 'tpl-1'),
+    );
+    await tester.tap(find.byKey(const Key('template-builder-primary')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/template_publish_sheet.png');
+  });
+}

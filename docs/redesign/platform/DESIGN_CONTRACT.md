@@ -127,5 +127,11 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 - **Master-detail & phone sheet**: Desktop (`>= 1024`) shows the left sets list (`360`) and right values pane. Phone (`< 1024`) shows the sets list with a floating `"Add set"` `PtFloatingAction`; tapping a set opens a full-height `PtSheet` with its values and a Back action.
 - **Code rules**: Custom set/value codes are auto-slugged (`A-Z0-9_`, read-only) from the authored EN name/label — never typed directly. Backend-defined sets (`codeLocked` or `SEVERITY` / `UNIT` / `YES_NO`) lock code edits, hide add/retire value actions, and show the backend-defined badge and info banner.
 
+## 16. Platform Templates (`TemplatesPage`, `TemplateBuilderPage`)
+- **Index (`/checklist/templates`)**: `ChecklistPageHeader` with counts (`templates`, `published`, `drafts`), primary `"New template"` (inline desktop, floating `PtFloatingAction` on phone), search (`?q=`), status chips (`?status=`), and list/grid toggle (`?view=`).
+- **Auto-code rule**: Template creation `PtSheet` authors only `name` (required) and `description`; `code` is auto-slugged (`slugTemplateCode`) and read-only.
+- **Builder (`/checklist/templates/:id?versionId=`)**: One primary in the header/floating action (`Publish` for draft, `Approve` for pending approval, or `Create draft` when no draft/pending exists); overflow menu holds only the remaining server-allowed lifecycle actions (`Create draft`, `Reject`, `Retire`). Version strip formats `publishedAt` with `DateFormat.yMMMd(locale)` and syncs `?versionId=`. Read-only banner locks editing on published/retired versions.
+
+
 
 

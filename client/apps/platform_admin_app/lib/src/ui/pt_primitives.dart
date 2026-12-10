@@ -974,6 +974,8 @@ class _PtTabBarState<T> extends State<PtTabBar<T>> {
     if (idx < 0 || idx >= _tabKeys.length) return;
     final ctx = _tabKeys[idx].currentContext;
     if (ctx != null) {
+      final ro = ctx.findRenderObject();
+      if (ro is! RenderBox || !ro.hasSize) return;
       Scrollable.ensureVisible(
         ctx,
         duration: const Duration(milliseconds: 160),

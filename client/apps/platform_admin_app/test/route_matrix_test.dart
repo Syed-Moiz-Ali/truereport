@@ -16,8 +16,8 @@ import 'package:platform_admin_app/src/features/master_library/item_edit_page.da
 import 'package:platform_admin_app/src/features/master_library/master_library_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/option_sets_page.dart';
 import 'package:platform_admin_app/src/features/settings/platform_profile_screen.dart';
-import 'package:platform_admin_app/src/features/templates/template_builder_screen.dart';
-import 'package:platform_admin_app/src/features/templates/templates_screen.dart';
+import 'package:platform_admin_app/src/features/templates/template_builder_page.dart';
+import 'package:platform_admin_app/src/features/templates/templates_page.dart';
 import 'package:platform_admin_app/src/features/workshops/workshop_record_page.dart';
 import 'package:platform_admin_app/src/features/workshops/workshop_form.dart';
 import 'package:platform_admin_app/src/features/workshops/workshops_screen.dart';
@@ -90,8 +90,8 @@ void main() {
       '/checklist/items/item-1/edit': find.byType(ItemEditPage),
       '/checklist/categories': find.byType(CategoriesScreen),
       '/checklist/option-sets': find.byType(OptionSetsPage),
-      '/checklist/templates': find.byType(TemplatesScreen),
-      '/checklist/templates/tpl-1': find.byType(TemplateBuilderScreen),
+      '/checklist/templates': find.byType(TemplatesPage),
+      '/checklist/templates/tpl-1': find.byType(TemplateBuilderPage),
       '/checklist/health': find.byType(ConfigHealthScreen),
       '/configuration/translations': find.byType(TranslationReviewScreen),
       '/reports/document-types': find.byType(DocumentTypesScreen),

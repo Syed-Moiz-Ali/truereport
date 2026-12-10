@@ -27,8 +27,6 @@ const Map<String, int> legacyTextLiteralBudget = <String, int>{
   'lib/src/features/governance/config_health_screen.dart': 1,
   'lib/src/features/languages/languages_screen.dart': 1,
   'lib/src/features/localization/translation_review_screen.dart': 1,
-  'lib/src/features/templates/template_builder_screen.dart': 1,
-  'lib/src/features/templates/templates_screen.dart': 1,
 };
 
 int countRawHexColors(String source) =>
