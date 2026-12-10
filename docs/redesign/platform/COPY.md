@@ -128,3 +128,4 @@
 | `translationReviewFailedRetryAll` | `Retry all` | `إعادة محاولة الكل` | `Reintentar todo` | `Tout réessayer` |
 | `translationReviewFailedRetryConfirmBody` | `Requeue {count} failed translations? They will be translated again without spending another attempt.` | `إعادة {count} من الترجمات الفاشلة إلى قائمة الانتظار؟ ستُترجم مجدداً دون محاولة إضافية.` | `¿Volver a poner en cola {count} traducciones fallidas? Se traducirán de nuevo sin gastar otro intento.` | `Remettre {count} traductions échouées en file ? Elles seront retraduites sans nouvel essai.` |
 | `profileSignOutConfirmBody` | `You will be signed out of Platform Admin on this device.` | `سيتم تسجيل خروجك من Platform Admin على هذا الجهاز.` | `Se cerrará tu sesión en Platform Admin en este dispositivo.` | `Vous serez déconnecté de Platform Admin sur cet appareil.` |
+| `button.measureBand.add` | `Add band` | `إضافة نطاق` | `Añadir rango` | `Ajouter une plage` |
