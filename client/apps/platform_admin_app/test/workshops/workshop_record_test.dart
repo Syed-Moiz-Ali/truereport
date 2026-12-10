@@ -72,14 +72,21 @@ const Map<String, String> workshopRecordTestMessages = <String, String>{
   'dashDaysAgo': '{count} days ago',
 };
 
-const List<PlatformAuditEvent> w3bAuditFixture = <PlatformAuditEvent>[
+// Relative to now so goldens never drift.
+String _relativeAuditIso({required int daysAgo, int hoursOffset = 0}) =>
+    DateTime.now()
+        .toUtc()
+        .subtract(Duration(days: daysAgo, hours: hoursOffset))
+        .toIso8601String();
+
+final List<PlatformAuditEvent> w3bAuditFixture = <PlatformAuditEvent>[
   PlatformAuditEvent(
     id: 'ev-1',
     action: 'WORKSHOP_REGISTERED',
     entityType: 'WORKSHOP',
     entityId: 'ws-1',
     actorRole: 'PLATFORM_ADMIN',
-    occurredAt: '2026-12-01T05:30:00Z',
+    occurredAt: _relativeAuditIso(daysAgo: 8, hoursOffset: 2),
     reasonCode: 'INITIAL_SETUP',
     metadataJson: '{"workshopId":"ws-1"}',
   ),
@@ -89,7 +96,7 @@ const List<PlatformAuditEvent> w3bAuditFixture = <PlatformAuditEvent>[
     entityType: 'USER',
     entityId: 'u-1',
     actorRole: 'PLATFORM_ADMIN',
-    occurredAt: '2026-12-01T05:35:00Z',
+    occurredAt: _relativeAuditIso(daysAgo: 8, hoursOffset: 1),
     reasonCode: 'INITIAL_SETUP',
     metadataJson: '{"workshopId":"ws-1"}',
   ),
@@ -99,7 +106,7 @@ const List<PlatformAuditEvent> w3bAuditFixture = <PlatformAuditEvent>[
     entityType: 'WORKSHOP',
     entityId: 'ws-other',
     actorRole: 'PLATFORM_ADMIN',
-    occurredAt: '2026-12-01T05:40:00Z',
+    occurredAt: _relativeAuditIso(daysAgo: 8),
     reasonCode: '',
     metadataJson: '{}',
   ),
@@ -233,8 +240,9 @@ Future<GoRouter> _pumpRecordRouter(
   required Size size,
   required _RecordingRecordApi api,
   String initialLocation = '/workshops/ws-1',
-  List<PlatformAuditEvent> events = w3bAuditFixture,
+  List<PlatformAuditEvent>? events,
 }) async {
+  final resolvedEvents = events ?? w3bAuditFixture;
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(() {
@@ -273,7 +281,7 @@ Future<GoRouter> _pumpRecordRouter(
         messages: workshopRecordTestMessages,
         extra: [
           platformApiProvider.overrideWithValue(api),
-          auditEventsProvider.overrideWith((ref) async => events),
+          auditEventsProvider.overrideWith((ref) async => resolvedEvents),
         ],
       ),
       child: UiStringsScope(

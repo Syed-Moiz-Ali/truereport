@@ -340,6 +340,10 @@ void main() {
 
     expect(find.byKey(const Key('option-set-row-FLUID_CONDITION')), findsOneWidget);
     expect(find.byKey(const Key('option-values-pane-set-1')), findsOneWidget);
+    final addValueButton = tester.widget<PtButton>(
+      find.byKey(const Key('option-value-add')),
+    );
+    expect(addValueButton.variant, PtButtonVariant.tonal);
 
     await tester.tap(find.byKey(const Key('option-set-row-TYRE_SIDEWALL')));
     await tester.pumpAndSettle();

@@ -994,6 +994,7 @@ class _ValuesPane extends ConsumerWidget {
                       key: const Key('option-value-add'),
                       label: strings(PlatformAdminKeys.buttonOptionValueAdd),
                       icon: Icons.add_rounded,
+                      variant: PtButtonVariant.tonal,
                       onPressed: busy ? null : onAdd,
                     ),
                 ],

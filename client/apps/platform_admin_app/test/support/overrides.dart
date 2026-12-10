@@ -444,10 +444,14 @@ final HierarchyResponse fixtureHierarchy = HierarchyResponse(
   totalAccounts: 6,
 );
 
+// Relative to now so goldens never drift.
 final PlatformDashboard fixtureDashboard = PlatformDashboard.fromJson(
-  const <String, dynamic>{
+  <String, dynamic>{
     'days': 14,
-    'generatedAt': '2026-12-03T07:00:00Z',
+    'generatedAt': DateTime.now()
+        .toUtc()
+        .subtract(const Duration(days: 8))
+        .toIso8601String(),
     'today': <String, dynamic>{
       'date': '2026-12-03',
       'created': 8,
@@ -755,15 +759,19 @@ final List<ReportDocumentType> fixtureDocumentTypes = <ReportDocumentType>[
   }),
 ];
 
+// Relative to now so goldens never drift.
 final AuditEventPage fixtureAuditEventPage = AuditEventPage(
   items: <PlatformAuditEvent>[
-    PlatformAuditEvent.fromJson(const <String, dynamic>{
+    PlatformAuditEvent.fromJson(<String, dynamic>{
       'id': 'aud-1',
       'action': 'WORKSHOP_CREATED',
       'entityType': 'WORKSHOP',
       'entityId': 'ws-1',
       'actorRole': 'PLATFORM_ADMIN',
-      'occurredAt': '2026-12-03T09:30:00Z',
+      'occurredAt': DateTime.now()
+          .toUtc()
+          .subtract(const Duration(days: 8))
+          .toIso8601String(),
       'reasonCode': 'ONBOARDING',
       'metadataJson': '{"name":"Al Rashid Motors"}',
     }),

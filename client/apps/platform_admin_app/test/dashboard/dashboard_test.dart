@@ -93,10 +93,14 @@ const Map<String, String> dashboardTestMessages = <String, String>{
   'overview.alert.failedDocs.action': 'Open reports',
 };
 
+// Relative to now so goldens never drift.
 final PlatformDashboard w2DashboardFixture = PlatformDashboard.fromJson(
   <String, dynamic>{
     'days': 14,
-    'generatedAt': '2026-12-01T06:00:00Z',
+    'generatedAt': DateTime.now()
+        .toUtc()
+        .subtract(const Duration(days: 8))
+        .toIso8601String(),
     'today': <String, dynamic>{
       'date': '2026-12-09',
       'created': 9,
@@ -193,7 +197,11 @@ final PlatformDashboard w2DashboardFixture = PlatformDashboard.fromJson(
     ],
     'activity': <Map<String, dynamic>>[
       <String, dynamic>{
-        'at': '2026-12-01T05:45:00Z',
+        // Relative to now so goldens never drift.
+        'at': DateTime.now()
+            .toUtc()
+            .subtract(const Duration(days: 8, hours: 1))
+            .toIso8601String(),
         'actor': 'Amina Al Mansoor',
         'action': 'WORKSHOP_CREATED',
         'entityType': 'WORKSHOP',
