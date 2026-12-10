@@ -27,6 +27,12 @@ final Map<String, String> templatesTestMessages = <String, String>{
   'checklist.templates.emptyTitle': 'No templates yet',
   'checklist.templates.emptyBody': 'Create your first inspection template.',
   'checklist.templates.version': 'versions',
+  'templatesCountOne': '{count} template',
+  'templatesCountMany': '{count} templates',
+  'templateItemsOne': '{count} item',
+  'templateItemsMany': '{count} items',
+  'templateVersionsOne': '{count} version',
+  'templateVersionsMany': '{count} versions',
   'checklist.templates.structure': 'Items by category',
   'checklist.templates.readinessNeedsCategories': 'Select at least one category',
   'step.template.categories': 'Categories',
@@ -489,6 +495,11 @@ void main() {
 
     expect(find.byKey(const Key('template-row-PRE_PURCHASE_120')), findsOneWidget);
     expect(find.byKey(const Key('template-row-ANNUAL_SAFETY')), findsOneWidget);
+    expect(find.text('2 templates · 1 published · 2 versions'), findsOneWidget);
+    expect(find.text('1 item'), findsOneWidget);
+    expect(find.text('0 items'), findsOneWidget);
+    expect(find.text('2 versions'), findsOneWidget);
+    expect(find.text('1 version'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('templates-view-grid')));
     await tester.pumpAndSettle();
@@ -548,6 +559,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.updateCalls.length, 1);
     expect(api.updateCalls.first.name, '120-Point Updated');
+
+    expect(find.byKey(const Key('template-cat-add-item-ENGINE_BAY')), findsOneWidget);
 
     // Add item from picker and save structure
     await tester.tap(find.byKey(const Key('template-cat-add-item-ENGINE_BAY')));

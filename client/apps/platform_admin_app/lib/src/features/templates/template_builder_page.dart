@@ -1059,7 +1059,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                         .where((item) {
                           if (item.categoryId !=
                                   includedCategories[c].categoryId ||
-                              item.currentVersion == null ||
+                              (item.currentVersion == null &&
+                                  item.status.toUpperCase() != 'PUBLISHED') ||
                               selectedCodes.contains(item.code)) {
                             return false;
                           }

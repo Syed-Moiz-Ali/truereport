@@ -40,6 +40,18 @@ void main() {
             : (version ?? w5DraftVersionFixture),
       ),
       categoriesProvider.overrideWith((_) async => w4aCategoriesFixture),
+      itemsProvider.overrideWith(
+        (_, _) async => <PlatformItem>[
+          ...fixtureItems,
+          PlatformItem.fromJson(const <String, dynamic>{
+            'id': 'item-2',
+            'stableCode': 'COOLANT_LEVEL',
+            'categoryId': 'cat-1',
+            'label': 'Coolant level',
+            'status': 'PUBLISHED',
+          }),
+        ],
+      ),
     ],
   );
 
@@ -233,5 +245,22 @@ void main() {
     await tester.tap(find.byKey(const Key('template-builder-primary')));
     await tester.pumpAndSettle();
     await expectShot(tester, 'goldens/template_publish_sheet.png');
+  });
+
+  testWidgets('template_builder_add_item', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: templatesTestMessages,
+      child: const TemplateBuilderPage(templateId: 'tpl-1'),
+    );
+    expect(
+      find.byKey(const Key('template-cat-add-item-ENGINE_BAY')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('template-cat-add-item-ENGINE_BAY')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/template_builder_add_item.png');
   });
 }

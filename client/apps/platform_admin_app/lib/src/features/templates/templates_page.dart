@@ -171,9 +171,9 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
         : loaded.where((t) => t.draftVersion != null).length;
     final subtitle = loaded == null
         ? strings(PlatformAdminKeys.pageTemplatesHelper)
-        : '${loaded.length} ${strings(PlatformAdminKeys.pageTemplatesTitle)} · '
-              '$publishedCount ${strings(PlatformAdminKeys.statusPublished)} · '
-              '$draftCount ${strings(PlatformAdminKeys.checklistTemplatesVersion)}';
+        : '${strings(loaded.length == 1 ? PlatformAdminKeys.templatesCountOne : PlatformAdminKeys.templatesCountMany, {'count': '${loaded.length}'})} · '
+              '${strings(publishedCount == 1 ? PlatformAdminKeys.checklistPublishedOne : PlatformAdminKeys.checklistPublishedMany, {'count': '$publishedCount'})} · '
+              '${strings(draftCount == 1 ? PlatformAdminKeys.templateVersionsOne : PlatformAdminKeys.templateVersionsMany, {'count': '$draftCount'})}';
 
     final createBtn = PtButton(
       key: const Key('templates-create'),
@@ -498,14 +498,22 @@ class _TemplatesList extends ConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     PtPill(
-                      label:
-                          '${template.versionCount} ${strings(PlatformAdminKeys.checklistTemplatesVersion)}',
+                      label: strings(
+                        template.versionCount == 1
+                            ? PlatformAdminKeys.templateVersionsOne
+                            : PlatformAdminKeys.templateVersionsMany,
+                        {'count': '${template.versionCount}'},
+                      ),
                       showDot: false,
                     ),
                     const SizedBox(width: 8),
                     PtPill(
-                      label:
-                          '$itemsCount ${strings(PlatformAdminKeys.pageTemplateProgressItems)}',
+                      label: strings(
+                        itemsCount == 1
+                            ? PlatformAdminKeys.templateItemsOne
+                            : PlatformAdminKeys.templateItemsMany,
+                        {'count': '$itemsCount'},
+                      ),
                       showDot: false,
                     ),
                     const SizedBox(width: 8),
@@ -534,13 +542,21 @@ class _TemplatesList extends ConsumerWidget {
                       showDot: false,
                     ),
                     PtPill(
-                      label:
-                          '${template.versionCount} ${strings(PlatformAdminKeys.checklistTemplatesVersion)}',
+                      label: strings(
+                        template.versionCount == 1
+                            ? PlatformAdminKeys.templateVersionsOne
+                            : PlatformAdminKeys.templateVersionsMany,
+                        {'count': '${template.versionCount}'},
+                      ),
                       showDot: false,
                     ),
                     PtPill(
-                      label:
-                          '$itemsCount ${strings(PlatformAdminKeys.pageTemplateProgressItems)}',
+                      label: strings(
+                        itemsCount == 1
+                            ? PlatformAdminKeys.templateItemsOne
+                            : PlatformAdminKeys.templateItemsMany,
+                        {'count': '$itemsCount'},
+                      ),
                       showDot: false,
                     ),
                     PtPill(
@@ -621,8 +637,12 @@ class _TemplatesGrid extends ConsumerWidget {
                               showDot: false,
                             ),
                             PtPill(
-                              label:
-                                  '${_templateItemsCount(t)} ${strings(PlatformAdminKeys.pageTemplateProgressItems)}',
+                              label: strings(
+                                _templateItemsCount(t) == 1
+                                    ? PlatformAdminKeys.templateItemsOne
+                                    : PlatformAdminKeys.templateItemsMany,
+                                {'count': '${_templateItemsCount(t)}'},
+                              ),
                               showDot: false,
                             ),
                             PtPill(

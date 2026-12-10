@@ -3553,4 +3553,22 @@ abstract final class PlatformAdminKeys {
   static const checklistColSafety = UiMessageKey.platformAdmin(
     'checklistColSafety',
   );
+  static const templatesCountOne = UiMessageKey.platformAdmin(
+    'templatesCountOne',
+  );
+  static const templatesCountMany = UiMessageKey.platformAdmin(
+    'templatesCountMany',
+  );
+  static const templateItemsOne = UiMessageKey.platformAdmin(
+    'templateItemsOne',
+  );
+  static const templateItemsMany = UiMessageKey.platformAdmin(
+    'templateItemsMany',
+  );
+  static const templateVersionsOne = UiMessageKey.platformAdmin(
+    'templateVersionsOne',
+  );
+  static const templateVersionsMany = UiMessageKey.platformAdmin(
+    'templateVersionsMany',
+  );
 }

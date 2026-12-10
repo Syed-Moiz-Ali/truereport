@@ -82,3 +82,9 @@
 | `checklistColVersion` | `Version` | `الإصدار` | `Versión` | `Version` |
 | `checklistColUnitTool` | `Unit / tool` | `الوحدة / الأداة` | `Unidad / herramienta` | `Unité / outil` |
 | `checklistColSafety` | `Safety` | `السلامة` | `Seguridad` | `Sécurité` |
+| `templatesCountOne` | `{count} template` | `{count} قالب` | `{count} plantilla` | `{count} modèle` |
+| `templatesCountMany` | `{count} templates` | `{count} قوالب` | `{count} plantillas` | `{count} modèles` |
+| `templateItemsOne` | `{count} item` | `{count} بند` | `{count} elemento` | `{count} élément` |
+| `templateItemsMany` | `{count} items` | `{count} بنود` | `{count} elementos` | `{count} éléments` |
+| `templateVersionsOne` | `{count} version` | `{count} إصدار` | `{count} versión` | `{count} version` |
+| `templateVersionsMany` | `{count} versions` | `{count} إصدارات` | `{count} versiones` | `{count} versions` |
