@@ -132,6 +132,31 @@ String bulkApproveCountLabel(
 /// name does not scramble the order of a Latin sentence around it.
 String _isolate(String value) => '\u2068$value\u2069';
 
+/// Panel identity line: `"<Entity> · <Field> · <index> of <page total>"`,
+/// using the same label helpers as the queue rows.
+String _panelIdentityLine(
+  UiStrings strings,
+  List<ReferenceRecord>? types,
+  TranslationReviewItem item,
+  int position,
+  int totalOnPage,
+) {
+  final isUiMessage = item.entityType == interfaceTextScopeType;
+  final entity = isUiMessage
+      ? strings(PlatformAdminKeys.pageTranslationReviewScopeInterfaceText)
+      : referenceCodeLabel(strings, types, item.entityType);
+  final field = isUiMessage ? item.entityId : reviewFieldLabel(item.field);
+  return strings(
+    PlatformAdminKeys.translationReviewPanelIdentity,
+    <String, Object?>{
+      'entity': entity,
+      'field': field,
+      'index': position,
+      'total': totalOnPage,
+    },
+  );
+}
+
 /// A row can be acted on unless it is already approved (selection rule kept
 /// from the legacy desk; see Section 19 of the design contract).
 bool _isActionable(TranslationReviewItem item) =>
@@ -616,8 +641,9 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   Future<void> _bulkApprove(
     UiStrings strings,
     String lang,
-    String languageName,
-  ) async {
+    String languageName, {
+    required int skipped,
+  }) async {
     if (_bulkBusy) return;
     final entityTypes = _actionEntityTypes;
     final uiText = _actionIsUiText;
@@ -633,18 +659,21 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
         );
         return;
       }
+      final baseBody = strings(
+        uiText
+            ? PlatformAdminKeys.pageTranslationReviewBulkApproveBodyUi
+            : PlatformAdminKeys.pageTranslationReviewBulkApproveBody,
+        <String, Object?>{
+          'count': preview.approved,
+          'language': _isolate(languageName),
+        },
+      );
       final confirmed = await _showConfirmSheet(
         context,
         title: strings(PlatformAdminKeys.pageTranslationReviewBulkApproveTitle),
-        body: strings(
-          uiText
-              ? PlatformAdminKeys.pageTranslationReviewBulkApproveBodyUi
-              : PlatformAdminKeys.pageTranslationReviewBulkApproveBody,
-          <String, Object?>{
-            'count': preview.approved,
-            'language': _isolate(languageName),
-          },
-        ),
+        body: skipped > 0
+            ? '$baseBody\n\n${strings(PlatformAdminKeys.translationReviewBulkSkipped, <String, Object?>{'skipped': skipped})}'
+            : baseBody,
         confirmLabel: strings(
           PlatformAdminKeys.pageTranslationReviewBulkApproveConfirm,
           <String, Object?>{'count': preview.approved},
@@ -812,7 +841,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     int index,
     UiStrings strings,
     List<ReferenceRecord>? types,
-    int stateTotal,
   ) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -823,7 +851,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: 640,
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.94,
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
           ),
           child: _PanelSheetContent(
             strings: strings,
@@ -831,8 +859,13 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
             siblings: siblings,
             index: index,
             types: types,
-            stateTotal: stateTotal,
-            title: strings(PlatformAdminKeys.translationReviewDeskTitle),
+            title: _panelIdentityLine(
+              strings,
+              types,
+              item,
+              index + 1,
+              siblings.length,
+            ),
             closeLabel: strings(CommonKeys.buttonClose),
             onApprove: () => _approve(item, siblings: siblings, index: index),
             onEdit: () => _edit(item, siblings: siblings, index: index),
@@ -849,11 +882,10 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     int index,
     UiStrings strings,
     List<ReferenceRecord>? types,
-    int stateTotal,
   ) {
     _selectRow(item.id);
     if (MediaQuery.sizeOf(context).width < 1200) {
-      _openPanelSheet(item, siblings, index, strings, types, stateTotal);
+      _openPanelSheet(item, siblings, index, strings, types);
     }
   }
 
@@ -1056,23 +1088,38 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       }
     }
     if (showBulk) {
-      headerActions.add(
-        PtButton(
-          key: const Key('translation-review-bulk-approve'),
-          label: _bulkLabel(
-            context,
-            strings,
-            uiText: _scope == ReviewScope.interfaceText,
-            eligible: pendingNonSafety,
-            skipped: summary.safetyCriticalPendingReview,
-          ),
-          icon: Icons.done_all_rounded,
-          variant: PtButtonVariant.ghost,
-          busy: _bulkBusy,
-          onPressed: _bulkBusy
-              ? null
-              : () => _bulkApprove(strings, active, nativeName),
+      final skipped = summary.safetyCriticalPendingReview;
+      final bulkButton = PtButton(
+        key: const Key('translation-review-bulk-approve'),
+        label: strings(
+          PlatformAdminKeys.translationReviewBulkApproveEligible,
+          <String, Object?>{'count': pendingNonSafety},
         ),
+        icon: Icons.done_all_rounded,
+        variant: PtButtonVariant.ghost,
+        busy: _bulkBusy,
+        onPressed: _bulkBusy
+            ? null
+            : () => _bulkApprove(strings, active, nativeName, skipped: skipped),
+      );
+      headerActions.add(
+        isDesktop && skipped > 0
+            ? Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  bulkButton,
+                  const SizedBox(height: 4),
+                  Text(
+                    strings(
+                      PlatformAdminKeys.translationReviewBulkSkipped,
+                      <String, Object?>{'skipped': skipped},
+                    ),
+                    style: context.ptType.meta,
+                  ),
+                ],
+              )
+            : bulkButton,
       );
     }
 
@@ -1203,14 +1250,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
             total: stateTotalForPage,
             onToggle: _toggleSelect,
             onToggleSelectAll: () => _toggleSelectAll(items),
-            onRowTap: (rowItem, rowIndex) => _onRowTap(
-              rowItem,
-              items,
-              rowIndex,
-              strings,
-              types,
-              stateTotalForPage,
-            ),
+            onRowTap: (rowItem, rowIndex) =>
+                _onRowTap(rowItem, items, rowIndex, strings, types),
             onPrevious: _page == 0 ? null : () => _selectPage(_page - 1),
             onNext: pageStart + items.length - 1 >= stateTotalForPage
                 ? null
@@ -1223,7 +1264,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
             item: item,
             position: activeIndex + 1,
             totalOnPage: items.length,
-            stateTotal: stateTotalForPage,
             busy: _busyId == item.id,
             onApprove: () async {
               await _approve(item, siblings: items, index: activeIndex);
@@ -1282,11 +1322,13 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           labelOf: (scope) => strings(scope.labelKey),
           onChanged: _selectScope,
         ),
-        const SizedBox(height: 8),
-        Text(
-          strings(PlatformAdminKeys.pageTranslationReviewScopeHelp),
-          style: type.meta,
-        ),
+        if (width >= 700) ...[
+          const SizedBox(height: 8),
+          Text(
+            strings(PlatformAdminKeys.pageTranslationReviewScopeHelp),
+            style: type.meta,
+          ),
+        ],
       ],
     );
 
@@ -1482,19 +1524,22 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
 
     final hasFilters =
         _stateFilter != TranslationReviewState.pending || _entityType != null;
+    final stateChips = <Widget>[
+      for (final state in TranslationReviewState.filters)
+        _StateChip(
+          key: Key('translation-review-filter-$state'),
+          label:
+              '${_stateLabel(strings, state)} · ${summary?.countOf(state) ?? 0}',
+          selected: _stateFilter == state,
+          onTap: () => _selectState(state),
+        ),
+    ];
     final chips = Wrap(
       spacing: 8,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final state in TranslationReviewState.filters)
-          _StateChip(
-            key: Key('translation-review-filter-$state'),
-            label:
-                '${_stateLabel(strings, state)} · ${summary?.countOf(state) ?? 0}',
-            selected: _stateFilter == state,
-            onTap: () => _selectState(state),
-          ),
+        ...stateChips,
         if (hasFilters)
           PtButton(
             key: const Key('translation-review-clear-filters'),
@@ -1508,6 +1553,96 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth;
+        if (MediaQuery.sizeOf(context).width < 700) {
+          // Phone: Language/Entity collapse into a Filters sheet; the
+          // most-used state chips stay on the page in one scrolling row.
+          final filterCount =
+              (_entityType != null ? 1 : 0) +
+              (_stateFilter != TranslationReviewState.pending ? 1 : 0);
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Material(
+                key: const Key('translation-review-filters-button'),
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(PtShape.pill),
+                  onTap: () => _showFiltersSheet(
+                    context,
+                    strings: strings,
+                    languages: languages,
+                    activeLang: activeLang,
+                    types: types,
+                  ),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: PtPalette.card,
+                      borderRadius: BorderRadius.circular(PtShape.pill),
+                      border: Border.all(color: PtPalette.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.tune_rounded,
+                          size: 18,
+                          color: PtPalette.ink,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          strings(PlatformAdminKeys.translationReviewFilters),
+                          style: context.ptType.body.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (filterCount > 0) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            constraints: const BoxConstraints(
+                              minWidth: 22,
+                              minHeight: 22,
+                            ),
+                            alignment: Alignment.center,
+                            decoration: const BoxDecoration(
+                              color: PtPalette.accent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Text(
+                              '$filterCount',
+                              style: context.ptType.micro.copyWith(
+                                color: PtPalette.onAccent,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < stateChips.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 8),
+                        stateChips[i],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
         if (available >= 900) {
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1557,56 +1692,237 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     );
   }
 
-  /// The bulk label carries eligible/skipped counts; at narrow widths or
-  /// 200% text it is shortened (measured with the active text scaler) so the
-  /// action label is never ellipsized. The confirm sheet always shows the
-  /// exact dry-run count.
-  String _bulkLabel(
-    BuildContext context,
-    UiStrings strings, {
-    required bool uiText,
-    required int eligible,
-    required int skipped,
-  }) {
-    final full = bulkApproveCountLabel(
-      strings,
-      uiText: uiText,
-      eligible: eligible,
-      skipped: skipped,
+  /// Phone-only staged filters: Language + Entity are edited locally in the
+  /// sheet and only applied (URL + providers) when Apply is tapped.
+  Future<void> _showFiltersSheet(
+    BuildContext context, {
+    required UiStrings strings,
+    required List<PlatformLanguage> languages,
+    required String activeLang,
+    required List<ReferenceRecord>? types,
+  }) async {
+    final result = await showModalBottomSheet<({String lang, String? entity})>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: _FiltersSheetContent(
+            strings: strings,
+            languages: languages,
+            initialLang: activeLang,
+            initialEntity: _entityType,
+            showEntity: _scope == ReviewScope.content,
+            types: types,
+          ),
+        ),
+      ),
     );
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final available = screenWidth >= PtBreakpoints.tablet
-        ? screenWidth * 0.5
-        : screenWidth - 40;
-    if (_measureActionWidth(context, full) <= available) return full;
-    final countLabel = strings(
-      uiText
-          ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUi
-          : PlatformAdminKeys.pageTranslationReviewBulkApproveCount,
-      <String, Object?>{'count': eligible},
-    );
-    if (_measureActionWidth(context, countLabel) <= available) {
-      return countLabel;
-    }
-    return strings(
-      uiText
-          ? PlatformAdminKeys.pageTranslationReviewBulkApproveUi
-          : PlatformAdminKeys.pageTranslationReviewBulkApprove,
-    );
+    if (result == null || !mounted) return;
+    if (result.lang != _lastKnownLang) _selectLanguage(result.lang);
+    if (result.entity != _entityType) _selectEntity(result.entity);
+  }
+}
+
+// ------------------------------------------------------------ filters sheet
+
+class _FiltersSheetContent extends StatefulWidget {
+  const _FiltersSheetContent({
+    required this.strings,
+    required this.languages,
+    required this.initialLang,
+    required this.initialEntity,
+    required this.showEntity,
+    required this.types,
+  });
+
+  final UiStrings strings;
+  final List<PlatformLanguage> languages;
+  final String initialLang;
+  final String? initialEntity;
+  final bool showEntity;
+  final List<ReferenceRecord>? types;
+
+  @override
+  State<_FiltersSheetContent> createState() => _FiltersSheetContentState();
+}
+
+class _FiltersSheetContentState extends State<_FiltersSheetContent> {
+  late String _pendingLang;
+  String? _pendingEntity;
+
+  @override
+  void initState() {
+    super.initState();
+    _pendingLang = widget.initialLang;
+    _pendingEntity = widget.initialEntity;
   }
 
-  double _measureActionWidth(BuildContext context, String label) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: context.ptType.body.copyWith(fontWeight: FontWeight.w600),
+  String get _defaultLang {
+    for (final lang in widget.languages) {
+      if (lang.isDefault) return lang.code;
+    }
+    return widget.languages.isEmpty
+        ? _pendingLang
+        : widget.languages.first.code;
+  }
+
+  String _nativeNameFor(String code) {
+    for (final lang in widget.languages) {
+      if (lang.code == code) {
+        return lang.nativeName.isEmpty ? lang.code : lang.nativeName;
+      }
+    }
+    return code;
+  }
+
+  String _directionFor(String code) {
+    for (final lang in widget.languages) {
+      if (lang.code == code) return lang.direction;
+    }
+    return 'LTR';
+  }
+
+  Future<void> _pickLanguage() async {
+    final strings = widget.strings;
+    final picked = await _showPickerSheet<String>(
+      context: context,
+      title: strings(PlatformAdminKeys.pageTranslationReviewLanguage),
+      options: <({String value, String label, String? pillLabel})>[
+        for (final lang in widget.languages)
+          (
+            value: lang.code,
+            label: lang.nativeName.isEmpty ? lang.code : lang.nativeName,
+            pillLabel: strings(
+              lang.direction.trim().toLowerCase() == 'rtl'
+                  ? PlatformAdminKeys.labelDirectionRtl
+                  : PlatformAdminKeys.labelDirectionLtr,
+            ),
+          ),
+      ],
+      selected: _pendingLang,
+    );
+    if (picked != null && mounted) {
+      setState(() => _pendingLang = picked);
+    }
+  }
+
+  Future<void> _pickEntity() async {
+    final strings = widget.strings;
+    final picked = await _showPickerSheet<String?>(
+      context: context,
+      title: strings(PlatformAdminKeys.pageTranslationReviewColumnEntity),
+      options: <({String? value, String label, String? pillLabel})>[
+        (
+          value: null,
+          label: strings(PlatformAdminKeys.translationReviewEntityAll),
+          pillLabel: null,
+        ),
+        for (final entity in _contentEntityTypes)
+          (
+            value: entity,
+            label: referenceCodeLabel(strings, widget.types, entity),
+            pillLabel: null,
+          ),
+      ],
+      selected: _pendingEntity,
+    );
+    if (mounted) setState(() => _pendingEntity = picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = widget.strings;
+    final isRtl = _directionFor(_pendingLang).trim().toLowerCase() == 'rtl';
+    final entityLabel = _pendingEntity == null
+        ? strings(PlatformAdminKeys.translationReviewEntityAll)
+        : referenceCodeLabel(strings, widget.types, _pendingEntity!);
+    return PtSheet(
+      title: strings(PlatformAdminKeys.translationReviewFilters),
+      trailing: PtIconButton(
+        icon: Icons.close_rounded,
+        semanticLabel: strings(CommonKeys.buttonClose),
+        onPressed: () => Navigator.of(context).pop(),
       ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    // 18 icon + 8 gap + text + 36 horizontal padding + safety.
-    return painter.width + 66.0;
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PickerTrigger(
+            key: const Key('translation-review-language-select'),
+            label: strings(PlatformAdminKeys.pageTranslationReviewLanguage),
+            onTap: _pickLanguage,
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    _nativeNameFor(_pendingLang),
+                    style: context.ptType.body,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    _pendingLang,
+                    style: context.ptType.meta.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                PtPill(
+                  label: strings(
+                    isRtl
+                        ? PlatformAdminKeys.labelDirectionRtl
+                        : PlatformAdminKeys.labelDirectionLtr,
+                  ),
+                  tone: PtTone.neutral,
+                  showDot: false,
+                ),
+              ],
+            ),
+          ),
+          if (widget.showEntity) ...[
+            const SizedBox(height: 12),
+            _PickerTrigger(
+              key: const Key('translation-review-entity-select'),
+              label: strings(
+                PlatformAdminKeys.pageTranslationReviewColumnEntity,
+              ),
+              onTap: _pickEntity,
+              child: Text(entityLabel, style: context.ptType.body),
+            ),
+          ],
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.end,
+            children: [
+              PtButton(
+                key: const Key('translation-review-filters-reset'),
+                label: strings(PlatformAdminKeys.translationReviewReset),
+                variant: PtButtonVariant.ghost,
+                onPressed: () => setState(() {
+                  _pendingLang = _defaultLang;
+                  _pendingEntity = null;
+                }),
+              ),
+              PtButton(
+                key: const Key('translation-review-filters-apply'),
+                label: strings(PlatformAdminKeys.translationReviewApply),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pop((lang: _pendingLang, entity: _pendingEntity)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -2431,7 +2747,6 @@ class _ReviewPanelSurface extends StatelessWidget {
     required this.item,
     required this.position,
     required this.totalOnPage,
-    required this.stateTotal,
     required this.busy,
     required this.onApprove,
     required this.onEdit,
@@ -2443,7 +2758,6 @@ class _ReviewPanelSurface extends StatelessWidget {
   final TranslationReviewItem item;
   final int position;
   final int totalOnPage;
-  final int stateTotal;
   final bool busy;
   final Future<void> Function() onApprove;
   final Future<void> Function() onEdit;
@@ -2466,7 +2780,6 @@ class _ReviewPanelSurface extends StatelessWidget {
             item: item,
             position: position,
             totalOnPage: totalOnPage,
-            stateTotal: stateTotal,
             busy: busy,
             onApprove: busy ? null : () => onApprove(),
             onEdit: busy ? null : () => onEdit(),
@@ -2492,11 +2805,12 @@ class _ReviewPanelBody extends StatelessWidget {
     required this.item,
     required this.position,
     required this.totalOnPage,
-    required this.stateTotal,
     required this.busy,
     required this.onApprove,
     required this.onEdit,
     required this.onReject,
+    this.showIdentityHeader = true,
+    this.expandTarget = true,
   });
 
   final UiStrings strings;
@@ -2504,8 +2818,15 @@ class _ReviewPanelBody extends StatelessWidget {
   final TranslationReviewItem item;
   final int position;
   final int totalOnPage;
-  final int stateTotal;
   final bool busy;
+
+  /// False in the panel sheet, whose title already carries the identity line.
+  final bool showIdentityHeader;
+
+  /// True for the inline desk panel (target fills the remaining height);
+  /// false in the sheet (target sizes to its content up to the sheet max).
+  final bool expandTarget;
+
   final VoidCallback? onApprove;
   final VoidCallback? onEdit;
   final VoidCallback? onReject;
@@ -2540,194 +2861,204 @@ class _ReviewPanelBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final isUiMessage = item.entityType == interfaceTextScopeType;
     final approved = item.status == TranslationReviewState.reviewed;
-    final entityLabel = isUiMessage
-        ? strings(PlatformAdminKeys.pageTranslationReviewScopeInterfaceText)
-        : referenceCodeLabel(strings, types, item.entityType);
-    final detail = isUiMessage ? item.entityId : reviewFieldLabel(item.field);
     final source = item.sourceText.isEmpty ? item.field : item.sourceText;
     final showShortcuts = MediaQuery.sizeOf(context).width >= 860;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final headerBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    PtPill(
-                      label: _stateLabel(item.status),
-                      tone: _stateTone(item.status),
-                    ),
-                    if (item.safetyCritical)
-                      PtPill(
-                        label: strings(
-                          PlatformAdminKeys.pageTranslationReviewSafetyBadge,
-                        ),
-                        tone: PtTone.danger,
-                      ),
-                    if (item.origin.trim().isNotEmpty)
-                      PtPill(
-                        label: _originLabel(item.origin),
-                        tone: PtTone.neutral,
-                        showDot: false,
-                      ),
-                    if (item.provider.isNotEmpty)
-                      PtPill(
-                        label:
-                            '${strings(PlatformAdminKeys.pageTranslationReviewColumnProvider)} · ${item.provider}',
-                        tone: PtTone.info,
-                        showDot: false,
-                      ),
-                  ],
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            PtPill(
+              label: _stateLabel(item.status),
+              tone: _stateTone(item.status),
+            ),
+            if (item.safetyCritical)
+              PtPill(
+                label: strings(
+                  PlatformAdminKeys.pageTranslationReviewSafetyBadge,
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  strings(PlatformAdminKeys.pageTranslationReviewColumnSource),
-                  style: type.eyebrow,
-                ),
-                const SizedBox(height: 4),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    source,
-                    style: type.body.copyWith(
-                      fontSize: 19,
-                      height: 28 / 19,
-                      fontWeight: FontWeight.w700,
-                      color: PtPalette.ink,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsetsDirectional.all(14),
-                  decoration: BoxDecoration(
-                    color: approved
-                        ? PtPalette.successSoft
-                        : PtPalette.warningSoft,
-                    borderRadius: BorderRadius.circular(PtShape.control),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings(
-                          approved
-                              ? PlatformAdminKeys
-                                    .pageTranslationReviewColumnApproved
-                              : PlatformAdminKeys
-                                    .pageTranslationReviewColumnMachine,
-                        ),
-                        style: type.eyebrow.copyWith(
-                          color: approved
-                              ? PtPalette.success
-                              : PtPalette.warning,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        item.body.isEmpty ? _emptyBodyMark : item.body,
-                        textDirection: reviewDirection(item.lang),
-                        textAlign: TextAlign.start,
-                        style: type.body.copyWith(
-                          fontSize: 15,
-                          height: 22 / 15,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (item.reviewNote.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    item.reviewNote,
-                    style: type.body.copyWith(color: PtPalette.muted),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    strings(
-                      PlatformAdminKeys.pageTranslationReviewPosition,
-                      <String, Object?>{
-                        'index': position,
-                        'total': totalOnPage,
-                        'scopeTotal': stateTotal,
-                      },
-                    ),
-                    style: type.meta,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text('$entityLabel · $detail', style: type.meta),
-                ),
-              ],
+                tone: PtTone.danger,
+              ),
+            if (item.origin.trim().isNotEmpty)
+              PtPill(
+                label: _originLabel(item.origin),
+                tone: PtTone.neutral,
+                showDot: false,
+              ),
+            if (item.provider.isNotEmpty)
+              PtPill(
+                label:
+                    '${strings(PlatformAdminKeys.pageTranslationReviewColumnProvider)} · ${item.provider}',
+                tone: PtTone.neutral,
+                showDot: false,
+              ),
+          ],
+        ),
+        if (showIdentityHeader) ...[
+          const SizedBox(height: 12),
+          Text(
+            _panelIdentityLine(strings, types, item, position, totalOnPage),
+            style: type.cardTitle,
+          ),
+        ],
+        const SizedBox(height: 16),
+        Text(
+          strings(PlatformAdminKeys.pageTranslationReviewColumnSource),
+          style: type.eyebrow,
+        ),
+        const SizedBox(height: 4),
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            source,
+            style: type.body.copyWith(
+              fontSize: 19,
+              height: 28 / 19,
+              fontWeight: FontWeight.w700,
+              color: PtPalette.ink,
             ),
           ),
         ),
-        Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
-          decoration: const BoxDecoration(
-            color: PtPalette.card,
-            border: Border(top: BorderSide(color: PtPalette.border)),
-          ),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.end,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (showShortcuts)
-                Text(
-                  strings(PlatformAdminKeys.pageTranslationReviewShortcuts),
-                  style: type.micro,
-                ),
-              // Per-state rules kept exactly from the legacy desk:
-              // REVIEWED rows hide Approve/Reject (read-only for decisions)
-              // but keep Edit; every other state shows all three.
-              if (!approved)
-                PtButton(
-                  key: const Key('translation-review-reject'),
-                  label: strings(
-                    PlatformAdminKeys.pageTranslationReviewActionReject,
-                  ),
-                  variant: PtButtonVariant.danger,
-                  onPressed: onReject,
-                ),
-              PtButton(
-                key: const Key('translation-review-edit'),
-                label: strings(
-                  PlatformAdminKeys.pageTranslationReviewActionEdit,
-                ),
-                variant: PtButtonVariant.tonal,
-                onPressed: onEdit,
+      ],
+    );
+
+    final provenance = Text(
+      strings(
+        approved
+            ? PlatformAdminKeys.pageTranslationReviewColumnApproved
+            : PlatformAdminKeys.pageTranslationReviewColumnMachine,
+      ),
+      style: type.eyebrow.copyWith(
+        color: approved ? PtPalette.success : PtPalette.warning,
+      ),
+    );
+    final targetText = Text(
+      item.body.isEmpty ? _emptyBodyMark : item.body,
+      textDirection: reviewDirection(item.lang),
+      textAlign: TextAlign.start,
+      style: type.body.copyWith(fontSize: 15, height: 22 / 15),
+    );
+
+    Widget targetContainer(bool innerScroll) => Container(
+      margin: EdgeInsetsDirectional.fromSTEB(20, 0, 20, innerScroll ? 12 : 0),
+      padding: const EdgeInsetsDirectional.all(14),
+      decoration: BoxDecoration(
+        color: approved ? PtPalette.successSoft : PtPalette.warningSoft,
+        borderRadius: BorderRadius.circular(PtShape.control),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: innerScroll ? MainAxisSize.max : MainAxisSize.min,
+        children: [
+          provenance,
+          const SizedBox(height: 4),
+          if (innerScroll)
+            Expanded(child: SingleChildScrollView(child: targetText))
+          else
+            targetText,
+        ],
+      ),
+    );
+
+    final noteText = item.reviewNote.isEmpty
+        ? null
+        : Text(
+            item.reviewNote,
+            style: type.body.copyWith(color: PtPalette.muted),
+          );
+
+    final footer = Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 12),
+      decoration: const BoxDecoration(
+        color: PtPalette.card,
+        border: Border(top: BorderSide(color: PtPalette.border)),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (showShortcuts)
+            Text(
+              strings(PlatformAdminKeys.pageTranslationReviewShortcuts),
+              style: type.micro,
+            ),
+          // Per-state rules kept exactly from the legacy desk:
+          // REVIEWED rows hide Approve/Reject (read-only for decisions)
+          // but keep Edit; every other state shows all three.
+          if (!approved)
+            PtButton(
+              key: const Key('translation-review-reject'),
+              label: strings(
+                PlatformAdminKeys.pageTranslationReviewActionReject,
               ),
-              if (!approved)
-                PtButton(
-                  key: const Key('translation-review-approve'),
-                  label: strings(
-                    PlatformAdminKeys.pageTranslationReviewActionApprove,
-                  ),
-                  icon: Icons.check_rounded,
-                  variant: PtButtonVariant.primary,
-                  busy: busy,
-                  onPressed: onApprove,
-                ),
+              variant: PtButtonVariant.danger,
+              onPressed: onReject,
+            ),
+          PtButton(
+            key: const Key('translation-review-edit'),
+            label: strings(PlatformAdminKeys.pageTranslationReviewActionEdit),
+            variant: PtButtonVariant.tonal,
+            onPressed: onEdit,
+          ),
+          if (!approved)
+            PtButton(
+              key: const Key('translation-review-approve'),
+              label: strings(
+                PlatformAdminKeys.pageTranslationReviewActionApprove,
+              ),
+              icon: Icons.check_rounded,
+              variant: PtButtonVariant.primary,
+              busy: busy,
+              onPressed: onApprove,
+            ),
+        ],
+      ),
+    );
+
+    if (expandTarget) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
+              child: headerBlock,
+            ),
+          ),
+          Expanded(child: targetContainer(true)),
+          if (noteText != null)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
+              child: noteText,
+            ),
+          footer,
+        ],
+      );
+    }
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 12),
+            children: [
+              headerBlock,
+              const SizedBox(height: 16),
+              targetContainer(false),
+              if (noteText != null) ...[const SizedBox(height: 12), noteText],
             ],
           ),
         ),
+        footer,
       ],
     );
   }
@@ -2740,7 +3071,6 @@ class _PanelSheetContent extends StatefulWidget {
     required this.siblings,
     required this.index,
     required this.types,
-    required this.stateTotal,
     required this.title,
     required this.closeLabel,
     required this.onApprove,
@@ -2753,7 +3083,6 @@ class _PanelSheetContent extends StatefulWidget {
   final List<TranslationReviewItem> siblings;
   final int index;
   final List<ReferenceRecord>? types;
-  final int stateTotal;
   final String title;
   final String closeLabel;
   final Future<bool> Function() onApprove;
@@ -2790,14 +3119,15 @@ class _PanelSheetContentState extends State<_PanelSheetContent> {
         semanticLabel: widget.closeLabel,
         onPressed: () => Navigator.of(context).pop(),
       ),
-      child: Expanded(
+      child: Flexible(
         child: _ReviewPanelBody(
           strings: widget.strings,
           types: widget.types,
           item: item,
           position: widget.index + 1,
           totalOnPage: widget.siblings.length,
-          stateTotal: widget.stateTotal,
+          showIdentityHeader: false,
+          expandTarget: false,
           busy: _busy,
           onApprove: _busy ? null : () => _run(widget.onApprove),
           onEdit: _busy ? null : () => _run(widget.onEdit),

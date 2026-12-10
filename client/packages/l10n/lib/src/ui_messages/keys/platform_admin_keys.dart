@@ -3640,4 +3640,21 @@ abstract final class PlatformAdminKeys {
   static const translationReviewOriginManual = UiMessageKey.platformAdmin(
     'translationReviewOriginManual',
   );
+  static const translationReviewPanelIdentity = UiMessageKey.platformAdmin(
+    'translationReviewPanelIdentity',
+  );
+  static const translationReviewBulkApproveEligible =
+      UiMessageKey.platformAdmin('translationReviewBulkApproveEligible');
+  static const translationReviewBulkSkipped = UiMessageKey.platformAdmin(
+    'translationReviewBulkSkipped',
+  );
+  static const translationReviewFilters = UiMessageKey.platformAdmin(
+    'translationReviewFilters',
+  );
+  static const translationReviewApply = UiMessageKey.platformAdmin(
+    'translationReviewApply',
+  );
+  static const translationReviewReset = UiMessageKey.platformAdmin(
+    'translationReviewReset',
+  );
 }

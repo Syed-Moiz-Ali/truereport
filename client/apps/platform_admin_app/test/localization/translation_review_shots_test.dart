@@ -187,6 +187,21 @@ void main() {
     await expectShot(tester, 'goldens/translation_reject_sheet.png');
   });
 
+  testWidgets('translation_review_filters_sheet', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      messages: w7bTestMessages,
+      overrides: w7bOverrides(api: RecordingTranslationReviewApi()),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    await tester.tap(
+      find.byKey(const Key('translation-review-filters-button')),
+    );
+    await _pumpSheetFrames(tester);
+    await expectShot(tester, 'goldens/translation_review_filters_sheet.png');
+  });
+
   testWidgets('translation_bulk_approve_sheet', (tester) async {
     await pumpShot(
       tester,

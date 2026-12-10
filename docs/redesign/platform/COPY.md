@@ -111,3 +111,9 @@
 | `translationReviewEmptyForState` | `Nothing {state} for {language}` | `لا يوجد {state} لـ {language}` | `Nada {state} para {language}` | `Aucun élément {state} pour {language}` |
 | `translationReviewOriginMachine` | `Machine` | `آلي` | `Automática` | `Automatique` |
 | `translationReviewOriginManual` | `Manual` | `يدوي` | `Manual` | `Manuelle` |
+| `translationReviewPanelIdentity` | `{entity} · {field} · {index} of {total}` | `{entity} · {field} · {index} من {total}` | `{entity} · {field} · {index} de {total}` | `{entity} · {field} · {index} sur {total}` |
+| `translationReviewBulkApproveEligible` | `Approve {count} eligible` | `اعتماد {count} مؤهلة` | `Aprobar {count} elegibles` | `Approuver {count} éligibles` |
+| `translationReviewBulkSkipped` | `{skipped} safety-critical items need individual review` | `{skipped} عناصر حساسة للسلامة تحتاج إلى مراجعة فردية` | `{skipped} elementos críticos de seguridad necesitan revisión individual` | `{skipped} éléments critiques de sécurité nécessitent un examen individuel` |
+| `translationReviewFilters` | `Filters` | `عوامل التصفية` | `Filtros` | `Filtres` |
+| `translationReviewApply` | `Apply` | `تطبيق` | `Aplicar` | `Appliquer` |
+| `translationReviewReset` | `Reset` | `إعادة تعيين` | `Restablecer` | `Réinitialiser` |

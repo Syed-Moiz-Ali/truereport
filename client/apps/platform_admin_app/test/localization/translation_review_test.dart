@@ -43,6 +43,13 @@ final Map<String, String> w7bTestMessages = <String, String>{
   'translationReviewEmptyForState': 'Nothing {state} for {language}',
   'translationReviewOriginMachine': 'Machine',
   'translationReviewOriginManual': 'Manual',
+  'translationReviewPanelIdentity': '{entity} · {field} · {index} of {total}',
+  'translationReviewBulkApproveEligible': 'Approve {count} eligible',
+  'translationReviewBulkSkipped':
+      '{skipped} safety-critical items need individual review',
+  'translationReviewFilters': 'Filters',
+  'translationReviewApply': 'Apply',
+  'translationReviewReset': 'Reset',
   'page.translationReview.title': 'Content review',
   'page.translationReview.bulkApprove': 'Approve non-safety',
   'page.translationReview.bulkApproveUi': 'Approve all interface text',
@@ -798,8 +805,9 @@ void main() {
     (tester) async {
       final api = RecordingTranslationReviewApi();
       await _pumpDesk(tester, api: api);
+      expect(find.text('Approve 2 eligible'), findsOneWidget);
       expect(
-        find.text('2 eligible, 2 safety-critical skipped'),
+        find.text('2 safety-critical items need individual review'),
         findsOneWidget,
       );
 
@@ -811,6 +819,10 @@ void main() {
       expect(api.bulkCalls.single.dryRun, isTrue);
       expect(api.bulkCalls.single.entityTypes, contains('ITEM'));
       expect(find.textContaining('approves 2 pending'), findsOneWidget);
+      expect(
+        find.textContaining('safety-critical items need individual review'),
+        findsWidgets,
+      );
 
       await tester.tap(
         find.byKey(const Key('translation-review-bulk-approve-confirm')),
@@ -1042,6 +1054,8 @@ void main() {
       find.byKey(const Key('translation-review-panel-close')),
       findsOneWidget,
     );
+    // Sheet title is the panel identity line (and it appears only there).
+    expect(find.text('Item · Instruction · 2 of 4'), findsOneWidget);
     expect(find.byKey(const Key('translation-review-approve')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('translation-review-approve')));
@@ -1053,6 +1067,100 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets(
+    'panel identity header appears once and provider pills are neutral',
+    (tester) async {
+      final api = RecordingTranslationReviewApi();
+      await _pumpDesk(tester, api: api);
+
+      expect(find.text('Item · Label · 1 of 4'), findsOneWidget);
+      expect(find.text('1 of 4 on this page · 4 to review'), findsNothing);
+
+      final pills = tester
+          .widgetList<PtPill>(find.byType(PtPill))
+          .toList(growable: false);
+      final providerPill = pills.firstWhere(
+        (pill) => pill.label.startsWith('Provider'),
+      );
+      expect(providerPill.tone, PtTone.neutral);
+      final originPill = pills.firstWhere((pill) => pill.label == 'Machine');
+      expect(originPill.tone, PtTone.neutral);
+    },
+  );
+
+  testWidgets(
+    'phone filters sheet stages language + entity; chips scroll on the page',
+    (tester) async {
+      final api = RecordingTranslationReviewApi();
+      await _pumpDesk(tester, api: api, size: const Size(390, 844));
+
+      // Collapsed phone layout: no inline pickers, no scope help, first row
+      // above the fold.
+      expect(
+        find.byKey(const Key('translation-review-language-select')),
+        findsNothing,
+      );
+      expect(find.textContaining('Content covers categories'), findsNothing);
+      final firstRow = tester.getRect(
+        find.byKey(const Key('translation-review-row-ITEM/item-1/label/ar')),
+      );
+      expect(firstRow.top, lessThan(620));
+
+      await tester.tap(
+        find.byKey(const Key('translation-review-filters-button')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(PtSheet),
+          matching: find.text('Filters'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const Key('translation-review-language-select')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('picker-option-es')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('translation-review-entity-select')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('picker-option-ITEM')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('translation-review-filters-apply')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(api.reviewCalls.last.lang, 'es');
+      expect(api.reviewCalls.last.entityType, 'ITEM');
+
+      // Badge counts the active entity filter on the Filters button.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('translation-review-filters-button')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+
+      // Chips stay on the page in a horizontally scrolling row.
+      await tester.ensureVisible(
+        find.byKey(const Key('translation-review-filter-STALE')),
+      );
+      await tester.tap(
+        find.byKey(const Key('translation-review-filter-STALE')),
+      );
+      await tester.pumpAndSettle();
+      expect(api.reviewCalls.last.state, TranslationReviewState.stale);
+    },
+  );
 
   testWidgets(
     'at 390x844 textScale 2.0 nothing overflows and no action label is ellipsized',
