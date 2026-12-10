@@ -3657,4 +3657,32 @@ abstract final class PlatformAdminKeys {
   static const translationReviewReset = UiMessageKey.platformAdmin(
     'translationReviewReset',
   );
+  static const translationReviewSafetyIndividualReview =
+      UiMessageKey.platformAdmin('translationReviewSafetyIndividualReview');
+  static const translationReviewProgressStripTitle = UiMessageKey.platformAdmin(
+    'translationReviewProgressStripTitle',
+  );
+  static const translationReviewJobsQueued = UiMessageKey.platformAdmin(
+    'translationReviewJobsQueued',
+  );
+  static const translationReviewJobsRunning = UiMessageKey.platformAdmin(
+    'translationReviewJobsRunning',
+  );
+  static const translationReviewJobsDone = UiMessageKey.platformAdmin(
+    'translationReviewJobsDone',
+  );
+  static const translationReviewJobsFailed = UiMessageKey.platformAdmin(
+    'translationReviewJobsFailed',
+  );
+  static const translationReviewFailedBanner = UiMessageKey.platformAdmin(
+    'translationReviewFailedBanner',
+  );
+  static const translationReviewFailedReview = UiMessageKey.platformAdmin(
+    'translationReviewFailedReview',
+  );
+  static const translationReviewFailedRetryAll = UiMessageKey.platformAdmin(
+    'translationReviewFailedRetryAll',
+  );
+  static const translationReviewFailedRetryConfirmBody =
+      UiMessageKey.platformAdmin('translationReviewFailedRetryConfirmBody');
 }

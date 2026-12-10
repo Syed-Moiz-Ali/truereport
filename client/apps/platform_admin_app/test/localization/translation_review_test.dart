@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -50,6 +51,16 @@ final Map<String, String> w7bTestMessages = <String, String>{
   'translationReviewFilters': 'Filters',
   'translationReviewApply': 'Apply',
   'translationReviewReset': 'Reset',
+  'translationReviewSafetyIndividualReview': 'Requires individual review',
+  'translationReviewProgressStripTitle': 'Translating {language}',
+  'translationReviewJobsQueued': 'Queued',
+  'translationReviewJobsRunning': 'Running',
+  'translationReviewJobsDone': 'Done',
+  'translationReviewJobsFailed': 'Failed',
+  'translationReviewFailedBanner': '{count} strings could not be translated',
+  'translationReviewFailedReview': 'Review',
+  'translationReviewFailedRetryAll': 'Retry all',
+  'translationReviewFailedRetryConfirmBody': 'Requeue {count} failed translations? They will be translated again without spending another attempt.',
   'page.translationReview.title': 'Content review',
   'page.translationReview.bulkApprove': 'Approve non-safety',
   'page.translationReview.bulkApproveUi': 'Approve all interface text',
@@ -198,20 +209,14 @@ class RecordingTranslationReviewApi implements PlatformConfigApi {
   List<TranslationReviewItem> universe;
   bool queueError = false;
   bool clampSummary = false;
-  bool summaryFailedJobs = false;
+  bool jobsVariant = false;
+  bool failedOnlyVariant = false;
+  bool retryError = false;
   Map<String, int>? summaryStatesOverride;
   int? summaryTargetsOverride;
   int? summarySafetyPendingOverride;
   int backfillEnqueued = 3;
-  List<FailedTranslationJob> failedJobs = const <FailedTranslationJob>[
-    FailedTranslationJob(
-      entityType: 'ITEM',
-      entityId: 'item-9',
-      field: 'label',
-      source: 'Mirror adjustment check',
-      error: 'TRUNCATED',
-    ),
-  ];
+  List<FailedTranslationJob> failedJobs = fixtureFailedTranslationJobs;
 
   final List<ReviewCall> reviewCalls = <ReviewCall>[];
   final List<ActionCall> actionCalls = <ActionCall>[];
@@ -311,12 +316,14 @@ class RecordingTranslationReviewApi implements PlatformConfigApi {
       safetyCriticalPendingReview:
           summarySafetyPendingOverride ?? base.safetyCriticalPendingReview,
       safetyCriticalBlocked: base.safetyCriticalBlocked,
-      jobs: summaryFailedJobs
+      jobs: jobsVariant
+          ? fixtureTranslationReviewSummaryWithJobs.jobs
+          : failedOnlyVariant
           ? const TranslationJobProgress(
               pending: 0,
               running: 0,
-              done: 0,
-              failed: 2,
+              done: 40,
+              failed: 3,
             )
           : base.jobs,
       targets: summaryTargetsOverride ?? base.targets,
@@ -452,6 +459,13 @@ class RecordingTranslationReviewApi implements PlatformConfigApi {
     String? entityType,
   }) async {
     retryCalls.add(lang);
+    if (retryError) {
+      throw const AppFailure(
+        code: 'PROVIDER_RATE_LIMITED',
+        messageKey: 'page.translationReview.failedErrorRateLimited',
+        statusCode: 502,
+      );
+    }
     return failedJobs.length;
   }
 
@@ -848,8 +862,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await checkRow('ITEM/item-1/label/ar');
     await checkRow('ITEM/item-2/instruction/ar');
+    await checkRow('CATEGORY/cat-1/nameEn/ar');
     expect(find.text('Approve selected (2)'), findsOneWidget);
 
     await tester.tap(
@@ -865,8 +879,8 @@ void main() {
 
     expect(api.approveSelectedCalls.length, 1);
     expect(api.approveSelectedCalls.single.ids, <String>[
-      'ITEM/item-1/label/ar',
       'ITEM/item-2/instruction/ar',
+      'CATEGORY/cat-1/nameEn/ar',
     ]);
     expect(find.text('2 translations approved.'), findsOneWidget);
   });
@@ -1016,19 +1030,80 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('failed-jobs notice opens the sheet and retries', (tester) async {
-    final api = RecordingTranslationReviewApi()..summaryFailedJobs = true;
+  testWidgets('failed-jobs banner opens the sheet and retry confirms once', (
+    tester,
+  ) async {
+    final api = RecordingTranslationReviewApi()..failedOnlyVariant = true;
     await _pumpDesk(tester, api: api);
+
+    expect(
+      find.byKey(const Key('translation-review-failed-banner')),
+      findsOneWidget,
+    );
+    expect(find.text('3 strings could not be translated'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('translation-review-failed')));
     await tester.pumpAndSettle();
     expect(find.text('Mirror adjustment check'), findsOneWidget);
+    expect(find.text('Rotate the steering wheel lock to lock'), findsOneWidget);
     expect(find.textContaining('The sentence was cut short'), findsOneWidget);
+    expect(
+      find.textContaining('The provider returned the English text'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('failed-jobs-retry')));
     await tester.pumpAndSettle();
+    expect(find.text('Retry all'), findsWidgets);
+    expect(api.retryCalls, isEmpty);
+
+    await tester.tap(find.byKey(const Key('failed-jobs-retry-confirm')));
+    await tester.pumpAndSettle();
     expect(api.retryCalls.length, 1);
-    expect(find.text('1 strings requeued'), findsOneWidget);
+    expect(find.text('3 strings requeued'), findsOneWidget);
+  });
+
+  testWidgets('failed retry error keeps the sheet open and selection intact', (
+    tester,
+  ) async {
+    final api = RecordingTranslationReviewApi()
+      ..failedOnlyVariant = true
+      ..retryError = true;
+    await _pumpDesk(tester, api: api);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(
+          const Key('translation-review-row-ITEM/item-2/instruction/ar'),
+        ),
+        matching: find.byType(Checkbox),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Approve selected (1)'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('translation-review-failed')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('failed-jobs-retry')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('failed-jobs-retry-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(api.retryCalls.length, 1);
+    // Sheet stays open with the mapped error and the jobs still listed.
+    expect(find.byKey(const Key('failed-jobs-retry')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(PtSheet),
+        matching: find.text('The provider was rate limited'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Mirror adjustment check'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('failed-jobs-close')));
+    await tester.pumpAndSettle();
+    expect(find.text('Approve selected (1)'), findsOneWidget);
   });
 
   testWidgets('phone row tap opens the panel sheet and approve closes it', (
@@ -1066,6 +1141,159 @@ void main() {
       find.byKey(const Key('translation-review-panel-close')),
       findsNothing,
     );
+  });
+
+  testWidgets(
+    'safety rows have no checkbox, select-all skips them, panel still approves',
+    (tester) async {
+      final api = RecordingTranslationReviewApi();
+      await _pumpDesk(tester, api: api);
+
+      for (final safetyId in <String>[
+        'ITEM/item-1/label/ar',
+        'ITEM/item-3/label/ar',
+      ]) {
+        expect(
+          find.descendant(
+            of: find.byKey(Key('translation-review-row-$safetyId')),
+            matching: find.byType(Checkbox),
+          ),
+          findsNothing,
+          reason: 'Safety row $safetyId must not be bulk-selectable',
+        );
+      }
+      // The panel explains the missing checkbox for the selected safety row.
+      expect(find.text('Requires individual review'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('translation-review-select-all')));
+      await tester.pumpAndSettle();
+      expect(find.text('Approve selected (2)'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const Key('translation-review-approve-selected')),
+      );
+      await _pumpSheetFrames(tester);
+      await tester.tap(
+        find.byKey(const Key('translation-review-approve-selected-confirm')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(api.approveSelectedCalls.single.ids, <String>[
+        'ITEM/item-2/instruction/ar',
+        'CATEGORY/cat-1/nameEn/ar',
+      ]);
+
+      // Safety rows stay individually approvable from the panel. Dismiss the
+      // approve-selected toast first so it cannot cover the panel footer.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('translation-review-row-ITEM/item-1/label/ar')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('translation-review-approve')));
+      await tester.pumpAndSettle();
+      expect(api.actionCalls.last.action, TranslationReviewAction.approve);
+      expect(api.actionCalls.last.entityId, 'item-1');
+    },
+  );
+
+  testWidgets('jobs strip shows four counters while active and hides at zero', (
+    tester,
+  ) async {
+    final api = RecordingTranslationReviewApi()..jobsVariant = true;
+    await _pumpDesk(tester, api: api);
+
+    final strip = find.byKey(const Key('translation-review-progress'));
+    expect(strip, findsOneWidget);
+    expect(
+      find.descendant(of: strip, matching: find.textContaining('Translating')),
+      findsOneWidget,
+    );
+    for (final entry in <String, String>{
+      'Queued': '5',
+      'Running': '2',
+      'Done': '40',
+      'Failed': '3',
+    }.entries) {
+      expect(
+        find.descendant(of: strip, matching: find.text(entry.key)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: strip, matching: find.text(entry.value)),
+        findsOneWidget,
+      );
+    }
+
+    await _pumpDesk(tester, api: RecordingTranslationReviewApi());
+    expect(strip, findsNothing);
+  });
+
+  testWidgets('queue scroll offset is stable across polls finishing jobs', (
+    tester,
+  ) async {
+    // A tall queue (51 rows) so the scrolled offset stays well inside the
+    // scroll extent both with and without the strip.
+    final generated = <TranslationReviewItem>[
+      for (var i = 1; i <= 51; i++)
+        TranslationReviewItem.fromJson(<String, dynamic>{
+          'entityType': 'ITEM',
+          'entityId': 'item-gen-$i',
+          'field': 'label',
+          'lang': 'ar',
+          'body': 'نص مولد',
+          'origin': 'MACHINE',
+          'status': 'PENDING_REVIEW',
+          'provider': 'GEMINI',
+          'sourceText': 'Generated source $i',
+          'safetyCritical': false,
+          'reviewNote': '',
+        }),
+    ];
+    final api = RecordingTranslationReviewApi(items: generated)
+      ..jobsVariant = true
+      ..summaryStatesOverride = const <String, int>{
+        TranslationReviewState.pending: 51,
+      }
+      ..summaryTargetsOverride = 51
+      ..summarySafetyPendingOverride = 0;
+    await _pumpDesk(tester, api: api);
+
+    final queueScrollable = find.descendant(
+      of: find.byKey(const Key('translation-review-queue')),
+      matching: find.byType(Scrollable),
+    );
+    double pixels() =>
+        tester.state<ScrollableState>(queueScrollable).position.pixels;
+
+    await tester.drag(
+      find.descendant(
+        of: find.byKey(const Key('translation-review-queue')),
+        matching: find.byType(ListView),
+      ),
+      const Offset(0, -300),
+    );
+    await tester.pumpAndSettle();
+    final before = pixels();
+    expect(before, greaterThan(0));
+
+    // A poll while jobs are still active must not move the queue.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('translation-review-progress')),
+      findsOneWidget,
+    );
+    expect(pixels(), closeTo(before, 1));
+
+    // The poll that finishes the jobs hides the strip (one shift) but the
+    // scroll offset itself does not jump.
+    api.jobsVariant = false;
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('translation-review-progress')), findsNothing);
+    expect(pixels(), closeTo(before, 1));
   });
 
   testWidgets(

@@ -202,6 +202,44 @@ void main() {
     await expectShot(tester, 'goldens/translation_review_filters_sheet.png');
   });
 
+  testWidgets('translation_review_progress', (tester) async {
+    final api = RecordingTranslationReviewApi()..jobsVariant = true;
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7bTestMessages,
+      overrides: w7bOverrides(api: api),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    await expectShot(tester, 'goldens/translation_review_progress.png');
+  });
+
+  testWidgets('translation_review_failed_banner', (tester) async {
+    final api = RecordingTranslationReviewApi()..failedOnlyVariant = true;
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7bTestMessages,
+      overrides: w7bOverrides(api: api),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    await expectShot(tester, 'goldens/translation_review_failed_banner.png');
+  });
+
+  testWidgets('translation_review_failed_sheet', (tester) async {
+    final api = RecordingTranslationReviewApi()..failedOnlyVariant = true;
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7bTestMessages,
+      overrides: w7bOverrides(api: api),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    await tester.tap(find.byKey(const Key('translation-review-failed')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/translation_review_failed_sheet.png');
+  });
+
   testWidgets('translation_bulk_approve_sheet', (tester) async {
     await pumpShot(
       tester,

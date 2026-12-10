@@ -157,10 +157,28 @@ String _panelIdentityLine(
   );
 }
 
-/// A row can be acted on unless it is already approved (selection rule kept
-/// from the legacy desk; see Section 19 of the design contract).
+/// Maps an API failure to user copy (server message key first, then detail,
+/// then the generic error).
+String _failureCopyText(UiStrings strings, Object error) {
+  if (error is AppFailure) {
+    final byKey = strings.resolveFlatKey(error.messageKey) ?? '';
+    if (byKey.isNotEmpty) return byKey;
+    if ((error.detail ?? '').isNotEmpty) return error.detail!;
+  }
+  return strings(CommonKeys.errorGeneric);
+}
+
+/// A row can be acted on unless it is already approved. This governs the
+/// panel decisions and shortcuts: safety-critical rows stay individually
+/// approvable from the panel.
 bool _isActionable(TranslationReviewItem item) =>
     item.status != TranslationReviewState.reviewed;
+
+/// Safety gate (W7c): safety-critical rows are never bulk-selected — no
+/// checkbox, excluded from select-all and from the approve-selected payload.
+/// They are approved one by one from the panel instead.
+bool _isBulkSelectable(TranslationReviewItem item) =>
+    _isActionable(item) && !item.safetyCritical;
 
 String _stateFromParam(String? raw) {
   final normalized = (raw ?? '').trim().toUpperCase();
@@ -373,14 +391,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     );
   }
 
-  String _failureCopy(UiStrings strings, Object error) {
-    if (error is AppFailure) {
-      final byKey = strings.resolveFlatKey(error.messageKey) ?? '';
-      if (byKey.isNotEmpty) return byKey;
-      if ((error.detail ?? '').isNotEmpty) return error.detail!;
-    }
-    return strings(CommonKeys.errorGeneric);
-  }
+  String _failureCopy(UiStrings strings, Object error) =>
+      _failureCopyText(strings, error);
 
   String _stateLabel(UiStrings strings, String state) => switch (state) {
     TranslationReviewState.reviewed => strings(
@@ -491,7 +503,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   }
 
   void _toggleSelect(TranslationReviewItem item) {
-    if (!_isActionable(item)) return;
+    if (!_isBulkSelectable(item)) return;
     setState(() {
       if (!_selectedIds.add(item.id)) {
         _selectedIds.remove(item.id);
@@ -500,7 +512,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   }
 
   void _toggleSelectAll(List<TranslationReviewItem> items) {
-    final selectable = items.where(_isActionable).toList(growable: false);
+    final selectable = items.where(_isBulkSelectable).toList(growable: false);
     setState(() {
       final allSelected =
           selectable.isNotEmpty &&
@@ -711,7 +723,9 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   ) async {
     if (_selectionBusy) return;
     final selected = items
-        .where((item) => _selectedIds.contains(item.id))
+        .where(
+          (item) => _selectedIds.contains(item.id) && _isBulkSelectable(item),
+        )
         .toList(growable: false);
     if (selected.isEmpty) return;
     final uiText = _actionIsUiText;
@@ -1177,21 +1191,30 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       types: types,
     );
 
-    final progressAndFailed = Column(
+    // Jobs slot under the toolbar: the strip reserves its height only while
+    // jobs are active, so the queue shifts exactly once when work starts
+    // and once when the poll finishes it (scroll offset is preserved).
+    final showJobsStrip = (summary?.jobs.active ?? 0) > 0;
+    final failedCount = summary?.jobs.failed ?? 0;
+    final jobsVisible = showJobsStrip || failedCount > 0;
+    final jobsSlot = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _TranslationProgress(
-          strings: strings,
-          lang: active,
-          entityType: effectiveEntity,
-        ),
-        if ((summary?.jobs.failed ?? 0) > 0)
+        if (showJobsStrip)
+          _TranslationProgress(
+            strings: strings,
+            lang: active,
+            entityType: effectiveEntity,
+            languageName: nativeName,
+          ),
+        if (showJobsStrip && failedCount > 0) const SizedBox(height: 12),
+        if (failedCount > 0)
           _FailedJobsNotice(
             strings: strings,
             lang: active,
             entityType: effectiveEntity,
-            count: summary!.jobs.failed,
+            count: failedCount,
           ),
       ],
     );
@@ -1233,7 +1256,9 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           final activeIndex = index < 0 ? 0 : index;
           final item = items[activeIndex];
           final pageStart = _page * _kReviewPageSize + 1;
-          final selectable = items.where(_isActionable).toList(growable: false);
+          final selectable = items
+              .where(_isBulkSelectable)
+              .toList(growable: false);
           final allSelected =
               selectable.isNotEmpty &&
               selectable.every((c) => _selectedIds.contains(c.id));
@@ -1342,11 +1367,11 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            progressAndFailed,
             const SizedBox(height: 16),
             tabBar,
             const SizedBox(height: 16),
             controls,
+            if (jobsVisible) ...[const SizedBox(height: 16), jobsSlot],
             const SizedBox(height: 16),
             Expanded(child: queueBody(true)),
           ],
@@ -1361,11 +1386,11 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            progressAndFailed,
             const SizedBox(height: 16),
             tabBar,
             const SizedBox(height: 16),
             controls,
+            if (jobsVisible) ...[const SizedBox(height: 16), jobsSlot],
             const SizedBox(height: 16),
             queueBody(false),
           ],
@@ -2439,7 +2464,7 @@ class _QueueSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selectable = items.where(_isActionable).toList(growable: false);
+    final selectable = items.where(_isBulkSelectable).toList(growable: false);
     final pager = _QueuePager(
       strings: strings,
       page: page,
@@ -2499,7 +2524,7 @@ class _QueueSurface extends StatelessWidget {
           '${_entityLabel(items[i])} · '
           '${items[i].entityType == interfaceTextScopeType ? items[i].entityId : reviewFieldLabel(items[i].field)}',
       onTap: () => onRowTap(items[i], i),
-      onToggle: _isActionable(items[i]) ? () => onToggle(items[i]) : null,
+      onToggle: _isBulkSelectable(items[i]) ? () => onToggle(items[i]) : null,
     );
 
     final content = bounded
@@ -2898,6 +2923,16 @@ class _ReviewPanelBody extends StatelessWidget {
               ),
           ],
         ),
+        if (item.safetyCritical) ...[
+          const SizedBox(height: 8),
+          Text(
+            strings(PlatformAdminKeys.translationReviewSafetyIndividualReview),
+            style: type.meta.copyWith(
+              color: PtPalette.danger,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
         if (showIdentityHeader) ...[
           const SizedBox(height: 12),
           Text(
@@ -3150,11 +3185,13 @@ class _TranslationProgress extends ConsumerStatefulWidget {
     required this.strings,
     required this.lang,
     required this.entityType,
+    required this.languageName,
   });
 
   final UiStrings strings;
   final String lang;
   final String entityType;
+  final String languageName;
 
   @override
   ConsumerState<_TranslationProgress> createState() =>
@@ -3196,75 +3233,79 @@ class _TranslationProgressState extends ConsumerState<_TranslationProgress> {
 
     final strings = widget.strings;
     final type = context.ptType;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Container(
-        padding: const EdgeInsetsDirectional.all(14),
-        decoration: BoxDecoration(
-          color: PtPalette.accentSoft,
-          borderRadius: BorderRadius.circular(PtShape.control),
-          border: Border.all(color: PtPalette.border),
+
+    Widget stat(UiMessageKey labelKey, int count, {bool danger = false}) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(strings(labelKey), style: type.meta),
+        const SizedBox(width: 6),
+        Text(
+          '$count',
+          style: type.number.copyWith(
+            fontWeight: FontWeight.w700,
+            color: danger ? PtPalette.danger : PtPalette.ink,
+          ),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
+      ],
+    );
+
+    return PtSurface(
+      key: const Key('translation-review-progress'),
+      padding: const EdgeInsetsDirectional.all(14),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.autorenew_rounded,
+                size: 16,
                 color: PtPalette.accent,
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    strings(
-                      PlatformAdminKeys.pageTranslationReviewProgressTitle,
-                    ),
-                    style: type.body.copyWith(fontWeight: FontWeight.w600),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  strings(
+                    PlatformAdminKeys.translationReviewProgressStripTitle,
+                    <String, Object?>{
+                      'language': _isolate(widget.languageName),
+                    },
                   ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(PtShape.pill),
-                    child: LinearProgressIndicator(
-                      value: jobs.fraction,
-                      minHeight: 6,
-                      backgroundColor: PtPalette.track,
-                      color: PtPalette.accent,
-                    ),
-                  ),
-                ],
+                  style: type.body.copyWith(fontWeight: FontWeight.w600),
+                ),
               ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(PtShape.pill),
+            child: LinearProgressIndicator(
+              value: jobs.fraction,
+              minHeight: 6,
+              backgroundColor: PtPalette.track,
+              color: PtPalette.accent,
             ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    strings(
-                      PlatformAdminKeys.pageTranslationReviewProgressCount,
-                      <String, Object?>{'done': jobs.done, 'total': jobs.total},
-                    ),
-                    style: type.meta.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  if (jobs.failed > 0)
-                    Text(
-                      strings(
-                        PlatformAdminKeys.pageTranslationReviewProgressFailed,
-                        <String, Object?>{'count': jobs.failed},
-                      ),
-                      style: type.micro.copyWith(color: PtPalette.danger),
-                    ),
-                ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 16,
+            runSpacing: 8,
+            children: [
+              stat(PlatformAdminKeys.translationReviewJobsQueued, jobs.pending),
+              stat(
+                PlatformAdminKeys.translationReviewJobsRunning,
+                jobs.running,
               ),
-            ),
-          ],
-        ),
+              stat(PlatformAdminKeys.translationReviewJobsDone, jobs.done),
+              stat(
+                PlatformAdminKeys.translationReviewJobsFailed,
+                jobs.failed,
+                danger: true,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -3287,20 +3328,18 @@ class _FailedJobsNotice extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: PtButton(
-          key: const Key('translation-review-failed'),
-          label: strings(
-            PlatformAdminKeys.pageTranslationReviewFailedView,
-            <String, Object?>{'count': count},
-          ),
-          icon: Icons.error_outline_rounded,
-          variant: PtButtonVariant.ghost,
-          onPressed: () => _open(context, ref),
-        ),
+    return PtBanner(
+      key: const Key('translation-review-failed-banner'),
+      tone: PtTone.warning,
+      message: strings(
+        PlatformAdminKeys.translationReviewFailedBanner,
+        <String, Object?>{'count': count},
+      ),
+      action: PtButton(
+        key: const Key('translation-review-failed'),
+        label: strings(PlatformAdminKeys.translationReviewFailedReview),
+        variant: PtButtonVariant.tonal,
+        onPressed: () => _open(context, ref),
       ),
     );
   }
@@ -3329,6 +3368,7 @@ class _FailedJobsNotice extends ConsumerWidget {
     if (retried == null || !context.mounted) return;
     ref.invalidate(translationReviewSummaryProvider);
     ref.invalidate(translationReviewQueueProvider);
+    ref.invalidate(failedTranslationJobsProvider);
     messenger.clearSnackBars();
     messenger.showSnackBar(
       SnackBar(
@@ -3364,10 +3404,33 @@ class _FailedJobsSheetContent extends ConsumerStatefulWidget {
 class _FailedJobsSheetContentState
     extends ConsumerState<_FailedJobsSheetContent> {
   bool _busy = false;
+  String? _error;
+
+  Future<void> _confirmRetry(int count) async {
+    if (_busy) return;
+    final strings = widget.strings;
+    final confirmed = await _showConfirmSheet(
+      context,
+      title: strings(PlatformAdminKeys.translationReviewFailedRetryAll),
+      body: strings(
+        PlatformAdminKeys.translationReviewFailedRetryConfirmBody,
+        <String, Object?>{'count': count},
+      ),
+      confirmLabel: strings(PlatformAdminKeys.translationReviewFailedRetryAll),
+      confirmKey: const Key('failed-jobs-retry-confirm'),
+      cancelLabel: strings(CommonKeys.buttonCancel),
+      closeLabel: strings(CommonKeys.buttonClose),
+    );
+    if (confirmed != true || !mounted) return;
+    await _retry();
+  }
 
   Future<void> _retry() async {
     if (_busy) return;
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
     try {
       final retried = await ref
           .read(platformConfigApiProvider)
@@ -3377,9 +3440,14 @@ class _FailedJobsSheetContentState
           );
       if (!mounted) return;
       Navigator.of(context).pop(retried);
-    } on Object {
+    } on Object catch (error) {
+      // Keep the sheet (and its list) open with the mapped error so the
+      // reviewer can read it and retry again.
       if (!mounted) return;
-      setState(() => _busy = false);
+      setState(() {
+        _busy = false;
+        _error = _failureCopyText(widget.strings, error);
+      });
     }
   }
 
@@ -3392,6 +3460,7 @@ class _FailedJobsSheetContentState
         entityType: widget.entityType,
       )),
     );
+    final failedCount = jobs.asData?.value.length ?? 0;
     return PtSheet(
       title: strings(PlatformAdminKeys.pageTranslationReviewFailedTitle),
       trailing: PtIconButton(
@@ -3462,6 +3531,14 @@ class _FailedJobsSheetContentState
               ),
             ),
             const SizedBox(height: 16),
+            if (_error != null) ...[
+              PtBanner(
+                key: const Key('failed-jobs-error'),
+                tone: PtTone.danger,
+                message: _error!,
+              ),
+              const SizedBox(height: 12),
+            ],
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -3476,11 +3553,13 @@ class _FailedJobsSheetContentState
                 PtButton(
                   key: const Key('failed-jobs-retry'),
                   label: strings(
-                    PlatformAdminKeys.pageTranslationReviewFailedRetry,
+                    PlatformAdminKeys.translationReviewFailedRetryAll,
                   ),
                   icon: Icons.refresh_rounded,
                   busy: _busy,
-                  onPressed: _busy ? null : _retry,
+                  onPressed: _busy || failedCount == 0
+                      ? null
+                      : () => _confirmRetry(failedCount),
                 ),
               ],
             ),

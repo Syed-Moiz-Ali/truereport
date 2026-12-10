@@ -915,6 +915,53 @@ final TranslationReviewSummary fixtureTranslationReviewSummary =
       },
     });
 
+
+/// Summary variant with machine-translation jobs in flight and failures, for
+/// the jobs-strip and failed-jobs banner goldens/tests.
+final TranslationReviewSummary fixtureTranslationReviewSummaryWithJobs =
+    TranslationReviewSummary.fromJson(const <String, dynamic>{
+      'lang': 'ar',
+      'states': <String, dynamic>{
+        'PENDING_REVIEW': 4,
+        'REVIEWED': 410,
+        'STALE': 3,
+      },
+      'safetyCriticalPendingReview': 2,
+      'safetyCriticalBlocked': 0,
+      'targets': 420,
+      'jobs': <String, dynamic>{
+        'pending': 5,
+        'running': 2,
+        'done': 40,
+        'failed': 3,
+      },
+    });
+
+final List<FailedTranslationJob> fixtureFailedTranslationJobs =
+    <FailedTranslationJob>[
+      FailedTranslationJob.fromJson(const <String, dynamic>{
+        'entityType': 'ITEM',
+        'entityId': 'item-9',
+        'field': 'label',
+        'source': 'Mirror adjustment check',
+        'error': 'TRUNCATED',
+      }),
+      FailedTranslationJob.fromJson(const <String, dynamic>{
+        'entityType': 'ITEM',
+        'entityId': 'item-10',
+        'field': 'instruction',
+        'source': 'Rotate the steering wheel lock to lock',
+        'error': 'NO_CHANGE',
+      }),
+      FailedTranslationJob.fromJson(const <String, dynamic>{
+        'entityType': 'CATEGORY',
+        'entityId': 'cat-9',
+        'field': 'nameEn',
+        'source': 'Electrical & Battery',
+        'error': 'RATE_LIMITED',
+      }),
+    ];
+
 /// Provider overrides for all screens in route matrix and baseline shots.
 List<Override> platformScreenOverrides({List<Override> extra = const []}) {
   return platformBaseOverrides(

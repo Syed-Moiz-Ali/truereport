@@ -117,3 +117,13 @@
 | `translationReviewFilters` | `Filters` | `عوامل التصفية` | `Filtros` | `Filtres` |
 | `translationReviewApply` | `Apply` | `تطبيق` | `Aplicar` | `Appliquer` |
 | `translationReviewReset` | `Reset` | `إعادة تعيين` | `Restablecer` | `Réinitialiser` |
+| `translationReviewSafetyIndividualReview` | `Requires individual review` | `يتطلب مراجعة فردية` | `Requiere revisión individual` | `Nécessite un examen individuel` |
+| `translationReviewProgressStripTitle` | `Translating {language}` | `جارٍ ترجمة {language}` | `Traduciendo {language}` | `Traduction de {language} en cours` |
+| `translationReviewJobsQueued` | `Queued` | `في الانتظار` | `En cola` | `En file` |
+| `translationReviewJobsRunning` | `Running` | `قيد التشغيل` | `En ejecución` | `En cours` |
+| `translationReviewJobsDone` | `Done` | `تم` | `Completados` | `Terminés` |
+| `translationReviewJobsFailed` | `Failed` | `فشل` | `Fallidos` | `Échoués` |
+| `translationReviewFailedBanner` | `{count} strings could not be translated` | `{count} سلاسل تعذّرت ترجمتها` | `{count} cadenas no se pudieron traducir` | `{count} chaînes n'ont pas pu être traduites` |
+| `translationReviewFailedReview` | `Review` | `مراجعة` | `Revisar` | `Examiner` |
+| `translationReviewFailedRetryAll` | `Retry all` | `إعادة محاولة الكل` | `Reintentar todo` | `Tout réessayer` |
+| `translationReviewFailedRetryConfirmBody` | `Requeue {count} failed translations? They will be translated again without spending another attempt.` | `إعادة {count} من الترجمات الفاشلة إلى قائمة الانتظار؟ ستُترجم مجدداً دون محاولة إضافية.` | `¿Volver a poner en cola {count} traducciones fallidas? Se traducirán de nuevo sin gastar otro intento.` | `Remettre {count} traductions échouées en file ? Elles seront retraduites sans nouvel essai.` |
