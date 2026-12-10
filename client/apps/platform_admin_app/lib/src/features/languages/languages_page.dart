@@ -174,14 +174,14 @@ class LanguagesPage extends ConsumerWidget {
                         )
                       else
                         _LanguageGrid(
-                          builder: (twoUp, wideFooter) => [
+                          builder: (twoUp, cardInnerWidth) => [
                             for (final lang in targetLanguages)
                               _LanguageCard(
                                 key: ValueKey('language-card-${lang.code}'),
                                 language: lang,
                                 languageStatuses: languageStatuses,
                                 pinFooter: twoUp,
-                                wideFooter: wideFooter,
+                                cardInnerWidth: cardInnerWidth,
                                 onInvalidated: () {
                                   ref.invalidate(platformLanguagesProvider);
                                   ref.invalidate(languageCatalogProvider);
@@ -556,20 +556,20 @@ class _LanguageGrid extends StatelessWidget {
 
   final bool wide;
   final List<Widget> children;
-  final List<Widget> Function(bool twoUp, bool wideFooter)? builder;
+  final List<Widget> Function(bool twoUp, double cardInnerWidth)? builder;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final twoUp = builder != null ? constraints.maxWidth >= 860 : wide;
+        final twoUp = builder != null ? constraints.maxWidth >= 700 : wide;
         final cardPad = context.isPhone ? 32.0 : 40.0;
         final cardWidth = twoUp
             ? (constraints.maxWidth - 16) / 2
             : constraints.maxWidth;
-        final wideFooter = (cardWidth - cardPad) >= 420;
+        final cardInnerWidth = cardWidth - cardPad;
         final items =
-            builder != null ? builder!(twoUp, wideFooter) : children;
+            builder != null ? builder!(twoUp, cardInnerWidth) : children;
         if (!twoUp) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -621,14 +621,14 @@ class _LanguageCard extends ConsumerWidget {
     required this.languageStatuses,
     required this.onInvalidated,
     this.pinFooter = false,
-    this.wideFooter = false,
+    this.cardInnerWidth = 0,
   });
 
   final PlatformLanguage language;
   final List<ReferenceRecord>? languageStatuses;
   final VoidCallback onInvalidated;
   final bool pinFooter;
-  final bool wideFooter;
+  final double cardInnerWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -703,41 +703,20 @@ class _LanguageCard extends ConsumerWidget {
               const SizedBox(width: 8),
               statusPill,
               if (!language.isDefault)
-                PopupMenuButton<String>(
+                PtMenuButton<String>(
                   key: ValueKey('language-menu-${language.code}'),
-                  icon: const Icon(
-                    Icons.more_vert_rounded,
-                    color: PtPalette.muted,
-                  ),
                   tooltip: strings(PlatformAdminKeys.languagesRetireTitle),
-                  color: PtPalette.card,
                   onSelected: (value) {
                     if (value == 'retire') {
                       _retire(context, ref, strings);
                     }
                   },
-                  itemBuilder: (menuContext) => [
-                    PopupMenuItem<String>(
-                      key: ValueKey('retire-${language.code}'),
+                  items: [
+                    PtMenuItem<String>(
+                      itemKey: ValueKey('retire-${language.code}'),
                       value: 'retire',
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.archive_outlined,
-                            size: 18,
-                            color: PtPalette.danger,
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            strings(PlatformAdminKeys.languagesRetireTitle),
-                            style: type.body.copyWith(
-                              color: PtPalette.danger,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
+                      label: strings(PlatformAdminKeys.languagesRetireTitle),
+                      danger: true,
                     ),
                   ],
                 ),
@@ -792,7 +771,7 @@ class _LanguageCard extends ConsumerWidget {
             const SizedBox(height: 14),
             _LanguageCardFooter(
               languageCode: language.code,
-              wideFooter: wideFooter,
+              cardInnerWidth: cardInnerWidth,
               reviewLabel: strings(PlatformAdminKeys.languagesReviewAction),
               appsLabel: strings(PlatformAdminKeys.pageLanguagesAppsOpen),
               coverageLabel: strings(
@@ -1043,31 +1022,37 @@ class _ReadinessMeterBlock extends StatelessWidget {
     final pct = readiness.readinessPercent.clamp(0, 100);
     final fillColor = pct >= 100 ? PtPalette.accent : PtPalette.warning;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            '$pct%',
-            style: type.hero.copyWith(
-              color: pct >= 100 ? PtPalette.accent : PtPalette.ink,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '$pct%',
+                style: type.hero.copyWith(
+                  color: pct >= 100 ? PtPalette.accent : PtPalette.ink,
+                ),
+              ),
             ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(PtShape.pill),
-          child: SizedBox(
-            height: 8,
-            child: LinearProgressIndicator(
-              value: pct / 100.0,
-              backgroundColor: PtPalette.track,
-              valueColor: AlwaysStoppedAnimation<Color>(fillColor),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(PtShape.pill),
+              child: SizedBox(
+                height: 8,
+                child: LinearProgressIndicator(
+                  value: pct / 100.0,
+                  backgroundColor: PtPalette.track,
+                  valueColor: AlwaysStoppedAnimation<Color>(fillColor),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -1336,7 +1321,7 @@ class _LanguagesLoadingSkeleton extends StatelessWidget {
 class _LanguageCardFooter extends StatelessWidget {
   const _LanguageCardFooter({
     required this.languageCode,
-    required this.wideFooter,
+    required this.cardInnerWidth,
     required this.reviewLabel,
     required this.appsLabel,
     required this.coverageLabel,
@@ -1347,7 +1332,7 @@ class _LanguageCardFooter extends StatelessWidget {
   });
 
   final String languageCode;
-  final bool wideFooter;
+  final double cardInnerWidth;
   final String reviewLabel;
   final String appsLabel;
   final String coverageLabel;
@@ -1356,40 +1341,56 @@ class _LanguageCardFooter extends StatelessWidget {
   final VoidCallback onApps;
   final VoidCallback? onCoverageDetails;
 
+  double _measureButtonWidth(BuildContext context, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: context.ptType.body.copyWith(fontWeight: FontWeight.w600),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    // 18 icon + 8 gap + text + 36 horizontal padding + 4 border/safety.
+    return painter.width + 66.0;
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (wideFooter) {
+    final rowWidth =
+        _measureButtonWidth(context, reviewLabel) +
+        8.0 +
+        _measureButtonWidth(context, appsLabel) +
+        (hasContentDetails
+            ? 8.0 + _measureButtonWidth(context, coverageLabel)
+            : 0.0);
+
+    if (rowWidth <= cardInnerWidth) {
       return Row(
         children: [
-          Flexible(
-            child: PtButton(
-              key: ValueKey('review-$languageCode'),
-              label: reviewLabel,
-              icon: Icons.rate_review_outlined,
-              variant: PtButtonVariant.tonal,
-              onPressed: onReview,
-            ),
+          PtButton(
+            key: ValueKey('review-$languageCode'),
+            label: reviewLabel,
+            icon: Icons.rate_review_outlined,
+            variant: PtButtonVariant.tonal,
+            onPressed: onReview,
           ),
           const SizedBox(width: 8),
-          Flexible(
-            child: PtButton(
-              key: ValueKey('language-apps-$languageCode'),
-              label: appsLabel,
-              icon: Icons.apps_rounded,
-              variant: PtButtonVariant.ghost,
-              onPressed: onApps,
-            ),
+          PtButton(
+            key: ValueKey('language-apps-$languageCode'),
+            label: appsLabel,
+            icon: Icons.apps_rounded,
+            variant: PtButtonVariant.ghost,
+            onPressed: onApps,
           ),
           if (hasContentDetails) ...[
             const SizedBox(width: 8),
-            Flexible(
-              child: PtButton(
-                key: ValueKey('language-coverage-$languageCode'),
-                label: coverageLabel,
-                icon: Icons.analytics_outlined,
-                variant: PtButtonVariant.ghost,
-                onPressed: onCoverageDetails,
-              ),
+            PtButton(
+              key: ValueKey('language-coverage-$languageCode'),
+              label: coverageLabel,
+              icon: Icons.analytics_outlined,
+              variant: PtButtonVariant.ghost,
+              onPressed: onCoverageDetails,
             ),
           ],
         ],

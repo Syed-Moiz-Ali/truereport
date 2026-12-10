@@ -350,7 +350,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('language-source-strip')),
-          matching: find.byType(PopupMenuButton<String>),
+          matching: find.byType(PtMenuButton<String>),
         ),
         findsNothing,
       );
@@ -440,7 +440,7 @@ void main() {
   );
 
   testWidgets(
-    'at 1024 each card footer is a single row with all three actions aligned',
+    'at 1024 cards are 2-up and at 1440 no footer action label is ellipsized',
     (tester) async {
       await pumpShot(
         tester,
@@ -450,16 +450,45 @@ void main() {
         child: const LanguagesPage(),
       );
 
-      final reviewRect = tester.getRect(find.byKey(const ValueKey('review-ar')));
-      final appsRect = tester.getRect(
-        find.byKey(const ValueKey('language-apps-ar')),
+      final arCard = tester.getRect(
+        find.byKey(const ValueKey('language-card-ar')),
       );
-      final coverageRect = tester.getRect(
-        find.byKey(const ValueKey('language-coverage-ar')),
+      final esCard = tester.getRect(
+        find.byKey(const ValueKey('language-card-es')),
+      );
+      expect((arCard.top - esCard.top).abs(), lessThan(1.0));
+      expect(arCard.left, lessThan(esCard.left));
+
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
       );
 
-      expect((reviewRect.center.dy - appsRect.center.dy).abs(), lessThan(1.0));
-      expect((appsRect.center.dy - coverageRect.center.dy).abs(), lessThan(1.0));
+      for (final key in const [
+        ValueKey('review-ar'),
+        ValueKey('language-apps-ar'),
+        ValueKey('language-coverage-ar'),
+      ]) {
+        final textFinder = find.descendant(
+          of: find.byKey(key),
+          matching: find.byType(Text),
+        );
+        final textWidget = tester.widget<Text>(textFinder);
+        final textBox = tester.renderObject<RenderBox>(textFinder);
+        final painter = TextPainter(
+          text: TextSpan(text: textWidget.data, style: textWidget.style),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout();
+        expect(
+          painter.width,
+          lessThanOrEqualTo(textBox.size.width + 0.5),
+          reason: 'Action label "${textWidget.data}" was ellipsized at 1440',
+        );
+      }
     },
   );
 

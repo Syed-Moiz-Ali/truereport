@@ -1113,3 +1113,103 @@ class PtFloatingAction extends StatelessWidget {
     );
   }
 }
+
+/// One action inside [PtMenuButton].
+class PtMenuItem<T> {
+  const PtMenuItem({
+    required this.value,
+    required this.label,
+    this.itemKey,
+    this.icon,
+    this.danger = false,
+  });
+
+  final T value;
+  final String label;
+  final Key? itemKey;
+  final IconData? icon;
+  final bool danger;
+}
+
+/// Styled overflow menu anchored to a `⋯` trigger (`44x44`, surface white,
+/// radius `12`, soft shadow, `44` px items, no black focus outline).
+class PtMenuButton<T> extends StatelessWidget {
+  const PtMenuButton({
+    required this.items,
+    required this.onSelected,
+    this.tooltip,
+    super.key,
+  });
+
+  final List<PtMenuItem<T>> items;
+  final ValueChanged<T> onSelected;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Theme(
+      data: Theme.of(context).copyWith(
+        focusColor: Colors.transparent,
+        hoverColor: PtPalette.sunken,
+        splashColor: PtPalette.sunken,
+        highlightColor: Colors.transparent,
+      ),
+      child: PopupMenuButton<T>(
+        tooltip: tooltip ?? '',
+        onSelected: onSelected,
+        color: PtPalette.card,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: PtPalette.ink.withValues(alpha: 0.14),
+        padding: EdgeInsets.zero,
+        menuPadding: const EdgeInsets.symmetric(vertical: 4),
+        constraints: const BoxConstraints(minWidth: 180),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: const BorderSide(color: PtPalette.border),
+        ),
+        itemBuilder: (menuContext) => [
+          for (final item in items)
+            PopupMenuItem<T>(
+              key: item.itemKey,
+              value: item.value,
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (item.icon != null) ...[
+                    Icon(
+                      item.icon,
+                      size: 18,
+                      color: item.danger ? PtPalette.danger : PtPalette.muted,
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Text(
+                    item.label,
+                    style: type.body.copyWith(
+                      color: item.danger ? PtPalette.danger : PtPalette.ink,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        child: const SizedBox(
+          width: 44,
+          height: 44,
+          child: Center(
+            child: Icon(
+              Icons.more_horiz_rounded,
+              size: 20,
+              color: PtPalette.muted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
