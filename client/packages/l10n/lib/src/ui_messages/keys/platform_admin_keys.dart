@@ -3688,4 +3688,7 @@ abstract final class PlatformAdminKeys {
   static const profileSignOutConfirmBody = UiMessageKey.platformAdmin(
     'profileSignOutConfirmBody',
   );
+  static const languagesOpenReviewDesk = UiMessageKey.platformAdmin(
+    'languagesOpenReviewDesk',
+  );
 }

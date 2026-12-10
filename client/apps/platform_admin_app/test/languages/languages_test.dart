@@ -18,36 +18,37 @@ import '../support/shot.dart';
 
 final Map<String, String> w7aTestMessages = <String, String>{
   ...platformShellMessages,
-  'section.languages.coverage': 'Languages',
-  'page.languages.coverage': 'Manage languages and translation readiness',
-  'page.translationReview.title': 'Open review desk',
+  'section.languages.coverage': 'Languages & Coverage',
+  'page.languages.coverage': 'Translation coverage',
+  'languagesOpenReviewDesk': 'Open review desk',
   'languages.add.button': 'Add language',
-  'languages.add.search': 'Search language catalog',
-  'languages.add.searchHint': 'Search by name or code',
-  'languages.add.searchEmpty': 'No matching languages found',
+  'languages.add.search': 'Search languages',
+  'languages.add.searchHint': 'Type a language name or code',
+  'languages.add.searchEmpty': 'No languages match your search.',
   'languages.add.submit': 'Add language',
-  'languages.add.toastReady': 'Language added',
-  'languages.add.error.exists': 'This language already exists in the registry.',
-  'languages.sourceLanguage':
-      'Source language — all other languages translate from this.',
-  'page.languages.sourceDefault': 'Source',
-  'page.languages.card.interfaceText': 'UI messages',
+  'languages.add.toast.ready':
+      'Language ready. Add translations to complete setup.',
+  'languages.add.error.exists': 'This language is already live. Open it from the list to manage its translations.',
+  'languages.sourceLanguage': 'Source language for content translations.',
+  'page.languages.sourceDefault': 'Default',
+  'page.languages.card.interfaceText': 'Interface text',
   'page.languages.card.content': 'Content',
-  'page.languages.apps.open': 'App coverage',
-  'page.languages.apps.title': 'App coverage',
-  'page.languages.apps.count': '{translated} / {total}',
-  'page.languages.apps.common': 'Shared',
-  'page.languages.apps.platformAdmin': 'Platform Admin',
-  'page.languages.apps.workshopAdmin': 'Workshop Admin',
-  'page.languages.apps.technician': 'Technician',
-  'page.languages.apps.noCatalog': 'Catalog file not shipped yet',
-  'languages.retire.action': 'Retire',
-  'languages.retire.title': 'Retire language',
-  'languages.retire.body':
-      'Retiring hides this language from apps without deleting translations.',
-  'languages.retire.confirm': 'Retire',
-  'languages.retire.toast': 'Language retired',
-  'languages.card.noContent': 'No readiness data yet',
+  'page.languages.apps.open': 'By app',
+  'page.languages.apps.title': 'Interface text by app',
+  'page.languages.apps.count': '{translated} of {total}',
+  'page.languages.app.common': 'Shared',
+  'page.languages.app.platformAdmin': 'Admin console',
+  'page.languages.app.workshopAdmin': 'Workshop admin',
+  'page.languages.app.technician': 'Technician app',
+  'page.languages.apps.noCatalog':
+      'No catalog yet — this app falls back to English',
+  'languages.retire.action': 'Retire language',
+  'languages.retire.title': 'Retire this language?',
+  'languages.retire.body': 'Translations and reports are kept. The language is hidden from selection and can be added again later.',
+  'languages.retire.confirm': 'Retire language',
+  'languages.retire.toast': 'Language retired.',
+  'languages.card.noContent':
+      'No content translations yet. Use Content review to generate them.',
   'label.direction.ltr': 'LTR',
   'label.direction.rtl': 'RTL',
   'status.language.live': 'Live',
@@ -67,13 +68,12 @@ final Map<String, String> w7aTestMessages = <String, String>{
   'languagesCoverageDetails': 'Coverage details',
   'languagesReviewAction': 'Review translations',
   'languagesEmptyTargetTitle': 'No target languages yet',
-  'languagesEmptyTargetBody':
-      'Add a language from the catalog to start translating.',
-  'common.state.error': 'Could not load data',
-  'common.status.unhealthy': 'Could not load languages',
-  'common.button.retry': 'Retry',
-  'common.button.close': 'Close',
-  'common.button.cancel': 'Cancel',
+  'languagesEmptyTargetBody': 'Add a language from the catalog to start translating UI messages and content.',
+  'state.error': 'Something went wrong',
+  'status.unhealthy': 'Issues found',
+  'button.retry': 'Retry',
+  'button.close': 'Close',
+  'button.cancel': 'Cancel',
 };
 
 final List<PlatformLanguage> w7aLanguagesFixture = <PlatformLanguage>[
@@ -357,7 +357,7 @@ void main() {
         child: const LanguagesPage(),
       );
 
-      expect(find.text('Languages'), findsWidgets);
+      expect(find.text('Languages & Coverage'), findsWidgets);
       expect(find.text('3 languages · 2 live · 1 translating'), findsOneWidget);
       expect(find.text('98%'), findsOneWidget); // avg(96, 100)
       expect(find.text('828 / 840'), findsOneWidget);
@@ -373,7 +373,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.text('Source language — all other languages translate from this.'),
+        find.text('Source language for content translations.'),
         findsOneWidget,
       );
       expect(find.widgetWithText(PtButton, 'Retire'), findsNothing);
@@ -577,7 +577,7 @@ void main() {
 
       expect(find.byKey(const Key('add-language-error')), findsOneWidget);
       expect(
-        find.text('This language already exists in the registry.'),
+        find.text('This language is already live. Open it from the list to manage its translations.'),
         findsOneWidget,
       );
       expect(find.text('Add Français'), findsOneWidget);
@@ -601,9 +601,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('language-apps-ar')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Platform Admin'), findsOneWidget);
-      expect(find.text('180 / 185'), findsOneWidget);
-      expect(find.text('Catalog file not shipped yet'), findsOneWidget);
+      expect(find.text('Admin console'), findsOneWidget);
+      expect(find.text('180 of 185'), findsOneWidget);
+      expect(find.text('No catalog yet — this app falls back to English'), findsOneWidget);
 
       // Coverage details ghost button opens per-namespace sheet.
       await pumpShot(

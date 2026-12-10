@@ -616,7 +616,7 @@ class _AdministrationCard extends ConsumerWidget {
         _NavRow(
           navKey: const Key('profile-nav-translations'),
           icon: Icons.rate_review_outlined,
-          title: strings(PlatformAdminKeys.settingsTranslationReviewTitle),
+          title: strings(PlatformAdminKeys.translationReviewDeskTitle),
           route: '/configuration/translations',
           onNavigate: onNavigate,
         ),

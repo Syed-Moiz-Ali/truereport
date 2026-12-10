@@ -114,7 +114,7 @@ class LanguagesPage extends ConsumerWidget {
                       subtitle: subtitle,
                       wide: wide,
                       reviewLabel: strings(
-                        PlatformAdminKeys.pageTranslationReviewTitle,
+                        PlatformAdminKeys.languagesOpenReviewDesk,
                       ),
                       addLabel: strings(PlatformAdminKeys.languagesAddButton),
                       onReview: () => context.go('/configuration/translations'),
@@ -1394,12 +1394,15 @@ class _LanguageCardFooter extends StatelessWidget {
     // widths (e.g. 1024 px viewports, two-up cards) each ghost would only
     // get half the card, which truncates "App coverage" / "Coverage
     // details". Only keep the side-by-side ghosts when both measured
-    // widths (icon + gap + padding, at the active text scale) fit.
+    // widths (icon + gap + padding, at the active text scale) fit, and
+    // share the row in proportion to those measured widths — equal halves
+    // starve the longer label even when the pair fits in sum.
+    final appsWidth = _measureButtonWidth(context, appsLabel);
+    final coverageWidth = hasContentDetails
+        ? _measureButtonWidth(context, coverageLabel)
+        : 0.0;
     final ghostRowWidth =
-        _measureButtonWidth(context, appsLabel) +
-        (hasContentDetails
-            ? 8.0 + _measureButtonWidth(context, coverageLabel)
-            : 0.0);
+        appsWidth + (hasContentDetails ? 8.0 + coverageWidth : 0.0);
 
     if (ghostRowWidth <= cardInnerWidth) {
       return Column(
@@ -1415,7 +1418,8 @@ class _LanguageCardFooter extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(
+              Flexible(
+                flex: appsWidth.round().clamp(1, 100000),
                 child: PtButton(
                   key: ValueKey('language-apps-$languageCode'),
                   label: appsLabel,
@@ -1426,7 +1430,8 @@ class _LanguageCardFooter extends StatelessWidget {
               ),
               if (hasContentDetails) ...[
                 const SizedBox(width: 8),
-                Expanded(
+                Flexible(
+                  flex: coverageWidth.round().clamp(1, 100000),
                   child: PtButton(
                     key: ValueKey('language-coverage-$languageCode'),
                     label: coverageLabel,

@@ -20,7 +20,7 @@ final Map<String, String> w8aTestMessages = <String, String>{
   'button.close': 'Close',
   'button.retry': 'Retry',
   'button.save': 'Save',
-  'state.error': 'Could not load data',
+  'state.error': 'Something went wrong',
   'status.healthy': 'Healthy',
   'page.profile.title': 'Profile',
   'page.profile.account': 'Account',
@@ -33,7 +33,7 @@ final Map<String, String> w8aTestMessages = <String, String>{
   'page.profile.field.password': 'Password',
   'page.profile.field.language': 'Interface language',
   'page.profile.field.direction': 'Text direction',
-  'page.profile.passwordMasked': '••••••••••',
+  'page.profile.passwordMasked': '••••••••',
   'page.profile.changePassword': 'Change',
   'page.profile.direction.ltr': 'Left to right',
   'page.profile.direction.rtl': 'Right to left',
@@ -56,18 +56,18 @@ final Map<String, String> w8aTestMessages = <String, String>{
       'The current password is not correct.',
   'page.profile.password.unchanged':
       'Choose a password you have not used before.',
-  'section.languages.coverage': 'Languages',
+  'section.languages.coverage': 'Languages & Coverage',
   'settings.translationReview.title': 'Content review',
-  'settings.audit.title': 'Audit log',
-  'settings.audit.eventsCount': '{count} events',
-  'settings.audit.eventsCountCapped': '{count}+ events',
-  'settings.audit.noEvents': 'No events',
-  'settings.maintenance.title': 'Starter content',
+  'settings.audit.title': 'Audit & Compliance',
+  'settings.audit.eventsCount': '{count} audit events',
+  'settings.audit.eventsCountCapped': '{count}+ audit events',
+  'settings.audit.noEvents': 'No audit events yet.',
+  'settings.maintenance.title': 'Developer / Maintenance',
   'settings.maintenance.body': 'Load or reset the default checklist seed data. Report history is not affected.',
   'tab.checklist.optionSets': 'Option sets',
   'page.health.title': 'Configuration health',
-  'reference.transitionsTitle': 'Transition rules',
-  'button.seed.loadDefault': 'Load starter content',
+  'reference.transitionsTitle': 'Transitions',
+  'button.seed.loadDefault': 'Load default checklist',
   'dialog.seed.confirm':
       'Load the default checklist now? Existing records are kept and skipped.',
   'toast.seed.success': 'Seed completed: {created} created, {skipped} skipped',
@@ -214,7 +214,7 @@ void main() {
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Role'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
-    expect(find.text('••••••••••'), findsOneWidget);
+    expect(find.text('••••••••'), findsOneWidget);
     expect(find.byKey(const Key('profile-change-password')), findsOneWidget);
     expect(find.byKey(const Key('profile-sign-out')), findsOneWidget);
     // No page-level primary / floating pill on a list screen.
@@ -321,10 +321,10 @@ void main() {
 
     expect(find.text('2 live · 0 in setup'), findsOneWidget);
     expect(find.text('English · العربية'), findsOneWidget);
-    expect(find.text('1 events'), findsOneWidget);
+    expect(find.text('1 audit events'), findsOneWidget);
     expect(find.textContaining('Workshop created'), findsOneWidget);
     expect(find.text('Healthy'), findsOneWidget);
-    expect(find.text('Transition rules'), findsNothing);
+    expect(find.text('Transitions'), findsNothing);
   });
 
   testWidgets(
@@ -351,7 +351,7 @@ void main() {
 
       expect(find.text('1 issue'), findsOneWidget);
       expect(find.text('Broken thing'), findsOneWidget);
-      expect(find.text('Transition rules'), findsOneWidget);
+      expect(find.text('Transitions'), findsOneWidget);
     },
   );
 
@@ -366,7 +366,7 @@ void main() {
     expect(find.byKey(const Key('profile-nav-languages')), findsOneWidget);
     expect(find.textContaining('live ·'), findsNothing);
     // Other rows still render their chips.
-    expect(find.text('1 events'), findsOneWidget);
+    expect(find.text('1 audit events'), findsOneWidget);
   });
 
   testWidgets('seed confirm calls the API and toasts created/skipped', (
