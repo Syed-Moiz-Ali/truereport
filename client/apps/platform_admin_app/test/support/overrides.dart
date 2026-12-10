@@ -22,11 +22,31 @@ class TestPlatformAuthController extends AuthController {
 
   final Session? _session;
 
+  final List<({String currentPassword, String newPassword})>
+  changePasswordCalls = <({String currentPassword, String newPassword})>[];
+
+  Object? changePasswordError;
+  int signOutCalls = 0;
+
   @override
   Future<Session?> build() async => _session;
 
   @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    changePasswordCalls.add((
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    ));
+    final error = changePasswordError;
+    if (error != null) throw error;
+  }
+
+  @override
   Future<void> signOut() async {
+    signOutCalls++;
     state = const AsyncValue<Session?>.data(null);
   }
 }
@@ -307,12 +327,13 @@ const Map<String, String> platformShellMessages = <String, String>{
 
 List<Override> platformBaseOverrides({
   Session? session = fixturePlatformSession,
+  TestPlatformAuthController? authController,
   Map<String, String>? messages,
   List<Override> extra = const <Override>[],
 }) {
   return <Override>[
     authControllerProvider.overrideWith(
-      () => TestPlatformAuthController(session),
+      () => authController ?? TestPlatformAuthController(session),
     ),
     uiStringsProvider.overrideWithValue(
       messages == null

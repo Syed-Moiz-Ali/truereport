@@ -12,7 +12,6 @@ const Map<String, int> rawColorAllowlist = <String, int>{
   'lib/src/components/platform_shell_sheets.dart': 1,
   'lib/src/features/checklist/catalog/catalog_ui.dart': 8,
   'lib/src/features/reference/reference_rows.dart': 1,
-  'lib/src/features/settings/settings_tokens.dart': 20,
   'lib/src/platform_theme.dart': 11,
 };
 

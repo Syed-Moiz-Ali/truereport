@@ -17,7 +17,7 @@ import 'features/master_library/categories_screen.dart';
 import 'features/master_library/option_sets_page.dart';
 import 'features/reference/reference_transitions_screen.dart';
 import 'features/governance/config_health_page.dart';
-import 'features/settings/platform_profile_screen.dart';
+import 'features/profile/profile_page.dart';
 import 'features/templates/template_builder_page.dart';
 import 'features/templates/templates_page.dart';
 import 'features/workshops/workshop_record_page.dart';
@@ -193,7 +193,7 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/profile',
-      builder: (context, state) => const PlatformProfileScreen(),
+      builder: (context, state) => const ProfilePage(),
     ),
     GoRoute(
       path: '/profile/languages',

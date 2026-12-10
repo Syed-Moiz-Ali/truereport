@@ -15,7 +15,7 @@ import 'package:platform_admin_app/src/features/master_library/item_create_page.
 import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
 import 'package:platform_admin_app/src/features/master_library/master_library_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/option_sets_page.dart';
-import 'package:platform_admin_app/src/features/settings/platform_profile_screen.dart';
+import 'package:platform_admin_app/src/features/profile/profile_page.dart';
 import 'package:platform_admin_app/src/features/templates/template_builder_page.dart';
 import 'package:platform_admin_app/src/features/templates/templates_page.dart';
 import 'package:platform_admin_app/src/features/workshops/workshop_record_page.dart';
@@ -95,7 +95,7 @@ void main() {
       '/checklist/health': find.byType(ConfigHealthPage),
       '/configuration/translations': find.byType(TranslationReviewPage),
       '/reports/document-types': find.byType(DocumentTypesPage),
-      '/profile': find.byType(PlatformProfileScreen),
+      '/profile': find.byType(ProfilePage),
       '/profile/languages': find.byType(LanguagesPage),
       '/audit-log': find.byType(AuditLogScreen),
       '/no-such-route-404': find.text('404'),
@@ -121,6 +121,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(router.routeInformationProvider.value.uri.path, '/profile');
-    expect(find.byType(PlatformProfileScreen), findsOneWidget);
+    expect(find.byType(ProfilePage), findsOneWidget);
   });
 }

@@ -3685,4 +3685,7 @@ abstract final class PlatformAdminKeys {
   );
   static const translationReviewFailedRetryConfirmBody =
       UiMessageKey.platformAdmin('translationReviewFailedRetryConfirmBody');
+  static const profileSignOutConfirmBody = UiMessageKey.platformAdmin(
+    'profileSignOutConfirmBody',
+  );
 }
