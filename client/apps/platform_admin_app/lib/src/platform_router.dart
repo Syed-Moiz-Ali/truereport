@@ -14,7 +14,7 @@ import 'features/master_library/item_create_page.dart';
 import 'features/master_library/item_edit_page.dart';
 import 'features/master_library/master_library_screen.dart';
 import 'features/master_library/categories_screen.dart';
-import 'features/master_library/option_sets_screen.dart';
+import 'features/master_library/option_sets_page.dart';
 import 'features/reference/reference_transitions_screen.dart';
 import 'features/governance/config_health_screen.dart';
 import 'features/settings/platform_profile_screen.dart';
@@ -126,8 +126,11 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/checklist/option-sets',
-      builder: (context, state) =>
-          OptionSetsScreen(initialTab: state.uri.queryParameters['tab']),
+      builder: (context, state) => OptionSetsPage(
+        initialTab: state.uri.queryParameters['tab'],
+        initialSetId: state.uri.queryParameters['set'],
+        initialQuery: state.uri.queryParameters['q'] ?? '',
+      ),
     ),
     GoRoute(
       path: '/checklist/templates',

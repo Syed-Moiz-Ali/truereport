@@ -122,4 +122,10 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 - **No typed band labels**: Band rows and `_MeasurementBandEditorSheet` derive `label` automatically from `(direction, minValue, maxValue, unitCode)` via `deriveBandLabel`. Saving bands writes both `replaceMeasurementBands` and the composed `standardSpec` via `saveMetadata`.
 - **Selectable fields & validation**: Only `NUMBER` fields with a `unitSetCode` (plus the `MEASUREMENT` default) are selectable. Validation enforces required unit, `min <= max`, and no self-overlap within `(fieldCode, direction)`, focusing the first invalid control.
 
+## 15. Option Sets (`OptionSetsPage`, `/checklist/option-sets`)
+- **Three taxonomy tabs**: Secondary `PtTabBar` switches between Checklist (`isChecklistCatalog`), Statuses (`isStatusCatalog`), and Enums (`isEnumCatalog`) with counts, persisted via `?tab=` (`context.replace`), alongside search (`?q=`) and selected set (`?set=`).
+- **Master-detail & phone sheet**: Desktop (`>= 1024`) shows the left sets list (`360`) and right values pane. Phone (`< 1024`) shows the sets list with a floating `"Add set"` `PtFloatingAction`; tapping a set opens a full-height `PtSheet` with its values and a Back action.
+- **Code rules**: Custom set/value codes are auto-slugged (`A-Z0-9_`, read-only) from the authored EN name/label — never typed directly. Backend-defined sets (`codeLocked` or `SEVERITY` / `UNIT` / `YES_NO`) lock code edits, hide add/retire value actions, and show the backend-defined badge and info banner.
+
+
 

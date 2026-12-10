@@ -14,7 +14,7 @@ import 'package:platform_admin_app/src/features/master_library/categories_screen
 import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
 import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
 import 'package:platform_admin_app/src/features/master_library/master_library_screen.dart';
-import 'package:platform_admin_app/src/features/master_library/option_sets_screen.dart';
+import 'package:platform_admin_app/src/features/master_library/option_sets_page.dart';
 import 'package:platform_admin_app/src/features/settings/platform_profile_screen.dart';
 import 'package:platform_admin_app/src/features/templates/template_builder_screen.dart';
 import 'package:platform_admin_app/src/features/templates/templates_screen.dart';
@@ -89,7 +89,7 @@ void main() {
       '/checklist/items/new': find.byType(ItemCreatePage),
       '/checklist/items/item-1/edit': find.byType(ItemEditPage),
       '/checklist/categories': find.byType(CategoriesScreen),
-      '/checklist/option-sets': find.byType(OptionSetsScreen),
+      '/checklist/option-sets': find.byType(OptionSetsPage),
       '/checklist/templates': find.byType(TemplatesScreen),
       '/checklist/templates/tpl-1': find.byType(TemplateBuilderScreen),
       '/checklist/health': find.byType(ConfigHealthScreen),
