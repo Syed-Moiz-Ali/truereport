@@ -3607,4 +3607,7 @@ abstract final class PlatformAdminKeys {
   static const languagesCoverageDetails = UiMessageKey.platformAdmin(
     'languagesCoverageDetails',
   );
+  static const languagesReviewAction = UiMessageKey.platformAdmin(
+    'languagesReviewAction',
+  );
 }

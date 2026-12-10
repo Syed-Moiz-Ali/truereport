@@ -174,13 +174,14 @@ class LanguagesPage extends ConsumerWidget {
                         )
                       else
                         _LanguageGrid(
-                          wide: wide,
-                          children: [
+                          builder: (twoUp, wideFooter) => [
                             for (final lang in targetLanguages)
                               _LanguageCard(
                                 key: ValueKey('language-card-${lang.code}'),
                                 language: lang,
                                 languageStatuses: languageStatuses,
+                                pinFooter: twoUp,
+                                wideFooter: wideFooter,
                                 onInvalidated: () {
                                   ref.invalidate(platformLanguagesProvider);
                                   ref.invalidate(languageCatalogProvider);
@@ -396,7 +397,8 @@ class _CoverageSummaryBand extends ConsumerWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-          if (largeText || constraints.maxWidth < 340) {
+          final screenWidth = MediaQuery.sizeOf(context).width;
+          if (screenWidth < 340 || constraints.maxWidth < 300) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -411,7 +413,7 @@ class _CoverageSummaryBand extends ConsumerWidget {
               ],
             );
           }
-          if (wide || constraints.maxWidth >= 680) {
+          if (!largeText && (wide || constraints.maxWidth >= 680)) {
             return Row(
               children: [
                 for (var i = 0; i < stats.length; i++) ...[
@@ -546,51 +548,68 @@ class _SourceLanguageStrip extends ConsumerWidget {
 }
 
 class _LanguageGrid extends StatelessWidget {
-  const _LanguageGrid({required this.wide, required this.children});
+  const _LanguageGrid({
+    this.wide = false,
+    this.children = const <Widget>[],
+    this.builder,
+  });
 
   final bool wide;
   final List<Widget> children;
+  final List<Widget> Function(bool twoUp, bool wideFooter)? builder;
 
   @override
   Widget build(BuildContext context) {
-    if (!wide) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(height: 16),
-            children[i],
-          ],
-        ],
-      );
-    }
-    final rows = <List<Widget>>[];
-    for (var i = 0; i < children.length; i += 2) {
-      rows.add(
-        children.sublist(i, i + 2 > children.length ? children.length : i + 2),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var r = 0; r < rows.length; r++) ...[
-          if (r > 0) const SizedBox(height: 16),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: rows[r][0]),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: rows[r].length > 1
-                      ? rows[r][1]
-                      : const SizedBox.shrink(),
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final twoUp = builder != null ? constraints.maxWidth >= 860 : wide;
+        final cardPad = context.isPhone ? 32.0 : 40.0;
+        final cardWidth = twoUp
+            ? (constraints.maxWidth - 16) / 2
+            : constraints.maxWidth;
+        final wideFooter = (cardWidth - cardPad) >= 420;
+        final items =
+            builder != null ? builder!(twoUp, wideFooter) : children;
+        if (!twoUp) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) const SizedBox(height: 16),
+                items[i],
               ],
-            ),
-          ),
-        ],
-      ],
+            ],
+          );
+        }
+        final rows = <List<Widget>>[];
+        for (var i = 0; i < items.length; i += 2) {
+          rows.add(
+            items.sublist(i, i + 2 > items.length ? items.length : i + 2),
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var r = 0; r < rows.length; r++) ...[
+              if (r > 0) const SizedBox(height: 16),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: rows[r][0]),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: rows[r].length > 1
+                          ? rows[r][1]
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -601,11 +620,15 @@ class _LanguageCard extends ConsumerWidget {
     required this.language,
     required this.languageStatuses,
     required this.onInvalidated,
+    this.pinFooter = false,
+    this.wideFooter = false,
   });
 
   final PlatformLanguage language;
   final List<ReferenceRecord>? languageStatuses;
   final VoidCallback onInvalidated;
+  final bool pinFooter;
+  final bool wideFooter;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -623,9 +646,17 @@ class _LanguageCard extends ConsumerWidget {
       languageStatuses,
     );
 
-    return PtSurface(
+    return Container(
+      decoration: BoxDecoration(
+        color: PtPalette.card,
+        border: Border.all(color: PtPalette.border),
+        borderRadius: BorderRadius.circular(PtShape.card),
+        boxShadow: PtPalette.lift1,
+      ),
+      padding: EdgeInsetsDirectional.all(context.isPhone ? 16 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: pinFooter ? MainAxisSize.max : MainAxisSize.min,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,21 +695,52 @@ class _LanguageCard extends ConsumerWidget {
                           tone: PtTone.neutral,
                           showDot: false,
                         ),
-                        if (language.isDefault)
-                          PtPill(
-                            label: strings(
-                              PlatformAdminKeys.pageLanguagesSourceDefault,
-                            ),
-                            tone: PtTone.info,
-                            showDot: false,
-                          ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               statusPill,
+              if (!language.isDefault)
+                PopupMenuButton<String>(
+                  key: ValueKey('language-menu-${language.code}'),
+                  icon: const Icon(
+                    Icons.more_vert_rounded,
+                    color: PtPalette.muted,
+                  ),
+                  tooltip: strings(PlatformAdminKeys.languagesRetireTitle),
+                  color: PtPalette.card,
+                  onSelected: (value) {
+                    if (value == 'retire') {
+                      _retire(context, ref, strings);
+                    }
+                  },
+                  itemBuilder: (menuContext) => [
+                    PopupMenuItem<String>(
+                      key: ValueKey('retire-${language.code}'),
+                      value: 'retire',
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.archive_outlined,
+                            size: 18,
+                            color: PtPalette.danger,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            strings(PlatformAdminKeys.languagesRetireTitle),
+                            style: type.body.copyWith(
+                              color: PtPalette.danger,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -725,56 +787,31 @@ class _LanguageCard extends ConsumerWidget {
             ),
           ],
           if (!language.isDefault) ...[
-            const SizedBox(height: 16),
+            if (pinFooter) const Spacer() else const SizedBox(height: 16),
             const Divider(height: 1, color: PtPalette.border),
             const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                PtButton(
-                  key: ValueKey('review-${language.code}'),
-                  label: strings(
-                    PlatformAdminKeys.pageTranslationReviewTitle,
-                  ),
-                  icon: Icons.rate_review_outlined,
-                  variant: PtButtonVariant.tonal,
-                  onPressed: () {
-                    final uiMissing = readiness?.uiMessages.missing ?? 0;
-                    context.go(
-                      uiMissing > 0
-                          ? '/configuration/translations?lang=${language.code}&scope=ui'
-                          : '/configuration/translations?lang=${language.code}',
-                    );
-                  },
-                ),
-                PtButton(
-                  key: ValueKey('language-apps-${language.code}'),
-                  label: strings(PlatformAdminKeys.pageLanguagesAppsOpen),
-                  icon: Icons.apps_rounded,
-                  variant: PtButtonVariant.ghost,
-                  onPressed: () => _showAppCoverage(context, ref, strings),
-                ),
-                if (readiness != null && readiness.content.isNotEmpty)
-                  PtButton(
-                    key: ValueKey('language-coverage-${language.code}'),
-                    label: strings(PlatformAdminKeys.languagesCoverageDetails),
-                    icon: Icons.analytics_outlined,
-                    variant: PtButtonVariant.ghost,
-                    onPressed: () => _showContentDetails(
-                      context,
-                      strings,
-                      readiness,
-                    ),
-                  ),
-                PtButton(
-                  key: ValueKey('retire-${language.code}'),
-                  label: strings(PlatformAdminKeys.languagesRetireAction),
-                  icon: Icons.archive_outlined,
-                  variant: PtButtonVariant.danger,
-                  onPressed: () => _retire(context, ref, strings),
-                ),
-              ],
+            _LanguageCardFooter(
+              languageCode: language.code,
+              wideFooter: wideFooter,
+              reviewLabel: strings(PlatformAdminKeys.languagesReviewAction),
+              appsLabel: strings(PlatformAdminKeys.pageLanguagesAppsOpen),
+              coverageLabel: strings(
+                PlatformAdminKeys.languagesCoverageDetails,
+              ),
+              hasContentDetails:
+                  readiness != null && readiness.content.isNotEmpty,
+              onReview: () {
+                final uiMissing = readiness?.uiMessages.missing ?? 0;
+                context.go(
+                  uiMissing > 0
+                      ? '/configuration/translations?lang=${language.code}&scope=ui'
+                      : '/configuration/translations?lang=${language.code}',
+                );
+              },
+              onApps: () => _showAppCoverage(context, ref, strings),
+              onCoverageDetails: readiness != null && readiness.content.isNotEmpty
+                  ? () => _showContentDetails(context, strings, readiness)
+                  : null,
             ),
           ],
         ],
@@ -1289,6 +1326,110 @@ class _LanguagesLoadingSkeleton extends StatelessWidget {
           children: const [
             PtSurface(child: PtSkeleton(height: 200)),
             PtSurface(child: PtSkeleton(height: 200)),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _LanguageCardFooter extends StatelessWidget {
+  const _LanguageCardFooter({
+    required this.languageCode,
+    required this.wideFooter,
+    required this.reviewLabel,
+    required this.appsLabel,
+    required this.coverageLabel,
+    required this.hasContentDetails,
+    required this.onReview,
+    required this.onApps,
+    this.onCoverageDetails,
+  });
+
+  final String languageCode;
+  final bool wideFooter;
+  final String reviewLabel;
+  final String appsLabel;
+  final String coverageLabel;
+  final bool hasContentDetails;
+  final VoidCallback onReview;
+  final VoidCallback onApps;
+  final VoidCallback? onCoverageDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    if (wideFooter) {
+      return Row(
+        children: [
+          Flexible(
+            child: PtButton(
+              key: ValueKey('review-$languageCode'),
+              label: reviewLabel,
+              icon: Icons.rate_review_outlined,
+              variant: PtButtonVariant.tonal,
+              onPressed: onReview,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: PtButton(
+              key: ValueKey('language-apps-$languageCode'),
+              label: appsLabel,
+              icon: Icons.apps_rounded,
+              variant: PtButtonVariant.ghost,
+              onPressed: onApps,
+            ),
+          ),
+          if (hasContentDetails) ...[
+            const SizedBox(width: 8),
+            Flexible(
+              child: PtButton(
+                key: ValueKey('language-coverage-$languageCode'),
+                label: coverageLabel,
+                icon: Icons.analytics_outlined,
+                variant: PtButtonVariant.ghost,
+                onPressed: onCoverageDetails,
+              ),
+            ),
+          ],
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        PtButton(
+          key: ValueKey('review-$languageCode'),
+          label: reviewLabel,
+          icon: Icons.rate_review_outlined,
+          variant: PtButtonVariant.tonal,
+          onPressed: onReview,
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: PtButton(
+                key: ValueKey('language-apps-$languageCode'),
+                label: appsLabel,
+                icon: Icons.apps_rounded,
+                variant: PtButtonVariant.ghost,
+                onPressed: onApps,
+              ),
+            ),
+            if (hasContentDetails) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: PtButton(
+                  key: ValueKey('language-coverage-$languageCode'),
+                  label: coverageLabel,
+                  icon: Icons.analytics_outlined,
+                  variant: PtButtonVariant.ghost,
+                  onPressed: onCoverageDetails,
+                ),
+              ),
+            ],
           ],
         ),
       ],

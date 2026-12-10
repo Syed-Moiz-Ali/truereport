@@ -63,6 +63,7 @@ final Map<String, String> w7aTestMessages = <String, String>{
   'languagesContentDetails': 'Details',
   'languagesAddSubmitNamed': 'Add {language}',
   'languagesCoverageDetails': 'Coverage details',
+  'languagesReviewAction': 'Review translations',
   'languagesEmptyTargetTitle': 'No target languages yet',
   'languagesEmptyTargetBody': 'Add a language from the catalog to start translating.',
   'common.state.error': 'Could not load data',
@@ -344,14 +345,23 @@ void main() {
       expect(find.text('828 / 840'), findsOneWidget);
       expect(find.text('253 / 258'), findsOneWidget);
 
-      // Source card has "Source language" and no retire button.
+      // Source strip has "Source language" and no overflow menu; retire is not a card button.
+      expect(find.byKey(const Key('language-source-strip')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('language-source-strip')),
+          matching: find.byType(PopupMenuButton<String>),
+        ),
+        findsNothing,
+      );
       expect(
         find.text('Source language — all other languages translate from this.'),
         findsOneWidget,
       );
+      expect(find.widgetWithText(PtButton, 'Retire'), findsNothing);
       expect(find.byKey(const ValueKey('retire-en')), findsNothing);
-      expect(find.byKey(const ValueKey('retire-ar')), findsOneWidget);
-      expect(find.byKey(const ValueKey('retire-es')), findsOneWidget);
+      expect(find.byKey(const ValueKey('language-menu-ar')), findsOneWidget);
+      expect(find.byKey(const ValueKey('language-menu-es')), findsOneWidget);
 
       // Arabic card shows 96%, 2 blockers + "+1 more".
       expect(find.text('96%'), findsOneWidget);
@@ -412,7 +422,12 @@ void main() {
         child: const LanguagesPage(),
       );
 
-      await tester.ensureVisible(find.byKey(const ValueKey('retire-ar')));
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('language-menu-ar')),
+      );
+      await tester.tap(find.byKey(const ValueKey('language-menu-ar')));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const ValueKey('retire-ar')));
       await tester.pumpAndSettle();
 
@@ -421,6 +436,30 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(api.retireCalls, ['ar']);
+    },
+  );
+
+  testWidgets(
+    'at 1024 each card footer is a single row with all three actions aligned',
+    (tester) async {
+      await pumpShot(
+        tester,
+        size: const Size(1024, 900),
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
+      );
+
+      final reviewRect = tester.getRect(find.byKey(const ValueKey('review-ar')));
+      final appsRect = tester.getRect(
+        find.byKey(const ValueKey('language-apps-ar')),
+      );
+      final coverageRect = tester.getRect(
+        find.byKey(const ValueKey('language-coverage-ar')),
+      );
+
+      expect((reviewRect.center.dy - appsRect.center.dy).abs(), lessThan(1.0));
+      expect((appsRect.center.dy - coverageRect.center.dy).abs(), lessThan(1.0));
     },
   );
 

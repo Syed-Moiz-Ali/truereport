@@ -100,3 +100,4 @@
 | `languagesEmptyTargetBody` | `Add a language from the catalog to start translating UI messages and content.` | `أضف لغة من الفهرس لبدء ترجمة رسائل الواجهة والمحتوى.` | `Añade un idioma del catálogo para comenzar a traducir la interfaz y el contenido.` | `Ajoutez une langue du catalogue pour commencer à traduire l'interface et le contenu.` |
 | `languagesAddSubmitNamed` | `Add {language}` | `إضافة {language}` | `Añadir {language}` | `Ajouter {language}` |
 | `languagesCoverageDetails` | `Coverage details` | `تفاصيل التغطية` | `Detalles de cobertura` | `Détails de couverture` |
+| `languagesReviewAction` | `Review translations` | `مراجعة الترجمات` | `Revisar traducciones` | `Relire les traductions` |

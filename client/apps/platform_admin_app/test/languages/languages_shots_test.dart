@@ -164,4 +164,17 @@ void main() {
     await tester.pumpAndSettle();
     await expectShot(tester, 'goldens/languages_coverage_sheet.png');
   });
+
+  testWidgets('languages_card_menu', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7aTestMessages,
+      overrides: w7aOverrides(),
+      child: const LanguagesPage(),
+    );
+    await tester.tap(find.byKey(const ValueKey('language-menu-ar')));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/languages_card_menu.png');
+  });
 }
