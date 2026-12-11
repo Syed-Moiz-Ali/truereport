@@ -585,7 +585,7 @@ Future<GoRouter> _pumpEditRouter(
         ],
       ),
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(itemEditTestMessages),
+        strings: UiStrings.fromRemoteEnglish(itemEditTestMessages),
         child: MaterialApp.router(
           theme: platformTheme(),
           locale: locale,

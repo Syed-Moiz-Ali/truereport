@@ -53,6 +53,7 @@ void main() {
       size: const Size(390, 844),
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_390.png');
   });
 
@@ -63,6 +64,7 @@ void main() {
       size: const Size(768, 1024),
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_768.png');
   });
 
@@ -73,6 +75,7 @@ void main() {
       size: const Size(1024, 768),
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_1024.png');
   });
 
@@ -83,6 +86,7 @@ void main() {
       size: const Size(1440, 900),
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_1440.png');
   });
 
@@ -94,6 +98,7 @@ void main() {
       locale: const Locale('ar'),
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_390_rtl.png');
   });
 
@@ -105,6 +110,7 @@ void main() {
       textScale: 2.0,
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_390_200.png');
   });
 
@@ -116,6 +122,7 @@ void main() {
       locale: const Locale('ar'),
       child: _sampleShellContent(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/shell_1024_rtl.png');
   });
 
@@ -126,6 +133,7 @@ void main() {
       overrides: platformBaseOverrides(session: null),
       child: const PlatformLoginPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/signin_390.png');
   });
 
@@ -136,6 +144,7 @@ void main() {
       overrides: platformBaseOverrides(session: null),
       child: const PlatformLoginPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/signin_1440.png');
   });
 }

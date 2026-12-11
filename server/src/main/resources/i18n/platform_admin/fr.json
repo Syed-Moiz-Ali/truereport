@@ -730,6 +730,7 @@
   "page.item.create.subtitle" : "Seulement l'essentiel. Des preuves et des règles sont ajoutées après l'existence de l'article.",
   "page.item.create.title" : "Nouvelle liste de contrôle",
   "page.item.editor.title" : "Éditeur d'éléments",
+  "page.languages.apps.open": "Par application",
   "page.languages.card.missingCount" : "{count} manquant",
   "page.languages.coverage" : "Couverture de la traduction",
   "page.languages.defaultLanguage" : "Langue par défaut",

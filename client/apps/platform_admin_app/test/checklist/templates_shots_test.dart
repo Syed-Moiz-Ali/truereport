@@ -63,6 +63,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_390.png');
   });
 
@@ -75,6 +76,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_390_rtl.png');
   });
 
@@ -87,6 +89,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_390_200.png');
   });
 
@@ -98,6 +101,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_1024.png');
   });
 
@@ -109,6 +113,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_1440.png');
   });
 
@@ -120,6 +125,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_loading.png');
   });
 
@@ -131,6 +137,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_empty.png');
   });
 
@@ -142,6 +149,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(initialQuery: 'nonexistent'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_no_results.png');
   });
 
@@ -159,6 +167,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplatesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_error.png');
   });
 
@@ -172,6 +181,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('templates-create')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_create_sheet.png');
   });
 
@@ -183,6 +193,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplateBuilderPage(templateId: 'tpl-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_builder_390.png');
   });
 
@@ -195,6 +206,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplateBuilderPage(templateId: 'tpl-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_builder_390_rtl.png');
   });
 
@@ -206,6 +218,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplateBuilderPage(templateId: 'tpl-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_builder_1440.png');
   });
 
@@ -217,6 +230,7 @@ void main() {
       messages: templatesTestMessages,
       child: const TemplateBuilderPage(templateId: 'tpl-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_builder_versions.png');
   });
 
@@ -231,6 +245,7 @@ void main() {
         initialVersionId: 'tv-1',
       ),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_builder_read_only.png');
   });
 
@@ -244,6 +259,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('template-builder-primary')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_publish_sheet.png');
   });
 
@@ -261,6 +277,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('template-cat-add-item-ENGINE_BAY')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/template_builder_add_item.png');
   });
 }

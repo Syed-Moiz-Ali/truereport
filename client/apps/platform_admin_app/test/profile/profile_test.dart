@@ -56,7 +56,7 @@ final Map<String, String> w8aTestMessages = <String, String>{
       'The current password is not correct.',
   'page.profile.password.unchanged':
       'Choose a password you have not used before.',
-  'section.languages.coverage': 'Languages & Coverage',
+  'section.languages.coverage': 'Languages',
   'settings.translationReview.title': 'Content review',
   'settings.audit.title': 'Audit & Compliance',
   'settings.audit.eventsCount': '{count} audit events',

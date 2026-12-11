@@ -285,7 +285,7 @@ Future<GoRouter> _pumpRecordRouter(
         ],
       ),
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(workshopRecordTestMessages),
+        strings: UiStrings.fromRemoteEnglish(workshopRecordTestMessages),
         child: MaterialApp.router(
           theme: platformTheme(),
           locale: const Locale('en'),

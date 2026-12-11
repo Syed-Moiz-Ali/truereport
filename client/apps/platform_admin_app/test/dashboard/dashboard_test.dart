@@ -349,7 +349,7 @@ void main() {
           ],
         ),
         child: UiStringsScope(
-          strings: UiStrings.fromMessages(dashboardTestMessages),
+          strings: UiStrings.fromRemoteEnglish(dashboardTestMessages),
           child: MaterialApp.router(
             theme: platformTheme(),
             routerConfig: router,

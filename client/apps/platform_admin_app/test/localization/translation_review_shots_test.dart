@@ -26,6 +26,7 @@ void main() {
       overrides: w7bOverrides(api: RecordingTranslationReviewApi()),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_390.png');
   });
 
@@ -38,6 +39,7 @@ void main() {
       overrides: w7bOverrides(api: RecordingTranslationReviewApi()),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_390_rtl.png');
   });
 
@@ -50,6 +52,7 @@ void main() {
       overrides: w7bOverrides(api: RecordingTranslationReviewApi()),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_390_200.png');
   });
 
@@ -61,6 +64,7 @@ void main() {
       overrides: w7bOverrides(api: RecordingTranslationReviewApi()),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_1024.png');
   });
 
@@ -72,6 +76,7 @@ void main() {
       overrides: w7bOverrides(api: RecordingTranslationReviewApi()),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_1440.png');
   });
 
@@ -91,6 +96,7 @@ void main() {
       ),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_loading.png');
   });
 
@@ -106,6 +112,7 @@ void main() {
       ),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_empty.png');
   });
 
@@ -118,6 +125,7 @@ void main() {
       overrides: w7bOverrides(api: api),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_error.png');
   });
 
@@ -133,6 +141,7 @@ void main() {
       find.byKey(const Key('translation-review-filter-REVIEWED')),
     );
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_filtered.png');
   });
 
@@ -153,6 +162,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_selected.png');
   });
 
@@ -171,6 +181,7 @@ void main() {
       find.byKey(const Key('translation-review-row-ITEM/item-1/label/ar')),
     );
     await _pumpSheetFrames(tester);
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_panel_sheet.png');
   });
 
@@ -184,6 +195,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('translation-review-reject')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_reject_sheet.png');
   });
 
@@ -199,6 +211,7 @@ void main() {
       find.byKey(const Key('translation-review-filters-button')),
     );
     await _pumpSheetFrames(tester);
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_filters_sheet.png');
   });
 
@@ -211,6 +224,7 @@ void main() {
       overrides: w7bOverrides(api: api),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_progress.png');
   });
 
@@ -223,6 +237,7 @@ void main() {
       overrides: w7bOverrides(api: api),
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_failed_banner.png');
   });
 
@@ -237,6 +252,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('translation-review-failed')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_failed_sheet.png');
   });
 
@@ -250,6 +266,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('translation-review-bulk-approve')));
     await _pumpSheetFrames(tester);
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_bulk_approve_sheet.png');
   });
 }

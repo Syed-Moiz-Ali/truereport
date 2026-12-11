@@ -27,9 +27,10 @@ Future<void> pumpShot(
     tester.view.resetDevicePixelRatio();
   });
 
+  setRemoteEnglish(loadPlatformEnglishBundle());
   final strings = messages == null
       ? UiStrings.fromRemoteEnglish(platformShellMessages)
-      : UiStrings.fromMessages(messages);
+      : UiStrings.fromRemoteEnglish(messages);
 
   await tester.pumpWidget(
     ProviderScope(
@@ -54,9 +55,8 @@ Future<void> pumpShot(
             GlobalWidgetsLocalizations.delegate,
           ],
           builder: (context, inner) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: inner ?? const SizedBox.shrink(),
           ),
           home: child,
@@ -65,6 +65,43 @@ Future<void> pumpShot(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Fails when any rendered [Text] carries empty/whitespace data — the
+/// signature of a missing bundle key (UiStrings returns '') or an empty
+/// value leaking into the tree. Texts under placeholder semantics are
+/// excluded: [SizedBox] spacers and decorative placeholder bays from shared
+/// packages (e.g. the auth sign-in photo bay), whose empty texts are layout
+/// scaffolding, not copy. Failure output includes each empty Text's
+/// ancestor chain.
+void expectNoEmptyText(WidgetTester tester) {
+  final failures = <String>[];
+  for (final element in find.byType(Text).evaluate()) {
+    final widget = element.widget as Text;
+    final data = widget.data;
+    if (data == null || data.trim().isNotEmpty) continue;
+    var excluded = false;
+    final chain = <String>[];
+    element.visitAncestorElements((ancestor) {
+      final typeName = ancestor.widget.runtimeType.toString();
+      chain.add(typeName);
+      if (ancestor.widget is SizedBox ||
+          typeName.contains('Placeholder') ||
+          typeName == '_BayPhoto') {
+        excluded = true;
+      }
+      return chain.length < 80;
+    });
+    if (excluded) continue;
+    failures.add(
+      'Empty Text (data: "$data") under: ${chain.reversed.join(' < ')}',
+    );
+  }
+  expect(
+    failures,
+    isEmpty,
+    reason: 'Empty/whitespace Text widgets:\n${failures.join('\n')}',
+  );
 }
 
 /// Asserts that the root widget matches [golden] via [matchesGoldenFile].

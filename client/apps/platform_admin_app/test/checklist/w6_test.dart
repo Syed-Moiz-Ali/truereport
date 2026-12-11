@@ -256,7 +256,7 @@ Future<GoRouter> _pumpW6Router(
         ],
       ),
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(w6TestMessages),
+        strings: UiStrings.fromRemoteEnglish(w6TestMessages),
         child: MaterialApp.router(
           locale: locale,
           routerConfig: router,

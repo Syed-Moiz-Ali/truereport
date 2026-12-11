@@ -46,6 +46,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_390.png');
   });
 
@@ -58,6 +59,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_390_rtl.png');
   });
 
@@ -70,6 +72,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_390_200.png');
   });
 
@@ -81,6 +84,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_768.png');
   });
 
@@ -92,6 +96,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_1024.png');
   });
 
@@ -103,6 +108,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_1440.png');
   });
 
@@ -124,6 +130,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_loading.png');
   });
 
@@ -146,6 +153,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_empty.png');
   });
 
@@ -157,6 +165,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(initialQuery: 'nonexistent'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_no_results.png');
   });
 
@@ -179,6 +188,7 @@ void main() {
       messages: checklistTestMessages,
       child: const MasterLibraryScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/checklist_items_error.png');
   });
 
@@ -190,6 +200,7 @@ void main() {
       messages: checklistTestMessages,
       child: const CategoriesScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/categories_390.png');
   });
 
@@ -201,6 +212,7 @@ void main() {
       messages: checklistTestMessages,
       child: const CategoriesScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/categories_1440.png');
   });
 
@@ -214,6 +226,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('categories-add-btn')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/categories_add_sheet.png');
   });
 
@@ -227,6 +240,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('category-retire-cat-1')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/categories_retire_sheet.png');
   });
 }

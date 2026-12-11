@@ -50,6 +50,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_390.png');
   });
 
@@ -62,6 +63,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_390_rtl.png');
   });
 
@@ -74,6 +76,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_390_200.png');
   });
 
@@ -85,6 +88,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_1024.png');
   });
 
@@ -96,6 +100,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_1440.png');
   });
 
@@ -107,6 +112,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_loading.png');
   });
 
@@ -118,6 +124,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_empty.png');
   });
 
@@ -131,6 +138,7 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_types_error.png');
   });
 
@@ -144,6 +152,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('document-type-add')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_type_sheet.png');
   });
 
@@ -155,6 +164,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_390.png');
   });
 
@@ -167,6 +177,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_390_rtl.png');
   });
 
@@ -179,6 +190,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_390_200.png');
   });
 
@@ -190,6 +202,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_1440.png');
   });
 
@@ -201,6 +214,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_healthy.png');
   });
 
@@ -214,6 +228,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_error.png');
   });
 
@@ -225,6 +240,7 @@ void main() {
       messages: w6TestMessages,
       child: const ConfigHealthPage(initialEntity: 'ITEM'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/config_health_filtered.png');
   });
 }

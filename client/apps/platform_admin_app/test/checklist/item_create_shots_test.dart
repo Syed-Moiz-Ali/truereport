@@ -26,6 +26,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_390.png');
   });
 
@@ -38,6 +39,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_390_rtl.png');
   });
 
@@ -50,6 +52,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_390_200.png');
   });
 
@@ -61,6 +64,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_768.png');
   });
 
@@ -72,6 +76,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_1024.png');
   });
 
@@ -83,6 +88,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_1440.png');
   });
 
@@ -96,6 +102,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('item-create-publish')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_validation.png');
   });
 
@@ -107,6 +114,7 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(initialAdvancedOpen: true),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_advanced_open.png');
   });
 }

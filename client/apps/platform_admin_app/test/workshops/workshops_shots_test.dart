@@ -27,6 +27,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_390.png');
   });
 
@@ -39,6 +40,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_390_rtl.png');
   });
 
@@ -51,6 +53,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_390_200.png');
   });
 
@@ -62,6 +65,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_768.png');
   });
 
@@ -73,6 +77,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_1024.png');
   });
 
@@ -84,6 +89,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_1440.png');
   });
 
@@ -95,6 +101,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(initialView: 'grid'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_grid_1440.png');
   });
 
@@ -112,6 +119,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_loading.png');
   });
 
@@ -134,6 +142,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_empty.png');
   });
 
@@ -145,6 +154,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(initialQuery: 'nonexistent'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_no_results.png');
   });
 
@@ -163,6 +173,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopsScreen(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshops_error.png');
   });
 
@@ -174,6 +185,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopFormPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_new_390.png');
   });
 
@@ -185,6 +197,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopFormPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_new_1440.png');
   });
 
@@ -196,6 +209,7 @@ void main() {
       messages: workshopsTestMessages,
       child: const WorkshopFormPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_edit_1440.png');
   });
 }

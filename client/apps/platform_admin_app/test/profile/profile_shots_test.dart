@@ -29,6 +29,7 @@ void main() {
       overrides: w8aOverrides(auditEvents: _fixedAuditEvents),
       child: const ProfilePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_390.png');
   });
 
@@ -41,6 +42,7 @@ void main() {
       overrides: w8aOverrides(auditEvents: _fixedAuditEvents),
       child: const ProfilePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_390_rtl.png');
   });
 
@@ -53,6 +55,7 @@ void main() {
       overrides: w8aOverrides(auditEvents: _fixedAuditEvents),
       child: const ProfilePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_390_200.png');
   });
 
@@ -64,6 +67,7 @@ void main() {
       overrides: w8aOverrides(auditEvents: _fixedAuditEvents),
       child: const ProfilePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_768.png');
   });
 
@@ -75,6 +79,7 @@ void main() {
       overrides: w8aOverrides(auditEvents: _fixedAuditEvents),
       child: const ProfilePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_1024.png');
   });
 
@@ -86,6 +91,7 @@ void main() {
       overrides: w8aOverrides(auditEvents: _fixedAuditEvents),
       child: const ProfilePage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_1440.png');
   });
 
@@ -99,6 +105,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('profile-change-password')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_password_sheet.png');
   });
 
@@ -113,6 +120,7 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('profile-seed')));
     await tester.tap(find.byKey(const Key('profile-seed')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_seed_sheet.png');
   });
 
@@ -126,6 +134,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('profile-sign-out')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/profile_signout_sheet.png');
   });
 }

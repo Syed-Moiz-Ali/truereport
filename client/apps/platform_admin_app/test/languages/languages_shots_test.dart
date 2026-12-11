@@ -20,6 +20,7 @@ void main() {
       overrides: w7aOverrides(),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_390.png');
   });
 
@@ -32,6 +33,7 @@ void main() {
       overrides: w7aOverrides(),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_390_rtl.png');
   });
 
@@ -44,6 +46,7 @@ void main() {
       overrides: w7aOverrides(),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_390_200.png');
   });
 
@@ -55,6 +58,7 @@ void main() {
       overrides: w7aOverrides(),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_768.png');
   });
 
@@ -66,6 +70,7 @@ void main() {
       overrides: w7aOverrides(),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_1024.png');
   });
 
@@ -77,6 +82,7 @@ void main() {
       overrides: w7aOverrides(),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_1440.png');
   });
 
@@ -97,6 +103,7 @@ void main() {
       ),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_loading.png');
   });
 
@@ -110,6 +117,7 @@ void main() {
       ),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_empty.png');
   });
 
@@ -131,6 +139,7 @@ void main() {
       ),
       child: const LanguagesPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_error.png');
   });
 
@@ -146,6 +155,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('add-language-option-fr')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_add_sheet.png');
   });
 
@@ -162,6 +172,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('language-apps-ar')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_coverage_sheet.png');
   });
 
@@ -175,6 +186,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey('language-menu-ar')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/languages_card_menu.png');
   });
 }

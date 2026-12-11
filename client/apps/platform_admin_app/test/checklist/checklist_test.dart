@@ -297,7 +297,7 @@ Future<GoRouter> _pumpChecklistRouter(
         ],
       ),
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(checklistTestMessages),
+        strings: UiStrings.fromRemoteEnglish(checklistTestMessages),
         child: MaterialApp.router(
           theme: platformTheme(),
           locale: const Locale('en'),

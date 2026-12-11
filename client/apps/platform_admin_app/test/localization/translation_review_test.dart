@@ -552,7 +552,7 @@ Future<GoRouter> _pumpDeskRouter(
     ProviderScope(
       overrides: w7bOverrides(api: api),
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(w7bTestMessages),
+        strings: UiStrings.fromRemoteEnglish(w7bTestMessages),
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: platformTheme(),

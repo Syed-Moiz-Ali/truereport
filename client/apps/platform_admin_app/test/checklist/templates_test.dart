@@ -464,7 +464,7 @@ Future<GoRouter> _pumpTemplatesRouter(
         ],
       ),
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(templatesTestMessages),
+        strings: UiStrings.fromRemoteEnglish(templatesTestMessages),
         child: MaterialApp.router(
           locale: locale,
           routerConfig: router,

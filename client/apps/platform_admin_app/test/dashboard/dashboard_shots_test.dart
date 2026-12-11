@@ -30,6 +30,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_390.png');
   });
 
@@ -42,6 +43,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_390_rtl.png');
   });
 
@@ -54,6 +56,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_390_200.png');
   });
 
@@ -65,6 +68,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_768.png');
   });
 
@@ -76,6 +80,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_1024.png');
   });
 
@@ -87,6 +92,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_1440.png');
   });
 
@@ -98,6 +104,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_1440_full.png');
   });
 
@@ -119,6 +126,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_loading.png');
   });
 
@@ -138,6 +146,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_error.png');
   });
 
@@ -157,6 +166,7 @@ void main() {
       messages: dashboardTestMessages,
       child: const DashboardPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/dashboard_empty.png');
   });
 }

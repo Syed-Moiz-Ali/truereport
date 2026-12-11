@@ -48,6 +48,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_390.png');
   });
 
@@ -60,6 +61,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_390_rtl.png');
   });
 
@@ -72,6 +74,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_390_200.png');
   });
 
@@ -83,6 +86,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_768.png');
   });
 
@@ -94,6 +98,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_1024.png');
   });
 
@@ -105,6 +110,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_1440.png');
   });
 
@@ -125,6 +131,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_loading.png');
   });
 
@@ -144,6 +151,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_error.png');
   });
 
@@ -171,6 +179,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'missing'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_not_found.png');
   });
 
@@ -182,6 +191,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1', initialTab: 'staff'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_staff.png');
   });
 
@@ -193,6 +203,7 @@ void main() {
       messages: workshopRecordTestMessages,
       child: const WorkshopRecordPage(workshopId: 'ws-1', initialTab: 'staff'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_staff_390.png');
   });
 
@@ -207,6 +218,7 @@ void main() {
         initialTab: 'activity',
       ),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_activity.png');
   });
 
@@ -220,6 +232,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('workshop-add-admin-btn')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_add_admin_sheet.png');
   });
 
@@ -233,6 +246,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('workshop-record-toggle-status')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/workshop_record_deactivate_sheet.png');
   });
 }

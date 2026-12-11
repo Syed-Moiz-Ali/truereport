@@ -18,7 +18,7 @@ import '../support/shot.dart';
 
 final Map<String, String> w7aTestMessages = <String, String>{
   ...platformShellMessages,
-  'section.languages.coverage': 'Languages & Coverage',
+  'section.languages.coverage': 'Languages',
   'page.languages.coverage': 'Translation coverage',
   'languagesOpenReviewDesk': 'Open review desk',
   'languages.add.button': 'Add language',
@@ -30,10 +30,10 @@ final Map<String, String> w7aTestMessages = <String, String>{
       'Language ready. Add translations to complete setup.',
   'languages.add.error.exists': 'This language is already live. Open it from the list to manage its translations.',
   'languages.sourceLanguage': 'Source language for content translations.',
-  'page.languages.sourceDefault': 'Default',
+  'page.languages.sourceDefault': 'Source',
   'page.languages.card.interfaceText': 'Interface text',
   'page.languages.card.content': 'Content',
-  'page.languages.apps.open': 'By app',
+  'page.languages.apps.open': 'App coverage',
   'page.languages.apps.title': 'Interface text by app',
   'page.languages.apps.count': '{translated} of {total}',
   'page.languages.app.common': 'Shared',
@@ -326,7 +326,7 @@ Future<String> _pumpWithRouter(
     ProviderScope(
       overrides: overrides,
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(w7aTestMessages),
+        strings: UiStrings.fromRemoteEnglish(w7aTestMessages),
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: platformTheme(),
@@ -357,7 +357,7 @@ void main() {
         child: const LanguagesPage(),
       );
 
-      expect(find.text('Languages & Coverage'), findsWidgets);
+      expect(find.text('Languages'), findsWidgets);
       expect(find.text('3 languages · 2 live · 1 translating'), findsOneWidget);
       expect(find.text('98%'), findsOneWidget); // avg(96, 100)
       expect(find.text('828 / 840'), findsOneWidget);

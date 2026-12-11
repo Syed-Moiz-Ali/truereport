@@ -1,4 +1,4 @@
-﻿import 'package:core/core.dart';
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +50,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_390.png');
   });
 
@@ -62,6 +63,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_390_rtl.png');
   });
 
@@ -74,6 +76,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_390_200.png');
   });
 
@@ -85,6 +88,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_768.png');
   });
 
@@ -96,6 +100,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_1024.png');
   });
 
@@ -107,6 +112,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_1440.png');
   });
 
@@ -118,6 +124,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'content'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_content.png');
   });
 
@@ -129,6 +136,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_evidence.png');
   });
 
@@ -140,6 +148,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_evidence_390.png');
   });
 
@@ -152,6 +161,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_evidence_390_rtl.png');
   });
 
@@ -164,6 +174,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_evidence_390_200.png');
   });
 
@@ -175,6 +186,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_evidence_1440.png');
   });
 
@@ -226,6 +238,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'evidence'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_evidence_video.png');
   });
 
@@ -237,6 +250,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_fields.png');
   });
 
@@ -248,6 +262,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_fields_390.png');
   });
 
@@ -260,6 +275,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_fields_390_rtl.png');
   });
 
@@ -272,6 +288,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_fields_390_200.png');
   });
 
@@ -283,6 +300,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_fields_1440.png');
   });
 
@@ -296,6 +314,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('issue-field-edit-0')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_field_editor.png');
   });
 
@@ -309,6 +328,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('issue-field-edit-1')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_field_number.png');
   });
 
@@ -320,6 +340,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_bands.png');
   });
 
@@ -331,6 +352,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_bands_390.png');
   });
 
@@ -343,6 +365,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_bands_390_rtl.png');
   });
 
@@ -355,6 +378,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_bands_390_200.png');
   });
 
@@ -366,6 +390,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_bands_1440.png');
   });
 
@@ -379,6 +404,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('band-edit-0')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_band_editor.png');
   });
 
@@ -390,6 +416,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'review'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_review.png');
   });
 
@@ -401,6 +428,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'review'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_review_1440.png');
   });
 
@@ -412,6 +440,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1', stepSlug: 'basics'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_basics_derived_standard.png');
   });
 
@@ -423,6 +452,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_immutable.png');
   });
 
@@ -440,6 +470,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_not_found.png');
   });
 
@@ -451,6 +482,7 @@ void main() {
       messages: itemEditTestMessages,
       child: const ItemEditPage(itemId: 'item-1'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_basics_legacy.png');
   });
 }

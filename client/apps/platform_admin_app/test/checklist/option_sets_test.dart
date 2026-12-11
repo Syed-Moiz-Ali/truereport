@@ -309,7 +309,7 @@ Future<GoRouter> _pumpOptionSetsRouter(
         ),
       ],
       child: UiStringsScope(
-        strings: UiStrings.fromMessages(optionSetsTestMessages),
+        strings: UiStrings.fromRemoteEnglish(optionSetsTestMessages),
         child: MaterialApp.router(
           locale: locale,
           routerConfig: router,

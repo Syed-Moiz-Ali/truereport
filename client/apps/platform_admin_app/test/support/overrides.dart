@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:auth/auth.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -296,6 +299,29 @@ const List<ReferenceRecord> fixtureContentTypeEnums = <ReferenceRecord>[
   ),
 ];
 
+/// Production English bundle (common merged under platform-admin, the same
+/// order the client's mergedMessages() uses), cached per process. Test
+/// harnesses seed it via setRemoteEnglish(...) so a key a widget uses but a
+/// hand-written test map forgot renders real English instead of ''.
+Map<String, String>? _cachedPlatformEnglishBundle;
+
+Map<String, String> loadPlatformEnglishBundle() {
+  final cached = _cachedPlatformEnglishBundle;
+  if (cached != null) return cached;
+  Map<String, String> readBundle(String path) {
+    final decoded = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+    return decoded.map((key, value) => MapEntry(key, value.toString()));
+  }
+
+  final merged = <String, String>{
+    ...readBundle('../../../server/src/main/resources/i18n/common/en.json'),
+    ...readBundle(
+      '../../../server/src/main/resources/i18n/platform_admin/en.json',
+    ),
+  };
+  _cachedPlatformEnglishBundle = Map<String, String>.unmodifiable(merged);
+  return merged;
+}
 /// English copy seeded for shell chrome and navigation labels in tests/shots.
 const Map<String, String> platformShellMessages = <String, String>{
   'nav.dashboard': 'Dashboard',
@@ -324,6 +350,12 @@ const Map<String, String> platformShellMessages = <String, String>{
   'button.cancel': 'Cancel',
 };
 
+/// Seeds the production English bundle, then builds UiStrings with the
+/// caller's map as pure overrides (overrides win over the bundle).
+UiStrings _seededUiStrings(Map<String, String>? overrides) {
+  setRemoteEnglish(loadPlatformEnglishBundle());
+  return UiStrings.fromRemoteEnglish(overrides ?? platformShellMessages);
+}
 List<Override> platformBaseOverrides({
   Session? session = fixturePlatformSession,
   TestPlatformAuthController? authController,
@@ -335,9 +367,7 @@ List<Override> platformBaseOverrides({
       () => authController ?? TestPlatformAuthController(session),
     ),
     uiStringsProvider.overrideWithValue(
-      messages == null
-          ? UiStrings.fromRemoteEnglish(platformShellMessages)
-          : UiStrings.fromMessages(messages),
+      _seededUiStrings(messages),
     ),
     platformUiReadyProvider.overrideWithValue(true),
     platformUiManifestProvider.overrideWithValue(fixtureUiManifest),

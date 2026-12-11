@@ -17,7 +17,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: UiStringsScope(
-          strings: UiStrings.fromMessages(const <String, String>{
+          strings: UiStrings.fromRemoteEnglish(const <String, String>{
             'button.back': 'Back to dashboard',
           }),
           child: MaterialApp.router(

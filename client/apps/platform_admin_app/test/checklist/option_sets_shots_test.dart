@@ -33,6 +33,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_390.png');
   });
 
@@ -45,6 +46,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_390_rtl.png');
   });
 
@@ -57,6 +59,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_390_200.png');
   });
 
@@ -68,6 +71,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_1024.png');
   });
 
@@ -79,6 +83,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_1440.png');
   });
 
@@ -90,6 +95,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_loading.png');
   });
 
@@ -101,6 +107,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_empty.png');
   });
 
@@ -112,6 +119,7 @@ void main() {
       messages: optionSetsTestMessages,
       child: const OptionSetsPage(initialTab: 'enums'),
     );
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_values.png');
   });
 
@@ -125,6 +133,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_set_editor.png');
   });
 
@@ -138,6 +147,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('option-value-add')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_value_editor.png');
   });
 
@@ -151,6 +161,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
     await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/option_sets_set_sheet_phone.png');
   });
 }

@@ -123,13 +123,16 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _IdentityHero(onSignOut: _signOut),
+                const _IdentityHero(),
                 const SizedBox(height: 24),
                 _SectionLabel(
                   label: strings(PlatformAdminKeys.pageProfileAccount),
                 ),
                 const SizedBox(height: 10),
-                _AccountCard(onChangePassword: _changePassword),
+                _AccountCard(
+                  onChangePassword: _changePassword,
+                  onSignOut: _signOut,
+                ),
                 const SizedBox(height: 24),
                 _SectionLabel(
                   label: strings(PlatformAdminKeys.pageProfilePreferences),
@@ -168,12 +171,10 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// Identity band: the person, nothing else. Sign out lives here (quiet
-/// onHero pill); account actions sit in the Account card.
+/// Identity band: the person, nothing else. Sign out lives in the Account
+/// card (last row), not on the hero.
 class _IdentityHero extends ConsumerWidget {
-  const _IdentityHero({required this.onSignOut});
-
-  final VoidCallback onSignOut;
+  const _IdentityHero();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -257,24 +258,12 @@ class _IdentityHero extends ConsumerWidget {
               ),
             ],
           );
-          final signOutButton = PtButton(
-            key: const Key('profile-sign-out'),
-            label: strings(CommonKeys.buttonSignOut),
-            variant: PtButtonVariant.onHero,
-            onPressed: onSignOut,
-          );
           return LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth < 560) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    avatar,
-                    const SizedBox(height: 16),
-                    identity,
-                    const SizedBox(height: 16),
-                    signOutButton,
-                  ],
+                  children: [avatar, const SizedBox(height: 16), identity],
                 );
               }
               return Row(
@@ -283,8 +272,6 @@ class _IdentityHero extends ConsumerWidget {
                   avatar,
                   const SizedBox(width: 18),
                   Expanded(child: identity),
-                  const SizedBox(width: 16),
-                  signOutButton,
                 ],
               );
             },
@@ -401,12 +388,13 @@ class _FactRow extends StatelessWidget {
   }
 }
 
-/// The account list: read-only facts plus the password action. Sign out
-/// lives in the identity hero only.
+/// The account list: read-only facts, the password action, and sign out as
+/// the last row.
 class _AccountCard extends ConsumerWidget {
-  const _AccountCard({required this.onChangePassword});
+  const _AccountCard({required this.onChangePassword, required this.onSignOut});
 
   final VoidCallback onChangePassword;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -445,6 +433,35 @@ class _AccountCard extends ConsumerWidget {
             onPressed: onChangePassword,
           ),
         ),
+        _hairline,
+        Material(
+          key: const Key('profile-sign-out'),
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onSignOut,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 56),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.logout_rounded,
+                    size: 18,
+                    color: PtPalette.danger,
+                  ),
+                  const SizedBox(width: 12),
+                  Text(
+                    strings(CommonKeys.buttonSignOut),
+                    style: context.ptType.body.copyWith(
+                      color: PtPalette.danger,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -469,50 +486,30 @@ class _PreferencesCard extends ConsumerWidget {
     if (languages.length > 1) {
       languageBlock = Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              strings(PlatformAdminKeys.pageProfileFieldLanguage),
-              style: type.meta.copyWith(
-                color: PtPalette.ink,
-                fontWeight: FontWeight.w600,
+            SizedBox(
+              width: 150,
+              child: Text(
+                strings(PlatformAdminKeys.pageProfileFieldLanguage),
+                style: type.meta,
               ),
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 48,
-              child: DropdownButtonFormField<String>(
+            DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
                 key: const Key('profile-language'),
-                initialValue: languages.any((item) => item.code == active)
+                value: languages.any((item) => item.code == active)
                     ? active
                     : null,
-                isExpanded: true,
-                style: type.body,
+                isDense: true,
+                style: type.body.copyWith(fontWeight: FontWeight.w600),
                 icon: const Icon(
                   Icons.expand_more_rounded,
                   size: 20,
                   color: PtPalette.muted,
-                ),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: PtPalette.card,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(PtShape.field),
-                    borderSide: const BorderSide(color: PtPalette.border),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(PtShape.field),
-                    borderSide: const BorderSide(
-                      color: PtPalette.focus,
-                      width: 2,
-                    ),
-                  ),
                 ),
                 items: [
                   for (final language in languages)

@@ -134,7 +134,6 @@ const Map<String, Set<String>> _knownGaps = <String, Set<String>>{
     'page.languages.app.workshopAdmin',
     'page.languages.apps.count',
     'page.languages.apps.noCatalog',
-    'page.languages.apps.open',
     'page.languages.apps.title',
     'page.profile.account',
     'page.profile.administration',
