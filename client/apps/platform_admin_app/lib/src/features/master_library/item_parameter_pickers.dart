@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 
@@ -171,7 +171,7 @@ class EquipmentToolPicker extends ConsumerWidget {
     List<PlatformEquipment> catalog,
   ) async {
     final strings = ref.read(uiStringsProvider);
-    final selected = await showModalBottomSheet<String>(
+    final selected = await showPtModal<String>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

@@ -49,7 +49,7 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
     int nextOrder = 0,
   ]) async {
     final strings = ref.read(uiStringsProvider);
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -65,7 +65,7 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
 
   Future<void> _retire(ReportDocumentType item) async {
     final strings = ref.read(uiStringsProvider);
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

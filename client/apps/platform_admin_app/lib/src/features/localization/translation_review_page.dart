@@ -856,7 +856,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     UiStrings strings,
     List<ReferenceRecord>? types,
   ) async {
-    await showModalBottomSheet<void>(
+    await showPtModal<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -1726,7 +1726,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     required String activeLang,
     required List<ReferenceRecord>? types,
   }) async {
-    final result = await showModalBottomSheet<({String lang, String? entity})>(
+    final result = await showPtModal<({String lang, String? entity})>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -2020,7 +2020,7 @@ Future<T?> _showPickerSheet<T>({
   required List<({T value, String label, String? pillLabel})> options,
   required T selected,
 }) {
-  return showModalBottomSheet<T>(
+  return showPtModal<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -2111,7 +2111,7 @@ Future<bool> _showConfirmSheet(
   required String closeLabel,
   bool destructive = false,
 }) async {
-  final confirmed = await showModalBottomSheet<bool>(
+  final confirmed = await showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -2176,7 +2176,7 @@ Future<String?> _showTextEntrySheet(
   required String closeLabel,
   int maxLines = 4,
 }) {
-  return showModalBottomSheet<String>(
+  return showPtModal<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -2208,7 +2208,7 @@ Future<String?> _showRejectNoteSheet(
   required String cancelLabel,
   required String closeLabel,
 }) {
-  return showModalBottomSheet<String>(
+  return showPtModal<String>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -3346,7 +3346,7 @@ class _FailedJobsNotice extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     final messenger = ScaffoldMessenger.of(context);
-    final retried = await showModalBottomSheet<int>(
+    final retried = await showPtModal<int>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/src/ui/pt_palette.dart';
 import 'package:platform_admin_app/src/ui/pt_tokens.dart';
 
@@ -96,10 +97,7 @@ class PtSurface extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (header != null) Expanded(child: header!),
-                if (trailing != null) ...[
-                  const SizedBox(width: 12),
-                  trailing!,
-                ],
+                if (trailing != null) ...[const SizedBox(width: 12), trailing!],
               ],
             ),
           ),
@@ -150,10 +148,7 @@ class PtSectionHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (trailing != null) ...[
-          const SizedBox(width: 12),
-          trailing!,
-        ],
+        if (trailing != null) ...[const SizedBox(width: 12), trailing!],
       ],
     );
   }
@@ -208,10 +203,7 @@ class PtRowTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: 12),
-              trailing!,
-            ],
+            if (trailing != null) ...[const SizedBox(width: 12), trailing!],
           ],
         ),
       ),
@@ -477,19 +469,25 @@ class PtIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: Tooltip(
-        message: semanticLabel,
-        child: InkResponse(
-          onTap: onPressed,
-          radius: 22,
+    // Material IconButton (not a bare InkResponse): InkResponse measured at
+    // unbounded constraints — e.g. a min-size Column header row inside a
+    // dialog route — sizes itself to the 100000px unbounded extent instead
+    // of its child. IconButton constrains itself at any incoming size.
+    return Tooltip(
+      message: semanticLabel,
+      child: IconButton(
+        icon: Icon(icon, size: 20, color: color),
+        onPressed: onPressed,
+        style: IconButton.styleFrom(
+          fixedSize: const Size(44, 44),
+          padding: EdgeInsets.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: color,
           focusColor: PtPalette.accentSoft,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            child: Icon(icon, size: 20, color: color),
-          ),
+          hoverColor: PtPalette.sunken,
+          highlightColor: Colors.transparent,
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
         ),
       ),
     );
@@ -558,9 +556,7 @@ class PtField extends StatelessWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(PtShape.field),
                 borderSide: BorderSide(
-                  color: errorText != null
-                      ? PtPalette.danger
-                      : PtPalette.focus,
+                  color: errorText != null ? PtPalette.danger : PtPalette.focus,
                   width: 2,
                 ),
               ),
@@ -683,8 +679,7 @@ class PtBanner extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final stackAction =
-              action != null && constraints.maxWidth < 360;
+          final stackAction = action != null && constraints.maxWidth < 360;
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -706,10 +701,7 @@ class PtBanner extends StatelessWidget {
                       const SizedBox(height: 2),
                     ],
                     Text(message, style: type.body.copyWith(color: colors.fg)),
-                    if (stackAction) ...[
-                      const SizedBox(height: 10),
-                      ?action,
-                    ],
+                    if (stackAction) ...[const SizedBox(height: 10), ?action],
                   ],
                 ),
               ),
@@ -819,7 +811,125 @@ class PtError extends StatelessWidget {
   }
 }
 
-/// Modal bottom/side sheet with 24 px top radius.
+/// Modal width breakpoint: at or above this width modals render as centred
+/// dialogs, below it as bottom sheets (the one modal rule, W8b.1).
+const double ptModalDialogBreakpoint = 768;
+
+/// Shows a modal with the kit's single presentation rule: a centred
+/// [PtDialog] at `>= 768` px, a bottom sheet below it. Drop-in replacement
+/// for `showModalBottomSheet` at PtSheet call sites — the builder still
+/// returns a [PtSheet], which selects its own chrome from the width.
+Future<T?> showPtModal<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool isScrollControlled = true,
+  bool useSafeArea = true,
+  Color? backgroundColor,
+  Color? barrierColor,
+  bool isDismissible = true,
+  bool enableDrag = true,
+}) {
+  if (MediaQuery.sizeOf(context).width >= ptModalDialogBreakpoint) {
+    return showDialog<T>(
+      context: context,
+      barrierDismissible: isDismissible,
+      barrierColor: barrierColor,
+      builder: (dialogContext) => Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: 560,
+            maxHeight: MediaQuery.sizeOf(dialogContext).height * 0.85,
+          ),
+          child: builder(dialogContext),
+        ),
+      ),
+    );
+  }
+  return showModalBottomSheet<T>(
+    context: context,
+    builder: builder,
+    isScrollControlled: isScrollControlled,
+    useSafeArea: useSafeArea,
+    backgroundColor: backgroundColor ?? Colors.transparent,
+    barrierColor: barrierColor,
+    isDismissible: isDismissible,
+    enableDrag: enableDrag,
+  );
+}
+
+/// Centred dialog chrome for modals at `>= 768` px: white card, 20 px radius,
+/// header row (title + close), scrollable body. No drag handle.
+class PtDialog extends StatelessWidget {
+  const PtDialog({
+    required this.title,
+    required this.child,
+    this.trailing,
+    super.key,
+  });
+
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    final closeLabel = UiStrings.of(context)(CommonKeys.buttonClose);
+    // Avoid nesting Flexible inside Flexible (competing ParentDataWidgets):
+    // a Flexible/Expanded child becomes this Column's flex child directly.
+    final bodyChild = child is Flexible ? child : Flexible(child: child);
+    return Semantics(
+      container: true,
+      label: title,
+      // Material (not a bare Container) so TextField/dropdown descendants
+      // have the Material ancestor they require inside a dialog route.
+      child: Material(
+        color: PtPalette.card,
+        elevation: 8,
+        shadowColor: PtPalette.ink.withValues(alpha: 0.14),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(PtShape.card),
+          side: const BorderSide(color: PtPalette.border),
+        ),
+        child: Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            24,
+            20,
+            24,
+            24 + MediaQuery.viewInsetsOf(context).bottom,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text(title, style: type.section)),
+                  if (trailing != null) ...[
+                    const SizedBox(width: 12),
+                    trailing!,
+                  ] else
+                    PtIconButton(
+                      icon: Icons.close_rounded,
+                      semanticLabel: closeLabel,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              bodyChild,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Modal surface: bottom sheet below 768 px (drag handle, 24 px top radius),
+/// centred [PtDialog] chrome at or above it. Prefer [showPtModal] at call
+/// sites so the route itself also matches the width.
 class PtSheet extends StatelessWidget {
   const PtSheet({
     required this.title,
@@ -834,6 +944,9 @@ class PtSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width >= ptModalDialogBreakpoint) {
+      return PtDialog(title: title, trailing: trailing, child: child);
+    }
     final type = context.ptType;
     return Container(
       decoration: const BoxDecoration(

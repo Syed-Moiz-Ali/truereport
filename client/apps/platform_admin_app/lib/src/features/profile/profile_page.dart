@@ -887,7 +887,7 @@ class _AdvancedCard extends ConsumerWidget {
 // ------------------------------------------------------------ sheets
 
 Future<bool> _showSignOutSheet(BuildContext context, UiStrings strings) async {
-  final confirmed = await showModalBottomSheet<bool>(
+  final confirmed = await showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -941,7 +941,7 @@ Future<bool> _showSignOutSheet(BuildContext context, UiStrings strings) async {
 }
 
 Future<bool> _showSeedSheet(BuildContext context, UiStrings strings) async {
-  final confirmed = await showModalBottomSheet<bool>(
+  final confirmed = await showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -999,7 +999,7 @@ Future<bool> _showSeedSheet(BuildContext context, UiStrings strings) async {
 /// this is the safe replacement for sharing a password. Returns `true` when the
 /// password actually changed. No 2FA anywhere on this screen.
 Future<bool?> _showPasswordSheet(BuildContext context) {
-  return showModalBottomSheet<bool>(
+  return showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

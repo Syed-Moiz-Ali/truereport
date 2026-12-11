@@ -226,7 +226,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
       _phoneSheetOpen = true;
     });
     _replaceUrl(setId: set.id);
-    await showModalBottomSheet<void>(
+    await showPtModal<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -255,7 +255,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
 
   Future<void> _openSetEditor([OptionSet? existing]) async {
     final strings = ref.read(uiStringsProvider);
-    final result = await showModalBottomSheet<_SetDraft>(
+    final result = await showPtModal<_SetDraft>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -301,7 +301,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
 
   Future<void> _retireSet(OptionSet set) async {
     final strings = ref.read(uiStringsProvider);
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -359,7 +359,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
   Future<void> _openValueEditor(OptionSet set, [OptionValue? value]) async {
     final strings = ref.read(uiStringsProvider);
     final locked = _isLockedSet(set);
-    final result = await showModalBottomSheet<_ValueDraft>(
+    final result = await showPtModal<_ValueDraft>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -409,7 +409,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
 
   Future<void> _retireValue(OptionSet set, OptionValue value) async {
     final strings = ref.read(uiStringsProvider);
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

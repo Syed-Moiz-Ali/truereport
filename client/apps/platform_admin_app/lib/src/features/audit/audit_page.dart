@@ -56,7 +56,7 @@ String _auditTimeLabel(String raw, String localeName) {
   }
 }
 
-String _shortId(String id) => id.length > 12 ? '${id.substring(0, 8)}…' : id;
+String _shortId(String id) => id.length > 8 ? id.substring(0, 8) : id;
 
 String _cleanParam(String? raw) {
   final trimmed = (raw ?? '').trim();
@@ -333,7 +333,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
   }
 
   Future<void> _showExportSheet(UiStrings strings) async {
-    final format = await showModalBottomSheet<String>(
+    final format = await showPtModal<String>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -378,7 +378,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
     UiStrings strings,
     AuditFilterOptions? options,
   ) async {
-    final result = await showModalBottomSheet<AuditQuery>(
+    final result = await showPtModal<AuditQuery>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -403,7 +403,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
 
   void _openDetail(PlatformAuditEvent event, UiStrings strings) {
     final localeName = Localizations.localeOf(context).toString();
-    showModalBottomSheet<void>(
+    showPtModal<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -715,6 +715,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
                 value: effective.action,
                 options: options?.actions ?? const <String>[],
                 allLabel: strings(PlatformAdminKeys.auditAllActions),
+                labelOf: humanizeAuditCode,
                 onChanged: (value) =>
                     _applyQuery(effective.copyWith(action: value)),
               ),
@@ -724,6 +725,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
                 value: effective.entityType,
                 options: options?.entityTypes ?? const <String>[],
                 allLabel: strings(PlatformAdminKeys.auditAllTypes),
+                labelOf: (code) => auditEntityLabel(strings, code),
                 onChanged: (value) =>
                     _applyQuery(effective.copyWith(entityType: value)),
               ),
@@ -733,6 +735,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
                 value: effective.actor,
                 options: options?.actorRoles ?? const <String>[],
                 allLabel: strings(PlatformAdminKeys.auditAllRoles),
+                labelOf: (code) => auditRoleLabel(strings, code),
                 onChanged: (value) =>
                     _applyQuery(effective.copyWith(actor: value)),
               ),
@@ -857,31 +860,27 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
       );
     }
 
-    Widget body(bool bounded) {
+    Widget body() {
       return pageAsync.when(
         loading: () => const _AuditSkeleton(),
-        error: (error, _) => SingleChildScrollView(
-          child: PtError(
-            key: const Key('audit-error'),
-            message: strings(CommonKeys.stateError),
-            retryLabel: strings(CommonKeys.buttonRetry),
-            onRetry: () => ref.invalidate(auditEventsPageProvider(effective)),
-          ),
+        error: (error, _) => PtError(
+          key: const Key('audit-error'),
+          message: strings(CommonKeys.stateError),
+          retryLabel: strings(CommonKeys.buttonRetry),
+          onRetry: () => ref.invalidate(auditEventsPageProvider(effective)),
         ),
         data: (page) {
           if (page.items.isEmpty) {
-            return SingleChildScrollView(
-              child: PtEmpty(
-                key: const Key('audit-empty'),
-                icon: Icons.history_toggle_off_rounded,
-                title: strings(PlatformAdminKeys.auditEmptyTitle),
-                message: strings(PlatformAdminKeys.auditEmptyBody),
-                action: PtButton(
-                  key: const Key('audit-empty-clear'),
-                  label: strings(PlatformAdminKeys.buttonClearFilters),
-                  variant: PtButtonVariant.tonal,
-                  onPressed: _clearAll,
-                ),
+            return PtEmpty(
+              key: const Key('audit-empty'),
+              icon: Icons.history_toggle_off_rounded,
+              title: strings(PlatformAdminKeys.auditEmptyTitle),
+              message: strings(PlatformAdminKeys.auditEmptyBody),
+              action: PtButton(
+                key: const Key('audit-empty-clear'),
+                label: strings(PlatformAdminKeys.buttonClearFilters),
+                variant: PtButtonVariant.tonal,
+                onPressed: _clearAll,
               ),
             );
           }
@@ -906,27 +905,14 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
                     resetPage: false,
                   ),
           );
-          final surface = _AuditSurface(
+          return _AuditSurface(
             strings: strings,
             events: page.items,
             isDesktop: isDesktop,
-            bounded: bounded,
+            showReasonColumn: width >= 1200,
             localeName: localeName,
             onOpen: (event) => _openDetail(event, strings),
-          );
-          if (bounded) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: surface),
-                pager,
-              ],
-            );
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [surface, pager],
+            footer: pager,
           );
         },
       );
@@ -942,40 +928,23 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
             onPressed: _exporting ? null : () => _showExportSheet(strings),
           );
 
-    final Widget layout;
-    if (isDesktop) {
-      layout = Padding(
-        padding: context.ptGutterInsets.add(
-          const EdgeInsets.only(top: 24, bottom: 24),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            const SizedBox(height: 16),
-            filters,
-            const SizedBox(height: 16),
-            Expanded(child: body(true)),
-          ],
-        ),
-      );
-    } else {
-      layout = SingleChildScrollView(
-        padding: context.ptGutterInsets.add(
-          const EdgeInsets.only(top: 24, bottom: 120),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            const SizedBox(height: 16),
-            filters,
-            const SizedBox(height: 16),
-            body(false),
-          ],
-        ),
-      );
-    }
+    // One scrolling column at every width: the table surface sizes to its
+    // rows (pager in its footer), so a short page never shows an empty card.
+    final layout = SingleChildScrollView(
+      padding: context.ptGutterInsets.add(
+        EdgeInsets.only(top: 24, bottom: isDesktop ? 24 : 120),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          header,
+          const SizedBox(height: 16),
+          filters,
+          const SizedBox(height: 16),
+          body(),
+        ],
+      ),
+    );
 
     return PtShell(
       currentRoute: '/audit-log',
@@ -993,6 +962,7 @@ class _FilterSelect extends StatelessWidget {
     required this.allLabel,
     required this.onChanged,
     this.fieldKey,
+    this.labelOf,
   });
 
   final String label;
@@ -1001,6 +971,9 @@ class _FilterSelect extends StatelessWidget {
   final String allLabel;
   final ValueChanged<String> onChanged;
   final Key? fieldKey;
+
+  /// Display label for a served code; the code itself stays the value.
+  final String Function(String code)? labelOf;
 
   @override
   Widget build(BuildContext context) {
@@ -1056,7 +1029,10 @@ class _FilterSelect extends StatelessWidget {
               items: <DropdownMenuItem<String>>[
                 DropdownMenuItem<String>(value: '', child: Text(allLabel)),
                 for (final option in options)
-                  DropdownMenuItem<String>(value: option, child: Text(option)),
+                  DropdownMenuItem<String>(
+                    value: option,
+                    child: Text(labelOf?.call(option) ?? option),
+                  ),
               ],
               onChanged: (next) => onChanged(next ?? ''),
             ),
@@ -1280,17 +1256,24 @@ class _AuditSurface extends StatelessWidget {
     required this.strings,
     required this.events,
     required this.isDesktop,
-    required this.bounded,
+    required this.showReasonColumn,
     required this.localeName,
     required this.onOpen,
+    required this.footer,
   });
 
   final UiStrings strings;
   final List<PlatformAuditEvent> events;
   final bool isDesktop;
-  final bool bounded;
+
+  /// Reason gets its own column only at >= 1200 px; below that the row
+  /// renders the reason as a pill under the action instead.
+  final bool showReasonColumn;
   final String localeName;
   final ValueChanged<PlatformAuditEvent> onOpen;
+
+  /// Pager, rendered as the card footer inside the surface.
+  final Widget footer;
 
   @override
   Widget build(BuildContext context) {
@@ -1314,7 +1297,7 @@ class _AuditSurface extends StatelessWidget {
           cell(strings(PlatformAdminKeys.filterAuditAction), flex: 3),
           cell(strings(PlatformAdminKeys.tableAuditEntity), flex: 3),
           cell(strings(PlatformAdminKeys.tableAuditActor), flex: 2),
-          cell(strings(CommonKeys.fieldReason), flex: 3),
+          if (showReasonColumn) cell(strings(CommonKeys.fieldReason), flex: 3),
           const SizedBox(width: 28),
         ],
       ),
@@ -1328,54 +1311,41 @@ class _AuditSurface extends StatelessWidget {
           strings: strings,
           event: events[i],
           isDesktop: isDesktop,
+          showReasonColumn: showReasonColumn,
           localeName: localeName,
           onTap: () => onOpen(events[i]),
         ),
       ],
     ];
 
-    final content = bounded
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              headerRow(),
-              const Divider(height: 1, thickness: 1, color: PtPalette.border),
-              Expanded(
-                child: ListView(padding: EdgeInsets.zero, children: rows),
-              ),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isDesktop) ...[
-                headerRow(),
-                const Divider(height: 1, thickness: 1, color: PtPalette.border),
-              ],
-              ...rows,
-            ],
-          );
-
-    // PtSurface sizes its child with unbounded height, so impose the
-    // bounded height inside it (same pattern as the translation desk rail).
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final height = bounded && constraints.maxHeight.isFinite
-            ? constraints.maxHeight
-            : null;
-        final clipped = ClipRRect(
-          borderRadius: BorderRadius.circular(PtShape.card),
-          child: content,
-        );
-        return PtSurface(
-          key: const Key('audit-table'),
+    // The surface sizes to its rows (shrink-wrap list); the pager is the
+    // card footer, so there is no empty card below a short page.
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (isDesktop) ...[
+          headerRow(),
+          const Divider(height: 1, thickness: 1, color: PtPalette.border),
+        ],
+        ListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
-          child: height == null
-              ? clipped
-              : SizedBox(height: height - 2, child: clipped),
-        );
-      },
+          children: rows,
+        ),
+        const Divider(height: 1, thickness: 1, color: PtPalette.border),
+        footer,
+      ],
+    );
+
+    return PtSurface(
+      key: const Key('audit-table'),
+      padding: EdgeInsets.zero,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(PtShape.card),
+        child: content,
+      ),
     );
   }
 }
@@ -1385,6 +1355,7 @@ class _AuditRow extends StatelessWidget {
     required this.strings,
     required this.event,
     required this.isDesktop,
+    required this.showReasonColumn,
     required this.localeName,
     required this.onTap,
   });
@@ -1392,6 +1363,7 @@ class _AuditRow extends StatelessWidget {
   final UiStrings strings;
   final PlatformAuditEvent event;
   final bool isDesktop;
+  final bool showReasonColumn;
   final String localeName;
   final VoidCallback onTap;
 
@@ -1423,10 +1395,36 @@ class _AuditRow extends StatelessWidget {
                     Expanded(flex: 3, child: Text(time, style: type.body)),
                     Expanded(
                       flex: 3,
-                      child: Text(
-                        action,
-                        style: type.body.copyWith(fontWeight: FontWeight.w600),
-                      ),
+                      child: showReasonColumn
+                          ? Text(
+                              action,
+                              style: type.body.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  action,
+                                  style: type.body.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                if (hasReason) ...[
+                                  const SizedBox(height: 4),
+                                  Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: PtPill(
+                                      label: reasonLabel,
+                                      tone: PtTone.warning,
+                                      showDot: false,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                     ),
                     Expanded(
                       flex: 3,
@@ -1443,19 +1441,20 @@ class _AuditRow extends StatelessWidget {
                       ),
                     ),
                     Expanded(flex: 2, child: Text(roleLabel, style: type.body)),
-                    Expanded(
-                      flex: 3,
-                      child: hasReason
-                          ? Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: PtPill(
-                                label: reasonLabel,
-                                tone: PtTone.warning,
-                                showDot: false,
-                              ),
-                            )
-                          : Text(_emptyMark, style: type.meta),
-                    ),
+                    if (showReasonColumn)
+                      Expanded(
+                        flex: 3,
+                        child: hasReason
+                            ? Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: PtPill(
+                                  label: reasonLabel,
+                                  tone: PtTone.warning,
+                                  showDot: false,
+                                ),
+                              )
+                            : Text(_emptyMark, style: type.meta),
+                      ),
                     const SizedBox(width: 6),
                     const Icon(
                       Icons.chevron_right_rounded,
@@ -1641,6 +1640,7 @@ class _AuditFiltersSheetContentState
               value: _action,
               options: options?.actions ?? const <String>[],
               allLabel: strings(PlatformAdminKeys.auditAllActions),
+              labelOf: humanizeAuditCode,
               onChanged: (value) => setState(() => _action = value),
             ),
             const SizedBox(height: 12),
@@ -1650,6 +1650,7 @@ class _AuditFiltersSheetContentState
               value: _entity,
               options: options?.entityTypes ?? const <String>[],
               allLabel: strings(PlatformAdminKeys.auditAllTypes),
+              labelOf: (code) => auditEntityLabel(strings, code),
               onChanged: (value) => setState(() => _entity = value),
             ),
             const SizedBox(height: 12),
@@ -1659,6 +1660,7 @@ class _AuditFiltersSheetContentState
               value: _role,
               options: options?.actorRoles ?? const <String>[],
               allLabel: strings(PlatformAdminKeys.auditAllRoles),
+              labelOf: (code) => auditRoleLabel(strings, code),
               onChanged: (value) => setState(() => _role = value),
             ),
             const SizedBox(height: 12),
@@ -1816,11 +1818,18 @@ class _AuditDetailSheet extends StatelessWidget {
     );
   }
 
-  Widget _mono(BuildContext context, String text, {bool muted = false}) {
+  Widget _mono(
+    BuildContext context,
+    String text, {
+    bool muted = false,
+    bool tabular = true,
+  }) {
     return SelectableText(
       text,
       style: context.ptType.body.copyWith(
-        fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+        fontFeatures: tabular
+            ? const <FontFeature>[FontFeature.tabularFigures()]
+            : null,
         color: muted ? PtPalette.muted : PtPalette.ink,
       ),
     );
@@ -1899,106 +1908,119 @@ class _AuditDetailSheet extends StatelessWidget {
         semanticLabel: strings(CommonKeys.buttonClose),
         onPressed: () => Navigator.of(context).pop(),
       ),
-      child: Flexible(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            _row(
-              context,
-              strings(PlatformAdminKeys.auditDetailId),
-              _mono(context, event.id),
-            ),
-            const Divider(height: 1, color: PtPalette.border),
-            _row(
-              context,
-              strings(PlatformAdminKeys.filterAuditAction),
-              Text(humanizeAuditCode(event.action), style: type.body),
-            ),
-            const Divider(height: 1, color: PtPalette.border),
-            _row(
-              context,
-              strings(PlatformAdminKeys.tableAuditEntity),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: _mono(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                _row(
                   context,
-                  '${auditEntityLabel(strings, event.entityType)} · ${event.entityId}',
+                  strings(PlatformAdminKeys.auditDetailId),
+                  _mono(context, event.id),
                 ),
-              ),
-            ),
-            const Divider(height: 1, color: PtPalette.border),
-            _row(
-              context,
-              strings(PlatformAdminKeys.tableAuditActor),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    auditRoleLabel(strings, event.actorRole),
-                    style: type.body,
-                  ),
-                  if (actorId != null && actorId.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    _mono(context, _shortId(actorId), muted: true),
-                  ],
-                ],
-              ),
-            ),
-            if (event.workshopId != null && event.workshopId!.isNotEmpty) ...[
-              const Divider(height: 1, color: PtPalette.border),
-              _row(
-                context,
-                auditEntityLabel(strings, 'WORKSHOP'),
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: _mono(context, event.workshopId!),
+                const Divider(height: 1, color: PtPalette.border),
+                _row(
+                  context,
+                  strings(PlatformAdminKeys.filterAuditAction),
+                  Text(humanizeAuditCode(event.action), style: type.body),
                 ),
-              ),
-            ],
-            const Divider(height: 1, color: PtPalette.border),
-            _row(
-              context,
-              strings(PlatformAdminKeys.tableAuditOccurredAt),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _auditTimeLabel(event.occurredAt, localeName),
-                    style: type.body,
+                const Divider(height: 1, color: PtPalette.border),
+                _row(
+                  context,
+                  strings(PlatformAdminKeys.tableAuditEntity),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: _mono(
+                      context,
+                      '${auditEntityLabel(strings, event.entityType)} · ${event.entityId}',
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  _mono(context, event.occurredAt, muted: true),
-                ],
-              ),
-            ),
-            const Divider(height: 1, color: PtPalette.border),
-            _row(
-              context,
-              strings(CommonKeys.fieldReason),
-              hasReason
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(reasonLabel, style: type.body),
-                        if (reasonLabel != event.reasonCode) ...[
-                          const SizedBox(height: 2),
-                          _mono(context, event.reasonCode, muted: true),
-                        ],
+                ),
+                const Divider(height: 1, color: PtPalette.border),
+                _row(
+                  context,
+                  strings(PlatformAdminKeys.tableAuditActor),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        auditRoleLabel(strings, event.actorRole),
+                        style: type.body,
+                      ),
+                      if (actorId != null && actorId.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        _mono(context, _shortId(actorId), muted: true),
                       ],
-                    )
-                  : Text(_emptyMark, style: type.body),
+                    ],
+                  ),
+                ),
+                if (event.workshopId != null &&
+                    event.workshopId!.isNotEmpty &&
+                    event.workshopId != event.entityId) ...[
+                  const Divider(height: 1, color: PtPalette.border),
+                  _row(
+                    context,
+                    auditEntityLabel(strings, 'WORKSHOP'),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: _mono(context, event.workshopId!),
+                    ),
+                  ),
+                ],
+                const Divider(height: 1, color: PtPalette.border),
+                _row(
+                  context,
+                  strings(PlatformAdminKeys.tableAuditOccurredAt),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _auditTimeLabel(event.occurredAt, localeName),
+                        style: type.body,
+                      ),
+                      const SizedBox(height: 2),
+                      _mono(
+                        context,
+                        event.occurredAt,
+                        muted: true,
+                        tabular: false,
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1, color: PtPalette.border),
+                _row(
+                  context,
+                  strings(CommonKeys.fieldReason),
+                  hasReason
+                      ? Text(reasonLabel, style: type.body)
+                      : Text(_emptyMark, style: type.body),
+                ),
+                const Divider(height: 1, color: PtPalette.border),
+                _row(
+                  context,
+                  strings(PlatformAdminKeys.auditMetadata),
+                  _metadata(context),
+                ),
+              ],
             ),
-            const Divider(height: 1, color: PtPalette.border),
-            _row(
-              context,
-              strings(PlatformAdminKeys.auditMetadata),
-              _metadata(context),
+          ),
+          const SizedBox(height: 16),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: PtButton(
+              key: const Key('audit-detail-close'),
+              label: strings(CommonKeys.buttonClose),
+              variant: PtButtonVariant.ghost,
+              onPressed: () => Navigator.of(context).pop(),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

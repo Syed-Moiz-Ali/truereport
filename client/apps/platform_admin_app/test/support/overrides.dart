@@ -330,7 +330,7 @@ const Map<String, String> platformShellMessages = <String, String>{
   'nav.reports': 'Reports',
   'page.profile.title': 'Profile',
   'page.languages.title': 'Language registry',
-  'page.audit.title': 'Audit Log',
+  'page.audit.title': 'Audit log',
   'header.title': 'Platform Admin',
   'header.account': 'Account',
   'header.language': 'Language',

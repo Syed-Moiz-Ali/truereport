@@ -797,7 +797,7 @@ class _LanguageCard extends ConsumerWidget {
     LanguageReadiness readiness,
   ) async {
     final entries = readiness.content.entries.toList(growable: false);
-    await showModalBottomSheet<void>(
+    await showPtModal<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -851,7 +851,7 @@ class _LanguageCard extends ConsumerWidget {
     WidgetRef ref,
     UiStrings strings,
   ) async {
-    await showModalBottomSheet<void>(
+    await showPtModal<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -932,7 +932,7 @@ class _LanguageCard extends ConsumerWidget {
     WidgetRef ref,
     UiStrings strings,
   ) async {
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

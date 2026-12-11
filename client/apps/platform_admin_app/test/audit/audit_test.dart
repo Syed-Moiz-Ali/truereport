@@ -29,7 +29,7 @@ final Map<String, String> w8bTestMessages = <String, String>{
   'status.healthy': 'Healthy',
   'button.clearFilters': 'Clear filters',
   'field.reason': 'Reason',
-  'page.audit.title': 'Audit Log',
+  'page.audit.title': 'Audit log',
   'auditExportButton': 'Export',
   'auditExportedToast': 'Downloaded {filename}',
   'auditExportEmpty': 'Nothing to export',
@@ -49,8 +49,8 @@ final Map<String, String> w8bTestMessages = <String, String>{
   'filter.audit.action': 'Action',
   'filter.audit.entityType': 'Entity type',
   'filter.audit.actor': 'Actor',
-  'filter.audit.dateFrom': 'From date (YYYY-MM-DD)',
-  'filter.audit.dateTo': 'To date (YYYY-MM-DD)',
+  'filter.audit.dateFrom': 'From date',
+  'filter.audit.dateTo': 'To date',
   'filter.audit.newestFirst': 'Newest first',
   'filter.audit.oldestFirst': 'Oldest first',
   'button.audit.exportCsv': 'Export CSV',
@@ -426,6 +426,12 @@ void main() {
     expect(find.textContaining('user-123'), findsOneWidget);
     expect(find.text('2026-12-02T18:50:00Z'), findsOneWidget);
     expect(find.textContaining('ws-1'), findsWidgets);
+    // Reason shows the humanized label only, and the workshop row is not
+    // duplicated when workshopId equals the entity id (aud-1: both ws-1).
+    expect(find.text('Onboarding'), findsWidgets);
+    expect(find.text('ONBOARDING'), findsNothing);
+    expect(find.text('ws-1'), findsNothing);
+    expect(find.byKey(const Key('audit-detail-close')), findsOneWidget);
   });
 
   testWidgets('raw metadata falls back to the mono block', (tester) async {
@@ -445,9 +451,9 @@ void main() {
 
       await tester.tap(find.byKey(const Key('audit-filter-action')));
       await tester.pumpAndSettle();
-      expect(find.text('WORKSHOP_CREATED'), findsWidgets);
-      expect(find.text('ITEM_PUBLISHED'), findsWidgets);
-      await tester.tap(find.text('WORKSHOP_CREATED').last);
+      expect(find.text('Workshop created'), findsWidgets);
+      expect(find.text('Item published'), findsWidgets);
+      await tester.tap(find.text('Workshop created').last);
       await tester.pumpAndSettle();
       expect(api.pageCalls.last.action, 'WORKSHOP_CREATED');
       expect(find.text('Item published'), findsNothing);
@@ -455,19 +461,19 @@ void main() {
       // Options derive from the unfiltered page: still complete while filtered.
       await tester.tap(find.byKey(const Key('audit-filter-action')));
       await tester.pumpAndSettle();
-      expect(find.text('ITEM_PUBLISHED'), findsWidgets);
+      expect(find.text('Item published'), findsWidgets);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('audit-filter-entity')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('WORKSHOP').last);
+      await tester.tap(find.text('Workshop').last);
       await tester.pumpAndSettle();
       expect(api.pageCalls.last.entityType, 'WORKSHOP');
 
       await tester.tap(find.byKey(const Key('audit-filter-role')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('PLATFORM_ADMIN').last);
+      await tester.tap(find.text('Platform Admin').last);
       await tester.pumpAndSettle();
       expect(api.pageCalls.last.actor, 'PLATFORM_ADMIN');
 
@@ -572,6 +578,8 @@ void main() {
     expect(nextBtn.onPressed, isNotNull);
     expect(prev.length, greaterThan(0));
 
+    await tester.ensureVisible(find.byKey(const Key('audit-page-next')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('audit-page-next')));
     await tester.pumpAndSettle();
     expect(find.text('Page 2 of 2 · 30 events'), findsOneWidget);
@@ -650,7 +658,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('audit-filter-action')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ITEM_PUBLISHED').last);
+    await tester.tap(find.text('Item published').last);
     await tester.pumpAndSettle();
     expect(api.pageCalls.last.action, isNot('ITEM_PUBLISHED'));
 
@@ -678,6 +686,27 @@ void main() {
     await _pumpAudit(tester, api: errorApi);
     expect(find.byKey(const Key('audit-error')), findsOneWidget);
     expect(find.text('Retry'), findsWidgets);
+  });
+
+  testWidgets('phone pager clears the floating export pill', (tester) async {
+    final api = RecordingAuditApi(events: _generatedEvents(30));
+    await _pumpAudit(tester, api: api, size: const Size(390, 844));
+
+    final nextFinder = find.byKey(const Key('audit-page-next'));
+    await tester.scrollUntilVisible(
+      nextFinder,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    final nextRect = tester.getRect(nextFinder);
+    final pillRect = tester.getRect(find.byType(PtFloatingAction));
+    expect(nextRect.overlaps(pillRect), isFalse);
+
+    await tester.tap(nextFinder);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Page 2 of 2'), findsOneWidget);
   });
 
   testWidgets('phone, RTL and 200% render cleanly', (tester) async {

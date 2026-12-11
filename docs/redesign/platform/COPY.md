@@ -148,3 +148,6 @@
 | `auditMetadata` | `Metadata` | `البيانات الوصفية` | `Metadatos` | `Métadonnées` |
 | `auditDetailId` | `ID` | `المعرّف` | `ID` | `ID` |
 | `auditSort` | `Sort` | `فرز` | `Ordenar` | `Trier` |
+| `filter.audit.dateFrom` | `From date` | `من تاريخه (YYY-MMM-DD)` | `Desde la fecha (YYYYY-MM-DD)` | `À partir de la date (AAAA-MM-JJ)` |
+| `filter.audit.dateTo` | `To date` | `حتى الآن (YYY-MMM-DD)` | `Hasta la fecha (YYYY-MM-DD)` | `À ce jour (AAAA-MM-JJ)` |
+| `page.audit.title` | `Audit log` | `سجل مراجعة الحسابات` | `Audit Log` | `Registre de vérification` |

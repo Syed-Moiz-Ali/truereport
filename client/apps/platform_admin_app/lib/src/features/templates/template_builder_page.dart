@@ -304,7 +304,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     PlatformTemplateSummary template,
     String versionId,
   ) async {
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -377,7 +377,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     String versionId,
   ) async {
     final reasonController = TextEditingController();
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -435,7 +435,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     UiStrings strings,
     PlatformTemplateSummary template,
   ) async {
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -489,7 +489,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     _EditableCategory category,
     List<PlatformItem> available,
   ) async {
-    final picked = await showModalBottomSheet<PlatformItem>(
+    final picked = await showPtModal<PlatformItem>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

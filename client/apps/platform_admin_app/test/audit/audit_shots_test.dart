@@ -144,6 +144,20 @@ void main() {
     await expectShot(tester, 'goldens/audit_detail_sheet.png');
   });
 
+  testWidgets('audit_detail_sheet_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      messages: w8bTestMessages,
+      overrides: w8bOverrides(),
+      child: const AuditLogPage(),
+    );
+    await tester.tap(find.byKey(const Key('audit-row-aud-1')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/audit_detail_sheet_390.png');
+  });
+
   testWidgets('audit_filters_sheet', (tester) async {
     await pumpShot(
       tester,

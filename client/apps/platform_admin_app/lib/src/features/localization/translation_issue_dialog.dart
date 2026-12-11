@@ -23,7 +23,7 @@ Future<bool> showTranslationIssuesDialog(
     listen: false,
   ).read(uiStringsProvider);
   final lang = issues.isEmpty ? '' : issues.first.lang;
-  final opened = await showModalBottomSheet<bool>(
+  final opened = await showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

@@ -18,7 +18,7 @@ Future<String?> showWorkshopReasonSheet({
   bool destructive = false,
   String? body,
 }) {
-  return showModalBottomSheet<String>(
+  return showPtModal<String>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -38,7 +38,7 @@ Future<bool?> showWorkshopAddAdminSheet({
   required UiStrings strings,
   required String workshopId,
 }) {
-  return showModalBottomSheet<bool>(
+  return showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -55,7 +55,7 @@ Future<bool?> showWorkshopResetPasswordSheet({
   required UiStrings strings,
   required PlatformAccount account,
 }) {
-  return showModalBottomSheet<bool>(
+  return showPtModal<bool>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

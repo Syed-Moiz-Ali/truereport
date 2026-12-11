@@ -54,7 +54,7 @@ class PtShell extends ConsumerWidget {
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final strings = ref.read(uiStringsProvider);
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => PtSheet(

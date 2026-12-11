@@ -118,7 +118,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
 
   Future<void> _openCreateSheet() async {
     final strings = ref.read(uiStringsProvider);
-    final created = await showModalBottomSheet<PlatformTemplateSummary>(
+    final created = await showPtModal<PlatformTemplateSummary>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

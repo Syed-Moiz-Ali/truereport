@@ -162,7 +162,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
   Future<void> _publish(PlatformItemVersion draft) async {
     if (_publishing) return;
     final strings = ref.read(uiStringsProvider);
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -226,7 +226,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
   Future<void> _retire(PlatformItem item) async {
     if (_retiring) return;
     final strings = ref.read(uiStringsProvider);
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

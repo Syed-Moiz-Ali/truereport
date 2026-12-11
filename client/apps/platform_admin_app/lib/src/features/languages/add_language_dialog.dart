@@ -14,7 +14,7 @@ import 'language_failures.dart';
 /// The sheet owns the POST so a 409 can keep the chosen language on screen;
 /// the calling page only invalidates providers and shows confirmation.
 Future<PlatformLanguage?> showAddLanguageSheet(BuildContext context) {
-  return showModalBottomSheet<PlatformLanguage>(
+  return showPtModal<PlatformLanguage>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,

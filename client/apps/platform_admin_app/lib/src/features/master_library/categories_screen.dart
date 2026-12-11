@@ -55,7 +55,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     UiStrings strings, [
     PlatformCategory? category,
   ]) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -81,7 +81,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   }
 
   Future<void> _retire(UiStrings strings, PlatformCategory category) async {
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

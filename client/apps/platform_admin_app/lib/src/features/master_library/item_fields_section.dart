@@ -156,7 +156,7 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
       for (var i = 0; i < _fields.length; i++)
         if (i != index) _fields[i],
     ];
-    return showModalBottomSheet<IssueField>(
+    return showPtModal<IssueField>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

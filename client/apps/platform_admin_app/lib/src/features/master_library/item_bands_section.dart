@@ -228,7 +228,7 @@ class MeasurementBandsSectionState
       for (var i = 0; i < _bands.length; i++)
         if (i != editIndex) _bands[i],
     ];
-    return showModalBottomSheet<MeasurementBand>(
+    return showPtModal<MeasurementBand>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
