@@ -81,11 +81,25 @@ TextDirection reviewDirection(String lang) {
   }
 }
 
-/// `labelEn` → `Label`, `helpEn` → `Help`, `name` → `Name`.
+/// Known desk columns, localized via `review.field.*` (W11.1). Anything
+/// else falls back to the humanized column name below.
+const Map<String, UiMessageKey> _reviewFieldKeys = {
+  'label': PlatformAdminKeys.reviewFieldLabel,
+  'instruction': PlatformAdminKeys.reviewFieldInstruction,
+  'name': PlatformAdminKeys.reviewFieldName,
+  'description': PlatformAdminKeys.reviewFieldDescription,
+  'title': PlatformAdminKeys.reviewFieldTitle,
+  'body': PlatformAdminKeys.reviewFieldBody,
+  'note': PlatformAdminKeys.reviewFieldNote,
+  'summary': PlatformAdminKeys.reviewFieldSummary,
+};
+
+/// `labelEn` → localized "Label", `helpEn` → `Help`, `name` → localized "Name".
 ///
 /// The backend field is a column name with a locale suffix; an admin reads a
-/// field, not a schema. The suffix is stripped only for display.
-String reviewFieldLabel(String field) {
+/// field, not a schema. The suffix is stripped only for display. Known
+/// columns resolve through the bundle; unknown columns are humanized.
+String reviewFieldLabel(UiStrings strings, String field) {
   var text = field.trim();
   if (text.length > 2) {
     final lower = text.toLowerCase();
@@ -93,6 +107,9 @@ String reviewFieldLabel(String field) {
       text = text.substring(0, text.length - 2);
     }
   }
+  final base = text.replaceAll(RegExp(r'[_-]+'), '').toLowerCase();
+  final known = _reviewFieldKeys[base];
+  if (known != null) return strings(known);
   if (text.isEmpty) return field;
   final spaced = text.replaceAll(RegExp(r'[_-]+'), ' ').trim();
   if (spaced.isEmpty) return field;
@@ -145,7 +162,9 @@ String _panelIdentityLine(
   final entity = isUiMessage
       ? strings(PlatformAdminKeys.pageTranslationReviewScopeInterfaceText)
       : referenceCodeLabel(strings, types, item.entityType);
-  final field = isUiMessage ? item.entityId : reviewFieldLabel(item.field);
+  final field = isUiMessage
+      ? item.entityId
+      : reviewFieldLabel(strings, item.field);
   return strings(
     PlatformAdminKeys.translationReviewPanelIdentity,
     <String, Object?>{
@@ -2522,7 +2541,7 @@ class _QueueSurface extends StatelessWidget {
       statusTone: _stateTone(items[i].status),
       entityLine:
           '${_entityLabel(items[i])} · '
-          '${items[i].entityType == interfaceTextScopeType ? items[i].entityId : reviewFieldLabel(items[i].field)}',
+          '${items[i].entityType == interfaceTextScopeType ? items[i].entityId : reviewFieldLabel(strings, items[i].field)}',
       onTap: () => onRowTap(items[i], i),
       onToggle: _isBulkSelectable(items[i]) ? () => onToggle(items[i]) : null,
     );
@@ -2888,7 +2907,8 @@ class _ReviewPanelBody extends StatelessWidget {
     final type = context.ptType;
     final approved = item.status == TranslationReviewState.reviewed;
     final source = item.sourceText.isEmpty ? item.field : item.sourceText;
-    final showShortcuts = MediaQuery.sizeOf(context).width >= 860;
+    // Keyboard shortcuts are desktop-only help; below 1024 they overlap.
+    final showShortcuts = MediaQuery.sizeOf(context).width >= 1024;
 
     final headerBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3020,7 +3040,12 @@ class _ReviewPanelBody extends StatelessWidget {
         children: [
           if (showShortcuts)
             Text(
-              strings(PlatformAdminKeys.pageTranslationReviewShortcuts),
+              [
+                strings(PlatformAdminKeys.shortcutApprove),
+                strings(PlatformAdminKeys.shortcutReject),
+                strings(PlatformAdminKeys.shortcutEdit),
+                strings(PlatformAdminKeys.shortcutMove),
+              ].join(' · '),
               style: type.micro,
             ),
           // Per-state rules kept exactly from the legacy desk:

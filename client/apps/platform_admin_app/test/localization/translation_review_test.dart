@@ -153,8 +153,10 @@ final Map<String, String> w7bTestMessages = <String, String>{
   'page.translationReview.approveSelectedConfirm': 'Approve {count}',
   'page.translationReview.approveSelectedToast':
       '{count} translations approved.',
-  'page.translationReview.shortcuts':
-      'A approve · R reject · E edit · J/K move',
+  'shortcut.approve': 'A approve',
+  'shortcut.reject': 'R reject',
+  'shortcut.edit': 'E edit',
+  'shortcut.move': 'J/K move',
 };
 
 final List<PlatformLanguage> w7bLanguages = <PlatformLanguage>[

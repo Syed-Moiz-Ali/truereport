@@ -165,6 +165,7 @@ const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
     'table.audit.actor',
     'taxonomy.no',
     'translationReviewOriginManual',
+    'audit.reason.legal',
   },
   'fr': <String>{
     'activity.reason.expansion',
@@ -189,8 +190,21 @@ const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
     'templateVersionsMany',
     'templateVersionsOne',
     'workshopsColContact',
+    'review.field.instruction',
+    'review.field.description',
+    'review.field.note',
+    'audit.reason.expansion',
   },
 };
+
+/// Common-bundle keys allowed identical to English per language (W11.1):
+/// role names only — every other referenced common prose key must differ.
+const Map<String, Set<String>> _identicalByDesignCommonByLang =
+    <String, Set<String>>{
+      'ar': <String>{'role.workshopAdmin'},
+      'es': <String>{'role.platformAdmin', 'role.workshopAdmin'},
+      'fr': <String>{},
+    };
 
 void main() {
   const codes = <String>['en', 'ar', 'es', 'fr'];
@@ -427,6 +441,74 @@ void main() {
       isEmpty,
       reason:
           'Referenced prose keys still reading in English:\n${violations.join('\n')}',
+    );
+  });
+
+  test('referenced CommonKeys resolve and read in their own language', () {
+    final commonBundles = <String, Map<String, dynamic>>{};
+    for (final code in codes) {
+      commonBundles[code] = jsonDecode(
+        File('../../../server/src/main/resources/i18n/common/$code.json')
+            .readAsStringSync(),
+      ) as Map<String, dynamic>;
+    }
+    final commonEn = commonBundles['en']!;
+    final commonKeysSource = File(
+      '../../packages/l10n/lib/src/ui_messages/keys/common_keys.dart',
+    ).readAsStringSync();
+    final constPattern = RegExp(
+      r"static const\s+(\w+)\s*=\s*UiMessageKey\.\w+\(\s*'([^']+)'",
+      multiLine: true,
+    );
+    final constants = <String, String>{
+      for (final m in constPattern.allMatches(commonKeysSource))
+        m.group(1)!: m.group(2)!,
+    };
+    final refPattern = RegExp(r'CommonKeys\.([A-Za-z0-9_]+)');
+    final referenced = <String>{};
+    for (final entity in Directory('lib').listSync(recursive: true)) {
+      if (entity is File && entity.path.endsWith('.dart')) {
+        for (final m in refPattern.allMatches(entity.readAsStringSync())) {
+          referenced.add(m.group(1)!);
+        }
+      }
+    }
+    bool isProse(String v) {
+      final stripped = v.replaceAll(RegExp(r'\{[^}]*\}'), '').trim();
+      if (!RegExp(r'[A-Za-z]').hasMatch(stripped)) return false;
+      if (stripped.contains('@')) return false;
+      return stripped.contains(' ') || stripped.length >= 4;
+    }
+
+    final violations = <String>[];
+    for (final name in referenced) {
+      final key = constants[name];
+      if (key == null) {
+        violations.add('$name: no such constant in common_keys.dart');
+        continue;
+      }
+      final english = commonEn[key];
+      if (english == null) {
+        violations.add('$key: missing from common en.json');
+        continue;
+      }
+      final englishText = english as String;
+      for (final code in const <String>['ar', 'es', 'fr']) {
+        final value = commonBundles[code]![key];
+        if (value == null) {
+          violations.add('$key: missing from common $code.json');
+        } else if (isProse(englishText) &&
+            value == englishText &&
+            !(_identicalByDesignByLang[code]?.contains(key) ?? false) &&
+            !(_identicalByDesignCommonByLang[code]?.contains(key) ?? false)) {
+          violations.add('$key: $code value identical to English');
+        }
+      }
+    }
+    expect(
+      violations,
+      isEmpty,
+      reason: 'CommonKeys coverage gaps:\n${violations.join('\n')}',
     );
   });
 }

@@ -198,11 +198,7 @@ const Map<String, UiMessageKey> _auditPageActionKeys = {
 
 /// Localized audit action label. Unknown snake_case codes are humanized.
 String auditActionLabel(UiStrings strings, String code) {
-  final normalized = code
-      .trim()
-      .replaceAll(RegExp(r'[\s-]+'), '_')
-      .toUpperCase();
-  final auditKey = _auditPageActionKeys[normalized];
+  final auditKey = _auditPageActionKeys[_normalizedAuditCode(code)];
   if (auditKey != null) return strings(auditKey);
   return _auditCodeLabel(strings, code, _actionKeys);
 }
@@ -217,10 +213,36 @@ String auditRoleLabel(UiStrings strings, String code) {
   return _auditCodeLabel(strings, code, _roleKeys);
 }
 
+/// Audit-log reason labels (`audit.reason.*`, W11.1): reason codes the
+/// audit feed actually carries. Codes outside this map fall through to
+/// [_reasonKeys], then to [humanizeAuditCode].
+const Map<String, UiMessageKey> _auditPageReasonKeys = {
+  'CUSTOMER_REQUEST': PlatformAdminKeys.auditReasonCustomerRequest,
+  'EXPANSION': PlatformAdminKeys.auditReasonExpansion,
+  'INITIAL_SETUP': PlatformAdminKeys.auditReasonInitialSetup,
+  'INVALID_CODE': PlatformAdminKeys.auditReasonInvalidCode,
+  'INVALID_CREDENTIALS': PlatformAdminKeys.auditReasonInvalidCredentials,
+  'LEGAL': PlatformAdminKeys.auditReasonLegal,
+  'LOCKED': PlatformAdminKeys.auditReasonLocked,
+  'MANUAL_CORRECTION': PlatformAdminKeys.auditReasonManualCorrection,
+  'ONBOARDING': PlatformAdminKeys.auditReasonOnboarding,
+  'OTHER': PlatformAdminKeys.auditReasonOther,
+  'PRIVACY': PlatformAdminKeys.auditReasonPrivacy,
+  'PUBLISH': PlatformAdminKeys.auditReasonPublish,
+  'ROTATED_TOKEN_REUSED': PlatformAdminKeys.auditReasonRotatedTokenReused,
+  'SECURITY': PlatformAdminKeys.auditReasonSecurity,
+};
+
 /// Localized audit reason label. Unknown snake_case codes are humanized.
 String auditReasonLabel(UiStrings strings, String code) {
+  final normalized = _normalizedAuditCode(code);
+  final auditKey = _auditPageReasonKeys[normalized];
+  if (auditKey != null) return strings(auditKey);
   return _auditCodeLabel(strings, code, _reasonKeys);
 }
+
+String _normalizedAuditCode(String code) =>
+    code.trim().replaceAll(RegExp(r'[\s-]+'), '_').toUpperCase();
 
 /// Locale-aware audit timestamp. Offset-less ISO values are treated as UTC and
 /// shown in the UTC+4 wall clock used by the workshop and technician apps.

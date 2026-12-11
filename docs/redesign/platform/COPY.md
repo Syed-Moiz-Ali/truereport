@@ -138,6 +138,10 @@
 | `button.template.addItem` | `Add item` | `البند` | `Agregar elemento` | `Ajouter un élément` |
 | `button.template.publish` | `Publish template` | `نموذج النشر` | `Publicar plantilla` | `Publier le modèle` |
 | `button.template.reject` | `Reject` | `رفض` | `Rechazo` | `Rejet` |
+| `button.discard` | `Discard` | `تجاهل` | `Divulgación` | `Éliminer` |
+| `button.edit` | `Edit` | `تحرير` | `Editar` | `Modifier` |
+| `button.retry` | `Retry` | `إعادة المحاولة` | `Entrada` | `Réessayer` |
+| `button.refresh` | `Refresh` | `التجديد` | `Actualizar` | `Actualiser` |
 | `languagesOpenReviewDesk` | `Open review desk` | `فتح مكتب المراجعة` | `Abrir escritorio de revisión` | `Ouvrir le bureau de révision` |
 | `section.languages.coverage` | `Languages` | `اللغات والتغطية` | `Idiomas y cobertura` | `Langues et couverture` |
 | `section.dashboard.quickActions` | `Quick actions` | `الإجراءات السريعة` | `Acciones rápidas` | `Actions rapides` |
@@ -173,6 +177,7 @@
 | `filter.audit.action` | `Action` | `الإجراء` | `Acción` | `Action` |
 | `filter.audit.actor` | `Actor` | `الممثل` | `Actor` | `Acteur` |
 | `filter.audit.search` | `Search audit events` | `أنشطة مراجعة حسابات البحث` | `Buscar eventos de auditoría` | `Recherche d'événements d'audit` |
+| `filter.audit.entityType` | `Entity type` | `نوع الكيان` | `Tipo de entidad` | `Type d'entité` |
 | `filter.workshops.search` | `Search workshops by name, branch, or status` | `ورش البحث بالاسم أو الفرع أو المركز` | `Buscar talleres por nombre, rama o estado` | `Rechercher des ateliers par nom, branche ou statut` |
 | `page.audit.title` | `Audit log` | `سجل مراجعة الحسابات` | `Audit Log` | `Registre de vérification` |
 | `page.profile.account` | `Account` | `الحساب` | `Cuenta` | `Compte` |
@@ -296,6 +301,9 @@
 | `field.evidence.minVideos` | `Min videos` | `أشرطة فيديو مصغرة` | `Videos mínimos` | `Vidéos minimales` |
 | `field.measure.direction` | `Direction` | `التوجيه` | `Dirección` | `Direction` |
 | `field.optionValue.label` | `Label` | `علامة` | `Etiqueta` | `Étiquette` |
+| `field.release.entityId` | `Entity ID` | `الكيان` | `ID de entidad` | `Identification de l'entité` |
+| `field.release.entityType` | `Entity type` | `نوع الكيان` | `Tipo de entidad` | `Type d'entité` |
+| `field.email` | `Email` | `البريد الإلكتروني` | `Correo electrónico` | `Courriel` |
 | `reference.impactConfirm` | `Retire {code}?` | `تقاعد {code}؟` | `¿Retire {code}?` | `Retraite {code}?` |
 | `reference.valueParentLabel` | `in {parent}` | `في {parent}` | `en {parent}` | `dans {parent}` |
 | `reference.edgeCount` | `Edges: {count}` | `الحواف: {count}` | `Bordes: {count}` | `Bords: {count}` |
@@ -336,6 +344,20 @@
 | `audit.action.workshopReactivated` | `Workshop reactivated` | `ورشة أعيد تنشيطها` | `Taller reactivado` | `Atelier réactivé` |
 | `audit.action.workshopRegistered` | `Workshop registered` | `ورشة مسجلة` | `Taller registrado` | `Atelier enregistré` |
 | `audit.action.workshopUpdated` | `Workshop updated` | `تحديث الورشة` | `Taller actualizado` | `Atelier actualisé` |
+| `audit.reason.onboarding` | `Onboarding` | `التأهيل` | `Incorporación` | `Embarquement` |
+| `audit.reason.expansion` | `Expansion` | `التوسع` | `Ampliación` | `Expansion` |
+| `audit.reason.initialSetup` | `Initial setup` | `التجهيز الأولي` | `Configuración inicial` | `Configuration initiale` |
+| `audit.reason.invalidCode` | `Invalid code` | `رمز غير صالح` | `Código inválido` | `Code non valide` |
+| `audit.reason.invalidCredentials` | `Invalid credentials` | `بيانات اعتماد غير صالحة` | `Credenciales inválidas` | `Identifiants non valides` |
+| `audit.reason.locked` | `Locked` | `مقفل` | `Cerrado` | `Verrouillé` |
+| `audit.reason.manualCorrection` | `Manual correction` | `تصحيح يدوي` | `Corrección manual` | `Correction manuelle` |
+| `audit.reason.publish` | `Publish` | `النشر` | `Publicar` | `Publier` |
+| `audit.reason.rotatedTokenReused` | `Rotated token reused` | `إعادة استخدام الرمز المدوّر` | `Token rotado reutilizado` | `Jeton rotatif réutilisé` |
+| `audit.reason.privacy` | `Privacy` | `الخصوصية` | `Privacidad` | `Confidentialité` |
+| `audit.reason.security` | `Security` | `الأمان` | `Seguridad` | `Sécurité` |
+| `audit.reason.legal` | `Legal` | `قانوني` | `Legal` | `Juridique` |
+| `audit.reason.customerRequest` | `Customer request` | `طلب العميل` | `Solicitud del cliente` | `Demande du client` |
+| `audit.reason.other` | `Other` | `أخرى` | `Otro` | `Autre` |
 | `dialog.category.retire.title` | `Retire category` | `فئة التقاعد` | `Categoría restante` | `Retirer la catégorie` |
 | `dialog.retire.confirm` | `Retire this record? Referenced records cannot be deleted, only retired.` | `تقاعد هذا الرقم؟ ولا يمكن حذف السجلات المشار إليها، ولا تتقاعد إلا.` | `¿Retire este disco? Los registros de referencia no pueden ser eliminados, sólo retirados.` | `Retirer cet enregistrement ? Les enregistrements référencés ne peuvent pas être supprimés, seulement retraités.` |
 | `empty.activity.title` | `No recent activity recorded` | `لا نشاط أخير مسجل` | `No se ha registrado ninguna actividad reciente` | `Aucune activité récente enregistrée` |
@@ -353,13 +375,17 @@
 | `languages.add.error.default` | `The default language cannot be added again.` | `لا يمكن إضافة اللغة الافتراضية مرة أخرى.` | `El idioma predeterminado no puede ser añadido de nuevo.` | `La langue par défaut ne peut plus être ajoutée.` |
 | `languages.add.search` | `Search languages` | `لغات البحث` | `Idiomas de búsqueda` | `Rechercher des langues` |
 | `languages.retire.error.default` | `The default language cannot be retired.` | `لا يمكن تقاعد اللغة الافتراضية.` | `El idioma predeterminado no puede ser retirado.` | `La langue par défaut ne peut être retirée.` |
+| `languages.registry.status` | `Registry status` | `حالة قلم المحكمة` | `Situación de la secretaría` | `État du registre` |
 | `login.appName` | `TrueReport` | `التقرير الحقيقي` | `TrueReport` | `TrueReport` |
 | `login.emailHint` | `name@truereport.local` | `name@truereport.local` | `name@truereport.local` | `name@truereport.local` |
 | `login.emailLabel` | `Corporate Email Address` | `عنوان البريد الإلكتروني للشركات` | `Correo electrónico corporativo` | `Adresse électronique de l'entreprise` |
 | `login.portalBadge` | `PLATFORM ADMINISTRATION` | `إدارة المعلومات` | `ADMINISTRACIÓN DE PLATAFORMA` | `ADMINISTRATION DU PLATFORME` |
+| `login.codeLabel` | `Security Code` | `قانون الأمن` | `Código de seguridad` | `Code de sécurité` |
+| `login.verifyButton` | `Verify Security Code` | `التصديق على قانون الأمن` | `Verificar código de seguridad` | `Vérifier le code de sécurité` |
 | `manualTranslations.pageInfo` | `Page {page} of {pages} · {total} fields` | `صفحة {page} من {pages} · {total} حقول` | `Página {page} de {pages} · {total} campos` | `Page {page} sur {pages} · {total} champs` |
 | `manualTranslations.source` | `English source` | `المصدر بالإنكليزية` | `Fuente de inglés` | `Source anglaise` |
 | `manualTranslations.status.stale` | `Stale` | `Stale` | `Stale` | `Obsolète` |
+| `manualTranslations.entityType` | `Entity type` | `نوع الكيان` | `Tipo de entidad` | `Type d'entité` |
 | `nav.dashboard` | `Dashboard` | `لوحة` | `Dashboard` | `Tableau de bord` |
 | `optionSets.labelManaged` | `Label is managed by the language catalog.` | `العلامة تُدار بواسطة كتالوج اللغة.` | `Etiqueta es gestionada por el catálogo de idiomas.` | `L'étiquette est gérée par le catalogue des langues.` |
 | `pagination.pageInfo` | `Page {page} of {pages} · {total} events` | `صفحة {page} من {pages} · {total} أحداث` | `Página {page} de {pages} · {total} eventos` | `Page {page} de {pages} · {total} événements` |
@@ -370,6 +396,7 @@
 | `tab.item.english` | `English` | `الإنكليزية` | `Inglés` | `Anglais` |
 | `tab.optionSets.enums` | `Enums` | `التعدادات` | `Enums` | `Énumérations` |
 | `table.audit.actor` | `Actor` | `الممثل` | `Actor` | `Acteur` |
+| `table.queue.entityType` | `Entity type` | `نوع الكيان` | `Tipo de entidad` | `Type d'entité` |
 | `taxonomy.dropdownsTitle` | `Dropdowns` | `إسقاطات` | `Desplegables` | `Baisses` |
 | `taxonomy.no` | `No` | `لا` | `No` | `Non` |
 | `taxonomy.retry` | `Retry` | `إعادة المحاولة` | `Entrada` | `Réessayer` |
@@ -377,3 +404,16 @@
 | `toast.item.created` | `Item created` | `البند المنشأ` | `Elemento creado` | `Élément créé` |
 | `toast.item.published` | `Item version published` | `نسخة منشورة` | `Versión publicada` | `Version de l'élément publiée` |
 | `toast.item.retired` | `Item retired` | `البند المتقاعد` | `Elemento retirado` | `Poste retiré` |
+| `shortcut.approve` | `A approve` | `اعتماد A` | `A aprobar` | `A approuver` |
+| `shortcut.reject` | `R reject` | `رفض R` | `R rechazar` | `R rejeter` |
+| `shortcut.edit` | `E edit` | `تحرير E` | `E editar` | `E modifier` |
+| `shortcut.move` | `J/K move` | `التنقل J/K` | `J/K mover` | `J/K déplacer` |
+| `review.field.label` | `Label` | `علامة` | `Etiqueta` | `Étiquette` |
+| `review.field.instruction` | `Instruction` | `تعليمات` | `Instrucción` | `Instruction` |
+| `review.field.name` | `Name` | `الاسم` | `Nombre` | `Nom` |
+| `review.field.description` | `Description` | `الوصف` | `Descripción` | `Description` |
+| `review.field.title` | `Title` | `العنوان` | `Título` | `Titre` |
+| `review.field.body` | `Body` | `النص` | `Cuerpo` | `Corps` |
+| `review.field.note` | `Note` | `ملاحظة` | `Nota` | `Note` |
+| `review.field.summary` | `Summary` | `ملخص` | `Resumen` | `Résumé` |
+| `state.loading` | `Loading` | `جارٍ التحميل` | `Cargando` | `Chargement` |

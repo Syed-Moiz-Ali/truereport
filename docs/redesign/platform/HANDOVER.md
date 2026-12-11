@@ -162,6 +162,29 @@ committed.
   slot (wrap allowance needed); ES `page.profile.field.email` uses the
   long shipped label form ("Correo electrónico"). The `audit_1440_es`
   golden proves a Spanish session renders translated labels end-to-end.
+- **Content-type enum labels come from server seed data (documented, W11.1).**
+  Labels for the `content-type` domain (`contentTypeEnum` in
+  `reference_status_lookup.dart`) are served as reference records: rows of
+  Postgres table `reference_domain` (`domain_key = 'content-type'`, migration
+  `V125__reference_taxonomy.sql`) whose `labelKey` the client resolves
+  through the active bundle via `referenceStatusLabelFrom`. When a record or
+  its key is missing, `referenceCodeLabel` falls back to
+  `humanizeStatusCode` (English). Localizing these labels means adding
+  bundle keys for the served `labelKey`s (and seed rows server-side) — a
+  server-data change, out of scope for the client-only copy waves.
+- **Unlocalized audit action codes (documented, W11.1).** Of the 89
+  SCREAMING_SNAKE literals passed to server `audit(...)`/`audit.record(...)`
+  calls, 71 are mapped in the client (`_auditPageActionKeys` +
+  `_actionKeys`); the remaining 18 render through `humanizeAuditCode`
+  (English): `DELIVERY_REQUESTED`, `DELIVERY_RETRIED`, `DRAFT`,
+  `JOB_CLOSED`, `JOB_CONSENT_UPDATED`, `JOB_REOPENED`, `JOB_RESCHEDULED`,
+  `JOB_UNASSIGNED`, `JOB_VEHICLE_PHOTO_DELETED`, `JOB_VEHICLE_PHOTO_INIT`,
+  `JOB_VEHICLE_PHOTO_READY`, `PENDING_APPROVAL`, `REFERENCE_DOMAIN`,
+  `REJECTED`, `REPORT_LOCALIZED_VERSION_CREATED`,
+  `REPORT_RECEIPT_ACKNOWLEDGED`, `TEMPLATE_CLONED`, `TEMPLATE_DRAFT_SAVED`.
+  (Some literals in that scan are entity-type arguments, not actions.)
+  Add `audit.action.*` keys + map entries here when they surface in served
+  data with enough volume to matter.
 - **Glossary endpoint unused.** The backend glossary endpoint has no UI;
   nothing in the app calls it. Deliberately parked.
 - **Transitions parked.** `ReferenceTransitionsScreen` exists and is routed,
@@ -219,6 +242,19 @@ committed.
   checklist date/page-frame, impact dialog, language form rules, reference
   admin screens + dialogs + record form) and emptied the hygiene
   text-literal budget (ratchet now guards a zero baseline).
+- **W11.1 — structural copy gaps closed.** Desk shortcut hints became four
+  composable `shortcut.*` keys joined in code (letter first in LTR, last in
+  RTL; hidden below 1024); desk field names resolve through `review.field.*`
+  with humanized fallback (`reviewFieldLabel(strings, field)`); the parity
+  guard now also covers every referenced `CommonKeys` key against all four
+  common bundles (identical AR/ES common values fixed — e.g. AR
+  edit/retry/discard/email/loading, ES refresh/email; `field.reason` was a
+  shot-harness artifact, fixed by merging common bundles in the language
+  shot loaders); audit reasons localize via `audit.reason.*` (14 codes,
+  table + detail; there is no reason filter); ES sentence-case leftovers
+  fixed ("Tipo de entidad" family; FR scan clean). Audit/desk/templates
+  language goldens regenerated (9). Content-type enum labels and the
+  remaining unlocalized audit codes are documented in §6.
 - **Goldens changed (18):** audit `1024/1440/filtered/detail_sheet/export_menu`;
   languages `390_200/390_rtl`; profile `390/390_rtl`; translation
   `1440/filtered/selected/progress/failed_banner/failed_sheet/reject_sheet/

@@ -2618,9 +2618,10 @@ abstract final class PlatformAdminKeys {
   static const pageTranslationReviewSelectAll = UiMessageKey.platformAdmin(
     'page.translationReview.selectAll',
   );
-  static const pageTranslationReviewShortcuts = UiMessageKey.platformAdmin(
-    'page.translationReview.shortcuts',
-  );
+  static const shortcutApprove = UiMessageKey.platformAdmin('shortcut.approve');
+  static const shortcutEdit = UiMessageKey.platformAdmin('shortcut.edit');
+  static const shortcutMove = UiMessageKey.platformAdmin('shortcut.move');
+  static const shortcutReject = UiMessageKey.platformAdmin('shortcut.reject');
   static const pageTranslationReviewState = UiMessageKey.platformAdmin(
     'page.translationReview.state',
   );
@@ -3705,39 +3706,145 @@ abstract final class PlatformAdminKeys {
   static const auditTotalEvents = UiMessageKey.platformAdmin(
     'auditTotalEvents',
   );
-  static const auditActionDocumentTypeCreated = UiMessageKey.platformAdmin('audit.action.documentTypeCreated');
-  static const auditActionDocumentTypeRetired = UiMessageKey.platformAdmin('audit.action.documentTypeRetired');
-  static const auditActionItemPublished = UiMessageKey.platformAdmin('audit.action.itemPublished');
-  static const auditActionMasterCategoryCreated = UiMessageKey.platformAdmin('audit.action.masterCategoryCreated');
-  static const auditActionMasterCategoryRetired = UiMessageKey.platformAdmin('audit.action.masterCategoryRetired');
-  static const auditActionMasterItemCreated = UiMessageKey.platformAdmin('audit.action.masterItemCreated');
-  static const auditActionMasterItemDraftCreated = UiMessageKey.platformAdmin('audit.action.masterItemDraftCreated');
-  static const auditActionMasterItemEvidenceRulesUpdated = UiMessageKey.platformAdmin(
-    'audit.action.masterItemEvidenceRulesUpdated',
+  static const auditActionDocumentTypeCreated = UiMessageKey.platformAdmin(
+    'audit.action.documentTypeCreated',
   );
-  static const auditActionMasterItemIssueFieldsUpdated = UiMessageKey.platformAdmin(
-    'audit.action.masterItemIssueFieldsUpdated',
+  static const auditActionDocumentTypeRetired = UiMessageKey.platformAdmin(
+    'audit.action.documentTypeRetired',
   );
-  static const auditActionMasterItemMeasurementBandsUpdated = UiMessageKey.platformAdmin(
-    'audit.action.masterItemMeasurementBandsUpdated',
+  static const auditActionItemPublished = UiMessageKey.platformAdmin(
+    'audit.action.itemPublished',
   );
-  static const auditActionMasterItemMetadataUpdated = UiMessageKey.platformAdmin(
-    'audit.action.masterItemMetadataUpdated',
+  static const auditActionMasterCategoryCreated = UiMessageKey.platformAdmin(
+    'audit.action.masterCategoryCreated',
   );
-  static const auditActionMasterItemPublished = UiMessageKey.platformAdmin('audit.action.masterItemPublished');
-  static const auditActionMasterItemRetired = UiMessageKey.platformAdmin('audit.action.masterItemRetired');
-  static const auditActionOptionSetUpdated = UiMessageKey.platformAdmin('audit.action.optionSetUpdated');
-  static const auditActionTemplateCreated = UiMessageKey.platformAdmin('audit.action.templateCreated');
-  static const auditActionTemplatePublishRejected = UiMessageKey.platformAdmin('audit.action.templatePublishRejected');
-  static const auditActionTemplatePublishRequested = UiMessageKey.platformAdmin('audit.action.templatePublishRequested');
-  static const auditActionTemplatePublished = UiMessageKey.platformAdmin('audit.action.templatePublished');
-  static const auditActionTemplateRetired = UiMessageKey.platformAdmin('audit.action.templateRetired');
-  static const auditActionTranslationUpserted = UiMessageKey.platformAdmin('audit.action.translationUpserted');
-  static const auditActionWorkshopCreated = UiMessageKey.platformAdmin('audit.action.workshopCreated');
-  static const auditActionWorkshopDeactivated = UiMessageKey.platformAdmin('audit.action.workshopDeactivated');
-  static const auditActionWorkshopReactivated = UiMessageKey.platformAdmin('audit.action.workshopReactivated');
-  static const auditActionWorkshopRegistered = UiMessageKey.platformAdmin('audit.action.workshopRegistered');
-  static const auditActionWorkshopUpdated = UiMessageKey.platformAdmin('audit.action.workshopUpdated');
+  static const auditActionMasterCategoryRetired = UiMessageKey.platformAdmin(
+    'audit.action.masterCategoryRetired',
+  );
+  static const auditActionMasterItemCreated = UiMessageKey.platformAdmin(
+    'audit.action.masterItemCreated',
+  );
+  static const auditActionMasterItemDraftCreated = UiMessageKey.platformAdmin(
+    'audit.action.masterItemDraftCreated',
+  );
+  static const auditActionMasterItemEvidenceRulesUpdated =
+      UiMessageKey.platformAdmin('audit.action.masterItemEvidenceRulesUpdated');
+  static const auditActionMasterItemIssueFieldsUpdated =
+      UiMessageKey.platformAdmin('audit.action.masterItemIssueFieldsUpdated');
+  static const auditActionMasterItemMeasurementBandsUpdated =
+      UiMessageKey.platformAdmin(
+        'audit.action.masterItemMeasurementBandsUpdated',
+      );
+  static const auditActionMasterItemMetadataUpdated =
+      UiMessageKey.platformAdmin('audit.action.masterItemMetadataUpdated');
+  static const auditActionMasterItemPublished = UiMessageKey.platformAdmin(
+    'audit.action.masterItemPublished',
+  );
+  static const auditActionMasterItemRetired = UiMessageKey.platformAdmin(
+    'audit.action.masterItemRetired',
+  );
+  static const auditActionOptionSetUpdated = UiMessageKey.platformAdmin(
+    'audit.action.optionSetUpdated',
+  );
+  static const auditActionTemplateCreated = UiMessageKey.platformAdmin(
+    'audit.action.templateCreated',
+  );
+  static const auditActionTemplatePublishRejected = UiMessageKey.platformAdmin(
+    'audit.action.templatePublishRejected',
+  );
+  static const auditActionTemplatePublishRequested = UiMessageKey.platformAdmin(
+    'audit.action.templatePublishRequested',
+  );
+  static const auditActionTemplatePublished = UiMessageKey.platformAdmin(
+    'audit.action.templatePublished',
+  );
+  static const auditActionTemplateRetired = UiMessageKey.platformAdmin(
+    'audit.action.templateRetired',
+  );
+  static const auditActionTranslationUpserted = UiMessageKey.platformAdmin(
+    'audit.action.translationUpserted',
+  );
+  static const auditActionWorkshopCreated = UiMessageKey.platformAdmin(
+    'audit.action.workshopCreated',
+  );
+  static const auditActionWorkshopDeactivated = UiMessageKey.platformAdmin(
+    'audit.action.workshopDeactivated',
+  );
+  static const auditActionWorkshopReactivated = UiMessageKey.platformAdmin(
+    'audit.action.workshopReactivated',
+  );
+  static const auditActionWorkshopRegistered = UiMessageKey.platformAdmin(
+    'audit.action.workshopRegistered',
+  );
+  static const auditActionWorkshopUpdated = UiMessageKey.platformAdmin(
+    'audit.action.workshopUpdated',
+  );
+  static const reviewFieldLabel = UiMessageKey.platformAdmin(
+    'review.field.label',
+  );
+  static const reviewFieldInstruction = UiMessageKey.platformAdmin(
+    'review.field.instruction',
+  );
+  static const reviewFieldName = UiMessageKey.platformAdmin(
+    'review.field.name',
+  );
+  static const reviewFieldDescription = UiMessageKey.platformAdmin(
+    'review.field.description',
+  );
+  static const reviewFieldTitle = UiMessageKey.platformAdmin(
+    'review.field.title',
+  );
+  static const reviewFieldBody = UiMessageKey.platformAdmin(
+    'review.field.body',
+  );
+  static const reviewFieldNote = UiMessageKey.platformAdmin(
+    'review.field.note',
+  );
+  static const reviewFieldSummary = UiMessageKey.platformAdmin(
+    'review.field.summary',
+  );
+  static const auditReasonOnboarding = UiMessageKey.platformAdmin(
+    'audit.reason.onboarding',
+  );
+  static const auditReasonExpansion = UiMessageKey.platformAdmin(
+    'audit.reason.expansion',
+  );
+  static const auditReasonInitialSetup = UiMessageKey.platformAdmin(
+    'audit.reason.initialSetup',
+  );
+  static const auditReasonInvalidCode = UiMessageKey.platformAdmin(
+    'audit.reason.invalidCode',
+  );
+  static const auditReasonInvalidCredentials = UiMessageKey.platformAdmin(
+    'audit.reason.invalidCredentials',
+  );
+  static const auditReasonLocked = UiMessageKey.platformAdmin(
+    'audit.reason.locked',
+  );
+  static const auditReasonManualCorrection = UiMessageKey.platformAdmin(
+    'audit.reason.manualCorrection',
+  );
+  static const auditReasonPublish = UiMessageKey.platformAdmin(
+    'audit.reason.publish',
+  );
+  static const auditReasonRotatedTokenReused = UiMessageKey.platformAdmin(
+    'audit.reason.rotatedTokenReused',
+  );
+  static const auditReasonPrivacy = UiMessageKey.platformAdmin(
+    'audit.reason.privacy',
+  );
+  static const auditReasonSecurity = UiMessageKey.platformAdmin(
+    'audit.reason.security',
+  );
+  static const auditReasonLegal = UiMessageKey.platformAdmin(
+    'audit.reason.legal',
+  );
+  static const auditReasonCustomerRequest = UiMessageKey.platformAdmin(
+    'audit.reason.customerRequest',
+  );
+  static const auditReasonOther = UiMessageKey.platformAdmin(
+    'audit.reason.other',
+  );
   static const auditEmptyTitle = UiMessageKey.platformAdmin('auditEmptyTitle');
   static const auditEmptyBody = UiMessageKey.platformAdmin('auditEmptyBody');
   static const auditDateRangeError = UiMessageKey.platformAdmin(

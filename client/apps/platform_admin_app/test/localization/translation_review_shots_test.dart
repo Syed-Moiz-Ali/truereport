@@ -15,11 +15,16 @@ import 'translation_review_test.dart';
 
 /// Production bundle for [code] (per-language desk shots, W11).
 Map<String, String> _loadBundle(String code) {
-  final decoded = jsonDecode(
-    File('../../../server/src/main/resources/i18n/platform_admin/$code.json')
-        .readAsStringSync(),
-  ) as Map<String, dynamic>;
-  return decoded.map((key, value) => MapEntry(key, value as String));
+  Map<String, dynamic> load(String path) =>
+      jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+  // Production merge order: common bundle under platform-admin bundle.
+  final merged = <String, dynamic>{
+    ...load('../../../server/src/main/resources/i18n/common/$code.json'),
+    ...load(
+      '../../../server/src/main/resources/i18n/platform_admin/$code.json',
+    ),
+  };
+  return merged.map((key, value) => MapEntry(key, value as String));
 }
 
 Future<void> _pumpSheetFrames(WidgetTester tester) async {
@@ -149,6 +154,8 @@ void main() {
     expect(find.text('المضمون'), findsWidgets);
     expect(find.textContaining('اعتماد'), findsWidgets);
     expect(find.textContaining('قديمة'), findsWidgets);
+    // W11.1: panel identity field label is localized (review.field.label).
+    expect(find.textContaining('علامة'), findsWidgets);
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_1440_ar.png');
   });

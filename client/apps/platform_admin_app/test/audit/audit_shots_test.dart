@@ -16,11 +16,16 @@ import 'audit_test.dart';
 /// the shipped strings (missing keys fall back to the seeded English
 /// remote bundle).
 Map<String, String> _loadBundle(String code) {
-  final decoded = jsonDecode(
-    File('../../../server/src/main/resources/i18n/platform_admin/$code.json')
-        .readAsStringSync(),
-  ) as Map<String, dynamic>;
-  return decoded.map((key, value) => MapEntry(key, value as String));
+  Map<String, dynamic> load(String path) =>
+      jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+  // Production merge order: common bundle under platform-admin bundle.
+  final merged = <String, dynamic>{
+    ...load('../../../server/src/main/resources/i18n/common/$code.json'),
+    ...load(
+      '../../../server/src/main/resources/i18n/platform_admin/$code.json',
+    ),
+  };
+  return merged.map((key, value) => MapEntry(key, value as String));
 }
 
 Future<void> _pumpFrames(WidgetTester tester) async {
@@ -123,6 +128,9 @@ void main() {
     );
     // A Spanish session renders shipped Spanish labels (W10 backlog guard).
     expect(find.textContaining('Desde la fecha'), findsOneWidget);
+    // W11.1: the Reason column header comes from the common bundle.
+    expect(find.text('Reason'), findsNothing);
+    expect(find.text('Razón'), findsWidgets);
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/audit_1440_es.png');
   });

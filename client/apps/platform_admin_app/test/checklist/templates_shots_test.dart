@@ -18,11 +18,16 @@ import 'templates_test.dart';
 
 /// Production bundle for [code] (per-language templates shots, W11).
 Map<String, String> _loadBundle(String code) {
-  final decoded = jsonDecode(
-    File('../../../server/src/main/resources/i18n/platform_admin/$code.json')
-        .readAsStringSync(),
-  ) as Map<String, dynamic>;
-  return decoded.map((key, value) => MapEntry(key, value as String));
+  Map<String, dynamic> load(String path) =>
+      jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+  // Production merge order: common bundle under platform-admin bundle.
+  final merged = <String, dynamic>{
+    ...load('../../../server/src/main/resources/i18n/common/$code.json'),
+    ...load(
+      '../../../server/src/main/resources/i18n/platform_admin/$code.json',
+    ),
+  };
+  return merged.map((key, value) => MapEntry(key, value as String));
 }
 
 void main() {
