@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
-import 'package:platform_admin_app/src/features/audit/audit_log_screen.dart';
+import 'package:platform_admin_app/src/features/audit/audit_page.dart';
 import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
 import 'package:platform_admin_app/src/features/documents/document_types_page.dart';
 import 'package:platform_admin_app/src/features/governance/config_health_page.dart';
@@ -97,7 +97,7 @@ void main() {
       '/reports/document-types': find.byType(DocumentTypesPage),
       '/profile': find.byType(ProfilePage),
       '/profile/languages': find.byType(LanguagesPage),
-      '/audit-log': find.byType(AuditLogScreen),
+      '/audit-log': find.byType(AuditLogPage),
       '/no-such-route-404': find.text('404'),
     };
 

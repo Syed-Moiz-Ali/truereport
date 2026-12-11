@@ -1,6 +1,12 @@
 import 'package:flutter/foundation.dart';
 
 String _s(dynamic value) => value == null ? '' : value.toString();
+
+String? _nullableS(dynamic value) {
+  final text = _s(value).trim();
+  return text.isEmpty ? null : text;
+}
+
 int _i(dynamic value) => value is num ? value.toInt() : 0;
 
 @immutable
@@ -100,6 +106,8 @@ class PlatformAuditEvent {
     required this.occurredAt,
     required this.reasonCode,
     required this.metadataJson,
+    this.actorUserId,
+    this.workshopId,
   });
 
   final String id;
@@ -111,6 +119,12 @@ class PlatformAuditEvent {
   final String reasonCode;
   final String metadataJson;
 
+  /// Actor user id from the DTO (nullable; older rows may omit it).
+  final String? actorUserId;
+
+  /// Workshop the event belongs to, when the DTO carries one.
+  final String? workshopId;
+
   factory PlatformAuditEvent.fromJson(Map<String, dynamic> json) =>
       PlatformAuditEvent(
         id: _s(json['id']),
@@ -121,5 +135,7 @@ class PlatformAuditEvent {
         occurredAt: _s(json['occurredAt']),
         reasonCode: _s(json['reasonCode']),
         metadataJson: _s(json['metadataJson']),
+        actorUserId: _nullableS(json['actorUserId']),
+        workshopId: _nullableS(json['workshopId']),
       );
 }

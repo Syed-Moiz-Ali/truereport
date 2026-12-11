@@ -751,6 +751,43 @@ final auditEventsPageProvider = FutureProvider.autoDispose
           ),
     );
 
+/// Distinct filter values served by one unfiltered audit page, in
+/// first-seen (newest-first) order. Derived once from the unfiltered page
+/// and cached by the provider, so options never shrink as filters apply.
+@immutable
+class AuditFilterOptions {
+  const AuditFilterOptions({
+    required this.actions,
+    required this.entityTypes,
+    required this.actorRoles,
+  });
+
+  final List<String> actions;
+  final List<String> entityTypes;
+  final List<String> actorRoles;
+}
+
+final auditFilterOptionsProvider =
+    FutureProvider.autoDispose<AuditFilterOptions>((ref) async {
+      final page = await ref
+          .watch(platformConfigApiProvider)
+          .auditEventsPage(page: 0, size: 100, sort: 'occurredAt,desc');
+      List<String> distinct(String Function(PlatformAuditEvent) pick) {
+        final seen = <String>{};
+        final out = <String>[];
+        for (final item in page.items) {
+          final value = pick(item).trim();
+          if (value.isNotEmpty && seen.add(value)) out.add(value);
+        }
+        return List<String>.unmodifiable(out);
+      }
+
+      return AuditFilterOptions(
+        actions: distinct((item) => item.action),
+        entityTypes: distinct((item) => item.entityType),
+        actorRoles: distinct((item) => item.actorRole),
+      );
+    });
 final overviewProvider = FutureProvider.autoDispose<OverviewSummary>(
   (ref) => ref.watch(platformConfigApiProvider).overview(),
 );

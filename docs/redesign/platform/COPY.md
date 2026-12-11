@@ -133,3 +133,18 @@
 | `section.languages.coverage` | `Languages` | `اللغات والتغطية` | `Idiomas y cobertura` | `Langues et couverture` |
 | `page.languages.apps.open` | `App coverage` | `بالتطبيق` | `Por aplicación` | `Par application` |
 | `page.languages.sourceDefault` | `Source` | `التقصير` | `Default` | `Par défaut` |
+| `auditExportButton` | `Export` | `تصدير` | `Exportar` | `Exporter` |
+| `auditExportedToast` | `Downloaded {filename}` | `تم تنزيل {filename}` | `Descargado {filename}` | `{filename} téléchargé` |
+| `auditExportEmpty` | `Nothing to export` | `لا شيء للتصدير` | `Nada que exportar` | `Rien à exporter` |
+| `auditTotalEvents` | `{count} events` | `{count} أحداث` | `{count} eventos` | `{count} événements` |
+| `auditEmptyTitle` | `No events match these filters` | `لا توجد أحداث تطابق عوامل التصفية هذه` | `Ningún evento coincide con estos filtros` | `Aucun événement ne correspond à ces filtres` |
+| `auditEmptyBody` | `Try clearing the filters to see more events.` | `جرّب مسح عوامل التصفية لعرض مزيد من الأحداث.` | `Prueba a borrar los filtros para ver más eventos.` | `Essayez d'effacer les filtres pour voir plus d'événements.` |
+| `auditDateRangeError` | `To date must be on or after From date.` | `يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.` | `La fecha final debe ser posterior o igual a la inicial.` | `La date de fin doit être postérieure ou égale à la date de début.` |
+| `auditDateClear` | `Clear date` | `مسح التاريخ` | `Borrar fecha` | `Effacer la date` |
+| `auditAnyDate` | `Any date` | `أي تاريخ` | `Cualquier fecha` | `Toute date` |
+| `auditAllActions` | `All actions` | `كل الإجراءات` | `Todas las acciones` | `Toutes les actions` |
+| `auditAllTypes` | `All types` | `كل الأنواع` | `Todos los tipos` | `Tous les types` |
+| `auditAllRoles` | `All roles` | `كل الأدوار` | `Todos los roles` | `Tous les rôles` |
+| `auditMetadata` | `Metadata` | `البيانات الوصفية` | `Metadatos` | `Métadonnées` |
+| `auditDetailId` | `ID` | `المعرّف` | `ID` | `ID` |
+| `auditSort` | `Sort` | `فرز` | `Ordenar` | `Trier` |

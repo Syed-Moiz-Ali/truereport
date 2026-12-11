@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 
 import 'features/auth/platform_login_page.dart';
-import 'features/audit/audit_log_screen.dart';
+import 'features/audit/audit_page.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_page.dart';
 import 'features/languages/languages_page.dart';
@@ -208,7 +208,16 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(
       path: '/audit-log',
-      builder: (context, state) => const AuditLogScreen(),
+      builder: (context, state) => AuditLogPage(
+        initialQuery: state.uri.queryParameters['q'],
+        initialAction: state.uri.queryParameters['action'],
+        initialEntity: state.uri.queryParameters['entity'],
+        initialRole: state.uri.queryParameters['role'],
+        initialFrom: state.uri.queryParameters['from'],
+        initialTo: state.uri.queryParameters['to'],
+        initialSort: state.uri.queryParameters['sort'],
+        initialPage: state.uri.queryParameters['page'],
+      ),
     ),
     // Legacy IA redirects (no 404s for bookmarked / deep-linked old routes).
     GoRoute(path: '/master-library', redirect: (_, _) => '/checklist/items'),

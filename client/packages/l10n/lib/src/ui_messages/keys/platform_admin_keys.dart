@@ -3691,4 +3691,29 @@ abstract final class PlatformAdminKeys {
   static const languagesOpenReviewDesk = UiMessageKey.platformAdmin(
     'languagesOpenReviewDesk',
   );
+  static const auditExportButton = UiMessageKey.platformAdmin(
+    'auditExportButton',
+  );
+  static const auditExportedToast = UiMessageKey.platformAdmin(
+    'auditExportedToast',
+  );
+  static const auditExportEmpty = UiMessageKey.platformAdmin(
+    'auditExportEmpty',
+  );
+  static const auditTotalEvents = UiMessageKey.platformAdmin(
+    'auditTotalEvents',
+  );
+  static const auditEmptyTitle = UiMessageKey.platformAdmin('auditEmptyTitle');
+  static const auditEmptyBody = UiMessageKey.platformAdmin('auditEmptyBody');
+  static const auditDateRangeError = UiMessageKey.platformAdmin(
+    'auditDateRangeError',
+  );
+  static const auditDateClear = UiMessageKey.platformAdmin('auditDateClear');
+  static const auditAnyDate = UiMessageKey.platformAdmin('auditAnyDate');
+  static const auditAllActions = UiMessageKey.platformAdmin('auditAllActions');
+  static const auditAllTypes = UiMessageKey.platformAdmin('auditAllTypes');
+  static const auditAllRoles = UiMessageKey.platformAdmin('auditAllRoles');
+  static const auditMetadata = UiMessageKey.platformAdmin('auditMetadata');
+  static const auditDetailId = UiMessageKey.platformAdmin('auditDetailId');
+  static const auditSort = UiMessageKey.platformAdmin('auditSort');
 }
