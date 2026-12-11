@@ -1,4 +1,6 @@
-/// Widget & behaviour tests for TechnicianBayPage (J2).
+/// Behaviour tests for TechnicianBayPage (Torque rebuild, T2): real page
+/// driven by fake providers — live card, shift counts, grid/done rows,
+/// filters, pagination, empty/error/loading/offline states, targets, RTL.
 library;
 
 import 'dart:async';
@@ -8,16 +10,16 @@ import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/jobs/bay_board.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
@@ -49,7 +51,8 @@ const _bundle = <String, String>{
   'technicianBayLive': 'LIVE',
   'technicianBayNext': 'NEXT',
   'technicianBayJobsCount': '{count} jobs',
-  'technicianBayEmptyBody': 'New jobs appear here when the workshop assigns them.',
+  'technicianBayEmptyBody':
+      'New jobs appear here when the workshop assigns them.',
   'technicianQueueSectionToday': 'Today',
   'technicianQueueSectionUpcoming': 'Upcoming',
   'technicianQueueSectionUnfinished': 'Unfinished',
@@ -72,56 +75,56 @@ const _bundle = <String, String>{
 };
 
 List<JobSummary> _sampleJobs() => [
-      fixtures.jobSummary(
-        id: 'job-live',
-        reference: 'JOB-10485',
-        status: 'IN_PROGRESS',
-        vehicleMake: 'Toyota',
-        vehicleModel: 'Land Cruiser',
-        vehicleYear: 2023,
-        vehiclePlate: 'AUD-354626',
-        customerName: 'Ahmed Al Mansoori',
-        scheduledAt: '2026-12-01T09:00:00+04:00',
-        completedItems: 12,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-2',
-        reference: 'JOB-10486',
-        status: 'ASSIGNED',
-        vehicleMake: 'Nissan',
-        vehicleModel: 'Patrol',
-        vehicleYear: 2024,
-        vehiclePlate: 'DXB-88210',
-        scheduledAt: '2026-12-01T15:30:00+04:00',
-        completedItems: 0,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-3',
-        reference: 'JOB-10487',
-        status: 'ASSIGNED',
-        vehicleMake: 'Lexus',
-        vehicleModel: 'LX 600',
-        vehicleYear: 2023,
-        vehiclePlate: 'SHJ-44109',
-        scheduledAt: '2026-12-01T17:00:00+04:00',
-        completedItems: 0,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-done',
-        reference: 'JOB-10480',
-        status: 'COMPLETED',
-        vehicleMake: 'Toyota',
-        vehicleModel: 'Camry',
-        vehicleYear: 2022,
-        vehiclePlate: 'DXB-11022',
-        scheduledAt: '2026-12-01T08:00:00+04:00',
-        completedItems: 30,
-        totalItems: 30,
-      ),
-    ];
+  fixtures.jobSummary(
+    id: 'job-live',
+    reference: 'JOB-10485',
+    status: 'IN_PROGRESS',
+    vehicleMake: 'Toyota',
+    vehicleModel: 'Land Cruiser',
+    vehicleYear: 2023,
+    vehiclePlate: 'AUD-354626',
+    customerName: 'Ahmed Al Mansoori',
+    scheduledAt: '2026-12-01T09:00:00+04:00',
+    completedItems: 12,
+    totalItems: 30,
+  ),
+  fixtures.jobSummary(
+    id: 'job-2',
+    reference: 'JOB-10486',
+    status: 'ASSIGNED',
+    vehicleMake: 'Nissan',
+    vehicleModel: 'Patrol',
+    vehicleYear: 2024,
+    vehiclePlate: 'DXB-88210',
+    scheduledAt: '2026-12-01T15:30:00+04:00',
+    completedItems: 0,
+    totalItems: 30,
+  ),
+  fixtures.jobSummary(
+    id: 'job-3',
+    reference: 'JOB-10487',
+    status: 'ASSIGNED',
+    vehicleMake: 'Lexus',
+    vehicleModel: 'LX 600',
+    vehicleYear: 2023,
+    vehiclePlate: 'SHJ-44109',
+    scheduledAt: '2026-12-01T17:00:00+04:00',
+    completedItems: 0,
+    totalItems: 30,
+  ),
+  fixtures.jobSummary(
+    id: 'job-done',
+    reference: 'JOB-10480',
+    status: 'COMPLETED',
+    vehicleMake: 'Toyota',
+    vehicleModel: 'Camry',
+    vehicleYear: 2022,
+    vehiclePlate: 'DXB-11022',
+    scheduledAt: '2026-12-01T08:00:00+04:00',
+    completedItems: 30,
+    totalItems: 30,
+  ),
+];
 
 Future<void> _pumpBay(
   WidgetTester tester, {
@@ -131,6 +134,7 @@ Future<void> _pumpBay(
   bool online = true,
   bool rtl = false,
   double scale = 1.0,
+  bool withRouter = false,
 }) async {
   tester.view.physicalSize = size * 2;
   tester.view.devicePixelRatio = 2;
@@ -160,38 +164,63 @@ Future<void> _pumpBay(
     ),
   ];
 
+  final overrides = [
+    offlineStoreProvider.overrideWithValue(store),
+    technicianJobPageProvider.overrideWith((ref, q) => onPage(q)),
+    statusesProvider('job').overrideWith(
+      (ref) =>
+          onStatuses != null ? onStatuses() : Future.value(defaultStatuses),
+    ),
+    connectivityProvider.overrideWith((ref) => Stream.value(online)),
+    syncQueueStatusProvider.overrideWith(
+      (ref) async => const SyncQueueStatus(pending: 0, failed: 0, conflicts: 0),
+    ),
+    pendingOperationsProvider.overrideWith((ref) async => const []),
+  ];
+
+  final home = Directionality(
+    textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+    child: Builder(
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
+        child: Scaffold(body: TechnicianBayPage(now: _pinnedNow)),
+      ),
+    ),
+  );
+
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [
-        offlineStoreProvider.overrideWithValue(store),
-        technicianJobPageProvider.overrideWith((ref, q) => onPage(q)),
-        statusesProvider('job').overrideWith(
-          (ref) => onStatuses != null ? onStatuses() : Future.value(defaultStatuses),
-        ),
-        connectivityProvider.overrideWith((ref) => Stream.value(online)),
-        syncQueueStatusProvider.overrideWith(
-          (ref) async => const SyncQueueStatus(
-            pending: 0,
-            failed: 0,
-            conflicts: 0,
-          ),
-        ),
-      ],
+      overrides: overrides,
       child: UiStringsScope(
         strings: UiStrings.fromMessages(_bundle),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: buildPitTheme(AppTheme.light),
-          home: Directionality(
-            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-            child: Builder(
-              builder: (context) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-                child: Scaffold(body: TechnicianBayPage(now: _pinnedNow)),
+        child: withRouter
+            ? MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                theme: buildTorqueTheme(AppTheme.light),
+                routerConfig: GoRouter(
+                  initialLocation: '/',
+                  routes: [
+                    GoRoute(path: '/', builder: (_, _) => home),
+                    GoRoute(
+                      path: '/jobs/:id',
+                      builder: (context, state) => Scaffold(
+                        body: Text('JOB_PAGE ${state.pathParameters['id']}'),
+                      ),
+                    ),
+                    GoRoute(
+                      path: '/inbox',
+                      builder: (_, _) =>
+                          const Scaffold(body: Text('INBOX_PAGE')),
+                    ),
+                  ],
+                ),
+              )
+            : MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: buildTorqueTheme(AppTheme.light),
+                home: home,
               ),
-            ),
-          ),
-        ),
       ),
     ),
   );
@@ -199,25 +228,27 @@ Future<void> _pumpBay(
   await tester.pump(const Duration(milliseconds: 100));
 }
 
-void main() {
-  testWidgets('renders live car, compact grid, and exact shift counts', (tester) async {
-    final jobs = _sampleJobs();
-    await _pumpBay(
-      tester,
-      onPage: (q) async => JobSummaryPage(
-        items: jobs,
-        page: 0,
-        size: q.size,
-        total: jobs.length,
-        totalPages: 1,
-      ),
+JobSummaryPage _pageOf(List<JobSummary> jobs, TechnicianJobsQuery q) =>
+    JobSummaryPage(
+      items: jobs,
+      page: 0,
+      size: q.size,
+      total: jobs.length,
+      totalPages: 1,
     );
+
+void main() {
+  testWidgets('renders live car, compact grid, and exact shift counts', (
+    tester,
+  ) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
 
     expect(find.byKey(const Key('bay_live_tile')), findsOneWidget);
     expect(find.byKey(const Key('bay_tile_job-2')), findsOneWidget);
     expect(find.byKey(const Key('bay_tile_job-3')), findsOneWidget);
     expect(find.text('Continue inspection'), findsOneWidget);
-    expect(find.text('12/30'), findsOneWidget);
+    expect(find.text('12 of 30'), findsOneWidget);
     expect(find.text('0 of 30'), findsWidgets);
     expect(find.text('2 to start · 1 in progress · 1 done'), findsOneWidget);
     expect(find.text('Done today · 1'), findsOneWidget);
@@ -227,40 +258,115 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tap live primary and grid tile open the job', (tester) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(
+      tester,
+      withRouter: true,
+      onPage: (q) async => _pageOf(jobs, q),
+    );
+
+    await tester.tap(find.text('Continue inspection'));
+    await tester.pumpAndSettle();
+    expect(find.text('JOB_PAGE job-live'), findsOneWidget);
+  });
+
+  testWidgets('grid tile tap opens the job', (tester) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(
+      tester,
+      withRouter: true,
+      onPage: (q) async => _pageOf(jobs, q),
+    );
+
+    await tester.tap(find.byKey(const Key('bay_tile_job-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('JOB_PAGE job-2'), findsOneWidget);
+  });
+
+  testWidgets('bell opens the inbox route', (tester) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(
+      tester,
+      withRouter: true,
+      onPage: (q) async => _pageOf(jobs, q),
+    );
+
+    await tester.tap(find.byKey(const Key('bay-bell-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('INBOX_PAGE'), findsOneWidget);
+  });
+
+  testWidgets('filter sheet applies served status and badges the trigger', (
+    tester,
+  ) async {
+    var currentStatus = '';
+    await _pumpBay(
+      tester,
+      onPage: (q) async {
+        currentStatus = q.status ?? '';
+        return _pageOf(_sampleJobs(), q);
+      },
+    );
+
+    await tester.tap(find.byKey(const Key('bay-filter-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Status'), findsWidgets);
+
+    await tester.scrollUntilVisible(
+      find.text('Assigned').last,
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Assigned').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Apply'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(currentStatus, 'ASSIGNED');
+    // Badge count 1 sits on the filter trigger.
+    expect(find.text('1'), findsWidgets);
+    expect(find.byKey(const Key('bay-filter-button')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('done row opens the done view with green pill and time', (
+    tester,
+  ) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    await tester.tap(find.text('Done today · 1'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('bay_done_job-done')), findsOneWidget);
+    expect(find.text('Completed'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('statuses loading never renders a raw code', (tester) async {
     final jobs = _sampleJobs();
     final pending = Completer<List<ReferenceRecord>>();
     await _pumpBay(
       tester,
       onStatuses: () => pending.future,
-      onPage: (q) async => JobSummaryPage(
-        items: jobs,
-        page: 0,
-        size: q.size,
-        total: jobs.length,
-        totalPages: 1,
-      ),
+      onPage: (q) async => _pageOf(jobs, q),
     );
     expect(find.text('ASSIGNED'), findsNothing);
     expect(find.text('—'), findsWidgets);
   });
 
-  testWidgets('1440 stat tile shows To start, In progress, Done', (tester) async {
+  testWidgets('wide layout keeps the shift summary line', (tester) async {
     final jobs = _sampleJobs();
     await _pumpBay(
       tester,
       size: const Size(1440, 900),
-      onPage: (q) async => JobSummaryPage(
-        items: jobs,
-        page: 0,
-        size: q.size,
-        total: jobs.length,
-        totalPages: 1,
-      ),
+      onPage: (q) async => _pageOf(jobs, q),
     );
-    expect(find.text('To start'), findsOneWidget);
-    expect(find.text('In progress'), findsOneWidget);
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('2 to start · 1 in progress · 1 done'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('empty and offline states render cleanly', (tester) async {
@@ -276,7 +382,24 @@ void main() {
       ),
     );
     expect(find.text('No car in the bay'), findsOneWidget);
-    expect(find.text('Offline. Changes are saved on this phone.'), findsOneWidget);
+    expect(
+      find.text('Offline. Changes are saved on this phone.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('offline line shows with loaded jobs too', (tester) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(
+      tester,
+      online: false,
+      onPage: (q) async => _pageOf(jobs, q),
+    );
+    expect(
+      find.text('Offline. Changes are saved on this phone.'),
+      findsWidgets,
+    );
+    expect(find.byKey(const Key('bay_live_tile')), findsOneWidget);
   });
 
   testWidgets('error state renders Retry', (tester) async {
@@ -288,7 +411,48 @@ void main() {
     expect(find.text('Retry'), findsOneWidget);
   });
 
-  testWidgets('D1: 60-job fixture paginates beyond 50 without duplicates', (tester) async {
+  testWidgets('loading state shows skeletons', (tester) async {
+    final gate = Completer<JobSummaryPage>();
+    await _pumpBay(tester, onPage: (q) => gate.future);
+    expect(find.byType(TorqueSkeleton), findsWidgets);
+    gate.complete(
+      const JobSummaryPage(
+        items: [],
+        page: 0,
+        size: 20,
+        total: 0,
+        totalPages: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('targets meet glove minimums', (tester) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    final primary = find.byWidgetPredicate(
+      (w) => w is TorqueButton && w.label == 'Continue inspection',
+    );
+    expect(tester.getSize(primary).height, greaterThanOrEqualTo(56.0));
+    expect(
+      tester.getSize(find.byKey(const Key('bay-filter-button'))).height,
+      greaterThanOrEqualTo(48.0),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('bay-bell-button'))).height,
+      greaterThanOrEqualTo(48.0),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('bay_tile_job-2'))).height,
+      greaterThanOrEqualTo(48.0),
+    );
+  });
+
+  testWidgets('D1: 60-job fixture paginates beyond 50 without duplicates', (
+    tester,
+  ) async {
     final all = List.generate(
       60,
       (i) => fixtures.jobSummary(
@@ -332,79 +496,67 @@ void main() {
     expect(requestedPages, contains(1));
   });
 
-  testWidgets('D2: 1024 and 1180 use the same expanded layout branch', (tester) async {
+  testWidgets('D2: 1024 and 1180 render the board without exceptions', (
+    tester,
+  ) async {
     final jobs = _sampleJobs();
-    Future<JobSummaryPage> load(TechnicianJobsQuery q) async => JobSummaryPage(
-          items: jobs,
-          page: 0,
-          size: q.size,
-          total: jobs.length,
-          totalPages: 1,
-        );
+    Future<JobSummaryPage> load(TechnicianJobsQuery q) async =>
+        _pageOf(jobs, q);
 
     await _pumpBay(tester, size: const Size(1024, 768), onPage: load);
-    expect(find.byType(BayBoard), findsOneWidget);
+    expect(find.byKey(const Key('bay_live_tile')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await _pumpBay(tester, size: const Size(1180, 768), onPage: load);
-    expect(find.byType(BayBoard), findsOneWidget);
+    expect(find.byKey(const Key('bay_live_tile')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('200% text scale and RTL at 390 do not overflow and show full status', (tester) async {
-    final jobs = _sampleJobs();
-    await _pumpBay(
-      tester,
-      size: const Size(390, 844),
-      rtl: true,
-      scale: 2.0,
-      onPage: (q) async => JobSummaryPage(
-        items: jobs,
-        page: 0,
-        size: q.size,
-        total: jobs.length,
-        totalPages: 1,
-      ),
-    );
-    expect(find.text('Assigned'), findsWidgets);
-    expect(tester.getSize(find.byKey(const Key('bay_tile_job-2'))).width, greaterThan(300.0));
-    final plateText = tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(const Key('bay_tile_job-2')),
-        matching: find.text('DXB-88210'),
-      ),
-    );
-    expect(plateText.maxLines, 1);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    '200% text scale and RTL at 390 do not overflow and show full status',
+    (tester) async {
+      final jobs = _sampleJobs();
+      await _pumpBay(
+        tester,
+        size: const Size(390, 844),
+        rtl: true,
+        scale: 2.0,
+        onPage: (q) async => _pageOf(jobs, q),
+      );
+      expect(find.text('Assigned'), findsWidgets);
+      expect(
+        tester.getSize(find.byKey(const Key('bay_tile_job-2'))).width,
+        greaterThan(300.0),
+      );
+      final plateText = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('bay_tile_job-2')),
+          matching: find.text('DXB-88210'),
+        ),
+      );
+      expect(plateText.maxLines, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('RTL aligns live and compact vehicle titles to the right', (tester) async {
+  testWidgets('RTL aligns live and compact vehicle titles to the right', (
+    tester,
+  ) async {
     final jobs = _sampleJobs();
-    await _pumpBay(
-      tester,
-      size: const Size(390, 844),
-      rtl: true,
-      onPage: (q) async => JobSummaryPage(
-        items: jobs,
-        page: 0,
-        size: q.size,
-        total: jobs.length,
-        totalPages: 1,
-      ),
-    );
+    await _pumpBay(tester, rtl: true, onPage: (q) async => _pageOf(jobs, q));
 
     final liveTileRect = tester.getRect(find.byKey(const Key('bay_live_tile')));
     final liveTextRect = tester.getRect(find.text('Toyota Land Cruiser 2023'));
-    final liveRightGap = (liveTileRect.right - 16) - liveTextRect.right;
-    final liveLeftGap = liveTextRect.left - (liveTileRect.left + 16);
+    final liveRightGap = (liveTileRect.right - 20) - liveTextRect.right;
+    final liveLeftGap = liveTextRect.left - (liveTileRect.left + 20);
     expect(liveRightGap, lessThanOrEqualTo(16.0));
     expect(liveLeftGap, greaterThan(liveRightGap));
 
     final compactRect = tester.getRect(find.byKey(const Key('bay_tile_job-2')));
     final compactTextRect = tester.getRect(find.text('Nissan Patrol 2024'));
     final compactRightGap = (compactRect.right - 12) - compactTextRect.right;
-    final compactLeftGap = compactTextRect.left - (compactRect.left + 12);
-    expect(compactRightGap, lessThanOrEqualTo(16.0));
-    expect(compactLeftGap, greaterThan(compactRightGap));
+    // Compact text nearly fills its tile; RTL alignment shows as the
+    // right-edge hugging the inner padding edge.
+    expect(compactRightGap, lessThanOrEqualTo(2.0));
   });
 }

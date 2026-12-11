@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 import 'torque_palette.dart';
 import 'torque_tokens.dart';
 
-/// Torque card surface: white card, hairline border, 16 radius by default.
-/// Variants: plain (transparent, no border), sunken (well fill).
+/// Torque card surface: white card, hairline border + lift1 shadow,
+/// card radius (20) by default. Variants: plain (transparent, no border),
+/// sunken (well fill).
 class TorqueSurface extends StatelessWidget {
   const TorqueSurface({
     this.variant = TorqueSurfaceVariant.card,
@@ -35,7 +36,14 @@ class TorqueSurface extends StatelessWidget {
     };
     return Container(
       padding: padding,
-      decoration: BoxDecoration(color: fill, border: border, borderRadius: r),
+      decoration: BoxDecoration(
+        color: fill,
+        border: border,
+        borderRadius: r,
+        boxShadow: variant == TorqueSurfaceVariant.card
+            ? TorquePalette.lift1
+            : null,
+      ),
       child: child,
     );
   }

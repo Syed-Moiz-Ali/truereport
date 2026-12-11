@@ -317,6 +317,7 @@ Future<T?> showTorqueModal<T>({
   }
   return showModalBottomSheet<T>(
     context: context,
+    isScrollControlled: true,
     isDismissible: isDismissible,
     backgroundColor: TorquePalette.transparent,
     barrierColor: TorquePalette.scrim,
@@ -341,8 +342,13 @@ Future<T?> showTorqueModal<T>({
                 borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
               ),
             ),
-            Flexible(
-              child: SingleChildScrollView(
+            // Bounded builder (no outer scroll wrapper): builders that need
+            // scrolling own a scroll view; pinned footers stay visible.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
+              ),
+              child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(
                   TorqueTokens.s20,
                   TorqueTokens.s16,
