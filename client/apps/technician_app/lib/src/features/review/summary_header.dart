@@ -2,6 +2,35 @@ import 'package:flutter/material.dart';
 import 'package:technician_app/src/features/jobs/bay_job_tile.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+/// Summary screen frame (T5): canvas scaffold, header on top, body
+/// expanded, optional pinned footer below.
+class SummaryFrame extends StatelessWidget {
+  const SummaryFrame({
+    required this.header,
+    required this.body,
+    this.footer,
+    super.key,
+  });
+
+  final Widget header;
+  final Widget body;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: TorquePalette.canvas,
+      body: Column(
+        children: [
+          header,
+          Expanded(child: body),
+          ?footer,
+        ],
+      ),
+    );
+  }
+}
+
 /// Summary header (T5): 48px back, vehicle at 17/22, plate pill, and
 /// the muted job-reference/customer meta line. Content is capped at
 /// 1120 from the tablet breakpoint up, matching the job board.

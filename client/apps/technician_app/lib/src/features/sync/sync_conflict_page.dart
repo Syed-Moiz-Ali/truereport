@@ -1,20 +1,24 @@
 import 'dart:convert';
 
-import 'package:core/core.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/sync/conflict_view.dart';
+import 'package:technician_app/src/features/sync/conflict_chrome.dart';
+import 'package:technician_app/src/features/sync/conflict_diff.dart';
+import 'package:technician_app/src/features/sync/sync_diff.dart';
 import 'package:technician_app/src/features/sync/sync_format.dart';
 import 'package:technician_app/src/features/sync/sync_providers.dart';
-import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
-/// Pit Lane conflict detail screen for `/sync/conflicts/:id`.
+/// Torque conflict detail for `/sync/conflicts/:id` (T6): served
+/// identity header, the parsed SERVER | YOURS diff, and only the
+/// resolution outcomes the store actually implements — "Use server"
+/// adopts the served payload locally; "Keep mine" re-queues the local
+/// payload on the server revision. Both work offline.
 class TechnicianConflictPage extends ConsumerStatefulWidget {
   const TechnicianConflictPage({required this.conflictId, super.key});
 
@@ -27,229 +31,94 @@ class TechnicianConflictPage extends ConsumerStatefulWidget {
 
 class _TechnicianConflictPageState
     extends ConsumerState<TechnicianConflictPage> {
-  bool _busy = false;
+  ConflictChoice? _busyChoice;
   String? _error;
+  ConflictChoice? _resolvedChoice;
 
-  Future<void> _finishResolution(
-    SyncConflictRecord conflict,
-    List<SyncConflictRecord> allConflicts,
-    String snackMessage,
-  ) async {
+  bool get _busy => _busyChoice != null;
+
+  void _invalidateAfterResolve() {
     ref.invalidate(allTechnicianConflictsProvider);
     ref.invalidate(syncQueueStatusProvider);
     ref.invalidate(pendingOperationsProvider);
     ref.invalidate(technicianChecklistProvider);
     ref.invalidate(technicianSummaryProvider);
     ref.invalidate(technicianJobPageProvider);
-    if (!mounted) {
-      return;
+  }
+
+  Future<void> _useServer(SyncConflictRecord conflict) async {
+    if (_busy) return;
+    setState(() {
+      _busyChoice = ConflictChoice.server;
+      _error = null;
+    });
+    try {
+      await ref
+          .read(offlineStoreProvider)
+          .resolveConflictUseServer(conflict.id);
+      _invalidateAfterResolve();
+      if (!mounted) return;
+      setState(() {
+        _busyChoice = null;
+        _resolvedChoice = ConflictChoice.server;
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _busyChoice = null;
+        _error = UiStrings.of(context)(TechnicianKeys.commonActionFailed);
+      });
     }
-    setState(() => _busy = false);
-    showAppSnackBar(context, message: snackMessage);
-    final remaining = allConflicts
-        .where((entry) => entry.id != conflict.id)
-        .toList(growable: false);
-    if (remaining.isNotEmpty) {
-      context.pushReplacement(
-        '/sync/conflicts/${Uri.encodeComponent(remaining.first.id)}',
-      );
-    } else {
+  }
+
+  Future<void> _keepMine(SyncConflictRecord conflict) async {
+    if (_busy) return;
+    final t = UiStrings.of(context);
+    setState(() {
+      _busyChoice = ConflictChoice.mine;
+      _error = null;
+    });
+    try {
+      await ref.read(offlineStoreProvider).resolveConflictKeepMine(conflict.id);
+      _invalidateAfterResolve();
+      if (!mounted) return;
+      setState(() {
+        _busyChoice = null;
+        _resolvedChoice = ConflictChoice.mine;
+      });
+    } on StateError {
+      if (!mounted) return;
+      setState(() {
+        _busyChoice = null;
+        _error = t(TechnicianKeys.technicianConflictCannotReapply);
+      });
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _busyChoice = null;
+        _error = t(TechnicianKeys.commonActionFailed);
+      });
+    }
+  }
+
+  bool _keepMineAvailable(SyncConflictRecord conflict) {
+    final raw = conflict.clientPayloadJson?.trim() ?? '';
+    if (raw.isEmpty) return false;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return false;
+      final resultCode = (decoded['resultCode'] as String?)?.trim() ?? '';
+      return resultCode.isNotEmpty;
+    } on Object {
+      return false;
+    }
+  }
+
+  void _backToSync() {
+    if (context.canPop()) {
       context.pop();
-    }
-  }
-
-  Future<void> _useWorkshop(
-    SyncConflictRecord conflict,
-    List<SyncConflictRecord> allConflicts,
-  ) async {
-    if (_busy) return;
-    final t = UiStrings.of(context);
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await ref.read(offlineStoreProvider).resolveConflict(conflict.id);
-      await _finishResolution(
-        conflict,
-        allConflicts,
-        t(TechnicianKeys.technicianConflictReloaded),
-      );
-    } on Object {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _busy = false;
-        _error = t(TechnicianKeys.commonActionFailed);
-      });
-    }
-  }
-
-  Future<Map<String, dynamic>?> _loadLocalAssessmentMap(
-    SyncConflictRecord conflict,
-  ) async {
-    try {
-      final raw = conflict.clientPayloadJson;
-      if (raw != null && raw.trim().isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        if (decoded is Map) {
-          final map = Map<String, dynamic>.from(decoded);
-          if (_hasAssessmentFields(map)) {
-            return map;
-          }
-        }
-      }
-    } on FormatException {
-      // Fall through to queued sync operation lookup.
-    }
-    final ops = await ref
-        .read(offlineStoreProvider)
-        .pendingOperations(jobId: conflict.jobId);
-    for (final op in ops) {
-      if (op.id == 'assessment-clean-${conflict.jobId}-${conflict.itemCode}' ||
-          (op.type == 'assessment_clean' &&
-              op.payload['itemCode'] == conflict.itemCode)) {
-        final mutation = op.payload['mutation'];
-        if (mutation is Map) {
-          final map = Map<String, dynamic>.from(mutation);
-          if (_hasAssessmentFields(map)) {
-            return map;
-          }
-        }
-      }
-    }
-    return null;
-  }
-
-  bool _hasAssessmentFields(Map<String, dynamic> map) {
-    final resultCode = map['resultCode'] as String?;
-    return resultCode != null && resultCode.trim().isNotEmpty;
-  }
-
-  AssessmentRequest _buildAssessmentRequest(
-    Map<String, dynamic> map, {
-    required int baseVersion,
-    required int fallbackClientRevision,
-  }) {
-    final issueValues = (map['issueValues'] is List
-            ? map['issueValues'] as List
-            : const [])
-        .whereType<Map>()
-        .map((m) => IssueValue.fromJson(Map<String, dynamic>.from(m)))
-        .toList(growable: false);
-    final measurements = (map['measurements'] is List
-            ? map['measurements'] as List
-            : const [])
-        .whereType<Map>()
-        .map((m) => Measurement.fromJson(Map<String, dynamic>.from(m)))
-        .toList(growable: false);
-    return AssessmentRequest(
-      baseVersion: baseVersion,
-      clientRevision:
-          (map['clientRevision'] as num?)?.toInt() ?? fallbackClientRevision,
-      resultCode: map['resultCode'] as String,
-      score: (map['score'] as num?)?.toInt(),
-      severityCode: map['severityCode'] as String?,
-      notesEn: map['notesEn'] as String?,
-      notesAr: map['notesAr'] as String?,
-      reasonCode: map['reasonCode'] as String?,
-      issueValues: issueValues,
-      measurements: measurements,
-    );
-  }
-
-  bool _isConflictFailure(AppFailure error) =>
-      error.statusCode == 409 ||
-      error.code.contains('CONFLICT') ||
-      error.code.contains('VERSION');
-
-  Future<void> _keepMine(
-    SyncConflictRecord conflict,
-    List<SyncConflictRecord> allConflicts,
-  ) async {
-    if (_busy) return;
-    final t = UiStrings.of(context);
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final localMap = await _loadLocalAssessmentMap(conflict);
-      if (localMap == null) {
-        if (!mounted) return;
-        setState(() {
-          _busy = false;
-          _error = t(TechnicianKeys.technicianConflictCannotReapply);
-        });
-        return;
-      }
-
-      final api = ref.read(technicianApiProvider);
-      final idemKey =
-          'keep-${conflict.id}-${DateTime.now().millisecondsSinceEpoch}';
-      Assessment saved;
-      try {
-        saved = await api.saveAssessment(
-          conflict.jobId,
-          conflict.itemCode,
-          _buildAssessmentRequest(
-            localMap,
-            baseVersion: conflict.serverRevision,
-            fallbackClientRevision: conflict.clientRevision,
-          ),
-          idempotencyKey: idemKey,
-        );
-      } on AppFailure catch (error) {
-        if (!_isConflictFailure(error)) rethrow;
-        final checklist = await api.cleanChecklist(conflict.jobId);
-        final latestVersion =
-            checklist.item(conflict.itemCode)?.assessment?.version ??
-            (conflict.serverRevision + 1);
-        try {
-          saved = await api.saveAssessment(
-            conflict.jobId,
-            conflict.itemCode,
-            _buildAssessmentRequest(
-              localMap,
-              baseVersion: latestVersion,
-              fallbackClientRevision: conflict.clientRevision,
-            ),
-            idempotencyKey: '$idemKey-r1',
-          );
-        } on AppFailure catch (retryError) {
-          if (_isConflictFailure(retryError)) {
-            if (!mounted) return;
-            setState(() {
-              _busy = false;
-              _error = t(TechnicianKeys.technicianConflictChangedAgain);
-            });
-            return;
-          }
-          rethrow;
-        }
-      }
-
-      final store = ref.read(offlineStoreProvider);
-      await store.markCleanAssessmentReceived(
-        jobId: conflict.jobId,
-        itemCode: conflict.itemCode,
-        assessment: saved.toJson(),
-      );
-      await store.resolveConflict(conflict.id);
-      await _finishResolution(
-        conflict,
-        allConflicts,
-        t(TechnicianKeys.technicianConflictKept),
-      );
-    } on Object {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _busy = false;
-        _error = t(TechnicianKeys.commonActionFailed);
-      });
+    } else {
+      context.go('/sync');
     }
   }
 
@@ -261,106 +130,61 @@ class _TechnicianConflictPageState
     final results =
         ref.watch(enumsProvider('result')).asData?.value ??
         const <ReferenceRecord>[];
-    final title = t(TechnicianKeys.technicianConflictTitle);
-    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
-    final online = ref.watch(connectivityProvider).value ?? true;
-    void onBack() => Navigator.of(context).maybePop();
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final width = MediaQuery.sizeOf(context).width;
+    final hPad = width < TorqueTokens.bpMedium
+        ? TorqueTokens.s16
+        : TorqueTokens.s24;
+
+    if (_resolvedChoice != null) {
+      return ConflictResolvedPanel(
+        message: _resolvedChoice == ConflictChoice.server
+            ? t(TechnicianKeys.technicianConflictResolvedServer)
+            : t(TechnicianKeys.technicianConflictResolvedMine),
+        onBackToSync: _backToSync,
+      );
+    }
 
     return conflictsAsync.when(
-      loading: () => ConflictView(
-        title: title,
-        backTooltip: backTooltip,
-        onBack: onBack,
-        loading: true,
-        hasError: false,
-        errorTitle: t(TechnicianKeys.error),
-        errorBody: t(TechnicianKeys.genericError),
-        retryLabel: t(TechnicianKeys.retryAction),
-        onRetryLoad: () => ref.invalidate(allTechnicianConflictsProvider),
-        alreadyResolved: false,
-        alreadyResolvedMessage: t(
-          TechnicianKeys.technicianConflictAlreadyResolved,
+      loading: () => ConflictFrame(
+        hPad: hPad,
+        rtl: rtl,
+        body: const SingleChildScrollView(
+          padding: EdgeInsets.all(TorqueTokens.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TorqueSkeleton(height: 96),
+              SizedBox(height: TorqueTokens.s16),
+              TorqueSkeleton(height: 220),
+            ],
+          ),
         ),
-        closeLabel: t(TechnicianKeys.close),
-        itemTitle: '',
-        subtitle: '',
-        vehicle: '',
-        plate: '',
-        changedLabel: t(TechnicianKeys.technicianConflictChanged),
-        workshopTitle: t(TechnicianKeys.technicianConflictWorkshop),
-        yoursTitle: t(TechnicianKeys.technicianConflictYours),
-        fields: const [],
-        workshopNote: t(TechnicianKeys.technicianConflictWorkshopNote),
-        useWorkshopLabel: t(TechnicianKeys.technicianConflictUseWorkshop),
-        laterLabel: t(TechnicianKeys.technicianConflictLater),
-        onUseWorkshop: null,
-        onLater: onBack,
       ),
-      error: (error, _) => ConflictView(
-        title: title,
-        backTooltip: backTooltip,
-        onBack: onBack,
-        loading: false,
-        hasError: true,
-        errorTitle: t(TechnicianKeys.error),
-        errorBody: t(TechnicianKeys.genericError),
-        retryLabel: t(TechnicianKeys.retryAction),
-        onRetryLoad: () => ref.invalidate(allTechnicianConflictsProvider),
-        alreadyResolved: false,
-        alreadyResolvedMessage: t(
-          TechnicianKeys.technicianConflictAlreadyResolved,
+      error: (error, _) => ConflictFrame(
+        hPad: hPad,
+        rtl: rtl,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: TorqueError(
+              message: t(TechnicianKeys.genericError),
+              retryLabel: t(TechnicianKeys.retryAction),
+              onRetry: () => ref.invalidate(allTechnicianConflictsProvider),
+            ),
+          ),
         ),
-        closeLabel: t(TechnicianKeys.close),
-        itemTitle: '',
-        subtitle: '',
-        vehicle: '',
-        plate: '',
-        changedLabel: t(TechnicianKeys.technicianConflictChanged),
-        workshopTitle: t(TechnicianKeys.technicianConflictWorkshop),
-        yoursTitle: t(TechnicianKeys.technicianConflictYours),
-        fields: const [],
-        workshopNote: t(TechnicianKeys.technicianConflictWorkshopNote),
-        useWorkshopLabel: t(TechnicianKeys.technicianConflictUseWorkshop),
-        laterLabel: t(TechnicianKeys.technicianConflictLater),
-        onUseWorkshop: null,
-        onLater: onBack,
       ),
       data: (conflicts) {
         final index = conflicts.indexWhere(
           (record) => record.id == widget.conflictId,
         );
         if (index == -1) {
-          return ConflictView(
-            title: title,
-            backTooltip: backTooltip,
-            onBack: onBack,
-            loading: false,
-            hasError: false,
-            errorTitle: t(TechnicianKeys.error),
-            errorBody: t(TechnicianKeys.genericError),
-            retryLabel: t(TechnicianKeys.retryAction),
-            onRetryLoad: () => ref.invalidate(allTechnicianConflictsProvider),
-            alreadyResolved: true,
-            alreadyResolvedMessage: t(
-              TechnicianKeys.technicianConflictAlreadyResolved,
-            ),
-            closeLabel: t(TechnicianKeys.close),
-            itemTitle: '',
-            subtitle: '',
-            vehicle: '',
-            plate: '',
-            changedLabel: t(TechnicianKeys.technicianConflictChanged),
-            workshopTitle: t(TechnicianKeys.technicianConflictWorkshop),
-            yoursTitle: t(TechnicianKeys.technicianConflictYours),
-            fields: const [],
-            workshopNote: t(TechnicianKeys.technicianConflictWorkshopNote),
-            useWorkshopLabel: t(TechnicianKeys.technicianConflictUseWorkshop),
-            laterLabel: t(TechnicianKeys.technicianConflictLater),
-            onUseWorkshop: null,
-            onLater: onBack,
+          return ConflictResolvedPanel(
+            message: t(TechnicianKeys.technicianConflictAlreadyResolved),
+            onBackToSync: _backToSync,
           );
         }
-
         final conflict = conflicts[index];
         final job = ref
             .watch(technicianJobSummaryProvider(conflict.jobId))
@@ -372,63 +196,95 @@ class _TechnicianConflictPageState
             ?.value;
         final matchedItem = checklist?.item(conflict.itemCode);
         final itemTitle =
-            matchedItem?.labelFor(language) ??
-            _humanizeItemCode(conflict.itemCode);
+            matchedItem?.labelFor(language).trim().isNotEmpty == true
+            ? matchedItem!.labelFor(language).trim()
+            : humanizeServedWords(conflict.itemCode);
         final identity = resolveHumanJobIdentity(job: job);
-        final fields = buildHumanConflictFields(
+        final reference = job?.reference.trim() ?? '';
+        final meta = [
+          itemTitle,
+          if (reference.isNotEmpty) reference,
+        ].join(' · ');
+        final fields = buildConflictDiff(
           t: t,
+          language: language,
           clientJson: conflict.clientPayloadJson,
           serverJson: conflict.serverPayloadJson,
+          item: matchedItem,
           results: results,
         );
+        final keepMineAvailable = _keepMineAvailable(conflict);
+        final detectedLabel = MaterialLocalizations.of(context)
+            .formatShortDate(conflict.createdAt.toLocal());
+        final counterLabel = syncConflictCounterLabel(
+          t,
+          index: index + 1,
+          total: conflicts.length,
+        );
 
-        return ConflictView(
-          title: title,
-          counterLabel: syncConflictCounterLabel(
-            t,
-            index: index + 1,
-            total: conflicts.length,
-          ),
-          backTooltip: backTooltip,
-          onBack: onBack,
-          loading: false,
-          hasError: false,
-          errorTitle: t(TechnicianKeys.error),
-          errorBody: t(TechnicianKeys.genericError),
-          retryLabel: t(TechnicianKeys.retryAction),
-          onRetryLoad: () => ref.invalidate(allTechnicianConflictsProvider),
-          alreadyResolved: false,
-          alreadyResolvedMessage: t(
-            TechnicianKeys.technicianConflictAlreadyResolved,
-          ),
-          closeLabel: t(TechnicianKeys.close),
-          itemTitle: itemTitle,
-          subtitle: t(TechnicianKeys.technicianSyncConflictHint),
-          vehicle: identity.vehicle,
+        return ConflictFrame(
+          hPad: hPad,
+          rtl: rtl,
+          title: identity.vehicle,
           plate: identity.plate,
-          changedLabel: t(TechnicianKeys.technicianConflictChanged),
-          workshopTitle: t(TechnicianKeys.technicianConflictWorkshop),
-          yoursTitle: t(TechnicianKeys.technicianConflictYours),
-          fields: fields,
-          workshopNote: t(TechnicianKeys.technicianConflictWorkshopNote),
-          keepMineNote: t(TechnicianKeys.technicianConflictKeepMineNote),
-          useWorkshopLabel: t(TechnicianKeys.technicianConflictUseWorkshop),
-          keepMineLabel: t(TechnicianKeys.technicianConflictKeepMine),
-          laterLabel: t(TechnicianKeys.technicianConflictLater),
-          offline: !online,
-          onUseWorkshop: () => _useWorkshop(conflict, conflicts),
-          onKeepMine: () => _keepMine(conflict, conflicts),
-          onLater: onBack,
-          resolving: _busy,
-          resolveError: _error,
+          meta: meta,
+          body: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              hPad,
+              TorqueTokens.s16,
+              hPad,
+              TorqueTokens.s24,
+            ),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: ConflictFrame.maxWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      t(TechnicianKeys.technicianSyncConflictHint),
+                      style: context.torque.type.body.copyWith(
+                        color: TorquePalette.muted,
+                      ),
+                    ),
+                    const SizedBox(height: TorqueTokens.s4),
+                    Text(
+                      counterLabel,
+                      style: context.torque.type.meta
+                          .copyWith(color: TorquePalette.muted)
+                          .tabular(),
+                    ),
+                    const SizedBox(height: TorqueTokens.s16),
+                    ConflictDiffCard(
+                      fields: fields,
+                      serverTitle: t(TechnicianKeys.technicianConflictServer),
+                      yoursTitle: t(TechnicianKeys.technicianConflictYours),
+                    ),
+                    const SizedBox(height: TorqueTokens.s12),
+                    Text(
+                      '${t(TechnicianKeys.technicianConflictChanged)} · '
+                      '$detectedLabel',
+                      style: context.torque.type.meta.copyWith(
+                        color: TorquePalette.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          footer: ConflictFooter(
+            error: _error,
+            keepMineAvailable: keepMineAvailable,
+            busyChoice: _busyChoice,
+            onUseServer: () => _useServer(conflict),
+            onKeepMine: () => _keepMine(conflict),
+          ),
         );
       },
     );
-  }
-
-  String _humanizeItemCode(String code) {
-    final cleaned = code.replaceAll('_', ' ').trim();
-    if (cleaned.isEmpty) return 'Inspection item';
-    return '${cleaned[0].toUpperCase()}${cleaned.substring(1)}';
   }
 }

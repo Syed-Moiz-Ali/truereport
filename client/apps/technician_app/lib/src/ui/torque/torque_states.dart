@@ -227,13 +227,18 @@ class _TorqueSkeletonState extends State<TorqueSkeleton>
   }
 }
 
-/// Determinate progress instrument: bar, or a 30-segment variant for job
-/// progress. Fill is signal amber unless [done] (green).
+/// Determinate progress instrument: bar, or a segmented variant for
+/// job/summary progress. Fill is signal amber unless [done] (green)
+/// or [fillColor] overrides. [segmentTotal] defaults to the legacy
+/// 30 segments; pass the item total so filled segments read exactly
+/// "N of M" (T6 A1).
 class TorqueProgress extends StatelessWidget {
   const TorqueProgress({
     required this.value,
     this.segments = false,
     this.done = false,
+    this.segmentTotal = segmentCount,
+    this.fillColor,
     super.key,
   });
 
@@ -241,12 +246,19 @@ class TorqueProgress extends StatelessWidget {
   final bool segments;
   final bool done;
 
+  /// Number of segments in segmented mode (legacy default 30).
+  final int segmentTotal;
+
+  /// Fill override (e.g. emerald accent for assessed progress).
+  final Color? fillColor;
+
   static const int segmentCount = 30;
 
   @override
   Widget build(BuildContext context) {
     final clamped = value.clamp(0.0, 1.0);
-    final fill = done ? TorquePalette.done : TorquePalette.signal;
+    final fill =
+        fillColor ?? (done ? TorquePalette.done : TorquePalette.signal);
     if (!segments) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
@@ -266,10 +278,11 @@ class TorqueProgress extends StatelessWidget {
         ),
       );
     }
-    final filled = (clamped * segmentCount).round();
+    final total = segmentTotal < 1 ? 1 : segmentTotal;
+    final filled = (clamped * total).round();
     return Row(
       children: [
-        for (var i = 0; i < segmentCount; i++) ...[
+        for (var i = 0; i < total; i++) ...[
           if (i > 0) const SizedBox(width: 2),
           Expanded(
             child: Container(

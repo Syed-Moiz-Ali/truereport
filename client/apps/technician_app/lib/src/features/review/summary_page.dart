@@ -74,23 +74,6 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
   /// setState bridge for the actions extension (part file).
   void _setSummaryState(VoidCallback fn) => setState(fn);
 
-  Widget _frame({
-    required Widget header,
-    required Widget body,
-    Widget? footer,
-  }) {
-    return Scaffold(
-      backgroundColor: TorquePalette.canvas,
-      body: Column(
-        children: [
-          header,
-          Expanded(child: body),
-          ?footer,
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
@@ -134,7 +117,7 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
     );
 
     return summaryAsync.when(
-      loading: () => _frame(
+      loading: () => SummaryFrame(
         header: header,
         body: const SingleChildScrollView(
           padding: EdgeInsets.all(TorqueTokens.s16),
@@ -152,7 +135,7 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
           ),
         ),
       ),
-      error: (error, _) => _frame(
+      error: (error, _) => SummaryFrame(
         header: header,
         body: Center(
           child: ConstrainedBox(
@@ -267,7 +250,7 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
             ? TorqueTokens.s16
             : TorqueTokens.s24;
 
-        return _frame(
+        return SummaryFrame(
           header: header,
           body: SingleChildScrollView(
             padding: EdgeInsetsDirectional.fromSTEB(
@@ -308,7 +291,12 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
                           ? 0
                           : summary.itemsAssessed / summary.itemsTotal,
                       segments: true,
-                      done: summary.isComplete,
+                      // T6 A1: emerald accent fill; one segment per
+                      // item so filled segments == assessed count.
+                      segmentTotal: summary.itemsTotal == 0
+                          ? TorqueProgress.segmentCount
+                          : summary.itemsTotal,
+                      fillColor: TorquePalette.accent,
                     ),
                     const SizedBox(height: TorqueTokens.s8),
                     ScoreItemsLine(

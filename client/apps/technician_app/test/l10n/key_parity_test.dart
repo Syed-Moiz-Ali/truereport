@@ -583,7 +583,6 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
         'technicianEvidenceStateFailed',
         'technicianEvidenceStateQueued',
         'technicianQueued',
-        'technicianSyncOnline',
         'technicianSyncStateFailed',
         'technicianSyncTitle',
         'technicianUndo',

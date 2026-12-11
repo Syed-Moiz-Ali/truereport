@@ -232,7 +232,7 @@ void main() {
       const Key('completed-score-block'),
     );
 
-    expect(summaryTexts, containsAll(<String>['84', 'B', 'Grade']));
+    expect(summaryTexts, containsAll(<String>['84', 'B', 'GRADE']));
     expect(completedTexts, summaryTexts);
   });
 }

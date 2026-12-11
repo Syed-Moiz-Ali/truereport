@@ -272,8 +272,8 @@ class TorqueStat extends StatelessWidget {
         Text(
           label.toUpperCase(),
           style: type.eyebrow,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          // Labels wrap (never ellipsise) at high text scales.
+          maxLines: 2,
         ),
         const SizedBox(height: TorqueTokens.s4),
         Text(

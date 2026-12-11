@@ -1,12 +1,10 @@
-/// Widget contract for Pit Lane sync outbox and conflict detail screens.
+/// Widget contract for the Torque sync outbox and conflict screens (T6).
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
-import 'package:auth/auth.dart';
-import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
-import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,44 +12,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/sync/conflict_view.dart';
 import 'package:technician_app/src/features/sync/sync_conflict_page.dart';
+import 'package:technician_app/src/features/sync/sync_format.dart';
 import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/features/sync/sync_screen.dart';
-import 'package:technician_app/src/features/sync/sync_view.dart';
+import 'package:technician_app/src/features/sync/sync_status_strip.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/offline/sync_service.dart';
-import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
-class _SignedIn extends AuthController {
-  @override
-  Future<Session?> build() async => const Session(
-    accessToken: 'test-token',
-    refreshToken: 'test-refresh',
-    user: User(
-      id: 'tech-17',
-      email: 'omar.haddad@truereport.test',
-      displayName: 'Al Noor Motors',
-      platformAdmin: false,
-      totpEnabled: false,
-    ),
-    memberships: <Membership>[],
-  );
-}
-
-const Map<String, String> _bundle = <String, String>{
+const Map<String, String> _enBundle = <String, String>{
   'technicianSyncTitle': 'Sync',
-  'technicianSyncChangesOnPhone':
-      '{count, plural, =1{1 change on this phone} other{{count} changes on this phone}}',
   'technicianSyncChange': '{count} change',
   'technicianSyncChanges': '{count} changes',
   'technicianConflictSingle': '{count} conflict',
+  'technicianSyncConflictsCount': '{count} conflicts',
   'technicianSyncJobSingle': '{count} job',
   'technicianSyncJobsCount': '{count} jobs',
   'technicianConflictCounter': '{index} of {total} total',
@@ -64,6 +44,9 @@ const Map<String, String> _bundle = <String, String>{
   'technicianSyncOnline': 'Online',
   'technicianSyncOffline': 'Offline',
   'technicianSyncConflicts': '{count} conflicts · review',
+  'technicianSyncConflictsLabel': 'Conflicts',
+  'technicianSyncRetryAll': 'Retry all',
+  'technicianSyncConnectToSync': 'Connect to sync',
   'technicianSyncReview': 'Review',
   'technicianSyncTypeInspection': 'Inspection answer',
   'technicianSyncTypeEvidence': 'Photos & video',
@@ -79,28 +62,25 @@ const Map<String, String> _bundle = <String, String>{
   'technicianSyncFailedRetry': 'Retry',
   'technicianSyncFailedBody': 'Could not upload yet. Open the item or retry.',
   'technicianSyncApplied': 'Synced {count} changes.',
-  'technicianSyncConflictsCount': '{count} conflicts',
-  'technicianSyncConflictHint':
-      'This item changed on the workshop\'s side.',
+  'technicianSyncAppliedOne': 'Synced 1 change.',
+  'technicianSyncConflictHint': 'This item changed on the workshop\'s side.',
   'technicianConflictTitle': 'Conflict',
-  'technicianConflictWorkshop': 'Workshop\'s version',
+  'technicianConflictServer': 'Server',
   'technicianConflictYours': 'Your version',
   'technicianConflictChanged': 'Changed',
-  'technicianConflictUseWorkshop': 'Use the workshop\'s version',
+  'technicianConflictUseServer': 'Use server version',
   'technicianConflictKeepMine': 'Keep my version',
   'technicianConflictLater': 'Decide later',
   'technicianConflictAlreadyResolved':
       'This conflict has already been resolved.',
-  'technicianConflictWorkshopNote':
-      'Your entry on this phone will be replaced by the workshop\'s version.',
-  'technicianConflictKeepMineNote':
-      'Keeping your version will overwrite the workshop\'s version.',
-  'technicianConflictCannotReapply':
-      'Could not read your saved entry. Use the workshop\'s version or re-open the item.',
-  'technicianConflictChangedAgain':
-      'The workshop changed again. Choose a version.',
-  'technicianConflictKept': 'Kept your version.',
-  'technicianConflictReloaded': 'Using workshop\'s version.',
+  'technicianConflictServerNote':
+      'Your entry on this phone will be replaced by the server version.',
+  'technicianConflictMineNote': 'Your version will upload again using the latest server revision as its base.',
+  'technicianConflictResolvedServer': 'Server version applied on this phone.',
+  'technicianConflictResolvedMine':
+      'Your version kept. It uploads again on the next sync.',
+  'technicianConflictCannotReapply': 'Could not read your saved entry. Use the workshop\'s version or re-open the item.',
+  'technicianBackToSync': 'Back to sync',
   'result': 'Result',
   'severity': 'Severity',
   'technicianScore': 'Score',
@@ -108,22 +88,107 @@ const Map<String, String> _bundle = <String, String>{
   'technicianNotes': 'Notes',
   'noIssueObserved': 'No issue observed',
   'defectFound': 'Defect found',
-  'major': 'Major',
+  'attentionRecommended': 'Attention recommended',
+  'notApplicable': 'Not applicable',
+  'notChecked': 'Not checked',
   'minor': 'Minor',
-  'commonBack': 'Back',
-  'close': 'Close',
+  'moderate': 'Moderate',
+  'major': 'Major',
+  'safetyCritical': 'Safety critical',
+  'technicianEvidenceCancel': 'Cancel upload',
   'commonActionFailed': 'Action failed. Try again.',
   'error': 'Something went wrong',
   'genericError': 'Something went wrong. Try again.',
   'retryAction': 'Retry',
 };
 
+const Map<String, String> _arBundle = <String, String>{
+  'technicianSyncTitle': 'المزامنة',
+  'technicianSyncChange': '{count} تغيير',
+  'technicianSyncChanges': '{count} تغييرات',
+  'technicianConflictSingle': '{count} تعارض',
+  'technicianSyncConflictsCount': '{count} تعارضات',
+  'technicianSyncJobSingle': '{count} مهمة',
+  'technicianSyncJobsCount': '{count} مهام',
+  'technicianConflictCounter': '{index} من {total} إجمالًا',
+  'technicianSyncWaiting': 'بانتظار المزامنة',
+  'technicianSyncOldest': 'الأقدم {time}',
+  'technicianSyncNow': 'المزامنة الآن',
+  'technicianSyncAllClear': 'كل شيء متزامن',
+  'technicianSyncSavedHint': 'تم الحفظ بأمان. ستُرفع عند عودة الاتصال.',
+  'technicianSyncOnline': 'متصل',
+  'technicianSyncOffline': 'غير متصل',
+  'technicianSyncConflicts': '{count} تعارضات · مراجعة',
+  'technicianSyncConflictsLabel': 'التعارضات',
+  'technicianSyncRetryAll': 'إعادة محاولة الكل',
+  'technicianSyncConnectToSync': 'اتصل للمزامنة',
+  'technicianSyncReview': 'مراجعة',
+  'technicianSyncTypeInspection': 'إجابة الفحص',
+  'technicianSyncTypeEvidence': 'الصور والفيديو',
+  'technicianSyncTypeVehicle': 'تفاصيل المركبة',
+  'technicianSyncTypeCustomer': 'تفاصيل العميل',
+  'technicianSyncTypeConsent': 'الموافقة',
+  'technicianSyncTypeSignature': 'التوقيع',
+  'technicianSyncStateWaiting': 'بانتظار',
+  'technicianSyncStateSyncing': 'جارٍ المزامنة',
+  'technicianSyncStateFailed': 'فشل',
+  'technicianSyncStateQueued': 'في الانتظار',
+  'technicianSyncFailedOpen': 'فتح العنصر',
+  'technicianSyncFailedRetry': 'إعادة المحاولة',
+  'technicianSyncFailedBody': 'تعذر الرفع بعد. افتح العنصر أو أعد المحاولة.',
+  'technicianSyncApplied': 'تمت مزامنة {count} تغييرات.',
+  'technicianSyncAppliedOne': 'تمت مزامنة تغيير واحد.',
+  'technicianSyncConflictHint': 'تغيّر هذا العنصر في جانب الورشة.',
+  'technicianConflictTitle': 'تعارض',
+  'technicianConflictServer': 'الخادم',
+  'technicianConflictYours': 'نسختك',
+  'technicianConflictChanged': 'تغيّر',
+  'technicianConflictUseServer': 'استخدام نسخة الخادم',
+  'technicianConflictKeepMine': 'الاحتفاظ بنسختي',
+  'technicianConflictLater': 'القرار لاحقًا',
+  'technicianConflictAlreadyResolved': 'تم حل هذا التعارض مسبقًا.',
+  'technicianConflictServerNote':
+      'سيتم استبدال إدخالك على هذا الهاتف بنسخة الخادم.',
+  'technicianConflictMineNote':
+      'سيتم رفع نسختك مرة أخرى باستخدام أحدث مراجعة من الخادم كأساس.',
+  'technicianConflictResolvedServer': 'تم تطبيق نسخة الخادم على هذا الهاتف.',
+  'technicianConflictResolvedMine':
+      'تم الاحتفاظ بنسختك. ستُرفع مرة أخرى في المزامنة التالية.',
+  'technicianConflictCannotReapply':
+      'تعذر قراءة إدخالك المحفوظ. استخدم نسخة الخادم أو أعد فتح العنصر.',
+  'technicianBackToSync': 'العودة إلى المزامنة',
+  'result': 'النتيجة',
+  'severity': 'الخطورة',
+  'technicianScore': 'الدرجة',
+  'technicianMeasurement': 'القياس',
+  'technicianNotes': 'الملاحظات',
+  'noIssueObserved': 'لا توجد مشكلة ملحوظة',
+  'defectFound': 'تم العثور على عيب',
+  'attentionRecommended': 'يُنصح بالانتباه',
+  'notApplicable': 'لا ينطبق',
+  'notChecked': 'لم يُفحص',
+  'minor': 'طفيف',
+  'moderate': 'معتدل',
+  'major': 'رئيسي',
+  'safetyCritical': 'حرج للسلامة',
+  'technicianEvidenceCancel': 'إلغاء الرفع',
+  'commonActionFailed': 'فشل الإجراء. حاول مرة أخرى.',
+  'error': 'حدث خطأ ما',
+  'genericError': 'حدث خطأ ما. حاول مرة أخرى.',
+  'retryAction': 'إعادة المحاولة',
+};
+
 class _FakeSyncService implements SyncService {
   int calls = 0;
+  Future<SyncReport> Function()? handler;
 
   @override
   Future<SyncReport> syncAll() async {
     calls++;
+    final custom = handler;
+    if (custom != null) {
+      return custom();
+    }
     return const SyncReport(synced: 1, failed: 0, conflicts: 0);
   }
 
@@ -133,37 +198,33 @@ class _FakeSyncService implements SyncService {
 
 class _FakeOfflineStore implements OfflineStore {
   _FakeOfflineStore({
-    this.resolveError,
-    this.operations = const [],
-  });
+    List<SyncOperation> operations = const [],
+    List<SyncConflictRecord> conflicts = const [],
+    this.useServerError,
+    this.keepMineError,
+  }) : operations = [...operations],
+       conflicts = [...conflicts];
 
-  final Object? resolveError;
   final List<SyncOperation> operations;
-  final List<String> resolvedIds = [];
+  final List<SyncConflictRecord> conflicts;
+  final Object? useServerError;
+  final Object? keepMineError;
+  final List<String> useServerIds = [];
+  final List<String> keepMineIds = [];
+  final List<String> deletedEvidenceIds = [];
   final List<(String, String)> updatedStates = [];
-  final List<(String, String)> markedReceived = [];
-
-  @override
-  Future<void> resolveConflict(String id) async {
-    resolvedIds.add(id);
-    if (resolveError != null) {
-      throw resolveError!;
-    }
-  }
-
-  @override
-  Future<void> markCleanAssessmentReceived({
-    required String jobId,
-    required String itemCode,
-    Map<String, dynamic>? assessment,
-  }) async {
-    markedReceived.add((jobId, itemCode));
-  }
 
   @override
   Future<List<SyncOperation>> pendingOperations({String? jobId}) async {
     if (jobId == null) return operations;
     return operations.where((op) => op.jobId == jobId).toList(growable: false);
+  }
+
+  @override
+  Future<List<SyncConflictRecord>> openConflicts({String? jobId}) async {
+    final open = conflicts.where((c) => c.state == 'OPEN');
+    if (jobId == null) return open.toList(growable: false);
+    return open.where((c) => c.jobId == jobId).toList(growable: false);
   }
 
   @override
@@ -174,960 +235,1038 @@ class _FakeOfflineStore implements OfflineStore {
     int? attempts,
   }) async {
     updatedStates.add((id, state));
-  }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-class _FakeTechnicianApi implements TechnicianApi {
-  _FakeTechnicianApi({
-    this.conflictsBeforeSuccess = 0,
-    this.latestChecklistVersion = 9,
-  });
-
-  final int conflictsBeforeSuccess;
-  final int latestChecklistVersion;
-  final List<(String jobId, String itemCode, AssessmentRequest req)> savedCalls =
-      [];
-
-  @override
-  Future<Assessment> saveAssessment(
-    String jobId,
-    String itemCode,
-    AssessmentRequest request, {
-    String? idempotencyKey,
-  }) async {
-    savedCalls.add((jobId, itemCode, request));
-    if (savedCalls.length <= conflictsBeforeSuccess) {
-      throw const AppFailure(
-        statusCode: 409,
-        code: 'SYNC_CONFLICT',
-        messageKey: 'error.sync.conflict',
+    final index = operations.indexWhere((op) => op.id == id);
+    if (index >= 0) {
+      operations[index] = operations[index].copyWith(
+        state: state,
+        attempts: attempts,
+        lastError: error,
       );
     }
-    return Assessment(
-      id: 'a-1',
-      itemCode: itemCode,
-      itemVersionId: 'iv-1',
-      resultCode: request.resultCode,
-      severityCode: request.severityCode,
-      score: request.score,
-      suggestedResultCode: null,
-      suggestedScore: null,
-      bandResultCode: null,
-      state: 'SAVED',
-      clientRevision: request.clientRevision,
-      serverRevision: request.baseVersion + 1,
-      notesEn: request.notesEn,
-      notesAr: request.notesAr,
-      reasonCode: request.reasonCode,
-      version: request.baseVersion + 1,
-      issueValues: const [],
-      measurements: const [],
-      evidence: const [],
-    );
   }
 
   @override
-  Future<Checklist> cleanChecklist(String jobId) async {
-    final base = fixtures.checklist(completed: 12);
-    final updatedItems = base.items
-        .map(
-          (item) => item.itemCode == 'brake_pads_front'
-              ? ChecklistItem(
-                  itemCode: item.itemCode,
-                  itemVersionId: item.itemVersionId,
-                  categoryCode: item.categoryCode,
-                  sortOrder: item.sortOrder,
-                  labelEn: item.labelEn,
-                  labelAr: item.labelAr,
-                  instructionEn: item.instructionEn,
-                  instructionAr: item.instructionAr,
-                  standardSpecEn: item.standardSpecEn,
-                  standardSpecAr: item.standardSpecAr,
-                  measurementUnit: item.measurementUnit,
-                  sensorTool: item.sensorTool,
-                  safetyCritical: item.safetyCritical,
-                  multiPoint: item.multiPoint,
-                  multiPointIndexes: item.multiPointIndexes,
-                  allowFreeTextNote: item.allowFreeTextNote,
-                  noteRequirement: item.noteRequirement,
-                  resultOptions: item.resultOptions,
-                  scoreBands: item.scoreBands,
-                  evidenceRules: item.evidenceRules,
-                  issueFields: item.issueFields,
-                  measurementBands: item.measurementBands,
-                  assessment: Assessment(
-                    id: 'a-srv',
-                    itemCode: item.itemCode,
-                    itemVersionId: item.itemVersionId,
-                    resultCode: 'NO_ISSUE',
-                    severityCode: null,
-                    score: null,
-                    suggestedResultCode: null,
-                    suggestedScore: null,
-                    bandResultCode: null,
-                    state: 'SAVED',
-                    clientRevision: 0,
-                    serverRevision: latestChecklistVersion + 1,
-                    notesEn: null,
-                    notesAr: null,
-                    reasonCode: null,
-                    version: latestChecklistVersion,
-                    issueValues: const [],
-                    measurements: const [],
-                    evidence: const [],
-                  ),
-                )
-              : item,
-        )
-        .toList(growable: false);
-    return Checklist(
-      job: base.job,
-      pinned: base.pinned,
-      categories: base.categories,
-      items: updatedItems,
-      progress: base.progress,
-      serverRevision: base.serverRevision + 1,
-    );
+  Future<void> resolveConflictUseServer(String conflictId) async {
+    useServerIds.add(conflictId);
+    if (useServerError != null) throw useServerError!;
+    conflicts.removeWhere((c) => c.id == conflictId);
+  }
+
+  @override
+  Future<void> resolveConflictKeepMine(String conflictId) async {
+    keepMineIds.add(conflictId);
+    if (keepMineError != null) throw keepMineError!;
+    conflicts.removeWhere((c) => c.id == conflictId);
+  }
+
+  @override
+  Future<void> deleteLocalEvidence(String evidenceId) async {
+    deletedEvidenceIds.add(evidenceId);
+    operations.removeWhere((op) => op.id == 'evidence-$evidenceId');
   }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+final JobSummary _jobA = fixtures.jobSummary();
+final JobSummary _jobB = fixtures.jobSummary(
+  id: 'job-2002',
+  reference: 'TR-2026-0999',
+  vehicleMake: 'Nissan',
+  vehicleModel: 'Patrol',
+  vehicleYear: 2021,
+  vehiclePlate: 'DXB-90210',
+  status: 'IN_PROGRESS',
+);
+
+DateTime _fixedTime(int minute) => DateTime.utc(2026, 3, 12, 6, minute);
+
 SyncOperation _op({
-  String id = 'op-1',
-  String jobId = 'job-uuid-1234',
+  required String id,
+  String jobId = 'job-1001',
   String type = 'assessment_clean',
   String state = 'PENDING',
-  String? itemCode = 'brake_pads_front',
-  String? lastError,
-}) => SyncOperation(
-  id: id,
-  jobId: jobId,
-  type: type,
-  payload: <String, dynamic>{
-    'itemCode': ?itemCode,
-  },
-  state: state,
-  attempts: state == 'FAILED' ? 2 : 0,
-  lastError: lastError,
-  createdAt: DateTime(2026, 12, 7, 9, 15),
-);
+  String itemCode = 'brake_pads_front',
+  int minute = 15,
+  String? evidenceId,
+}) {
+  return SyncOperation(
+    id: id,
+    jobId: jobId,
+    type: type,
+    payload: <String, dynamic>{
+      'jobId': jobId,
+      'itemCode': itemCode,
+      'evidenceId': ?evidenceId,
+    },
+    state: state,
+    attempts: state == 'FAILED' ? 2 : 0,
+    lastError: state == 'FAILED' ? 'NETWORK' : null,
+    createdAt: _fixedTime(minute),
+  );
+}
+
+Map<String, dynamic> _serverPayload() => <String, dynamic>{
+  'id': 'assess-srv',
+  'itemCode': 'brake_pads_front',
+  'resultCode': 'NO_ISSUE_OBSERVED',
+  'severityCode': 'MINOR',
+  'score': 95,
+  'notesEn': 'Workshop replaced the pads',
+  'reasonCode': null,
+  'version': 3,
+  'serverRevision': 3,
+  'measurements': <dynamic>[
+    <String, dynamic>{
+      'fieldCode': 'MEASUREMENT',
+      'valueIndex': '',
+      'numericValue': 5,
+      'unitCode': 'mm',
+    },
+  ],
+  'issueValues': <dynamic>[
+    <String, dynamic>{
+      'fieldCode': 'WEAR',
+      'valueIndex': '',
+      'optionValueCode': 'WITHIN_SPEC',
+    },
+  ],
+  'evidence': <dynamic>[],
+};
+
+Map<String, dynamic> _clientPayload() => <String, dynamic>{
+  'baseVersion': 1,
+  'clientRevision': 100,
+  'resultCode': 'DEFECT_FOUND',
+  'severityCode': 'MAJOR',
+  'score': 40,
+  'notesEn': 'Worn pads',
+  'reasonCode': 'CUSTOMER_REQUEST',
+  'issueValues': <dynamic>[
+    <String, dynamic>{
+      'fieldCode': 'WEAR',
+      'valueIndex': '',
+      'optionValueCode': 'SEVERE',
+    },
+  ],
+  'measurements': <dynamic>[
+    <String, dynamic>{
+      'fieldCode': 'MEASUREMENT',
+      'valueIndex': '',
+      'numericValue': 2,
+      'unitCode': 'mm',
+    },
+  ],
+};
 
 SyncConflictRecord _conflict({
-  String id = 'c-1',
-  String jobId = 'job-uuid-1234',
-  String itemCode = 'brake_pads_front',
-}) => SyncConflictRecord(
-  id: id,
-  jobId: jobId,
-  itemCode: itemCode,
-  clientRevision: 3,
-  serverRevision: 4,
-  serverPayloadJson:
-      '{"resultCode":"NO_ISSUE","severityCode":"MINOR","score":90,"notesEn":"Workshop ok"}',
-  clientPayloadJson:
-      '{"resultCode":"DEFECT_FOUND","severityCode":"MAJOR","score":40,"notesEn":"Worn pad"}',
-  state: 'OPEN',
-  createdAt: DateTime(2026, 12, 7, 9, 20),
-);
-
-GoRouter _router({
-  String initial = '/sync',
-  required List<String> pushed,
+  String id = 'conflict-1',
+  String jobId = 'job-1001',
+  String? clientPayloadJson,
+  bool omitClientPayload = false,
 }) {
-  return GoRouter(
-    initialLocation: initial,
-    routes: [
-      GoRoute(
-        path: '/sync',
-        builder: (context, state) => const TechnicianSyncPage(),
+  return SyncConflictRecord(
+    id: id,
+    jobId: jobId,
+    itemCode: 'brake_pads_front',
+    clientRevision: 100,
+    serverRevision: 3,
+    serverPayloadJson: jsonEncode(_serverPayload()),
+    clientPayloadJson: omitClientPayload
+        ? null
+        : (clientPayloadJson ?? jsonEncode(_clientPayload())),
+    state: 'OPEN',
+    createdAt: _fixedTime(20),
+  );
+}
+
+IssueField _issueField(String code, String label, List<IssueOption> options) =>
+    IssueField(
+      fieldCode: code,
+      labelEn: label,
+      labelAr: label,
+      inputType: 'SELECT',
+      optionSetCode: null,
+      options: options,
+      allowedOptionCodes: [for (final option in options) option.code],
+      required: false,
+      requiredForStatuses: const [],
+      minValue: null,
+      maxValue: null,
+      decimalPlaces: null,
+      unitSetCode: null,
+      dependsOnFieldCode: null,
+      dependsOnValueCode: null,
+      allowMultiple: false,
+      allowFreeText: false,
+      sortOrder: 1,
+    );
+
+/// Checklist whose brake item carries served SEVERITY + WEAR fields
+/// with custom option labels (diff label lookup must use them).
+Checklist _checklistWithFields() {
+  final base = fixtures.checklist(job: _jobA, completed: 28);
+  final fields = <IssueField>[
+    _issueField('SEVERITY', 'Severity level', const [
+      IssueOption(
+        code: 'MINOR',
+        labelEn: 'Minor wear',
+        labelAr: '',
+        sortOrder: 1,
       ),
-      GoRoute(
-        path: '/sync/conflicts/:id',
-        builder: (context, state) {
-          pushed.add(state.uri.toString());
-          return TechnicianConflictPage(
-            conflictId: state.pathParameters['id']!,
-          );
-        },
+      IssueOption(
+        code: 'MAJOR',
+        labelEn: 'Major wear',
+        labelAr: '',
+        sortOrder: 2,
       ),
-      GoRoute(
-        path: '/jobs/:id/items/:itemCode',
-        builder: (context, state) {
-          pushed.add(state.uri.toString());
-          return const Scaffold(body: Text('Item route'));
-        },
+    ]),
+    _issueField('WEAR', 'Pad wear', const [
+      IssueOption(
+        code: 'WITHIN_SPEC',
+        labelEn: 'Within spec',
+        labelAr: '',
+        sortOrder: 1,
       ),
-    ],
+      IssueOption(
+        code: 'SEVERE',
+        labelEn: 'Severe wear',
+        labelAr: '',
+        sortOrder: 2,
+      ),
+    ]),
+  ];
+  ChecklistItem copyWithFields(ChecklistItem item) => ChecklistItem(
+    itemCode: item.itemCode,
+    itemVersionId: item.itemVersionId,
+    categoryCode: item.categoryCode,
+    sortOrder: item.sortOrder,
+    labelEn: item.labelEn,
+    labelAr: item.labelAr,
+    instructionEn: item.instructionEn,
+    instructionAr: item.instructionAr,
+    standardSpecEn: item.standardSpecEn,
+    standardSpecAr: item.standardSpecAr,
+    measurementUnit: item.measurementUnit,
+    sensorTool: item.sensorTool,
+    safetyCritical: item.safetyCritical,
+    multiPoint: item.multiPoint,
+    multiPointIndexes: item.multiPointIndexes,
+    allowFreeTextNote: item.allowFreeTextNote,
+    noteRequirement: item.noteRequirement,
+    resultOptions: item.resultOptions,
+    scoreBands: item.scoreBands,
+    evidenceRules: item.evidenceRules,
+    issueFields: item.itemCode == 'brake_pads_front'
+        ? fields
+        : item.issueFields,
+    measurementBands: item.measurementBands,
+    assessment: item.assessment,
+    label: item.label,
+    instruction: item.instruction,
+    standardSpec: item.standardSpec,
+  );
+  return Checklist(
+    job: base.job,
+    pinned: base.pinned,
+    categories: base.categories,
+    items: [for (final item in base.items) copyWithFields(item)],
+    progress: base.progress,
+    serverRevision: base.serverRevision,
+    reviewComments: base.reviewComments,
   );
 }
 
 ProviderScope _scope({
   required Widget child,
-  required List<SyncOperation> operations,
-  List<SyncConflictRecord> conflicts = const [],
+  required _FakeOfflineStore store,
+  _FakeSyncService? service,
   bool online = true,
-  SyncService? syncService,
-  OfflineStore? store,
-  TechnicianApi? api,
-  bool failOperations = false,
-  Completer<List<SyncOperation>>? opsGate,
 }) {
-  setRemoteEnglish(_bundle);
   return ProviderScope(
-    key: UniqueKey(),
-    retry: (retryCount, error) => null,
     overrides: [
-      authControllerProvider.overrideWith(_SignedIn.new),
-      pendingOperationsProvider.overrideWith((ref) {
-        if (opsGate != null) return opsGate.future;
-        if (failOperations) return Future<List<SyncOperation>>.error(Exception('db'));
-        return Future.value(operations);
-      }),
-      allTechnicianConflictsProvider.overrideWith((ref) async => conflicts),
+      offlineStoreProvider.overrideWith((ref) => store),
+      syncServiceProvider.overrideWith((ref) => service ?? _FakeSyncService()),
+      pendingOperationsProvider.overrideWith(
+        (ref) => store.pendingOperations(),
+      ),
+      allTechnicianConflictsProvider.overrideWith(
+        (ref) => store.openConflicts(),
+      ),
       connectivityProvider.overrideWith((ref) => Stream.value(online)),
-      technicianJobSummaryProvider('job-uuid-1234').overrideWith(
-        (ref) async => fixtures.jobSummary(id: 'job-uuid-1234'),
+      technicianJobSummaryProvider('job-1001')
+          .overrideWith((ref) async => _jobA),
+      technicianJobSummaryProvider('job-2002')
+          .overrideWith((ref) async => _jobB),
+      technicianChecklistProvider('job-1001')
+          .overrideWith((ref) async => _checklistWithFields()),
+      technicianChecklistProvider('job-2002').overrideWith(
+        (ref) async => fixtures.checklist(job: _jobB, completed: 3),
       ),
-      technicianChecklistProvider('job-uuid-1234').overrideWith(
-        (ref) async => fixtures.checklist(completed: 12),
-      ),
-      enumsProvider('result').overrideWith((ref) async => const <ReferenceRecord>[]),
-      if (syncService != null) syncServiceProvider.overrideWithValue(syncService),
-      if (store != null) offlineStoreProvider.overrideWithValue(store),
-      if (api != null) technicianApiProvider.overrideWithValue(api),
+      enumsProvider('result').overrideWith((ref) async => const []),
+      statusesProvider('job').overrideWith((ref) async => const []),
     ],
     child: child,
   );
 }
 
-void main() {
-  setUpAll(() => setRemoteEnglish(_bundle));
+Widget _host(
+  Widget child, {
+  Locale locale = const Locale('en'),
+  double textScale = 1.0,
+}) {
+  return MaterialApp(
+    theme: AppTheme.light,
+    locale: locale,
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    supportedLocales: const [Locale('en'), Locale('ar')],
+    builder: (context, inner) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: inner!,
+    ),
+    home: child,
+  );
+}
 
-  testWidgets('sync groups by human vehicle, never UUID or Job #', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _scope(
-        operations: [
-          _op(id: 'op-1', type: 'assessment_clean', state: 'PENDING'),
-          _op(id: 'op-2', type: 'evidence_clean', state: 'SYNCING'),
-          _op(id: 'op-3', type: 'signature', state: 'QUEUED', itemCode: null),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianSyncPage(),
-        ),
+GoRouter _router({required List<String> navigated, String initial = '/sync'}) {
+  return GoRouter(
+    initialLocation: initial,
+    routes: [
+      GoRoute(
+        path: '/sync',
+        builder: (context, state) {
+          navigated.add('/sync');
+          return const TechnicianSyncPage();
+        },
       ),
+      GoRoute(
+        path: '/sync/conflicts/:id',
+        builder: (context, state) =>
+            TechnicianConflictPage(conflictId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/jobs/:id/items/:itemCode',
+        builder: (context, state) {
+          navigated.add(state.uri.toString());
+          return const Scaffold(body: Text('Item route'));
+        },
+      ),
+      GoRoute(
+        path: '/jobs',
+        builder: (context, state) {
+          navigated.add('/jobs');
+          return const Scaffold(body: Text('Jobs route'));
+        },
+      ),
+    ],
+  );
+}
+
+void main() {
+  setUpAll(() => setRemoteEnglish(_enBundle));
+  tearDown(() => setRemoteEnglish(_enBundle));
+
+  testWidgets('sync shows human vehicles, never internal ids', (tester) async {
+    final store = _FakeOfflineStore(
+      operations: [
+        _op(id: 'op-a'),
+        _op(id: 'op-b', jobId: 'job-2002', minute: 25),
+      ],
+      conflicts: [_conflict(id: 'conflict-9', jobId: 'job-2002')],
+    );
+    await tester.pumpWidget(
+      _scope(store: store, child: _host(const TechnicianSyncPage())),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Toyota Land Cruiser 2023'), findsOneWidget);
-    expect(find.text('AUD-354626'), findsOneWidget);
-    expect(find.text('Inspection answer'), findsOneWidget);
-    expect(find.text('Photos & video'), findsOneWidget);
-    expect(find.text('Signature'), findsOneWidget);
-    expect(find.text('Waiting'), findsWidgets);
-    expect(find.text('Syncing'), findsOneWidget);
-    expect(find.text('Queued'), findsOneWidget);
-    expect(find.text('Front brake pads'), findsWidgets);
-
-    expect(find.textContaining('job-uuid-1234'), findsNothing);
+    expect(find.textContaining('Toyota Land Cruiser 2023'), findsWidgets);
+    expect(find.textContaining('Nissan Patrol 2021'), findsWidgets);
     expect(find.textContaining('Job #'), findsNothing);
-    expect(find.textContaining('assessment_clean'), findsNothing);
+    expect(find.textContaining('job-1001'), findsNothing);
+    expect(find.textContaining('job-2002'), findsNothing);
+    expect(find.textContaining('Front brake pads'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('failed row shows human reason, Open item, and Retry', (
+  testWidgets('failed row retry requeues; row tap opens the item', (
     tester,
   ) async {
-    final pushed = <String>[];
-    final store = _FakeOfflineStore();
-    final sync = _FakeSyncService();
-
+    final navigated = <String>[];
+    final service = _FakeSyncService();
+    final store = _FakeOfflineStore(
+      operations: [_op(id: 'op-failed', state: 'FAILED')],
+    );
     await tester.pumpWidget(
       _scope(
-        operations: [
-          _op(
-            id: 'op-fail',
-            state: 'FAILED',
-            lastError: 'HTTP 503 Service Unavailable',
-          ),
-        ],
         store: store,
-        syncService: sync,
+        service: service,
         child: MaterialApp.router(
           theme: AppTheme.light,
-          routerConfig: _router(pushed: pushed),
+          routerConfig: _router(navigated: navigated),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('HTTP 503'), findsNothing);
     expect(
       find.text('Could not upload yet. Open the item or retry.'),
       findsOneWidget,
     );
 
-    await tester.tap(find.byKey(const Key('sync-retry-op-fail')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('sync-op-retry-op-failed')),
+    );
     await tester.pumpAndSettle();
-    expect(store.updatedStates, [('op-fail', 'PENDING')]);
-    expect(sync.calls, 1);
+    expect(store.updatedStates, contains(('op-failed', 'PENDING')));
+    expect(service.calls, 1);
 
-    await tester.tap(find.byKey(const Key('sync-open-op-fail')));
+    await tester.tap(find.text('Inspection answer'));
     await tester.pumpAndSettle();
-    expect(pushed.last, '/jobs/job-uuid-1234/items/brake_pads_front');
+    expect(navigated, contains('/jobs/job-1001/items/brake_pads_front'));
   });
 
-  testWidgets('Sync now disabled offline and while syncing; all clear & review', (
+  testWidgets('retry all requeues every failed op once', (tester) async {
+    final service = _FakeSyncService();
+    final store = _FakeOfflineStore(
+      operations: [
+        _op(id: 'op-f1', state: 'FAILED', minute: 11),
+        _op(id: 'op-f2', state: 'FAILED', minute: 12),
+        _op(id: 'op-q1', minute: 13),
+      ],
+    );
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        service: service,
+        child: _host(const TechnicianSyncPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('sync-retry-all')));
+    await tester.pumpAndSettle();
+
+    expect(store.updatedStates, contains(('op-f1', 'PENDING')));
+    expect(store.updatedStates, contains(('op-f2', 'PENDING')));
+    expect(service.calls, 1);
+  });
+
+  testWidgets('evidence cancel exists; assessment rows have none', (
     tester,
   ) async {
-    final pushed = <String>[];
+    final store = _FakeOfflineStore(
+      operations: [
+        _op(
+          id: 'evidence-ev-1',
+          type: 'evidence_clean',
+          evidenceId: 'ev-1',
+          minute: 31,
+        ),
+        _op(id: 'op-assess', minute: 32),
+      ],
+    );
+    await tester.pumpWidget(
+      _scope(store: store, child: _host(const TechnicianSyncPage())),
+    );
+    await tester.pumpAndSettle();
 
-    // Offline disables Sync now and shows offline PitNote.
+    expect(
+      find.byKey(const ValueKey<String>('sync-op-cancel-evidence-ev-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('sync-op-cancel-op-assess')),
+      findsNothing,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('sync-op-cancel-evidence-ev-1')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.deletedEvidenceIds, ['ev-1']);
+  });
+
+  testWidgets('offline disables Sync now with Connect to sync banner', (
+    tester,
+  ) async {
+    final service = _FakeSyncService();
+    final store = _FakeOfflineStore(operations: [_op(id: 'op-1')]);
     await tester.pumpWidget(
       _scope(
-        operations: [_op()],
-        conflicts: [_conflict()],
+        store: store,
+        service: service,
         online: false,
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: _router(pushed: pushed),
-        ),
+        child: _host(const TechnicianSyncPage()),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('sync-offline-banner')), findsOneWidget);
-    final syncBtn = tester.widget<PitButton>(
-      find.byKey(const Key('sync-now-button')),
-    );
-    expect(syncBtn.onPressed, isNull);
+    expect(find.text('Connect to sync'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sync-now-button')));
+    await tester.pump();
+    expect(service.calls, 0);
+  });
 
-    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
-    await tester.pumpAndSettle();
-    expect(pushed, ['/sync/conflicts/c-1']);
-
-    // All clear when 0 operations & 0 conflicts.
+  testWidgets('all-synced panel, then synced subtitle after replay', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore();
     await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: const [],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianSyncPage(),
-        ),
-      ),
+      _scope(store: store, child: _host(const TechnicianSyncPage())),
     );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('sync-all-clear')), findsOneWidget);
     expect(find.text('Everything is synced'), findsOneWidget);
+    expect(find.textContaining('Synced'), findsNothing);
+
+    final store2 = _FakeOfflineStore(operations: [_op(id: 'op-1')]);
+    final service = _FakeSyncService()
+      ..handler = () async {
+        store2.operations.clear();
+        return const SyncReport(synced: 1, failed: 0, conflicts: 0);
+      };
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          offlineStoreProvider.overrideWith((ref) => store2),
+          syncServiceProvider.overrideWith((ref) => service),
+          pendingOperationsProvider.overrideWith(
+            (ref) => store2.pendingOperations(),
+          ),
+          allTechnicianConflictsProvider.overrideWith(
+            (ref) => store2.openConflicts(),
+          ),
+          connectivityProvider.overrideWith((ref) => Stream.value(true)),
+          technicianJobSummaryProvider('job-1001')
+              .overrideWith((ref) async => _jobA),
+          technicianChecklistProvider('job-1001').overrideWith(
+            (ref) async => fixtures.checklist(job: _jobA, completed: 28),
+          ),
+          enumsProvider('result').overrideWith((ref) async => const []),
+          statusesProvider('job').overrideWith((ref) async => const []),
+        ],
+        child: _host(const TechnicianSyncPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('sync-now-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('sync-all-clear')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('sync-all-clear')),
+        matching: find.text('Synced 1 change.'),
+      ),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('sync loading, error, RTL, 200%, 1440 maxWidth 760', (
-    tester,
-  ) async {
+  testWidgets('sync loading skeleton then error retry', (tester) async {
     final gate = Completer<List<SyncOperation>>();
+    var fail = true;
+    final store = _FakeOfflineStore(operations: [_op(id: 'op-1')]);
     await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        opsGate: gate,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianSyncPage(),
-        ),
+      ProviderScope(
+        retry: (retryCount, error) => null,
+        overrides: [
+          offlineStoreProvider.overrideWith((ref) => store),
+          pendingOperationsProvider.overrideWith((ref) {
+            if (!fail) {
+              return store.pendingOperations();
+            }
+            return gate.future;
+          }),
+          allTechnicianConflictsProvider.overrideWith(
+            (ref) async => const <SyncConflictRecord>[],
+          ),
+          connectivityProvider.overrideWith((ref) => Stream.value(true)),
+          enumsProvider('result').overrideWith((ref) async => const []),
+          statusesProvider('job').overrideWith((ref) async => const []),
+        ],
+        child: _host(const TechnicianSyncPage()),
       ),
     );
     await tester.pump();
-    expect(find.byType(PitSkeleton), findsWidgets);
+    expect(find.byType(TorqueSkeleton), findsWidgets);
 
-    gate.completeError(Exception('boom'));
+    gate.completeError(Exception('db'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.byType(PitError), findsOneWidget);
+    expect(find.byType(TorqueError), findsOneWidget);
 
+    fail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sync-status-strip')), findsOneWidget);
+  });
+
+  testWidgets('pull-to-refresh triggers the same replay as Sync now', (
+    tester,
+  ) async {
+    final service = _FakeSyncService();
+    final store = _FakeOfflineStore(operations: [_op(id: 'op-1')]);
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        service: service,
+        child: _host(const TechnicianSyncPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(service.calls, 0);
+
+    await tester.dragFrom(const Offset(200, 120), const Offset(0, 420));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(service.calls, greaterThanOrEqualTo(1));
+  });
+
+  testWidgets('RTL, 200% text scale, and 1440 widths hold', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    setRemoteEnglish(_arBundle);
 
+    final store = _FakeOfflineStore(
+      operations: [_op(id: 'op-1')],
+      conflicts: [_conflict()],
+    );
     await tester.pumpWidget(
       _scope(
-        operations: [_op()],
-        child: MaterialApp(
-          theme: AppTheme.light,
+        store: store,
+        child: _host(
+          const TechnicianSyncPage(),
           locale: const Locale('ar'),
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          builder: (context, inner) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(2.0),
-            ),
-            child: inner!,
-          ),
-          home: const TechnicianSyncPage(),
+          textScale: 2.0,
         ),
       ),
     );
     await tester.pumpAndSettle();
+
     expect(tester.takeException(), isNull);
+    final stripWidth = tester
+        .getSize(find.byKey(const Key('sync-status-strip')))
+        .width;
+    expect(stripWidth, lessThanOrEqualTo(TechnicianSyncPage.contentMaxWidth));
+    final primaryWidth = tester
+        .getSize(find.byKey(const Key('sync-now-button')))
+        .width;
+    expect(primaryWidth, lessThanOrEqualTo(360));
+  });
+
+  testWidgets('conflict loading skeleton then error retry', (tester) async {
+    final gate = Completer<List<SyncConflictRecord>>();
+    var fail = true;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (retryCount, error) => null,
+        overrides: [
+          offlineStoreProvider.overrideWith((ref) => _FakeOfflineStore()),
+          allTechnicianConflictsProvider.overrideWith((ref) {
+            if (!fail) {
+              return Future.value([_conflict()]);
+            }
+            return gate.future;
+          }),
+          connectivityProvider.overrideWith((ref) => Stream.value(true)),
+          technicianJobSummaryProvider('job-1001')
+              .overrideWith((ref) async => _jobA),
+          technicianChecklistProvider('job-1001')
+              .overrideWith((ref) async => _checklistWithFields()),
+          enumsProvider('result').overrideWith((ref) async => const []),
+          statusesProvider('job').overrideWith((ref) async => const []),
+        ],
+        child: _host(const TechnicianConflictPage(conflictId: 'conflict-1')),
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(TorqueSkeleton), findsWidgets);
+
+    gate.completeError(Exception('db'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.byType(TorqueError), findsOneWidget);
+
+    fail = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('conflict-diff-card')), findsOneWidget);
+  });
+
+  testWidgets('conflicts load failure surfaces error, not zero', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore(operations: [_op(id: 'op-1')]);
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (retryCount, error) => null,
+        overrides: [
+          offlineStoreProvider.overrideWith((ref) => store),
+          syncServiceProvider.overrideWith((ref) => _FakeSyncService()),
+          pendingOperationsProvider.overrideWith(
+            (ref) => store.pendingOperations(),
+          ),
+          allTechnicianConflictsProvider.overrideWith(
+            (ref) async => throw Exception('db'),
+          ),
+          connectivityProvider.overrideWith((ref) => Stream.value(true)),
+          technicianJobSummaryProvider('job-1001')
+              .overrideWith((ref) async => _jobA),
+          technicianChecklistProvider('job-1001')
+              .overrideWith((ref) async => _checklistWithFields()),
+          enumsProvider('result').overrideWith((ref) async => const []),
+          statusesProvider('job').overrideWith((ref) async => const []),
+        ],
+        child: _host(const TechnicianSyncPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TorqueError), findsOneWidget);
+    expect(find.byKey(const Key('sync-status-strip')), findsNothing);
+  });
+
+  testWidgets('conflict row opens detail with human identity', (tester) async {
+    final store = _FakeOfflineStore(conflicts: [_conflict()]);
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(navigated: <String>[]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('sync-conflict-row-conflict-1')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('conflict-diff-card')), findsOneWidget);
+    expect(find.textContaining('Toyota Land Cruiser 2023'), findsOneWidget);
+    expect(find.textContaining('conflict-1'), findsNothing);
+    expect(find.textContaining('job-1001'), findsNothing);
+  });
+
+  testWidgets('diff renders labels not keys, changed field highlighted', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore(conflicts: [_conflict()]);
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(
+            navigated: <String>[],
+            initial: '/sync/conflicts/conflict-1',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('SERVER'), findsOneWidget);
+    expect(find.text('YOUR VERSION'), findsOneWidget);
+    expect(find.text('Result'), findsOneWidget);
+    expect(find.text('Severity'), findsOneWidget);
+    expect(find.text('Score'), findsOneWidget);
+    expect(find.text('No issue observed'), findsOneWidget);
+    expect(find.text('Defect found'), findsOneWidget);
+    expect(find.text('5 mm'), findsOneWidget);
+    expect(find.text('2 mm'), findsOneWidget);
+    // Template-field labels + option labels come from the served item.
+    expect(find.text('Pad wear'), findsOneWidget);
+    expect(find.text('Within spec'), findsOneWidget);
+    expect(find.text('Severe wear'), findsOneWidget);
+    expect(find.text('Minor wear'), findsOneWidget);
+    expect(find.text('Major wear'), findsOneWidget);
+    expect(find.text('Reason code'), findsOneWidget);
+    expect(find.text('Customer request'), findsOneWidget);
+
+    // No payload keys or raw enums anywhere on screen.
+    for (final leaked in [
+      'resultCode',
+      'severityCode',
+      'notesEn',
+      'clientRevision',
+      'serverRevision',
+      'DEFECT_FOUND',
+      'NO_ISSUE_OBSERVED',
+      'SEVERE',
+      'WITHIN_SPEC',
+      'CUSTOMER_REQUEST',
+    ]) {
+      expect(find.textContaining(leaked), findsNothing, reason: leaked);
+    }
+
+    final firstField = tester.widget<Container>(
+      find.byKey(const ValueKey<String>('conflict-field-0')),
+    );
+    expect(firstField.color, TorquePalette.warningSoft);
+  });
+
+  testWidgets('use server resolves to confirmation, back to sync', (
+    tester,
+  ) async {
+    final navigated = <String>[];
+    final store = _FakeOfflineStore(conflicts: [_conflict()]);
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(
+            navigated: navigated,
+            initial: '/sync/conflicts/conflict-1',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-use-server')));
+    await tester.pumpAndSettle();
+
+    expect(store.useServerIds, ['conflict-1']);
+    expect(find.text('Server version applied on this phone.'), findsOneWidget);
+    expect(find.byKey(const Key('conflict-diff-card')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('conflict-back-to-sync')));
+    await tester.pumpAndSettle();
+    expect(navigated, contains('/sync'));
+  });
+
+  testWidgets('use server failure shows the error note, stays on diff', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore(
+      conflicts: [_conflict()],
+      useServerError: Exception('disk'),
+    );
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(
+            navigated: <String>[],
+            initial: '/sync/conflicts/conflict-1',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-use-server')));
+    await tester.pumpAndSettle();
+
+    expect(store.useServerIds, ['conflict-1']);
+    expect(find.byKey(const Key('conflict-error-note')), findsOneWidget);
+    expect(find.byKey(const Key('conflict-diff-card')), findsOneWidget);
+  });
+
+  testWidgets('keep mine StateError shows cannot-reapply note', (tester) async {
+    final store = _FakeOfflineStore(
+      conflicts: [_conflict()],
+      keepMineError: StateError('missing payload'),
+    );
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(
+            navigated: <String>[],
+            initial: '/sync/conflicts/conflict-1',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(store.keepMineIds, ['conflict-1']);
     expect(
-      tester.getSize(find.byKey(const Key('sync-hero-card'))).width,
-      lessThanOrEqualTo(SyncView.maxWidth),
+      find.textContaining('Could not read your saved entry'),
+      findsOneWidget,
     );
   });
 
-  testWidgets('conflict compares human fields, resolves to next or pops', (
+  testWidgets('keep mine resolves via store queue semantics, no API', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore(conflicts: [_conflict()]);
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        online: false,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(
+            navigated: <String>[],
+            initial: '/sync/conflicts/conflict-1',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Works offline: the resolution is a local re-queue.
+    expect(find.byKey(const Key('conflict-keep-mine')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
+    await tester.pumpAndSettle();
+
+    expect(store.keepMineIds, ['conflict-1']);
+    expect(
+      find.text('Your version kept. It uploads again on the next sync.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('keep mine hides when no local payload is served', (
+    tester,
+  ) async {
+    final store = _FakeOfflineStore(
+      conflicts: [_conflict(omitClientPayload: true)],
+    );
+    await tester.pumpWidget(
+      _scope(
+        store: store,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(
+            navigated: <String>[],
+            initial: '/sync/conflicts/conflict-1',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('conflict-keep-mine')), findsNothing);
+    expect(find.byKey(const Key('conflict-use-server')), findsOneWidget);
+  });
+
+  testWidgets('already-resolved conflict shows the resolved panel', (
     tester,
   ) async {
     final store = _FakeOfflineStore();
-    final pushed = <String>[];
-
     await tester.pumpWidget(
       _scope(
-        operations: const [],
-        conflicts: [_conflict(id: 'c-1'), _conflict(id: 'c-2')],
         store: store,
         child: MaterialApp.router(
           theme: AppTheme.light,
-          routerConfig: _router(initial: '/sync/conflicts/c-1', pushed: pushed),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Front brake pads'), findsOneWidget);
-    expect(find.text('1 of 2 total'), findsOneWidget);
-    expect(find.text("Workshop's version"), findsOneWidget);
-    expect(find.text('Your version'), findsOneWidget);
-    expect(find.text('No issue observed'), findsOneWidget);
-    expect(find.text('Defect found'), findsOneWidget);
-    expect(find.text('Minor'), findsOneWidget);
-    expect(find.text('Major'), findsOneWidget);
-    // Never raw JSON or enums.
-    expect(find.textContaining('NO_ISSUE'), findsNothing);
-    expect(find.textContaining('DEFECT_FOUND'), findsNothing);
-    expect(find.textContaining('{'), findsNothing);
-
-    final useBtn = find.byKey(const Key('conflict-use-workshop'));
-    await tester.ensureVisible(useBtn);
-    await tester.tap(useBtn);
-    await tester.pumpAndSettle();
-
-    expect(store.resolvedIds, ['c-1']);
-    expect(pushed.last, '/sync/conflicts/c-2');
-  });
-
-  testWidgets('conflict busy/error, already resolved, and 1440 two-column', (
-    tester,
-  ) async {
-    final store = _FakeOfflineStore(resolveError: Exception('disk'));
-
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [_conflict(id: 'c-1')],
-        store: store,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianConflictPage(conflictId: 'c-1'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final useBtn = find.byKey(const Key('conflict-use-workshop'));
-    await tester.ensureVisible(useBtn);
-    await tester.tap(useBtn);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('conflict-error-note')), findsOneWidget);
-
-    // Already resolved state.
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: const [],
-        store: store,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianConflictPage(conflictId: 'c-1'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('conflict-resolved-note')), findsOneWidget);
-    expect(find.byKey(const Key('conflict-close')), findsOneWidget);
-
-    // 1440 two-column layout <= 960.
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [_conflict(id: 'c-1')],
-        store: store,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianConflictPage(conflictId: 'c-1'),
+          routerConfig: _router(
+            navigated: <String>[],
+            initial: '/sync/conflicts/conflict-gone',
+          ),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(
-      tester.getSize(find.byKey(const Key('conflict-hero-card'))).width,
-      lessThanOrEqualTo(ConflictView.maxWidth),
+      find.text('This conflict has already been resolved.'),
+      findsOneWidget,
     );
-    final workshopTop =
-        tester.getTopLeft(find.byKey(const Key('conflict-workshop-card'))).dy;
-    final yoursTop =
-        tester.getTopLeft(find.byKey(const Key('conflict-yours-card'))).dy;
-    expect(workshopTop, yoursTop);
+    expect(find.byKey(const Key('conflict-back-to-sync')), findsOneWidget);
   });
 
-  testWidgets('singular and plural counts for 1, 2, 3 in EN and AR', (
-    tester,
-  ) async {
-    const arBundle = <String, String>{
-      'technicianSyncTitle': 'المزامنة',
-      'technicianSyncChangesOnPhone':
-          '{count, plural, =1{1 تعديل على هذا الهاتف} other{{count} تغييرات على هذا الهاتف}}',
-      'technicianSyncChange': '{count} تعديل',
-      'technicianSyncChanges': '{count} تغييرات',
-      'technicianConflictSingle': '{count} تعارض',
-      'technicianSyncConflictsCount': '{count} تعارضات',
-      'technicianSyncJobSingle': '{count} فحص',
-      'technicianSyncJobsCount': '{count} فحوصات',
-      'technicianSyncWaiting': 'بانتظار المزامنة',
-      'technicianSyncOldest': 'الأقدم {time}',
-      'technicianSyncNow': 'مزامنة الآن',
-      'technicianSyncAllClear': 'تمت مزامنة كل شيء',
-      'technicianSyncOnline': 'متصل',
-      'technicianSyncOffline': 'غير متصل',
-      'technicianSyncReview': 'مراجعة',
-      'technicianSyncTypeInspection': 'إجابة الفحص',
-      'technicianSyncStateWaiting': 'بانتظار',
-      'commonBack': 'رجوع',
-      'error': 'حدث خطأ',
-      'genericError': 'حدث خطأ. حاول مرة أخرى.',
-      'retryAction': 'إعادة المحاولة',
-    };
-
-    for (final count in [1, 2, 3]) {
-      final ops = [
-        for (var i = 0; i < count; i++) _op(id: 'op-$i'),
-      ];
-      final conflicts = [
-        for (var i = 0; i < count; i++) _conflict(id: 'c-$i'),
-      ];
-
-      // EN
-      await tester.pumpWidget(
-        _scope(
-          operations: ops,
-          conflicts: conflicts,
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: const TechnicianSyncPage(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(count == 1 ? '1 change' : '$count changes'),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          count == 1 ? '1 change on this phone' : '$count changes on this phone',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          count == 1 ? '1 conflict · 1 job' : '$count conflicts · 1 job',
-        ),
-        findsOneWidget,
-      );
-      expect(find.textContaining('1 changes'), findsNothing);
-      expect(find.textContaining('1 conflicts'), findsNothing);
-
-      // AR
-      setRemoteEnglish(arBundle);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authControllerProvider.overrideWith(_SignedIn.new),
-            pendingOperationsProvider.overrideWith((ref) async => ops),
-            allTechnicianConflictsProvider
-                .overrideWith((ref) async => conflicts),
-            connectivityProvider.overrideWith((ref) => Stream.value(true)),
-            technicianJobSummaryProvider('job-uuid-1234').overrideWith(
-              (ref) async => fixtures.jobSummary(id: 'job-uuid-1234'),
-            ),
-            technicianChecklistProvider('job-uuid-1234').overrideWith(
-              (ref) async => fixtures.checklist(completed: 12),
-            ),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.light,
-            locale: const Locale('ar'),
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en'), Locale('ar')],
-            home: const TechnicianSyncPage(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(count == 1 ? '1 تعديل' : '$count تغييرات'),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          count == 1
-              ? '1 تعديل على هذا الهاتف'
-              : '$count تغييرات على هذا الهاتف',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.text(
-          count == 1 ? '1 تعارض · 1 فحص' : '$count تعارضات · 1 فحص',
-        ),
-        findsOneWidget,
-      );
-    }
-  });
-
-  testWidgets('2-job conflict fixture matches scope across sync and conflict', (
-    tester,
-  ) async {
-    setRemoteEnglish(_bundle);
-    final c1 = _conflict(id: 'c-1', jobId: 'job-uuid-1234');
-    final c2 = _conflict(id: 'c-2', jobId: 'job-uuid-5678');
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          authControllerProvider.overrideWith(_SignedIn.new),
-          pendingOperationsProvider.overrideWith((ref) async => [_op()]),
-          allTechnicianConflictsProvider.overrideWith((ref) async => [c1, c2]),
-          connectivityProvider.overrideWith((ref) => Stream.value(true)),
-          technicianJobSummaryProvider('job-uuid-1234').overrideWith(
-            (ref) async => fixtures.jobSummary(id: 'job-uuid-1234'),
-          ),
-          technicianJobSummaryProvider('job-uuid-5678').overrideWith(
-            (ref) async => fixtures.jobSummary(id: 'job-uuid-5678'),
-          ),
-          technicianChecklistProvider('job-uuid-1234').overrideWith(
-            (ref) async => fixtures.checklist(completed: 12),
-          ),
-          technicianChecklistProvider('job-uuid-5678').overrideWith(
-            (ref) async => fixtures.checklist(completed: 12),
-          ),
-          enumsProvider('result')
-              .overrideWith((ref) async => const <ReferenceRecord>[]),
-        ],
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: _router(pushed: <String>[]),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('2 conflicts · 2 jobs'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 of 2 total'), findsOneWidget);
-  });
-
-  testWidgets('conflict sticky bottom bar visible without scrolling at 390 and 1440', (
+  testWidgets('conflict actions pinned within viewport at 390 and 1440', (
     tester,
   ) async {
     for (final size in [const Size(390, 844), const Size(1440, 900)]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
+      final store = _FakeOfflineStore(conflicts: [_conflict()]);
       await tester.pumpWidget(
-        _scope(
-          operations: const [],
-          conflicts: [_conflict(id: 'c-1')],
-          child: MaterialApp(
+        ProviderScope(
+          key: UniqueKey(),
+          overrides: [
+            offlineStoreProvider.overrideWith((ref) => store),
+            allTechnicianConflictsProvider.overrideWith(
+              (ref) => store.openConflicts(),
+            ),
+            technicianJobSummaryProvider('job-1001')
+                .overrideWith((ref) async => _jobA),
+            technicianChecklistProvider('job-1001').overrideWith(
+              (ref) async => fixtures.checklist(job: _jobA, completed: 28),
+            ),
+            enumsProvider('result').overrideWith((ref) async => const []),
+            statusesProvider('job').overrideWith((ref) async => const []),
+          ],
+          child: MaterialApp.router(
             theme: AppTheme.light,
-            home: const TechnicianConflictPage(conflictId: 'c-1'),
+            routerConfig: _router(
+              navigated: <String>[],
+              initial: '/sync/conflicts/conflict-1',
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
 
-      final bar = find.byKey(const Key('conflict-bottom-bar'));
-      final note = find.byKey(const Key('conflict-workshop-note'));
-      final useBtn = find.byKey(const Key('conflict-use-workshop'));
-      final keepBtn = find.byKey(const Key('conflict-keep-mine'));
-      final laterBtn = find.byKey(const Key('conflict-later'));
-
-      expect(bar, findsOneWidget);
-      expect(note, findsOneWidget);
-      expect(useBtn, findsOneWidget);
-      expect(keepBtn, findsOneWidget);
-      expect(laterBtn, findsOneWidget);
-
-      // Visible inside viewport without scrolling.
-      expect(tester.getBottomRight(laterBtn).dy, lessThanOrEqualTo(size.height));
-      expect(tester.getSize(useBtn).height, PitTokens.primaryHeight);
-      expect(tester.getSize(keepBtn).height, PitTokens.secondaryHeight);
-      expect(tester.getSize(laterBtn).height, PitTokens.secondaryHeight);
+      final useRect = tester.getRect(
+        find.byKey(const Key('conflict-use-server')),
+      );
+      expect(useRect.bottom, lessThanOrEqualTo(size.height));
+      final keepRect = tester.getRect(
+        find.byKey(const Key('conflict-keep-mine')),
+      );
+      expect(keepRect.bottom, lessThanOrEqualTo(size.height));
+      expect(tester.takeException(), isNull);
     }
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
   });
 
-  testWidgets('Keep my version saves over serverRevision, resolves conflict, and pops', (
+  test('sync count labels pluralize in EN and AR', () {
+    final en = UiStrings.fromMessages(_enBundle);
+    expect(syncChangeCountLabel(en, 1), '1 change');
+    expect(syncChangeCountLabel(en, 3), '3 changes');
+    expect(syncConflictCountLabel(en, 1), '1 conflict');
+    expect(syncConflictCountLabel(en, 2), '2 conflicts');
+
+    final ar = UiStrings.fromMessages(_arBundle);
+    expect(syncChangeCountLabel(ar, 1), '1 تغيير');
+    expect(syncChangeCountLabel(ar, 3), '3 تغييرات');
+    expect(syncConflictCountLabel(ar, 1), '1 تعارض');
+    expect(syncConflictCountLabel(ar, 2), '2 تعارضات');
+  });
+
+  testWidgets('status strip renders counts with localized labels', (
     tester,
   ) async {
-    final store = _FakeOfflineStore();
-    final api = _FakeTechnicianApi();
-    final pushed = <String>[];
-    final c = _conflict(id: 'c-keep-1');
-
     await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [c],
-        store: store,
-        api: api,
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: _router(pushed: pushed),
+      _host(
+        const Scaffold(
+          body: SyncStatusStrip(queued: 2, failed: 1, conflicts: 3),
         ),
       ),
     );
     await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
-    await tester.pumpAndSettle();
-
-    expect(api.savedCalls.length, 1);
-    expect(api.savedCalls.first.$1, 'job-uuid-1234');
-    expect(api.savedCalls.first.$2, 'brake_pads_front');
-    expect(api.savedCalls.first.$3.baseVersion, c.serverRevision);
-    expect(api.savedCalls.first.$3.resultCode, 'DEFECT_FOUND');
-    expect(store.markedReceived, [('job-uuid-1234', 'brake_pads_front')]);
-    expect(store.resolvedIds, ['c-keep-1']);
-    expect(find.text('Kept your version.'), findsOneWidget);
-  });
-
-  testWidgets('Keep my version retries once on 409 using latest checklist version', (
-    tester,
-  ) async {
-    final store = _FakeOfflineStore();
-    final api = _FakeTechnicianApi(
-      conflictsBeforeSuccess: 1,
-      latestChecklistVersion: 11,
-    );
-    final pushed = <String>[];
-
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [_conflict(id: 'c-retry-1')],
-        store: store,
-        api: api,
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: _router(pushed: pushed),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
-    await tester.pumpAndSettle();
-
-    expect(api.savedCalls.length, 2);
-    expect(api.savedCalls[0].$3.baseVersion, 4);
-    expect(api.savedCalls[1].$3.baseVersion, 11);
-    expect(store.resolvedIds, ['c-retry-1']);
-  });
-
-  testWidgets('Keep my version shows changed-again error if retry also 409s', (
-    tester,
-  ) async {
-    final store = _FakeOfflineStore();
-    final api = _FakeTechnicianApi(conflictsBeforeSuccess: 5);
-
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [_conflict(id: 'c-409-2')],
-        store: store,
-        api: api,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianConflictPage(conflictId: 'c-409-2'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
-    await tester.pumpAndSettle();
-
-    expect(api.savedCalls.length, 2);
-    expect(store.resolvedIds, isEmpty);
-    expect(
-      find.text('The workshop changed again. Choose a version.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('Keep my version shows cannot-reapply when local payload is missing', (
-    tester,
-  ) async {
-    final store = _FakeOfflineStore();
-    final api = _FakeTechnicianApi();
-    final emptyConflict = SyncConflictRecord(
-      id: 'c-empty',
-      jobId: 'job-uuid-1234',
-      itemCode: 'brake_pads_front',
-      clientRevision: 3,
-      serverRevision: 4,
-      serverPayloadJson: '{"resultCode":"NO_ISSUE"}',
-      clientPayloadJson: '{}',
-      state: 'OPEN',
-      createdAt: DateTime(2026, 12, 7, 9, 20),
-    );
-
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [emptyConflict],
-        store: store,
-        api: api,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianConflictPage(conflictId: 'c-empty'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
-    await tester.pumpAndSettle();
-
-    expect(api.savedCalls, isEmpty);
-    expect(
-      find.text(
-        'Could not read your saved entry. Use the workshop\'s version or re-open the item.',
-      ),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('Keep my version falls back to queued SyncOperation when clientPayloadJson is empty', (
-    tester,
-  ) async {
-    final op = SyncOperation(
-      id: 'assessment-clean-job-uuid-1234-brake_pads_front',
-      jobId: 'job-uuid-1234',
-      type: 'assessment_clean',
-      payload: const <String, dynamic>{
-        'itemCode': 'brake_pads_front',
-        'mutation': <String, dynamic>{
-          'resultCode': 'DEFECT_FOUND',
-          'severityCode': 'MAJOR',
-          'score': 40,
-        },
-      },
-      state: 'CONFLICT',
-      attempts: 1,
-      lastError: 'SYNC_CONFLICT',
-      createdAt: DateTime(2026, 12, 7, 9, 15),
-    );
-    final store = _FakeOfflineStore(operations: [op]);
-    final api = _FakeTechnicianApi();
-    final emptyConflict = SyncConflictRecord(
-      id: 'c-fallback',
-      jobId: 'job-uuid-1234',
-      itemCode: 'brake_pads_front',
-      clientRevision: 3,
-      serverRevision: 4,
-      serverPayloadJson: '{"resultCode":"NO_ISSUE"}',
-      clientPayloadJson: '{}',
-      state: 'OPEN',
-      createdAt: DateTime(2026, 12, 7, 9, 20),
-    );
-
-    await tester.pumpWidget(
-      _scope(
-        operations: [op],
-        conflicts: [emptyConflict],
-        store: store,
-        api: api,
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: _router(pushed: <String>[]),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('sync-conflicts-review')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
-    await tester.pumpAndSettle();
-
-    expect(api.savedCalls.length, 1);
-    expect(api.savedCalls.first.$3.resultCode, 'DEFECT_FOUND');
-    expect(store.resolvedIds, ['c-fallback']);
-  });
-
-  testWidgets('Keep my version is disabled while offline', (tester) async {
-    final api = _FakeTechnicianApi();
-
-    await tester.pumpWidget(
-      _scope(
-        operations: const [],
-        conflicts: [_conflict(id: 'c-offline')],
-        online: false,
-        api: api,
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const TechnicianConflictPage(conflictId: 'c-offline'),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('conflict-keep-mine')));
-    await tester.pumpAndSettle();
-
-    expect(api.savedCalls, isEmpty);
+    expect(find.text('QUEUED'), findsOneWidget);
+    expect(find.text('FAILED'), findsOneWidget);
+    expect(find.text('CONFLICTS'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
   });
 }

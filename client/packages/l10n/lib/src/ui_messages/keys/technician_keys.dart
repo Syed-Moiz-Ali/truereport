@@ -2474,6 +2474,9 @@ abstract final class TechnicianKeys {
   static const technicianSyncApplied = UiMessageKey.technician(
     'technicianSyncApplied',
   );
+  static const technicianSyncAppliedOne = UiMessageKey.technician(
+    'technicianSyncAppliedOne',
+  );
   static const technicianSyncAttempts = UiMessageKey.technician(
     'technicianSyncAttempts',
   );
@@ -3222,6 +3225,30 @@ abstract final class TechnicianKeys {
   );
   static const technicianSyncConflicts = UiMessageKey.technician(
     'technicianSyncConflicts',
+  );
+  static const technicianSyncConflictsLabel = UiMessageKey.technician(
+    'technicianSyncConflictsLabel',
+  );
+  static const technicianSyncRetryAll = UiMessageKey.technician(
+    'technicianSyncRetryAll',
+  );
+  static const technicianSyncConnectToSync = UiMessageKey.technician(
+    'technicianSyncConnectToSync',
+  );
+  static const technicianConflictServerNote = UiMessageKey.technician(
+    'technicianConflictServerNote',
+  );
+  static const technicianConflictMineNote = UiMessageKey.technician(
+    'technicianConflictMineNote',
+  );
+  static const technicianConflictResolvedServer = UiMessageKey.technician(
+    'technicianConflictResolvedServer',
+  );
+  static const technicianConflictResolvedMine = UiMessageKey.technician(
+    'technicianConflictResolvedMine',
+  );
+  static const technicianBackToSync = UiMessageKey.technician(
+    'technicianBackToSync',
   );
   static const technicianSyncReview = UiMessageKey.technician(
     'technicianSyncReview',

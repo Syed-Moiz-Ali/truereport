@@ -37,7 +37,9 @@ class ScoreGradeBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: type.eyebrow),
+          // T6 A2: one eyebrow treatment on both screens — the
+          // micro-label recipe uppercases at render time.
+          Text(label.toUpperCase(), style: type.eyebrow),
           const SizedBox(height: TorqueTokens.s8),
           Wrap(
             spacing: TorqueTokens.s20,

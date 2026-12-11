@@ -1,19 +1,26 @@
-import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/sync/sync_format.dart';
+import 'package:technician_app/src/features/sync/sync_ops_row.dart';
 import 'package:technician_app/src/features/sync/sync_providers.dart';
-import 'package:technician_app/src/features/sync/sync_view.dart';
+import 'package:technician_app/src/features/sync/sync_sections.dart';
+import 'package:technician_app/src/features/sync/sync_header.dart';
+import 'package:technician_app/src/features/sync/sync_status_strip.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
-/// Pit Lane outbox screen for `/sync`.
+/// Torque outbox screen for `/sync` (T6): status strip, conflicts,
+/// failed uploads with retry, queued operations, and the pinned
+/// "Sync now" primary (also pull-to-refresh). Identity on every row
+/// is the served vehicle/plate/item label — never an internal id.
 class TechnicianSyncPage extends ConsumerStatefulWidget {
   const TechnicianSyncPage({super.key});
+
+  static const double contentMaxWidth = syncContentMaxWidth;
 
   @override
   ConsumerState<TechnicianSyncPage> createState() => _TechnicianSyncPageState();
@@ -21,6 +28,7 @@ class TechnicianSyncPage extends ConsumerStatefulWidget {
 
 class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
   bool _replaying = false;
+  int? _syncedCount;
 
   Future<void> _replay() async {
     if (_replaying) return;
@@ -34,19 +42,20 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
     if (!mounted) {
       return;
     }
-    setState(() => _replaying = false);
+    setState(() {
+      _replaying = false;
+      _syncedCount = report.synced;
+    });
     final message = report.conflicts > 0
         ? syncConflictCountLabel(t, report.conflicts)
-        : t(TechnicianKeys.technicianSyncApplied, {'count': report.synced});
+        : syncAppliedLabel(t, report.synced);
     showAppSnackBar(context, message: message);
   }
 
   Future<void> _retryOperation(SyncOperation operation) async {
-    await ref.read(offlineStoreProvider).setOperationState(
-          operation.id,
-          'PENDING',
-          error: null,
-        );
+    await ref
+        .read(offlineStoreProvider)
+        .setOperationState(operation.id, 'PENDING', error: null);
     ref.invalidate(pendingOperationsProvider);
     ref.invalidate(syncQueueStatusProvider);
     if (!mounted) return;
@@ -56,156 +65,42 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
     }
   }
 
+  Future<void> _retryAllFailed(List<SyncOperation> failed) async {
+    final store = ref.read(offlineStoreProvider);
+    for (final operation in failed) {
+      await store.setOperationState(operation.id, 'PENDING', error: null);
+    }
+    ref.invalidate(pendingOperationsProvider);
+    ref.invalidate(syncQueueStatusProvider);
+    if (!mounted) return;
+    final online = ref.read(connectivityProvider).value ?? true;
+    if (online) {
+      await _replay();
+    }
+  }
+
+  /// Cancel is offered only for queued evidence: deleting the local
+  /// blob + operation is exactly what the engine supports. Assessment
+  /// operations have no safe revert, so they are never cancellable.
+  Future<void> _cancelEvidence(SyncOperation operation) async {
+    final evidenceId = (operation.payload['evidenceId'] ?? '').toString();
+    if (evidenceId.isEmpty) {
+      return;
+    }
+    await ref.read(offlineStoreProvider).deleteLocalEvidence(evidenceId);
+    ref.invalidate(pendingOperationsProvider);
+    ref.invalidate(syncQueueStatusProvider);
+    ref.invalidate(technicianEvidenceListProvider);
+  }
+
   void _reload() {
     ref.invalidate(pendingOperationsProvider);
     ref.invalidate(allTechnicianConflictsProvider);
+    ref.invalidate(syncQueueStatusProvider);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    final language = Localizations.localeOf(context).languageCode;
-    final localizations = MaterialLocalizations.of(context);
-    final operationsAsync = ref.watch(pendingOperationsProvider);
-    final conflictsAsync = ref.watch(allTechnicianConflictsProvider);
-    final online = ref.watch(connectivityProvider).value ?? true;
-    final session = ref.watch(authControllerProvider).value;
-    final workshopName = session?.user.displayName.trim() ?? '';
-
-    final operations = operationsAsync.asData?.value ?? const <SyncOperation>[];
-    final conflicts =
-        conflictsAsync.asData?.value ?? const <SyncConflictRecord>[];
-    final total = operations.length;
-    final failedCount = operations.where((o) => o.state == 'FAILED').length;
-
-    final oldest = operations.isEmpty
-        ? null
-        : operations
-              .map((value) => value.createdAt)
-              .reduce((a, b) => a.isBefore(b) ? a : b);
-    final canSync = online && total > 0 && !_replaying;
-
-    final (String statusLabel, PitTone statusTone) = !online
-        ? (t(TechnicianKeys.technicianSyncOffline), PitTone.warning)
-        : failedCount > 0
-        ? (t(TechnicianKeys.technicianSyncStateFailed), PitTone.danger)
-        : total > 0
-        ? (t(TechnicianKeys.technicianSyncStateWaiting), PitTone.warning)
-        : (t(TechnicianKeys.technicianSyncOnline), PitTone.success);
-
-    final groupedOps = _group(operations);
-    final groups = <SyncJobGroupData>[];
-    for (final bucket in groupedOps) {
-      final job = ref
-          .watch(technicianJobSummaryProvider(bucket.jobId))
-          .asData
-          ?.value;
-      final checklist = ref
-          .watch(technicianChecklistProvider(bucket.jobId))
-          .asData
-          ?.value;
-      final itemLabels = <String, String>{
-        if (checklist != null)
-          for (final item in checklist.items)
-            item.itemCode: item.labelFor(language),
-      };
-      final identity = resolveHumanJobIdentity(
-        job: job,
-        payload: bucket.operations.first.payload,
-      );
-      groups.add(
-        SyncJobGroupData(
-          vehicle: identity.vehicle,
-          plate: identity.plate,
-          countLabel: syncChangeCountLabel(t, bucket.operations.length),
-          operations: [
-            for (final op in bucket.operations)
-              _buildRow(op, itemLabels, t, localizations),
-          ],
-        ),
-      );
-    }
-
-    final subtitle = total == 0 && workshopName.isNotEmpty
-        ? workshopName
-        : t(TechnicianKeys.technicianSyncChangesOnPhone, {'count': total});
-
-    return SyncView(
-      title: t(TechnicianKeys.technicianSyncTitle),
-      subtitle: subtitle,
-      backTooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onBack: () => Navigator.of(context).maybePop(),
-      loading:
-          (operationsAsync.isLoading && !operationsAsync.hasValue) ||
-          (conflictsAsync.isLoading && !conflictsAsync.hasValue),
-      hasError: operationsAsync.hasError,
-      errorTitle: t(TechnicianKeys.error),
-      errorBody: t(TechnicianKeys.genericError),
-      retryLabel: t(TechnicianKeys.retryAction),
-      onRetryLoad: _reload,
-      totalCount: total,
-      waitingLabel: t(TechnicianKeys.technicianSyncWaiting),
-      oldestLabel: oldest == null
-          ? null
-          : t(TechnicianKeys.technicianSyncOldest, {
-              'time': syncOldestLabel(localizations, oldest, DateTime.now()),
-            }),
-      syncStatusLabel: statusLabel,
-      syncStatusTone: statusTone,
-      syncNowLabel: t(TechnicianKeys.technicianSyncNow),
-      canSync: canSync,
-      syncing: _replaying,
-      onSyncNow: _replay,
-      conflictsCount: conflicts.length,
-      conflictsMessage: syncConflictsBannerLabel(
-        t,
-        conflictCount: conflicts.length,
-        jobCount: conflicts.map((c) => c.jobId).toSet().length,
-      ),
-      reviewLabel: t(TechnicianKeys.technicianSyncReview),
-      onReviewConflicts: conflicts.isEmpty
-          ? null
-          : () => _openConflict(conflicts.first),
-      groups: groups,
-      allClearMessage: t(TechnicianKeys.technicianSyncAllClear),
-      backLabel: t(TechnicianKeys.commonBack),
-      openItemLabel: t(TechnicianKeys.technicianSyncFailedOpen),
-      retryItemLabel: t(TechnicianKeys.technicianSyncFailedRetry),
-      offlineMessage: online ? null : t(TechnicianKeys.technicianSyncSavedHint),
-    );
-  }
-
-  SyncOperationRowData _buildRow(
-    SyncOperation operation,
-    Map<String, String> itemLabels,
-    UiStrings t,
-    MaterialLocalizations localizations,
-  ) {
-    final failed = operation.state == 'FAILED';
-    final itemCode =
-        (operation.payload['itemCode'] ?? operation.payload['itemId'] ?? '')
-            .toString()
-            .trim();
-    final itemLabel = itemCode.isEmpty ? null : itemLabels[itemCode];
-    final (stateLabel, stateTone) = syncOperationState(t, operation.state);
-
-    return SyncOperationRowData(
-      id: operation.id,
-      icon: syncOperationIcon(operation.type),
-      typeLabel: syncOperationTitle(t, operation.type),
-      itemLabel: itemLabel,
-      timeLabel: syncClockLabel(localizations, operation.createdAt),
-      stateLabel: stateLabel,
-      stateTone: stateTone,
-      failed: failed,
-      failedReason: failed ? t(TechnicianKeys.technicianSyncFailedBody) : null,
-      onOpenItem: failed && itemCode.isNotEmpty
-          ? () => context.push(
-              '/jobs/${operation.jobId}/items/${Uri.encodeComponent(itemCode)}',
-            )
-          : null,
-      onRetry: failed ? () => _retryOperation(operation) : null,
-    );
+  void _openItem(String jobId, String itemCode) {
+    context.push('/jobs/$jobId/items/${Uri.encodeComponent(itemCode)}');
   }
 
   Future<void> _openConflict(SyncConflictRecord conflict) async {
@@ -216,25 +111,264 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
     ref.invalidate(syncQueueStatusProvider);
   }
 
-  List<_JobGroupData> _group(List<SyncOperation> operations) {
-    final order = <String>[];
-    final buckets = <String, List<SyncOperation>>{};
-    for (final operation in operations) {
-      (buckets[operation.jobId] ??= []).add(operation);
-      if (!order.contains(operation.jobId)) {
-        order.add(operation.jobId);
-      }
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final localizations = MaterialLocalizations.of(context);
+    final operationsAsync = ref.watch(pendingOperationsProvider);
+    final conflictsAsync = ref.watch(allTechnicianConflictsProvider);
+    final online = ref.watch(connectivityProvider).value ?? true;
+
+    final operations = operationsAsync.asData?.value ?? const <SyncOperation>[];
+    final conflicts =
+        conflictsAsync.asData?.value ?? const <SyncConflictRecord>[];
+    final failedOps = operations
+        .where((op) => op.state == 'FAILED')
+        .toList(growable: false);
+    final queuedOps = operations
+        .where((op) => op.state != 'FAILED' && op.state != 'CONFLICT')
+        .toList(growable: false);
+    final canSync =
+        online && (failedOps.isNotEmpty || queuedOps.isNotEmpty) && !_replaying;
+    final loading =
+        (operationsAsync.isLoading && !operationsAsync.hasValue) ||
+        (conflictsAsync.isLoading && !conflictsAsync.hasValue);
+
+    // Served identity per job (vehicle/plate/reference + item labels).
+    final jobIds = <String>{
+      for (final op in operations) op.jobId,
+      for (final conflict in conflicts) conflict.jobId,
+    };
+    final identities =
+        <String, ({String vehicle, String plate, String reference})>{};
+    final itemLabelsByJob = <String, Map<String, String>>{};
+    for (final jobId in jobIds) {
+      final job = ref.watch(technicianJobSummaryProvider(jobId)).asData?.value;
+      final checklist = ref
+          .watch(technicianChecklistProvider(jobId))
+          .asData
+          ?.value;
+      identities[jobId] = resolveHumanJobIdentity(job: job);
+      itemLabelsByJob[jobId] = <String, String>{
+        if (checklist != null)
+          for (final item in checklist.items)
+            item.itemCode: item.labelFor(language),
+      };
     }
-    return [
-      for (final jobId in order)
-        _JobGroupData(jobId: jobId, operations: buckets[jobId]!),
+
+    String identitySubtitle(String jobId, String itemCode) {
+      final identity = identities[jobId];
+      final itemLabel = (itemLabelsByJob[jobId]?[itemCode] ?? '').trim();
+      final parts = <String>[
+        if (identity != null && identity.vehicle.trim().isNotEmpty)
+          identity.vehicle.trim(),
+        if (itemLabel.isNotEmpty) itemLabel,
+      ];
+      return parts.join(' · ');
+    }
+
+    final conflictRows = <SyncConflictRowData>[
+      for (final conflict in conflicts)
+        SyncConflictRowData(
+          id: conflict.id,
+          vehicle: identities[conflict.jobId]?.vehicle ?? '',
+          subtitle: [
+            if ((identities[conflict.jobId]?.plate ?? '').trim().isNotEmpty)
+              identities[conflict.jobId]!.plate.trim(),
+            if ((itemLabelsByJob[conflict.jobId]?[conflict.itemCode] ?? '')
+                .trim()
+                .isNotEmpty)
+              itemLabelsByJob[conflict.jobId]![conflict.itemCode]!.trim(),
+          ].join(' · '),
+          metaLabel: syncOldestLabel(
+            localizations,
+            conflict.createdAt,
+            DateTime.now(),
+          ),
+          onTap: () => _openConflict(conflict),
+        ),
     ];
+
+    SyncOpRowData buildRow(SyncOperation op, {required bool failed}) {
+      final itemCode = (op.payload['itemCode'] ?? op.payload['itemId'] ?? '')
+          .toString()
+          .trim();
+      final (stateLabel, stateTone) = syncOperationState(t, op.state);
+      final isEvidence = op.type.replaceAll('_clean', '') == 'evidence';
+      final evidenceId = (op.payload['evidenceId'] ?? '').toString().trim();
+      final canCancel = !failed && isEvidence && evidenceId.isNotEmpty;
+      return SyncOpRowData(
+        id: op.id,
+        icon: syncOperationIcon(op.type),
+        title: syncOperationTitle(t, op.type),
+        subtitle: identitySubtitle(op.jobId, itemCode),
+        stateLabel: stateLabel,
+        stateTone: stateTone,
+        metaLabel: failed ? null : syncClockLabel(localizations, op.createdAt),
+        failedReason: failed
+            ? t(TechnicianKeys.technicianSyncFailedBody)
+            : null,
+        onTap: itemCode.isEmpty ? null : () => _openItem(op.jobId, itemCode),
+        onRetry: failed ? () => _retryOperation(op) : null,
+        retryLabel: failed ? t(TechnicianKeys.technicianSyncFailedRetry) : null,
+        onCancel: canCancel ? () => _cancelEvidence(op) : null,
+        cancelTooltip: canCancel
+            ? t(TechnicianKeys.technicianEvidenceCancel)
+            : null,
+      );
+    }
+
+    final failedRows = [for (final op in failedOps) buildRow(op, failed: true)];
+    final queuedRows = [
+      for (final op in queuedOps) buildRow(op, failed: false),
+    ];
+    final allSynced =
+        conflicts.isEmpty && failedOps.isEmpty && queuedOps.isEmpty;
+    // A conflicts-load failure must never masquerade as "0 conflicts".
+    final loadFailed =
+        (operationsAsync.hasError && !operationsAsync.hasValue) ||
+        (conflictsAsync.hasError && !conflictsAsync.hasValue);
+    final width = MediaQuery.sizeOf(context).width;
+    final hPad = width < TorqueTokens.bpMedium
+        ? TorqueTokens.s16
+        : TorqueTokens.s24;
+
+    final header = SyncHeader(onBack: () => Navigator.of(context).maybePop());
+
+    final Widget body;
+    if (loading) {
+      body = const SingleChildScrollView(
+        padding: EdgeInsets.all(TorqueTokens.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TorqueSkeleton(height: 88),
+            SizedBox(height: TorqueTokens.s16),
+            TorqueSkeleton(height: 64),
+            SizedBox(height: TorqueTokens.s8),
+            TorqueSkeleton(height: 64),
+            SizedBox(height: TorqueTokens.s8),
+            TorqueSkeleton(height: 64),
+          ],
+        ),
+      );
+    } else if (loadFailed) {
+      body = Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: TorqueError(
+            message: t(TechnicianKeys.genericError),
+            retryLabel: t(TechnicianKeys.retryAction),
+            onRetry: _reload,
+          ),
+        ),
+      );
+    } else {
+      body = RefreshIndicator(
+        color: TorquePalette.accent,
+        onRefresh: () async {
+          if (online) {
+            await _replay();
+          } else {
+            _reload();
+          }
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsetsDirectional.fromSTEB(
+            hPad,
+            TorqueTokens.s16,
+            hPad,
+            TorqueTokens.s24,
+          ),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: syncContentMaxWidth),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!online) ...[
+                    TorqueBanner(
+                      key: const Key('sync-offline-banner'),
+                      message: t(TechnicianKeys.technicianSyncConnectToSync),
+                      tone: TorqueBannerTone.signal,
+                    ),
+                    const SizedBox(height: TorqueTokens.s12),
+                  ],
+                  SyncStatusStrip(
+                    queued: queuedOps.length,
+                    failed: failedOps.length,
+                    conflicts: conflicts.length,
+                  ),
+                  const SizedBox(height: TorqueTokens.s24),
+                  if (allSynced)
+                    SyncAllSyncedPanel(syncedCount: _syncedCount)
+                  else ...[
+                    SyncConflictsSection(rows: conflictRows),
+                    if (conflictRows.isNotEmpty)
+                      const SizedBox(height: TorqueTokens.s24),
+                    SyncFailedSection(
+                      rows: failedRows,
+                      onRetryAll: () => _retryAllFailed(failedOps),
+                    ),
+                    if (failedRows.isNotEmpty)
+                      const SizedBox(height: TorqueTokens.s24),
+                    SyncQueuedSection(rows: queuedRows),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: TorquePalette.canvas,
+      body: Column(
+        children: [
+          header,
+          Expanded(child: body),
+          Container(
+            decoration: const BoxDecoration(
+              color: TorquePalette.surface,
+              border: Border(top: BorderSide(color: TorquePalette.border)),
+            ),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              hPad,
+              TorqueTokens.s8,
+              hPad,
+              TorqueTokens.s8,
+            ),
+            child: SafeArea(
+              top: false,
+              child: Center(
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: syncContentMaxWidth,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: TorqueButton(
+                        key: const Key('sync-now-button'),
+                        label: t(TechnicianKeys.technicianSyncNow),
+                        expand: true,
+                        loading: _replaying,
+                        onPressed: canSync ? _replay : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
-}
-
-class _JobGroupData {
-  const _JobGroupData({required this.jobId, required this.operations});
-
-  final String jobId;
-  final List<SyncOperation> operations;
 }

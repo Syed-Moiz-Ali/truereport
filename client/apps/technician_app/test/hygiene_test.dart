@@ -52,9 +52,6 @@ void _checkRatchet(
 /// Files over the 400-line cap at T0 freeze (must only shrink).
 const Set<String> _oversizedAllowlist = <String>{
   'lib/src/features/inspection/evidence_upload_queue.dart',
-  'lib/src/features/sync/conflict_view.dart',
-  'lib/src/features/sync/sync_conflict_page.dart',
-  'lib/src/features/sync/sync_view.dart',
   'lib/src/inspection_models.dart',
   'lib/src/offline/offline_store.dart',
   'lib/src/technician_api.dart',
@@ -99,10 +96,6 @@ const Set<String> _pitMigrationAllowlist = <String>{
   'lib/src/features/profile/inbox_view.dart',
   'lib/src/features/profile/profile_page.dart',
   'lib/src/features/profile/profile_view.dart',
-  'lib/src/features/sync/conflict_view.dart',
-  'lib/src/features/sync/sync_format.dart',
-  'lib/src/features/sync/sync_screen.dart',
-  'lib/src/features/sync/sync_view.dart',
 };
 
 void main() {

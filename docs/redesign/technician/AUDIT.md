@@ -312,3 +312,57 @@ router-facing host (state + submit logic unchanged) over the new
 `signature_page`/`signature_pad_surface`/`signature_footer` split.
 Carry-over A1: the markup toolbar's lone red dot is now a static
 "Red" indicator label (signal red stays the only annotation colour).
+
+## T6 addendum (Torque sync + conflicts, honest resolution semantics)
+
+Ratchets before → after T6 (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T5 | T6 |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 11 | **8** (sync_view/conflict_view/sync_conflict_page split or deleted) |
+| Features importing `pit_*` (migration allowlist) | 9 | **5** (all sync files rebuilt Torque-only) |
+| Raw `Color(0x)` outside palette / `Colors.*` / CPI | 0 / 0 / 0 | unchanged |
+
+Resolution semantics, old vs new (one sentence each):
+
+- **Old "Use server"** only flipped the conflict row to RESOLVED —
+  the local assessment, the cached checklist item, and the queued
+  operation were all left untouched while the UI claimed the
+  workshop's version was loaded.
+- **New "Use server"** writes the served assessment payload into
+  the local assessment row and the cached checklist item, drops the
+  queued local operation, and only then resolves the conflict.
+- **Old "Keep mine"** immediately re-applied the local payload over
+  the network (and failed the whole flow offline).
+- **New "Keep mine"** adopts the server assessment's version as the
+  new base version, re-queues the local payload as a new operation
+  (deterministic idempotency key `resolve-keep-<conflictId>`), and
+  resolves the conflict — the item shows as queued until the next
+  sync applies it.
+
+Implemented via two additive `OfflineStore` methods
+(`resolveConflictUseServer`, `resolveConflictKeepMine`) under the
+T6 scope exception; `sync_service.dart` is unchanged (the re-queued
+operation flows through the existing sync path). Both methods are
+idempotent no-ops on unknown/already-resolved ids and are covered
+by engine tests against the in-memory database
+(`test/sync/conflict_resolution_store_test.dart`). Keep-mine is
+hidden when the conflict carries no parseable local payload.
+Base-version note: the server inserts assessments at
+version=0/server_revision=1 and increments both on update, so
+`version == serverRevision - 1`; the payload's `version` is the
+authoritative new base (fallback, when no payload survives:
+`serverRevision - 1`, clamped at 0).
+
+Also in T6: outbox cancel exists only for queued evidence
+(`deleteLocalEvidence` removes blob + operation honestly);
+assessment operations have no safe revert and are never offered
+cancel. "Last synced" and "Synced today" are omitted — the store
+exposes neither. Carry-overs: summary progress segments are
+emerald-accent with segment total = item total (filled == assessed
+exactly), and `ScoreGradeBlock` uppercases its eyebrow on both
+screens ("GRADE"). Kit fix: `TorqueIconButton` now passes its
+tooltip to `IconButton.tooltip` so the button's own semantics node
+is labeled (the audit matrix caught the wrapper-Tooltip gap).
+`sync_screen.dart` retains its filename because the no-touch
+router imports it.

@@ -72,8 +72,7 @@ const Map<String, String> _bundle = <String, String>{
   'technicianSyncTitle': 'Sync',
   'technicianSyncChange': '{count} change',
   'technicianSyncChanges': '{count} changes',
-  'technicianSyncChangesOnPhone':
-      '{count, plural, =1{1 change on this phone} other{{count} changes on this phone}}',
+  'technicianSyncChangesOnPhone': '{count, plural, =1{1 change on this phone} other{{count} changes on this phone}}',
   'technicianSyncWaiting': 'Waiting to sync',
   'technicianSyncOldest': 'Oldest {time}',
   'technicianSyncNow': 'Sync now',
@@ -121,6 +120,33 @@ const Map<String, String> _bundle = <String, String>{
       'Your entry on this phone will be replaced by the workshop\'s version.',
   'technicianConflictKeepMineNote':
       'Keeping your version will overwrite the workshop\'s version.',
+  'technicianSyncConflictsLabel': 'Conflicts',
+  'technicianSyncRetryAll': 'Retry all',
+  'technicianSyncConnectToSync': 'Connect to sync',
+  'technicianConflictServer': 'Server',
+  'technicianConflictUseServer': 'Use server version',
+  'technicianConflictServerNote':
+      'Your entry on this phone will be replaced by the server version.',
+  'technicianConflictMineNote': 'Your version will upload again using the latest server revision as its base.',
+  'technicianConflictResolvedServer': 'Server version applied on this phone.',
+  'technicianConflictResolvedMine':
+      'Your version kept. It uploads again on the next sync.',
+  'technicianBackToSync': 'Back to sync',
+  'technicianEvidenceCancel': 'Cancel upload',
+  'severity': 'Severity',
+  'technicianScore': 'Score',
+  'technicianMeasurement': 'Measurement',
+  'technicianNotes': 'Notes',
+  'attentionRecommended': 'Attention recommended',
+  'notApplicable': 'Not applicable',
+  'notChecked': 'Not checked',
+  'moderate': 'Moderate',
+  'major': 'Major',
+  'safetyCritical': 'Safety critical',
+  'technicianSyncStateFailed': 'Failed',
+  'technicianSyncStateSyncing': 'Syncing',
+  'technicianSyncTypeEvidence': 'Photos & video',
+  'technicianSyncFailedBody': 'Could not upload yet. Open the item or retry.',
   'technicianSignatureTitle': 'Customer signature',
   'technicianSignerNameLabel': 'Signer name',
   'technicianSignerNameHint': 'Full name',
@@ -219,14 +245,10 @@ List<Override> _overrides({String jobStatus = 'PENDING_REVIEW'}) => [
     ),
   ),
   technicianJobSummaryProvider('job-1001').overrideWith(
-    (ref) async => fixtures.jobSummary(
-      id: 'job-1001',
-      status: jobStatus,
-    ),
+    (ref) async => fixtures.jobSummary(id: 'job-1001', status: jobStatus),
   ),
-  technicianChecklistProvider('job-1001').overrideWith(
-    (ref) async => fixtures.checklist(completed: 12),
-  ),
+  technicianChecklistProvider('job-1001')
+      .overrideWith((ref) async => fixtures.checklist(completed: 12)),
   technicianSummaryProvider('job-1001').overrideWith(
     (ref) async => const Summary(
       jobId: 'job-1001',
@@ -241,7 +263,8 @@ List<Override> _overrides({String jobStatus = 'PENDING_REVIEW'}) => [
       warnings: [],
     ),
   ),
-  enumsProvider('result').overrideWith((ref) async => const <ReferenceRecord>[]),
+  enumsProvider('result')
+      .overrideWith((ref) async => const <ReferenceRecord>[]),
   statusesProvider('job').overrideWith(
     (ref) async => const <ReferenceRecord>[
       ReferenceRecord(
@@ -282,9 +305,8 @@ void main() {
         child: MaterialApp(
           theme: theme,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: const TextScaler.linear(2.0)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2.0)),
             child: child!,
           ),
           home: const TechnicianSignInPage(),
@@ -378,9 +400,8 @@ void main() {
             ],
             supportedLocales: const [Locale('en'), Locale('ar')],
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2.0)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2.0)),
               child: child!,
             ),
             home: screen,

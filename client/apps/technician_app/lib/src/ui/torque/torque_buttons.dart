@@ -270,6 +270,9 @@ class TorqueIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = color ?? TorquePalette.ink;
     final button = IconButton(
+      // IconButton's own tooltip param labels its semantics node
+      // (a wrapping Tooltip leaves the tappable node unlabeled).
+      tooltip: tooltip,
       icon: Icon(icon, size: iconSize, color: fg),
       onPressed: onPressed,
       style: IconButton.styleFrom(
@@ -288,8 +291,7 @@ class TorqueIconButton extends StatelessWidget {
         surfaceTintColor: TorquePalette.transparent,
       ),
     );
-    if (tooltip == null) return button;
-    return Tooltip(message: tooltip!, child: button);
+    return button;
   }
 }
 

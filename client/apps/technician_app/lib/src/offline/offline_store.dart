@@ -516,6 +516,153 @@ class OfflineStore {
     );
   }
 
+  /// "Use server" (T6, additive): adopt the served assessment payload
+  /// as the local truth (dynamic row + cached checklist item), drop
+  /// the queued local operation, and resolve the conflict. A null
+  /// server payload means the server has no assessment — the cached
+  /// item becomes unanswered. Idempotent: an unknown or
+  /// already-resolved id is a no-op.
+  Future<void> resolveConflictUseServer(String conflictId) async {
+    final conflict = await _openConflictById(conflictId);
+    if (conflict == null) {
+      return;
+    }
+    await markCleanAssessmentReceived(
+      jobId: conflict.jobId,
+      itemCode: conflict.itemCode,
+      assessment: _decodePayloadMap(conflict.serverPayloadJson),
+    );
+    await resolveConflict(conflict.id);
+  }
+
+  /// "Keep mine" (T6, additive): re-queue the local payload with the
+  /// server assessment's version as the new base version (mirrors the
+  /// server's own KEEP_LOCAL re-apply), restoring the cached item to
+  /// the local value as queued, then resolve the conflict.
+  /// Idempotent: an unknown or already-resolved id is a no-op, and
+  /// the re-queued mutation carries a deterministic idempotency key.
+  /// Throws [StateError] when the conflict carries no local payload.
+  Future<void> resolveConflictKeepMine(String conflictId) async {
+    final conflict = await _openConflictById(conflictId);
+    if (conflict == null) {
+      return;
+    }
+    final clientMap = _decodePayloadMap(conflict.clientPayloadJson);
+    final resultCode = (clientMap?['resultCode'] as String?)?.trim() ?? '';
+    if (clientMap == null || resultCode.isEmpty) {
+      throw StateError('conflict ${conflict.id} has no local payload');
+    }
+    final serverMap = _decodePayloadMap(conflict.serverPayloadJson);
+    // Server insert sets version=0/server_revision=1 and updates
+    // increment both, so version == serverRevision - 1 whenever no
+    // payload is available (payload present => its version wins).
+    final baseVersion =
+        (serverMap?['version'] as num?)?.toInt() ??
+        (conflict.serverRevision <= 0 ? 0 : conflict.serverRevision - 1);
+    final request = AssessmentRequest(
+      baseVersion: baseVersion,
+      clientRevision: DateTime.now().millisecondsSinceEpoch,
+      resultCode: resultCode,
+      score: (clientMap['score'] as num?)?.toInt(),
+      severityCode: clientMap['severityCode'] as String?,
+      notesEn: clientMap['notesEn'] as String?,
+      notesAr: clientMap['notesAr'] as String?,
+      reasonCode: clientMap['reasonCode'] as String?,
+      issueValues: _issueValuesOf(clientMap['issueValues']),
+      measurements: _measurementsOf(clientMap['measurements']),
+    );
+    final localAssessment =
+        await _localAssessmentMap(conflict.jobId, conflict.itemCode) ??
+        _assessmentMapFromRequest(conflict.itemCode, request);
+    await saveCleanAssessmentLocally(
+      jobId: conflict.jobId,
+      itemCode: conflict.itemCode,
+      request: request,
+      assessment: localAssessment,
+      idempotencyKey: 'resolve-keep-${conflict.id}',
+    );
+    await resolveConflict(conflict.id);
+  }
+
+  Future<SyncConflictRecord?> _openConflictById(String id) async {
+    for (final conflict in await openConflicts()) {
+      if (conflict.id == id) {
+        return conflict;
+      }
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _decodePayloadMap(String? raw) {
+    final text = raw?.trim() ?? '';
+    if (text.isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(text);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> _localAssessmentMap(
+    String jobId,
+    String itemCode,
+  ) async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT data_json FROM dynamic_assessments '
+          'WHERE job_id = ? AND item_code = ?',
+          variables: [
+            Variable.withString(jobId),
+            Variable.withString(itemCode),
+          ],
+        )
+        .get();
+    if (rows.isEmpty) {
+      return null;
+    }
+    return _decodePayloadMap(rows.first.data['data_json'] as String?);
+  }
+
+  List<IssueValue> _issueValuesOf(Object? raw) => raw is List
+      ? raw
+            .whereType<Map>()
+            .map((m) => IssueValue.fromJson(Map<String, dynamic>.from(m)))
+            .toList(growable: false)
+      : const <IssueValue>[];
+
+  List<Measurement> _measurementsOf(Object? raw) => raw is List
+      ? raw
+            .whereType<Map>()
+            .map((m) => Measurement.fromJson(Map<String, dynamic>.from(m)))
+            .toList(growable: false)
+      : const <Measurement>[];
+
+  /// Fallback assessment map when no local row survives (defensive;
+  /// Assessment.fromJson tolerates the missing optional fields).
+  Map<String, dynamic> _assessmentMapFromRequest(
+    String itemCode,
+    AssessmentRequest request,
+  ) => <String, dynamic>{
+    'itemCode': itemCode,
+    'resultCode': request.resultCode,
+    'severityCode': request.severityCode,
+    'score': request.score,
+    'notesEn': request.notesEn,
+    'notesAr': request.notesAr,
+    'reasonCode': request.reasonCode,
+    'issueValues': request.issueValues
+        .map((value) => value.toJson())
+        .toList(growable: false),
+    'measurements': request.measurements
+        .map((value) => value.toJson())
+        .toList(growable: false),
+    'evidence': const <dynamic>[],
+  };
+
   Future<SyncQueueStatus> syncQueueStatus() async {
     await _ensure();
     final operations = await db

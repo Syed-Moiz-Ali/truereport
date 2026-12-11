@@ -278,4 +278,42 @@ void main() {
     expect(find.byType(BottomSheet), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  // T6 A1: filled segments == assessed count, emerald accent fill.
+  testWidgets('segmented progress fills exactly N of M in accent', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TorqueProgress(
+            value: 28 / 30,
+            segments: true,
+            segmentTotal: 30,
+            fillColor: TorquePalette.accent,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    int countOf(Color color) {
+      var count = 0;
+      for (final widget in tester.widgetList<Container>(
+        find.descendant(
+          of: find.byType(TorqueProgress),
+          matching: find.byType(Container),
+        ),
+      )) {
+        final decoration = widget.decoration;
+        if (decoration is BoxDecoration && decoration.color == color) {
+          count++;
+        }
+      }
+      return count;
+    }
+
+    expect(countOf(TorquePalette.accent), 28);
+    expect(countOf(TorquePalette.surfaceSunken), 2);
+  });
 }
