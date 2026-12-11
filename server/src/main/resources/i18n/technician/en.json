@@ -13,6 +13,7 @@
   "technicianBayKpiOverdue": "Overdue",
   "technicianBayMore": "+{count} more",
   "technicianBayStartedAt": "Started {time}",
+  "technicianJobEmptyChecklist": "This job has no checklist yet.",
   "twoFactorLabel": "Authentication code",
   "verifyButton": "Verify",
   "languageEnglish": "English",

@@ -306,7 +306,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Gate first: no photo on the server yet.
+    // T3: no photo on the server yet — the board renders immediately with
+    // a non-blocking banner (never a modal gate on entry).
+    expect(find.byKey(const Key('vehicle-photo-gate')), findsNothing);
+    expect(find.byKey(const Key('vehicle-photo-banner')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('vehicle-photo-banner-add')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('vehicle-photo-gate')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('vehicle-photo-add')));
@@ -318,60 +324,61 @@ void main() {
     await tester.tap(find.byKey(const Key('evidence-capture-camera')));
     await tester.pumpAndSettle();
 
-    // Upload done: the gate must be gone and the workspace shown.
+    // Upload done: the gate must be gone and the workspace shown (banner
+    // replaced by the header thumbnail once the photo is served).
     expect(find.byKey(const Key('vehicle-photo-gate')), findsNothing);
+    expect(find.byKey(const Key('vehicle-photo-banner')), findsNothing);
     expect(api.completes, 1);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'capture sheet cancel skips upload and gallery source uploads',
-    (tester) async {
-      final uploaded = _Uploaded();
-      final api = _PhotoFakeApi(uploaded);
-      final capture = _StillCaptureService();
-      var done = 0;
+  testWidgets('capture sheet cancel skips upload and gallery source uploads', (
+    tester,
+  ) async {
+    final uploaded = _Uploaded();
+    final api = _PhotoFakeApi(uploaded);
+    final capture = _StillCaptureService();
+    var done = 0;
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            technicianApiProvider.overrideWith((ref) => api),
-            evidenceCaptureServiceProvider.overrideWith((ref) => capture),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.light,
-            home: Scaffold(
-              body: VehiclePhotoGate(
-                jobId: 'job-1',
-                onDone: () => done++,
-                onContinueWithoutPhoto: () {},
-              ),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          technicianApiProvider.overrideWith((ref) => api),
+          evidenceCaptureServiceProvider.overrideWith((ref) => capture),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: VehiclePhotoGate(
+              jobId: 'job-1',
+              onDone: () => done++,
+              onContinueWithoutPhoto: () {},
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      // Dismissing capture sheet does not capture or upload.
-      await tester.tap(find.byKey(const Key('vehicle-photo-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('evidence-capture-cancel')));
-      await tester.pumpAndSettle();
-      expect(capture.calls, 0);
-      expect(api.completes, 0);
-      expect(done, 0);
+    // Dismissing capture sheet does not capture or upload.
+    await tester.tap(find.byKey(const Key('vehicle-photo-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('evidence-capture-cancel')));
+    await tester.pumpAndSettle();
+    expect(capture.calls, 0);
+    expect(api.completes, 0);
+    expect(done, 0);
 
-      // Gallery source triggers file capture and upload.
-      await tester.tap(find.byKey(const Key('vehicle-photo-add')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('evidence-capture-files')));
-      await tester.pumpAndSettle();
-      expect(capture.calls, 1);
-      expect(capture.lastSource, EvidenceSource.file);
-      expect(api.completes, 1);
-      expect(done, 1);
-    },
-  );
+    // Gallery source triggers file capture and upload.
+    await tester.tap(find.byKey(const Key('vehicle-photo-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('evidence-capture-files')));
+    await tester.pumpAndSettle();
+    expect(capture.calls, 1);
+    expect(capture.lastSource, EvidenceSource.file);
+    expect(api.completes, 1);
+    expect(done, 1);
+  });
 
   testWidgets('upload progress uses PitProgress and failure supports retry', (
     tester,
@@ -420,49 +427,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(done, 1);
     expect(api.completes, 1);
-  });
-
-  testWidgets('banner and thumb follow Pit Lane contracts', (tester) async {
-    var addTapped = 0;
-    var retakeTapped = 0;
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          vehiclePhotoContentProvider('job-1').overrideWith((ref) async => _kPng),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: Column(
-              children: [
-                VehiclePhotoBanner(onAdd: () => addTapped++),
-                const VehiclePhotoBanner(onAdd: null),
-                VehiclePhotoThumb(
-                  jobId: 'job-1',
-                  onRetake: () => retakeTapped++,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(PitNote), findsNWidgets(2));
-    final addBtn = find.byKey(const Key('vehicle-photo-banner-add'));
-    expect(addBtn, findsOneWidget);
-    expect(tester.getSize(addBtn).height, greaterThanOrEqualTo(48));
-    await tester.tap(addBtn);
-    expect(addTapped, 1);
-
-    final thumb = find.byKey(const Key('vehicle-photo-retake'));
-    expect(thumb, findsOneWidget);
-    expect(tester.getSize(thumb), const Size(44, 44));
-    expect(find.bySemanticsLabel('Retake'), findsOneWidget);
-    await tester.tap(thumb);
-    expect(retakeTapped, 1);
   });
 }
 

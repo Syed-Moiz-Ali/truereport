@@ -218,3 +218,29 @@ Torque (router-facing motion members intact; router diff empty). Deleted:
 offline (`connectivityProvider`), syncing (any `SYNCING` op in
 `pendingOperationsProvider`) — all rendered in the dock/rail status pill;
 no state had to be faked or omitted.
+
+## T3 addendum (shared agenda components + Torque job board)
+
+Ratchets before → after T3 (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T2.5.1 | T3 |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 18 | **16** (`job_board_page` split < 400; `job_board_view` deleted) |
+| Features importing `pit_*` (migration allowlist) | 21 | **19** (job board migrated to Torque) |
+| Tracked golden PNGs | — | 8 pit job-board goldens deleted, 5 new T3 goldens added (`_loading/_empty/_error/_complete/_photo_gate`); item-sheet + vehicle-photo backdrop goldens regenerated for the Torque board behind them |
+
+Shared components extracted to `lib/src/ui/torque/torque_agenda.dart`:
+`TorqueAgendaRow` (index column, image slot, title, secondary, trailing
+chip-over-chevron column) and `TorqueSectionHeader` (panel title 16/22
+w600 + tabular count). Bay board migrated onto both; the local
+`BayAgendaRow`/`_SectionHeader` were deleted. Job board rebuilt in
+Torque split (`job_header`, `job_section_tile`, `job_item_row`,
+`job_photo_gate`, `job_next_action`, `job_format`, plus `job_board_body`
+frame/photo-gate/review-sheet and `job_board_content` banners/sections/
+items to respect the 400-line cap); `job_board_view.dart` deleted, and
+the orphaned Pit `VehiclePhotoBanner`/`VehiclePhotoThumb` removed from
+`vehicle_photo_gate.dart` (superseded by `job_photo_gate.dart`).
+Sections tap model: **filter** (selecting a section shows only its
+items). Entry photo gate is now a non-blocking banner; the full capture
+gate opens only from the banner Add action or the header Retake thumb.
+One new technician bundle key: `technicianJobEmptyChecklist` (en/ar/es/fr).

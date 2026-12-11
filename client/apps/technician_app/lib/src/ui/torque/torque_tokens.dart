@@ -87,6 +87,9 @@ class TorqueType {
   /// Section title: 18/24 semibold.
   TextStyle get section => _base(18, 24, FontWeight.w600, tracking: -0.2);
 
+  /// Panel title: 16/22 semibold (section-header recipe, T3).
+  TextStyle get panelTitle => _base(16, 22, FontWeight.w600);
+
   /// Card title: 15/21 semibold.
   TextStyle get cardTitle => _base(15, 21, FontWeight.w600);
 

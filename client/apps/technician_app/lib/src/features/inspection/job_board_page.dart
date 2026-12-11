@@ -1,22 +1,26 @@
-import 'package:design_system/design_system.dart';
-import 'package:technician_app/src/ui/torque/torque_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/assignment_invitation.dart';
-import 'package:technician_app/src/features/inspection/job_board_view.dart';
-import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
-import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
+import 'package:technician_app/src/features/jobs/bay_format.dart';
 import 'package:technician_app/src/features/jobs/queue/queue_model.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
-import 'package:technician_app/src/ui_helpers.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
+
+import 'job_board_body.dart';
+import 'job_board_content.dart';
+import 'job_format.dart';
+import 'job_item_row.dart';
+import 'job_next_action.dart';
+import 'job_photo_gate.dart';
+import 'job_section_tile.dart';
 
 /// Live `/jobs/:id` page wired to [technicianChecklistProvider] and
-/// [vehiclePhotoProvider].
+/// [vehiclePhotoProvider] (Torque rebuild, T3). Sections tap model:
+/// filter — selecting a section shows only its items.
 class TechnicianJobBoardPage extends ConsumerStatefulWidget {
   const TechnicianJobBoardPage({required this.jobId, super.key});
 
@@ -30,7 +34,6 @@ class TechnicianJobBoardPage extends ConsumerStatefulWidget {
 class _TechnicianJobBoardPageState
     extends ConsumerState<TechnicianJobBoardPage> {
   String? _selectedCategoryCode;
-  bool _continuedWithoutPhoto = false;
   bool _photoPromptOpen = false;
 
   Future<void> _openItem(ChecklistItem item) async {
@@ -47,84 +50,19 @@ class _TechnicianJobBoardPageState
     ref.invalidate(technicianChecklistProvider(widget.jobId));
   }
 
-  void _retakePhoto() {
-    setState(() {
-      _photoPromptOpen = true;
-    });
-  }
-
-  void _openReviewCommentsSheet(
-    BuildContext context,
-    Checklist checklist,
-    UiStrings t,
-  ) {
-    final comments = checklist.reviewComments;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: TorquePalette.transparent,
-      builder: (sheetContext) {
-        final pit = sheetContext.pit;
-        return PitDecisionSheet(
-          eyebrow: checklist.job.reference,
-          title: t(TechnicianKeys.technicianJobChangesRequested),
-          onClose: () => Navigator.of(sheetContext).pop(),
-          footer: PitButton(
-            label: MaterialLocalizations.of(sheetContext).closeButtonLabel,
-            variant: PitButtonVariant.tonal,
-            expand: true,
-            onPressed: () => Navigator.of(sheetContext).pop(),
-          ),
-          child: PitList(
-            children: [
-              for (final comment in comments)
-                PitRow(
-                  title: Text(
-                    (comment['body'] ?? comment['comment'] ?? '').toString(),
-                    style: pit.type.body,
-                  ),
-                  subtitle: _commentSubtitle(comment) == null
-                      ? null
-                      : Text(
-                          _commentSubtitle(comment)!,
-                          style: pit.type.meta,
-                        ),
-                ),
-            ],
-          ),
-        );
+  Widget _backButton(BuildContext context) {
+    return TorqueIconButton(
+      key: const Key('job-board-back'),
+      icon: Icons.arrow_back,
+      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+      onPressed: () {
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/jobs');
+        }
       },
     );
-  }
-
-  String? _commentSubtitle(Map<String, dynamic> comment) {
-    final author = comment['authorName'] ?? comment['author'];
-    final created = comment['createdAt'];
-    final parts = [
-      if (author != null && author.toString().trim().isNotEmpty)
-        author.toString().trim(),
-      if (created != null && created.toString().trim().isNotEmpty)
-        created.toString().trim(),
-    ];
-    return parts.isEmpty ? null : parts.join(' · ');
-  }
-
-  PitItemStatus _mapItemStatus(
-    ChecklistItem item,
-    List<ReferenceRecord>? results, {
-    required bool isCurrent,
-  }) {
-    final code = item.assessment?.resultCode;
-    if (code == null) {
-      return isCurrent ? PitItemStatus.current : PitItemStatus.pending;
-    }
-    final tone = resultTone(results, code);
-    return switch (tone) {
-      StatusTone.success => PitItemStatus.done,
-      StatusTone.warning => PitItemStatus.attention,
-      StatusTone.danger || StatusTone.critical => PitItemStatus.defect,
-      StatusTone.neutral || StatusTone.info => PitItemStatus.skipped,
-    };
   }
 
   @override
@@ -136,160 +74,90 @@ class _TechnicianJobBoardPageState
     final pendingOpsAsync = ref.watch(pendingOperationsProvider);
     final online = ref.watch(connectivityProvider).value ?? true;
     final results = ref.watch(enumsProvider('result')).asData?.value;
+    final backButton = _backButton(context);
+    final zeroProgressLabel = t(TechnicianKeys.technicianBayItemsOf, {
+      'done': '0',
+      'total': '0',
+    });
 
-    final backButton = PitIconButton(
-      icon: Icons.arrow_back,
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onPressed: () {
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go('/jobs');
-        }
-      },
-    );
-
-    if (checklistAsync.isLoading && !checklistAsync.hasError) {
-      return JobBoardView(
+    if (checklistAsync.isLoading && !checklistAsync.hasError ||
+        checklistAsync.value == null && !checklistAsync.hasError) {
+      return JobBoardFrameScaffold(
         vehicle: t(TechnicianKeys.technicianJobLoading),
         plate: '---',
         done: 0,
         total: 0,
-        sectionsTitle: t(TechnicianKeys.technicianJobSections),
-        selectedSectionTitle: '',
-        selectedSectionDone: 0,
-        selectedSectionTotal: 0,
-        emptySectionLabel: t(TechnicianKeys.technicianJobEmptySection),
-        sections: const [],
-        items: const [],
-        onSelectSection: (_) {},
-        onTapItem: (_) {},
+        progressSemanticLabel: zeroProgressLabel,
         leading: backButton,
-        isLoading: true,
-        loadingLabel: t(TechnicianKeys.technicianJobLoading),
+        body: JobSkeletonBody(
+          loadingLabel: t(TechnicianKeys.technicianJobLoading),
+        ),
       );
     }
 
-    if (checklistAsync.hasError && !checklistAsync.hasValue) {
-      return JobBoardView(
+    if (checklistAsync.hasError || checklistAsync.value == null) {
+      return JobBoardFrameScaffold(
         vehicle: widget.jobId,
         plate: '---',
         done: 0,
         total: 0,
-        sectionsTitle: t(TechnicianKeys.technicianJobSections),
-        selectedSectionTitle: '',
-        selectedSectionDone: 0,
-        selectedSectionTotal: 0,
-        emptySectionLabel: t(TechnicianKeys.technicianJobEmptySection),
-        sections: const [],
-        items: const [],
-        onSelectSection: (_) {},
-        onTapItem: (_) {},
+        progressSemanticLabel: zeroProgressLabel,
         leading: backButton,
-        errorMessage: t(TechnicianKeys.genericError),
-        errorRetryLabel: t(TechnicianKeys.retry),
-        onRetry: () => ref.invalidate(technicianChecklistProvider(widget.jobId)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(TorqueTokens.s24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: TorqueError(
+                message: t(TechnicianKeys.genericError),
+                retryLabel: t(TechnicianKeys.retry),
+                onRetry: () =>
+                    ref.invalidate(technicianChecklistProvider(widget.jobId)),
+              ),
+            ),
+          ),
+        ),
       );
     }
 
-    final checklist = checklistAsync.value;
-    if (checklist == null) {
-      return JobBoardView(
-        vehicle: widget.jobId,
-        plate: '---',
-        done: 0,
-        total: 0,
-        sectionsTitle: t(TechnicianKeys.technicianJobSections),
-        selectedSectionTitle: '',
-        selectedSectionDone: 0,
-        selectedSectionTotal: 0,
-        emptySectionLabel: t(TechnicianKeys.technicianJobEmptySection),
-        sections: const [],
-        items: const [],
-        onSelectSection: (_) {},
-        onTapItem: (_) {},
-        leading: backButton,
-        errorMessage: t(TechnicianKeys.genericError),
-        errorRetryLabel: t(TechnicianKeys.retry),
-        onRetry: () => ref.invalidate(technicianChecklistProvider(widget.jobId)),
-      );
-    }
-
+    final checklist = checklistAsync.value!;
     final job = checklist.job;
     if (job.assignmentStatus == 'INVITED') {
       return AssignmentInvitation(job: job);
     }
 
-    final vehicle = queueVehicleLabel(job);
+    final vehicle = bayVehicleLabel(job);
     final completedCount = checklist.progress.completed;
     final totalCount = checklist.progress.total;
+    final plate = (job.vehiclePlate ?? '').trim();
+    final fullMeta = [
+      if (job.customerName.trim().isNotEmpty) job.customerName.trim(),
+      job.reference,
+    ].join(' · ');
 
-    if (photoAsync.isLoading && !photoAsync.hasError && completedCount == 0) {
-      return JobBoardView(
+    // Photo-gate capture flow (user-initiated only; the missing-photo case
+    // is a non-blocking banner on the board, never a modal on entry).
+    if (_photoPromptOpen) {
+      return JobPhotoGateScaffold(
         vehicle: vehicle,
-        plate: (job.vehiclePlate ?? '').trim(),
-        meta: job.reference,
-        done: completedCount,
-        total: totalCount,
-        sectionsTitle: t(TechnicianKeys.technicianJobSections),
-        selectedSectionTitle: '',
-        selectedSectionDone: 0,
-        selectedSectionTotal: 0,
-        emptySectionLabel: t(TechnicianKeys.technicianJobEmptySection),
-        sections: const [],
-        items: const [],
-        onSelectSection: (_) {},
-        onTapItem: (_) {},
-        leading: backButton,
-        isLoading: true,
-        loadingLabel: t(TechnicianKeys.technicianJobLoading),
+        reference: job.reference,
+        jobId: widget.jobId,
+        onClose: () => setState(() => _photoPromptOpen = false),
       );
     }
 
-    final photo = photoAsync.asData?.value;
-    final shouldShowGate =
-        _photoPromptOpen ||
-        (!photoAsync.hasError &&
-            photo == null &&
-            completedCount == 0 &&
-            !_continuedWithoutPhoto);
-
-    if (shouldShowGate) {
-      final pit = context.pit;
-      return Scaffold(
-        backgroundColor: pit.colors.canvas,
-        body: SafeArea(
-          child: Column(
-            children: [
-              PitTopBar(
-                title: vehicle,
-                subtitle: job.reference,
-                leading: backButton,
-              ),
-              Expanded(
-                child: VehiclePhotoGate(
-                  jobId: widget.jobId,
-                  evidenceTypes:
-                      ref.watch(enumsProvider('evidence-type')).asData?.value ??
-                      const [],
-                  onDone: () {
-                    if (!mounted) return;
-                    setState(() {
-                      _photoPromptOpen = false;
-                      _continuedWithoutPhoto = false;
-                    });
-                  },
-                  onContinueWithoutPhoto: () {
-                    if (!mounted) return;
-                    setState(() {
-                      _photoPromptOpen = false;
-                      _continuedWithoutPhoto = true;
-                    });
-                  },
-                ),
-              ),
-            ],
-          ),
+    // Photo still loading with nothing answered yet: skeleton board.
+    if (photoAsync.isLoading && !photoAsync.hasError && completedCount == 0) {
+      return JobBoardFrameScaffold(
+        vehicle: vehicle,
+        plate: plate.isEmpty ? '---' : plate,
+        meta: fullMeta,
+        done: 0,
+        total: 0,
+        progressSemanticLabel: zeroProgressLabel,
+        leading: backButton,
+        body: JobSkeletonBody(
+          loadingLabel: t(TechnicianKeys.technicianJobLoading),
         ),
       );
     }
@@ -321,17 +189,13 @@ class _TechnicianJobBoardPageState
       for (final cat in categories)
         () {
           final catItems = allItems.where((i) => i.categoryCode == cat.code);
-          final catTotal = catItems.length;
-          final catDone = catItems
-              .where((i) => i.assessment?.resultCode != null)
-              .length;
           return JobBoardSection(
             code: cat.code,
-            title: isAr && cat.nameAr.trim().isNotEmpty
-                ? cat.nameAr
-                : cat.nameEn,
-            done: catDone,
-            total: catTotal,
+            title: jobSectionTitle(cat, isAr),
+            done: catItems
+                .where((i) => i.assessment?.resultCode != null)
+                .length,
+            total: catItems.length,
             selected: cat.code == selectedCode,
           );
         }(),
@@ -340,8 +204,9 @@ class _TechnicianJobBoardPageState
     final sectionItems = allItems
         .where((i) => i.categoryCode == selectedCode)
         .toList();
-    final selectedSection =
-        sections.where((s) => s.code == selectedCode).firstOrNull;
+    final selectedSection = sections
+        .where((s) => s.code == selectedCode)
+        .firstOrNull;
 
     ChecklistItem? sectionNextUnanswered;
     for (final item in sectionItems) {
@@ -359,16 +224,24 @@ class _TechnicianJobBoardPageState
           final item = sectionItems[i];
           final code = item.assessment?.resultCode;
           final isCurrent = item.itemCode == currentHighlightCode;
+          final tone = jobItemPresentation(
+            resultCode: code,
+            results: results,
+            isCurrent: isCurrent,
+          );
           return JobBoardItem(
             itemCode: item.itemCode,
             index: i + 1,
-            title: isAr && item.labelAr.trim().isNotEmpty
-                ? item.labelAr
-                : item.labelEn,
-            status: _mapItemStatus(item, results, isCurrent: isCurrent),
-            statusLabel: code == null ? '' : resultLabel(results, code),
+            title: jobItemTitle(item, isAr),
+            chipTone: tone.chipTone,
+            dotColor: tone.dotColor,
+            hollow: tone.hollow,
+            statusLabel: code == null ? '' : jobResultLabel(t, results, code),
             current: isCurrent,
             safetyCritical: item.safetyCritical,
+            safetyLabel: item.safetyCritical
+                ? t(TechnicianKeys.technicianSafetyCritical)
+                : '',
           );
         }(),
     ];
@@ -378,20 +251,12 @@ class _TechnicianJobBoardPageState
         allItems.isNotEmpty &&
         allItems.every((item) => item.assessment?.resultCode != null);
 
-    final pendingSync =
-        pendingOpsAsync.asData?.value.any(
-          (op) => op.jobId == widget.jobId && op.isPending,
-        ) ??
-        false;
+    final pendingForJob = pendingOpsAsync.asData?.value
+        .where((op) => op.jobId == widget.jobId && op.isPending)
+        .length;
 
-    final plate = (job.vehiclePlate ?? '').trim();
-    final fullMeta = [
-      if (job.customerName.trim().isNotEmpty) job.customerName.trim(),
-      job.reference,
-    ].join(' · ');
-
-    late final String primaryLabel;
-    late final VoidCallback onPrimary;
+    String primaryLabel;
+    VoidCallback onPrimary;
     if (readOnly) {
       primaryLabel = t(TechnicianKeys.technicianJobViewSummary);
       onPrimary = _openSummary;
@@ -399,119 +264,119 @@ class _TechnicianJobBoardPageState
       primaryLabel = t(TechnicianKeys.technicianJobReviewSignOff);
       onPrimary = _openSummary;
     } else if (sectionNextUnanswered != null) {
-      final nextTitle =
-          isAr && sectionNextUnanswered.labelAr.trim().isNotEmpty
-          ? sectionNextUnanswered.labelAr
-          : sectionNextUnanswered.labelEn;
-      primaryLabel = t(
-        TechnicianKeys.technicianJobOpenNextItem,
-        {'item': nextTitle},
-      );
+      primaryLabel = t(TechnicianKeys.technicianJobOpenNextItem, {
+        'item': jobItemTitle(sectionNextUnanswered, isAr),
+      });
       onPrimary = () => _openItem(sectionNextUnanswered!);
     } else if (firstUnanswered != null) {
       primaryLabel = t(TechnicianKeys.technicianJobJumpNext);
       onPrimary = () {
-        setState(() {
-          _selectedCategoryCode = firstUnanswered!.categoryCode;
-        });
+        setState(() => _selectedCategoryCode = firstUnanswered!.categoryCode);
         _openItem(firstUnanswered!);
       };
-    } else if (sectionItems.isNotEmpty) {
-      final firstTitle =
-          isAr && sectionItems.first.labelAr.trim().isNotEmpty
-          ? sectionItems.first.labelAr
-          : sectionItems.first.labelEn;
-      primaryLabel = t(
-        TechnicianKeys.technicianJobOpenNextItem,
-        {'item': firstTitle},
-      );
-      onPrimary = () => _openItem(sectionItems.first);
     } else {
       primaryLabel = t(TechnicianKeys.technicianJobViewSummary);
       onPrimary = _openSummary;
     }
 
+    final photo = photoAsync.asData?.value;
     final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final summaryLabel = t(TechnicianKeys.technicianJobSummary);
     final summaryAction = highScale
-        ? PitIconButton(
+        ? TorqueIconButton(
             key: const Key('job-board-summary-action'),
             icon: Icons.summarize_outlined,
             tooltip: summaryLabel,
             onPressed: _openSummary,
           )
-        : PitButton(
+        : TorqueButton(
             key: const Key('job-board-summary-action'),
             label: summaryLabel,
-            variant: PitButtonVariant.text,
+            variant: TorqueButtonVariant.text,
             onPressed: _openSummary,
           );
 
-    return JobBoardView(
+    final banners = buildJobBoardBanners(
+      context: context,
+      t: t,
+      online: online,
+      pendingForJob: pendingForJob,
+      reviewCommentsCount: checklist.reviewComments.length,
+      readOnly: readOnly,
+      allAnswered: allAnswered,
+      showPhotoBanner: photo == null && !photoAsync.isLoading,
+      onPhotoAdd: readOnly
+          ? null
+          : () => setState(() => _photoPromptOpen = true),
+      onReviewCommentsOpen: () =>
+          showJobReviewCommentsSheet(context, checklist, t),
+    );
+
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = !highScale && width >= TorqueTokens.bpExpanded;
+    final showBottomBar =
+        !wide && (highScale || width < TorqueTokens.bpExpanded);
+    final hPad = width < TorqueTokens.bpMedium
+        ? TorqueTokens.s16
+        : TorqueTokens.s24;
+
+    return JobBoardFrameScaffold(
       vehicle: vehicle,
       plate: plate.isEmpty ? '---' : plate,
       meta: fullMeta,
-      compactMeta: job.reference,
+      done: completedCount,
+      total: totalCount,
+      progressSemanticLabel: t(TechnicianKeys.technicianBayItemsOf, {
+        'done': '$completedCount',
+        'total': '$totalCount',
+      }),
       leading: backButton,
       trailingAction: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (photo != null) ...[
-            VehiclePhotoThumb(
+          // Retake mutates the photo: never offered on read-only boards.
+          if (photo != null && !readOnly) ...[
+            TorqueVehiclePhotoThumb(
               jobId: widget.jobId,
-              onRetake: _retakePhoto,
+              onRetake: () => setState(() => _photoPromptOpen = true),
             ),
-            SizedBox(width: context.pit.space.s8),
+            const SizedBox(width: TorqueTokens.s8),
           ],
           summaryAction,
         ],
       ),
-      readOnly: readOnly,
-      done: completedCount,
-      total: totalCount,
-      progressSemanticLabel: t(
-        TechnicianKeys.technicianBayItemsOf,
-        {'done': '$completedCount', 'total': '$totalCount'},
-      ),
-      sectionsTitle: t(TechnicianKeys.technicianJobSections),
-      selectedSectionTitle: selectedSection?.title ?? '',
-      selectedSectionDone: selectedSection?.done ?? 0,
-      selectedSectionTotal: selectedSection?.total ?? 0,
-      emptySectionLabel: t(TechnicianKeys.technicianJobEmptySection),
-      currentBadgeLabel: t(TechnicianKeys.technicianBayNext),
-      sections: sections,
-      items: boardItems,
-      onSelectSection: (code) => setState(() => _selectedCategoryCode = code),
-      onTapItem: (item) {
-        final match = sectionItems
-            .where((e) => e.itemCode == item.itemCode)
-            .firstOrNull;
-        if (match != null) {
-          _openItem(match);
-        }
-      },
-      primaryLabel: primaryLabel,
-      onPrimary: onPrimary,
-      showOfflineBanner: !online,
-      offlineMessage: t(TechnicianKeys.technicianSignInOffline),
-      showPendingSyncBanner: pendingSync,
-      pendingSyncMessage: t(TechnicianKeys.technicianJobPendingSync),
-      showReadOnlyBanner: readOnly,
-      readOnlyMessage: t(TechnicianKeys.technicianJobReadOnly),
-      showAllAnsweredBanner: !readOnly && allAnswered,
-      allAnsweredMessage: t(TechnicianKeys.technicianJobAllAnswered),
-      reviewCommentsCount: checklist.reviewComments.length,
-      reviewCommentsLabel: t(TechnicianKeys.technicianJobChangesRequested),
-      reviewCommentsActionLabel: t(TechnicianKeys.technicianJobView),
-      onOpenReviewComments: () =>
-          _openReviewCommentsSheet(context, checklist, t),
-      photoBanner: photo == null && !photoAsync.isLoading
-          ? VehiclePhotoBanner(
-              onAdd: readOnly
-                  ? null
-                  : () => setState(() => _photoPromptOpen = true),
-            )
+      bottomBar: showBottomBar
+          ? JobNextActionBar(label: primaryLabel, onPressed: onPrimary)
           : null,
+      body: SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          hPad,
+          TorqueTokens.s16,
+          hPad,
+          TorqueTokens.s24,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1120),
+            child: JobBoardBody(
+              t: t,
+              banners: banners,
+              sections: sections,
+              selectedSection: selectedSection,
+              boardItems: boardItems,
+              sectionItems: sectionItems,
+              readOnly: readOnly,
+              highScale: highScale,
+              emptyChecklist: categories.isEmpty,
+              primaryLabel: primaryLabel,
+              onPrimary: onPrimary,
+              onSectionTap: (code) =>
+                  setState(() => _selectedCategoryCode = code),
+              onItemTap: (item) => _openItem(item),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

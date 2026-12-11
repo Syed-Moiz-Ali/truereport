@@ -43,112 +43,22 @@ class BayPlatePill extends StatelessWidget {
         borderRadius: BorderRadius.circular(TorqueTokens.radiusPlate),
         border: Border.all(color: TorquePalette.border),
       ),
-      child: Text(
-        text,
-        style: type.meta
-            .copyWith(color: TorquePalette.ink, fontWeight: FontWeight.w700)
-            .tabular(),
-        maxLines: 1,
-      ),
-    );
-  }
-}
-/// Agenda row (fixed 390 anatomy, T2.5.1): time column 56 wide, vehicle
-/// photo 52, body line 1 = vehicle (15/20 semibold, max 2 lines) with the
-/// status chip top-right, line 2 = plate pill + customer (max 2 lines,
-/// wraps — never clipped), chevron centred. Row min 88, padding 12.
-class BayAgendaRow extends StatelessWidget {
-  const BayAgendaRow({required this.data, required this.onTap, super.key});
-
-  final BayCompactCarData data;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.torque.type;
-    return Material(
-      color: TorquePalette.surface,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 88),
-          padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 56,
-                child: Text(
-                  data.time,
-                  style: type.meta
-                      .copyWith(
-                        color: TorquePalette.ink2,
-                        fontWeight: FontWeight.w600,
-                      )
-                      .tabular(),
-                  maxLines: 1,
-                ),
-              ),
-              const SizedBox(width: TorqueTokens.s12),
-              const TorqueVehicleImage(size: 52),
-              const SizedBox(width: TorqueTokens.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            data.vehicle,
-                            style: type.cardTitle.copyWith(height: 20 / 15),
-                            maxLines: 2,
-                          ),
-                        ),
-                        const SizedBox(width: TorqueTokens.s8),
-                        TorqueStatusChip(
-                          label: data.statusLabel,
-                          tone: data.statusTone,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: TorqueTokens.s4),
-                    Wrap(
-                      spacing: TorqueTokens.s8,
-                      runSpacing: TorqueTokens.s4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        BayPlatePill(text: data.plate),
-                        Text(
-                          data.customer,
-                          style: type.meta.copyWith(
-                            color: TorquePalette.muted,
-                          ),
-                          maxLines: 2,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: TorqueTokens.s4),
-              const Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: TorquePalette.muted,
-              ),
-            ],
-          ),
+      // Scale down (never clip) when a bounded column is narrower than
+      // the plate at high text scales — the identifier stays complete.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          style: type.meta
+              .copyWith(color: TorquePalette.ink, fontWeight: FontWeight.w700)
+              .tabular(),
+          maxLines: 1,
+          softWrap: false,
         ),
       ),
     );
   }
 }
-
-
 
 /// Done-today row: 60px glove row with green done chip and time.
 class BayDoneRow extends StatelessWidget {

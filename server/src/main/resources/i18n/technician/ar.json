@@ -1048,6 +1048,7 @@
   "technicianItemsCount" : "{count} items",
   "technicianJobCompleted" : "انتهت عملية التفتيش",
   "technicianJobDetailsReady" : "تفاصيل العمل جاهزة",
+  "technicianJobEmptyChecklist": "لا توجد قائمة تحقق لهذه المهمة بعد.",
   "technicianJobIntake" : "تولي الوظائف",
   "technicianJobListEmpty" : "لا يوجد تفتيش لك.",
   "technicianJobQueue" : "استفسار التفتيش",

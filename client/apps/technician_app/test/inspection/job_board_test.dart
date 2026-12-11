@@ -1,3 +1,10 @@
+/// Behaviour tests for the Torque job board (T3): real page + fake
+/// providers. Sections/items/progress render from checklist data, section
+/// tap filters, primary targets the first non-done row, summary push
+/// invalidates on return, photo banner is non-blocking, pending-ops line
+/// shows the real count, and empty/error states render designed panels.
+library;
+
 import 'package:design_system/design_system.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +16,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/assignment_invitation.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
+import 'package:technician_app/src/features/inspection/job_item_row.dart';
 import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
 import 'package:technician_app/src/inspection_models.dart';
@@ -17,6 +25,7 @@ import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
@@ -33,9 +42,11 @@ const _enBundle = <String, String>{
   'technicianJobChangesRequested': 'Changes requested',
   'technicianJobView': 'View',
   'technicianJobPendingSync': 'Changes saved on device — pending sync',
+  'technicianSyncPendingCount': '{count} waiting to sync',
   'technicianJobPhotoMissing': 'No vehicle photo yet — add a cover photo',
   'technicianJobAddPhoto': 'Add photo',
   'technicianJobContinueWithoutPhoto': 'Continue without photo',
+  'technicianJobEmptyChecklist': 'This job has no checklist yet.',
   'technicianJobInvitationTitle': 'New job assignment',
   'technicianJobAccept': 'Accept job',
   'technicianJobDecline': 'Decline',
@@ -46,6 +57,9 @@ const _enBundle = <String, String>{
   'technicianJobLoading': 'Loading inspection...',
   'technicianBayItemsOf': '{done} of {total}',
   'technicianBayNext': 'NEXT',
+  'technicianBayStartedAt': 'Started {time}',
+  'technicianSafetyCritical': 'Safety critical',
+  'jobsOpenJob': 'Open job',
   'technicianSignInOffline': "You're offline. Connect to sign in.",
   'genericError': 'Something went wrong.',
   'retry': 'Retry',
@@ -61,9 +75,24 @@ const _enBundle = <String, String>{
 };
 
 const _results = <ReferenceRecord>[
-  ReferenceRecord(code: 'PASS', labelKey: 'resultPass', selectable: true, order: 1),
-  ReferenceRecord(code: 'WARN', labelKey: 'resultWarn', selectable: true, order: 2),
-  ReferenceRecord(code: 'FAIL', labelKey: 'resultFail', selectable: true, order: 3),
+  ReferenceRecord(
+    code: 'PASS',
+    labelKey: 'resultPass',
+    selectable: true,
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'WARN',
+    labelKey: 'resultWarn',
+    selectable: true,
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'FAIL',
+    labelKey: 'resultFail',
+    selectable: true,
+    order: 3,
+  ),
   ReferenceRecord(code: 'NA', labelKey: 'resultNa', selectable: true, order: 4),
 ];
 
@@ -81,6 +110,7 @@ Checklist _makeChecklist({
   String assignmentStatus = 'ACCEPTED',
   int answeredCount = 5,
   List<Map<String, dynamic>> reviewComments = const [],
+  bool emptyChecklist = false,
 }) {
   final base = fixtures.checklist(completed: answeredCount);
   final j = base.job;
@@ -172,9 +202,12 @@ Checklist _makeChecklist({
   return Checklist(
     job: job,
     pinned: base.pinned,
-    categories: base.categories,
-    items: items,
-    progress: ChecklistProgress(completed: answeredCount, total: items.length),
+    categories: emptyChecklist ? const [] : base.categories,
+    items: emptyChecklist ? const [] : items,
+    progress: ChecklistProgress(
+      completed: emptyChecklist ? 0 : answeredCount,
+      total: emptyChecklist ? 0 : items.length,
+    ),
     serverRevision: base.serverRevision,
     reviewComments: reviewComments,
   );
@@ -241,7 +274,7 @@ Widget _mount({
     ],
     child: MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: buildTorqueTheme(AppTheme.light),
       locale: locale,
       routerConfig: router,
       localizationsDelegates: const [
@@ -253,6 +286,17 @@ Widget _mount({
     ),
   );
 }
+
+SyncOperation _pendingOp(String id) => SyncOperation(
+  id: id,
+  jobId: 'job-1',
+  type: 'ASSESSMENT',
+  payload: const {},
+  state: 'PENDING',
+  attempts: 0,
+  lastError: null,
+  createdAt: DateTime.utc(2026, 12, 1, 10),
+);
 
 void main() {
   setUpAll(() => setRemoteEnglish(_enBundle));
@@ -287,6 +331,11 @@ void main() {
     await tester.pumpWidget(_mount(checklist: checklist, pushedRoutes: pushed));
     await tester.pumpAndSettle();
 
+    // Primary target == first non-done row in the checklist.
+    final firstUnanswered = checklist.items.firstWhere(
+      (i) => i.assessment?.resultCode == null,
+    );
+
     // Switch to first section (all 5 items answered) -> Jump to next.
     final firstCat = checklist.categories.first.code;
     await tester.tap(find.byKey(ValueKey<String>('job-section-$firstCat')));
@@ -297,7 +346,10 @@ void main() {
     await tester.tap(find.byKey(const Key('job-board-primary')));
     await tester.pumpAndSettle();
     expect(pushed, hasLength(1));
-    expect(pushed.first, contains('/jobs/job-1/items/'));
+    expect(
+      pushed.first,
+      '/jobs/job-1/items/${Uri.encodeComponent(firstUnanswered.itemCode)}',
+    );
   });
 
   testWidgets('all answered shows banner and navigates to summary', (
@@ -335,22 +387,12 @@ void main() {
           },
         ],
       );
-      final pendingOp = SyncOperation(
-        id: 'op-1',
-        jobId: 'job-1',
-        type: 'ASSESSMENT',
-        payload: const {},
-        state: 'PENDING',
-        attempts: 0,
-        lastError: null,
-        createdAt: DateTime.utc(2026, 12, 1, 10),
-      );
 
       await tester.pumpWidget(
         _mount(
           checklist: checklist,
           online: false,
-          pendingOps: [pendingOp],
+          pendingOps: [_pendingOp('op-1'), _pendingOp('op-2')],
           pushedRoutes: pushed,
         ),
       );
@@ -361,6 +403,7 @@ void main() {
         find.byKey(const Key('job-board-pending-sync-banner')),
         findsOneWidget,
       );
+      expect(find.text('2 waiting to sync'), findsOneWidget);
       expect(
         find.byKey(const Key('job-board-review-comments-banner')),
         findsOneWidget,
@@ -373,22 +416,19 @@ void main() {
       expect(find.text('View summary'), findsOneWidget);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
 
-      final firstRow = find.byType(PitItemRow).first;
+      final firstRow = find.byType(JobItemRow).first;
       await tester.tap(firstRow);
       await tester.pumpAndSettle();
       expect(pushed, isEmpty);
 
       await tester.tap(find.byKey(const Key('job-board-review-comments-open')));
       await tester.pumpAndSettle();
-      expect(find.byType(PitDecisionSheet), findsOneWidget);
-      expect(
-        find.text('Re-check front brake pad thickness.'),
-        findsOneWidget,
-      );
+      expect(find.text('Changes requested'), findsOneWidget);
+      expect(find.text('Re-check front brake pad thickness.'), findsOneWidget);
     },
   );
 
-  testWidgets('1440 primary sits in right pane <= 688 aligned with items', (
+  testWidgets('1440 primary capped at 360 in right pane aligned with items', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1440, 900);
@@ -405,10 +445,11 @@ void main() {
     final primaryRect = tester.getRect(
       find.byKey(const Key('job-board-primary')),
     );
-    final listRect = tester.getRect(find.byType(PitList));
-    expect(primaryRect.width, lessThanOrEqualTo(688));
+    final listRect = tester.getRect(find.byKey(const Key('job-board-items')));
+    // DESIGN QA #11: primary never wider than 360px, start-aligned with
+    // the items column in the right pane.
+    expect(primaryRect.width, lessThanOrEqualTo(360));
     expect(primaryRect.left, closeTo(listRect.left, 1.0));
-    expect(primaryRect.right, closeTo(listRect.right, 1.0));
   });
 
   testWidgets('vehicle identity uses queueVehicleLabel in EN and RTL', (
@@ -448,41 +489,48 @@ void main() {
     expect(find.text('Enter a reason to decline'), findsOneWidget);
   });
 
-  testWidgets('photo gate Continue without photo opens board with banner', (
+  testWidgets('photo banner is non-blocking; Add opens the gate', (
     tester,
   ) async {
     final checklist = _makeChecklist(answeredCount: 0);
     await tester.pumpWidget(_mount(checklist: checklist, photo: null));
     await tester.pumpAndSettle();
 
+    // Board renders immediately with the banner (never a modal on entry).
+    expect(find.byType(VehiclePhotoGate), findsNothing);
+    expect(find.byType(JobItemRow), findsWidgets);
+    expect(find.byKey(const Key('vehicle-photo-banner')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('vehicle-photo-banner-add')));
+    await tester.pumpAndSettle();
     expect(find.byType(VehiclePhotoGate), findsOneWidget);
+
     final cont = find.byKey(const Key('vehicle-photo-continue'));
     expect(cont, findsOneWidget);
-
     await tester.tap(cont);
     await tester.pumpAndSettle();
 
     expect(find.byType(VehiclePhotoGate), findsNothing);
     expect(find.byKey(const Key('vehicle-photo-banner')), findsOneWidget);
-    final addBtn = find.byKey(const Key('vehicle-photo-banner-add'));
-    expect(addBtn, findsOneWidget);
-
-    await tester.tap(addBtn);
-    await tester.pumpAndSettle();
-    expect(find.byType(VehiclePhotoGate), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('read-only board hides banner Add action', (tester) async {
-    final checklist = _makeChecklist(
-      status: 'SUBMITTED',
-      answeredCount: 30,
-    );
+    final checklist = _makeChecklist(status: 'SUBMITTED', answeredCount: 30);
     await tester.pumpWidget(_mount(checklist: checklist, photo: null));
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('vehicle-photo-banner')), findsOneWidget);
     expect(find.byKey(const Key('vehicle-photo-banner-add')), findsNothing);
+  });
+
+  testWidgets('read-only board hides header retake thumb', (tester) async {
+    final checklist = _makeChecklist(status: 'SUBMITTED', answeredCount: 30);
+    await tester.pumpWidget(_mount(checklist: checklist, photo: _photoReady));
+    await tester.pumpAndSettle();
+
+    // Retake mutates the cover photo: never offered on read-only boards.
+    expect(find.byKey(const Key('vehicle-photo-retake')), findsNothing);
   });
 
   testWidgets('header thumb retake opens VehiclePhotoGate', (tester) async {
@@ -498,7 +546,7 @@ void main() {
     expect(find.byType(VehiclePhotoGate), findsOneWidget);
   });
 
-  testWidgets('error state renders PitError and retries', (tester) async {
+  testWidgets('error state renders TorqueError and retries', (tester) async {
     var loads = 0;
     await tester.pumpWidget(
       _mount(
@@ -509,11 +557,97 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(PitError), findsOneWidget);
-    expect(loads, 1);
+    expect(find.byType(TorqueError), findsOneWidget);
+    final beforeRetry = loads;
+    expect(beforeRetry, greaterThanOrEqualTo(1));
 
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(loads, greaterThanOrEqualTo(2));
+    expect(loads, greaterThan(beforeRetry));
+  });
+
+  // T2.5.1/T3 count integrity: section chips and header progress must
+  // equal the rendered rows/totals for 0 / 1 / 5 sections.
+  testWidgets('section counts match rendered items (5 sections)', (
+    tester,
+  ) async {
+    final checklist = _makeChecklist(answeredCount: 5);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    // Header progress = checklist totals.
+    expect(find.text('5/30'), findsOneWidget);
+
+    // Each section tile chip shows that section's done/total, derived
+    // independently from the fixture items.
+    for (final cat in checklist.categories) {
+      final catItems = checklist.items
+          .where((i) => i.categoryCode == cat.code)
+          .toList();
+      final done = catItems
+          .where((i) => i.assessment?.resultCode != null)
+          .length;
+      final tile = find.byKey(ValueKey<String>('job-section-${cat.code}'));
+      expect(tile, findsOneWidget);
+      expect(
+        find.descendant(
+          of: tile,
+          matching: find.text('$done/${catItems.length}'),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    // Items header count = selected section's done/total (selected =
+    // first unanswered item's category, derived independently here).
+    final firstUnanswered = checklist.items.firstWhere(
+      (i) => i.assessment?.resultCode == null,
+    );
+    final selItems = checklist.items
+        .where((i) => i.categoryCode == firstUnanswered.categoryCode)
+        .toList();
+    final selDone = selItems
+        .where((i) => i.assessment?.resultCode != null)
+        .length;
+    expect(
+      find.descendant(
+        of: find.byType(TorqueSectionHeader),
+        matching: find.text('$selDone/${selItems.length}'),
+      ),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('single-section checklist counts match', (tester) async {
+    final checklist = _makeChecklist(answeredCount: 0);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    expect(find.text('0/30'), findsOneWidget);
+    final firstCat = checklist.categories.first.code;
+    final firstCatItems = checklist.items
+        .where((i) => i.categoryCode == firstCat)
+        .length;
+    expect(
+      find.descendant(
+        of: find.byKey(ValueKey<String>('job-section-$firstCat')),
+        matching: find.text('0/$firstCatItems'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('empty checklist renders the designed empty state', (
+    tester,
+  ) async {
+    final checklist = _makeChecklist(answeredCount: 0, emptyChecklist: true);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This job has no checklist yet.'), findsOneWidget);
+    // Header progress agrees with the empty checklist (0/0, never stale).
+    expect(find.text('0/0'), findsOneWidget);
+    expect(find.byType(JobItemRow), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

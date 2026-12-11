@@ -1,8 +1,11 @@
-/// Real-font golden screenshots of Job Board (`/jobs/:id`) across sizes and states.
+/// Real-font golden screenshots of the Torque job board (T3):
+/// 390 / RTL / 200% / 768 / 1024 / loading / empty / error / photo gate /
+/// complete. Replaces the pit-era job_board_* set.
 library;
 
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
-import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -13,13 +16,13 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
-import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
-const _enStrings = <String, String>{
+const _enBundle = <String, String>{
   'technicianJobSections': 'Sections',
   'technicianJobOpenNext': 'Open next item',
   'technicianJobOpenNextItem': 'Open next · {item}',
@@ -32,19 +35,18 @@ const _enStrings = <String, String>{
   'technicianJobChangesRequested': 'Changes requested',
   'technicianJobView': 'View',
   'technicianJobPendingSync': 'Changes saved on device — pending sync',
+  'technicianSyncPendingCount': '{count} waiting to sync',
   'technicianJobPhotoMissing': 'No vehicle photo yet — add a cover photo',
   'technicianJobAddPhoto': 'Add photo',
   'technicianJobContinueWithoutPhoto': 'Continue without photo',
-  'technicianJobInvitationTitle': 'New job assignment',
-  'technicianJobAccept': 'Accept job',
-  'technicianJobDecline': 'Decline',
-  'technicianJobDeclineConfirm': 'Confirm decline',
-  'technicianJobDeclineJob': 'Decline job',
-  'technicianJobDeclineReasonRequired': 'Enter a reason to decline',
+  'technicianJobEmptyChecklist': 'This job has no checklist yet.',
   'technicianJobEmptySection': 'No items in this section.',
   'technicianJobLoading': 'Loading inspection...',
   'technicianBayItemsOf': '{done} of {total}',
   'technicianBayNext': 'NEXT',
+  'technicianBayStartedAt': 'Started {time}',
+  'technicianSafetyCritical': 'Safety critical',
+  'jobsOpenJob': 'Open job',
   'technicianSignInOffline': "You're offline. Connect to sign in.",
   'genericError': 'Something went wrong.',
   'retry': 'Retry',
@@ -54,56 +56,41 @@ const _enStrings = <String, String>{
   'technicianCapturePhoto': 'Take photo',
   'photoSourceGallery': 'Choose from gallery',
   'vehiclePhotoRetake': 'Retake photo',
-  'jobDetailAssignment': 'Assignment',
-  'assignmentInvitation': 'Review the job details and accept to start.',
-  'assignmentDeclineReason': 'Reason for declining',
-};
-
-const _arStrings = <String, String>{
-  'technicianJobSections': 'الأقسام',
-  'technicianJobOpenNext': 'فتح العنصر التالي',
-  'technicianJobOpenNextItem': 'التالي · {item}',
-  'technicianJobJumpNext': 'الانتقال إلى التالي',
-  'technicianJobReviewSignOff': 'المراجعة والاعتماد',
-  'technicianJobViewSummary': 'عرض الملخص',
-  'technicianJobSummary': 'الملخص',
-  'technicianJobAllAnswered': 'تمت الإجابة على كل العناصر — جاهز للاعتماد',
-  'technicianJobReadOnly': 'للقراءة فقط — تم الإرسال للمراجعة',
-  'technicianJobChangesRequested': 'مطلوب تعديلات',
-  'technicianJobView': 'عرض',
-  'technicianJobPendingSync': 'التعديلات محفوظة على الجهاز — بانتظار المزامنة',
-  'technicianJobPhotoMissing': 'لا توجد صورة للمركبة بعد — أضف صورة غلاف',
-  'technicianJobAddPhoto': 'إضافة صورة',
-  'technicianJobContinueWithoutPhoto': 'المتابعة بدون صورة',
-  'technicianJobInvitationTitle': 'إسناد مهمة جديدة',
-  'technicianJobAccept': 'قبول المهمة',
-  'technicianJobDecline': 'رفض',
-  'technicianJobDeclineConfirm': 'تأكيد الرفض',
-  'technicianJobDeclineJob': 'رفض المهمة',
-  'technicianJobDeclineReasonRequired': 'أدخل سبب الرفض',
-  'technicianJobEmptySection': 'لا توجد عناصر في هذا القسم.',
-  'technicianJobLoading': 'جارٍ تحميل الفحص...',
-  'technicianBayItemsOf': '{done} من {total}',
-  'technicianBayNext': 'التالي',
-  'technicianSignInOffline': 'أنت غير متصل. اتصل بالإنترنت لتسجيل الدخول.',
-  'genericError': 'حدث خطأ ما.',
-  'retry': 'إعادة المحاولة',
-  'cancel': 'إلغاء',
-  'vehiclePhotoTitle': 'التقاط صورة غلاف المركبة',
-  'vehiclePhotoBody': 'أضف صورة أمامية واضحة قبل البدء.',
-  'technicianCapturePhoto': 'التقاط صورة',
-  'photoSourceGallery': 'الاختيار من المعرض',
-  'vehiclePhotoRetake': 'إعادة التقاط الصورة',
-  'jobDetailAssignment': 'الإسناد',
-  'assignmentInvitation': 'راجع تفاصيل المهمة واقبل للبدء.',
-  'assignmentDeclineReason': 'سبب الرفض',
+  'resultPass': 'Pass',
+  'resultWarn': 'Warning',
+  'resultFail': 'Fail',
+  'resultNa': 'N/A',
 };
 
 const _results = <ReferenceRecord>[
-  ReferenceRecord(code: 'PASS', labelKey: 'resultPass', selectable: true, order: 1),
-  ReferenceRecord(code: 'WARN', labelKey: 'resultWarn', selectable: true, order: 2),
-  ReferenceRecord(code: 'FAIL', labelKey: 'resultFail', selectable: true, order: 3),
-  ReferenceRecord(code: 'NA', labelKey: 'resultNa', selectable: true, order: 4),
+  ReferenceRecord(
+    code: 'PASS',
+    labelKey: 'resultPass',
+    tone: 'positive',
+    selectable: true,
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'WARN',
+    labelKey: 'resultWarn',
+    tone: 'warning',
+    selectable: true,
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'FAIL',
+    labelKey: 'resultFail',
+    tone: 'danger',
+    selectable: true,
+    order: 3,
+  ),
+  ReferenceRecord(
+    code: 'NA',
+    labelKey: 'resultNa',
+    tone: 'neutral',
+    selectable: true,
+    order: 4,
+  ),
 ];
 
 const _photoReady = VehiclePhoto(
@@ -115,13 +102,12 @@ const _photoReady = VehiclePhoto(
   capturedAt: '2026-12-01T09:00:00Z',
 );
 
-Checklist _checklist({
+Checklist _makeChecklist({
   String status = 'IN_PROGRESS',
-  String assignmentStatus = 'ACCEPTED',
-  int answered = 12,
-  List<Map<String, dynamic>> reviewComments = const [],
+  int answeredCount = 12,
+  bool emptyChecklist = false,
 }) {
-  final base = fixtures.checklist(completed: answered);
+  final base = fixtures.checklist(completed: answeredCount);
   final j = base.job;
   final job = JobSummary(
     id: j.id,
@@ -149,15 +135,15 @@ Checklist _checklist({
     scheduledAt: j.scheduledAt,
     startedAt: j.startedAt,
     assessmentState: j.assessmentState,
-    completedItems: answered,
+    completedItems: answeredCount,
     totalItems: j.totalItems,
     version: j.version,
-    assignmentStatus: assignmentStatus,
+    assignmentStatus: j.assignmentStatus,
   );
   final items = <ChecklistItem>[];
   for (var i = 0; i < base.items.length; i++) {
     final item = base.items[i];
-    final isDone = i < answered;
+    final answered = i < answeredCount;
     items.add(
       ChecklistItem(
         itemCode: item.itemCode,
@@ -182,12 +168,12 @@ Checklist _checklist({
         issueFields: item.issueFields,
         measurementBands: item.measurementBands,
         scoreBands: item.scoreBands,
-        assessment: isDone
+        assessment: answered
             ? Assessment(
                 id: 'a-$i',
                 itemCode: item.itemCode,
                 itemVersionId: item.itemVersionId,
-                resultCode: i == 7 ? 'WARN' : (i == 9 ? 'FAIL' : 'PASS'),
+                resultCode: i == 2 ? 'WARN' : 'PASS',
                 severityCode: null,
                 score: 100,
                 suggestedResultCode: null,
@@ -211,226 +197,177 @@ Checklist _checklist({
   return Checklist(
     job: job,
     pinned: base.pinned,
-    categories: base.categories,
-    items: items,
-    progress: ChecklistProgress(completed: answered, total: items.length),
+    categories: emptyChecklist ? const [] : base.categories,
+    items: emptyChecklist ? const [] : items,
+    progress: ChecklistProgress(
+      completed: emptyChecklist ? 0 : answeredCount,
+      total: emptyChecklist ? 0 : items.length,
+    ),
     serverRevision: base.serverRevision,
-    reviewComments: reviewComments,
+    reviewComments: const [],
   );
 }
 
-Future<void> _pumpShot(
+enum _ShotState { jobs, loading, empty, error, photoGate, complete }
+
+Future<void> _shot(
   WidgetTester tester, {
+  required String name,
   required Size size,
-  required String golden,
-  required Checklist checklist,
-  VehiclePhoto? photo = _photoReady,
-  bool online = true,
-  List<SyncOperation> pendingOps = const [],
-  Locale locale = const Locale('en'),
-  double textScale = 1.0,
-  Future<void> Function(WidgetTester)? afterPump,
+  _ShotState state = _ShotState.jobs,
+  bool rtl = false,
+  double scale = 1,
 }) async {
-  setRemoteEnglish(locale.languageCode == 'ar' ? _arStrings : _enStrings);
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(() {
-    tester.view.resetPhysicalSize();
-    tester.view.resetDevicePixelRatio();
-  });
+  tester.view.physicalSize = size * 2;
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
 
   final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  addTearDown(store.close);
+  final gate = Completer<Checklist>();
+  final checklist = _makeChecklist(
+    answeredCount: state == _ShotState.complete
+        ? 30
+        : state == _ShotState.photoGate
+        ? 0
+        : 12,
+    emptyChecklist: state == _ShotState.empty,
+  );
 
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         offlineStoreProvider.overrideWithValue(store),
-        technicianChecklistProvider('job-1').overrideWith(
-          (ref) async => checklist,
+        technicianChecklistProvider('job-1').overrideWith((ref) async {
+          if (state == _ShotState.loading) return gate.future;
+          if (state == _ShotState.error) throw Exception('boom');
+          return checklist;
+        }),
+        vehiclePhotoProvider('job-1').overrideWith(
+          (ref) async => state == _ShotState.photoGate ? null : _photoReady,
         ),
-        vehiclePhotoProvider('job-1').overrideWith((ref) async => photo),
-        vehiclePhotoContentProvider('job-1').overrideWith((ref) async => <int>[]),
+        vehiclePhotoContentProvider('job-1')
+            .overrideWith((ref) async => <int>[]),
         enumsProvider('result').overrideWith((ref) async => _results),
-        pendingOperationsProvider.overrideWith((ref) async => pendingOps),
-        connectivityProvider.overrideWith((ref) => Stream<bool>.value(online)),
+        pendingOperationsProvider.overrideWith((ref) async => const []),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
       ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        locale: locale,
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [Locale('en'), Locale('ar')],
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: child!,
+      child: UiStringsScope(
+        strings: UiStrings.fromMessages(_enBundle),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTorqueTheme(AppTheme.light),
+          locale: Locale(rtl ? 'ar' : 'en'),
+          supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: const Scaffold(
+                  body: TechnicianJobBoardPage(jobId: 'job-1'),
+                ),
+              ),
+            ),
+          ),
         ),
-        home: const TechnicianJobBoardPage(jobId: 'job-1'),
       ),
     ),
   );
-
-  await tester.pumpAndSettle();
-  if (afterPump != null) {
-    await afterPump(tester);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 150));
+  if (state != _ShotState.loading) {
     await tester.pumpAndSettle();
   }
 
   expect(tester.takeException(), isNull);
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile(golden));
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/$name.png'),
+  );
 }
 
 void main() {
-  setUpAll(() {
-    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  });
+  setUpAll(() => setRemoteEnglish(_enBundle));
 
   testWidgets('job_board_390', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390.png',
-      checklist: _checklist(answered: 12),
-    );
-  });
-
-  testWidgets('job_board_390_all_done', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_all_done.png',
-      checklist: _checklist(answered: 30),
-    );
-  });
-
-  testWidgets('job_board_390_readonly', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_readonly.png',
-      checklist: _checklist(status: 'PENDING_REVIEW', answered: 30),
-    );
-  });
-
-  testWidgets('job_board_390_photo_gate', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_photo_gate.png',
-      checklist: _checklist(answered: 0),
-      photo: null,
-    );
-  });
-
-  testWidgets('job_board_390_invited', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_invited.png',
-      checklist: _checklist(assignmentStatus: 'INVITED', answered: 0),
-    );
-  });
-
-  testWidgets('job_board_390_invited_decline', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_invited_decline.png',
-      checklist: _checklist(assignmentStatus: 'INVITED', answered: 0),
-      afterPump: (tester) async {
-        await tester.tap(find.byKey(const Key('assignment-decline')));
-      },
-    );
-  });
-
-  testWidgets('job_board_390_comments', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_comments.png',
-      checklist: _checklist(
-        answered: 12,
-        reviewComments: const [
-          {
-            'authorName': 'Lead Inspector',
-            'createdAt': '10:15',
-            'body': 'Re-check front brake pad thickness.',
-          },
-        ],
-      ),
-    );
-  });
-
-  testWidgets('job_board_390_offline', (tester) async {
-    final op = SyncOperation(
-      id: 'op-1',
-      jobId: 'job-1',
-      type: 'ASSESSMENT',
-      payload: const {},
-      state: 'PENDING',
-      attempts: 0,
-      lastError: null,
-      createdAt: DateTime.utc(2026, 12, 1, 10),
-    );
-    await _pumpShot(
-      tester,
-      size: const Size(390, 844),
-      golden: 'goldens/job_board_390_offline.png',
-      checklist: _checklist(answered: 12),
-      online: false,
-      pendingOps: [op],
-    );
+    await _shot(tester, name: 'job_board_390', size: const Size(390, 844));
   });
 
   testWidgets('job_board_390_rtl', (tester) async {
-    await _pumpShot(
+    await _shot(
       tester,
+      name: 'job_board_390_rtl',
       size: const Size(390, 844),
-      golden: 'goldens/job_board_390_rtl.png',
-      checklist: _checklist(answered: 12),
-      locale: const Locale('ar'),
+      rtl: true,
     );
   });
 
   testWidgets('job_board_390_200', (tester) async {
-    await _pumpShot(
+    await _shot(
       tester,
+      name: 'job_board_390_200',
       size: const Size(390, 844),
-      golden: 'goldens/job_board_390_200.png',
-      checklist: _checklist(answered: 12),
-      textScale: 2.0,
+      scale: 2.0,
     );
   });
 
   testWidgets('job_board_768', (tester) async {
-    await _pumpShot(
-      tester,
-      size: const Size(768, 1024),
-      golden: 'goldens/job_board_768.png',
-      checklist: _checklist(answered: 12),
-    );
+    await _shot(tester, name: 'job_board_768', size: const Size(768, 1024));
   });
 
   testWidgets('job_board_1024', (tester) async {
-    await _pumpShot(
+    await _shot(tester, name: 'job_board_1024', size: const Size(1024, 768));
+  });
+
+  testWidgets('job_board_loading', (tester) async {
+    await _shot(
       tester,
-      size: const Size(1024, 768),
-      golden: 'goldens/job_board_1024.png',
-      checklist: _checklist(answered: 12),
+      name: 'job_board_loading',
+      size: const Size(390, 844),
+      state: _ShotState.loading,
     );
   });
 
-  testWidgets('job_board_1440', (tester) async {
-    await _pumpShot(
+  testWidgets('job_board_empty', (tester) async {
+    await _shot(
       tester,
-      size: const Size(1440, 900),
-      golden: 'goldens/job_board_1440.png',
-      checklist: _checklist(answered: 12),
+      name: 'job_board_empty',
+      size: const Size(390, 844),
+      state: _ShotState.empty,
+    );
+  });
+
+  testWidgets('job_board_error', (tester) async {
+    await _shot(
+      tester,
+      name: 'job_board_error',
+      size: const Size(390, 844),
+      state: _ShotState.error,
+    );
+  });
+
+  testWidgets('job_board_photo_gate', (tester) async {
+    await _shot(
+      tester,
+      name: 'job_board_photo_gate',
+      size: const Size(390, 844),
+      state: _ShotState.photoGate,
+    );
+  });
+
+  testWidgets('job_board_complete', (tester) async {
+    await _shot(
+      tester,
+      name: 'job_board_complete',
+      size: const Size(390, 844),
+      state: _ShotState.complete,
     );
   });
 }

@@ -223,10 +223,7 @@ class TorqueStatusChip extends StatelessWidget {
         TorquePalette.danger,
         TorquePalette.dangerSoft,
       ),
-      TorqueStatusTone.neutral => (
-        TorquePalette.muted,
-        TorquePalette.sunken,
-      ),
+      TorqueStatusTone.neutral => (TorquePalette.muted, TorquePalette.sunken),
     };
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -237,10 +234,21 @@ class TorqueStatusChip extends StatelessWidget {
         color: bg,
         borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
       ),
-      child: Text(
-        label,
-        style: type.meta.copyWith(color: fg, fontWeight: FontWeight.w600).tabular(),
-        maxLines: 1,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              label,
+              style: type.micro
+                  .copyWith(color: fg, fontWeight: FontWeight.w600)
+                  .tabular(),
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -271,7 +279,11 @@ class TorqueStat extends StatelessWidget {
         Text(
           value,
           style: type.section
-              .copyWith(fontSize: 20, height: 24 / 20, fontWeight: FontWeight.w700)
+              .copyWith(
+                fontSize: 20,
+                height: 24 / 20,
+                fontWeight: FontWeight.w700,
+              )
               .tabular(),
           maxLines: 1,
         ),

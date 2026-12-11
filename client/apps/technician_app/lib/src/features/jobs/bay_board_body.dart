@@ -169,23 +169,24 @@ class BayBoardBody extends StatelessWidget {
         ],
         if (nextUpCar != null) ...[
           const SizedBox(height: TorqueTokens.s20),
-          _SectionHeader(
+          TorqueSectionHeader(
             micro: _nextMicro(t, nextUpCar!.time),
             countText: bayJobsCountLabel(t, 1),
           ),
           const SizedBox(height: TorqueTokens.s12),
           TorqueSurface(
             padding: EdgeInsets.zero,
-            child: BayAgendaRow(
+            child: _bayAgendaRow(
+              context,
+              nextUpCar!,
+              () => onOpenJob(nextUpCar!.id),
               key: Key('bay_agenda_${nextUpCar!.id}'),
-              data: nextUpCar!,
-              onTap: () => onOpenJob(nextUpCar!.id),
             ),
           ),
         ],
         if (laterCars.isNotEmpty) ...[
           const SizedBox(height: TorqueTokens.s20),
-          _SectionHeader(
+          TorqueSectionHeader(
             title: laterTitle,
             countText: bayJobsCountLabel(t, laterCars.length),
           ),
@@ -204,10 +205,11 @@ class BayBoardBody extends StatelessWidget {
                       thickness: 1,
                       color: TorquePalette.border,
                     ),
-                  BayAgendaRow(
+                  _bayAgendaRow(
+                    context,
+                    visibleLater[i],
+                    () => onOpenJob(visibleLater[i].id),
                     key: Key('bay_agenda_${visibleLater[i].id}'),
-                    data: visibleLater[i],
-                    onTap: () => onOpenJob(visibleLater[i].id),
                   ),
                 ],
                 if (hiddenCount > 0)
@@ -230,7 +232,7 @@ class BayBoardBody extends StatelessWidget {
         ],
         if (doneCars.isNotEmpty && isDoneView) ...[
           const SizedBox(height: TorqueTokens.s20),
-          _SectionHeader(
+          TorqueSectionHeader(
             title: laterTitle,
             countText: bayJobsCountLabel(t, doneCars.length),
           ),
@@ -322,30 +324,43 @@ class BayBoardBody extends StatelessWidget {
       i == 0 || _hourOf(rows[i].time) != _hourOf(rows[i - 1].time);
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({this.title, this.micro, required this.countText});
-
-  final String? title;
-  final String? micro;
-  final String countText;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.torque.type;
-    return Row(
+/// Bay adapter onto the shared [TorqueAgendaRow]: time leading column,
+/// 52px vehicle image, plate+customer secondary, chip-over-chevron
+/// trailing column (72 wide).
+TorqueAgendaRow _bayAgendaRow(
+  BuildContext context,
+  BayCompactCarData data,
+  VoidCallback onTap, {
+  Key? key,
+}) {
+  return TorqueAgendaRow(
+    key: key,
+    leadingLabel: data.time,
+    image: const TorqueVehicleImage(size: 52),
+    title: data.vehicle,
+    secondary: Wrap(
+      spacing: TorqueTokens.s8,
+      runSpacing: TorqueTokens.s4,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Expanded(
-          child: Text(
-            micro ?? title ?? '',
-            style: micro != null ? type.eyebrow : type.section,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+        BayPlatePill(text: data.plate),
+        Text(
+          data.customer,
+          style: context.torque.type.meta.copyWith(color: TorquePalette.muted),
+          maxLines: 2,
         ),
-        Text(countText, style: type.meta.tabular()),
       ],
-    );
-  }
+    ),
+    trailing: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TorqueStatusChip(label: data.statusLabel, tone: data.statusTone),
+        const SizedBox(height: TorqueTokens.s4),
+        const Icon(Icons.chevron_right, size: 20, color: TorquePalette.muted),
+      ],
+    ),
+    onTap: onTap,
+  );
 }
 
 class _HourHeader extends StatelessWidget {

@@ -54,8 +54,6 @@ const Set<String> _oversizedAllowlist = <String>{
   'lib/src/features/inspection/assessment_screen.dart',
   'lib/src/features/inspection/evidence_upload_queue.dart',
   'lib/src/features/inspection/item_sheet_view.dart',
-  'lib/src/features/inspection/job_board_page.dart',
-  'lib/src/features/inspection/job_board_view.dart',
   'lib/src/features/inspection/photo_markup_page.dart',
   'lib/src/features/review/summary_page.dart',
   'lib/src/features/review/summary_view.dart',
@@ -112,8 +110,6 @@ const Set<String> _pitMigrationAllowlist = <String>{
   'lib/src/features/inspection/evidence_capture_sheet.dart',
   'lib/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart',
   'lib/src/features/inspection/item_sheet_view.dart',
-  'lib/src/features/inspection/job_board_page.dart',
-  'lib/src/features/inspection/job_board_view.dart',
   'lib/src/features/inspection/photo_markup_page.dart',
   'lib/src/features/inspection/vehicle_photo_gate.dart',
   'lib/src/features/profile/inbox_view.dart',
@@ -334,7 +330,7 @@ void main() {
     _checkRatchet('label/title/hint literals', lib, _labelHintAllowlist, (s) {
       return RegExp(r"(?:label|title|hint|hintText|labelText):\s*'[^']*'")
           .allMatches(s)
-          .where((m) => !m.group(0)!.contains(":'\$"))
+          .where((m) => !m.group(0)!.contains("'\$"))
           .length;
     });
   });

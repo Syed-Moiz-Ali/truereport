@@ -2945,6 +2945,9 @@ abstract final class TechnicianKeys {
   static const technicianJobDeclineConfirm = UiMessageKey.technician(
     'technicianJobDeclineConfirm',
   );
+  static const technicianJobEmptyChecklist = UiMessageKey.technician(
+    'technicianJobEmptyChecklist',
+  );
   static const technicianJobEmptySection = UiMessageKey.technician(
     'technicianJobEmptySection',
   );

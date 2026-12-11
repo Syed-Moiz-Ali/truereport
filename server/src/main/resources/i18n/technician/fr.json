@@ -1035,6 +1035,7 @@
   "technicianItemsCount" : "Postes {count}",
   "technicianJobCompleted" : "Inspection terminée",
   "technicianJobDetailsReady" : "Détails du travail prêt",
+  "technicianJobEmptyChecklist": "Ce travail n'a pas encore de liste de contrôle.",
   "technicianJobIntake" : "Emploi",
   "technicianJobListEmpty" : "Aucune inspection ne vous est attribuée.",
   "technicianJobQueue" : "Dossier d'inspection",

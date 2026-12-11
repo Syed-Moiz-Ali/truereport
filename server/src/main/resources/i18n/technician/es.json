@@ -13,6 +13,7 @@
   "technicianBayKpiOverdue": "Vencidos",
   "technicianBayMore": "+{count} más",
   "technicianBayStartedAt": "Iniciado {time}",
+  "technicianJobEmptyChecklist": "Este trabajo aún no tiene lista de verificación.",
   "twoFactorLabel" : "Código de autenticación",
   "verifyButton" : "Verificar",
   "languageEnglish" : "Inglés",
