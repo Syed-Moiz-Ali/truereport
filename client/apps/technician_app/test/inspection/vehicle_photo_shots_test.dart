@@ -1,7 +1,7 @@
 /// Real-font golden screenshots for J6c: Vehicle Cover Photo.
 /// - vehicle_photo_gate_390, _390_rtl, _390_200, _1440
 /// - vehicle_photo_sheet_390 (source-only capture sheet opened from gate)
-/// - vehicle_photo_banner_390 (JobBoardPage with missing-photo PitNote banner)
+/// - vehicle_photo_banner_390 (JobBoardPage with missing-photo Torque banner)
 /// - vehicle_photo_thumb_390 (JobBoardPage header with 44px cover thumbnail)
 library;
 
@@ -23,7 +23,7 @@ import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'support/item_sheet_fixture.dart';
 
@@ -148,23 +148,60 @@ Future<void> _pumpGate(
         ],
         supportedLocales: const [Locale('en'), Locale('ar')],
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-          ),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: Scaffold(
-          backgroundColor: PitColors.light.canvas,
+          backgroundColor: TorquePalette.canvas,
           body: SafeArea(
             child: Column(
               children: [
-                PitTopBar(
-                  title: 'Toyota Land Cruiser 2023',
-                  subtitle: 'JOB-1001',
-                  leading: PitIconButton(
-                    icon: Icons.arrow_back,
-                    tooltip: 'Back',
-                    onPressed: () {},
+                Container(
+                  decoration: const BoxDecoration(
+                    color: TorquePalette.surface,
+                    border: Border(
+                      bottom: BorderSide(color: TorquePalette.border),
+                    ),
+                  ),
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    TorqueTokens.s16,
+                    TorqueTokens.s12,
+                    TorqueTokens.s16,
+                    TorqueTokens.s12,
+                  ),
+                  child: Row(
+                    children: [
+                      TorqueIconButton(
+                        icon: Icons.arrow_back,
+                        tooltip: 'Back',
+                        onPressed: () {},
+                      ),
+                      const SizedBox(width: TorqueTokens.s8),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Toyota Land Cruiser 2023',
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              maxLines: 2,
+                            ),
+                            Text(
+                              'JOB-1001',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: TorquePalette.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -298,11 +335,7 @@ void main() {
   });
 
   testWidgets('vehicle_photo_gate_390_200', (tester) async {
-    await _pumpGate(
-      tester,
-      size: const Size(390, 844),
-      textScale: 2.0,
-    );
+    await _pumpGate(tester, size: const Size(390, 844), textScale: 2.0);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),

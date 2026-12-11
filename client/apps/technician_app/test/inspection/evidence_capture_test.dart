@@ -6,7 +6,6 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
-import 'package:technician_app/src/ui/pit.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 const _enBundle = <String, String>{
@@ -93,7 +92,7 @@ Future<void> _pumpLauncher(
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
-            child: PitButton(
+            child: TorqueButton(
               key: const Key('open-capture-sheet'),
               label: 'Open',
               onPressed: () async {

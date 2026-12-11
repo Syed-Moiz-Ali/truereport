@@ -9,7 +9,7 @@ import 'package:l10n/ui_strings.dart';
 import 'features/auth/signin/technician_sign_in_page.dart';
 import 'features/inspection/item_sheet_page.dart';
 import 'features/inspection/job_board_page.dart';
-import 'ui/pit_tokens.dart';
+import 'ui/torque/torque_tokens.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
 import 'package:technician_app/src/features/profile/notification_inbox_page.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
@@ -122,17 +122,17 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
             barrierDismissible: false,
             transitionDuration: reducedMotion
                 ? Duration.zero
-                : PitTokens.motionSlow,
+                : TorqueTokens.motionSlow,
             reverseTransitionDuration: reducedMotion
                 ? Duration.zero
-                : PitTokens.motionBase,
+                : TorqueTokens.motionBase,
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
               if (reducedMotion) return child;
               final curved = CurvedAnimation(
                 parent: animation,
-                curve: PitTokens.easeEnter,
-                reverseCurve: PitTokens.easeExit,
+                curve: TorqueTokens.easeEnter,
+                reverseCurve: TorqueTokens.easeExit,
               );
               return FadeTransition(
                 opacity: curved,

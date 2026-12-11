@@ -4,7 +4,7 @@ import 'package:technician_app/src/ui/torque/torque.dart';
 /// Torque sheet chrome for the item assessment (T4): scrim + bottom
 /// sheet (centered card >= 600), grabber, progress strip, eyebrow,
 /// title (max 2 lines) with optional safety badge, 48px close, sticky
-/// footer. Mirrors the legacy PitDecisionSheet behaviour (scrim tap
+/// footer. Mirrors the legacy decision-sheet behaviour (scrim tap
 /// closes, body taps swallowed, keyboard inset resizes).
 class ItemSheetFrame extends StatelessWidget {
   const ItemSheetFrame({

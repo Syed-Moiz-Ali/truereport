@@ -44,8 +44,8 @@ fails on any drift between this table and `torque_palette.dart` /
    `CircularProgressIndicator`. (The two router-local pages in the no-touch
    router are grandfathered and allowlisted today; see AUDIT.)
 8. **No raw colours.** Tokens only (`Color(0x)` lives solely in
-   `torque_palette.dart` — plus the legacy holdout in `pit_tokens.dart`
-   while pit screens survive — `Colors.* = 0`).
+   `torque_palette.dart`; the legacy `pit_tokens.dart` holdout was
+   deleted with the pit kit in T8 — `Colors.* = 0`).
 9. **Every screen has:** loading, empty, error+retry, offline, RTL, and
    200%-text states — shot at 390, RTL, and 200% like the platform app.
 10. **No file over 400 lines.** A screen that needs more becomes a controller
@@ -126,15 +126,16 @@ they never ellipsize (platform rule carried over).
 - Controls: primary button height 56, pill (999) shape; icon buttons 48 min
   hit area with 24 icon; chips/pills height ≥ 32 but never the sole target
   for an action.
-- Bottom action bar (primary): full-width or end-aligned pill, 16 px above
-  safe-area inset; content bottom padding reserves its height + 16.
+- Bottom action bar (primary): end-aligned pill, full-width up to the
+  360 px page-level cap (QA item 11), 16 px above safe-area inset;
+  content bottom padding reserves its height + 16.
 - Elevation: `lift1` on cards over content, `lift2` on dialogs/menus;
   separation otherwise = hairline + surface contrast only.
 
 ## Motion
 
-Existing PitTokens motion names are kept: fast 120 ms, base 200 ms,
-slow 320 ms; enter ease-out cubic, exit ease-in. Respect
+Motion tokens (`TorqueTokens`, formerly aliased by PitTokens): fast
+120 ms, base 200 ms, slow 320 ms; enter ease-out cubic, exit ease-in. Respect
 `MediaQuery.disableAnimationsOf` (zero-duration). No spinners-as-chrome:
 loading = skeleton blocks (sunken, pulse at base duration) or a determinate
 progress instrument (count x of y, tabular).
@@ -155,6 +156,15 @@ progress instrument (count x of y, tabular).
 
 Disabled: ink at 38% on sunken, no ripple colour change. Focus: 2 px accent
 ring, 2 px offset. Pressed: sunken wash, no scale animation on rows.
+- **Modals:** one entry point (`showTorqueModal`) — centred dialog at
+  ≥600 px, bottom sheet below. Dialogs are for decisions/confirmations;
+  sheets for pickers. An action is only ever offered when the engine
+  behind it really performs it (see conflict semantics below).
+- **Timestamps:** absolute localized date/time from the served instant
+  (Dubai wall-clock semantics in `shared/technician_intl.dart`). Nothing
+  renders "now-relative" buckets from the device clock except through an
+  injected-clock helper — run-date-dependent labels drift goldens and
+  mislead in the bay. Dates never render raw ISO strings.
 
 ## Enterprise layer (T2.5)
 
@@ -210,6 +220,15 @@ agenda rows. When no photo is served, a branded placeholder (sunken surface
 - Empty states are designed: glyph + one-line cause + one action — never
   blank canvas, and the shift header/KPIs stay visible with real zeroes.
 - One primary per screen, in the thumb zone (bottom third).
+- **Score/grade:** one `ScoreGradeBlock` everywhere a score appears —
+  served score and grade verbatim (tabular), "GRADE" eyebrow, muted
+  "Not graded" chip and no number when ungraded. Never compute a grade
+  or derive a band client-side.
+- **Conflicts resolve for real:** "Use server" adopts the served
+  payload locally (assessment + cached item, queued op dropped);
+  "Keep mine" re-queues the local payload on the server assessment's
+  version as the new base. The diff shows parsed field labels/values,
+  never raw JSON, payload keys, or internal ids.
 
 ### Design QA checklist (per screen, before its wave closes)
 

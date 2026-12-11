@@ -8,10 +8,11 @@ import 'package:technician_app/src/features/inspection/evidence_capture_sheet.da
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 /// Full-surface cover-photo prompt, and the small affordances used once a
-/// photo already exists.
+/// photo already exists. (Torque rebuild, T8 — behaviour and keys
+/// preserved from the Pit version.)
 class VehiclePhotoGate extends ConsumerStatefulWidget {
   const VehiclePhotoGate({
     required this.jobId,
@@ -24,7 +25,8 @@ class VehiclePhotoGate extends ConsumerStatefulWidget {
   final String jobId;
   final VoidCallback onDone;
 
-  /// Shown only after an upload failure; null hides the escape hatch.
+  /// Escape hatch shown whenever the caller provides it (the job
+  /// board always offers it); null hides it.
   final VoidCallback? onContinueWithoutPhoto;
 
   /// Served `evidence-type` reference records used by the capture sheet.
@@ -159,95 +161,148 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final pit = context.pit;
-    return SingleChildScrollView(
+    final type = context.torque.type;
+    return Column(
       key: const Key('vehicle-photo-gate'),
-      padding: EdgeInsetsDirectional.all(pit.space.s16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: PitTokens.widthForm),
-          child: PitCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: pit.colors.surfaceMuted,
-                      borderRadius: BorderRadius.circular(pit.radius.card),
-                      border: Border.all(color: pit.colors.border),
-                    ),
-                    child: Icon(
-                      Icons.photo_camera_front_outlined,
-                      size: 32,
-                      color: pit.colors.ink2,
-                    ),
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(TorqueTokens.s16),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: TorqueSurface(
+                  padding: const EdgeInsets.all(TorqueTokens.s20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: TorquePalette.sunken,
+                            borderRadius: BorderRadius.circular(
+                              TorqueTokens.radiusCard,
+                            ),
+                            border: Border.all(color: TorquePalette.border),
+                          ),
+                          child: const Icon(
+                            Icons.photo_camera_front_outlined,
+                            size: 32,
+                            color: TorquePalette.muted,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: TorqueTokens.s16),
+                      Text(
+                        t(TechnicianKeys.vehiclePhotoTitle),
+                        textAlign: TextAlign.center,
+                        style: type.page,
+                      ),
+                      const SizedBox(height: TorqueTokens.s8),
+                      Text(
+                        t(TechnicianKeys.vehiclePhotoBody),
+                        textAlign: TextAlign.center,
+                        style: type.body.copyWith(color: TorquePalette.muted),
+                      ),
+                      if (_busy) ...[
+                        const SizedBox(height: TorqueTokens.s20),
+                        Text(
+                          t(TechnicianKeys.vehiclePhotoUploading),
+                          style: type.meta.copyWith(color: TorquePalette.muted),
+                        ),
+                        const SizedBox(height: TorqueTokens.s8),
+                        TorqueProgress(value: _progress ?? 0),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: TorqueTokens.s16),
+                        TorqueBanner(
+                          tone: TorqueBannerTone.danger,
+                          icon: Icons.error_outline,
+                          message: _error!,
+                        ),
+                        const SizedBox(height: TorqueTokens.s12),
+                        if (_pending != null)
+                          Align(
+                            alignment: Alignment.center,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: TorqueButton(
+                                key: const Key('vehicle-photo-retry'),
+                                label: t(TechnicianKeys.technicianRetryUpload),
+                                icon: Icons.refresh,
+                                variant: TorqueButtonVariant.tonal,
+                                expand: true,
+                                onPressed: _busy
+                                    ? null
+                                    : () => _upload(_pending!),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
                   ),
                 ),
-                SizedBox(height: pit.space.s16),
-                Text(
-                  t(TechnicianKeys.vehiclePhotoTitle),
-                  textAlign: TextAlign.center,
-                  style: pit.type.page,
-                ),
-                SizedBox(height: pit.space.s8),
-                Text(
-                  t(TechnicianKeys.vehiclePhotoBody),
-                  textAlign: TextAlign.center,
-                  style: pit.type.bodySm.copyWith(color: pit.colors.ink2),
-                ),
-                SizedBox(height: pit.space.s20),
-                PitButton(
-                  key: const Key('vehicle-photo-add'),
-                  label: t(TechnicianKeys.technicianJobAddPhoto),
-                  icon: Icons.add_a_photo_outlined,
-                  expand: true,
-                  onPressed: _busy ? null : _openCaptureSheet,
+              ),
+            ),
+          ),
+        ),
+        // Pinned thumb-zone actions (capped at 360, DESIGN QA11).
+        Container(
+          decoration: const BoxDecoration(
+            color: TorquePalette.surface,
+            border: Border(top: BorderSide(color: TorquePalette.border)),
+          ),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            TorqueTokens.s16,
+            TorqueTokens.s8,
+            TorqueTokens.s16,
+            TorqueTokens.s8,
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.center,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 360),
+                    child: TorqueButton(
+                      key: const Key('vehicle-photo-add'),
+                      label: t(TechnicianKeys.technicianJobAddPhoto),
+                      icon: Icons.add_a_photo_outlined,
+                      expand: true,
+                      onPressed: _busy ? null : _openCaptureSheet,
+                    ),
+                  ),
                 ),
                 if (widget.onContinueWithoutPhoto != null) ...[
-                  SizedBox(height: pit.space.s12),
-                  PitButton(
-                    key: const Key('vehicle-photo-continue'),
-                    label: t(TechnicianKeys.technicianJobContinueWithoutPhoto),
-                    variant: PitButtonVariant.text,
-                    expand: true,
-                    onPressed: _busy ? null : widget.onContinueWithoutPhoto,
-                  ),
-                ],
-                if (_busy) ...[
-                  SizedBox(height: pit.space.s16),
-                  PitProgress(
-                    value: _progress ?? 0,
-                    label: t(TechnicianKeys.vehiclePhotoUploading),
-                    height: 6,
-                  ),
-                ],
-                if (_error != null) ...[
-                  SizedBox(height: pit.space.s16),
-                  PitNote(
-                    tone: PitTone.danger,
-                    icon: Icons.error_outline,
-                    message: _error!,
-                  ),
-                  SizedBox(height: pit.space.s12),
-                  if (_pending != null)
-                    PitButton(
-                      key: const Key('vehicle-photo-retry'),
-                      label: t(TechnicianKeys.technicianRetryUpload),
-                      icon: Icons.refresh,
-                      variant: PitButtonVariant.tonal,
-                      expand: true,
-                      onPressed: _busy ? null : () => _upload(_pending!),
+                  const SizedBox(height: TorqueTokens.s8),
+                  Align(
+                    alignment: Alignment.center,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: TorqueButton(
+                        key: const Key('vehicle-photo-continue'),
+                        label: t(
+                          TechnicianKeys.technicianJobContinueWithoutPhoto,
+                        ),
+                        variant: TorqueButtonVariant.text,
+                        expand: true,
+                        onPressed: _busy ? null : widget.onContinueWithoutPhoto,
+                      ),
                     ),
+                  ),
                 ],
               ],
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

@@ -407,3 +407,29 @@ single injected-clock helper. Tap marks read and opens nothing
 unread and loops the existing per-item `markRead` (no bulk endpoint
 exists in the client API); load-more is scroll-triggered with a
 skeleton footer and an error retry row.
+
+## T8 addendum (final sweep: last Pit screens, pit kit deleted, handover)
+
+Ratchets before → after T8 (guard-enforced):
+
+| Ratchet | T7 | T8 |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 8 | **4** (only models/store/API/queue logic files remain; the 4 pit kit files left with the deletion) |
+| Features importing `pit_*` (migration allowlist) | 2 | **0** (allowlist empty; `vehicle_photo_gate` + `assignment_invitation` rebuilt in Torque) |
+| Raw `Color(0x)` outside palette | 0 (+19 frozen in `pit_tokens.dart`) | **0** (holdout deleted with the kit; `torque_palette.dart` is the only hex source) |
+| `Colors.*` / CPI | 0 / 0 | unchanged |
+
+`vehicle_photo_gate.dart` and `assignment_invitation.dart` were the
+last Pit screens; both are rebuilt in Torque with behaviour, keys,
+and flows preserved (capture→upload→complete with progress/retry;
+accept/decline with reason-required sheet). The router's single
+deliberate edit swaps `PitTokens` motion refs for `TorqueTokens`
+(values were already aliased to Torque, so transitions are
+identical). Deleted with the kit: preview harness
+(`test/preview/`), baseline shots (`test/baseline/` — photo-markup
+duplicated by the T4b shots, 404 page is router-local), the KILL-
+flagged audit tests (`j10_audit_matrix_test`, `signin_audit_test`),
+and every orphan screenshot/golden found by the T8 cross-check
+(115 PNGs remain, all referenced; `test/**/failures/` ignored and
+empty on disk). Final state: 0 pit imports anywhere, oversized
+allowlist = 4 logic files, suite green with reproducible goldens.

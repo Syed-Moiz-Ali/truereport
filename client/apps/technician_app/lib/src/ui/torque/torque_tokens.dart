@@ -130,7 +130,7 @@ extension TorqueTabular on TextStyle {
 
 /// Theme extension carrying Torque tokens on the ambient [ThemeData].
 /// Screens read `context.torque`; unregistered themes fall back to a
-/// derived instance (same pattern as PitTheme).
+/// derived instance.
 class TorqueTheme extends ThemeExtension<TorqueTheme> {
   const TorqueTheme({required this.type});
 

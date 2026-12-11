@@ -24,7 +24,7 @@ import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
@@ -380,9 +380,7 @@ void main() {
     expect(done, 1);
   });
 
-  testWidgets('upload progress uses PitProgress and failure supports retry', (
-    tester,
-  ) async {
+  testWidgets('upload progress and failure supports retry', (tester) async {
     final api = _FailingThenSucceedingApi();
     final capture = _StillCaptureService();
     var done = 0;
@@ -412,13 +410,13 @@ void main() {
     await tester.tap(find.byKey(const Key('evidence-capture-camera')));
     await tester.pump();
 
-    expect(find.byType(PitProgress), findsOneWidget);
+    expect(find.byType(TorqueProgress), findsOneWidget);
     expect(find.text('Uploading…'), findsOneWidget);
 
     api.uploadGate.completeError(Exception('offline'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PitNote), findsOneWidget);
+    expect(find.byType(TorqueBanner), findsOneWidget);
     final retry = find.byKey(const Key('vehicle-photo-retry'));
     expect(retry, findsOneWidget);
     expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));

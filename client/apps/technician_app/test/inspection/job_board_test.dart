@@ -25,7 +25,6 @@ import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import '../support/fixtures.dart' as fixtures;
@@ -484,7 +483,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('assignment-decline')));
     await tester.pumpAndSettle();
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
+    expect(find.byKey(const Key('assignment-decline-reason')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('assignment-decline-confirm')));
     await tester.pumpAndSettle();

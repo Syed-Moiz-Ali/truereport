@@ -25,7 +25,7 @@ import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'support/item_sheet_fixture.dart';
 
@@ -245,7 +245,7 @@ Future<void> _pumpCaptureShot(
       ),
       home: Builder(
         builder: (context) => Scaffold(
-          backgroundColor: context.pit.colors.canvas,
+          backgroundColor: TorquePalette.canvas,
           body: EvidenceCaptureSheet(
             evidenceTypes: _types,
             evidenceType: evidenceType,
@@ -288,7 +288,7 @@ Future<void> _pumpStripShot(
       ],
       home: Builder(
         builder: (context) => Scaffold(
-          backgroundColor: context.pit.colors.surface,
+          backgroundColor: TorquePalette.card,
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: child,

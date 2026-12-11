@@ -49,16 +49,13 @@ void _checkRatchet(
   );
 }
 
-/// Files over the 400-line cap at T0 freeze (must only shrink).
+/// Files over the 400-line cap. UI files must stay under 400; these
+/// four are models/store/API/queue logic outside this rebuild (T8).
 const Set<String> _oversizedAllowlist = <String>{
   'lib/src/features/inspection/evidence_upload_queue.dart',
   'lib/src/inspection_models.dart',
   'lib/src/offline/offline_store.dart',
   'lib/src/technician_api.dart',
-  'lib/src/ui/pit_board.dart',
-  'lib/src/ui/pit_controls.dart',
-  'lib/src/ui/pit_feedback.dart',
-  'lib/src/ui/pit_surfaces.dart',
 };
 
 /// torque_palette.dart is the single hex source (T1); exempt from counts.
@@ -86,13 +83,9 @@ const Map<String, int> _labelHintAllowlist = <String, int>{
   'lib/src/technician_router.dart': 1,
 };
 
-/// Feature files still importing the pit kit at T1 freeze. Each Torque
-/// wave removes its screens from this set; the exact-set assertion in the
-/// migration test makes the list shrink-only.
-const Set<String> _pitMigrationAllowlist = <String>{
-  'lib/src/features/inspection/assignment_invitation.dart',
-  'lib/src/features/inspection/vehicle_photo_gate.dart',
-};
+/// Feature files importing the pit kit. The kit was deleted in T8;
+/// the set is empty and stays a guard so any new pit import fails.
+const Set<String> _pitMigrationAllowlist = <String>{};
 
 void main() {
   final lib = _readSources('lib');
@@ -117,11 +110,9 @@ void main() {
 
   test('raw Color(0x...) never exceeds the allowlist (palette exempt)', () {
     // torque_palette.dart is the single hex source (exempt, unlimited);
-    // pit_tokens.dart is the legacy holdout frozen at 19 (T1.1) and only
-    // shrinks as pit screens die. Everything else shares the 2-hex budget.
-    final withoutPalette = Map<String, String>.from(lib)
-      ..remove(_paletteFile)
-      ..remove('lib/src/ui/pit_tokens.dart');
+    // everything else must be zero (the pit_tokens holdout was deleted
+    // with the pit kit in T8).
+    final withoutPalette = Map<String, String>.from(lib)..remove(_paletteFile);
     _checkRatchet('Color(0x', withoutPalette, _rawHexAllowlist, (s) {
       return RegExp(r'Color\(0x').allMatches(s).length;
     });
@@ -130,14 +121,6 @@ void main() {
       (sum, s) => sum + RegExp(r'Color\(0x').allMatches(s).length,
     );
     expect(total, lessThanOrEqualTo(_rawHexTotalAllowlist));
-    final pitHex = RegExp(r'Color\(0x')
-        .allMatches(lib['lib/src/ui/pit_tokens.dart'] ?? '')
-        .length;
-    expect(
-      pitHex,
-      lessThanOrEqualTo(19),
-      reason: 'pit_tokens legacy hex grew to $pitHex (frozen at 19, T1.1)',
-    );
   });
 
   test('Colors.* never exceeds the allowlist', () {

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:technician_app/src/ui/torque/torque_palette.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/jobs/bay_job_tile.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 /// Assignment acceptance / decline screen shown when a job is INVITED.
+/// (Torque rebuild, T8 — behaviour and keys preserved from the Pit
+/// version.)
 class AssignmentInvitation extends ConsumerStatefulWidget {
   const AssignmentInvitation({required this.job, super.key});
 
@@ -54,17 +56,15 @@ class _AssignmentInvitationState extends ConsumerState<AssignmentInvitation> {
   void _openDeclineSheet() {
     final t = UiStrings.of(context);
     final api = ref.read(technicianApiProvider);
-    showModalBottomSheet<void>(
+    showTorqueModal<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: TorquePalette.transparent,
       builder: (sheetContext) {
         var sheetBusy = false;
         String? fieldError;
         String? submitError;
         return StatefulBuilder(
           builder: (context, setSheetState) {
-            final pit = context.pit;
+            final type = context.torque.type;
             Future<void> submitDecline() async {
               final text = _reason.text.trim();
               if (text.isEmpty) {
@@ -103,41 +103,24 @@ class _AssignmentInvitationState extends ConsumerState<AssignmentInvitation> {
               }
             }
 
-            return PitDecisionSheet(
-              eyebrow: widget.job.reference,
-              title: t(TechnicianKeys.technicianJobDecline),
-              heightFactor: 0.55,
-              wrapContent: true,
-              onClose: sheetBusy
-                  ? () {}
-                  : () => Navigator.of(sheetContext).pop(),
-              footer: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  PitButton(
-                    key: const Key('assignment-decline-confirm'),
-                    label: t(TechnicianKeys.technicianJobDeclineJob),
-                    variant: PitButtonVariant.danger,
-                    expand: true,
-                    loading: sheetBusy,
-                    onPressed: sheetBusy ? null : submitDecline,
-                  ),
-                  SizedBox(height: pit.space.s8),
-                  PitButton(
-                    key: const Key('assignment-decline-cancel'),
-                    label: t(TechnicianKeys.cancel),
-                    variant: PitButtonVariant.text,
-                    expand: true,
-                    onPressed: sheetBusy
-                        ? null
-                        : () => Navigator.of(sheetContext).pop(),
-                  ),
-                ],
+            return Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                TorqueTokens.s20,
+                TorqueTokens.s20,
+                TorqueTokens.s20,
+                TorqueTokens.s12,
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Text(widget.job.reference, style: type.eyebrow),
+                  const SizedBox(height: TorqueTokens.s8),
+                  Text(
+                    t(TechnicianKeys.technicianJobDecline),
+                    style: type.section,
+                  ),
+                  const SizedBox(height: TorqueTokens.s12),
                   Directionality(
                     textDirection: TextDirection.ltr,
                     child: Text(
@@ -145,26 +128,56 @@ class _AssignmentInvitationState extends ConsumerState<AssignmentInvitation> {
                       textAlign: Directionality.of(context) == TextDirection.rtl
                           ? TextAlign.right
                           : TextAlign.left,
-                      style: pit.type.title,
+                      style: type.section,
                     ),
                   ),
-                  SizedBox(height: pit.space.s12),
-                  PitField(
+                  const SizedBox(height: TorqueTokens.s12),
+                  TorqueField(
                     key: const Key('assignment-decline-reason'),
                     label: t(TechnicianKeys.assignmentDeclineReason),
                     controller: _reason,
-                    maxLength: 255,
                     enabled: !sheetBusy,
-                    error: fieldError,
+                    errorText: fieldError,
                   ),
                   if (submitError != null) ...[
-                    SizedBox(height: pit.space.s12),
-                    PitNote(
-                      tone: PitTone.danger,
+                    const SizedBox(height: TorqueTokens.s12),
+                    TorqueBanner(
+                      tone: TorqueBannerTone.danger,
                       icon: Icons.error_outline,
                       message: submitError!,
                     ),
                   ],
+                  const SizedBox(height: TorqueTokens.s20),
+                  Align(
+                    alignment: Alignment.center,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: TorqueButton(
+                        key: const Key('assignment-decline-confirm'),
+                        label: t(TechnicianKeys.technicianJobDeclineJob),
+                        variant: TorqueButtonVariant.danger,
+                        expand: true,
+                        loading: sheetBusy,
+                        onPressed: sheetBusy ? null : submitDecline,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: TorqueTokens.s8),
+                  Align(
+                    alignment: Alignment.center,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 360),
+                      child: TorqueButton(
+                        key: const Key('assignment-decline-cancel'),
+                        label: t(TechnicianKeys.cancel),
+                        variant: TorqueButtonVariant.text,
+                        expand: true,
+                        onPressed: sheetBusy
+                            ? null
+                            : () => Navigator.of(sheetContext).pop(),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             );
@@ -177,7 +190,8 @@ class _AssignmentInvitationState extends ConsumerState<AssignmentInvitation> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final pit = context.pit;
+    final type = context.torque.type;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     final job = widget.job;
     final vehicle = queueVehicleLabel(job);
     final plate = (job.vehiclePlate ?? '').trim();
@@ -187,89 +201,128 @@ class _AssignmentInvitationState extends ConsumerState<AssignmentInvitation> {
     ].join(' · ');
 
     return Scaffold(
-      backgroundColor: pit.colors.canvas,
+      backgroundColor: TorquePalette.canvas,
       body: SafeArea(
         child: Column(
           children: [
-            PitTopBar(
-              title: t(TechnicianKeys.technicianJobInvitationTitle),
-              leading: PitIconButton(
-                icon: Icons.arrow_back,
-                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                onPressed: () => Navigator.of(context).pop(),
+            Container(
+              decoration: const BoxDecoration(
+                color: TorquePalette.surface,
+                border: Border(bottom: BorderSide(color: TorquePalette.border)),
+              ),
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                TorqueTokens.s16,
+                TorqueTokens.s12,
+                TorqueTokens.s16,
+                TorqueTokens.s12,
+              ),
+              child: Row(
+                children: [
+                  TorqueIconButton(
+                    icon: rtl ? Icons.arrow_forward : Icons.arrow_back,
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  const SizedBox(width: TorqueTokens.s8),
+                  Expanded(
+                    child: Text(
+                      t(TechnicianKeys.technicianJobInvitationTitle),
+                      style: type.section,
+                      maxLines: 2,
+                    ),
+                  ),
+                ],
               ),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsetsDirectional.all(pit.space.s16),
+                padding: const EdgeInsetsDirectional.all(TorqueTokens.s16),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: PitTokens.widthForm,
-                    ),
-                    child: PitCard(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: TorqueSurface(
+                      padding: const EdgeInsets.all(TorqueTokens.s20),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             t(TechnicianKeys.jobDetailAssignment),
-                            style: pit.type.eyebrow,
+                            style: type.eyebrow,
                           ),
-                          SizedBox(height: pit.space.s8),
+                          const SizedBox(height: TorqueTokens.s8),
                           Directionality(
                             textDirection: TextDirection.ltr,
                             child: Text(
                               vehicle,
-                              textAlign:
-                                  Directionality.of(context) == TextDirection.rtl
-                                  ? TextAlign.right
-                                  : TextAlign.left,
-                              style: pit.type.page,
+                              textAlign: rtl ? TextAlign.right : TextAlign.left,
+                              style: type.page,
                             ),
                           ),
-                          SizedBox(height: pit.space.s8),
+                          const SizedBox(height: TorqueTokens.s8),
                           Wrap(
-                            spacing: pit.space.s8,
-                            runSpacing: pit.space.s8,
+                            spacing: TorqueTokens.s8,
+                            runSpacing: TorqueTokens.s8,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              if (plate.isNotEmpty) PitPlate(plate: plate),
+                              if (plate.isNotEmpty) BayPlatePill(text: plate),
                               if (meta.isNotEmpty)
-                                Text(meta, style: pit.type.meta),
+                                Text(
+                                  meta,
+                                  style: type.meta.copyWith(
+                                    color: TorquePalette.muted,
+                                  ),
+                                ),
                             ],
                           ),
-                          SizedBox(height: pit.space.s16),
-                          PitNote(
-                            tone: PitTone.info,
+                          const SizedBox(height: TorqueTokens.s16),
+                          TorqueBanner(
+                            tone: TorqueBannerTone.info,
                             icon: Icons.assignment_outlined,
                             message: t(TechnicianKeys.assignmentInvitation),
                           ),
                           if (_error != null) ...[
-                            SizedBox(height: pit.space.s12),
-                            PitNote(
-                              tone: PitTone.danger,
+                            const SizedBox(height: TorqueTokens.s12),
+                            TorqueBanner(
+                              tone: TorqueBannerTone.danger,
                               icon: Icons.error_outline,
                               message: _error!,
                             ),
                           ],
-                          SizedBox(height: pit.space.s20),
-                          PitButton(
-                            key: const Key('assignment-accept'),
-                            label: t(TechnicianKeys.technicianJobAccept),
-                            expand: true,
-                            loading: _busy,
-                            onPressed: _busy ? null : _accept,
+                          const SizedBox(height: TorqueTokens.s20),
+                          Align(
+                            alignment: Alignment.center,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: TorqueButton(
+                                key: const Key('assignment-accept'),
+                                label: t(TechnicianKeys.technicianJobAccept),
+                                expand: true,
+                                loading: _busy,
+                                onPressed: _busy ? null : _accept,
+                              ),
+                            ),
                           ),
-                          SizedBox(height: pit.space.s16),
-                          const PitDivider(),
-                          SizedBox(height: pit.space.s12),
-                          PitButton(
-                            key: const Key('assignment-decline'),
-                            label: t(TechnicianKeys.technicianJobDecline),
-                            variant: PitButtonVariant.dangerText,
-                            expand: true,
-                            onPressed: _busy ? null : _openDeclineSheet,
+                          const SizedBox(height: TorqueTokens.s16),
+                          const Divider(
+                            height: 1,
+                            thickness: 1,
+                            color: TorquePalette.border,
+                          ),
+                          const SizedBox(height: TorqueTokens.s12),
+                          Align(
+                            alignment: Alignment.center,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 360),
+                              child: TorqueButton(
+                                key: const Key('assignment-decline'),
+                                label: t(TechnicianKeys.technicianJobDecline),
+                                variant: TorqueButtonVariant.danger,
+                                expand: true,
+                                onPressed: _busy ? null : _openDeclineSheet,
+                              ),
+                            ),
                           ),
                         ],
                       ),

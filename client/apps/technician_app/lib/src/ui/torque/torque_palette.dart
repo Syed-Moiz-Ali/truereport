@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 /// Torque palette (docs/redesign/technician/DESIGN.md § Palette, re-frozen
 /// at T1.1) — the shared product-family values, identical to Platform
 /// Admin's PtPalette. This file is the ONLY place in lib/ allowed to
-/// contain raw hex besides the legacy holdout in ../pit_tokens.dart
-/// (which dies with the last pit screen).
+/// contain raw hex (the legacy pit_tokens holdout was deleted in T8).
 ///
 /// Accent rule: emerald is the primary action colour; amber (`warning`)
 /// is state only ("needs you"); green (`success`) only for done/approved;
