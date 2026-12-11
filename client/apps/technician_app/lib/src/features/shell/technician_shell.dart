@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
-import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
+
+import 'shell_sync_status.dart';
 
 /// Torque shell: two tabs (Bay, Profile) in an IndexedStack, signal-amber
 /// active state, and a persistent sync status slot fed by the real queue
@@ -31,7 +32,7 @@ class TechnicianShell extends ConsumerWidget {
       ],
     );
 
-    final status = _ShellSyncStatus.fromRef(ref);
+    final status = ShellSyncStatus.fromRef(ref);
     final wide = MediaQuery.sizeOf(context).width >= TorqueTokens.bpExpanded;
     if (wide) {
       return Scaffold(
@@ -47,47 +48,23 @@ class TechnicianShell extends ConsumerWidget {
     return Scaffold(
       backgroundColor: TorquePalette.canvas,
       body: body,
-      bottomNavigationBar: _TorqueDock(index: index, status: status),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!status.isEmpty) ShellSyncStatusStrip(status: status),
+          _TorqueDock(index: index),
+        ],
+      ),
     );
   }
 }
 
-/// Live sync state for the shell chrome, derived only from providers that
-/// exist today. `syncing` comes from pending operations carrying the
-/// SYNCING state; there is no separate isSyncing provider.
-class _ShellSyncStatus {
-  const _ShellSyncStatus({
-    required this.offline,
-    required this.syncing,
-    required this.queued,
-    required this.conflicts,
-  });
-
-  final bool offline;
-  final bool syncing;
-  final int queued;
-  final int conflicts;
-
-  bool get isEmpty => !offline && !syncing && queued == 0 && conflicts == 0;
-
-  factory _ShellSyncStatus.fromRef(WidgetRef ref) {
-    final queue = ref.watch(syncQueueStatusProvider).asData?.value;
-    final online = ref.watch(connectivityProvider).value ?? true;
-    final ops = ref.watch(pendingOperationsProvider).asData?.value;
-    return _ShellSyncStatus(
-      offline: !online,
-      syncing: ops?.any((op) => op.state == 'SYNCING') ?? false,
-      queued: (queue?.pending ?? 0) + (queue?.failed ?? 0),
-      conflicts: queue?.conflicts ?? 0,
-    );
-  }
-}
-
+/// Exactly two destinations (Bay, Profile); the sync readout lives in the
+/// strip above the dock, never inside it.
 class _TorqueDock extends StatelessWidget {
-  const _TorqueDock({required this.index, required this.status});
+  const _TorqueDock({required this.index});
 
   final int index;
-  final _ShellSyncStatus status;
 
   @override
   Widget build(BuildContext context) {
@@ -103,35 +80,29 @@ class _TorqueDock extends StatelessWidget {
         height: TorqueTokens.dockHeight,
         child: Row(
           children: [
-            _DockItem(
-              tabKey: const Key('shell-tab-bay'),
-              icon: Icons.garage_outlined,
-              activeIcon: Icons.garage,
-              label: t(TechnicianKeys.technicianBayTitle),
-              selected: index == 0,
-              onTap: () {
-                if (index != 0) context.go('/jobs');
-              },
-            ),
             Expanded(
-              child: Center(
-                child: status.isEmpty
-                    ? const SizedBox.shrink()
-                    : FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: _SyncStatusPill(status: status),
-                      ),
+              child: _DockItem(
+                tabKey: const Key('shell-tab-bay'),
+                icon: Icons.garage_outlined,
+                activeIcon: Icons.garage,
+                label: t(TechnicianKeys.technicianBayTitle),
+                selected: index == 0,
+                onTap: () {
+                  if (index != 0) context.go('/jobs');
+                },
               ),
             ),
-            _DockItem(
-              tabKey: const Key('shell-tab-profile'),
-              icon: Icons.person_outline,
-              activeIcon: Icons.person,
-              label: t(TechnicianKeys.technicianProfileTitle),
-              selected: index == 1,
-              onTap: () {
-                if (index != 1) context.go('/profile');
-              },
+            Expanded(
+              child: _DockItem(
+                tabKey: const Key('shell-tab-profile'),
+                icon: Icons.person_outline,
+                activeIcon: Icons.person,
+                label: t(TechnicianKeys.technicianProfileTitle),
+                selected: index == 1,
+                onTap: () {
+                  if (index != 1) context.go('/profile');
+                },
+              ),
             ),
           ],
         ),
@@ -160,45 +131,42 @@ class _DockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    final fg = selected ? TorquePalette.signalStrong : TorquePalette.ink2;
-    return SizedBox(
-      width: 96,
-      child: Semantics(
-        key: tabKey,
-        button: true,
-        selected: selected,
-        label: label,
-        child: Material(
-          color: TorquePalette.transparent,
-          child: InkWell(
-            onTap: onTap,
-            child: SizedBox(
-              height: TorqueTokens.dockHeight,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(selected ? activeIcon : icon, size: 24, color: fg),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    style: type.eyebrow.copyWith(color: fg),
-                    maxLines: 1,
-                  ),
-                  const SizedBox(height: 2),
-                  Container(
-                    width: 28,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? TorquePalette.signal
-                          : TorquePalette.transparent,
-                      borderRadius: BorderRadius.circular(
-                        TorqueTokens.radiusPill,
-                      ),
+    final fg = selected ? TorquePalette.accent : TorquePalette.muted;
+    return Semantics(
+      key: tabKey,
+      button: true,
+      selected: selected,
+      label: label,
+      child: Material(
+        color: TorquePalette.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: SizedBox(
+            height: TorqueTokens.dockHeight,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(selected ? activeIcon : icon, size: 24, color: fg),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: type.eyebrow.copyWith(color: fg),
+                  maxLines: 1,
+                ),
+                const SizedBox(height: 2),
+                Container(
+                  width: 28,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? TorquePalette.accent
+                        : TorquePalette.transparent,
+                    borderRadius: BorderRadius.circular(
+                      TorqueTokens.radiusPill,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -211,7 +179,7 @@ class _TorqueRail extends StatelessWidget {
   const _TorqueRail({required this.index, required this.status});
 
   final int index;
-  final _ShellSyncStatus status;
+  final ShellSyncStatus status;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +219,7 @@ class _TorqueRail extends StatelessWidget {
             if (!status.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(TorqueTokens.s8),
-                child: _SyncStatusPill(status: status),
+                child: ShellSyncStatusPill(status: status),
               ),
             const SizedBox(height: TorqueTokens.s16),
           ],
@@ -281,7 +249,7 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    final fg = selected ? TorquePalette.signalStrong : TorquePalette.ink2;
+    final fg = selected ? TorquePalette.accent : TorquePalette.muted;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: TorqueTokens.s8),
       child: Semantics(
@@ -291,7 +259,7 @@ class _RailItem extends StatelessWidget {
         label: label,
         child: Material(
           color: selected
-              ? TorquePalette.signalSoft
+              ? TorquePalette.accentSoft
               : TorquePalette.transparent,
           borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
           child: InkWell(
@@ -319,55 +287,3 @@ class _RailItem extends StatelessWidget {
   }
 }
 
-/// Sync status pill: conflicts (danger) outrank syncing, then offline,
-/// then queued count (signal). Tapping opens the sync screen.
-class _SyncStatusPill extends StatelessWidget {
-  const _SyncStatusPill({required this.status});
-
-  final _ShellSyncStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    final String label;
-    final TorquePillTone tone;
-    if (status.conflicts > 0) {
-      label = t(TechnicianKeys.technicianSyncConflictsCount, <String, Object?>{
-        'count': status.conflicts,
-      });
-      tone = TorquePillTone.danger;
-    } else if (status.syncing) {
-      label = t(TechnicianKeys.technicianSyncStateSyncing);
-      tone = TorquePillTone.signal;
-    } else if (status.offline) {
-      label = t(TechnicianKeys.technicianSyncOffline);
-      tone = TorquePillTone.signal;
-    } else {
-      label = t(TechnicianKeys.technicianSyncPendingCount, <String, Object?>{
-        'count': status.queued,
-      });
-      tone = TorquePillTone.signal;
-    }
-
-    return Semantics(
-      key: const Key('shell-sync-status'),
-      button: true,
-      label: t(TechnicianKeys.technicianSyncTitle),
-      child: Material(
-        color: TorquePalette.transparent,
-        child: InkWell(
-          onTap: () => context.push('/sync'),
-          borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
-          child: Container(
-            constraints: const BoxConstraints(
-              minHeight: TorqueTokens.minTapTarget,
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: TorqueTokens.s12),
-            alignment: Alignment.center,
-            child: TorquePill(label: label, tone: tone, showDot: false),
-          ),
-        ),
-      ),
-    );
-  }
-}

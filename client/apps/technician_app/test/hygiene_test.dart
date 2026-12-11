@@ -156,7 +156,12 @@ void main() {
   });
 
   test('raw Color(0x...) never exceeds the allowlist (palette exempt)', () {
-    final withoutPalette = Map<String, String>.from(lib)..remove(_paletteFile);
+    // torque_palette.dart is the single hex source (exempt, unlimited);
+    // pit_tokens.dart is the legacy holdout frozen at 19 (T1.1) and only
+    // shrinks as pit screens die. Everything else shares the 2-hex budget.
+    final withoutPalette = Map<String, String>.from(lib)
+      ..remove(_paletteFile)
+      ..remove('lib/src/ui/pit_tokens.dart');
     _checkRatchet('Color(0x', withoutPalette, _rawHexAllowlist, (s) {
       return RegExp(r'Color\(0x').allMatches(s).length;
     });
@@ -165,6 +170,14 @@ void main() {
       (sum, s) => sum + RegExp(r'Color\(0x').allMatches(s).length,
     );
     expect(total, lessThanOrEqualTo(_rawHexTotalAllowlist));
+    final pitHex = RegExp(r'Color\(0x')
+        .allMatches(lib['lib/src/ui/pit_tokens.dart'] ?? '')
+        .length;
+    expect(
+      pitHex,
+      lessThanOrEqualTo(19),
+      reason: 'pit_tokens legacy hex grew to $pitHex (frozen at 19, T1.1)',
+    );
   });
 
   test('Colors.* never exceeds the allowlist', () {

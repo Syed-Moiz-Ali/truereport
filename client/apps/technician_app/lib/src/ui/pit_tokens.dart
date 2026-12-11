@@ -3,46 +3,58 @@ import 'package:flutter/material.dart';
 import 'torque/torque_palette.dart';
 import 'torque/torque_tokens.dart';
 
-/// Compatibility aliases over the Torque kit (T1).
+/// Legacy pit token aliases (T1.1).
 ///
-/// The router (no-touch) reads [motionSlow]/[motionBase]/[easeEnter]/
-/// [easeExit] from here, and not-yet-rebuilt pit screens read the colour
-/// and size members. All values delegate to Torque tokens — this file
-/// contains no raw hex. Members die with their last pit consumer (T2+).
+/// Family values delegate to Torque; the hex literals below are the
+/// legacy holdout for not-yet-rebuilt pit screens (inverse/focus/scrim,
+/// neutral/info/critical status pairs, and the photo-markup dark island).
+/// This file counts as a designated legacy palette holder in the hygiene
+/// guard (frozen at 19 hexes) and dies with the last pit screen.
 final class PitTokens {
   const PitTokens._();
 
-  // Colours → TorquePalette (legacy accent/focus kept for pit screens:
-  // Torque primaries use signal amber, never legacyAccent).
+  // Colours → TorquePalette family values
   static const Color canvas = TorquePalette.canvas;
-  static const Color surface = TorquePalette.surface;
-  static const Color surfaceMuted = TorquePalette.surfaceMuted;
-  static const Color surfaceSunken = TorquePalette.surfaceSunken;
+  static const Color surface = TorquePalette.card;
+  static const Color surfaceMuted = TorquePalette.rail;
+  static const Color surfaceSunken = TorquePalette.sunken;
   static const Color border = TorquePalette.border;
-  static const Color borderStrong = TorquePalette.borderStrong;
+  static const Color borderStrong = TorquePalette.track;
   static const Color ink = TorquePalette.ink;
-  static const Color ink2 = TorquePalette.ink2;
-  static const Color ink3 = TorquePalette.ink3;
-  static const Color inverse = TorquePalette.inverse;
-  static const Color onInverse = TorquePalette.onInverse;
-  static const Color accent = TorquePalette.legacyAccent;
-  static const Color accentPressed = TorquePalette.legacyAccentPressed;
-  static const Color accentSubtle = TorquePalette.legacyAccentSubtle;
-  static const Color onAccent = TorquePalette.onSignal;
-  static const Color focus = TorquePalette.legacyFocus;
-  static const Color scrim = TorquePalette.scrim;
-  static const Color neutralFg = TorquePalette.neutralFg;
-  static const Color neutralBg = TorquePalette.neutralBg;
-  static const Color infoFg = TorquePalette.infoFg;
-  static const Color infoBg = TorquePalette.infoBg;
-  static const Color successFg = TorquePalette.done;
-  static const Color successBg = TorquePalette.doneSoft;
-  static const Color warningFg = TorquePalette.warningFg;
-  static const Color warningBg = TorquePalette.warningBg;
-  static const Color dangerFg = TorquePalette.dangerFg;
-  static const Color dangerBg = TorquePalette.dangerBg;
-  static const Color criticalFg = TorquePalette.criticalFg;
-  static const Color criticalBg = TorquePalette.criticalBg;
+  static const Color ink2 = TorquePalette.muted;
+  static const Color ink3 = TorquePalette.muted;
+  static const Color inverse = Color(0xFF1B1E18);
+  static const Color onInverse = Color(0xFFF7F6F1);
+  static const Color accent = TorquePalette.accent;
+  static const Color accentPressed = TorquePalette.accentHover;
+  static const Color accentSubtle = TorquePalette.accentSoft;
+  static const Color onAccent = TorquePalette.onAccent;
+  static const Color focus = Color(0xFF0B63CE);
+  static const Color scrim = Color(0x6614160F);
+  static const Color transparent = TorquePalette.transparent;
+  static const Color neutralFg = Color(0xFF3F4A54);
+  static const Color neutralBg = Color(0xFFEDF1F3);
+  static const Color infoFg = Color(0xFF1D5C8A);
+  static const Color infoBg = Color(0xFFE5F0F8);
+  static const Color successFg = TorquePalette.success;
+  static const Color successBg = TorquePalette.successSoft;
+  static const Color warningFg = TorquePalette.warning;
+  static const Color warningBg = TorquePalette.warningSoft;
+  static const Color dangerFg = TorquePalette.danger;
+  static const Color dangerBg = TorquePalette.dangerSoft;
+  static const Color criticalFg = Color(0xFF7F1D1D);
+  static const Color criticalBg = Color(0xFFF7DADA);
+
+  /// Legacy photo-lightbox dark island (dies with photo markup at T4).
+  static const Color fieldworkDarkCanvas = Color(0xFF0B0F14);
+  static const Color fieldworkDarkBar = Color(0xFF11161D);
+  static const Color fieldworkDarkElevated = Color(0x1FFFFFFF);
+  static const Color fieldworkDarkStroke = Color(0x29FFFFFF);
+  static const Color fieldworkDarkText = Color(0xFFFFFFFF);
+  static const Color fieldworkDarkTextMuted = Color(0xB3FFFFFF);
+  static const Color fieldworkDarkTextDisabled = Color(0x40FFFFFF);
+  static const Color fieldworkDarkFill = Color(0x29FFFFFF);
+  static const Color fieldworkDarkFillStrong = Color(0x3DFFFFFF);
 
   // Spacing → TorqueTokens
   static const double s4 = TorqueTokens.s4;

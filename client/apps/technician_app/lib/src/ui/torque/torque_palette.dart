@@ -1,79 +1,75 @@
 import 'package:flutter/material.dart';
 
-/// Torque palette (docs/redesign/technician/DESIGN.md) — the ONLY file in
-/// lib/ allowed to contain raw hex. One signal colour (amber = needs you),
-/// green = done/approved, red = destructive/blocked, everything else ink.
+/// Torque palette (docs/redesign/technician/DESIGN.md § Palette, re-frozen
+/// at T1.1) — the shared product-family values, identical to Platform
+/// Admin's PtPalette. This file is the ONLY place in lib/ allowed to
+/// contain raw hex besides the legacy holdout in ../pit_tokens.dart
+/// (which dies with the last pit screen).
 ///
-/// Neutral values carry the warm pit paper family forward so not-yet-
-/// rebuilt pit screens stay pixel-stable while they migrate (T2+).
-/// `legacy*` members exist only for the PitTokens compatibility aliases
-/// in ../pit_tokens.dart and die with the pit kit.
+/// Accent rule: emerald is the primary action colour; amber (`warning`)
+/// is state only ("needs you"); green (`success`) only for done/approved;
+/// red (`danger`) only for destructive/blocked.
+///
+/// Compat aliases (surface/ink2/signal/done/…) keep T1 Torque consumers
+/// compiling while screens migrate to family names.
 abstract final class TorquePalette {
-  // Surfaces
-  static const Color canvas = Color(0xFFF5F4EF);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceMuted = Color(0xFFFBFAF6);
-  static const Color surfaceSunken = Color(0xFFEFEEE7);
+  static const Color canvas = Color(0xFFF6F7F8);
+  static const Color card = Color(0xFFFFFFFF);
+  static const Color rail = Color(0xFFFBFCFC);
+  static const Color sunken = Color(0xFFF1F3F2);
+  static const Color track = Color(0xFFECEFEE);
+  static const Color border = Color(0xFFE7EAE9);
 
-  // Ink + borders
-  static const Color ink = Color(0xFF14160F);
-  static const Color ink2 = Color(0xFF565B52);
-  static const Color ink3 = Color(0xFF63685F);
-  static const Color border = Color(0xFFE3E1D8);
-  static const Color borderStrong = Color(0xFFCFCCC1);
-  static const Color inverse = Color(0xFF1B1E18);
-  static const Color onInverse = Color(0xFFF7F6F1);
+  static const Color ink = Color(0xFF171A18);
+  static const Color muted = Color(0xFF69706C);
 
-  // Signal (amber): needs you — pending, queued, conflict, required.
-  static const Color signal = Color(0xFFB45309);
-  static const Color signalStrong = Color(0xFF92400E);
-  static const Color signalSoft = Color(0xFFFBF0DC);
-  static const Color onSignal = Color(0xFFFFFFFF);
+  static const Color accent = Color(0xFF006C49);
+  static const Color accentHover = Color(0xFF00583C);
+  static const Color accentSoft = Color(0xFFE7F2EC);
+  static const Color onAccent = Color(0xFFFFFFFF);
 
-  // Done (green): completed, approved, synced.
-  static const Color done = Color(0xFF1F6B45);
-  static const Color doneSoft = Color(0xFFE6F3EC);
-  static const Color onDone = Color(0xFFFFFFFF);
+  static const Color success = Color(0xFF15803D);
+  static const Color successSoft = Color(0xFFE9F5EE);
+  static const Color warning = Color(0xFFB45309);
+  static const Color warningSoft = Color(0xFFFDF1E3);
+  static const Color danger = Color(0xFFB42318);
+  static const Color dangerSoft = Color(0xFFFDECEA);
 
-  // Danger (red): destructive or blocked only.
-  static const Color danger = Color(0xFFA3231F);
-  static const Color dangerSoft = Color(0xFFFBE9E7);
-  static const Color onDanger = Color(0xFFFFFFFF);
-  static const Color dangerFg = danger;
-  static const Color dangerBg = dangerSoft;
-
-  // Status pairs carried from pit (legacy screens until T2+).
-  static const Color neutralFg = Color(0xFF3F4A54);
-  static const Color neutralBg = Color(0xFFEDF1F3);
-  static const Color infoFg = Color(0xFF1D5C8A);
-  static const Color infoBg = Color(0xFFE5F0F8);
-  static const Color warningFg = Color(0xFF8A5A00);
-  static const Color warningBg = Color(0xFFFFF4D6);
-  static const Color criticalFg = Color(0xFF7F1D1D);
-  static const Color criticalBg = Color(0xFFF7DADA);
-
-  // Chrome
-  static const Color focus = signal;
-  static const Color scrim = Color(0x6614160F);
+  static const Color focus = accent;
+  static const Color primaryHighlight = Color(0x2EFFFFFF);
+  static const Color scrim = Color(0x5215181A);
   static const Color transparent = Color(0x00000000);
 
-  // Legacy pit accent (emerald) — only for PitTokens aliases; Torque
-  // primaries use `signal`, never these.
-  static const Color legacyAccent = Color(0xFF006C49);
-  static const Color legacyAccentPressed = Color(0xFF00553A);
-  static const Color legacyAccentSubtle = Color(0xFFE8F1EC);
-  static const Color legacyFocus = Color(0xFF0B63CE);
+  static const List<BoxShadow> lift1 = <BoxShadow>[
+    BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x14171A18)),
+    BoxShadow(offset: Offset(0, 8), blurRadius: 20, color: Color(0x14171A18)),
+  ];
 
-  /// Legacy dark island for photo markup (deleted pit_dark.dart, T1).
-  /// Torque is light-only; this exists solely so the not-yet-rebuilt
-  /// photo markup screen (T4) keeps compiling without raw hex.
-  static const Color fieldworkDarkCanvas = Color(0xFF0B0F14);
-  static const Color fieldworkDarkBar = Color(0xFF11161D);
-  static const Color fieldworkDarkElevated = Color(0x1FFFFFFF);
-  static const Color fieldworkDarkStroke = Color(0x29FFFFFF);
-  static const Color fieldworkDarkText = Color(0xFFFFFFFF);
-  static const Color fieldworkDarkTextMuted = Color(0xB3FFFFFF);
-  static const Color fieldworkDarkTextDisabled = Color(0x40FFFFFF);
-  static const Color fieldworkDarkFill = Color(0x29FFFFFF);
-  static const Color fieldworkDarkFillStrong = Color(0x3DFFFFFF);
+  static const List<BoxShadow> lift2 = <BoxShadow>[
+    BoxShadow(offset: Offset(0, 16), blurRadius: 40, color: Color(0x1A171A18)),
+  ];
+
+  static const LinearGradient heroGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[accent, accentHover],
+  );
+
+  // --- Compat aliases for T1 Torque consumers (family values) ---
+  static const Color surface = card;
+  static const Color surfaceMuted = rail;
+  static const Color surfaceSunken = sunken;
+  static const Color ink2 = muted;
+  static const Color ink3 = muted;
+  static const Color borderStrong = track;
+  static const Color signal = warning;
+  static const Color signalStrong = warning;
+  static const Color signalSoft = warningSoft;
+  static const Color onSignal = onAccent;
+  static const Color done = success;
+  static const Color doneSoft = successSoft;
+  static const Color onDone = onAccent;
+  static const Color onDanger = onAccent;
+  static const Color dangerFg = danger;
+  static const Color dangerBg = dangerSoft;
 }

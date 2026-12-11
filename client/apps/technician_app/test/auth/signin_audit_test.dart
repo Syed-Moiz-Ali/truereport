@@ -268,10 +268,10 @@ void main() {
 
       await _pump(tester, size: const Size(390, 844), scale: 2.0);
       final headline = tester.widget<Text>(
-        find.text('Every inspection, started right.'),
+        find.text('Every inspection starts right.'),
       );
       expect(headline.textScaler?.scale(30) ?? 60, lessThanOrEqualTo(40.0));
-      expect(find.text('Every inspection, started right.'), findsOneWidget);
+      expect(find.text('Every inspection starts right.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

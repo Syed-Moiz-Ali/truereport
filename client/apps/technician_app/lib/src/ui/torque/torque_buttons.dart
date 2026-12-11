@@ -70,21 +70,23 @@ class _TorqueButtonState extends State<TorqueButton>
     super.dispose();
   }
 
+  // Family variant colours (platform PtButton): primary = emerald,
+  // tonal = accentSoft wash, danger = soft red, ghost = outlined ink.
   (Color, Color, Color?) _colors() {
     return switch (widget.variant) {
       TorqueButtonVariant.primary => (
-        TorquePalette.signal,
-        TorquePalette.onSignal,
-        TorquePalette.signalStrong,
+        TorquePalette.accent,
+        TorquePalette.onAccent,
+        TorquePalette.accentHover,
       ),
       TorqueButtonVariant.danger => (
+        TorquePalette.dangerSoft,
         TorquePalette.danger,
-        TorquePalette.onDanger,
         null,
       ),
       TorqueButtonVariant.tonal => (
-        TorquePalette.surfaceSunken,
-        TorquePalette.ink,
+        TorquePalette.accentSoft,
+        TorquePalette.accent,
         null,
       ),
       TorqueButtonVariant.ghost => (
@@ -94,7 +96,7 @@ class _TorqueButtonState extends State<TorqueButton>
       ),
       TorqueButtonVariant.text => (
         TorquePalette.transparent,
-        TorquePalette.signalStrong,
+        TorquePalette.accent,
         null,
       ),
     };
@@ -113,7 +115,8 @@ class _TorqueButtonState extends State<TorqueButton>
         : fill;
     final effectiveFg = disabled && effectiveFill != TorquePalette.surfaceSunken
         ? fg.withValues(alpha: 0.75)
-        : (disabled ? TorquePalette.ink3 : fg);
+        : (disabled ? TorquePalette.muted : fg);
+    final isPrimary = widget.variant == TorqueButtonVariant.primary;
 
     final labelWidget = Row(
       mainAxisSize: MainAxisSize.min,
@@ -136,25 +139,43 @@ class _TorqueButtonState extends State<TorqueButton>
       ],
     );
 
+    // Family pill shape (999) with the platform emerald gradient primary
+    // and a 1px inner top highlight on the primary variant.
     final button = Material(
-      color: effectiveFill,
-      borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+      color: isPrimary ? TorquePalette.transparent : effectiveFill,
+      shape: StadiumBorder(
+        side: widget.variant == TorqueButtonVariant.ghost
+            ? const BorderSide(color: TorquePalette.border)
+            : BorderSide.none,
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: _enabled ? widget.onPressed : null,
         splashFactory: NoSplash.splashFactory,
         highlightColor: pressedFill?.withValues(alpha: 0.25),
-        borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+        customBorder: const StadiumBorder(),
         child: Container(
           height: TorqueTokens.controlHeight,
           padding: const EdgeInsets.symmetric(horizontal: TorqueTokens.s20),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+            gradient: isPrimary && !disabled
+                ? TorquePalette.heroGradient
+                : null,
+            borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
             border: Border.all(
               color: _focused ? TorquePalette.focus : TorquePalette.transparent,
               width: 2,
             ),
           ),
+          foregroundDecoration: isPrimary
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
+                  border: const Border(
+                    top: BorderSide(color: TorquePalette.primaryHighlight),
+                  ),
+                )
+              : null,
           child: labelWidget,
         ),
       ),

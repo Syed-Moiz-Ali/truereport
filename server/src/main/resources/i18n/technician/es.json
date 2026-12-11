@@ -1357,7 +1357,7 @@
   "technicianSaveSignature" : "Guardar la firma",
   "technicianSectionProgress" : "{done} de {total} en {section}",
   "technicianSignatureCaptured" : "Firma capturada",
-  "technicianSignInHeadline" : "Cada inspección, comenzó bien.",
+  "technicianSignInHeadline" : "Cada inspección empieza bien.",
   "technicianSignInSheetBody" : "Utilice la cuenta que creó su administrador de taller.",
   "technicianSignInSheetTitle" : "Signo técnico en",
   "technicianSignNow" : "Firma ahora",

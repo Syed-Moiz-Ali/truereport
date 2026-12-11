@@ -145,6 +145,12 @@ wired in `technician_providers.dart`. UI consumers today:
 Torque implication: every rebuilt screen gets its offline state (queued /
 syncing / conflict / offline) from these same providers; no new data paths.
 
+> T1.1 note: the palette was re-frozen to the shared family values
+> (DESIGN.md § Family freeze). `pit_tokens.dart` now holds the legacy
+> hexes pit screens still need (19, frozen in the hygiene guard) and dies
+> with the last pit screen; un-rebuilt pit screens shifted colour to the
+> family palette via the PitTokens aliases in T1.1 (goldens regenerated).
+
 ## Test inventory (56 dart files under test/ at T0 baseline)
 
 16 golden/shots suites: auth/signin, baseline/baseline,

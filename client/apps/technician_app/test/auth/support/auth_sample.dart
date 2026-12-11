@@ -118,7 +118,7 @@ FakeSignInController previewAuthController(PreviewAuthState state) {
 const _en = <String, String>{
   'appTitle': 'TrueReport',
   'roleTechnician': 'Technician',
-  'technicianSignInHeadline': 'Every inspection, started right.',
+  'technicianSignInHeadline': 'Every inspection starts right.',
   'technicianSignInTagline':
       'Sign in with the workshop account your admin created.',
   'technicianSignInSheetTitle': 'Technician sign in',

@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'torque_palette.dart';
@@ -15,12 +16,14 @@ abstract final class TorqueTokens {
   static const double s32 = 32;
   static const double s40 = 40;
 
-  // Radii
+  // Radii (family shape, DESIGN.md § Shape)
   static const double radiusPlate = 8;
   static const double radiusControl = 14;
-  static const double radiusCard = 16;
-  static const double radiusSheet = 24;
+  static const double radiusField = 14;
+  static const double radiusCard = 20;
+  static const double radiusLarge = 24;
   static const double radiusPill = 999;
+  static const double radiusSheet = 24;
 
   // Heights / targets
   static const double rowHeight = 60;
@@ -31,8 +34,9 @@ abstract final class TorqueTokens {
   static const double sheetGrabberWidth = 36;
   static const double sheetGrabberHeight = 4;
 
-  // Breakpoints: <600 sheet/dock layout, >=600 dialog, >=900 rail/split.
+  // Breakpoints
   static const double bpMedium = 600;
+  static const double bpTablet = 768;
   static const double bpExpanded = 900;
   static const double bpLarge = 1200;
 
@@ -48,56 +52,71 @@ abstract final class TorqueTokens {
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : token;
 }
 
-/// Torque type scale (DESIGN.md § type scale), derived from the ambient
-/// Material text style so the shipped faces apply. Numerals are tabular
-/// only where flagged: use [tabular] on counts/progress/measurements.
+/// Torque type scale — mirrors PtType exactly (DESIGN.md § Type scale),
+/// built on the same design_system text function (`Fx.text`) as the other
+/// apps. Numerals are tabular only where flagged: use [tabular] on counts,
+/// progress and measurements, or the `number`/`stat` roles.
 class TorqueType {
-  const TorqueType({
-    required this.display,
-    required this.title,
-    required this.section,
-    required this.body,
-    required this.bodySm,
-    required this.meta,
-    required this.eyebrow,
-    required this.button,
-  });
+  const TorqueType._();
 
-  final TextStyle display;
-  final TextStyle title;
-  final TextStyle section;
-  final TextStyle body;
-  final TextStyle bodySm;
-  final TextStyle meta;
-  final TextStyle eyebrow;
-  final TextStyle button;
-
-  factory TorqueType.fromBase(TextStyle base) {
-    TextStyle make(
-      double size,
-      double height,
-      FontWeight weight,
-      double tracking, {
-      Color color = TorquePalette.ink,
-    }) => base.copyWith(
-      fontSize: size,
-      height: height / size,
-      fontWeight: weight,
-      letterSpacing: tracking,
-      color: color,
-    );
-
-    return TorqueType(
-      display: make(28, 32, FontWeight.w800, -0.5),
-      title: make(20, 24, FontWeight.w800, -0.3),
-      section: make(16, 20, FontWeight.w700, -0.2),
-      body: make(15, 21, FontWeight.w500, -0.1),
-      bodySm: make(13, 18, FontWeight.w500, 0),
-      meta: make(13, 17, FontWeight.w500, 0, color: TorquePalette.ink2),
-      eyebrow: make(11, 14, FontWeight.w600, 0.4, color: TorquePalette.ink3),
-      button: make(16, 20, FontWeight.w700, -0.1),
-    );
+  TextStyle _base(
+    double size,
+    double lineHeight,
+    FontWeight weight, {
+    double tracking = 0,
+    Color color = TorquePalette.ink,
+    bool tabular = false,
+  }) {
+    final style = Fx.text(size, lineHeight, weight, tracking, color: color);
+    return tabular
+        ? style.copyWith(
+            fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+          )
+        : style;
   }
+
+  /// Display page title: 30/36 bold.
+  TextStyle get display => _base(30, 36, FontWeight.w700, tracking: -0.5);
+
+  /// Page title: 28/34 bold.
+  TextStyle get page => _base(28, 34, FontWeight.w700, tracking: -0.4);
+
+  /// Back-compat alias for [page] (T1 consumers).
+  TextStyle get title => page;
+
+  /// Section title: 18/24 semibold.
+  TextStyle get section => _base(18, 24, FontWeight.w600, tracking: -0.2);
+
+  /// Card title: 15/21 semibold.
+  TextStyle get cardTitle => _base(15, 21, FontWeight.w600);
+
+  /// Standard body: 14/20 regular.
+  TextStyle get body => _base(14, 20, FontWeight.w400);
+
+  /// Back-compat alias for [meta] (T1 consumers).
+  TextStyle get bodySm => meta;
+
+  /// Metadata / helper: 13/18 medium, muted.
+  TextStyle get meta =>
+      _base(13, 18, FontWeight.w500, color: TorquePalette.muted);
+
+  /// Eyebrow label: 11/15 semibold +0.6 tracking, muted.
+  TextStyle get eyebrow =>
+      _base(11, 15, FontWeight.w600, tracking: 0.6, color: TorquePalette.muted);
+
+  /// Micro label: 11.5/16 medium, muted.
+  TextStyle get micro =>
+      _base(11.5, 16, FontWeight.w500, color: TorquePalette.muted);
+
+  /// Tabular numeric readout: 14/20 semibold.
+  TextStyle get number => _base(14, 20, FontWeight.w600, tabular: true);
+
+  /// Section stat readout: 24/30 bold tabular.
+  TextStyle get stat =>
+      _base(24, 30, FontWeight.w700, tracking: -0.3, tabular: true);
+
+  /// Button label: body + semibold (platform PtButton pattern).
+  TextStyle get button => _base(14, 20, FontWeight.w600);
 }
 
 /// Tabular-numerals variant of a style (counts, progress, measurements).
@@ -116,8 +135,7 @@ class TorqueTheme extends ThemeExtension<TorqueTheme> {
   final TorqueType type;
 
   factory TorqueTheme.from(ThemeData base) {
-    final bodyBase = base.textTheme.bodyMedium ?? const TextStyle();
-    return TorqueTheme(type: TorqueType.fromBase(bodyBase));
+    return const TorqueTheme(type: TorqueType._());
   }
 
   @override
@@ -135,10 +153,35 @@ extension TorqueThemeX on BuildContext {
       TorqueTheme.from(Theme.of(this));
 }
 
-/// Registers [TorqueTheme] on a copy of [base] (tests and app theme).
+/// Registers [TorqueTheme] on a copy of [base] and maps the Torque type
+/// scale onto the Material text theme (family accent, canvas scaffold).
 ThemeData buildTorqueTheme(ThemeData base) {
+  const type = TorqueType._();
   return base.copyWith(
     scaffoldBackgroundColor: TorquePalette.canvas,
+    focusColor: TorquePalette.accent,
+    highlightColor: TorquePalette.accentSoft,
+    hoverColor: TorquePalette.sunken,
+    colorScheme: base.colorScheme.copyWith(
+      primary: TorquePalette.accent,
+      onPrimary: TorquePalette.onAccent,
+      secondary: TorquePalette.accent,
+      onSecondary: TorquePalette.onAccent,
+      surface: TorquePalette.card,
+      error: TorquePalette.danger,
+      onError: TorquePalette.onAccent,
+    ),
+    textTheme: base.textTheme.copyWith(
+      displayLarge: type.display,
+      headlineLarge: type.page,
+      titleLarge: type.section,
+      titleMedium: type.cardTitle,
+      bodyLarge: type.body,
+      bodyMedium: type.body,
+      bodySmall: type.meta,
+      labelLarge: type.button,
+      labelSmall: type.micro,
+    ),
     extensions: [...base.extensions.values, TorqueTheme.from(base)],
   );
 }

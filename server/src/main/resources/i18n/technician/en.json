@@ -401,7 +401,7 @@
   "technicianUnknownVehicle": "Vehicle",
   "technicianStartHint": "Start the inspection when the vehicle and customer details are confirmed.",
   "technicianSignInTagline": "Sign in with the workshop account your admin created.",
-  "technicianSignInHeadline": "Every inspection, started right.",
+  "technicianSignInHeadline": "Every inspection starts right.",
   "technicianSignInSheetTitle": "Technician sign in",
   "technicianSignInSheetBody": "Use the account your workshop admin created.",
   "technicianAccountNote": "Your workshop account is created by a Platform Admin.",

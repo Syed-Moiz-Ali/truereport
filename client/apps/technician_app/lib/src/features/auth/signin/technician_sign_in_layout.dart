@@ -126,7 +126,7 @@ class TorqueSignInLayout extends StatelessWidget {
           builder: (context, constraints) {
             final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
             final split =
-                constraints.maxWidth >= TorqueTokens.bpExpanded && !highScale;
+                constraints.maxWidth >= TorqueTokens.bpTablet && !highScale;
             if (split) {
               final cardWidth = constraints.maxWidth >= TorqueTokens.bpLarge
                   ? 420.0
@@ -283,10 +283,17 @@ class TorqueSignInLayout extends StatelessWidget {
                     ),
                   ),
                 ),
-                Padding(
+                // Pinned thumb-zone footer: hairline top border on canvas.
+                Container(
+                  decoration: const BoxDecoration(
+                    color: TorquePalette.canvas,
+                    border: Border(
+                      top: BorderSide(color: TorquePalette.border),
+                    ),
+                  ),
                   padding: const EdgeInsetsDirectional.fromSTEB(
                     TorqueTokens.s20,
-                    TorqueTokens.s8,
+                    TorqueTokens.s12,
                     TorqueTokens.s20,
                     TorqueTokens.s16,
                   ),
