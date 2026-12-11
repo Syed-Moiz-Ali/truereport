@@ -37,6 +37,10 @@ const _bundle = <String, String>{
   'technicianItemOfflineSaved': 'Saved on this phone. It will sync.',
   'save': 'Save',
   'note': 'Note',
+  'technicianItemHowToCheck': 'HOW TO CHECK',
+  'technicianItemPassCriteria': 'PASS CRITERIA',
+  'technicianEnterReading': 'Enter reading',
+  'technicianChooseResultOrReading': 'Choose a result or enter a reading',
   'technicianNotesHint': 'Minimum {count} characters',
   'assessmentRequired': 'Choose a result first',
   'requiredField': 'This field is required.',
@@ -1259,6 +1263,9 @@ void main() {
       findsNothing,
     );
 
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('issue-chip-LEAK_PRESENT-single-YES')),
+    );
     await tester.tap(
       find.byKey(const ValueKey<String>('issue-chip-LEAK_PRESENT-single-YES')),
     );
@@ -2229,5 +2236,47 @@ void main() {
           ?.text,
       'English note',
     );
+  });
+
+  // T4b A2/A3: served-copy micro labels + enter-reading ordering copy.
+  testWidgets('instruction labels and enter-reading copy show', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final item1 = _richItem(
+      code: 'item-1',
+      measurementBands: const [
+        MeasurementBand(
+          fieldCode: 'MEASUREMENT',
+          unitCode: 'mm',
+          direction: 'LOWER_IS_WORSE',
+          minValue: 0,
+          maxValue: 3,
+          resultCode: 'DEFECT_FOUND',
+          defaultScore: 30,
+          labelEn: 'Low',
+          labelAr: 'Low',
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: _buildChecklist(customItems: [item1]),
+        includeBoardRoute: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('HOW TO CHECK'), findsOneWidget);
+    expect(find.text('PASS CRITERIA'), findsOneWidget);
+    // Empty measurement hint + bands ordering copy in the save line.
+    expect(find.text('Enter reading'), findsWidgets);
+    expect(find.text('Choose a result or enter a reading'), findsOneWidget);
+    expect(find.text('Choose a result first'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

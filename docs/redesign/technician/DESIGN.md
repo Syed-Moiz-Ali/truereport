@@ -37,8 +37,9 @@ fails on any drift between this table and `torque_palette.dart` /
    conflict, offline are rendered in the screen chrome (status strip above
    the dock), never hidden behind navigation. A technician must never wonder
    whether work is saved.
-6. **Light theme only.** No dark mode, no dark surfaces (photo markup's dark
-   island is a legacy exception to be removed with that screen, not extended).
+6. **Light theme only.** No dark mode and no dark surfaces — sole exception:
+   the photo-markup viewport letterbox (QA item 12), deliberate for stroke
+   contrast; all surrounding chrome stays light.
 7. **No Material chrome:** no `AppBar`, no `Card`, no `ListTile`, no
    `CircularProgressIndicator`. (The two router-local pages in the no-touch
    router are grandfathered and allowlisted today; see AUDIT.)
@@ -225,9 +226,15 @@ agenda rows. When no photo is served, a branded placeholder (sunken surface
    rows rendered under it (0/1/N fixtures must agree) — header numbers are
    derived from the same list the rows render.
 10. **No dead area** > 96 px inside any card.
-11. **Primary width:** ≤ 360 px at any viewport width (never a full-bleed
-    1100 px button on tablet/desktop).
-12. **Last row not covered by the footer:** scrolled to the end, the last
+11. **Primary width:** ≤ 360 px for page-level actions at any viewport
+    width (never a full-bleed 1100 px button on tablet/desktop). A
+    modal/sheet footer primary may fill the sheet width (contained
+    card, not the page).
+12. **Markup viewport:** dark ONLY inside the photo viewport — the
+    photo is the subject and red strokes need contrast against bright
+    paintwork; all surrounding chrome stays light Torque. (Amended
+    T4b: the rest of the app remains light-only.)
+13. **Last row not covered by the footer:** scrolled to the end, the last
     list row sits entirely above the pinned footer's top edge (list
     bottom padding = footer height + 16).
 

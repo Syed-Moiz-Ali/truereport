@@ -1,11 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart';
+import 'package:technician_app/src/features/inspection/evidence_viewer.dart';
 import 'package:technician_app/src/inspection_models.dart';
-import 'package:technician_app/src/ui/pit.dart';
 
 const _enBundle = <String, String>{
   'technicianEvidence': 'Evidence',
@@ -17,6 +18,8 @@ const _enBundle = <String, String>{
   'technicianDeleteEvidence': 'Delete evidence',
   'commonLoadFailed': 'Could not load.',
   'retry': 'Retry',
+  'technicianMarkupLoading': 'Loading photo...',
+  'technicianMarkPhotoAction': 'Mark photo',
 };
 
 const _arBundle = <String, String>{
@@ -63,6 +66,9 @@ Future<void> _pumpViewer(
   WidgetTester tester, {
   required Evidence item,
   VoidCallback? onDelete,
+  VoidCallback? onAnnotate,
+  TransformationController? transformationController,
+  Future<Uint8List?> Function(Evidence item)? loadBytes,
   Locale locale = const Locale('en'),
   double textScale = 1.0,
   Size size = const Size(390, 844),
@@ -85,9 +91,8 @@ Future<void> _pumpViewer(
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Scaffold(
@@ -95,6 +100,9 @@ Future<void> _pumpViewer(
           item: item,
           onClose: () {},
           onDelete: onDelete,
+          loadBytes: loadBytes,
+          onAnnotate: onAnnotate,
+          transformationController: transformationController,
         ),
       ),
     ),
@@ -105,49 +113,51 @@ Future<void> _pumpViewer(
 void main() {
   setUp(() => setRemoteEnglish(_enBundle));
 
-  testWidgets('video viewer shows PitDecisionSheet, duration, size, and play/pause toggle', (
-    tester,
-  ) async {
-    await _pumpViewer(tester, item: _evidence(type: 'VIDEO'));
+  testWidgets(
+    'video viewer shows sheet, duration, size, and play/pause toggle',
+    (tester) async {
+      await _pumpViewer(tester, item: _evidence(type: 'VIDEO'));
 
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
-    expect(find.text('Evidence'), findsOneWidget);
-    expect(find.text('Video'), findsOneWidget);
-    expect(find.text('0:00 / 0:07'), findsOneWidget);
-    expect(find.text('2.0 KB'), findsOneWidget);
+      expect(find.byType(EvidenceViewerSheet), findsOneWidget);
+      expect(find.text('Video'), findsOneWidget);
+      expect(find.text('0:00 / 0:07'), findsOneWidget);
+      // Metadata row + player controls both carry the size.
+      expect(find.textContaining('2.0 KB'), findsWidgets);
 
-    final toggle = find.byKey(const Key('viewer-video-toggle'));
-    expect(tester.getRect(toggle).height, greaterThanOrEqualTo(44));
-    expect(find.bySemanticsLabel('Play'), findsOneWidget);
+      final toggle = find.byKey(const Key('viewer-video-toggle'));
+      expect(tester.getRect(toggle).height, greaterThanOrEqualTo(44));
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
 
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Pause'), findsOneWidget);
-  });
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Pause'), findsOneWidget);
+    },
+  );
 
-  testWidgets('document viewer shows subtype, size, Attached document, and delete', (
-    tester,
-  ) async {
-    var deleted = false;
-    await _pumpViewer(
-      tester,
-      item: _evidence(
-        type: 'DOCUMENT',
-        mime: 'application/pdf',
-        bytes: 1572864,
-        durationMs: null,
-      ),
-      onDelete: () => deleted = true,
-    );
+  testWidgets(
+    'document viewer shows subtype, size, Attached document, and delete',
+    (tester) async {
+      var deleted = false;
+      await _pumpViewer(
+        tester,
+        item: _evidence(
+          type: 'DOCUMENT',
+          mime: 'application/pdf',
+          bytes: 1572864,
+          durationMs: null,
+        ),
+        onDelete: () => deleted = true,
+      );
 
-    expect(find.text('Document'), findsOneWidget);
-    expect(find.text('PDF · 1.5 MB'), findsOneWidget);
-    expect(find.text('Attached document'), findsOneWidget);
+      expect(find.text('Document'), findsOneWidget);
+      expect(find.text('PDF · 1.5 MB'), findsOneWidget);
+      expect(find.text('Attached document'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('viewer-delete')));
-    await tester.pumpAndSettle();
-    expect(deleted, isTrue);
-  });
+      await tester.tap(find.byKey(const Key('viewer-delete')));
+      await tester.pumpAndSettle();
+      expect(deleted, isTrue);
+    },
+  );
 
   testWidgets('RTL, 200% text scale, and 1440 render without overflow', (
     tester,
@@ -167,6 +177,109 @@ void main() {
       item: _evidence(type: 'VIDEO'),
       size: const Size(1440, 900),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  // T4b QA: photo viewer zooms (pan changes transform) and annotates.
+  testWidgets('photo viewer zooms and annotates', (tester) async {
+    var annotated = false;
+    const png = <int>[
+      0x89,
+      0x50,
+      0x4E,
+      0x47,
+      0x0D,
+      0x0A,
+      0x1A,
+      0x0A,
+      0x00,
+      0x00,
+      0x00,
+      0x0D,
+      0x49,
+      0x48,
+      0x44,
+      0x52,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x00,
+      0x01,
+      0x08,
+      0x06,
+      0x00,
+      0x00,
+      0x00,
+      0x1F,
+      0x15,
+      0xC4,
+      0x89,
+      0x00,
+      0x00,
+      0x00,
+      0x0A,
+      0x49,
+      0x44,
+      0x41,
+      0x54,
+      0x78,
+      0x9C,
+      0x63,
+      0x00,
+      0x01,
+      0x00,
+      0x00,
+      0x05,
+      0x00,
+      0x01,
+      0x0D,
+      0x0A,
+      0x2D,
+      0x42,
+      0x60,
+      0x82,
+      0x74,
+      0x01,
+      0x00,
+      0x00,
+      0x00,
+      0x00,
+      0x49,
+      0x45,
+      0x4E,
+      0x44,
+      0xAE,
+      0x42,
+      0x60,
+      0x82,
+    ];
+    final zoom = TransformationController();
+    addTearDown(zoom.dispose);
+    await _pumpViewer(
+      tester,
+      item: _evidence(type: 'PHOTO', mime: 'image/jpeg', durationMs: null),
+      loadBytes: (_) async => Uint8List.fromList(png),
+      onAnnotate: () => annotated = true,
+      transformationController: zoom,
+    );
+
+    final viewer = find.byKey(const Key('evidence-viewer-photo'));
+    expect(viewer, findsOneWidget);
+    final before = zoom.value.clone();
+    await tester.timedDrag(
+      viewer,
+      const Offset(60, 30),
+      const Duration(milliseconds: 200),
+    );
+    await tester.pumpAndSettle();
+    expect(zoom.value, isNot(before));
+
+    await tester.tap(find.byKey(const Key('evidence-viewer-annotate')));
+    await tester.pumpAndSettle();
+    expect(annotated, isTrue);
     expect(tester.takeException(), isNull);
   });
 }

@@ -36,6 +36,13 @@ exception for the router import.
 | T7 | Profile + inbox (`/profile`, `/inbox`) | `features/profile/profile_page.dart`, `profile_view.dart`, `notification_inbox_page.dart`, `inbox_view.dart`, `inbox_format.dart` | profile/inbox shots re-shot |
 | T8 | Cleanup sweep | remaining `ui/pit_*` files not already deleted, `test/audit/j10_audit_matrix_test.dart`, `test/auth/signin_audit_test.dart`, any leftover generation duplicates found by the dead-file guard | allowlists at/near zero; AUDIT debt table closed out |
 
+## Decisions (T4/T4b)
+
+- **Last-item hand-off is deliberate:** saving the final checklist item
+  closes the sheet back to the job board (pop), it does not route to
+  `/summary` — the board gates summary/sign-off. Legacy behaviour,
+  preserved through T4.
+
 ## Rules per wave
 
 - Delete only what the wave's replacement makes unreachable (import graph

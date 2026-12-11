@@ -9,6 +9,7 @@ import 'package:technician_app/src/ui/torque/torque.dart';
 import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
 import 'item_evidence_strip.dart';
+import 'item_queue_panel.dart';
 
 /// Evidence section (T4): required-count header (amber unmet /
 /// emerald met), 80px thumbnail strip (local pending = amber ring,
@@ -29,6 +30,7 @@ class ItemEvidenceSection extends StatelessWidget {
     required this.onCapturePhoto,
     required this.onCaptureVideo,
     this.onCaptureDocument,
+    this.onAnnotate,
     this.busy = false,
     this.progressLabel,
     this.onCancel,
@@ -50,6 +52,10 @@ class ItemEvidenceSection extends StatelessWidget {
   final VoidCallback onCapturePhoto;
   final VoidCallback onCaptureVideo;
   final VoidCallback? onCaptureDocument;
+
+  /// Annotate (markup) for a photo tile; null hides the menu entry.
+  /// The host gates this to editable items.
+  final ValueChanged<Evidence>? onAnnotate;
   final bool busy;
   final String? progressLabel;
   final VoidCallback? onCancel;
@@ -81,6 +87,19 @@ class ItemEvidenceSection extends StatelessWidget {
           onOpen: onOpen,
           onDelete: onDelete,
           loadBytes: loadBytes,
+          onRetryFailed: onRetry == null || !interactive
+              ? null
+              : (_) => onRetry!(),
+          onRetake: !interactive
+              ? null
+              : (e) =>
+                    (e.isPhoto
+                            ? onCapturePhoto
+                            : e.isVideo
+                            ? onCaptureVideo
+                            : onCaptureDocument)
+                        ?.call(),
+          onAnnotate: interactive ? onAnnotate : null,
         ),
       if (interactive && !busy) ...[
         _CaptureTile(
@@ -118,9 +137,16 @@ class ItemEvidenceSection extends StatelessWidget {
         t(TechnicianKeys.technicianItemMoreDocsRequired, {'count': 1}),
     ];
 
+    // The queue panel owns retry when it shows the failed row;
+    // otherwise the banner carries it (never both).
+    final panelShowsFailed =
+        failedSha != null &&
+        (c.evidence.any((e) => e.sha256 == failedSha) ||
+            upload.stage == EvidenceUploadStage.failed);
     final retryAction =
-        (error != null && failed && onRetry != null) ||
-            (failed && onRetry != null)
+        !panelShowsFailed &&
+            ((error != null && failed && onRetry != null) ||
+                (failed && onRetry != null))
         ? TorqueButton(
             key: const Key('item-evidence-retry'),
             label: t(TechnicianKeys.technicianRetryUpload),
@@ -150,9 +176,21 @@ class ItemEvidenceSection extends StatelessWidget {
             runSpacing: TorqueTokens.s8,
             children: tiles,
           ),
+        ItemUploadQueuePanel(
+          controller: c,
+          upload: upload,
+          uploadingSha: uploadingSha,
+          failedSha: failedSha,
+          interactive: interactive,
+          progressLabel: progressLabel,
+          onRetry: onRetry,
+          onCancel: onCancel,
+          onDelete: onDelete,
+        ),
         if (busy) ...[
           const SizedBox(height: TorqueTokens.s12),
-          TorqueProgress(value: upload.progress ?? 0.3),
+          // Determinate only: no invented progress while capturing.
+          if (upload.progress != null) TorqueProgress(value: upload.progress!),
           if (progressLabel != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(top: TorqueTokens.s4),

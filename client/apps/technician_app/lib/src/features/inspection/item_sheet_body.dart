@@ -32,6 +32,7 @@ class ItemSheetBody extends ConsumerWidget {
     required this.actions,
     required this.upload,
     required this.evidenceTypes,
+    this.onAnnotate,
     required this.showValidation,
     required this.errorText,
     required this.savedNoteVisible,
@@ -60,6 +61,9 @@ class ItemSheetBody extends ConsumerWidget {
   final ItemEvidenceActions actions;
   final EvidenceUploadState upload;
   final List<ReferenceRecord>? evidenceTypes;
+
+  /// Annotate a photo tile (markup); null on read-only boards.
+  final ValueChanged<Evidence>? onAnnotate;
   final bool showValidation;
   final String? errorText;
   final bool savedNoteVisible;
@@ -105,6 +109,7 @@ class ItemSheetBody extends ConsumerWidget {
       failedSha: actions.failedSha,
       interactive: !readOnly,
       onOpen: actions.openEvidence,
+      onAnnotate: onAnnotate,
       onDelete: actions.confirmDeleteEvidence,
       loadBytes: (e) => evidenceBytesFor(ref, e),
       onCapturePhoto: () =>
@@ -137,12 +142,22 @@ class ItemSheetBody extends ConsumerWidget {
         children: [
           if (instruction != null && instruction.isNotEmpty) ...[
             Text(
+              t(TechnicianKeys.technicianItemHowToCheck),
+              style: type.eyebrow,
+            ),
+            const SizedBox(height: TorqueTokens.s4),
+            Text(
               instruction,
               style: type.bodySm.copyWith(color: TorquePalette.ink2),
             ),
             const SizedBox(height: TorqueTokens.s8),
           ],
           if (spec != null && spec.isNotEmpty) ...[
+            Text(
+              t(TechnicianKeys.technicianItemPassCriteria),
+              style: type.eyebrow,
+            ),
+            const SizedBox(height: TorqueTokens.s4),
             Text(spec, style: type.meta.copyWith(color: TorquePalette.ink2)),
             const SizedBox(height: TorqueTokens.s8),
           ],
@@ -194,6 +209,8 @@ class ItemSheetBody extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (instruction != null && instruction.isNotEmpty) ...[
+          Text(t(TechnicianKeys.technicianItemHowToCheck), style: type.eyebrow),
+          const SizedBox(height: TorqueTokens.s4),
           Text(
             instruction,
             style: type.bodySm.copyWith(color: TorquePalette.ink2),
@@ -201,6 +218,11 @@ class ItemSheetBody extends ConsumerWidget {
           const SizedBox(height: TorqueTokens.s8),
         ],
         if (spec != null && spec.isNotEmpty) ...[
+          Text(
+            t(TechnicianKeys.technicianItemPassCriteria),
+            style: type.eyebrow,
+          ),
+          const SizedBox(height: TorqueTokens.s4),
           Text(spec, style: type.meta.copyWith(color: TorquePalette.ink2)),
           const SizedBox(height: TorqueTokens.s8),
         ],
@@ -301,89 +323,6 @@ class ItemSheetBody extends ConsumerWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Inline prompt to mark (or re-mark) a defect photo (legacy keys).
-class ItemMarkPrompt extends StatelessWidget {
-  const ItemMarkPrompt({
-    required this.marked,
-    required this.onMark,
-    this.markCandidatePresent = false,
-    super.key,
-  });
-
-  final bool marked;
-  final VoidCallback onMark;
-  final bool markCandidatePresent;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    final type = context.torque.type;
-    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final action = TorqueButton(
-      key: Key(marked ? 'item-mark-redo' : 'item-mark-damage'),
-      label: marked
-          ? t(TechnicianKeys.technicianMarkPhotoRedo)
-          : t(TechnicianKeys.technicianMarkPhotoAction),
-      variant: TorqueButtonVariant.tonal,
-      onPressed: onMark,
-    );
-    final textColumn = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          marked
-              ? t(TechnicianKeys.technicianMarkPhotoDone)
-              : t(TechnicianKeys.technicianMarkPhotoTitle),
-          style: type.bodySm.copyWith(fontWeight: FontWeight.w700),
-        ),
-        if (!marked) ...[
-          const SizedBox(height: TorqueTokens.s4),
-          Text(
-            t(TechnicianKeys.technicianMarkPhotoHint),
-            style: type.meta.copyWith(color: TorquePalette.ink2),
-          ),
-        ],
-      ],
-    );
-    final icon = Icon(
-      marked ? Icons.check_circle_outline : Icons.add_photo_alternate_outlined,
-      size: 20,
-      color: marked ? TorquePalette.done : TorquePalette.danger,
-    );
-    return TorqueSurface(
-      key: const Key('item-mark-prompt'),
-      padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
-      child: highScale
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    icon,
-                    const SizedBox(width: TorqueTokens.s12),
-                    Expanded(child: textColumn),
-                  ],
-                ),
-                const SizedBox(height: TorqueTokens.s8),
-                action,
-              ],
-            )
-          : Row(
-              children: [
-                icon,
-                const SizedBox(width: TorqueTokens.s12),
-                Expanded(child: textColumn),
-                const SizedBox(width: TorqueTokens.s8),
-                action,
-              ],
-            ),
     );
   }
 }

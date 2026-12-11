@@ -1464,6 +1464,9 @@ abstract final class TechnicianKeys {
   static const technicianChooseSource = UiMessageKey.technician(
     'technicianChooseSource',
   );
+  static const technicianChooseResultOrReading = UiMessageKey.technician(
+    'technicianChooseResultOrReading',
+  );
   static const technicianClear = UiMessageKey.technician('technicianClear');
   static const technicianClearSignature = UiMessageKey.technician(
     'technicianClearSignature',
@@ -1763,6 +1766,18 @@ abstract final class TechnicianKeys {
   static const technicianFileTooLarge = UiMessageKey.technician(
     'technicianFileTooLarge',
   );
+  static const technicianEnterReading = UiMessageKey.technician(
+    'technicianEnterReading',
+  );
+  static const technicianEvidenceFailedCount = UiMessageKey.technician(
+    'technicianEvidenceFailedCount',
+  );
+  static const technicianEvidencePendingCount = UiMessageKey.technician(
+    'technicianEvidencePendingCount',
+  );
+  static const technicianEvidenceQueue = UiMessageKey.technician(
+    'technicianEvidenceQueue',
+  );
   static const technicianFilter = UiMessageKey.technician('technicianFilter');
   static const technicianGateDone = UiMessageKey.technician(
     'technicianGateDone',
@@ -1818,6 +1833,12 @@ abstract final class TechnicianKeys {
   );
   static const technicianItemSaved = UiMessageKey.technician(
     'technicianItemSaved',
+  );
+  static const technicianItemHowToCheck = UiMessageKey.technician(
+    'technicianItemHowToCheck',
+  );
+  static const technicianItemPassCriteria = UiMessageKey.technician(
+    'technicianItemPassCriteria',
   );
   static const technicianItems = UiMessageKey.technician('technicianItems');
   static const technicianItemsAssessed = UiMessageKey.technician(
@@ -1901,6 +1922,12 @@ abstract final class TechnicianKeys {
   );
   static const technicianMeasurementRequired = UiMessageKey.technician(
     'technicianMeasurementRequired',
+  );
+  static const technicianMarkupArrow = UiMessageKey.technician(
+    'technicianMarkupArrow',
+  );
+  static const technicianMarkupRectangle = UiMessageKey.technician(
+    'technicianMarkupRectangle',
   );
   static const technicianMessage = UiMessageKey.technician('technicianMessage');
   static const technicianModel = UiMessageKey.technician('technicianModel');

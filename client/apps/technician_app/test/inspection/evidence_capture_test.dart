@@ -7,6 +7,7 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
 import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 const _enBundle = <String, String>{
   'technicianEvidence': 'Evidence',
@@ -85,9 +86,8 @@ Future<void> _pumpLauncher(
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Builder(
@@ -118,73 +118,78 @@ Future<void> _pumpLauncher(
 void main() {
   setUp(() => setRemoteEnglish(_enBundle));
 
-  testWidgets('photo sheet is source-only (no caption/poster) and returns camera/file', (
-    tester,
-  ) async {
-    EvidenceCaptureRequest? captured;
-    await _pumpLauncher(
-      tester,
-      evidenceType: 'PHOTO',
-      onResult: (r) => captured = r,
-    );
+  testWidgets(
+    'photo sheet is source-only (no caption/poster) and returns camera/file',
+    (tester) async {
+      EvidenceCaptureRequest? captured;
+      await _pumpLauncher(
+        tester,
+        evidenceType: 'PHOTO',
+        onResult: (r) => captured = r,
+      );
 
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
-    expect(find.text('Evidence'), findsOneWidget);
-    expect(find.text('Add photo'), findsOneWidget);
-    expect(find.text('Use the camera at 640 x 480 or larger.'), findsOneWidget);
-    expect(find.byKey(const Key('evidence-caption-en')), findsNothing);
-    expect(find.byKey(const Key('evidence-capture-poster')), findsNothing);
-    expect(find.byType(PitField), findsNothing);
-    expect(find.byType(TextField), findsNothing);
-    expect(find.byType(Checkbox), findsNothing);
-    expect(find.byType(AppButton), findsNothing);
-    expect(find.byType(TechnicianSectionTitle), findsNothing);
-    expect(find.byType(AppTextField), findsNothing);
+      expect(find.byType(EvidenceCaptureSheet), findsOneWidget);
+      expect(find.text('Evidence'), findsOneWidget);
+      expect(find.text('Add photo'), findsOneWidget);
+      expect(
+        find.text('Use the camera at 640 x 480 or larger.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('evidence-caption-en')), findsNothing);
+      expect(find.byKey(const Key('evidence-capture-poster')), findsNothing);
+      expect(find.byType(TorqueField), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(find.byType(AppButton), findsNothing);
+      expect(find.byType(TechnicianSectionTitle), findsNothing);
+      expect(find.byType(AppTextField), findsNothing);
 
-    final cameraRect = tester.getRect(
-      find.byKey(const Key('evidence-capture-camera')),
-    );
-    final galleryRect = tester.getRect(
-      find.byKey(const Key('evidence-capture-files')),
-    );
-    expect(cameraRect.height, greaterThanOrEqualTo(48));
-    expect(galleryRect.height, greaterThanOrEqualTo(48));
+      final cameraRect = tester.getRect(
+        find.byKey(const Key('evidence-capture-camera')),
+      );
+      final galleryRect = tester.getRect(
+        find.byKey(const Key('evidence-capture-files')),
+      );
+      expect(cameraRect.height, greaterThanOrEqualTo(48));
+      expect(galleryRect.height, greaterThanOrEqualTo(48));
 
-    await tester.tap(find.byKey(const Key('evidence-capture-files')));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-    expect(captured!.source, EvidenceSource.file);
+      await tester.tap(find.byKey(const Key('evidence-capture-files')));
+      await tester.pumpAndSettle();
+      expect(captured, isNotNull);
+      expect(captured!.source, EvidenceSource.file);
 
-    await tester.tap(find.byKey(const Key('open-capture-sheet')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('evidence-capture-camera')));
-    await tester.pumpAndSettle();
-    expect(captured!.source, EvidenceSource.camera);
-  });
+      await tester.tap(find.byKey(const Key('open-capture-sheet')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('evidence-capture-camera')));
+      await tester.pumpAndSettle();
+      expect(captured!.source, EvidenceSource.camera);
+    },
+  );
 
-  testWidgets('video sheet shows 5-10.5s hint, no poster, and returns camera/file', (
-    tester,
-  ) async {
-    EvidenceCaptureRequest? captured;
-    await _pumpLauncher(
-      tester,
-      evidenceType: 'VIDEO',
-      onResult: (r) => captured = r,
-    );
+  testWidgets(
+    'video sheet shows 5-10.5s hint, no poster, and returns camera/file',
+    (tester) async {
+      EvidenceCaptureRequest? captured;
+      await _pumpLauncher(
+        tester,
+        evidenceType: 'VIDEO',
+        onResult: (r) => captured = r,
+      );
 
-    expect(find.text('Add video'), findsOneWidget);
-    expect(find.text('5–10.5 seconds, up to 15 MB'), findsOneWidget);
-    expect(find.text('Record video'), findsOneWidget);
-    expect(find.text('Choose from gallery'), findsOneWidget);
-    expect(find.byType(Checkbox), findsNothing);
-    expect(find.byKey(const Key('evidence-capture-poster')), findsNothing);
-    expect(find.byKey(const Key('evidence-caption-en')), findsNothing);
+      expect(find.text('Add video'), findsOneWidget);
+      expect(find.text('5–10.5 seconds, up to 15 MB'), findsOneWidget);
+      expect(find.text('Record video'), findsOneWidget);
+      expect(find.text('Choose from gallery'), findsOneWidget);
+      expect(find.byType(Checkbox), findsNothing);
+      expect(find.byKey(const Key('evidence-capture-poster')), findsNothing);
+      expect(find.byKey(const Key('evidence-caption-en')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('evidence-capture-camera')));
-    await tester.pumpAndSettle();
-    expect(captured, isNotNull);
-    expect(captured!.source, EvidenceSource.camera);
-  });
+      await tester.tap(find.byKey(const Key('evidence-capture-camera')));
+      await tester.pumpAndSettle();
+      expect(captured, isNotNull);
+      expect(captured!.source, EvidenceSource.camera);
+    },
+  );
 
   testWidgets('document sheet shows document guide and Choose file primary', (
     tester,
@@ -249,5 +254,25 @@ void main() {
     );
     expect(filesRect.top, greaterThanOrEqualTo(camRect.bottom));
     expect(tester.takeException(), isNull);
+  });
+
+  // T4b QA B1: the type picker changes what the service is asked for.
+  testWidgets('type picker selection is returned on submit', (tester) async {
+    EvidenceCaptureRequest? captured;
+    await _pumpLauncher(
+      tester,
+      evidenceType: 'PHOTO',
+      onResult: (r) => captured = r,
+    );
+
+    await tester.tap(find.text('Video'));
+    await tester.pumpAndSettle();
+    expect(find.text('Record video'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('evidence-capture-camera')));
+    await tester.pumpAndSettle();
+    expect(captured, isNotNull);
+    expect(captured!.type, 'VIDEO');
+    expect(captured!.source, EvidenceSource.camera);
   });
 }

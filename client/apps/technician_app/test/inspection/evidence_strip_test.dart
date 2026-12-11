@@ -32,6 +32,11 @@ const Map<String, String> _bundle = <String, String>{
   'technicianItemMoreDocsRequired':
       'At least {count} more document is required',
   'technicianRetryUpload': 'Retry upload',
+  'technicianEvidenceQueue': 'Upload queue',
+  'technicianEvidencePendingCount': '{count} pending',
+  'technicianEvidenceFailedCount': '{count} failed',
+  'vehiclePhotoRetake': 'Retake',
+  'technicianMarkPhotoAction': 'Mark photo',
   'technicianEvidenceFailed': 'Upload failed',
   'cancel': 'Cancel',
 };
@@ -73,6 +78,8 @@ Future<void> _pumpStrip(
   bool interactive = true,
   ValueChanged<Evidence>? onOpen,
   ValueChanged<Evidence>? onDelete,
+  ValueChanged<Evidence>? onRetake,
+  ValueChanged<Evidence>? onAnnotate,
   Future<Uint8List?> Function(Evidence item)? loadBytes,
 }) async {
   await tester.pumpWidget(
@@ -91,6 +98,8 @@ Future<void> _pumpStrip(
               onOpen: onOpen ?? (_) {},
               onDelete: onDelete ?? (_) {},
               loadBytes: loadBytes ?? (_) async => null,
+              onRetake: onRetake,
+              onAnnotate: onAnnotate,
             ),
           ),
         ),
@@ -191,6 +200,46 @@ void main() {
       await tester.pumpAndSettle();
       expect(deleted?.id, 'ev-1');
       expect(opened, isNull);
+    });
+
+    // T4b QA: long-press menu wires Retake/Annotate/Delete distinctly.
+    testWidgets('long-press menu wires retake, annotate, delete', (
+      tester,
+    ) async {
+      Evidence? annotated;
+      Evidence? retaken;
+      Evidence? deleted;
+      await _pumpStrip(
+        tester,
+        items: [_evidence(type: 'PHOTO')],
+        onOpen: (_) {},
+        onDelete: (item) => deleted = item,
+        onRetake: (item) => retaken = item,
+        onAnnotate: (item) => annotated = item,
+      );
+
+      final tile = find.byKey(const ValueKey<String>('evidence-tile-ev-1'));
+      await tester.longPress(tile);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('evidence-tile-menu')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('evidence-menu-annotate')));
+      await tester.pumpAndSettle();
+      expect(annotated?.id, 'ev-1');
+      expect(retaken, isNull);
+      expect(deleted, isNull);
+
+      await tester.longPress(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('evidence-menu-retake')));
+      await tester.pumpAndSettle();
+      expect(retaken?.id, 'ev-1');
+
+      await tester.longPress(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('evidence-menu-delete')));
+      await tester.pumpAndSettle();
+      expect(deleted?.id, 'ev-1');
     });
 
     testWidgets('read-only hides the delete affordance', (tester) async {
@@ -304,6 +353,8 @@ void main() {
       String? error,
       bool queued = false,
       double textScale = 1.0,
+      String? uploadingSha,
+      List<Evidence>? evidenceOverride,
     }) async {
       final item = ChecklistItem(
         itemCode: 'item-1',
@@ -342,12 +393,17 @@ void main() {
         item: item,
         readOnly: !interactive,
       )..selectedResultCode = 'ATTENTION_RECOMMENDED';
-      controller.setEvidence([
-        for (var i = 0; i < photos; i++) _evidence(type: 'PHOTO', id: 'ev-p$i'),
-        for (var i = 0; i < videos; i++) _evidence(type: 'VIDEO', id: 'ev-v$i'),
-        for (var i = 0; i < documents; i++)
-          _evidence(type: 'DOCUMENT', id: 'ev-doc$i'),
-      ]);
+      controller.setEvidence(
+        evidenceOverride ??
+            [
+              for (var i = 0; i < photos; i++)
+                _evidence(type: 'PHOTO', id: 'ev-p$i'),
+              for (var i = 0; i < videos; i++)
+                _evidence(type: 'VIDEO', id: 'ev-v$i'),
+              for (var i = 0; i < documents; i++)
+                _evidence(type: 'DOCUMENT', id: 'ev-doc$i'),
+            ],
+      );
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
@@ -371,7 +427,7 @@ void main() {
                           total: 100,
                         )
                       : const EvidenceUploadState(),
-                  uploadingSha: null,
+                  uploadingSha: uploadingSha,
                   failedSha: null,
                   interactive: interactive,
                   onOpen: (_) {},
@@ -458,7 +514,8 @@ void main() {
           progressLabel: 'Uploading Photo',
           onCancel: () => cancelled = true,
         );
-        expect(find.text('Uploading Photo'), findsOneWidget);
+        // Shown in the busy progress label and the queue panel row.
+        expect(find.text('Uploading Photo'), findsWidgets);
         await tester.tap(find.byKey(const Key('item-evidence-cancel')));
         await tester.pump();
         expect(cancelled, isTrue);
@@ -526,5 +583,20 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    // T4b QA #3: the active upload counts once, not also as queued.
+    testWidgets('queue panel counts active upload once', (tester) async {
+      final local = _evidence(type: 'PHOTO', id: 'local-1', sha: 'sha-q');
+      await pumpSection(
+        tester,
+        busy: true,
+        uploadingSha: 'sha-q',
+        evidenceOverride: [local],
+      );
+
+      expect(find.byKey(const Key('evidence-queue-panel')), findsOneWidget);
+      expect(find.text('1 pending'), findsOneWidget);
+      expect(find.text('2 pending'), findsNothing);
+    });
   });
 }

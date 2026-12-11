@@ -17,7 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image/image.dart' as codec;
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart';
+import 'package:technician_app/src/features/inspection/evidence_viewer.dart';
 import 'package:technician_app/src/features/inspection/item_sheet_page.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/features/inspection/photo_markup_page.dart';
@@ -34,6 +34,8 @@ const _enBundle = <String, String>{
   'technicianClear': 'Clear',
   'technicianMarkupCircle': 'Circle',
   'technicianMarkupPen': 'Pen',
+  'technicianMarkupArrow': 'Arrow',
+  'technicianMarkupRectangle': 'Rectangle',
   'technicianMarkupSave': 'Save marked photo',
   'technicianMarkupEmpty': 'Draw on the photo first',
   'technicianMarkupColorRed': 'Red',
@@ -69,7 +71,8 @@ const _enBundle = <String, String>{
   'technicianItemAddDocument': 'Add document',
   'technicianItemMorePhotosRequired': 'At least {count} more photo is required',
   'technicianItemMoreVideosRequired': 'At least {count} more video is required',
-  'technicianItemMoreDocsRequired': 'At least {count} more document is required',
+  'technicianItemMoreDocsRequired':
+      'At least {count} more document is required',
   'technicianIssueDetails': 'Issue details',
   'technicianPhoto': 'Photo',
   'technicianMeasurement': 'Measurement',
@@ -94,6 +97,8 @@ const _arBundle = <String, String>{
   'technicianClear': 'مسح',
   'technicianMarkupCircle': 'دائرة',
   'technicianMarkupPen': 'قلم',
+  'technicianMarkupArrow': 'سهم',
+  'technicianMarkupRectangle': 'مستطيل',
   'technicianMarkupSave': 'حفظ الصورة المحددة',
   'technicianMarkupEmpty': 'ارسم على الصورة أولاً',
   'technicianMarkupColorRed': 'أحمر',
@@ -182,9 +187,8 @@ Future<void> _pumpMarkupShot(
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: PhotoMarkupPage(
@@ -224,6 +228,7 @@ Future<void> _pumpViewerShot(
   required String golden,
   Size size = const Size(390, 844),
   Locale locale = const Locale('en'),
+  Future<Uint8List?> Function(Evidence item)? loadBytes,
 }) async {
   setRemoteEnglish(locale.languageCode == 'ar' ? _arBundle : _enBundle);
   tester.view.physicalSize = size;
@@ -249,6 +254,8 @@ Future<void> _pumpViewerShot(
           item: item,
           onClose: () {},
           onDelete: () {},
+          loadBytes: loadBytes,
+          onAnnotate: () {},
         ),
       ),
     ),
@@ -269,10 +276,7 @@ void main() {
   });
 
   testWidgets('photo_markup_390', (tester) async {
-    await _pumpMarkupShot(
-      tester,
-      golden: 'goldens/photo_markup_390.png',
-    );
+    await _pumpMarkupShot(tester, golden: 'goldens/photo_markup_390.png');
   });
 
   testWidgets('photo_markup_390_rtl', (tester) async {
@@ -390,13 +394,11 @@ void main() {
       ProviderScope(
         overrides: [
           offlineStoreProvider.overrideWithValue(store),
-          technicianChecklistProvider('job-1').overrideWith(
-            (ref) async => checklist,
-          ),
+          technicianChecklistProvider('job-1')
+              .overrideWith((ref) async => checklist),
           vehiclePhotoProvider('job-1').overrideWith((ref) async => null),
-          vehiclePhotoContentProvider('job-1').overrideWith(
-            (ref) async => <int>[],
-          ),
+          vehiclePhotoContentProvider('job-1')
+              .overrideWith((ref) async => <int>[]),
           technicianEvidenceListProvider.overrideWith(
             (ref, arg) async => [
               _evidence(
@@ -466,29 +468,42 @@ void main() {
       ),
     );
     await tester.pump();
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 50)),
-  );
-  await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
     router.push('/jobs/job-1/items/${Uri.encodeComponent(targetCode)}');
     await tester.pump();
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 50)),
-  );
-  await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
 
     final prompt = find.byKey(const Key('item-mark-prompt'));
     await tester.ensureVisible(prompt);
     await tester.pump();
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 50)),
-  );
-  await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/item_sheet_mark_390.png'),
     );
+  });
+
+  testWidgets('evidence_viewer', (tester) async {
+    await _pumpViewerShot(
+      tester,
+      item: _evidence(id: 'ev-photo', type: 'PHOTO', mime: 'image/jpeg'),
+      golden: 'goldens/evidence_viewer.png',
+      loadBytes: (_) async => _samplePhoto(),
+    );
+  });
+
+  testWidgets('evidence_markup', (tester) async {
+    await _pumpMarkupShot(tester, golden: 'goldens/evidence_markup.png');
   });
 }

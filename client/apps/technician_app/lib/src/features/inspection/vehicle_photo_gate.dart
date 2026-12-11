@@ -42,9 +42,13 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
 
   Future<void> _openCaptureSheet() async {
     if (_busy) return;
+    // Vehicle cover is photo-only: offer just the PHOTO type so the
+    // picker (shown only for >1 types) stays hidden here.
     final request = await showEvidenceCaptureSheet(
       context,
-      evidenceTypes: widget.evidenceTypes,
+      evidenceTypes: widget.evidenceTypes
+          .where((r) => r.code == 'PHOTO')
+          .toList(growable: false),
       evidenceType: 'PHOTO',
     );
     if (!mounted || request == null) return;

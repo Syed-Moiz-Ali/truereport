@@ -9,7 +9,7 @@ import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
-import 'package:technician_app/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart';
+import 'package:technician_app/src/features/inspection/evidence_viewer.dart';
 import 'package:technician_app/src/features/inspection/photo_markup_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -18,10 +18,7 @@ import 'item_assessment_controller.dart';
 import 'item_form_services.dart';
 import 'item_validation.dart';
 
-/// Evidence orchestration for the item sheet (T4): capture -> queue ->
-/// result handling, retry/cancel, delete confirm, viewer/markup
-/// pushes. Ported 1:1 from the legacy form state; the host widget owns
-/// lifecycle + setState, this class owns the async flows.
+/// Evidence orchestration for the item sheet (T4): capture -> queue -> results.
 class ItemEvidenceActions {
   ItemEvidenceActions({
     required this.contextOf,
@@ -75,76 +72,80 @@ class ItemEvidenceActions {
     List<ReferenceRecord> evidenceTypes,
   ) async {
     final t = UiStrings.of(contextOf());
-    if (queue.isBusy) {
+    if (queue.isBusy || readOnly) {
       return;
     }
-    final request = await showEvidenceCaptureSheet(
-      contextOf(),
-      evidenceTypes: evidenceTypes,
-      evidenceType: type,
-    );
-    if (!isMounted() || request == null) {
-      return;
-    }
-    setEvidenceError(null);
-    failedSha = null;
-    onChanged();
-    queue.markCapturing(type);
-    try {
-      final existing = await existingSha256For(ref, jobId, item.itemCode);
-      final CapturedEvidence? captured = switch (type) {
-        'PHOTO' => await _service.capturePhoto(source: request.source),
-        'VIDEO' => await _service.recordVideo(
-          source: request.source,
-          existingSha256: existing,
-        ),
-        _ => await _service.pickDocument(),
-      };
-      if (captured == null) {
-        queue.clearCapturing();
-        return;
-      }
-      activeSha = sha256Hex(captured.bytes);
-      uploadingSha = activeSha;
-      final result = await queue.enqueue(
-        captured,
-        captionEn: null,
-        captionAr: null,
-        existingSha256: existing,
+    String? failureMessage;
+    CapturedEvidence? captured;
+    var existing = const <String>[];
+    var effectiveType = type;
+    while (true) {
+      final request = await showEvidenceCaptureSheet(
+        contextOf(),
+        evidenceTypes: evidenceTypes,
+        evidenceType: effectiveType,
+        errorMessage: failureMessage,
       );
-      if (!isMounted()) {
+      if (!isMounted() || request == null) {
         return;
       }
-      await handleEvidenceResult(result);
-      if (type == 'PHOTO' &&
-          (result.outcome == EvidenceUploadOutcome.uploaded ||
-              result.outcome == EvidenceUploadOutcome.queued)) {
+      effectiveType = request.type ?? type;
+      setEvidenceError(null);
+      failedSha = null;
+      onChanged();
+      queue.markCapturing(effectiveType);
+      try {
+        existing = await existingSha256For(ref, jobId, item.itemCode);
+        captured = switch (effectiveType) {
+          'PHOTO' => await _service.capturePhoto(source: request.source),
+          'VIDEO' => await _service.recordVideo(
+            source: request.source,
+            existingSha256: existing,
+          ),
+          _ => await _service.pickDocument(),
+        };
+        break;
+      } on EvidenceCaptureException catch (error) {
+        queue.clearCapturing();
         if (!isMounted()) {
           return;
         }
-        markCandidate = (bytes: captured.bytes, caption: '');
-        markedPhoto = false;
+        failureMessage = evidenceFailureCopy(t, error.failure);
+      } on Object catch (error) {
+        queue.clearCapturing();
+        if (!isMounted()) {
+          return;
+        }
+        final lang = Localizations.localeOf(contextOf()).languageCode;
+        setEvidenceError(serverEvidenceErrorCopy(t, error, lang));
         onChanged();
+        return;
       }
-    } on EvidenceCaptureException catch (error) {
+    }
+    if (captured == null) {
       queue.clearCapturing();
+      return;
+    }
+    activeSha = sha256Hex(captured.bytes);
+    uploadingSha = activeSha;
+    final result = await queue.enqueue(
+      captured,
+      captionEn: null,
+      captionAr: null,
+      existingSha256: existing,
+    );
+    if (!isMounted()) {
+      return;
+    }
+    await handleEvidenceResult(result);
+    if (effectiveType == 'PHOTO' &&
+        (result.outcome == EvidenceUploadOutcome.uploaded ||
+            result.outcome == EvidenceUploadOutcome.queued)) {
       if (!isMounted()) {
         return;
       }
-      setEvidenceError(evidenceFailureCopy(t, error.failure));
-      onChanged();
-    } on Object catch (error) {
-      queue.clearCapturing();
-      if (!isMounted()) {
-        return;
-      }
-      setEvidenceError(
-        serverEvidenceErrorCopy(
-          t,
-          error,
-          Localizations.localeOf(contextOf()).languageCode,
-        ),
-      );
+      markCandidate = (bytes: captured.bytes, caption: '');
+      markedPhoto = false;
       onChanged();
     }
   }
@@ -153,16 +154,14 @@ class ItemEvidenceActions {
     final t = UiStrings.of(contextOf());
     switch (result.outcome) {
       case EvidenceUploadOutcome.uploaded:
-        uploadingSha = null;
-        controller.autoSaveArmed = true;
-        if (result.evidence != null) controller.addEvidence(result.evidence!);
-        invalidateEvidence();
       case EvidenceUploadOutcome.queued:
         uploadingSha = null;
         controller.autoSaveArmed = true;
         if (result.evidence != null) controller.addEvidence(result.evidence!);
         invalidateEvidence();
-        ref.invalidate(syncQueueStatusProvider);
+        if (result.outcome == EvidenceUploadOutcome.queued) {
+          ref.invalidate(syncQueueStatusProvider);
+        }
       case EvidenceUploadOutcome.invalid:
         uploadingSha = null;
         failedSha = activeSha;
@@ -194,6 +193,9 @@ class ItemEvidenceActions {
   }
 
   Future<void> retryEvidence() async {
+    if (readOnly) {
+      return;
+    }
     failedSha = null;
     uploadingSha = activeSha;
     final result = await queue.retryLast();
@@ -290,13 +292,24 @@ class ItemEvidenceActions {
     invalidateEvidence();
   }
 
+  /// Tap opens the full-screen viewer (T4b); photos annotate from
+  /// inside it via [annotateEvidence].
   Future<void> openEvidence(Evidence evidence) async {
-    if (!evidence.isPhoto || readOnly) {
-      await showEvidenceViewer(
-        contextOf(),
-        evidence,
-        onDelete: readOnly ? null : () => confirmDeleteEvidence(evidence),
-      );
+    await showEvidenceViewer(
+      contextOf(),
+      evidence,
+      onDelete: readOnly ? null : () => confirmDeleteEvidence(evidence),
+      loadBytes: (e) => evidenceBytesFor(ref, e),
+      onAnnotate: evidence.isPhoto && !readOnly
+          ? () => annotateEvidence(evidence)
+          : null,
+    );
+  }
+
+  /// Pushes the markup editor for [evidence] and enqueues the marked
+  /// copy (legacy open-to-markup behaviour, now behind the viewer).
+  Future<void> annotateEvidence(Evidence evidence) async {
+    if (readOnly) {
       return;
     }
     final bytes = await evidenceBytesFor(ref, evidence);

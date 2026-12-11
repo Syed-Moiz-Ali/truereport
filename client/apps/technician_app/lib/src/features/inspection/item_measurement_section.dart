@@ -90,16 +90,23 @@ class ItemMeasurementSection extends StatelessWidget {
         fields.add(
           TorqueField(
             key: ValueKey<String>('item-measurement-${index ?? 'single'}'),
+            // Served name/unit as the field label (the section header
+            // carries the generic "Measurement" title).
             label: index == null
-                ? t(TechnicianKeys.technicianMeasurement)
-                : '${t(TechnicianKeys.technicianMeasurement)} · $index',
+                ? (c.measurementUnit ?? t(TechnicianKeys.technicianMeasurement))
+                : '${c.measurementUnit ?? t(TechnicianKeys.technicianMeasurement)} · $index',
             controller: measurementControllerFor(index),
             focusNode: measurementFocusFor(index),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            helperText: c.measurementUnit,
+            hint: c.item.measurementBands.isNotEmpty
+                ? t(TechnicianKeys.technicianEnterReading)
+                : null,
+            helperText: index == null ? null : c.measurementUnit,
             enabled: enabled,
             errorText: showValidation && c.measurementRequired && value == null
-                ? t(TechnicianKeys.technicianMeasurementRequired)
+                ? (c.item.measurementBands.isNotEmpty
+                      ? t(TechnicianKeys.technicianEnterReading)
+                      : t(TechnicianKeys.technicianMeasurementRequired))
                 : serverError,
           ),
         );
@@ -147,12 +154,97 @@ class ItemMeasurementSection extends StatelessWidget {
     if (fields.isEmpty) {
       return const SizedBox.shrink();
     }
-    // No section header: the field labels already name the measurement
-    // (a header would duplicate them).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [...fields.take(fields.length - 1)],
+      children: [
+        TorqueSectionHeader(title: t(TechnicianKeys.technicianMeasurement)),
+        const SizedBox(height: TorqueTokens.s12),
+        ...fields.take(fields.length - 1),
+      ],
+    );
+  }
+}
+
+/// Inline prompt to mark (or re-mark) a defect photo (legacy keys).
+class ItemMarkPrompt extends StatelessWidget {
+  const ItemMarkPrompt({
+    required this.marked,
+    required this.onMark,
+    this.markCandidatePresent = false,
+    super.key,
+  });
+
+  final bool marked;
+  final VoidCallback onMark;
+  final bool markCandidatePresent;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final type = context.torque.type;
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final action = TorqueButton(
+      key: Key(marked ? 'item-mark-redo' : 'item-mark-damage'),
+      label: marked
+          ? t(TechnicianKeys.technicianMarkPhotoRedo)
+          : t(TechnicianKeys.technicianMarkPhotoAction),
+      variant: TorqueButtonVariant.tonal,
+      onPressed: onMark,
+    );
+    final textColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          marked
+              ? t(TechnicianKeys.technicianMarkPhotoDone)
+              : t(TechnicianKeys.technicianMarkPhotoTitle),
+          style: type.bodySm.copyWith(fontWeight: FontWeight.w700),
+        ),
+        if (!marked) ...[
+          const SizedBox(height: TorqueTokens.s4),
+          Text(
+            t(TechnicianKeys.technicianMarkPhotoHint),
+            style: type.meta.copyWith(color: TorquePalette.ink2),
+          ),
+        ],
+      ],
+    );
+    final icon = Icon(
+      marked ? Icons.check_circle_outline : Icons.add_photo_alternate_outlined,
+      size: 20,
+      color: marked ? TorquePalette.done : TorquePalette.danger,
+    );
+    return TorqueSurface(
+      key: const Key('item-mark-prompt'),
+      padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
+      child: highScale
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    icon,
+                    const SizedBox(width: TorqueTokens.s12),
+                    Expanded(child: textColumn),
+                  ],
+                ),
+                const SizedBox(height: TorqueTokens.s8),
+                action,
+              ],
+            )
+          : Row(
+              children: [
+                icon,
+                const SizedBox(width: TorqueTokens.s12),
+                Expanded(child: textColumn),
+                const SizedBox(width: TorqueTokens.s8),
+                action,
+              ],
+            ),
     );
   }
 }

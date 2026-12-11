@@ -6,6 +6,8 @@ import 'package:technician_app/src/features/inspection/evidence_upload_queue.dar
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+import 'item_evidence_tile.dart';
+
 class ItemEvidenceStrip extends StatelessWidget {
   const ItemEvidenceStrip({
     required this.items,
@@ -16,6 +18,9 @@ class ItemEvidenceStrip extends StatelessWidget {
     required this.onOpen,
     required this.onDelete,
     required this.loadBytes,
+    this.onRetryFailed,
+    this.onRetake,
+    this.onAnnotate,
     super.key,
   });
 
@@ -28,6 +33,15 @@ class ItemEvidenceStrip extends StatelessWidget {
   final ValueChanged<Evidence> onDelete;
   final Future<Uint8List?> Function(Evidence item) loadBytes;
 
+  /// Retry affordance for the failed tile's chip (null = plain chip).
+  final ValueChanged<Evidence>? onRetryFailed;
+
+  /// Long-press menu "Retake" action (null hides the menu entry).
+  final ValueChanged<Evidence>? onRetake;
+
+  /// Long-press menu "Annotate" action for photos (null hides entry).
+  final ValueChanged<Evidence>? onAnnotate;
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
@@ -35,7 +49,7 @@ class ItemEvidenceStrip extends StatelessWidget {
       runSpacing: TorqueTokens.s8,
       children: [
         for (final item in items)
-          _EvidenceTile(
+          EvidenceTile(
             key: ValueKey<String>('evidence-tile-${item.id}'),
             item: item,
             state: tileStateFor(
@@ -48,308 +62,110 @@ class ItemEvidenceStrip extends StatelessWidget {
             onOpen: () => onOpen(item),
             onDelete: () => onDelete(item),
             loadBytes: loadBytes,
+            onRetryFailed: onRetryFailed == null
+                ? null
+                : () => onRetryFailed!(item),
+            onRetake: onRetake == null ? null : () => onRetake!(item),
+            onAnnotate: onAnnotate == null ? null : () => onAnnotate!(item),
           ),
       ],
     );
   }
 }
 
-enum EvidenceTileState { uploading, queued, failed, ready }
-
-EvidenceTileState tileStateFor({
-  required Evidence item,
-  required EvidenceUploadState upload,
-  required String? uploadingSha,
-  required String? failedSha,
+/// Long-press overflow menu (T4b): Retake / Annotate / Delete.
+void showEvidenceTileMenu(
+  BuildContext context, {
+  VoidCallback? onRetake,
+  VoidCallback? onAnnotate,
+  VoidCallback? onDelete,
 }) {
-  final sha = item.sha256;
-  if (uploadingSha != null &&
-      sha != null &&
-      uploadingSha == sha &&
-      (upload.stage == EvidenceUploadStage.capturing ||
-          upload.stage == EvidenceUploadStage.uploading)) {
-    return EvidenceTileState.uploading;
+  if (onRetake == null && onAnnotate == null && onDelete == null) {
+    return;
   }
-  if (failedSha != null && sha != null && failedSha == sha) {
-    return EvidenceTileState.failed;
-  }
-  if (item.id.startsWith('local-')) {
-    return EvidenceTileState.queued;
-  }
-  return EvidenceTileState.ready;
-}
-
-class _EvidenceTile extends StatefulWidget {
-  const _EvidenceTile({
-    required this.item,
-    required this.state,
-    required this.interactive,
-    required this.onOpen,
-    required this.onDelete,
-    required this.loadBytes,
-    super.key,
-  });
-
-  final Evidence item;
-  final EvidenceTileState state;
-  final bool interactive;
-  final VoidCallback onOpen;
-  final VoidCallback onDelete;
-  final Future<Uint8List?> Function(Evidence item) loadBytes;
-
-  @override
-  State<_EvidenceTile> createState() => _EvidenceTileState();
-}
-
-class _EvidenceTileState extends State<_EvidenceTile> {
-  Future<Uint8List?>? _bytesFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.item.isPhoto) {
-      _bytesFuture = widget.loadBytes(widget.item);
-    }
-  }
-
-  String _badgeLabel(UiStrings t, EvidenceTileState state) {
-    return switch (state) {
-      EvidenceTileState.uploading => t(
-        TechnicianKeys.technicianEvidenceStateUploading,
-      ),
-      EvidenceTileState.queued => t(
-        TechnicianKeys.technicianEvidenceStateQueued,
-      ),
-      EvidenceTileState.failed => t(
-        TechnicianKeys.technicianEvidenceStateFailed,
-      ),
-      EvidenceTileState.ready => '',
-    };
-  }
-
-  String _documentShortName(Evidence item) {
-    final mime = (item.mime ?? '').trim();
-    final parts = mime.split('/');
-    final subtype = parts.length > 1 ? parts.last.trim() : mime;
-    return subtype.isEmpty ? 'FILE' : subtype.toUpperCase();
-  }
-
-  String _formatDuration(int ms) {
-    final totalSeconds = (ms / 1000).round();
-    final minutes = totalSeconds ~/ 60;
-    final seconds = totalSeconds % 60;
-    return '$minutes:${seconds.toString().padLeft(2, '0')}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    final type = context.torque.type;
-    final badge = _badgeLabel(t, widget.state);
-    final IconData typeIcon = widget.item.isPhoto
-        ? Icons.photo_outlined
-        : widget.item.isVideo
-        ? Icons.videocam_outlined
-        : Icons.description_outlined;
-    final String typeLabel = widget.item.isPhoto
-        ? t(TechnicianKeys.technicianPhoto)
-        : widget.item.isVideo
-        ? t(TechnicianKeys.technicianVideo)
-        : t(TechnicianKeys.technicianDocument);
-    final durationLabel = widget.item.isVideo && widget.item.durationMs != null
-        ? _formatDuration(widget.item.durationMs!)
-        : '';
-    final bottomBadge = badge.isNotEmpty ? badge : durationLabel;
-    final borderColor = switch (widget.state) {
-      EvidenceTileState.queued => TorquePalette.warning,
-      EvidenceTileState.failed => TorquePalette.danger,
-      _ => TorquePalette.border,
-    };
-    final borderWidth = widget.state == EvidenceTileState.ready ? 1.0 : 2.0;
-
-    return SizedBox(
-      width: 80,
-      height: 80,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(
-            child: Semantics(
-              button: true,
-              label: badge.isEmpty ? typeLabel : '$typeLabel, $badge',
-              child: Material(
-                color: TorquePalette.surfaceMuted,
-                borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
-                child: InkWell(
-                  onTap: widget.onOpen,
-                  borderRadius: BorderRadius.circular(
-                    TorqueTokens.radiusControl,
-                  ),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        TorqueTokens.radiusControl,
-                      ),
-                      border: Border.all(
-                        color: borderColor,
-                        width: borderWidth,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        TorqueTokens.radiusControl,
-                      ),
-                      child: _bytesFuture == null
-                          ? widget.item.isDocument
-                                ? ExcludeSemantics(
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsetsDirectional.symmetric(
-                                            horizontal: TorqueTokens.s4,
-                                          ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            typeIcon,
-                                            size: 24,
-                                            color: TorquePalette.ink2,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Directionality(
-                                            textDirection: TextDirection.ltr,
-                                            child: Text(
-                                              _documentShortName(widget.item),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              textAlign: TextAlign.center,
-                                              style: type.micro.copyWith(
-                                                color: TorquePalette.ink,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                : Center(
-                                    child: Icon(
-                                      typeIcon,
-                                      size: 24,
-                                      color: TorquePalette.ink2,
-                                    ),
-                                  )
-                          : FutureBuilder<Uint8List?>(
-                              future: _bytesFuture,
-                              builder: (context, snapshot) {
-                                final bytes = snapshot.data;
-                                if (bytes == null || bytes.isEmpty) {
-                                  return Center(
-                                    child: Icon(
-                                      typeIcon,
-                                      size: 24,
-                                      color: TorquePalette.ink2,
-                                    ),
-                                  );
-                                }
-                                return Image.memory(
-                                  bytes,
-                                  fit: BoxFit.cover,
-                                  gaplessPlayback: true,
-                                );
-                              },
-                            ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+  final t = UiStrings.of(context);
+  showTorqueModal<void>(
+    context: context,
+    builder: (sheetContext) => Column(
+      key: const Key('evidence-tile-menu'),
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (onRetake != null)
+          _evidenceMenuRow(
+            context,
+            key: const Key('evidence-menu-retake'),
+            icon: Icons.photo_camera_outlined,
+            label: t(TechnicianKeys.vehiclePhotoRetake),
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              onRetake();
+            },
           ),
-          if (widget.interactive)
-            PositionedDirectional(
-              top: -8,
-              end: -8,
-              child: Semantics(
-                button: true,
-                label: t(TechnicianKeys.technicianDeleteEvidence),
-                excludeSemantics: true,
-                child: GestureDetector(
-                  key: ValueKey<String>('evidence-delete-${widget.item.id}'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: widget.onDelete,
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    color: TorquePalette.transparent,
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: const BoxDecoration(
-                        color: TorquePalette.ink,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.close,
-                        size: 14,
-                        color: TorquePalette.surface,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          if (durationLabel.isNotEmpty && badge.isNotEmpty)
-            PositionedDirectional(
-              start: 4,
-              top: 4,
-              child: _MiniBadge(text: durationLabel, danger: false),
-            ),
-          if (bottomBadge.isNotEmpty)
-            PositionedDirectional(
-              start: 4,
-              end: 4,
-              bottom: 4,
-              child: _MiniBadge(
-                text: bottomBadge,
-                danger: widget.state == EvidenceTileState.failed,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+        if (onAnnotate != null)
+          _evidenceMenuRow(
+            context,
+            key: const Key('evidence-menu-annotate'),
+            icon: Icons.edit_outlined,
+            label: t(TechnicianKeys.technicianMarkPhotoAction),
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              onAnnotate();
+            },
+          ),
+        if (onDelete != null)
+          _evidenceMenuRow(
+            context,
+            key: const Key('evidence-menu-delete'),
+            icon: Icons.delete_outline,
+            label: t(TechnicianKeys.technicianDeleteEvidence),
+            danger: true,
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              onDelete();
+            },
+          ),
+      ],
+    ),
+  );
 }
 
-class _MiniBadge extends StatelessWidget {
-  const _MiniBadge({required this.text, required this.danger});
-
-  final String text;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.torque.type;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      decoration: BoxDecoration(
-        color: danger
-            ? TorquePalette.dangerSoft
-            : TorquePalette.ink.withValues(alpha: 0.84),
-        borderRadius: BorderRadius.circular(TorqueTokens.radiusPlate),
-      ),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        textAlign: TextAlign.center,
-        style: type.micro.copyWith(
-          color: danger ? TorquePalette.danger : TorquePalette.surface,
-          fontWeight: FontWeight.w700,
+Widget _evidenceMenuRow(
+  BuildContext context, {
+  required Key key,
+  required IconData icon,
+  required String label,
+  required VoidCallback onTap,
+  bool danger = false,
+}) {
+  final type = context.torque.type;
+  final color = danger ? TorquePalette.danger : TorquePalette.ink;
+  return Material(
+    color: TorquePalette.surface,
+    child: InkWell(
+      key: key,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsetsDirectional.symmetric(
+          horizontal: TorqueTokens.s16,
+        ),
+        alignment: Alignment.centerLeft,
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: TorqueTokens.s12),
+            Expanded(
+              child: Text(
+                label,
+                style: type.body.copyWith(color: color),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

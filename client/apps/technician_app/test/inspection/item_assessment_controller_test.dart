@@ -5,6 +5,8 @@ library;
 
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/item_validation.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_logic.dart';
 import 'package:technician_app/src/features/inspection/item_payload.dart';
@@ -119,6 +121,50 @@ void main() {
       c.addEvidence(_evidence('VIDEO', 'ev-3'));
       expect(c.evidenceSatisfied, isTrue);
       expect(c.canSave, isTrue);
+    });
+
+    test('resultRequired copy depends on bands (T4b A3)', () {
+      final t = UiStrings.fromMessages(const {
+        'assessmentRequired': 'Choose a result first',
+        'technicianChooseResultOrReading': 'Choose a result or enter a reading',
+      });
+      final withBands = _freshController();
+      expect(
+        validationIssueCopy(t, withBands.firstIssue!, withBands),
+        'Choose a result or enter a reading',
+      );
+      final base = _brakesItem();
+      final noBands = _freshController(
+        item: ChecklistItem(
+          itemCode: base.itemCode,
+          itemVersionId: base.itemVersionId,
+          categoryCode: base.categoryCode,
+          sortOrder: base.sortOrder,
+          labelEn: base.labelEn,
+          labelAr: base.labelAr,
+          instructionEn: base.instructionEn,
+          instructionAr: base.instructionAr,
+          standardSpecEn: base.standardSpecEn,
+          standardSpecAr: base.standardSpecAr,
+          measurementUnit: base.measurementUnit,
+          sensorTool: base.sensorTool,
+          safetyCritical: base.safetyCritical,
+          multiPoint: base.multiPoint,
+          multiPointIndexes: base.multiPointIndexes,
+          allowFreeTextNote: base.allowFreeTextNote,
+          noteRequirement: base.noteRequirement,
+          resultOptions: base.resultOptions,
+          scoreBands: base.scoreBands,
+          evidenceRules: base.evidenceRules,
+          issueFields: base.issueFields,
+          measurementBands: const [],
+          assessment: null,
+        ),
+      );
+      expect(
+        validationIssueCopy(t, noBands.firstIssue!, noBands),
+        'Choose a result first',
+      );
     });
 
     test('read-only blocks save with readOnlyBlocked', () {

@@ -76,6 +76,9 @@ const _enBundle = <String, String>{
   'technicianEvidenceStateFailed': 'Failed',
   'technicianDeleteEvidence': 'Delete evidence',
   'technicianRetryUpload': 'Retry upload',
+  'technicianEvidenceQueue': 'Upload queue',
+  'technicianEvidencePendingCount': '{count} pending',
+  'technicianEvidenceFailedCount': '{count} failed',
   'technicianEvidenceFailed': 'Upload failed',
   'cancel': 'Cancel',
 };
@@ -107,6 +110,9 @@ const _arBundle = <String, String>{
   'technicianDeleteEvidence': 'حذف الدليل',
   'technicianRetryUpload': 'إعادة المحاولة',
   'technicianEvidenceFailed': 'فشل الرفع',
+  'technicianEvidenceQueue': 'قائمة الرفع',
+  'technicianEvidencePendingCount': '{count} بانتظار الرفع',
+  'technicianEvidenceFailedCount': '{count} فشل',
   'cancel': 'إلغاء',
 };
 
@@ -283,7 +289,10 @@ Future<void> _pumpStripShot(
       home: Builder(
         builder: (context) => Scaffold(
           backgroundColor: context.pit.colors.surface,
-          body: Padding(padding: const EdgeInsets.all(16), child: child),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: child,
+          ),
         ),
       ),
     ),
@@ -545,6 +554,114 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/item_sheet_capture_390.png'),
+    );
+  });
+
+  testWidgets('evidence_capture_sheet', (tester) async {
+    setRemoteEnglish(_enBundle);
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light,
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: Scaffold(
+          body: EvidenceCaptureSheet(
+            evidenceTypes: _types,
+            evidenceType: 'VIDEO',
+            errorMessage: 'Video is too short',
+            onSubmit: (_) {},
+            onClose: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/evidence_capture_sheet.png'),
+    );
+  });
+
+  testWidgets('evidence_strip_states', (tester) async {
+    await _pumpStripShot(
+      tester,
+      size: const Size(390, 560),
+      golden: 'goldens/evidence_strip_states.png',
+      child: ItemEvidenceSection(
+        controller: _shotController(
+          minPhotos: 1,
+          minVideos: 1,
+          evidence: [
+            _evidence(id: 'ev-1', type: 'PHOTO', sha: 'sha-ok'),
+            _evidence(
+              id: 'local-2',
+              type: 'VIDEO',
+              durationMs: 7000,
+              sha: 'sha-queued',
+            ),
+            _evidence(id: 'ev-3', type: 'PHOTO', sha: 'sha-fail'),
+          ],
+        ),
+        upload: const EvidenceUploadState(stage: EvidenceUploadStage.failed),
+        uploadingSha: null,
+        failedSha: 'sha-fail',
+        interactive: true,
+        onOpen: (_) {},
+        onDelete: (_) {},
+        loadBytes: (_) async => Uint8List(0),
+        onCapturePhoto: () {},
+        onCaptureVideo: () {},
+        failed: true,
+        error: 'Upload failed — check connection and retry.',
+        onRetry: () {},
+        queued: true,
+      ),
+    );
+  });
+
+  testWidgets('evidence_queue_panel', (tester) async {
+    await _pumpStripShot(
+      tester,
+      size: const Size(390, 560),
+      golden: 'goldens/evidence_queue_panel.png',
+      child: ItemEvidenceSection(
+        controller: _shotController(
+          minPhotos: 1,
+          minVideos: 1,
+          evidence: [
+            _evidence(id: 'local-1', type: 'PHOTO', sha: 'sha-queued'),
+          ],
+        ),
+        upload: const EvidenceUploadState(
+          stage: EvidenceUploadStage.uploading,
+          type: 'PHOTO',
+          sent: 45,
+          total: 100,
+        ),
+        uploadingSha: 'sha-queued',
+        failedSha: null,
+        interactive: true,
+        onOpen: (_) {},
+        onDelete: (_) {},
+        loadBytes: (_) async => Uint8List(0),
+        onCapturePhoto: () {},
+        onCaptureVideo: () {},
+        busy: true,
+        progressLabel: 'Uploading Photo',
+        onCancel: () {},
+      ),
     );
   });
 }

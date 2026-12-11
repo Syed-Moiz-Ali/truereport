@@ -86,4 +86,4 @@ server/.truereport-storage/
 !docs/redesign/v2/baseline/logs/*.log
 
 # Golden failure artifacts are local, never committed
-client/apps/technician_app/test/**/failures/
+client/**/test/**/failures/

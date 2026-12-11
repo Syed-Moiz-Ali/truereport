@@ -363,6 +363,7 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
         actions: _actions,
         upload: upload,
         evidenceTypes: evidenceTypes,
+        onAnnotate: readOnly ? null : _actions.annotateEvidence,
         evidenceError: _evidenceError,
         showValidation: _showValidation,
         errorText: _errorText,

@@ -267,3 +267,22 @@ report-line/read-only/body/form). Notes are sent only when
 notes are stripped from the payload in that case. `photo_markup_page`
 unchanged (T4b). QA-reviewer gate: REJECT → B1/B2/M1–M3 fixed →
 re-review PASS (see commit report).
+
+## T4b addendum (evidence pipeline in Torque)
+
+Ratchets before → after T4b (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T4 | T4b |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 14 | **13** (`photo_markup_page` split < 400) |
+| Features importing `pit_*` (migration allowlist) | 17 | **14** (capture sheet + markup rebuilt Torque-only; fieldwork viewer deleted) |
+| CircularProgressIndicator (allowlist) | 2 (markup) | **0** (TorqueSkeleton) |
+| `Colors.*` / raw hex outside palette | 0 / 2 | unchanged |
+
+Capture sheet, evidence strip/queue panel, viewer and markup rebuilt
+in Torque; capture/queue services unchanged. Markup split into
+page/canvas/toolbar/painter/gestures with the legacy annotation
+model and render pipeline preserved (width formula restored after
+review: clamped proportional, ≈3px at phone sizes). Dark remains
+only inside the markup photo viewport (DESIGN.md item 12).
+QA-reviewer gate: REJECT → B1/B2/M1–M3 + minors fixed → PASS.
