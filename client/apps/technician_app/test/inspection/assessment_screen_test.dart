@@ -7,12 +7,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
-import 'package:technician_app/src/features/inspection/assessment_screen.dart';
+import 'package:technician_app/src/features/inspection/item_sheet_frame.dart';
+import 'package:technician_app/src/features/inspection/item_sheet_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
 
 import '../support/fixtures.dart' as fixtures;
 
@@ -22,6 +22,8 @@ const _bundle = <String, String>{
   'technicianItemMoreOptions': 'More options',
   'technicianItemSkip': 'Skip',
   'technicianItemSaveNext': 'Save & next',
+  'save': 'Save',
+  'note': 'Note',
   'technicianItemClose': 'Close',
   'technicianItemUseSuggestion': 'Use',
   'technicianItemSavedInline': 'Saved',
@@ -95,7 +97,7 @@ void main() {
     });
   });
 
-  testWidgets('TechnicianItemPage renders PitDecisionSheet with verdicts', (
+  testWidgets('TechnicianItemPage renders ItemSheetFrame with verdicts', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -152,9 +154,8 @@ void main() {
       ProviderScope(
         overrides: [
           offlineStoreProvider.overrideWithValue(store),
-          technicianChecklistProvider('job-1').overrideWith(
-            (ref) async => checklist,
-          ),
+          technicianChecklistProvider('job-1')
+              .overrideWith((ref) async => checklist),
           technicianEvidenceListProvider((
             jobId: 'job-1',
             itemCode: item.itemCode,
@@ -182,11 +183,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
+    expect(find.byType(ItemSheetFrame), findsOneWidget);
     expect(find.text('No issue observed'), findsOneWidget);
     expect(find.text('Attention recommended'), findsOneWidget);
     expect(find.text('Defect found'), findsOneWidget);
-    expect(find.text('Save & next'), findsOneWidget);
+    // Single-item checklist: last item primary reads "Save" (T4).
+    expect(find.text('Save'), findsOneWidget);
     expect(find.text('Skip'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

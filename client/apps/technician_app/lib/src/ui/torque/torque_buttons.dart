@@ -173,6 +173,9 @@ class _TorqueButtonState extends State<TorqueButton>
               : const EdgeInsets.symmetric(horizontal: TorqueTokens.s20),
           alignment: Alignment.center,
           decoration: BoxDecoration(
+            // Disabled primary must stay visible (pale fill), not vanish
+            // with the gradient.
+            color: isPrimary && disabled ? effectiveFill : null,
             gradient: isPrimary && !disabled
                 ? TorquePalette.heroGradient
                 : null,

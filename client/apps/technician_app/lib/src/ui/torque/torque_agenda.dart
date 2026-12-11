@@ -120,12 +120,18 @@ class TorqueAgendaRow extends StatelessWidget {
 /// panel title 16/22 w600 (or eyebrow micro variant) with the count/time
 /// as tabular micro meta, right-aligned on the same line.
 class TorqueSectionHeader extends StatelessWidget {
-  const TorqueSectionHeader({this.title, this.micro, this.countText, super.key})
-    : assert(title != null || micro != null);
+  const TorqueSectionHeader({
+    this.title,
+    this.micro,
+    this.countText,
+    this.countColor,
+    super.key,
+  }) : assert(title != null || micro != null);
 
   final String? title;
   final String? micro;
   final String? countText;
+  final Color? countColor;
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +146,11 @@ class TorqueSectionHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ),
-        if (countText != null) Text(countText!, style: type.meta.tabular()),
+        if (countText != null)
+          Text(
+            countText!,
+            style: type.meta.tabular().copyWith(color: countColor),
+          ),
       ],
     );
   }

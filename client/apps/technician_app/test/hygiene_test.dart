@@ -51,9 +51,7 @@ void _checkRatchet(
 
 /// Files over the 400-line cap at T0 freeze (must only shrink).
 const Set<String> _oversizedAllowlist = <String>{
-  'lib/src/features/inspection/assessment_screen.dart',
   'lib/src/features/inspection/evidence_upload_queue.dart',
-  'lib/src/features/inspection/item_sheet_view.dart',
   'lib/src/features/inspection/photo_markup_page.dart',
   'lib/src/features/review/summary_page.dart',
   'lib/src/features/review/summary_view.dart',
@@ -90,12 +88,11 @@ const Map<String, int> _circularProgressAllowlist = <String, int>{
   'lib/src/features/inspection/photo_markup_page.dart': 2,
 };
 const Map<String, int> _materialPageRouteAllowlist = <String, int>{
-  'lib/src/features/inspection/assessment_screen.dart': 2,
+  'lib/src/features/inspection/item_evidence_actions.dart': 2,
   'lib/src/features/jobs/bay_home_page.dart': 1,
 };
 
 const Map<String, int> _labelHintAllowlist = <String, int>{
-  'lib/src/features/inspection/assessment_screen.dart': 1,
   'lib/src/features/profile/profile_view.dart': 1,
   'lib/src/features/sync/sync_conflict_page.dart': 3,
   'lib/src/technician_router.dart': 1,
@@ -105,11 +102,9 @@ const Map<String, int> _labelHintAllowlist = <String, int>{
 /// wave removes its screens from this set; the exact-set assertion in the
 /// migration test makes the list shrink-only.
 const Set<String> _pitMigrationAllowlist = <String>{
-  'lib/src/features/inspection/assessment_screen.dart',
   'lib/src/features/inspection/assignment_invitation.dart',
   'lib/src/features/inspection/evidence_capture_sheet.dart',
   'lib/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart',
-  'lib/src/features/inspection/item_sheet_view.dart',
   'lib/src/features/inspection/photo_markup_page.dart',
   'lib/src/features/inspection/vehicle_photo_gate.dart',
   'lib/src/features/profile/inbox_view.dart',

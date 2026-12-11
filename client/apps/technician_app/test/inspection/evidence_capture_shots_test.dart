@@ -18,7 +18,8 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/features/inspection/item_sheet_page.dart';
-import 'package:technician_app/src/features/inspection/item_sheet_view.dart';
+import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
+import 'package:technician_app/src/features/inspection/item_evidence_section.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
@@ -68,7 +69,8 @@ const _enBundle = <String, String>{
   'technicianItemAddDocument': 'Add document',
   'technicianItemMorePhotosRequired': 'At least {count} more photo is required',
   'technicianItemMoreVideosRequired': 'At least {count} more video is required',
-  'technicianItemMoreDocsRequired': 'At least {count} more document is required',
+  'technicianItemMoreDocsRequired':
+      'At least {count} more document is required',
   'technicianEvidenceStateUploading': 'Uploading',
   'technicianEvidenceStateQueued': 'Queued',
   'technicianEvidenceStateFailed': 'Failed',
@@ -95,7 +97,8 @@ const _arBundle = <String, String>{
   'technicianItemAddPhoto': 'إضافة صورة',
   'technicianItemAddVideo': 'إضافة فيديو',
   'technicianItemAddDocument': 'إضافة مستند',
-  'technicianItemMorePhotosRequired': 'مطلوب صورة إضافية واحدة على الأقل ({count})',
+  'technicianItemMorePhotosRequired':
+      'مطلوب صورة إضافية واحدة على الأقل ({count})',
   'technicianItemMoreVideosRequired': 'مطلوب فيديو إضافي ({count})',
   'technicianItemMoreDocsRequired': 'مطلوب مستند إضافي ({count})',
   'technicianEvidenceStateUploading': 'جارٍ الرفع',
@@ -158,6 +161,50 @@ Evidence _evidence({
   createdAt: '2026-12-01T09:00:00Z',
 );
 
+ItemAssessmentController _shotController({
+  required int minPhotos,
+  required int minVideos,
+  String? requiredEvidenceType,
+  required List<Evidence> evidence,
+}) {
+  final item = ChecklistItem(
+    itemCode: 'item-1',
+    itemVersionId: 'iv-1',
+    categoryCode: 'brakes',
+    sortOrder: 1,
+    labelEn: 'Brake pads',
+    labelAr: 'Brake pads',
+    instructionEn: null,
+    instructionAr: null,
+    standardSpecEn: null,
+    standardSpecAr: null,
+    measurementUnit: null,
+    sensorTool: null,
+    safetyCritical: false,
+    multiPoint: false,
+    multiPointIndexes: const [],
+    allowFreeTextNote: false,
+    noteRequirement: 'NONE',
+    resultOptions: const ['ATTENTION_RECOMMENDED'],
+    scoreBands: const [],
+    evidenceRules: [
+      EvidenceRule(
+        resultCode: 'ATTENTION_RECOMMENDED',
+        minPhotos: minPhotos,
+        minVideos: minVideos,
+        minNotesChars: 0,
+        requiredEvidenceType: requiredEvidenceType,
+      ),
+    ],
+    issueFields: const [],
+    measurementBands: const [],
+    assessment: null,
+  );
+  return ItemAssessmentController(item: item, readOnly: false)
+    ..selectedResultCode = 'ATTENTION_RECOMMENDED'
+    ..setEvidence(evidence);
+}
+
 Future<void> _pumpCaptureShot(
   WidgetTester tester, {
   required String evidenceType,
@@ -186,9 +233,8 @@ Future<void> _pumpCaptureShot(
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
       home: Builder(
@@ -237,10 +283,7 @@ Future<void> _pumpStripShot(
       home: Builder(
         builder: (context) => Scaffold(
           backgroundColor: context.pit.colors.surface,
-          body: Padding(
-            padding: const EdgeInsets.all(16),
-            child: child,
-          ),
+          body: Padding(padding: const EdgeInsets.all(16), child: child),
         ),
       ),
     ),
@@ -308,24 +351,20 @@ void main() {
       tester,
       golden: 'goldens/evidence_strip_390.png',
       child: ItemEvidenceSection(
-        photos: 1,
-        minPhotos: 2,
-        videos: 0,
-        minVideos: 1,
+        controller: _shotController(
+          minPhotos: 2,
+          minVideos: 1,
+          evidence: [_evidence(id: 'ev-1', type: 'PHOTO')],
+        ),
+        upload: const EvidenceUploadState(),
+        uploadingSha: null,
+        failedSha: null,
+        interactive: true,
+        onOpen: (_) {},
+        onDelete: (_) {},
+        loadBytes: (_) async => Uint8List(0),
         onCapturePhoto: () {},
         onCaptureVideo: () {},
-        strip: ItemEvidenceStrip(
-          items: [
-            _evidence(id: 'ev-1', type: 'PHOTO'),
-          ],
-          upload: const EvidenceUploadState(),
-          uploadingSha: null,
-          failedSha: null,
-          interactive: true,
-          onOpen: (_) {},
-          onDelete: (_) {},
-          loadBytes: (_) async => Uint8List(0),
-        ),
       ),
     );
   });
@@ -335,32 +374,25 @@ void main() {
       tester,
       golden: 'goldens/evidence_strip_document.png',
       child: ItemEvidenceSection(
-        photos: 1,
-        minPhotos: 2,
-        videos: 0,
-        minVideos: 1,
-        documents: 1,
-        minDocuments: 1,
+        controller: _shotController(
+          minPhotos: 2,
+          minVideos: 1,
+          requiredEvidenceType: 'DOCUMENT',
+          evidence: [
+            _evidence(id: 'ev-1', type: 'PHOTO'),
+            _evidence(id: 'ev-doc', type: 'DOCUMENT', mime: 'application/pdf'),
+          ],
+        ),
+        upload: const EvidenceUploadState(),
+        uploadingSha: null,
+        failedSha: null,
+        interactive: true,
+        onOpen: (_) {},
+        onDelete: (_) {},
+        loadBytes: (_) async => Uint8List(0),
         onCapturePhoto: () {},
         onCaptureVideo: () {},
         onCaptureDocument: () {},
-        strip: ItemEvidenceStrip(
-          items: [
-            _evidence(id: 'ev-1', type: 'PHOTO'),
-            _evidence(
-              id: 'ev-doc',
-              type: 'DOCUMENT',
-              mime: 'application/pdf',
-            ),
-          ],
-          upload: const EvidenceUploadState(),
-          uploadingSha: null,
-          failedSha: null,
-          interactive: true,
-          onOpen: (_) {},
-          onDelete: (_) {},
-          loadBytes: (_) async => Uint8List(0),
-        ),
       ),
     );
   });
@@ -370,18 +402,10 @@ void main() {
       tester,
       golden: 'goldens/evidence_strip_failed.png',
       child: ItemEvidenceSection(
-        photos: 1,
-        minPhotos: 1,
-        videos: 1,
-        minVideos: 1,
-        onCapturePhoto: () {},
-        onCaptureVideo: () {},
-        failed: true,
-        error: 'Upload failed — check connection and retry.',
-        onRetry: () {},
-        queued: true,
-        strip: ItemEvidenceStrip(
-          items: [
+        controller: _shotController(
+          minPhotos: 1,
+          minVideos: 1,
+          evidence: [
             _evidence(id: 'ev-1', type: 'PHOTO', sha: 'sha-fail'),
             _evidence(
               id: 'local-2',
@@ -390,14 +414,20 @@ void main() {
               sha: 'sha-queued',
             ),
           ],
-          upload: const EvidenceUploadState(stage: EvidenceUploadStage.failed),
-          uploadingSha: null,
-          failedSha: 'sha-fail',
-          interactive: true,
-          onOpen: (_) {},
-          onDelete: (_) {},
-          loadBytes: (_) async => Uint8List(0),
         ),
+        upload: const EvidenceUploadState(stage: EvidenceUploadStage.failed),
+        uploadingSha: null,
+        failedSha: 'sha-fail',
+        interactive: true,
+        onOpen: (_) {},
+        onDelete: (_) {},
+        loadBytes: (_) async => Uint8List(0),
+        onCapturePhoto: () {},
+        onCaptureVideo: () {},
+        failed: true,
+        error: 'Upload failed — check connection and retry.',
+        onRetry: () {},
+        queued: true,
       ),
     );
   });
@@ -445,13 +475,11 @@ void main() {
       ProviderScope(
         overrides: [
           offlineStoreProvider.overrideWithValue(store),
-          technicianChecklistProvider('job-1').overrideWith(
-            (ref) async => checklist,
-          ),
+          technicianChecklistProvider('job-1')
+              .overrideWith((ref) async => checklist),
           vehiclePhotoProvider('job-1').overrideWith((ref) async => null),
-          vehiclePhotoContentProvider('job-1').overrideWith(
-            (ref) async => <int>[],
-          ),
+          vehiclePhotoContentProvider('job-1')
+              .overrideWith((ref) async => <int>[]),
           technicianEvidenceListProvider.overrideWith(
             (ref, arg) async => const <Evidence>[],
           ),

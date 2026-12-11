@@ -13,12 +13,16 @@ class TorqueBanner extends StatelessWidget {
     required this.message,
     this.tone = TorqueBannerTone.info,
     this.icon,
+    this.action,
     super.key,
   });
 
   final String message;
   final TorqueBannerTone tone;
   final IconData? icon;
+
+  /// Optional trailing action (e.g. "Use suggestion" on item sheets).
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +65,10 @@ class TorqueBanner extends StatelessWidget {
               ),
             ),
           ),
+          if (action != null) ...[
+            const SizedBox(width: TorqueTokens.s8),
+            action!,
+          ],
         ],
       ),
     );

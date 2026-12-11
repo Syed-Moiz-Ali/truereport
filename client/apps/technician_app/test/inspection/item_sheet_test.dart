@@ -12,14 +12,15 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
+import 'package:technician_app/src/features/inspection/item_sheet_frame.dart';
 import 'package:technician_app/src/features/inspection/item_sheet_page.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
 
 import '../support/fixtures.dart' as fixtures;
 import 'support/item_sheet_fixture.dart';
@@ -34,6 +35,11 @@ const _bundle = <String, String>{
   'technicianItemUseSuggestion': 'Use',
   'technicianItemSavedInline': 'Saved',
   'technicianItemOfflineSaved': 'Saved on this phone. It will sync.',
+  'save': 'Save',
+  'note': 'Note',
+  'technicianNotesHint': 'Minimum {count} characters',
+  'assessmentRequired': 'Choose a result first',
+  'requiredField': 'This field is required.',
   'technicianItemScore': 'Score',
   'technicianItemNotesEnglish': 'Notes (English)',
   'technicianItemNotesArabic': 'Notes (Arabic)',
@@ -45,7 +51,8 @@ const _bundle = <String, String>{
   'technicianItemAddDocument': 'Add document',
   'technicianItemMorePhotosRequired': 'At least {count} more photo is required',
   'technicianItemMoreVideosRequired': 'At least {count} more video is required',
-  'technicianItemMoreDocsRequired': 'At least {count} more document is required',
+  'technicianItemMoreDocsRequired':
+      'At least {count} more document is required',
   'technicianIssueDetails': 'Issue details',
   'technicianPhoto': 'Photo',
   'technicianVideo': 'Video',
@@ -353,28 +360,29 @@ ChecklistItem _richItem({
   );
 }
 
-Evidence _evidence(String type, String id, {String itemCode = 'item-1'}) => Evidence(
-  id: id,
-  jobId: 'job-1',
-  itemCode: itemCode,
-  type: type,
-  status: 'RECEIVED',
-  mime: type == 'PHOTO' ? 'image/jpeg' : 'video/mp4',
-  bytes: 100,
-  sha256: 'sha-$id',
-  capturedAt: '2026-12-01T09:00:00Z',
-  captureSource: 'CAMERA',
-  deviceId: 'dev-1',
-  width: 800,
-  height: 600,
-  durationMs: null,
-  captionEn: null,
-  captionAr: null,
-  posterAvailable: false,
-  qualityStatus: null,
-  contentUrl: null,
-  createdAt: '2026-12-01T09:00:00Z',
-);
+Evidence _evidence(String type, String id, {String itemCode = 'item-1'}) =>
+    Evidence(
+      id: id,
+      jobId: 'job-1',
+      itemCode: itemCode,
+      type: type,
+      status: 'RECEIVED',
+      mime: type == 'PHOTO' ? 'image/jpeg' : 'video/mp4',
+      bytes: 100,
+      sha256: 'sha-$id',
+      capturedAt: '2026-12-01T09:00:00Z',
+      captureSource: 'CAMERA',
+      deviceId: 'dev-1',
+      width: 800,
+      height: 600,
+      durationMs: null,
+      captionEn: null,
+      captionAr: null,
+      posterAvailable: false,
+      qualityStatus: null,
+      contentUrl: null,
+      createdAt: '2026-12-01T09:00:00Z',
+    );
 
 Widget _mountRoute({
   required Checklist? checklist,
@@ -386,46 +394,49 @@ Widget _mountRoute({
   Object? checklistError,
   Locale locale = const Locale('en'),
   double textScale = 1.0,
+  GoRouter? existingRouter,
 }) {
   final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
   final fakeApi = api ?? _FakeApi();
-  final router = GoRouter(
-    initialLocation: initialLocation,
-    routes: [
-      GoRoute(
-        path: '/jobs/:id',
-        builder: (_, state) =>
-            TechnicianJobBoardPage(jobId: state.pathParameters['id']!),
-        routes: includeBoardRoute
-            ? [
-                GoRoute(
-                  path: 'items/:itemCode',
-                  pageBuilder: (_, state) => CustomTransitionPage<void>(
-                    opaque: false,
-                    transitionsBuilder: (_, _, _, child) => child,
-                    child: ItemSheetPage(
-                      jobId: state.pathParameters['id']!,
-                      itemCode: state.pathParameters['itemCode']!,
+  final router =
+      existingRouter ??
+      GoRouter(
+        initialLocation: initialLocation,
+        routes: [
+          GoRoute(
+            path: '/jobs/:id',
+            builder: (_, state) =>
+                TechnicianJobBoardPage(jobId: state.pathParameters['id']!),
+            routes: includeBoardRoute
+                ? [
+                    GoRoute(
+                      path: 'items/:itemCode',
+                      pageBuilder: (_, state) => CustomTransitionPage<void>(
+                        opaque: false,
+                        transitionsBuilder: (_, _, _, child) => child,
+                        child: ItemSheetPage(
+                          jobId: state.pathParameters['id']!,
+                          itemCode: state.pathParameters['itemCode']!,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ]
-            : const [],
-      ),
-      if (!includeBoardRoute)
-        GoRoute(
-          path: '/jobs/:id/items/:itemCode',
-          pageBuilder: (_, state) => CustomTransitionPage<void>(
-            opaque: false,
-            transitionsBuilder: (_, _, _, child) => child,
-            child: ItemSheetPage(
-              jobId: state.pathParameters['id']!,
-              itemCode: state.pathParameters['itemCode']!,
-            ),
+                  ]
+                : const [],
           ),
-        ),
-    ],
-  );
+          if (!includeBoardRoute)
+            GoRoute(
+              path: '/jobs/:id/items/:itemCode',
+              pageBuilder: (_, state) => CustomTransitionPage<void>(
+                opaque: false,
+                transitionsBuilder: (_, _, _, child) => child,
+                child: ItemSheetPage(
+                  jobId: state.pathParameters['id']!,
+                  itemCode: state.pathParameters['itemCode']!,
+                ),
+              ),
+            ),
+        ],
+      );
 
   return ProviderScope(
     overrides: [
@@ -467,9 +478,8 @@ Widget _mountRoute({
       ],
       supportedLocales: const [Locale('en'), Locale('ar')],
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
     ),
@@ -505,7 +515,7 @@ void main() {
 
     expect(find.byType(TechnicianJobBoardPage), findsOneWidget);
     expect(find.byType(ItemSheetPage), findsOneWidget);
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
+    expect(find.byType(ItemSheetFrame), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.close));
     await tester.pumpAndSettle();
@@ -578,10 +588,7 @@ void main() {
       final checklist = _buildChecklist(customItems: [item1]);
 
       await tester.pumpWidget(
-        _mountRoute(
-          checklist: checklist,
-          includeBoardRoute: false,
-        ),
+        _mountRoute(checklist: checklist, includeBoardRoute: false),
       );
       await tester.pumpAndSettle();
 
@@ -612,61 +619,64 @@ void main() {
     },
   );
 
-  testWidgets('Save & next advances; last item closes; Skip skips without save', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    final api = _FakeApi();
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    final item1 = _richItem(code: 'item-1', sortOrder: 1);
-    final item2 = _richItem(code: 'item-2', sortOrder: 2);
-    final checklist = _buildChecklist(customItems: [item1, item2]);
+  testWidgets(
+    'Save & next advances; last item closes; Skip skips without save',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final api = _FakeApi();
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final item1 = _richItem(code: 'item-1', sortOrder: 1);
+      final item2 = _richItem(code: 'item-2', sortOrder: 2);
+      final checklist = _buildChecklist(customItems: [item1, item2]);
 
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        initialLocation: '/jobs/job-1',
-        api: api,
-        evidence: [_evidence('PHOTO', 'ev-1'), _evidence('VIDEO', 'ev-2')],
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          initialLocation: '/jobs/job-1',
+          api: api,
+          evidence: [_evidence('PHOTO', 'ev-1'), _evidence('VIDEO', 'ev-2')],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('job-board-primary')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('job-board-primary')));
+      await tester.pumpAndSettle();
 
-    // Skip on item-1 advances to item-2 without saving.
-    await tester.tap(find.byKey(const Key('item-sheet-skip')));
-    await tester.pumpAndSettle();
-    expect(api.saves, isEmpty);
+      // Skip on item-1 advances to item-2 without saving.
+      await tester.tap(find.byKey(const Key('item-sheet-skip')));
+      await tester.pumpAndSettle();
+      expect(api.saves, isEmpty);
 
-    // Save & next on last item (item-2) saves and closes back to board.
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')));
-    await tester.pump();
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('item-sheet-primary')));
-    await tester.pump();
-    await tester.pumpAndSettle();
+      // Save & next on last item (item-2) saves and closes back to board.
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('item-sheet-primary')));
+      await tester.pump();
+      await tester.pumpAndSettle();
 
-    final err = find.descendant(
-      of: find.byKey(const Key('item-sheet-error-note')),
-      matching: find.byType(Text),
-    );
-    expect(err, findsNothing);
-    expect(api.saves.length, greaterThanOrEqualTo(1));
-    expect(find.byType(ItemSheetPage), findsNothing);
-    expect(find.byType(TechnicianJobBoardPage), findsOneWidget);
-  });
+      final err = find.descendant(
+        of: find.byKey(const Key('item-sheet-error-note')),
+        matching: find.byType(Text),
+      );
+      expect(err, findsNothing);
+      expect(api.saves.length, greaterThanOrEqualTo(1));
+      expect(find.byType(ItemSheetPage), findsNothing);
+      expect(find.byType(TechnicianJobBoardPage), findsOneWidget);
+    },
+  );
 
   testWidgets('offline save queues locally and shows inline offline message', (
     tester,
@@ -678,10 +688,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
     final api = _FakeApi(failSaveWithNetwork: true);
-    final item1 = _richItem(
-      code: 'item-1',
-      minPhotos: 1,
-    );
+    final item1 = _richItem(code: 'item-1', minPhotos: 1);
     final item2 = _richItem(code: 'item-2', sortOrder: 2);
     final checklist = _buildChecklist(customItems: [item1, item2]);
 
@@ -695,9 +702,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+    );
     await tester.pump();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('item-sheet-saved-note')), findsOneWidget);
     expect(find.text('Saved on this phone. It will sync.'), findsOneWidget);
@@ -743,11 +754,14 @@ void main() {
     expect(find.text('Save & next'), findsNothing);
     expect(find.text('Skip'), findsNothing);
     expect(find.byKey(const Key('item-sheet-report-line')), findsOneWidget);
-    expect(find.text('Front Left \u2014 Brake Pad \u2014 Worn.'), findsOneWidget);
+    expect(
+      find.text('Front Left \u2014 Brake Pad \u2014 Worn.'),
+      findsOneWidget,
+    );
     expect(find.text('40'), findsOneWidget);
   });
 
-  testWidgets('error and not-found render inside PitDecisionSheet with Close', (
+  testWidgets('error and not-found render inside ItemSheetFrame with Close', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -759,8 +773,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
-    expect(find.byType(PitError), findsOneWidget);
+    expect(find.byType(ItemSheetFrame), findsOneWidget);
+    expect(find.byType(TorqueError), findsOneWidget);
     expect(find.text('Close'), findsOneWidget);
   });
 
@@ -780,23 +794,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
+    expect(find.byType(ItemSheetFrame), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  void expectChipSelected(
-    WidgetTester tester,
-    String code,
-    bool expected,
-  ) {
+  void expectChipSelected(WidgetTester tester, String code, bool expected) {
     final chip = find.byKey(
       ValueKey<String>('issue-chip-SEVERITY-single-$code'),
     );
     expect(chip, findsOneWidget);
-    final press = tester.widget<PitPress>(
-      find.descendant(of: chip, matching: find.byType(PitPress)),
+    final semantics = tester.widget<Semantics>(
+      find
+          .descendant(
+            of: chip,
+            matching: find.byWidgetPredicate(
+              (w) => w is Semantics && w.properties.selected != null,
+            ),
+          )
+          .first,
     );
-    expect(press.selected, expected);
+    expect(semantics.properties.selected, expected);
     final container = tester.widget<Container>(
       find
           .descendant(
@@ -812,340 +829,372 @@ void main() {
     );
     final decoration = container.decoration! as BoxDecoration;
     final border = decoration.border! as Border;
-    expect(
-      border.top.width,
-      expected ? PitTokens.focusRingWidth : 1.0,
-    );
+    expect(border.top.width, expected ? 2.0 : 1.0);
     expect(
       find.descendant(of: chip, matching: find.byIcon(Icons.check)),
       expected ? findsOneWidget : findsNothing,
     );
   }
 
-  testWidgets('saved Major severity selects chip, shows pill, and saves severityCode', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+  testWidgets(
+    'saved Major severity selects chip, shows pill, and saves severityCode',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    final api = _FakeApi();
-    final checklist = itemSheetChecklist(
-      assessment: itemSheetSavedDefectAssessment(
-        severityCode: 'MAJOR',
-        issueValues: const [],
-      ),
-    );
-    final targetCode = checklist.items
-        .firstWhere((i) => i.categoryCode == 'BRAKES')
-        .itemCode;
+      final api = _FakeApi();
+      final checklist = itemSheetChecklist(
+        assessment: itemSheetSavedDefectAssessment(
+          severityCode: 'MAJOR',
+          issueValues: const [],
+        ),
+      );
+      final targetCode = checklist.items
+          .firstWhere((i) => i.categoryCode == 'BRAKES')
+          .itemCode;
 
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        initialLocation: '/jobs/job-1/items/$targetCode',
-        includeBoardRoute: false,
-        api: api,
-        evidence: [
-          _evidence('PHOTO', 'ev-1', itemCode: targetCode),
-          _evidence('PHOTO', 'ev-2', itemCode: targetCode),
-          _evidence('VIDEO', 'ev-3', itemCode: targetCode),
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          initialLocation: '/jobs/job-1/items/$targetCode',
+          includeBoardRoute: false,
+          api: api,
+          evidence: [
+            _evidence('PHOTO', 'ev-1', itemCode: targetCode),
+            _evidence('PHOTO', 'ev-2', itemCode: targetCode),
+            _evidence('VIDEO', 'ev-3', itemCode: targetCode),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TorqueStatusChip, 'Major'), findsOneWidget);
+      expectChipSelected(tester, 'MAJOR', true);
+      expectChipSelected(tester, 'SAFETY_CRITICAL', false);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('item-measurement-single')),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('item-measurement-single')),
+        '2',
+      );
+      await tester.tap(find.byKey(const Key('item-sheet-primary')));
+      await tester.pumpAndSettle();
+
+      final err = find.descendant(
+        of: find.byKey(const Key('item-sheet-error-note')),
+        matching: find.byType(Text),
+      );
+      expect(err, findsNothing);
+      expect(api.saves, isNotEmpty);
+      expect(api.saves.last.request.severityCode, 'MAJOR');
+    },
+  );
+
+  testWidgets(
+    'saved normalized severity (mod_major) maps to MAJOR chip and pill',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final checklist = itemSheetChecklist(
+        assessment: itemSheetSavedDefectAssessment(
+          severityCode: 'mod_major',
+          issueValues: const [],
+        ),
+      );
+      final targetCode = checklist.items
+          .firstWhere((i) => i.categoryCode == 'BRAKES')
+          .itemCode;
+
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          initialLocation: '/jobs/job-1/items/$targetCode',
+          includeBoardRoute: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TorqueStatusChip, 'Major'), findsOneWidget);
+      expectChipSelected(tester, 'MAJOR', true);
+    },
+  );
+
+  testWidgets(
+    'fresh Defect, 3-option field: no pill, no chip; tap Major -> chip + pill + saves MAJOR',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FakeApi();
+      final checklist = itemSheetChecklist();
+      final targetCode = checklist.items
+          .firstWhere((i) => i.categoryCode == 'BRAKES')
+          .itemCode;
+
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          initialLocation: '/jobs/job-1/items/$targetCode',
+          includeBoardRoute: false,
+          api: api,
+          evidence: [
+            _evidence('PHOTO', 'ev-1', itemCode: targetCode),
+            _evidence('PHOTO', 'ev-2', itemCode: targetCode),
+            _evidence('VIDEO', 'ev-3', itemCode: targetCode),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+          matching: find.byType(TorqueStatusChip),
+        ),
+        findsNothing,
+      );
+      expectChipSelected(tester, 'MAJOR', false);
+      expectChipSelected(tester, 'SAFETY_CRITICAL', false);
+
+      final majorChip = find.byKey(
+        const ValueKey<String>('issue-chip-SEVERITY-single-MAJOR'),
+      );
+      await tester.ensureVisible(majorChip);
+      await tester.tap(majorChip);
+      await tester.pumpAndSettle();
+
+      expectChipSelected(tester, 'MAJOR', true);
+      expect(find.widgetWithText(TorqueStatusChip, 'Major'), findsOneWidget);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('item-measurement-single')),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('item-measurement-single')),
+        '2',
+      );
+      await tester.tap(find.byKey(const Key('item-sheet-primary')));
+      await tester.pumpAndSettle();
+
+      final err = find.descendant(
+        of: find.byKey(const Key('item-sheet-error-note')),
+        matching: find.byType(Text),
+      );
+      expect(err, findsNothing);
+      expect(api.saves, isNotEmpty);
+      expect(api.saves.last.request.severityCode, 'MAJOR');
+    },
+  );
+
+  testWidgets(
+    'unmatched saved severity code leaves field empty, shows no pill, and blocks save',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FakeApi();
+      final checklist = itemSheetChecklist(
+        assessment: itemSheetSavedDefectAssessment(
+          severityCode: 'UNKNOWN_SEV',
+          issueValues: const [],
+        ),
+      );
+      final targetCode = checklist.items
+          .firstWhere((i) => i.categoryCode == 'BRAKES')
+          .itemCode;
+
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          initialLocation: '/jobs/job-1/items/$targetCode',
+          includeBoardRoute: false,
+          api: api,
+          evidence: [
+            _evidence('PHOTO', 'ev-1', itemCode: targetCode),
+            _evidence('VIDEO', 'ev-2', itemCode: targetCode),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.widgetWithText(TorqueStatusChip, 'UNKNOWN_SEV'),
+        findsNothing,
+      );
+      expect(find.widgetWithText(TorqueStatusChip, 'Major'), findsNothing);
+      expectChipSelected(tester, 'MAJOR', false);
+      expectChipSelected(tester, 'SAFETY_CRITICAL', false);
+
+      // Primary is disabled while a required severity is missing; the
+      // reason surfaces in the validation line above it.
+      expect(
+        find.byKey(const Key('item-sheet-validation-line')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('item-sheet-primary')));
+      await tester.pumpAndSettle();
+
+      expect(api.saves, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'fresh Defect with 1 default severity selects chip and sends severityCode',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final api = _FakeApi();
+      const sevField = IssueField(
+        fieldCode: 'SEVERITY',
+        labelEn: 'Severity',
+        labelAr: 'الشدة',
+        inputType: 'SELECT',
+        optionSetCode: null,
+        allowedOptionCodes: [],
+        required: false,
+        requiredForStatuses: ['DEFECT_FOUND'],
+        minValue: null,
+        maxValue: null,
+        decimalPlaces: null,
+        unitSetCode: null,
+        dependsOnFieldCode: null,
+        dependsOnValueCode: null,
+        allowMultiple: false,
+        allowFreeText: false,
+        sortOrder: 1,
+        options: [
+          IssueOption(
+            code: 'MAJOR',
+            labelEn: 'Major',
+            labelAr: 'كبير',
+            sortOrder: 1,
+          ),
         ],
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      final item1 = _richItem(code: 'item-1', issueFields: const [sevField]);
+      final checklist = _buildChecklist(customItems: [item1]);
 
-    expect(find.widgetWithText(PitPill, 'Major'), findsOneWidget);
-    expectChipSelected(tester, 'MAJOR', true);
-    expectChipSelected(tester, 'SAFETY_CRITICAL', false);
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          api: api,
+          evidence: [
+            _evidence('PHOTO', 'ev-1'),
+            _evidence('PHOTO', 'ev-2'),
+            _evidence('VIDEO', 'ev-3'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.ensureVisible(
-      find.byKey(const ValueKey<String>('item-measurement-single')),
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('item-measurement-single')),
-      '2',
-    );
-    await tester.tap(find.byKey(const Key('item-sheet-primary')));
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
 
-    final err = find.descendant(
-      of: find.byKey(const Key('item-sheet-error-note')),
-      matching: find.byType(Text),
-    );
-    expect(err, findsNothing);
-    expect(api.saves, isNotEmpty);
-    expect(api.saves.last.request.severityCode, 'MAJOR');
-  });
+      expect(find.widgetWithText(TorqueStatusChip, 'Major'), findsOneWidget);
+      expectChipSelected(tester, 'MAJOR', true);
+      expect(api.saves, hasLength(1));
+      expect(api.saves.first.request.severityCode, 'MAJOR');
+    },
+  );
 
-  testWidgets('saved normalized severity (mod_major) maps to MAJOR chip and pill', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+  testWidgets(
+    'conditional severity filters minor for attention and major for defect',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    final checklist = itemSheetChecklist(
-      assessment: itemSheetSavedDefectAssessment(
-        severityCode: 'mod_major',
-        issueValues: const [],
-      ),
-    );
-    final targetCode = checklist.items
-        .firstWhere((i) => i.categoryCode == 'BRAKES')
-        .itemCode;
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        initialLocation: '/jobs/job-1/items/$targetCode',
-        includeBoardRoute: false,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(PitPill, 'Major'), findsOneWidget);
-    expectChipSelected(tester, 'MAJOR', true);
-  });
-
-  testWidgets('fresh Defect, 3-option field: no pill, no chip; tap Major -> chip + pill + saves MAJOR', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final api = _FakeApi();
-    final checklist = itemSheetChecklist();
-    final targetCode = checklist.items
-        .firstWhere((i) => i.categoryCode == 'BRAKES')
-        .itemCode;
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        initialLocation: '/jobs/job-1/items/$targetCode',
-        includeBoardRoute: false,
-        api: api,
-        evidence: [
-          _evidence('PHOTO', 'ev-1', itemCode: targetCode),
-          _evidence('PHOTO', 'ev-2', itemCode: targetCode),
-          _evidence('VIDEO', 'ev-3', itemCode: targetCode),
+      const sevField = IssueField(
+        fieldCode: 'SEVERITY',
+        labelEn: 'Severity',
+        labelAr: 'الشدة',
+        inputType: 'SELECT',
+        optionSetCode: null,
+        allowedOptionCodes: [],
+        required: false,
+        requiredForStatuses: [],
+        minValue: null,
+        maxValue: null,
+        decimalPlaces: null,
+        unitSetCode: null,
+        dependsOnFieldCode: null,
+        dependsOnValueCode: null,
+        allowMultiple: false,
+        allowFreeText: false,
+        sortOrder: 1,
+        options: [
+          IssueOption(
+            code: 'MINOR',
+            labelEn: 'Minor',
+            labelAr: 'طفيف',
+            sortOrder: 1,
+          ),
+          IssueOption(
+            code: 'MAJOR',
+            labelEn: 'Major',
+            labelAr: 'كبير',
+            sortOrder: 2,
+          ),
         ],
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      final item1 = _richItem(code: 'item-1', issueFields: const [sevField]);
+      final checklist = _buildChecklist(customItems: [item1]);
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _mountRoute(checklist: checklist, includeBoardRoute: false),
+      );
+      await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
-        matching: find.byType(PitPill),
-      ),
-      findsNothing,
-    );
-    expectChipSelected(tester, 'MAJOR', false);
-    expectChipSelected(tester, 'SAFETY_CRITICAL', false);
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Minor'), findsOneWidget);
+      expect(find.text('Major'), findsNothing);
 
-    final majorChip = find.byKey(
-      const ValueKey<String>('issue-chip-SEVERITY-single-MAJOR'),
-    );
-    await tester.ensureVisible(majorChip);
-    await tester.tap(majorChip);
-    await tester.pumpAndSettle();
-
-    expectChipSelected(tester, 'MAJOR', true);
-    expect(find.widgetWithText(PitPill, 'Major'), findsOneWidget);
-
-    await tester.ensureVisible(
-      find.byKey(const ValueKey<String>('item-measurement-single')),
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('item-measurement-single')),
-      '2',
-    );
-    await tester.tap(find.byKey(const Key('item-sheet-primary')));
-    await tester.pumpAndSettle();
-
-    final err = find.descendant(
-      of: find.byKey(const Key('item-sheet-error-note')),
-      matching: find.byType(Text),
-    );
-    expect(err, findsNothing);
-    expect(api.saves, isNotEmpty);
-    expect(api.saves.last.request.severityCode, 'MAJOR');
-  });
-
-  testWidgets('unmatched saved severity code leaves field empty, shows no pill, and blocks save', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final api = _FakeApi();
-    final checklist = itemSheetChecklist(
-      assessment: itemSheetSavedDefectAssessment(
-        severityCode: 'UNKNOWN_SEV',
-        issueValues: const [],
-      ),
-    );
-    final targetCode = checklist.items
-        .firstWhere((i) => i.categoryCode == 'BRAKES')
-        .itemCode;
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        initialLocation: '/jobs/job-1/items/$targetCode',
-        includeBoardRoute: false,
-        api: api,
-        evidence: [
-          _evidence('PHOTO', 'ev-1', itemCode: targetCode),
-          _evidence('VIDEO', 'ev-2', itemCode: targetCode),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(PitPill, 'UNKNOWN_SEV'), findsNothing);
-    expect(find.widgetWithText(PitPill, 'Major'), findsNothing);
-    expectChipSelected(tester, 'MAJOR', false);
-    expectChipSelected(tester, 'SAFETY_CRITICAL', false);
-
-    await tester.tap(find.byKey(const Key('item-sheet-primary')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('item-sheet-error-note')), findsOneWidget);
-    expect(api.saves, isEmpty);
-  });
-
-  testWidgets('fresh Defect with 1 default severity selects chip and sends severityCode', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final api = _FakeApi();
-    const sevField = IssueField(
-      fieldCode: 'SEVERITY',
-      labelEn: 'Severity',
-      labelAr: 'الشدة',
-      inputType: 'SELECT',
-      optionSetCode: null,
-      allowedOptionCodes: [],
-      required: false,
-      requiredForStatuses: ['DEFECT_FOUND'],
-      minValue: null,
-      maxValue: null,
-      decimalPlaces: null,
-      unitSetCode: null,
-      dependsOnFieldCode: null,
-      dependsOnValueCode: null,
-      allowMultiple: false,
-      allowFreeText: false,
-      sortOrder: 1,
-      options: [
-        IssueOption(code: 'MAJOR', labelEn: 'Major', labelAr: 'كبير', sortOrder: 1),
-      ],
-    );
-    final item1 = _richItem(code: 'item-1', issueFields: const [sevField]);
-    final checklist = _buildChecklist(customItems: [item1]);
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        api: api,
-        evidence: [
-          _evidence('PHOTO', 'ev-1'),
-          _evidence('PHOTO', 'ev-2'),
-          _evidence('VIDEO', 'ev-3'),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pump();
-    await tester.pumpAndSettle();
-
-    expect(find.widgetWithText(PitPill, 'Major'), findsOneWidget);
-    expectChipSelected(tester, 'MAJOR', true);
-    expect(api.saves, hasLength(1));
-    expect(api.saves.first.request.severityCode, 'MAJOR');
-  });
-
-  testWidgets('conditional severity filters minor for attention and major for defect', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    const sevField = IssueField(
-      fieldCode: 'SEVERITY',
-      labelEn: 'Severity',
-      labelAr: 'الشدة',
-      inputType: 'SELECT',
-      optionSetCode: null,
-      allowedOptionCodes: [],
-      required: false,
-      requiredForStatuses: [],
-      minValue: null,
-      maxValue: null,
-      decimalPlaces: null,
-      unitSetCode: null,
-      dependsOnFieldCode: null,
-      dependsOnValueCode: null,
-      allowMultiple: false,
-      allowFreeText: false,
-      sortOrder: 1,
-      options: [
-        IssueOption(code: 'MINOR', labelEn: 'Minor', labelAr: 'طفيف', sortOrder: 1),
-        IssueOption(code: 'MAJOR', labelEn: 'Major', labelAr: 'كبير', sortOrder: 2),
-      ],
-    );
-    final item1 = _richItem(code: 'item-1', issueFields: const [sevField]);
-    final checklist = _buildChecklist(customItems: [item1]);
-
-    await tester.pumpWidget(
-      _mountRoute(checklist: checklist, includeBoardRoute: false),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Minor'), findsOneWidget);
-    expect(find.text('Major'), findsNothing);
-
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')));
-    await tester.pumpAndSettle();
-    expect(find.text('Minor'), findsNothing);
-  });
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Minor'), findsNothing);
+    },
+  );
 
   testWidgets('issue field dependencies hide and reveal dependent field', (
     tester,
@@ -1250,8 +1299,18 @@ void main() {
       allowFreeText: false,
       sortOrder: 1,
       options: [
-        IssueOption(code: 'FL', labelEn: 'Front left', labelAr: 'أمام يسار', sortOrder: 1),
-        IssueOption(code: 'FR', labelEn: 'Front right', labelAr: 'أمام يمين', sortOrder: 2),
+        IssueOption(
+          code: 'FL',
+          labelEn: 'Front left',
+          labelAr: 'أمام يسار',
+          sortOrder: 1,
+        ),
+        IssueOption(
+          code: 'FR',
+          labelEn: 'Front right',
+          labelAr: 'أمام يمين',
+          sortOrder: 2,
+        ),
       ],
     );
     const reqText = IssueField(
@@ -1275,7 +1334,10 @@ void main() {
       options: [],
     );
 
-    final item1 = _richItem(code: 'item-1', issueFields: const [multi, reqText]);
+    final item1 = _richItem(
+      code: 'item-1',
+      issueFields: const [multi, reqText],
+    );
     final checklist = _buildChecklist(customItems: [item1]);
 
     await tester.pumpWidget(
@@ -1287,15 +1349,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('issue-chip-ZONES-single-FL')));
-    await tester.tap(find.byKey(const ValueKey<String>('issue-chip-ZONES-single-FR')));
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('issue-chip-ZONES-single-FL')),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('issue-chip-ZONES-single-FR')),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')),
+    );
     await tester.pumpAndSettle();
 
+    // Required detail missing: primary disabled, reason in the line.
+    expect(find.byKey(const Key('item-sheet-validation-line')), findsOneWidget);
     await tester.tap(find.byKey(const Key('item-sheet-primary')));
     await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('item-sheet-error-note')), findsOneWidget);
   });
 
   testWidgets('manual score edit validates against score band range', (
@@ -1328,7 +1396,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+    );
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('item-score-field')), '90');
@@ -1336,45 +1406,50 @@ void main() {
     await tester.tap(find.byKey(const Key('item-sheet-primary')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Score must be 10–50'), findsOneWidget);
-  });
-
-  testWidgets('evidence copy shows 1 of 3 required, Add photo/video, and missing count', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final item1 = _richItem(code: 'item-1', minPhotos: 2);
-    final checklist = _buildChecklist(customItems: [item1]);
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        evidence: [_evidence('PHOTO', 'ev-1')],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('1 of 3 required'), findsOneWidget);
-    expect(find.text('Add photo'), findsOneWidget);
-    expect(find.text('Add video'), findsOneWidget);
-    expect(
-      find.textContaining('At least 1 more photo is required'),
-      findsOneWidget,
-    );
+    // Shown both inline on the score field and in the validation line.
+    expect(find.text('Score must be 10–50'), findsWidgets);
   });
 
   testWidgets(
-    'no item-notes-* fields and report line updates when selections change',
+    'evidence copy shows 1 of 3 required, Add photo/video, and missing count',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final item1 = _richItem(code: 'item-1', minPhotos: 2);
+      final checklist = _buildChecklist(customItems: [item1]);
+
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          evidence: [_evidence('PHOTO', 'ev-1')],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 of 3 required'), findsOneWidget);
+      expect(find.text('Add photo'), findsOneWidget);
+      expect(find.text('Add video'), findsOneWidget);
+      // Shown in the evidence hint and the footer validation line.
+      expect(
+        find.textContaining('At least 1 more photo is required'),
+        findsWidgets,
+      );
+    },
+  );
+
+  testWidgets(
+    'notes field follows item config and report line updates when selections change',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -1385,6 +1460,7 @@ void main() {
 
       final item1 = _richItem(
         code: 'item-1',
+        allowFreeTextNote: true,
         issueFields: const [
           IssueField(
             fieldCode: 'ISSUE_TYPE',
@@ -1469,22 +1545,36 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Hidden for NO_ISSUE_OBSERVED and no free-text notes fields anywhere.
+      // Rich item defaults to OPTIONAL notes: the field shows for every
+      // result; the report line stays hidden for NO_ISSUE_OBSERVED.
       await tester.tap(
         find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('item-notes-en')), findsNothing);
-      expect(find.byKey(const Key('item-notes-ar')), findsNothing);
+      expect(find.byKey(const Key('item-notes-en')), findsOneWidget);
       expect(find.byKey(const Key('item-sheet-report-line')), findsNothing);
 
+      await tester.ensureVisible(find.byKey(const Key('item-notes-en')));
+      await tester.enterText(
+        find.byKey(const Key('item-notes-en')),
+        'Checked twice',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(const Key('item-notes-counter'))).data,
+        '13',
+      );
+
       // Select DEFECT_FOUND + ISSUE_TYPE + LOCATION -> report line appears and updates.
+      await tester.ensureVisible(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('item-notes-en')), findsNothing);
-      expect(find.byKey(const Key('item-notes-ar')), findsNothing);
+      expect(find.byKey(const Key('item-notes-en')), findsOneWidget);
 
       await tester.ensureVisible(find.text('Worn').first);
       await tester.pumpAndSettle();
@@ -1572,7 +1662,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+    );
     await tester.pump();
     await tester.pumpAndSettle();
 
@@ -1606,7 +1698,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('item-sheet-primary')));
     await tester.pump();
@@ -1616,32 +1710,35 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('keyboard inset keeps sticky footer above keyboard without overflow', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-      tester.view.resetViewInsets();
-    });
+  testWidgets(
+    'keyboard inset keeps sticky footer above keyboard without overflow',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetViewInsets();
+      });
 
-    final item1 = _richItem(code: 'item-1');
-    final checklist = _buildChecklist(customItems: [item1]);
+      final item1 = _richItem(code: 'item-1');
+      final checklist = _buildChecklist(customItems: [item1]);
 
-    await tester.pumpWidget(
-      _mountRoute(checklist: checklist, includeBoardRoute: false),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _mountRoute(checklist: checklist, includeBoardRoute: false),
+      );
+      await tester.pumpAndSettle();
 
-    final footerRect = tester.getRect(find.byKey(const Key('item-sheet-primary')));
-    expect(footerRect.bottom, lessThanOrEqualTo(544));
-    expect(tester.takeException(), isNull);
-  });
+      final footerRect = tester.getRect(
+        find.byKey(const Key('item-sheet-primary')),
+      );
+      expect(footerRect.bottom, lessThanOrEqualTo(544));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('not-found item renders PitEmpty inside sheet with Close', (
+  testWidgets('not-found item renders TorqueEmpty inside sheet with Close', (
     tester,
   ) async {
     final checklist = _buildChecklist(customItems: [_richItem(code: 'other')]);
@@ -1654,8 +1751,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(PitDecisionSheet), findsOneWidget);
-    expect(find.byType(PitEmpty), findsOneWidget);
+    expect(find.byType(ItemSheetFrame), findsOneWidget);
+    expect(find.byType(TorqueEmpty), findsOneWidget);
     expect(find.text('Close'), findsOneWidget);
   });
 
@@ -1711,7 +1808,9 @@ void main() {
 
     await tester.tap(find.text('More options'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-NOT_APPLICABLE')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-NOT_APPLICABLE')),
+    );
     await tester.pumpAndSettle();
 
     expect(api.saves, hasLength(1));
@@ -1762,169 +1861,195 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final pill = tester.widget<PitPill>(
-      find.ancestor(of: find.text('Defect found'), matching: find.byType(PitPill)),
+    final pill = tester.widget<TorqueStatusChip>(
+      find.ancestor(
+        of: find.text('Defect found'),
+        matching: find.byType(TorqueStatusChip),
+      ),
     );
-    expect(pill.tone, PitTone.danger);
+    expect(pill.tone, TorqueStatusTone.blocked);
     expect(find.text('Defect found'), findsOneWidget);
   });
 
-  testWidgets('document requirement blocks save until DOCUMENT added and hides tile when not required', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+  testWidgets(
+    'document requirement blocks save until DOCUMENT added and hides tile when not required',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    final api = _FakeApi();
-    final docItem = _richItem(
-      code: 'item-1',
-      requiredEvidenceType: 'DOCUMENT',
-    );
-    final checklist = _buildChecklist(customItems: [docItem]);
+      final api = _FakeApi();
+      final docItem = _richItem(
+        code: 'item-1',
+        requiredEvidenceType: 'DOCUMENT',
+      );
+      final checklist = _buildChecklist(customItems: [docItem]);
 
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        api: api,
-        evidence: [
-          _evidence('PHOTO', 'ev-1'),
-          _evidence('PHOTO', 'ev-2'),
-          _evidence('VIDEO', 'ev-3'),
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          api: api,
+          evidence: [
+            _evidence('PHOTO', 'ev-1'),
+            _evidence('PHOTO', 'ev-2'),
+            _evidence('VIDEO', 'ev-3'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('item-evidence-add-document')), findsNothing);
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('3 of 4 required'), findsOneWidget);
+      expect(
+        find.byKey(const Key('item-evidence-add-document')),
+        findsOneWidget,
+      );
+      // Shown in the evidence hint and the footer validation line.
+      expect(find.text('At least 1 more document is required'), findsWidgets);
+      expect(
+        find.byKey(const Key('item-sheet-validation-line')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('item-sheet-primary')));
+      await tester.pumpAndSettle();
+      expect(api.saves, isEmpty);
+
+      // Mount again with DOCUMENT present -> save succeeds.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          api: api,
+          evidence: [
+            _evidence('PHOTO', 'ev-1'),
+            _evidence('PHOTO', 'ev-2'),
+            _evidence('VIDEO', 'ev-3'),
+            _evidence('DOCUMENT', 'ev-4'),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(find.text('4 of 4 required'), findsOneWidget);
+      expect(api.saves, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'Add photo opens source sheet; Take photo/Gallery/Cancel drive service',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final capture = _FakeCapture();
+      final checklist = _buildChecklist(
+        customItems: [_richItem(code: 'item-1')],
+      );
+
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          capture: capture,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final addPhoto = find.byKey(const Key('item-evidence-add-photo'));
+      await tester.ensureVisible(addPhoto);
+      await tester.tap(addPhoto);
+      await tester.pumpAndSettle();
+
+      // Sheet is open; service has not been called yet.
+      expect(find.text('Take photo'), findsOneWidget);
+      expect(find.text('Choose from gallery'), findsOneWidget);
+      expect(capture.photoSources, isEmpty);
+
+      await tester.tap(find.byKey(const Key('evidence-capture-camera')));
+      await tester.pumpAndSettle();
+      expect(capture.photoSources, [EvidenceSource.camera]);
+
+      await tester.tap(addPhoto);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('evidence-capture-files')));
+      await tester.pumpAndSettle();
+      expect(capture.photoSources, [
+        EvidenceSource.camera,
+        EvidenceSource.file,
+      ]);
+
+      await tester.tap(addPhoto);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('evidence-capture-cancel')));
+      await tester.pumpAndSettle();
+      expect(capture.photoSources, hasLength(2));
+    },
+  );
+
+  testWidgets(
+    'Add document opens Choose file sheet and triggers pickDocument',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final capture = _FakeCapture();
+      final checklist = _buildChecklist(
+        customItems: [
+          _richItem(code: 'item-1', requiredEvidenceType: 'DOCUMENT'),
         ],
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
 
-    expect(find.byKey(const Key('item-evidence-add-document')), findsNothing);
+      await tester.pumpWidget(
+        _mountRoute(
+          checklist: checklist,
+          includeBoardRoute: false,
+          capture: capture,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('3 of 4 required'), findsOneWidget);
-    expect(find.byKey(const Key('item-evidence-add-document')), findsOneWidget);
-    expect(find.text('At least 1 more document is required'), findsOneWidget);
+      final addDoc = find.byKey(const Key('item-evidence-add-document'));
+      await tester.ensureVisible(addDoc);
+      await tester.tap(addDoc);
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('item-sheet-primary')));
-    await tester.pumpAndSettle();
-    expect(api.saves, isEmpty);
-    expect(find.byKey(const Key('item-sheet-error-note')), findsOneWidget);
-
-    // Mount again with DOCUMENT present -> save succeeds.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        api: api,
-        evidence: [
-          _evidence('PHOTO', 'ev-1'),
-          _evidence('PHOTO', 'ev-2'),
-          _evidence('VIDEO', 'ev-3'),
-          _evidence('DOCUMENT', 'ev-4'),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pump();
-    await tester.pumpAndSettle();
-
-    expect(find.text('4 of 4 required'), findsOneWidget);
-    expect(api.saves, hasLength(1));
-  });
-
-  testWidgets('Add photo opens source sheet; Take photo/Gallery/Cancel drive service', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final capture = _FakeCapture();
-    final checklist = _buildChecklist(customItems: [_richItem(code: 'item-1')]);
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        capture: capture,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final addPhoto = find.byKey(const Key('item-evidence-add-photo'));
-    await tester.ensureVisible(addPhoto);
-    await tester.tap(addPhoto);
-    await tester.pumpAndSettle();
-
-    // Sheet is open; service has not been called yet.
-    expect(find.text('Take photo'), findsOneWidget);
-    expect(find.text('Choose from gallery'), findsOneWidget);
-    expect(capture.photoSources, isEmpty);
-
-    await tester.tap(find.byKey(const Key('evidence-capture-camera')));
-    await tester.pumpAndSettle();
-    expect(capture.photoSources, [EvidenceSource.camera]);
-
-    await tester.tap(addPhoto);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('evidence-capture-files')));
-    await tester.pumpAndSettle();
-    expect(capture.photoSources, [EvidenceSource.camera, EvidenceSource.file]);
-
-    await tester.tap(addPhoto);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('evidence-capture-cancel')));
-    await tester.pumpAndSettle();
-    expect(capture.photoSources, hasLength(2));
-  });
-
-  testWidgets('Add document opens Choose file sheet and triggers pickDocument', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-
-    final capture = _FakeCapture();
-    final checklist = _buildChecklist(
-      customItems: [_richItem(code: 'item-1', requiredEvidenceType: 'DOCUMENT')],
-    );
-
-    await tester.pumpWidget(
-      _mountRoute(
-        checklist: checklist,
-        includeBoardRoute: false,
-        capture: capture,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
-    await tester.pumpAndSettle();
-
-    final addDoc = find.byKey(const Key('item-evidence-add-document'));
-    await tester.ensureVisible(addDoc);
-    await tester.tap(addDoc);
-    await tester.pumpAndSettle();
-
-    expect(capture.documentPicks, 0);
-    await tester.tap(find.byKey(const Key('evidence-capture-document')));
-    await tester.pumpAndSettle();
-    expect(capture.documentPicks, 1);
-  });
+      expect(capture.documentPicks, 0);
+      await tester.tap(find.byKey(const Key('evidence-capture-document')));
+      await tester.pumpAndSettle();
+      expect(capture.documentPicks, 1);
+    },
+  );
 
   testWidgets('mark prompt appears only when DEFECT_FOUND with a photo', (
     tester,
@@ -1950,11 +2075,159 @@ void main() {
     expect(find.byKey(const Key('item-mark-prompt')), findsNothing);
 
     // Selecting DEFECT_FOUND reveals the mark prompt.
-    await tester.tap(find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')));
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-DEFECT_FOUND')),
+    );
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('item-mark-prompt')), findsOneWidget);
     expect(find.text('Mark the photo'), findsOneWidget);
     expect(find.text('Draw on the photo to show the defect'), findsOneWidget);
     expect(find.byKey(const Key('item-mark-damage')), findsOneWidget);
+  });
+
+  // T4: result rows are 64px and the footer primary is 56px.
+  testWidgets('result rows are 64px and primary is 56px', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: _buildChecklist(customItems: [_richItem(code: 'item-1')]),
+        includeBoardRoute: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final row = find.byKey(
+      const ValueKey<String>('item-result-NO_ISSUE_OBSERVED'),
+    );
+    expect(tester.getSize(row).height, 64);
+    expect(
+      tester.getSize(find.byKey(const Key('item-sheet-primary'))).height,
+      56,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  // T4: REQUIRED note blocks save; validation line names the notes rule.
+  testWidgets('required note blocks save with validation line', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final api = _FakeApi();
+    final item1 = _richItem(
+      code: 'item-1',
+      minNotes: 10,
+      allowFreeTextNote: true,
+    );
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: _buildChecklist(customItems: [item1]),
+        includeBoardRoute: false,
+        api: api,
+        evidence: [
+          _evidence('PHOTO', 'ev-1'),
+          _evidence('PHOTO', 'ev-2'),
+          _evidence('VIDEO', 'ev-3'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+    );
+    await tester.pumpAndSettle();
+
+    // Note required but empty: primary disabled, line names the rule.
+    expect(find.byKey(const Key('item-sheet-validation-line')), findsOneWidget);
+    expect(find.text('This field is required.'), findsOneWidget);
+    expect(api.saves, isEmpty);
+
+    await tester.ensureVisible(find.byKey(const Key('item-notes-en')));
+    await tester.enterText(
+      find.byKey(const Key('item-notes-en')),
+      'a long enough note',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-sheet-primary')));
+    await tester.pumpAndSettle();
+    expect(api.saves, isNotEmpty);
+    expect(api.saves.last.request.notesEn, 'a long enough note');
+  });
+
+  // T4 QA M2: switching locale mid-session re-seeds the notes field
+  // from the other slot without setState-during-build errors.
+  testWidgets('notes field follows locale switch without errors', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final item1 = _richItem(code: 'item-1', allowFreeTextNote: true);
+    final checklist = _buildChecklist(customItems: [item1]);
+    GoRouter? sharedRouter;
+    Widget mount(Locale locale) => _mountRoute(
+      checklist: checklist,
+      includeBoardRoute: false,
+      locale: locale,
+      existingRouter: sharedRouter,
+    );
+
+    await tester.pumpWidget(mount(const Locale('en')));
+    await tester.pumpAndSettle();
+    sharedRouter = GoRouter.of(tester.element(find.byType(ItemSheetPage)));
+    await tester.ensureVisible(find.byKey(const Key('item-notes-en')));
+    await tester.enterText(
+      find.byKey(const Key('item-notes-en')),
+      'English note',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(mount(const Locale('ar')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('item-notes-ar')), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.descendant(
+              of: find.byKey(const Key('item-notes-ar')),
+              matching: find.byType(TextFormField),
+            ),
+          )
+          .controller
+          ?.text,
+      isEmpty,
+    );
+
+    await tester.pumpWidget(mount(const Locale('en')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.descendant(
+              of: find.byKey(const Key('item-notes-en')),
+              matching: find.byType(TextFormField),
+            ),
+          )
+          .controller
+          ?.text,
+      'English note',
+    );
   });
 }

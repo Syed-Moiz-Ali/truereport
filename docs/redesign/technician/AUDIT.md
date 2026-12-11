@@ -244,3 +244,26 @@ Sections tap model: **filter** (selecting a section shows only its
 items). Entry photo gate is now a non-blocking banner; the full capture
 gate opens only from the banner Add action or the header Retake thumb.
 One new technician bundle key: `technicianJobEmptyChecklist` (en/ar/es/fr).
+
+## T4 addendum (Torque item assessment: controller + sheet)
+
+Ratchets before → after T4 (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T3.1 | T4 |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 16 | **14** (`assessment_screen.dart` + `item_sheet_view.dart` deleted) |
+| Features importing `pit_*` (migration allowlist) | 19 | **17** (item sheet migrated to Torque) |
+| `Colors.*` / raw hex outside palette | 0 / 2 | unchanged |
+
+The 2,052-line monolith died: `ItemAssessmentController` (pure Dart
+state machine: result/issue values/measurements/notes/evidence,
+typed validation reasons, save with injected saver/queuer seams),
+payload builders (`item_payload.dart`), derived/validation logic
+(`item_assessment_logic.dart` extensions), host seams
+(`item_form_services.dart`), and Torque sections
+(frame/result/issue/measurement/evidence+strip/notes/save-bar/
+report-line/read-only/body/form). Notes are sent only when
+`allowFreeTextNote` is true (server rejects otherwise); seeded
+notes are stripped from the payload in that case. `photo_markup_page`
+unchanged (T4b). QA-reviewer gate: REJECT → B1/B2/M1–M3 fixed →
+re-review PASS (see commit report).
