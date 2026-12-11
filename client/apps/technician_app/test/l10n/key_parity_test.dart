@@ -566,7 +566,6 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
         'noIssueObserved',
         'retry',
         'retryAction',
-        'successSynced',
         'technicianDocumentGuide',
         'technicianEvidenceStateCapturing',
         'technicianEvidenceStateQueued',

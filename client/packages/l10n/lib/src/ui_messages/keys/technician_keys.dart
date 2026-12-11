@@ -3340,6 +3340,9 @@ abstract final class TechnicianKeys {
   static const technicianInboxMarkRead = UiMessageKey.technician(
     'technicianInboxMarkRead',
   );
+  static const technicianMarkAllReadConfirm = UiMessageKey.technician(
+    'technicianMarkAllReadConfirm',
+  );
   static const technicianInboxOffline = UiMessageKey.technician(
     'technicianInboxOffline',
   );

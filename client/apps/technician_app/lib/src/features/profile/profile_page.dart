@@ -1,37 +1,51 @@
 import 'package:auth/auth.dart';
-import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart' show Membership;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/profile/profile_view.dart';
+import 'package:technician_app/src/features/profile/language_sheet.dart';
+import 'package:technician_app/src/features/profile/profile_header.dart';
+import 'package:technician_app/src/features/profile/profile_rows.dart';
+import 'package:technician_app/src/features/sync/sync_diff.dart';
 import 'package:technician_app/src/features/sync/sync_format.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
-/// Pit Lane technician profile pass and settings tab (`/profile`).
+/// Torque technician profile tab (`/profile`, T7): served identity
+/// card and settings rows (language, sync state, notifications).
+/// No editable fields and no app-version row (no package-info
+/// dependency is available to this app, so none is invented).
 class TechnicianProfilePage extends ConsumerWidget {
   const TechnicianProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final pit = context.pit;
-    final session = ref.watch(authControllerProvider).value;
-    final role = t(TechnicianKeys.roleTechnician);
+    final authAsync = ref.watch(authControllerProvider);
+    final session = authAsync.asData?.value;
+    final sessionLoading = authAsync.isLoading && !authAsync.hasValue;
     final rawName = (session?.user.displayName ?? '').trim();
     final email = (session?.user.email ?? '').trim();
-    // Never fall back to the role label ("Technician") as a person's name.
+    // Never fall back to the role label ("Technician") as a name.
     final name = rawName.isNotEmpty ? rawName : email;
     final memberships = session?.memberships ?? const <Membership>[];
     final workshop = memberships.isEmpty
         ? ''
         : memberships.first.workshopName.trim();
+    final roleLabel = memberships.isEmpty
+        ? t(TechnicianKeys.roleTechnician)
+        : humanizeServedWords(memberships.first.role.name);
 
-    final languages = ref.watch(
-      supportedLocalesProvider(technicianUiMessageClient),
-    );
+    // The row gates on the SERVED manifest count (supportedLocales
+    // always includes the active locale, so it cannot gate alone).
+    final servedLanguageCount =
+        ref
+            .watch(languageSelectionProvider(technicianUiMessageClient))
+            .manifest
+            ?.languages
+            .length ??
+        0;
     final languageSelection = ref.watch(
       languageSelectionProvider(technicianUiMessageClient),
     );
@@ -44,124 +58,111 @@ class TechnicianProfilePage extends ConsumerWidget {
         ? activeLanguageName
         : Localizations.localeOf(context).languageCode.toUpperCase();
 
-    final sync = ref.watch(syncQueueStatusProvider).asData?.value;
+    final syncAsync = ref.watch(syncQueueStatusProvider);
+    final sync = syncAsync.asData?.value;
+    final syncFailed = syncAsync.hasError && !syncAsync.hasValue;
     final online = ref.watch(connectivityProvider).value ?? true;
     final waiting = sync == null ? 0 : sync.pending + sync.failed;
     final conflicts = sync?.conflicts ?? 0;
 
-    final PitTone syncTone;
     final String syncDetail;
-    final String? syncStatus;
-    if (sync == null) {
-      syncTone = PitTone.neutral;
-      syncDetail = t(TechnicianKeys.technicianSyncQueuedChanges);
-      syncStatus = null;
+    final bool syncDetailDanger;
+    if (syncFailed) {
+      syncDetail = t(TechnicianKeys.error);
+      syncDetailDanger = true;
+    } else if (sync == null) {
+      // Still loading: say so, never claim queued as fact.
+      syncDetail = t(TechnicianKeys.technicianSyncWaiting);
+      syncDetailDanger = false;
     } else if (conflicts > 0) {
-      syncTone = PitTone.danger;
-      syncDetail = t(TechnicianKeys.technicianSyncConflictsCount, {
-        'count': conflicts,
-      });
-      syncStatus = t(TechnicianKeys.technicianSyncStateConflict);
+      syncDetail = syncConflictCountLabel(t, conflicts);
+      syncDetailDanger = true;
     } else if (waiting > 0) {
-      syncTone = PitTone.warning;
       syncDetail = syncChangeCountLabel(t, waiting);
-      syncStatus = t(TechnicianKeys.technicianSessionSyncPending);
+      syncDetailDanger = false;
     } else {
-      syncTone = PitTone.success;
       syncDetail = t(TechnicianKeys.technicianAllSynced);
-      syncStatus = t(TechnicianKeys.successSynced);
+      syncDetailDanger = false;
     }
 
     final unreadCount = ref.watch(technicianUnreadNotificationsCountProvider);
     final inboxDetail = unreadCount > 0
         ? t(TechnicianKeys.technicianInboxUnread, {'count': unreadCount})
-        : t(TechnicianKeys.technicianInboxTitle);
+        : null;
 
-    final language = languages.length > 1
-        ? ProfileLanguageSummary(
-            title: t(TechnicianKeys.settingsLanguage),
-            detail: currentLanguage,
-          )
-        : null;
-    final offlineNote = !online && waiting > 0
-        ? t(TechnicianKeys.technicianOfflineQueued)
-        : null;
+    final width = MediaQuery.sizeOf(context).width;
+    final hPad = width < TorqueTokens.bpMedium
+        ? TorqueTokens.s16
+        : TorqueTokens.s24;
 
     return Scaffold(
-      backgroundColor: pit.colors.canvas,
+      backgroundColor: TorquePalette.canvas,
       body: SafeArea(
         bottom: false,
-        child: ProfileView(
-          title: t(TechnicianKeys.technicianProfileTitle),
-          offlineStatusLabel: online
-              ? null
-              : t(TechnicianKeys.technicianSyncOffline),
-          pass: ProfilePassData(
-            name: name,
-            email: email,
-            role: role,
-            workshop: workshop,
+        child: SingleChildScrollView(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            hPad,
+            TorqueTokens.s16,
+            hPad,
+            TorqueTokens.s24,
           ),
-          sync: ProfileSyncSummary(
-            title: t(TechnicianKeys.technicianSyncTitle),
-            detail: syncDetail,
-            statusLabel: syncStatus,
-            tone: syncTone,
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1120),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!online) ...[
+                    TorqueBanner(
+                      key: const Key('profile-offline-note'),
+                      message: waiting > 0
+                          ? t(TechnicianKeys.technicianOfflineQueued)
+                          : t(TechnicianKeys.technicianSyncOffline),
+                      tone: TorqueBannerTone.signal,
+                    ),
+                    const SizedBox(height: TorqueTokens.s12),
+                  ],
+                  if (sessionLoading)
+                    const ProfileIdentitySkeleton()
+                  else
+                    ProfileIdentityCard(
+                      name: name,
+                      roleLabel: roleLabel,
+                      workshop: workshop,
+                    ),
+                  const SizedBox(height: TorqueTokens.s16),
+                  ProfileSettingsRows(
+                    languageTitle: t(TechnicianKeys.settingsLanguage),
+                    languageValue: servedLanguageCount > 1
+                        ? currentLanguage
+                        : null,
+                    syncTitle: t(TechnicianKeys.technicianSyncTitle),
+                    syncDetail: syncDetail,
+                    syncDetailDanger: syncDetailDanger,
+                    inboxTitle: t(TechnicianKeys.jobsNotificationsTab),
+                    inboxDetail: inboxDetail,
+                    unreadCount: unreadCount,
+                    signOutLabel: t(TechnicianKeys.signOut),
+                    onSync: () => context.push('/sync'),
+                    onInbox: () => context.push('/inbox'),
+                    onLanguage: servedLanguageCount > 1
+                        ? () => showLanguageSheet(context, ref)
+                        : null,
+                    onSignOut: () => _signOut(context, ref),
+                  ),
+                ],
+              ),
+            ),
           ),
-          inboxTitle: t(TechnicianKeys.jobsNotificationsTab),
-          inboxDetail: inboxDetail,
-          unreadCount: unreadCount,
-          language: language,
-          offlineNote: offlineNote,
-          signOutLabel: t(TechnicianKeys.signOut),
-          footerLabel: '${t(TechnicianKeys.appTitle)} · $role',
-          onSync: () => context.push('/sync'),
-          onInbox: () => context.push('/inbox'),
-          onLanguage: language == null ? null : () => _openLanguage(context),
-          onSignOut: () => _signOut(context, ref),
         ),
       ),
     );
   }
 
-  Future<void> _openLanguage(BuildContext context) async {
-    final t = UiStrings.of(context);
-    final pit = context.pit;
-    await showAppBottomSheet<void>(
-      context,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(t(TechnicianKeys.settingsLanguage), style: pit.type.title),
-          SizedBox(height: pit.space.s12),
-          Builder(
-            builder: (sheetContext) => BackendLanguageSelector(
-              client: technicianUiMessageClient,
-              keyPrefix: 'profile-language',
-              onChanged: (_) {
-                if (sheetContext.mounted) {
-                  Navigator.of(sheetContext).pop();
-                }
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
-    final t = UiStrings.of(context);
-    final confirmed = await showAppConfirmDialog(
-      context,
-      title: t(TechnicianKeys.signOut),
-      message: t(TechnicianKeys.technicianSignOutBody),
-      confirmLabel: t(TechnicianKeys.signOut),
-      cancelLabel: MaterialLocalizations.of(context).cancelButtonLabel,
-      destructive: true,
-    );
-    if (!confirmed) {
+    final confirmed = await showSignOutConfirmSheet(context);
+    if (!confirmed || !context.mounted) {
       return;
     }
     await ref.read(authControllerProvider.notifier).signOut();

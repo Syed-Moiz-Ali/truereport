@@ -1,4 +1,4 @@
-/// Real-font golden screenshots for J9: Pit Lane profile pass and settings.
+/// Real-font golden screenshots for the Torque profile (T7).
 library;
 
 import 'package:auth/auth.dart';
@@ -57,8 +57,8 @@ class _LongSignedIn extends AuthController {
   );
 }
 
-class _TwoLanguages extends UiMessageController {
-  _TwoLanguages(super.client);
+class _FourLanguages extends UiMessageController {
+  _FourLanguages(super.client);
 
   @override
   UiMessageState build() => const UiMessageState(
@@ -68,6 +68,8 @@ class _TwoLanguages extends UiMessageController {
       languages: <UiMessageLanguage>[
         UiMessageLanguage(code: 'en', direction: 'ltr', nativeName: 'English'),
         UiMessageLanguage(code: 'ar', direction: 'rtl', nativeName: 'العربية'),
+        UiMessageLanguage(code: 'es', direction: 'ltr', nativeName: 'Español'),
+        UiMessageLanguage(code: 'fr', direction: 'ltr', nativeName: 'Français'),
       ],
     ),
     activeLanguage: 'en',
@@ -82,6 +84,7 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianSyncChange': '{count} change',
   'technicianSyncChanges': '{count} changes',
   'technicianSyncQueuedChanges': 'Queued changes',
+  'technicianSyncWaiting': 'Waiting to sync',
   'technicianSyncConflictsCount': '{count} conflicts',
   'technicianSyncStateConflict': 'Conflict',
   'technicianSyncPending': 'Pending sync',
@@ -97,6 +100,7 @@ const Map<String, String> _enBundle = <String, String>{
   'signOut': 'Sign out',
   'technicianSignOutBody': 'You will need to sign in again to open your queue.',
   'appTitle': 'TrueReport',
+  'error': 'Something went wrong',
 };
 
 const Map<String, String> _arBundle = <String, String>{
@@ -106,6 +110,7 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianSyncChange': '{count} تعديل',
   'technicianSyncChanges': '{count} تغييرات',
   'technicianSyncQueuedChanges': 'التعديلات المنتظرة',
+  'technicianSyncWaiting': 'بانتظار المزامنة',
   'technicianSyncConflictsCount': '{count} تعارضات',
   'technicianSyncStateConflict': 'تعارض',
   'technicianSyncPending': 'بانتظار المزامنة',
@@ -117,10 +122,12 @@ const Map<String, String> _arBundle = <String, String>{
   'settingsLanguage': 'اللغة',
   'jobsNotificationsTab': 'الإشعارات',
   'technicianInboxTitle': 'الوارد',
-  'technicianInboxUnread': '{count, plural, =1{1 غير مقروء} other{{count} غير مقروءة}}',
+  'technicianInboxUnread':
+      '{count, plural, =1{1 غير مقروء} other{{count} غير مقروءة}}',
   'signOut': 'تسجيل الخروج',
   'technicianSignOutBody': 'ستحتاج إلى تسجيل الدخول مرة أخرى لفتح قائمتك.',
   'appTitle': 'TrueReport',
+  'error': 'حدث خطأ ما',
 };
 
 const _allSynced = SyncQueueStatus(pending: 0, failed: 0, conflicts: 0);
@@ -135,6 +142,7 @@ Future<void> _shot(
   int unreadCount = 2,
   Locale locale = const Locale('en'),
   double textScale = 1.0,
+  Future<void> Function(WidgetTester tester)? act,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -143,17 +151,6 @@ Future<void> _shot(
 
   setRemoteEnglish(locale.languageCode == 'ar' ? _arBundle : _enBundle);
 
-  final notifications = [
-    for (var i = 0; i < unreadCount; i++)
-      <String, dynamic>{
-        'id': 'n-$i',
-        'type': 'JOB_ASSIGNED',
-        'readAt': null,
-        'createdAt': '2026-12-07T06:00:00Z',
-        'payloadJson': '{}',
-      },
-  ];
-
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -161,10 +158,10 @@ Future<void> _shot(
         connectivityProvider.overrideWith((ref) => Stream<bool>.value(online)),
         syncQueueStatusProvider.overrideWith((ref) async => sync),
         technicianUnreadNotificationsCountProvider.overrideWithValue(
-          notifications.where((row) => row['readAt'] == null).length,
+          unreadCount,
         ),
         languageSelectionProvider(technicianUiMessageClient)
-            .overrideWith(() => _TwoLanguages(technicianUiMessageClient)),
+            .overrideWith(() => _FourLanguages(technicianUiMessageClient)),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -186,6 +183,10 @@ Future<void> _shot(
     ),
   );
   await tester.pumpAndSettle();
+  if (act != null) {
+    await act(tester);
+    await tester.pumpAndSettle();
+  }
   expect(tester.takeException(), isNull);
   await expectLater(
     find.byType(MaterialApp),
@@ -203,40 +204,14 @@ void main() {
     );
   });
 
-  testWidgets('profile_390_offline', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'profile_390_offline',
-      online: false,
-      sync: const SyncQueueStatus(pending: 2, failed: 0, conflicts: 0),
-    );
-  });
-
-  testWidgets('profile_390_conflicts', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'profile_390_conflicts',
-      sync: const SyncQueueStatus(pending: 1, failed: 0, conflicts: 2),
-    );
-  });
-
-  testWidgets('profile_390_long', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'profile_390_long',
-      auth: _LongSignedIn.new,
-    );
-  });
-
   testWidgets('profile_390_rtl', (tester) async {
     await _shot(
       tester,
       size: const Size(390, 844),
       name: 'profile_390_rtl',
+      auth: _LongSignedIn.new,
       locale: const Locale('ar'),
+      sync: const SyncQueueStatus(pending: 0, failed: 0, conflicts: 2),
     );
   });
 
@@ -249,11 +224,30 @@ void main() {
     );
   });
 
-  testWidgets('profile_1440', (tester) async {
+  testWidgets('profile_768', (tester) async {
+    await _shot(tester, size: const Size(768, 1024), name: 'profile_768');
+  });
+
+  testWidgets('profile_language_sheet', (tester) async {
     await _shot(
       tester,
-      size: const Size(1440, 900),
-      name: 'profile_1440',
+      size: const Size(390, 844),
+      name: 'profile_language_sheet',
+      act: (tester) async {
+        await tester.tap(find.byKey(const Key('profile-language-row')));
+      },
+    );
+  });
+
+  testWidgets('profile_signout_sheet', (tester) async {
+    await _shot(
+      tester,
+      size: const Size(390, 844),
+      name: 'profile_signout_sheet',
+      act: (tester) async {
+        await tester.ensureVisible(find.byKey(const Key('profile-sign-out')));
+        await tester.tap(find.byKey(const Key('profile-sign-out')));
+      },
     );
   });
 }

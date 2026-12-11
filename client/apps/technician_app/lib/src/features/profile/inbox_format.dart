@@ -42,8 +42,9 @@ IconData inboxTypeIcon(String? rawType) {
   }
 }
 
-/// Formats a notification timestamp in the workshop's Dubai timezone without
-/// hardcoded `+4h` or `GST` suffixes, matching the job board's `intl` style.
+/// Relative time through the injected clock: the only relative-time
+/// path in the feature. Production passes `DateTime.now()`; tests pin
+/// `now` so labels never depend on the wall clock at assertion time.
 String inboxTimeLabel(
   UiStrings t,
   String? rawCreatedAt,
@@ -69,21 +70,27 @@ String inboxTimeLabel(
   final momentDay = DateTime(moment.year, moment.month, moment.day);
   if (momentDay == today) {
     if (!diff.isNegative && diff.inHours <= 3) {
-      return t(TechnicianKeys.technicianInboxHoursAgo, {
-        'count': diff.inHours,
-      });
+      return t(TechnicianKeys.technicianInboxHoursAgo, {'count': diff.inHours});
     }
     return t(TechnicianKeys.technicianInboxTodayAt, {
       'time': DateFormat('HH:mm', 'en').format(moment),
     });
   }
 
+  return inboxAbsoluteTimeLabel(moment, locale);
+}
+
+/// Absolute localized date+time ("EEE d MMM · HH:mm") from the served
+/// Dubai wall-clock moment. Pure function of the served timestamp —
+/// it cannot drift with the run date, which is why inbox rows and
+/// goldens use it instead of relative buckets.
+String inboxAbsoluteTimeLabel(DateTime moment, String locale) {
   final lang = locale.split(RegExp(r'[_-]')).first.toLowerCase();
   final intlLocale = lang == 'ar' ? 'ar' : 'en';
   try {
-    return DateFormat('EEE d MMM', intlLocale).format(moment);
+    return DateFormat('EEE d MMM · HH:mm', intlLocale).format(moment);
   } on Exception {
-    return DateFormat('EEE d MMM', 'en').format(moment);
+    return DateFormat('EEE d MMM · HH:mm', 'en').format(moment);
   }
 }
 
@@ -108,7 +115,47 @@ String inboxBodyText(Map<String, dynamic> payload) {
   return parts.join(' · ');
 }
 
-String? inboxJobId(Map<String, dynamic> row, Map<String, dynamic> payload) {
-  final direct = (row['jobId'] ?? payload['jobId'] ?? '').toString().trim();
-  return direct.isEmpty ? null : direct;
+/// Typed row model for the inbox list (T7): the stringly-typed server
+/// map is parsed exactly once here, so row code never touches raw keys.
+class InboxItemViewModel {
+  const InboxItemViewModel({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.icon,
+    required this.createdAt,
+    required this.timeLabel,
+    required this.unread,
+  });
+
+  final String id;
+  final String title;
+  final String body;
+  final IconData icon;
+
+  /// Served Dubai wall-clock moment (see [parseWallTime]), or null
+  /// when the row carried no parseable timestamp.
+  final DateTime? createdAt;
+
+  /// Preformatted absolute localized label (drift-free).
+  final String timeLabel;
+  final bool unread;
+}
+
+InboxItemViewModel inboxViewModelOf(
+  Map<String, dynamic> row,
+  UiStrings t,
+  String locale,
+) {
+  final payload = inboxPayload(row);
+  final moment = parseWallTime(row['createdAt']?.toString());
+  return InboxItemViewModel(
+    id: (row['id'] ?? '').toString(),
+    title: inboxTypeLabel(t, row['type']?.toString()),
+    body: inboxBodyText(payload),
+    icon: inboxTypeIcon(row['type']?.toString()),
+    createdAt: moment,
+    timeLabel: moment == null ? '' : inboxAbsoluteTimeLabel(moment, locale),
+    unread: row['readAt'] == null,
+  );
 }

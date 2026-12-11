@@ -82,7 +82,6 @@ const Map<String, int> _materialPageRouteAllowlist = <String, int>{
 };
 
 const Map<String, int> _labelHintAllowlist = <String, int>{
-  'lib/src/features/profile/profile_view.dart': 1,
   'lib/src/features/sync/sync_conflict_page.dart': 3,
   'lib/src/technician_router.dart': 1,
 };
@@ -93,9 +92,6 @@ const Map<String, int> _labelHintAllowlist = <String, int>{
 const Set<String> _pitMigrationAllowlist = <String>{
   'lib/src/features/inspection/assignment_invitation.dart',
   'lib/src/features/inspection/vehicle_photo_gate.dart',
-  'lib/src/features/profile/inbox_view.dart',
-  'lib/src/features/profile/profile_page.dart',
-  'lib/src/features/profile/profile_view.dart',
 };
 
 void main() {

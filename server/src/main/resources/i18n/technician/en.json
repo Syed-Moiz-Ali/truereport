@@ -1669,6 +1669,7 @@
   "technicianInboxUnread": "{count} unread",
   "technicianInboxEmpty": "You're all caught up",
   "technicianInboxMarkRead": "Mark read",
+  "technicianMarkAllReadConfirm": "Mark all unread notifications as read?",
   "technicianInboxOffline": "Showing saved notifications. Connect to refresh.",
   "technicianInboxFallbackTitle": "Notification",
   "technicianInboxTodayAt": "Today, {time}",

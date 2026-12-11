@@ -373,6 +373,7 @@
   "technicianPendingCheck" : "Verificación pendiente",
   "technicianJobsTitle" : "Empleo",
   "technicianSyncTitle" : "Sync",
+  "technicianMarkAllReadConfirm": "¿Marcar todas las notificaciones no leídas como leídas?",
   "technicianSyncConflictsLabel": "Conflictos",
   "technicianSyncRetryAll": "Reintentar todo",
   "technicianSyncConnectToSync": "Conéctate para sincronizar",

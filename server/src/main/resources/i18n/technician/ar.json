@@ -1655,6 +1655,7 @@
   "technicianInboxUnread" : "{count, plural, =1{1 غير مقروء} other{{count} غير مقروءة}}",
   "technicianInboxEmpty" : "اطّلعت على كل شيء",
   "technicianInboxMarkRead" : "تحديد كمقروء",
+  "technicianMarkAllReadConfirm": "وضع علامة مقروء على كل الإشعارات غير المقروءة؟",
   "technicianInboxOffline" : "عرض الإشعارات المحفوظة. اتصل بالإنترنت للتحديث.",
   "technicianInboxFallbackTitle" : "إشعار",
   "technicianInboxTodayAt" : "اليوم، {time}",

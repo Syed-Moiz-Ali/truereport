@@ -1,4 +1,4 @@
-/// Real-font golden screenshots for J9: Pit Lane notification inbox.
+/// Real-font golden screenshots for the Torque notification inbox (T7).
 library;
 
 import 'dart:async';
@@ -10,16 +10,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/profile/notification_inbox_page.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
 const Map<String, String> _enBundle = <String, String>{
   'technicianInboxTitle': 'Inbox',
+  'jobsNotificationsTab': 'Notifications',
   'technicianInboxUnread': '{count} unread',
   'technicianInboxEmpty': 'You\'re all caught up',
   'technicianInboxMarkRead': 'Mark read',
-  'technicianInboxOffline':
-      'Showing saved notifications. Connect to refresh.',
+  'technicianMarkAllReadConfirm': 'Mark all unread notifications as read?',
+  'technicianInboxOffline': 'Showing saved notifications. Connect to refresh.',
   'technicianInboxFallbackTitle': 'Notification',
   'technicianInboxTodayAt': 'Today, {time}',
   'technicianInboxHoursAgo': '{count}h ago',
@@ -37,12 +39,14 @@ const Map<String, String> _enBundle = <String, String>{
 
 const Map<String, String> _arBundle = <String, String>{
   'technicianInboxTitle': 'الوارد',
+  'jobsNotificationsTab': 'الإشعارات',
   'technicianInboxUnread':
       '{count, plural, =1{1 غير مقروء} other{{count} غير مقروءة}}',
   'technicianInboxEmpty': 'اطّلعت على كل شيء',
   'technicianInboxMarkRead': 'تحديد كمقروء',
-  'technicianInboxOffline':
-      'عرض الإشعارات المحفوظة. اتصل بالإنترنت للتحديث.',
+  'technicianMarkAllReadConfirm':
+      'وضع علامة مقروء على كل الإشعارات غير المقروءة؟',
+  'technicianInboxOffline': 'عرض الإشعارات المحفوظة. اتصل بالإنترنت للتحديث.',
   'technicianInboxFallbackTitle': 'إشعار',
   'technicianInboxTodayAt': 'اليوم، {time}',
   'technicianInboxHoursAgo': 'منذ {count} س',
@@ -64,8 +68,7 @@ List<Map<String, dynamic>> _sampleRows({bool allRead = false}) => [
     'type': 'JOB_REJECTED',
     'readAt': allRead ? '2026-12-03T06:00:00Z' : null,
     'createdAt': '2026-12-03T05:12:00Z',
-    'payloadJson':
-        '{"jobId":"job-1","reference":"AUD-354626","reason":"Confirm front brake pad measurement"}',
+    'payloadJson': '{"jobId":"job-1","reference":"AUD-354626","reason":"Confirm front brake pad measurement"}',
   },
   {
     'id': 'n2',
@@ -88,8 +91,6 @@ Future<void> _shot(
   required Size size,
   required String name,
   List<Map<String, dynamic>>? rows,
-  int? total,
-  int totalPages = 1,
   bool fail = false,
   Locale locale = const Locale('en'),
   double textScale = 1.0,
@@ -105,25 +106,26 @@ Future<void> _shot(
 
   await tester.pumpWidget(
     ProviderScope(
+      retry: (retryCount, error) => null,
       overrides: [
         connectivityProvider.overrideWith((ref) => Stream.value(true)),
         technicianInboxProvider.overrideWithBuild((ref, _) {
           if (fail) {
-            return Future<NotificationInboxState>.error(
-              Exception('network'),
-            );
+            return Future<NotificationInboxState>.error(Exception('network'));
           }
           return Future.value(
             NotificationInboxState(
               items: list,
               page: 0,
               size: 25,
-              total: total ?? list.length,
-              totalPages: totalPages,
+              total: list.length,
+              totalPages: 1,
               unread: unread,
             ),
           );
         }),
+        enumsProvider('result')
+            .overrideWith((ref) async => const <ReferenceRecord>[]),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -148,7 +150,7 @@ Future<void> _shot(
   expect(tester.takeException(), isNull);
   await expectLater(
     find.byType(MaterialApp),
-    matchesGoldenFile('../profile/goldens/$name.png'),
+    matchesGoldenFile('goldens/$name.png'),
   );
 }
 
@@ -159,39 +161,7 @@ void main() {
   });
 
   testWidgets('inbox_390', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'inbox_390',
-      rows: _sampleRows(allRead: true),
-    );
-  });
-
-  testWidgets('inbox_390_unread', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'inbox_390_unread',
-      rows: _sampleRows(),
-    );
-  });
-
-  testWidgets('inbox_390_empty', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'inbox_390_empty',
-      rows: const [],
-    );
-  });
-
-  testWidgets('inbox_390_error', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(390, 844),
-      name: 'inbox_390_error',
-      fail: true,
-    );
+    await _shot(tester, size: const Size(390, 844), name: 'inbox_390');
   });
 
   testWidgets('inbox_390_rtl', (tester) async {
@@ -212,22 +182,21 @@ void main() {
     );
   });
 
-  testWidgets('inbox_1440', (tester) async {
-    await _shot(
-      tester,
-      size: const Size(1440, 900),
-      name: 'inbox_1440',
-    );
-  });
-
-  testWidgets('inbox_390_load_more', (tester) async {
+  testWidgets('inbox_empty', (tester) async {
     await _shot(
       tester,
       size: const Size(390, 844),
-      name: 'inbox_390_load_more',
-      rows: _sampleRows(),
-      total: 57,
-      totalPages: 3,
+      name: 'inbox_empty',
+      rows: const [],
+    );
+  });
+
+  testWidgets('inbox_error', (tester) async {
+    await _shot(
+      tester,
+      size: const Size(390, 844),
+      name: 'inbox_error',
+      fail: true,
     );
   });
 }

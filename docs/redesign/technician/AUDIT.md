@@ -366,3 +366,44 @@ tooltip to `IconButton.tooltip` so the button's own semantics node
 is labeled (the audit matrix caught the wrapper-Tooltip gap).
 `sync_screen.dart` retains its filename because the no-touch
 router imports it.
+
+## T7 addendum (Torque profile, language sheet, inbox)
+
+Ratchets before → after T7 (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T6 | T7 |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 8 | **8** (unchanged — profile/inbox were never oversized) |
+| Features importing `pit_*` (migration allowlist) | 5 | **2** (profile trio rebuilt Torque-only) |
+| Raw `Color(0x)` outside palette / `Colors.*` / CPI | 0 / 0 / 0 | unchanged |
+
+Remaining `pit_*` importers after T7 (both T8 sweep scope, not T7):
+`features/inspection/assignment_invitation.dart` (whole Pit decision
+screen) and `features/inspection/vehicle_photo_gate.dart` (Pit gate
+chrome around the Torque capture sheet). The `pit_tokens.dart`
+shim itself is imported only by the no-touch router.
+
+Profile: identity card (initials avatar, served name with email
+fallback, humanized served role, workshop), Language/Sync/Notifications
+rows with real served state, danger Sign out behind
+a Torque confirm sheet, session-loading skeleton, sync-row error
+that still navigates, offline banner. No app-version row: this app
+has no package-info dependency, so none is hardcoded.
+
+Language sheet lists exactly the manifest languages (native name +
+code + RTL/LTR pill, check on active); selection goes through the
+existing `useLanguage` controller (persists via the UI-message
+cache), closes, and toasts the chosen native name; direction flips
+live (pinned by test).
+
+Inbox items are mapped once into a typed `InboxItemViewModel`
+(id/title/body/icon/createdAt/timeLabel/unread) in `inbox_format`;
+row time is the absolute localized label (`EEE d MMM · HH:mm` from
+the served Dubai wall time), a pure function of the served
+timestamp, so goldens cannot drift with the run date. Relative
+buckets remain available only through `inboxTimeLabel(now:)`, the
+single injected-clock helper. Tap marks read and opens nothing
+(there is no detail screen); mark-all-read confirms above three
+unread and loops the existing per-item `markRead` (no bulk endpoint
+exists in the client API); load-more is scroll-triggered with a
+skeleton footer and an error retry row.

@@ -1,4 +1,9 @@
+/// Widget tests for the Torque notification inbox (T7), driving the
+/// real TechnicianInboxController through a fake API.
+library;
+
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -8,21 +13,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/profile/inbox_view.dart';
+import 'package:technician_app/src/features/profile/inbox_format.dart';
 import 'package:technician_app/src/features/profile/notification_inbox_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
 class _FakeTechnicianApi implements TechnicianApi {
-  _FakeTechnicianApi({
-    required this.allRows,
-    this.gate,
-  });
+  _FakeTechnicianApi({required this.allRows, this.gate});
 
   List<Map<String, dynamic>> allRows;
   Completer<NotificationPage>? gate;
+  Completer<NotificationPage>? pageGate;
+  int pageFailuresRemaining = 0;
   final List<String> readCalls = [];
   final List<int> requestedPages = [];
 
@@ -33,8 +37,19 @@ class _FakeTechnicianApi implements TechnicianApi {
     int size = 25,
   }) async {
     requestedPages.add(page);
-    if (gate != null) {
-      return gate!.future;
+    final pendingGate = gate;
+    if (pendingGate != null) {
+      gate = null;
+      return pendingGate.future;
+    }
+    final pendingPageGate = pageGate;
+    if (page > 0 && pendingPageGate != null) {
+      pageGate = null;
+      return pendingPageGate.future;
+    }
+    if (pageFailuresRemaining > 0 && page > 0) {
+      pageFailuresRemaining--;
+      throw Exception('network');
     }
     final filtered = unreadOnly
         ? allRows.where((r) => r['readAt'] == null).toList(growable: false)
@@ -75,11 +90,12 @@ class _FakeTechnicianApi implements TechnicianApi {
 
 const Map<String, String> _bundle = <String, String>{
   'technicianInboxTitle': 'Inbox',
+  'jobsNotificationsTab': 'Notifications',
   'technicianInboxUnread': '{count} unread',
   'technicianInboxEmpty': 'You\'re all caught up',
   'technicianInboxMarkRead': 'Mark read',
-  'technicianInboxOffline':
-      'Showing saved notifications. Connect to refresh.',
+  'technicianMarkAllReadConfirm': 'Mark all unread notifications as read?',
+  'technicianInboxOffline': 'Showing saved notifications. Connect to refresh.',
   'technicianInboxFallbackTitle': 'Notification',
   'technicianInboxTodayAt': 'Today, {time}',
   'technicianInboxHoursAgo': '{count}h ago',
@@ -94,6 +110,77 @@ const Map<String, String> _bundle = <String, String>{
   'retryAction': 'Retry',
 };
 
+Map<String, dynamic> _row(
+  String id, {
+  String type = 'JOB_ASSIGNED',
+  bool unread = true,
+  String createdAt = '2026-12-03T05:00:00Z',
+  Map<String, dynamic> payload = const <String, dynamic>{},
+}) => <String, dynamic>{
+  'id': id,
+  'type': type,
+  'readAt': unread ? null : '2026-12-03T06:00:00Z',
+  'createdAt': createdAt,
+  'payloadJson': jsonEncode(payload),
+};
+
+Future<void> _pumpInbox(
+  WidgetTester tester, {
+  required _FakeTechnicianApi api,
+  bool online = true,
+  Locale locale = const Locale('en'),
+  double textScale = 1.0,
+  List<String>? navigated,
+  bool settle = true,
+}) async {
+  final router = GoRouter(
+    initialLocation: '/inbox',
+    routes: [
+      GoRoute(
+        path: '/inbox',
+        builder: (context, state) => const NotificationInboxPage(),
+      ),
+      GoRoute(
+        path: '/jobs/:id',
+        builder: (context, state) {
+          navigated?.add('/jobs/${state.pathParameters['id']}');
+          return const Scaffold(body: Text('Job route'));
+        },
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (retryCount, error) => null,
+      overrides: [
+        technicianApiProvider.overrideWithValue(api),
+        connectivityProvider.overrideWith((ref) => Stream.value(online)),
+      ],
+      child: MaterialApp.router(
+        theme: AppTheme.light,
+        locale: locale,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        routerConfig: router,
+      ),
+    ),
+  );
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+  }
+}
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('en');
@@ -101,258 +188,275 @@ void main() {
     setRemoteEnglish(_bundle);
   });
 
-  testWidgets(
-    'inbox renders localized type labels, workshop time without GST, unread dot, mark-read, and job tap',
-    (tester) async {
-      final rows = [
-        <String, dynamic>{
-          'id': 'n1',
-          'type': 'JOB_REJECTED',
-          'readAt': null,
-          'createdAt': '2026-12-03T05:00:00Z',
-          'payloadJson':
-              '{"jobId":"job-1","reference":"QA-ONLY","reason":"Confirm oil reading"}',
-        },
-        <String, dynamic>{
-          'id': 'n2',
-          'type': 'COMPLETELY_UNKNOWN_TYPE',
-          'readAt': '2026-12-03T06:00:00Z',
-          'createdAt': '2026-12-03T06:00:00Z',
-          'payloadJson': '{"reference":"AUD-99"}',
-        },
-      ];
-      final api = _FakeTechnicianApi(allRows: rows);
-      final pushed = <String>[];
-
-      final router = GoRouter(
-        initialLocation: '/inbox',
-        routes: [
-          GoRoute(
-            path: '/inbox',
-            builder: (context, state) => const NotificationInboxPage(),
-          ),
-          GoRoute(
-            path: '/jobs/:id',
-            builder: (context, state) {
-              pushed.add('/jobs/${state.pathParameters['id']}');
-              return const Scaffold(body: Text('Job route'));
-            },
-          ),
-        ],
-      );
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            technicianApiProvider.overrideWithValue(api),
-            connectivityProvider.overrideWith((ref) => Stream.value(true)),
-          ],
-          child: MaterialApp.router(
-            theme: AppTheme.light,
-            routerConfig: router,
-          ),
+  testWidgets('rows render labels, absolute time, unread dot; tap marks read', (
+    tester,
+  ) async {
+    final api = _FakeTechnicianApi(
+      allRows: [
+        _row(
+          'n1',
+          type: 'JOB_REJECTED',
+          payload: const {
+            'jobId': 'job-1',
+            'reference': 'QA-ONLY',
+            'reason': 'Confirm oil reading',
+          },
         ),
-      );
-      await tester.pumpAndSettle();
+        _row(
+          'n2',
+          type: 'COMPLETELY_UNKNOWN_TYPE',
+          unread: false,
+          createdAt: '2026-12-03T06:00:00Z',
+          payload: const {'reference': 'AUD-99'},
+        ),
+      ],
+    );
+    final navigated = <String>[];
+    await _pumpInbox(tester, api: api, navigated: navigated);
 
-      expect(find.text('Inbox'), findsOneWidget);
-      expect(find.text('1 unread'), findsOneWidget);
-      expect(find.text('Inspection changes requested'), findsOneWidget);
-      expect(find.text('Notification'), findsOneWidget);
-      expect(find.textContaining('Confirm oil reading'), findsOneWidget);
-      expect(find.textContaining('GST'), findsNothing);
-      expect(find.textContaining('COMPLETELY_UNKNOWN_TYPE'), findsNothing);
-      expect(find.textContaining('COMPLETELY UNKNOWN TYPE'), findsNothing);
-      expect(find.byKey(const Key('inbox-unread-dot-n1')), findsOneWidget);
-      expect(find.byKey(const Key('inbox-unread-dot-n2')), findsNothing);
-      expect(
-        tester.getSize(find.byKey(const Key('inbox-mark-read-n1'))).width,
-        greaterThanOrEqualTo(44),
-      );
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('Inspection changes requested'), findsOneWidget);
+    expect(find.text('Notification'), findsOneWidget);
+    expect(find.textContaining('Confirm oil reading'), findsOneWidget);
+    expect(find.textContaining('GST'), findsNothing);
+    expect(find.textContaining('COMPLETELY_UNKNOWN_TYPE'), findsNothing);
+    // Absolute Dubai wall time: 05:00Z -> 09:00 GST wall, shown as-is.
+    expect(find.text('Thu 3 Dec · 09:00'), findsOneWidget);
+    expect(find.byKey(const Key('inbox-unread-dot-n1')), findsOneWidget);
+    expect(find.byKey(const Key('inbox-unread-dot-n2')), findsNothing);
 
-      // Mark read updates provider & unread count.
-      await tester.tap(find.byKey(const Key('inbox-mark-read-n1')));
-      await tester.pumpAndSettle();
-      expect(api.readCalls, ['n1']);
-      expect(find.text('1 unread'), findsNothing);
+    // Tap marks read and opens nothing (no detail screen exists).
+    await tester.tap(find.byKey(const Key('inbox-row-n1')));
+    await tester.pumpAndSettle();
+    expect(api.readCalls, ['n1']);
+    expect(navigated, isEmpty);
+    expect(find.byKey(const Key('inbox-unread-dot-n1')), findsNothing);
+  });
 
-      // Tap row with jobId pushes /jobs/job-1.
-      await tester.tap(find.byKey(const Key('inbox-row-n1')));
-      await tester.pumpAndSettle();
-      expect(pushed, ['/jobs/job-1']);
-    },
-  );
+  testWidgets('mark all read at <=3 applies directly, then disables', (
+    tester,
+  ) async {
+    final api = _FakeTechnicianApi(
+      allRows: [
+        _row('n1'),
+        _row('n2', createdAt: '2026-12-03T06:00:00Z'),
+      ],
+    );
+    await _pumpInbox(tester, api: api);
 
-  testWidgets('inbox loading, error retry, empty, offline, RTL, 200%, 1440', (
+    await tester.tap(find.byKey(const Key('inbox-mark-all-read')));
+    await tester.pumpAndSettle();
+
+    expect(api.readCalls, ['n1', 'n2']);
+    expect(find.byKey(const Key('inbox-mark-all-confirm')), findsNothing);
+    expect(find.byKey(const Key('inbox-unread-dot-n1')), findsNothing);
+
+    // Disabled at zero unread: a second tap does nothing.
+    await tester.tap(find.byKey(const Key('inbox-mark-all-read')));
+    await tester.pumpAndSettle();
+    expect(api.readCalls, ['n1', 'n2']);
+  });
+
+  testWidgets('mark all read above 3 confirms first; cancel keeps', (
+    tester,
+  ) async {
+    final api = _FakeTechnicianApi(
+      allRows: [
+        for (var i = 1; i <= 4; i++)
+          _row('n$i', createdAt: '2026-12-03T0$i:00:00Z'),
+      ],
+    );
+    await _pumpInbox(tester, api: api);
+
+    await tester.ensureVisible(find.byKey(const Key('inbox-mark-all-read')));
+    await tester.tap(find.byKey(const Key('inbox-mark-all-read')));
+    await tester.pumpAndSettle();
+    expect(find.text('Mark all unread notifications as read?'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('inbox-mark-all-cancel')));
+    await tester.pumpAndSettle();
+    expect(api.readCalls, isEmpty);
+
+    await tester.ensureVisible(find.byKey(const Key('inbox-mark-all-read')));
+    await tester.tap(find.byKey(const Key('inbox-mark-all-read')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('inbox-mark-all-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(api.readCalls, ['n1', 'n2', 'n3', 'n4']);
+    expect(find.byKey(const Key('inbox-unread-dot-n1')), findsNothing);
+  });
+
+  testWidgets('scroll load-more appends the next page', (tester) async {
+    final api = _FakeTechnicianApi(
+      allRows: [
+        for (var i = 0; i < 30; i++)
+          _row('n$i', unread: false, payload: {'reference': 'R$i'}),
+      ],
+    );
+    await _pumpInbox(tester, api: api);
+
+    expect(find.textContaining('R0'), findsOneWidget);
+    expect(find.textContaining('R29'), findsNothing);
+
+    await tester.dragUntilVisible(
+      find.textContaining('R29'),
+      find.byType(Scrollable).first,
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+
+    expect(api.requestedPages, contains(1));
+    expect(find.textContaining('R29'), findsOneWidget);
+  });
+
+  testWidgets('load-more failure shows a retry row', (tester) async {
+    final api = _FakeTechnicianApi(
+      allRows: [
+        for (var i = 0; i < 30; i++)
+          _row('n$i', unread: false, payload: {'reference': 'R$i'}),
+      ],
+    )..pageFailuresRemaining = 99;
+    await _pumpInbox(tester, api: api);
+
+    await tester.dragUntilVisible(
+      find.byKey(const Key('inbox-load-more-error')),
+      find.byType(Scrollable).first,
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('inbox-load-more-error')), findsOneWidget);
+
+    api.pageFailuresRemaining = 0;
+    await tester.tap(find.byKey(const Key('inbox-load-more-error')));
+    await tester.pumpAndSettle();
+    await tester.dragUntilVisible(
+      find.textContaining('R29'),
+      find.byType(Scrollable).first,
+      const Offset(0, -240),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('R29'), findsOneWidget);
+    expect(find.byKey(const Key('inbox-load-more-error')), findsNothing);
+  });
+
+  testWidgets('loading skeleton, error retry, empty, offline note', (
     tester,
   ) async {
     final gate = Completer<NotificationPage>();
     final api = _FakeTechnicianApi(allRows: const [], gate: gate);
+    await _pumpInbox(tester, api: api, settle: false);
+    // The gate is consumed by the first build; settle is impossible
+    // while gated, so assert on a plain pump instead.
+    expect(find.byType(TorqueSkeleton), findsWidgets);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        overrides: [
-          connectivityProvider.overrideWith((ref) => Stream.value(true)),
-          technicianApiProvider.overrideWithValue(api),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: const NotificationInboxPage(),
-        ),
-      ),
-    );
+    gate.completeError(Exception('db'));
     await tester.pump();
-    expect(find.byType(PitSkeleton), findsWidgets);
-
-    gate.completeError(Exception('net'));
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.byType(PitError), findsOneWidget);
+    expect(find.byType(TorqueError), findsOneWidget);
 
-    api.gate = null;
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('inbox-empty')), findsOneWidget);
-    expect(find.text("You're all caught up"), findsOneWidget);
-
-    // Offline with cached list + RTL + 200% + 1440 maxWidth 760.
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      ProviderScope(
-        key: UniqueKey(),
-        retry: (_, _) => null,
-        overrides: [
-          connectivityProvider.overrideWith((ref) => Stream.value(false)),
-          technicianInboxProvider.overrideWithBuild(
-            (ref, _) async => const NotificationInboxState(
-              items: [
-                {
-                  'id': 'n1',
-                  'type': 'JOB_ASSIGNED',
-                  'readAt': null,
-                  'createdAt': '2026-12-03T05:00:00Z',
-                  'payloadJson': '{"reference":"AUD-1"}',
-                },
-              ],
-              page: 0,
-              size: 25,
-              total: 1,
-              totalPages: 1,
-              unread: 1,
-            ),
-          ),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          locale: const Locale('ar'),
-          localizationsDelegates: const [
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [Locale('en'), Locale('ar')],
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: const TextScaler.linear(2.0)),
-            child: child!,
-          ),
-          home: const NotificationInboxPage(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('inbox-offline-note')), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(const Key('inbox-row-n1'))).width,
-      lessThanOrEqualTo(InboxView.maxWidth),
-    );
+    expect(find.text('You\'re all caught up'), findsOneWidget);
+    expect(find.byKey(const Key('inbox-empty-back')), findsOneWidget);
   });
 
-  testWidgets('inbox paginates 57 items (25 -> 50 -> 57) and shares envelope unread count', (
+  testWidgets('pull-to-refresh refetches the first page', (tester) async {
+    final api = _FakeTechnicianApi(allRows: [_row('n1')]);
+    await _pumpInbox(tester, api: api);
+    expect(api.requestedPages, [0]);
+
+    await tester.dragFrom(const Offset(200, 200), const Offset(0, 420));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(api.requestedPages.where((page) => page == 0).length, 2);
+  });
+
+  testWidgets('load-more skeleton footer while page 2 is in flight', (
     tester,
   ) async {
-    final rows = List<Map<String, dynamic>>.generate(
-      57,
-      (i) => <String, dynamic>{
-        'id': 'n-${i + 1}',
-        'type': 'JOB_ASSIGNED',
-        'readAt': i < 30 ? null : '2026-12-03T06:00:00Z',
-        'createdAt': '2026-12-03T05:00:00Z',
-        'payloadJson': '{"reference":"AUD-${i + 1}"}',
-      },
-    );
-    final api = _FakeTechnicianApi(allRows: rows);
+    final rows = [
+      for (var i = 0; i < 30; i++)
+        _row('n$i', unread: false, payload: {'reference': 'R$i'}),
+    ];
+    final pageGate = Completer<NotificationPage>();
+    final api = _FakeTechnicianApi(allRows: rows)..pageGate = pageGate;
+    await _pumpInbox(tester, api: api);
 
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          connectivityProvider.overrideWith((ref) => Stream.value(true)),
-          technicianApiProvider.overrideWithValue(api),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: Consumer(
-            builder: (context, ref, _) {
-              final sharedUnread = ref.watch(
-                technicianUnreadNotificationsCountProvider,
-              );
-              return Stack(
-                children: [
-                  const NotificationInboxPage(),
-                  Text('profile-unread:$sharedUnread'),
-                ],
-              );
-            },
-          ),
-        ),
+    await tester.drag(find.byType(ListView), const Offset(0, -3000));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byKey(const Key('inbox-loading-more')), findsOneWidget);
+
+    pageGate.complete(
+      NotificationPage(
+        items: rows.sublist(25),
+        page: 1,
+        size: 25,
+        total: 30,
+        totalPages: 2,
+        unread: 0,
       ),
     );
     await tester.pumpAndSettle();
-
-    expect(api.requestedPages, [0]);
-    expect(find.text('30 unread'), findsOneWidget);
-    expect(find.text('profile-unread:30'), findsOneWidget);
-    expect(find.byKey(const Key('inbox-row-n-1')), findsOneWidget);
-    expect(find.byKey(const Key('inbox-row-n-26')), findsNothing);
-    expect(find.byKey(const Key('inbox-load-more')), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('inbox-load-more')),
-      400,
-    );
-    await tester.tap(find.byKey(const Key('inbox-load-more')));
-    await tester.pumpAndSettle();
-
-    expect(api.requestedPages, [0, 1]);
-    expect(find.byKey(const Key('inbox-row-n-26')), findsOneWidget);
-    expect(find.byKey(const Key('inbox-row-n-51')), findsNothing);
-    expect(find.byKey(const Key('inbox-load-more')), findsOneWidget);
-
-    await tester.scrollUntilVisible(
-      find.byKey(const Key('inbox-load-more')),
-      400,
-    );
-    await tester.tap(find.byKey(const Key('inbox-load-more')));
-    await tester.pumpAndSettle();
-
-    expect(api.requestedPages, [0, 1, 2]);
-    expect(find.byKey(const Key('inbox-row-n-57')), findsOneWidget);
-    expect(find.byKey(const Key('inbox-load-more')), findsNothing);
-
-    // Mark first item read -> unread drops from 30 to 29 across Inbox & Profile.
-    await tester.drag(
-      find.byType(SingleChildScrollView).first,
-      const Offset(0, 5000),
+    await tester.dragUntilVisible(
+      find.textContaining('R29'),
+      find.byType(Scrollable).first,
+      const Offset(0, -240),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('inbox-mark-read-n-1')));
-    await tester.pumpAndSettle();
-    expect(find.text('29 unread'), findsOneWidget);
-    expect(find.text('profile-unread:29'), findsOneWidget);
+    expect(find.textContaining('R29'), findsOneWidget);
+  });
+
+  testWidgets('offline note shows saved-rows message', (tester) async {
+    final api = _FakeTechnicianApi(allRows: [_row('n1')]);
+    await _pumpInbox(tester, api: api, online: false);
+    expect(find.byKey(const Key('inbox-offline-note')), findsOneWidget);
+    expect(find.textContaining('Connect to refresh'), findsOneWidget);
+  });
+
+  testWidgets('RTL and 200% render without overflow', (tester) async {
+    final api = _FakeTechnicianApi(allRows: [_row('n1')]);
+    await _pumpInbox(
+      tester,
+      api: api,
+      locale: const Locale('ar'),
+      textScale: 2.0,
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('inbox-row-n1')), findsOneWidget);
+  });
+
+  test('view model maps the server row once, time cannot drift', () {
+    final vm = inboxViewModelOf(
+      _row(
+        'n9',
+        type: 'JOB_REJECTED',
+        payload: const {'reference': 'R-9', 'reason': 'Check brakes'},
+      ),
+      UiStrings.fromMessages(_bundle),
+      'en',
+    );
+    expect(vm.id, 'n9');
+    expect(vm.title, 'Inspection changes requested');
+    expect(vm.body, 'R-9 · Check brakes');
+    expect(vm.unread, isTrue);
+    // Absolute label is a pure function of the served timestamp:
+    // repeated mapping at any later "now" yields the same string.
+    final again = inboxViewModelOf(
+      _row(
+        'n9',
+        type: 'JOB_REJECTED',
+        payload: const {'reference': 'R-9', 'reason': 'Check brakes'},
+      ),
+      UiStrings.fromMessages(_bundle),
+      'en',
+    );
+    expect(again.timeLabel, vm.timeLabel);
+    expect(vm.timeLabel, 'Thu 3 Dec · 09:00');
   });
 }

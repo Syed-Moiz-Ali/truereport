@@ -1238,6 +1238,7 @@
   "technicianSyncStateFailed" : "Échec",
   "technicianSyncStateSyncing" : "Synchronisation",
   "technicianSyncTitle" : "Synchronisation",
+  "technicianMarkAllReadConfirm": "Marquer toutes les notifications non lues comme lues ?",
   "technicianSyncConflictsLabel": "Conflits",
   "technicianSyncRetryAll": "Tout réessayer",
   "technicianSyncConnectToSync": "Connectez-vous pour synchroniser",
