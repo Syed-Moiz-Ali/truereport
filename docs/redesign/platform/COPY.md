@@ -74,7 +74,7 @@
 | `checklistDraftOne` | `{count} draft` | `{count} مسودة` | `{count} borrador` | `{count} brouillon` |
 | `checklistDraftMany` | `{count} drafts` | `{count} مسودات` | `{count} borradores` | `{count} brouillons` |
 | `checklistCategoriesCountOne` | `{count} category` | `{count} فئة` | `{count} categoría` | `{count} catégorie` |
-| `checklistCategoriesCountMany` | `{count} categories` | `{count} فئات` | `{count} catégories` | `{count} catégories` |
+| `checklistCategoriesCountMany` | `{count} categories` | `{count} فئات` | `{count} categorías` | `{count} catégories` |
 | `checklistHealthIssuesOne` | `{count} issue` | `{count} مشكلة` | `{count} incidencia` | `{count} anomalie` |
 | `checklistHealthIssuesMany` | `{count} issues` | `{count} مشاكل` | `{count} incidencias` | `{count} anomalies` |
 | `checklistColItem` | `Item` | `البند` | `Elemento` | `Élément` |
@@ -127,13 +127,20 @@
 | `translationReviewFailedReview` | `Review` | `مراجعة` | `Revisar` | `Examiner` |
 | `translationReviewFailedRetryAll` | `Retry all` | `إعادة محاولة الكل` | `Reintentar todo` | `Tout réessayer` |
 | `translationReviewFailedRetryConfirmBody` | `Requeue {count} failed translations? They will be translated again without spending another attempt.` | `إعادة {count} من الترجمات الفاشلة إلى قائمة الانتظار؟ ستُترجم مجدداً دون محاولة إضافية.` | `¿Volver a poner en cola {count} traducciones fallidas? Se traducirán de nuevo sin gastar otro intento.` | `Remettre {count} traductions échouées en file ? Elles seront retraduites sans nouvel essai.` |
-| `page.translationReview.failedTitleCount` | `{count} strings couldn't be translated` | `—` | `—` | `—` |
 | `profileSignOutConfirmBody` | `You will be signed out of Platform Admin on this device.` | `سيتم تسجيل خروجك من Platform Admin على هذا الجهاز.` | `Se cerrará tu sesión en Platform Admin en este dispositivo.` | `Vous serez déconnecté de Platform Admin sur cet appareil.` |
 | `button.measureBand.add` | `Add band` | `إضافة نطاق` | `Añadir rango` | `Ajouter une plage` |
+| `button.optionValue.edit` | `Edit value` | `القيمة المضافة` | `Editar valor` | `Modifier la valeur` |
 | `languagesOpenReviewDesk` | `Open review desk` | `فتح مكتب المراجعة` | `Abrir escritorio de revisión` | `Ouvrir le bureau de révision` |
 | `section.languages.coverage` | `Languages` | `اللغات والتغطية` | `Idiomas y cobertura` | `Langues et couverture` |
 | `page.languages.apps.open` | `App coverage` | `بالتطبيق` | `Por aplicación` | `Par application` |
+| `page.languages.apps.count` | `{translated} of {total}` | `{translated} of {total}` | `{translated} de {total}` | `{translated} de {total}` |
+| `page.languages.apps.noCatalog` | `No catalog yet — this app falls back to English` | `لا يوجد دليل بعد - هذا التطبيق يعود إلى الإنكليزية` | `Aún no hay ningún catálogo — esta aplicación se remonta al inglés` | `Pas encore de catalogue — cette application revient à l'anglais` |
+| `page.languages.apps.title` | `Interface text by app` | `النص المشترك حسب التطبيق` | `Texto de la interfaz por aplicación` | `Texte de l'interface par application` |
 | `page.languages.sourceDefault` | `Source` | `التقصير` | `Default` | `Par défaut` |
+| `page.languages.app.common` | `Shared` | `Shared` | `Compartida` | `Partagée` |
+| `page.languages.app.platformAdmin` | `Admin console` | `Admin console` | `Consola admin` | `Console admin` |
+| `page.languages.app.technician` | `Technician app` | `تطبيق فني` | `Technician app` | `Technician app` |
+| `page.languages.app.workshopAdmin` | `Workshop admin` | `حلقة العمل` | `Workshop admin` | `Workshop admin` |
 | `auditExportButton` | `Export` | `تصدير` | `Exportar` | `Exporter` |
 | `auditExportedToast` | `Downloaded {filename}` | `تم تنزيل {filename}` | `Descargado {filename}` | `{filename} téléchargé` |
 | `auditExportEmpty` | `Nothing to export` | `لا شيء للتصدير` | `Nada que exportar` | `Rien à exporter` |
@@ -152,3 +159,70 @@
 | `filter.audit.dateFrom` | `From date` | `من تاريخه (YYY-MMM-DD)` | `Desde la fecha (YYYYY-MM-DD)` | `À partir de la date (AAAA-MM-JJ)` |
 | `filter.audit.dateTo` | `To date` | `حتى الآن (YYY-MMM-DD)` | `Hasta la fecha (YYYY-MM-DD)` | `À ce jour (AAAA-MM-JJ)` |
 | `page.audit.title` | `Audit log` | `سجل مراجعة الحسابات` | `Audit Log` | `Registre de vérification` |
+| `page.profile.account` | `Account` | `الحساب` | `Cuenta` | `Compte` |
+| `page.profile.administration` | `Administration` | `الإدارة` | `Administración` | `Administration` |
+| `page.profile.advanced` | `Advanced` | `السلف` | `Avanzado` | `Avancé` |
+| `page.profile.changePassword` | `Change` | `التغيير` | `Cambiar` | `Changer` |
+| `page.profile.direction.ltr` | `Left to right` | `يسار إلى اليمين` | `De izquierda a derecha` | `De gauche à droite` |
+| `page.profile.direction.rtl` | `Right to left` | `اليمين إلى اليسار` | `De derecha a izquierda` | `De droite à gauche` |
+| `page.profile.field.direction` | `Text direction` | `التوجيه النصي` | `Dirección de texto` | `Direction du texte` |
+| `page.profile.field.email` | `Email` | `Email` | `Correo electrónico` | `Courriel` |
+| `page.profile.field.language` | `Interface language` | `اللغة المشتركة` | `Idioma de la interfaz` | `Langue de l'interface` |
+| `page.profile.field.name` | `Name` | `الاسم` | `Nombre` | `Nom` |
+| `page.profile.field.password` | `Password` | `كلمة السر` | `Contraseña` | `Mot de passe` |
+| `page.profile.field.role` | `Role` | `الدور` | `Rol` | `Rôle` |
+| `page.profile.health.issue` | `{count} issue` | `قضية {count}` | `{count} incidencia` | `{count} anomalie` |
+| `page.profile.health.issues` | `{count} issues` | `{count} issues` | `{count} incidencias` | `{count} anomalies` |
+| `page.profile.password.confirm` | `Confirm new password` | `تأكيد كلمة سر جديدة` | `Confirmar nueva contraseña` | `Confirmer le nouveau mot de passe` |
+| `page.profile.password.current` | `Current password` | `كلمة السر الحالية` | `Contraseña actual` | `Mot de passe actuel` |
+| `page.profile.password.currentInvalid` | `The current password is not correct.` | `كلمة السر الحالية ليست صحيحة.` | `La contraseña actual no es correcta.` | `Le mot de passe actuel n'est pas correct.` |
+| `page.profile.password.failed` | `Could not change the password.` | `لم أستطع تغيير كلمة السر.` | `No se pudo cambiar la contraseña.` | `Impossible de changer le mot de passe.` |
+| `page.profile.password.mismatch` | `The passwords do not match.` | `كلمات السر لا تتطابق.` | `Las contraseñas no coinciden.` | `Les mots de passe ne correspondent pas.` |
+| `page.profile.password.new` | `New password` | `كلمة سر جديدة` | `Nueva contraseña` | `Nouveau mot de passe` |
+| `page.profile.password.policy` | `Needs 12+ characters with upper case, lower case, a number and a symbol.` | `تحتاج إلى 12+ شخصيات في الحالة العليا، وقضية أدنى، ورقم ورمز.` | `Necesita 12+ caracteres con mayúsculas, minúsculas, un número y un símbolo.` | `Nécessite 12+ caractères avec une lettre majuscule, une lettre minuscule, un numéro et un symbole.` |
+| `page.profile.password.required` | `Required.` | `مطلوب.` | `Obligatorio.` | `Requis.` |
+| `page.profile.password.rule` | `12+ characters with upper case, lower case, a number and a symbol.` | `12+ شخصيات في الحالة العليا، وقضية أدنى، ورقم ورمز.` | `12+ caracteres con mayúsculas, minúsculas, un número y un símbolo.` | `12+ caractères avec une lettre majuscule, une lettre minuscule, un numéro et un symbole.` |
+| `page.profile.password.submit` | `Change password` | `تغيير كلمة السر` | `Cambiar contraseña` | `Changer le mot de passe` |
+| `page.profile.password.success` | `Password changed.` | `تغيرت كلمة السر.` | `Contraseña cambiada.` | `Mot de passe modifié.` |
+| `page.profile.password.title` | `Change password` | `تغيير كلمة السر` | `Cambiar contraseña` | `Changer le mot de passe` |
+| `page.profile.password.unchanged` | `Choose a password you have not used before.` | `اختر كلمة سر لم تستخدمها من قبل.` | `Elige una contraseña que no hayas usado antes.` | `Choisissez un mot de passe que vous n'avez jamais utilisé.` |
+| `page.profile.passwordMasked` | `••••••••` | `●` | `••••••••` | `••••••••` |
+| `page.profile.preferences` | `Preferences` | `الأفضليات` | `Preferencias` | `Préférences` |
+| `page.profile.seedConfirm` | `Load seed data` | `بيانات بذور القرض` | `Cargar datos de semilla` | `Charger les données de semence` |
+| `page.translationReview.approveSelectedBodyUi` | `Approve {count} selected interface strings for {language}?` | `اعتماد {count} من سلاسل الواجهة المختارة لـ {language}؟` | `Aprobar {count} cadenas de interfaz seleccionadas para {language}?` | `Approuver {count} chaînes d'interface sélectionnées pour {language}?` |
+| `page.translationReview.bulkApproveCountUiWithSkipped` | `{eligible} eligible, {skipped} safety-critical skipped` | `{eligible} مؤهلة، {skipped} عناصر حساسة للسلامة تم تخطّيها` | `{eligible} elegibles, {skipped} omitidas por seguridad crítica` | `{eligible} éligibles, {skipped} ignorées (sécurité critique)` |
+| `page.translationReview.bulkApproveCountWithSkipped` | `{eligible} eligible, {skipped} safety-critical skipped` | `{eligible} مؤهلة، {skipped} عناصر حساسة للسلامة تم تخطّيها` | `{eligible} elegibles, {skipped} omitidas por seguridad crítica` | `{eligible} éligibles, {skipped} ignorées (sécurité critique)` |
+| `page.translationReview.failedErrorTruncated` | `The sentence was cut short` | `تم اقتطاع الجملة` | `La sentencia fue cortada` | `La phrase a été raccourcie` |
+| `page.translationReview.failedTitleCount` | `{count} strings couldn't be translated` | `{count} سلاسل تعذّرت ترجمتها` | `{count} cadenas no se pudieron traducir` | `{count} chaînes n'ont pas pu être traduites` |
+| `page.translationReview.generateBody` | `Queue machine translations for {language}? {count} fields will be translated in the background.` | `وضع الترجمات الآلية لـ {language} في قائمة الانتظار؟ سيتم ترجمة {count} من الحقول في الخلفية.` | `¿Traducciones de máquina de cola para {language}? Los campos {count} se traducirán en el fondo.` | `Queue traduction automatique pour {language}? {count} champs seront traduits en arrière-plan.` |
+| `page.translationReview.issue.more` | `and {count} more` | `و{count} أخرى` | `y {count} más` | `et {count} plus` |
+| `activity.action.masterItemIssueFieldsUpdated` | `Item issue fields updated` | `مجالات المسائل المستكملة` | `Campos de incidencia de elementos actualizados` | `Mise à jour des champs de problème des éléments` |
+| `checklist.templates.structure` | `{categories} categories · {items} items` | `{categories} فئات · {items} بنود` | `Categorías de {categories} · {items}` | `{categories} catégories · {items} éléments` |
+| `dashboard.config.categories` | `Categories` | `فئات` | `Categorías` | `Catégories` |
+| `dashboard.config.items` | `Published items` | `البنود المنشورة` | `Elementos publicados` | `Éléments publiés` |
+| `dashboard.config.templates` | `Templates` | `النماذج` | `Plantillas` | `Modèles` |
+| `dashboard.config.versions` | `Published versions` | `النسخ المنشورة` | `Versiones publicadas` | `Versions publiées` |
+| `dashboard.days` | `{count} days` | `{count} days` | `{count} días` | `{count} jours` |
+| `dashboard.flow.created` | `Created` | `المنشأة` | `Creados` | `Créés` |
+| `dashboard.flow.empty` | `No job activity in this range` | `لا نشاط وظيفي في هذا النطاق` | `No hay actividad de trabajos en este rango` | `Aucune activité d'emploi sur cette période` |
+| `dashboard.flow.published` | `Published` | `صادرة` | `Publicados` | `Publiés` |
+| `dashboard.insights.error` | `Could not load dashboard insights.` | `لا يمكن تحميل الرؤى على لوحة التحكم.` | `No se pudo cargar los análisis del Dashboard.` | `Impossible de charger les analyses du tableau de bord.` |
+| `dashboard.insights.retry` | `Retry` | `Retry` | `Reintentar` | `Réessayer` |
+| `dashboard.languages.draft` | `Draft` | `مشروع` | `Proyecto` | `Projet` |
+| `dashboard.languages.live` | `Live` | `الحياة` | `En directo` | `En direct` |
+| `dashboard.languages.review` | `In review` | `قيد الاستعراض` | `En examen` | `En examen` |
+| `dashboard.languages.translating` | `Translating` | `الترجمة التحريرية` | `Traduciendo` | `En traduction` |
+| `dashboard.reports.activeLinks` | `Active links` | `الروابط النشطة` | `Enlaces activos` | `Liens actifs` |
+| `dashboard.reports.documentsFailed` | `Documents failed` | `فشلت الوثائق` | `Documentos fallidos` | `Documents échoués` |
+| `dashboard.reports.documentsReady` | `Documents ready` | `الوثائق جاهزة` | `Documentos listos` | `Documents prêts` |
+| `dashboard.reports.exports` | `Exports` | `الصادرات` | `Exportaciones` | `Exportations` |
+| `dashboard.reports.revokedLinks` | `Revoked links` | `وصلات منقحة` | `Enlaces revocados` | `Liens révoqués` |
+| `dashboard.reports.versions` | `Report versions` | `نسخ التقرير` | `Versiones de informes` | `Versions des rapports` |
+| `dashboard.status.title` | `Jobs by status` | `الوظائف حسب المركز` | `Trabajos por estado` | `Emplois par statut` |
+| `dashboard.workshops.empty` | `No workshop activity yet` | `لا يوجد نشاط لحلقة عمل بعد` | `Todavía no hay actividad del taller` | `Pas encore d'activité d'atelier` |
+| `field.category.select` | `Select a category` | `اختيار فئة` | `Seleccione una categoría` | `Sélectionnez une catégorie` |
+| `field.item.maxTyreAge` | `Max tyre age (years)` | `أقصى عمر للإطار (سنوات)` | `Edad máxima neumático (años)` | `Âge maximal des pneumatiques (années)` |
+| `field.workshop.emailHelper` | `Also the sign-in email for the workshop's first administrator.` | `أيضاً البريد الإلكتروني للإشارة إلى أول مدير ورشة عمل.` | `También el correo electrónico de inicio de sesión del primer administrador del taller.` | `Aussi le courriel de connexion du premier administrateur de l'atelier.` |
+| `reference.impactConfirm` | `Retire {code}?` | `تقاعد {code}؟` | `¿Retire {code}?` | `Retraite {code}?` |
+| `reference.valueParentLabel` | `in {parent}` | `في {parent}` | `en {parent}` | `dans {parent}` |
+| `settings.audit.eventsCountCapped` | `{count}+ audit events` | `{count}+ audit events` | `Eventos de auditoría {count}+` | `{count}+ événements de vérification` |

@@ -135,15 +135,24 @@ committed.
 
 ## 6. Known gaps (deliberate, tracked)
 
-- **Translation backlog (bundle parity).** Referenced keys still missing per
-  language, allowlisted in `bundle_parity_test.dart` `_knownGaps` and falling
-  back to English: **AR 11, ES 58, FR 65** (W9 verified: `COPY.md` has no
-  rows for these legacy keys, so none could be filled without inventing
-  translations; all 149 COPY rows are already present in every bundle).
-  Closing the backlog means writing COPY rows for the legacy keys and landing
-  the translations — OR shrinking the gap by migrating the referencing
-  screens to the newer COPY keys. A few unreferenced EN keys are also absent
-  from AR/ES/FR; they render nowhere and are not allowlisted.
+- **Translation backlog — CLOSED for referenced keys (W10).** The 75 legacy
+  keys that were allowlisted in `_knownGaps` (AR 11 / ES 58 / FR 65) now have
+  approved COPY rows (224 rows total) and values in all four bundles;
+  `_knownGaps` is empty. Two guards in `bundle_parity_test.dart` keep it
+  closed: every COPY row must carry all four language cells matching the
+  bundles, and every W10-closed key must differ from English unless it is in
+  the `_identicalByDesign` exemption set (app display names
+  `page.languages.app.technician`/`workshopAdmin` shipped untranslated in
+  es/fr, the fr cognate `page.profile.administration`, and the symbol-only
+  password mask). What remains, tracked here rather than in the allowlist:
+  pre-existing identical-to-English values in the legacy stratum outside the
+  closed set (multiword: ar 81 / es 53 / fr 8 shipped values byte-identical
+  to EN — mostly older dashboard/workspace copy), and ~17 unreferenced EN
+  keys absent from ar/es/fr that render nowhere. Tight-fit notes from W10:
+  AR bulk-approve-with-skipped strings run ~20% longer than EN in a compact
+  slot (wrap allowance needed); ES `page.profile.field.email` uses the
+  long shipped label form ("Correo electrónico"). The `audit_1440_es`
+  golden proves a Spanish session renders translated labels end-to-end.
 - **Glossary endpoint unused.** The backend glossary endpoint has no UI;
   nothing in the app calls it. Deliberately parked.
 - **Transitions parked.** `ReferenceTransitionsScreen` exists and is routed,
@@ -177,6 +186,14 @@ committed.
   checklist date/page-frame, impact dialog, language form rules, reference
   admin screens + dialogs + record form) and emptied the hygiene
   text-literal budget (ratchet now guards a zero baseline).
+- **W10 — translation backlog closed.** All 75 formerly allowlisted keys
+  authored in EN/AR/ES/FR terminology-matched to shipped neighbours (fixed
+  AR glossary: workshop ورشة, checklist قائمة التحقق, report تقرير), COPY.md
+  rows added (224 total; also fixed one pre-existing drifted es cell),
+  `_knownGaps` emptied, COPY-completeness + identical-to-English parity
+  guards added, and an `audit_1440_es` golden added. Before/after referenced
+  gaps: AR 11→0, ES 58→0, FR 65→0; no key left untranslated (identical-by-
+  design exemptions listed in §6).
 - **Goldens changed (18):** audit `1024/1440/filtered/detail_sheet/export_menu`;
   languages `390_200/390_rtl`; profile `390/390_rtl`; translation
   `1440/filtered/selected/progress/failed_banner/failed_sheet/reject_sheet/

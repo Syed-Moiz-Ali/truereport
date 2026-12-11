@@ -23,153 +23,109 @@ import '../support/overrides.dart';
 ///   the platform-admin or common `en` bundle with the identical value, so a
 ///   golden can never again show copy the bundle does not have.
 ///
-/// [_knownGaps] records pre-existing translation holes in referenced keys
-/// (legacy dashboard/profile/apps keys never translated into ar/es/fr; the
-/// client falls back to English per key, so these render correctly). Remove
-/// an entry when the bundle is completed; adding a new key to `lib/` without
-/// all four bundles fails here until it is either translated or justified in
-/// this list.
+/// [_knownGaps] is the escape hatch for a referenced key that genuinely
+/// cannot be translated yet (placeholder-only or code-like values are
+/// inserted into every bundle verbatim instead — see [_identicalByDesign]).
+/// W10 closed the referenced backlog: every set below is empty, and the
+/// COPY/identical guards at the end of this file keep it closed.
 const Map<String, Set<String>> _knownGaps = <String, Set<String>>{
-  'ar': <String>{
-    'checklist.templates.structure',
-    'field.item.maxTyreAge',
-    'page.translationReview.approveSelectedBodyUi',
-    'page.translationReview.bulkApproveCountUiWithSkipped',
-    'page.translationReview.bulkApproveCountWithSkipped',
-    'page.translationReview.failedErrorTruncated',
-    'page.translationReview.failedTitleCount',
-    'page.translationReview.generateBody',
-    'page.translationReview.issue.more',
-    'reference.impactConfirm',
-    'reference.valueParentLabel',
-  },
-  'es': <String>{
-    'activity.action.masterItemIssueFieldsUpdated',
-    'button.optionValue.edit',
-    'dashboard.config.categories',
-    'dashboard.config.items',
-    'dashboard.config.templates',
-    'dashboard.config.versions',
-    'dashboard.days',
-    'dashboard.flow.created',
-    'dashboard.flow.empty',
-    'dashboard.flow.published',
-    'dashboard.insights.error',
-    'dashboard.insights.retry',
-    'dashboard.languages.draft',
-    'dashboard.languages.live',
-    'dashboard.languages.review',
-    'dashboard.languages.translating',
-    'dashboard.reports.activeLinks',
-    'dashboard.reports.documentsFailed',
-    'dashboard.reports.documentsReady',
-    'dashboard.reports.exports',
-    'dashboard.reports.revokedLinks',
-    'dashboard.reports.versions',
-    'dashboard.status.title',
-    'dashboard.workshops.empty',
-    'field.category.select',
-    'field.workshop.emailHelper',
-    'page.profile.account',
-    'page.profile.administration',
-    'page.profile.advanced',
-    'page.profile.changePassword',
-    'page.profile.direction.ltr',
-    'page.profile.direction.rtl',
-    'page.profile.field.direction',
-    'page.profile.field.email',
-    'page.profile.field.language',
-    'page.profile.field.name',
-    'page.profile.field.password',
-    'page.profile.field.role',
-    'page.profile.health.issue',
-    'page.profile.health.issues',
-    'page.profile.password.confirm',
-    'page.profile.password.current',
-    'page.profile.password.currentInvalid',
-    'page.profile.password.failed',
-    'page.profile.password.mismatch',
-    'page.profile.password.new',
-    'page.profile.password.policy',
-    'page.profile.password.required',
-    'page.profile.password.rule',
-    'page.profile.password.submit',
-    'page.profile.password.success',
-    'page.profile.password.title',
-    'page.profile.password.unchanged',
-    'page.profile.passwordMasked',
-    'page.profile.preferences',
-    'page.profile.seedConfirm',
-    'page.translationReview.failedTitleCount',
-    'settings.audit.eventsCountCapped',
-  },
-  'fr': <String>{
-    'activity.action.masterItemIssueFieldsUpdated',
-    'button.optionValue.edit',
-    'dashboard.config.categories',
-    'dashboard.config.items',
-    'dashboard.config.templates',
-    'dashboard.config.versions',
-    'dashboard.days',
-    'dashboard.flow.created',
-    'dashboard.flow.empty',
-    'dashboard.flow.published',
-    'dashboard.insights.error',
-    'dashboard.insights.retry',
-    'dashboard.languages.draft',
-    'dashboard.languages.live',
-    'dashboard.languages.review',
-    'dashboard.languages.translating',
-    'dashboard.reports.activeLinks',
-    'dashboard.reports.documentsFailed',
-    'dashboard.reports.documentsReady',
-    'dashboard.reports.exports',
-    'dashboard.reports.revokedLinks',
-    'dashboard.reports.versions',
-    'dashboard.status.title',
-    'dashboard.workshops.empty',
-    'field.category.select',
-    'field.workshop.emailHelper',
-    'page.languages.app.common',
-    'page.languages.app.platformAdmin',
-    'page.languages.app.technician',
-    'page.languages.app.workshopAdmin',
-    'page.languages.apps.count',
-    'page.languages.apps.noCatalog',
-    'page.languages.apps.title',
-    'page.profile.account',
-    'page.profile.administration',
-    'page.profile.advanced',
-    'page.profile.changePassword',
-    'page.profile.direction.ltr',
-    'page.profile.direction.rtl',
-    'page.profile.field.direction',
-    'page.profile.field.email',
-    'page.profile.field.language',
-    'page.profile.field.name',
-    'page.profile.field.password',
-    'page.profile.field.role',
-    'page.profile.health.issue',
-    'page.profile.health.issues',
-    'page.profile.password.confirm',
-    'page.profile.password.current',
-    'page.profile.password.currentInvalid',
-    'page.profile.password.failed',
-    'page.profile.password.mismatch',
-    'page.profile.password.new',
-    'page.profile.password.policy',
-    'page.profile.password.required',
-    'page.profile.password.rule',
-    'page.profile.password.submit',
-    'page.profile.password.success',
-    'page.profile.password.title',
-    'page.profile.password.unchanged',
-    'page.profile.passwordMasked',
-    'page.profile.preferences',
-    'page.profile.seedConfirm',
-    'page.translationReview.failedTitleCount',
-    'settings.audit.eventsCountCapped',
-  },
+  'ar': <String>{},
+  'es': <String>{},
+  'fr': <String>{},
+};
+
+/// Keys whose es/fr translation landed in W10 (58 shared + 7 fr-only).
+const Set<String> _w10ClosedEsFr = <String>{
+  'activity.action.masterItemIssueFieldsUpdated',
+  'button.optionValue.edit',
+  'dashboard.config.categories',
+  'dashboard.config.items',
+  'dashboard.config.templates',
+  'dashboard.config.versions',
+  'dashboard.days',
+  'dashboard.flow.created',
+  'dashboard.flow.empty',
+  'dashboard.flow.published',
+  'dashboard.insights.error',
+  'dashboard.insights.retry',
+  'dashboard.languages.draft',
+  'dashboard.languages.live',
+  'dashboard.languages.review',
+  'dashboard.languages.translating',
+  'dashboard.reports.activeLinks',
+  'dashboard.reports.documentsFailed',
+  'dashboard.reports.documentsReady',
+  'dashboard.reports.exports',
+  'dashboard.reports.revokedLinks',
+  'dashboard.reports.versions',
+  'dashboard.status.title',
+  'dashboard.workshops.empty',
+  'field.category.select',
+  'field.workshop.emailHelper',
+  'page.languages.app.common',
+  'page.languages.app.platformAdmin',
+  'page.languages.app.technician',
+  'page.languages.app.workshopAdmin',
+  'page.languages.apps.count',
+  'page.languages.apps.noCatalog',
+  'page.languages.apps.title',
+  'page.profile.account',
+  'page.profile.administration',
+  'page.profile.advanced',
+  'page.profile.changePassword',
+  'page.profile.direction.ltr',
+  'page.profile.direction.rtl',
+  'page.profile.field.direction',
+  'page.profile.field.email',
+  'page.profile.field.language',
+  'page.profile.field.name',
+  'page.profile.field.password',
+  'page.profile.field.role',
+  'page.profile.health.issue',
+  'page.profile.health.issues',
+  'page.profile.password.confirm',
+  'page.profile.password.current',
+  'page.profile.password.currentInvalid',
+  'page.profile.password.failed',
+  'page.profile.password.mismatch',
+  'page.profile.password.new',
+  'page.profile.password.policy',
+  'page.profile.password.required',
+  'page.profile.password.rule',
+  'page.profile.password.submit',
+  'page.profile.password.success',
+  'page.profile.password.title',
+  'page.profile.password.unchanged',
+  'page.profile.passwordMasked',
+  'page.profile.preferences',
+  'page.profile.seedConfirm',
+  'page.translationReview.failedTitleCount',
+  'settings.audit.eventsCountCapped',
+};
+
+/// Keys whose ar translation landed in W10.
+const Set<String> _w10ClosedAr = <String>{
+  'checklist.templates.structure',
+  'field.item.maxTyreAge',
+  'page.translationReview.approveSelectedBodyUi',
+  'page.translationReview.bulkApproveCountUiWithSkipped',
+  'page.translationReview.bulkApproveCountWithSkipped',
+  'page.translationReview.failedErrorTruncated',
+  'page.translationReview.failedTitleCount',
+  'page.translationReview.generateBody',
+  'page.translationReview.issue.more',
+  'reference.impactConfirm',
+  'reference.valueParentLabel',
+};
+
+/// Closed keys allowed to be byte-identical to English in a filled bundle:
+/// app display names shipped untranslated in es/fr before W10, a
+/// legitimate fr cognate, and the symbol-only password mask.
+const Set<String> _identicalByDesign = <String>{
+  'page.languages.app.technician',
+  'page.languages.app.workshopAdmin',
+  'page.profile.administration',
+  'page.profile.passwordMasked',
 };
 
 void main() {
@@ -303,6 +259,79 @@ void main() {
       reason:
           'Test-map divergences from the en bundles:\n'
           '${mismatches.join('\n')}',
+    );
+  });
+
+  test('COPY.md rows are complete in all four languages and match bundles', () {
+    final copy = File('../../../docs/redesign/platform/COPY.md')
+        .readAsStringSync();
+    final violations = <String>[];
+    var rows = 0;
+    for (final line in copy.split('\n')) {
+      final match = RegExp(r"^\|\s*`([^`]+)`\s*\|").firstMatch(line);
+      if (match == null) continue;
+      rows++;
+      final key = match.group(1)!;
+      final parts = line.split('|');
+      final cells = parts
+          .sublist(1, parts.length - 1)
+          .map((c) => c.trim().replaceAll('`', ''))
+          .toList();
+      if (cells.length != 5) {
+        violations.add('$key: expected 5 cells, found ${cells.length}');
+        continue;
+      }
+      final values = <String, String>{
+        'en': cells[1],
+        'ar': cells[2],
+        'es': cells[3],
+        'fr': cells[4],
+      };
+      values.forEach((code, value) {
+        if (value.isEmpty || value == '—') {
+          violations.add('$key: missing $code cell');
+        } else if (bundles[code]!.containsKey(key) &&
+            bundles[code]![key] != value) {
+          violations.add(
+            '$key: COPY $code cell "$value" != bundle "${bundles[code]![key]}"',
+          );
+        }
+      });
+    }
+    expect(rows, greaterThan(0), reason: 'COPY.md table not found');
+    expect(
+      violations,
+      isEmpty,
+      reason: 'COPY.md completeness/drift:\n${violations.join('\n')}',
+    );
+  });
+
+  test('W10-closed keys are translated, not identical to English', () {
+    bool isProse(String v) =>
+        RegExp(r'[A-Za-z]').hasMatch(v) && v.contains(' ');
+    final violations = <String>[];
+    void check(Set<String> keys, List<String> codes) {
+      for (final key in keys) {
+        if (_identicalByDesign.contains(key)) continue;
+        final english = en[key];
+        if (english == null || !isProse(english)) continue;
+        for (final code in codes) {
+          final value = bundles[code]![key];
+          if (value == null) {
+            violations.add('$key: missing from $code bundle');
+          } else if (value == english) {
+            violations.add('$key: $code value still identical to English');
+          }
+        }
+      }
+    }
+
+    check(_w10ClosedEsFr, const <String>['es', 'fr']);
+    check(_w10ClosedAr, const <String>['ar']);
+    expect(
+      violations,
+      isEmpty,
+      reason: 'Closed keys regressed to English:\n${violations.join('\n')}',
     );
   });
 }

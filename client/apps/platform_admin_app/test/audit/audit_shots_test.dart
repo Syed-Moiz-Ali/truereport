@@ -1,12 +1,26 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_admin_app/src/features/audit/audit_page.dart';
 import 'package:platform_admin_app/src/platform_catalogue_models.dart';
+import 'package:platform_admin_app/src/platform_providers.dart';
 
+import '../support/overrides.dart';
 import '../support/shot.dart';
 import 'audit_test.dart';
+
+/// Production Spanish bundle, loaded so the es shot renders the shipped
+/// strings (missing keys fall back to the seeded English remote bundle).
+Map<String, String> _loadSpanishBundle() {
+  final decoded = jsonDecode(
+    File('../../../server/src/main/resources/i18n/platform_admin/es.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>;
+  return decoded.map((key, value) => MapEntry(key, value as String));
+}
 
 Future<void> _pumpFrames(WidgetTester tester) async {
   await tester.pump();
@@ -89,6 +103,27 @@ void main() {
     );
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/audit_loading.png');
+  });
+
+  testWidgets('audit_1440_es', (tester) async {
+    final spanish = _loadSpanishBundle();
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('es'),
+      messages: spanish,
+      overrides: platformBaseOverrides(
+        messages: spanish,
+        extra: [
+          platformConfigApiProvider.overrideWithValue(RecordingAuditApi()),
+        ],
+      ),
+      child: const AuditLogPage(),
+    );
+    // A Spanish session renders shipped Spanish labels (W10 backlog guard).
+    expect(find.textContaining('Desde la fecha'), findsOneWidget);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/audit_1440_es.png');
   });
 
   testWidgets('audit_empty', (tester) async {

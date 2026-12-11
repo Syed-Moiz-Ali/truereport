@@ -27,7 +27,8 @@ are file counts at handover (W9).
 | W7c | Translation jobs strip + safety-critical rows | — | 17 | `82c8c6ab` |
 | W8a | Profile hub (W8a.5 key restore + parity guard, W8a.6 bundle-seeded tests) | 2 | 9 | `d8427d4d`, `992ddd3c`, `8760735a`, `6dc8aa9b` |
 | W8b | Audit log (W8b.1 table/modal/timestamp fixes) | 2 | 13 | `297b1035`, `52a70629` |
-| W9 | Final sweep + handover (desk polish, visual nits, bundle backlog, shell modals) | — | (see HANDOVER) | this commit |
+| W9 | Final sweep + handover (desk polish, visual nits, bundle backlog, shell modals) | — | (see HANDOVER) | `25eff6ee` |
+| W10 | Translation backlog closed (75 keys × 4 languages, parity guards, `audit_1440_es` shot in W8b/after) | — | +1 in W8b | this commit |
 
 Notes:
 
