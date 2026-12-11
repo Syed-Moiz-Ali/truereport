@@ -90,6 +90,19 @@ void main() {
     await expectShot(tester, 'goldens/shell_1440.png');
   });
 
+  testWidgets('shell_notifications_dialog_1440', (tester) async {
+    await mountInShell(
+      tester,
+      route: '/dashboard',
+      size: const Size(1440, 900),
+      child: _sampleShellContent(),
+    );
+    await tester.tap(find.byKey(const Key('btn-header-notifications')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/shell_notifications_dialog_1440.png');
+  });
+
   testWidgets('shell_390_rtl', (tester) async {
     await mountInShell(
       tester,

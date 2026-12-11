@@ -500,35 +500,54 @@ class _SourceLanguageStrip extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Wrap(
-            spacing: 10,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(language.displayName, style: type.section),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text(
-                  language.code,
-                  style: type.meta.copyWith(fontWeight: FontWeight.w600),
+          // State-chip row scrolls horizontally: at 390px / 200% scale the
+          // name, code and pills no longer fit one row, so instead of
+          // wrapping to a second line the row stays single-line and a
+          // clipped chip reads as "scroll for the rest". The 12px trailing
+          // inset after the last chip keeps the end of the row off the
+          // card edge when scrolled fully across.
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  language.displayName,
+                  style: type.section,
+                  maxLines: 1,
+                  softWrap: false,
                 ),
-              ),
-              PtPill(
-                label: strings(
-                  isRtl
-                      ? PlatformAdminKeys.labelDirectionRtl
-                      : PlatformAdminKeys.labelDirectionLtr,
+                const SizedBox(width: 10),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    language.code,
+                    style: type.meta.copyWith(fontWeight: FontWeight.w600),
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
                 ),
-                tone: PtTone.neutral,
-                showDot: false,
-              ),
-              PtPill(
-                label: strings(PlatformAdminKeys.pageLanguagesSourceDefault),
-                tone: PtTone.info,
-                showDot: false,
-              ),
-              statusPill,
-            ],
+                const SizedBox(width: 10),
+                PtPill(
+                  label: strings(
+                    isRtl
+                        ? PlatformAdminKeys.labelDirectionRtl
+                        : PlatformAdminKeys.labelDirectionLtr,
+                  ),
+                  tone: PtTone.neutral,
+                  showDot: false,
+                ),
+                const SizedBox(width: 10),
+                PtPill(
+                  label: strings(PlatformAdminKeys.pageLanguagesSourceDefault),
+                  tone: PtTone.info,
+                  showDot: false,
+                ),
+                const SizedBox(width: 10),
+                statusPill,
+                const SizedBox(width: 12),
+              ],
+            ),
           ),
           const SizedBox(height: 8),
           Text(

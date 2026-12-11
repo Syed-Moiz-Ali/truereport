@@ -1161,6 +1161,7 @@
   "page.translationReview.bulkApproveCountUiWithSkipped": "{eligible} eligible, {skipped} safety-critical skipped",
   "page.translationReview.shortcuts": "A approve · R reject · E edit · J/K move",
   "page.translationReview.failedTitle": "Couldn't be translated",
+  "page.translationReview.failedTitleCount": "{count} strings couldn't be translated",
   "page.translationReview.failedView": "{count} couldn't be translated",
   "page.translationReview.failedEmpty": "Nothing failed.",
   "page.translationReview.failedRetry": "Retry translation",

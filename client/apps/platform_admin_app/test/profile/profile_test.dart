@@ -419,4 +419,43 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('profile-sign-out')), findsOneWidget);
   });
+
+  testWidgets('password mask stays on one line at 390px and 200% scale', (
+    tester,
+  ) async {
+    for (final scale in <double>[1.0, 2.0]) {
+      await _pumpProfile(tester, size: const Size(390, 844), textScale: scale);
+      expect(tester.takeException(), isNull, reason: 'scale $scale');
+
+      final finder = find.byKey(const Key('profile-password-mask'));
+      expect(finder, findsOneWidget, reason: 'scale $scale');
+      final mask = tester.widget<Text>(finder);
+      expect(mask.maxLines, 1, reason: 'scale $scale');
+      expect(mask.softWrap, isFalse, reason: 'scale $scale');
+      expect(mask.data, matches(RegExp(r'^•+$')), reason: 'scale $scale');
+      expect(mask.data!.runes.length, lessThanOrEqualTo(8));
+
+      final box = tester.renderObject<RenderBox>(finder);
+      // Body line height is 20 logical px at scale 1; a wrapped mask
+      // would be at least two lines tall.
+      expect(
+        box.size.height,
+        lessThanOrEqualTo(20 * scale + 0.5),
+        reason: 'mask wrapped at scale $scale',
+      );
+      // The rendered bullets must actually fit the granted width, not
+      // merely be clipped onto one line.
+      final painter = TextPainter(
+        text: TextSpan(text: mask.data, style: mask.style),
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.linear(scale),
+        maxLines: 1,
+      )..layout();
+      expect(
+        painter.width,
+        lessThanOrEqualTo(box.size.width + 0.5),
+        reason: 'mask overflows its row at scale $scale',
+      );
+    }
+  });
 }

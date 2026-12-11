@@ -2893,6 +2893,13 @@ class _ReviewPanelBody extends StatelessWidget {
     final headerBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (showIdentityHeader) ...[
+          Text(
+            _panelIdentityLine(strings, types, item, position, totalOnPage),
+            style: type.cardTitle,
+          ),
+          const SizedBox(height: 12),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -2931,13 +2938,6 @@ class _ReviewPanelBody extends StatelessWidget {
               color: PtPalette.danger,
               fontWeight: FontWeight.w600,
             ),
-          ),
-        ],
-        if (showIdentityHeader) ...[
-          const SizedBox(height: 12),
-          Text(
-            _panelIdentityLine(strings, types, item, position, totalOnPage),
-            style: type.cardTitle,
           ),
         ],
         const SizedBox(height: 16),
@@ -3462,7 +3462,10 @@ class _FailedJobsSheetContentState
     );
     final failedCount = jobs.asData?.value.length ?? 0;
     return PtSheet(
-      title: strings(PlatformAdminKeys.pageTranslationReviewFailedTitle),
+      title: strings(
+        PlatformAdminKeys.pageTranslationReviewFailedTitleCount,
+        <String, Object?>{'count': failedCount},
+      ),
       trailing: PtIconButton(
         icon: Icons.close_rounded,
         semanticLabel: strings(CommonKeys.buttonClose),

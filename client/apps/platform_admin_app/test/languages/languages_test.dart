@@ -577,7 +577,9 @@ void main() {
 
       expect(find.byKey(const Key('add-language-error')), findsOneWidget);
       expect(
-        find.text('This language is already live. Open it from the list to manage its translations.'),
+        find.text(
+          'This language is already live. Open it from the list to manage its translations.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Add Français'), findsOneWidget);
@@ -603,7 +605,10 @@ void main() {
 
       expect(find.text('Admin console'), findsOneWidget);
       expect(find.text('180 of 185'), findsOneWidget);
-      expect(find.text('No catalog yet — this app falls back to English'), findsOneWidget);
+      expect(
+        find.text('No catalog yet — this app falls back to English'),
+        findsOneWidget,
+      );
 
       // Coverage details ghost button opens per-namespace sheet.
       await pumpShot(
@@ -690,6 +695,41 @@ void main() {
         child: const LanguagesPage(),
       );
       expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'source state-chip row scrolls horizontally with a trailing inset',
+    (tester) async {
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        textScale: 2.0,
+        messages: w7aTestMessages,
+        overrides: w7aOverrides(),
+        child: const LanguagesPage(),
+      );
+      expect(tester.takeException(), isNull);
+
+      final strip = find.byKey(const Key('language-source-strip'));
+      expect(strip, findsOneWidget);
+      final scrollers = find.descendant(
+        of: strip,
+        matching: find.byType(SingleChildScrollView),
+      );
+      expect(scrollers, findsOneWidget);
+      expect(
+        tester.widget<SingleChildScrollView>(scrollers).scrollDirection,
+        Axis.horizontal,
+      );
+      // The last item inside the horizontal scroll view is the 12px
+      // trailing inset after the final (status) chip.
+      final row = tester.widget<Row>(
+        find.descendant(of: scrollers, matching: find.byType(Row)).first,
+      );
+      final trailing = row.children.last;
+      expect(trailing, isA<SizedBox>());
+      expect((trailing as SizedBox).width, 12);
     },
   );
 }

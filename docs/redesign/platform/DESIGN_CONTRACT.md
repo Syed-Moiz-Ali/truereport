@@ -1,5 +1,31 @@
 # Platform Admin — Control Room Design Contract
 
+## Contents
+1. Visual Direction & Tokens — `lib/src/ui/`
+2. Adaptive Shell Rules — `lib/src/ui/pt_shell.dart` (`PtShell`)
+3. "Pages Own Padding" Rule
+4. Kit Inventory — `lib/src/ui/pt_primitives.dart`
+5. Sign-In — `PlatformLoginPage`
+6. Dashboard — `lib/src/features/dashboard/dashboard_page.dart`
+7. Workshops Index & Form — `WorkshopsScreen`, `WorkshopFormPage`
+8. Workshop Record — `WorkshopRecordPage`, `workshop_record_sheets.dart`
+9. Checklist Chrome, Items Index & Categories — `ChecklistTabBar`, `MasterLibraryScreen`, `CategoriesScreen`
+10. New Item Flow — `ItemCreatePage`
+11. Item Edit Workspace — `ItemEditPage`
+12. Evidence Rules — `EvidenceRulesSection`, `?step=evidence`
+13. Issue Fields — `IssueFieldsSection`, `?step=fields`
+14. Measurement Bands & Derived Standard — `MeasurementBandsSection`, `?step=bands`
+15. Option Sets — `OptionSetsPage`, `/checklist/option-sets`
+16. Platform Templates — `TemplatesPage`, `TemplateBuilderPage`
+17. Document Types & Config Health — `DocumentTypesPage`, `ConfigHealthPage`
+18. Languages Registry & Readiness — `LanguagesPage`, `/profile/languages`
+19. Translation Review Desk — `TranslationReviewPage`, `/configuration/translations`
+20. Profile Hub — `ProfilePage`, `/profile`
+21. Audit Log — `AuditLogPage`, `/audit-log`
+22. Handover — see `docs/redesign/platform/HANDOVER.md`
+
+> **One-line summary of the rules** (full text in `HANDOVER.md` §2): one filled primary per surface · floating pill `< 1024` · centred dialog `>= 768` / bottom sheet `< 768` via `showPtModal` · no free text where a catalog exists · no raw codes · no ellipsised labels at any width or `200%` text · RTL + `200%` hold · bundle parity EN/AR/ES/FR.
+
 ## 1. Visual Direction & Tokens (`lib/src/ui/`)
 Platform Admin uses the **Control Room** design language: cool slate-white canvas, crisp white surfaces, 1 px hairline borders, and a single emerald accent (with blue reserved for charts).
 
@@ -167,6 +193,6 @@ Platform Admin uses the **Control Room** design language: cool slate-white canva
 - **Header & export**: `"Audit log"` + served-total subtitle (`"{total} events"` from the page total, never the page length). Export is the one filled primary (inline desktop PopupMenu pill, floating pill on phones opening a small sheet), CSV/JSON via a menu, using the current filters; zero rows toasts `"Nothing to export"` without calling the API; success toasts `"Downloaded audit-events.{format}"` after `downloadBytes`.
 - **Table & pagination**: the `PtSurface` sizes to its rows (no empty card) with the pager as the card footer inside it. `>= 1200` a full table (Time `yMMMd`+time localized, Action `humanizeAuditCode`, Entity label + first-8-chars id on one line (wraps when tight, never truncated), Role localized, Reason pill, chevron); `1024–1199` drops the Reason column and renders the reason as a pill under the action so Entity never truncates; `< 1024` stacked rows (time + action first, entity second, role/reason pills). `25`/page footer `"Page {n} of {pages} · {total} events"` with prev/next disabled at the ends; phone bottom padding reserves clearance so the floating Export pill never covers the pager. Localized timestamps never use tabular figures (they pad the colon); tabular figures stay on ids only. Loading skeleton, error + retry, per-filter empty (`"No events match these filters"` + Clear all) states; RTL and `200%` wrap with no clipped labels.
 - **Detail sheet**: row tap opens the modal (centred dialog `>= 768`, sheet below) titled by the humanized action with ID, action, entity type + id, actor role + short actor id (first 8 chars), workshop id only when it differs from the entity id, occurred-at (localized + ISO), reason **label only** (never the raw code), and metadata as key/value rows when it parses as JSON (pretty mono block otherwise, always selectable). A ghost `"Close"` sits in the footer alongside the header X. No raw enum/code strings anywhere: filter selects display humanized/localized labels while sending served codes.
+## 22. Handover
 
-
-
+This contract is the per-screen anatomy reference for the rebuilt Platform Admin. For the operating rules, wave history, known gaps, and how to add a screen or run the goldens, see [HANDOVER.md](HANDOVER.md) in this folder.

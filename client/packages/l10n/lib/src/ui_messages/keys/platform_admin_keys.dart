@@ -2521,6 +2521,8 @@ abstract final class PlatformAdminKeys {
   static const pageTranslationReviewFailedTitle = UiMessageKey.platformAdmin(
     'page.translationReview.failedTitle',
   );
+  static const pageTranslationReviewFailedTitleCount =
+      UiMessageKey.platformAdmin('page.translationReview.failedTitleCount');
   static const pageTranslationReviewFailedView = UiMessageKey.platformAdmin(
     'page.translationReview.failedView',
   );

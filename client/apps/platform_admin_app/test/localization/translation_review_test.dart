@@ -106,6 +106,8 @@ final Map<String, String> w7bTestMessages = <String, String>{
   'page.translationReview.position':
       '{index} of {total} on this page · {scopeTotal} to review',
   'page.translationReview.failedTitle': "Couldn't be translated",
+  'page.translationReview.failedTitleCount':
+      "{count} strings couldn't be translated",
   'page.translationReview.failedView': "{count} couldn't be translated",
   'page.translationReview.failedEmpty': 'Nothing failed.',
   'page.translationReview.failedRetry': 'Retry translation',
@@ -1302,6 +1304,28 @@ void main() {
 
       expect(find.text('Item · Label · 1 of 4'), findsOneWidget);
       expect(find.text('1 of 4 on this page · 4 to review'), findsNothing);
+
+      // Panel header order: identity line first, then the status/safety/
+      // origin pills, then the "Requires individual review" line.
+      final panel = find.byKey(const Key('translation-review-panel'));
+      double topOf(Finder finder) => tester.getTopLeft(finder).dy;
+      final identityTop = topOf(
+        find.descendant(
+          of: panel,
+          matching: find.text('Item · Label · 1 of 4'),
+        ),
+      );
+      final pillTop = topOf(
+        find.descendant(of: panel, matching: find.text('Pending review')),
+      );
+      final reasonTop = topOf(
+        find.descendant(
+          of: panel,
+          matching: find.text('Requires individual review'),
+        ),
+      );
+      expect(identityTop, lessThan(pillTop));
+      expect(pillTop, lessThan(reasonTop));
 
       final pills = tester
           .widgetList<PtPill>(find.byType(PtPill))

@@ -20,10 +20,7 @@ const Set<String> brandTextAllowlist = <String>{"'TrueReport'", "'404'"};
 
 /// Ratchet allowlist for pre-existing hardcoded `Text('...')` literals in `lib/`
 /// so no new hardcoded copy can be introduced during the rebuild.
-const Map<String, int> legacyTextLiteralBudget = <String, int>{
-  'lib/src/components/platform_context_bar.dart': 1,
-  'lib/src/features/audit/audit_log_screen.dart': 1,
-};
+const Map<String, int> legacyTextLiteralBudget = <String, int>{};
 
 int countRawHexColors(String source) =>
     RegExp(r'Color\(0x').allMatches(source).length;

@@ -37,6 +37,7 @@ const Map<String, Set<String>> _knownGaps = <String, Set<String>>{
     'page.translationReview.bulkApproveCountUiWithSkipped',
     'page.translationReview.bulkApproveCountWithSkipped',
     'page.translationReview.failedErrorTruncated',
+    'page.translationReview.failedTitleCount',
     'page.translationReview.generateBody',
     'page.translationReview.issue.more',
     'reference.impactConfirm',
@@ -99,6 +100,7 @@ const Map<String, Set<String>> _knownGaps = <String, Set<String>>{
     'page.profile.passwordMasked',
     'page.profile.preferences',
     'page.profile.seedConfirm',
+    'page.translationReview.failedTitleCount',
     'settings.audit.eventsCountCapped',
   },
   'fr': <String>{
@@ -165,6 +167,7 @@ const Map<String, Set<String>> _knownGaps = <String, Set<String>>{
     'page.profile.passwordMasked',
     'page.profile.preferences',
     'page.profile.seedConfirm',
+    'page.translationReview.failedTitleCount',
     'settings.audit.eventsCountCapped',
   },
 };

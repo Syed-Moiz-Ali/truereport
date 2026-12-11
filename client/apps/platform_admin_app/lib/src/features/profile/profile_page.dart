@@ -345,45 +345,188 @@ const Widget _hairline = Divider(
 );
 
 /// Label on the left, value beside it, optional control at the end. Values
-/// wrap (never ellipsize); empty values render an em dash.
+/// wrap (never ellipsize); empty values render an em dash. The password row
+/// instead measures how many mask bullets fit its share of the row, so the
+/// mask stays on exactly one line at every width and text scale.
 class _FactRow extends StatelessWidget {
   const _FactRow({
     required this.label,
     required this.value,
     this.trailing,
     this.ltrValue = false,
+    this.passwordMask = false,
   });
 
   final String label;
   final String value;
   final Widget? trailing;
   final bool ltrValue;
+  final bool passwordMask;
+
+  double _textWidth(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    return painter.width;
+  }
+
+  /// Whether the trailing button must drop below the mask. The mask is
+  /// measured against whatever width the row leaves it; when fewer than
+  /// three bullets would fit (390px at 200% scale, where the 150px label
+  /// column and the scaled-up button consume nearly the whole row), the
+  /// button stacks underneath so the mask gets the full row width instead
+  /// of a clipped sliver. At widths where a readable mask fits beside the
+  /// button, the row stays inline.
+  bool _maskNeedsStackedButton(
+    BuildContext context,
+    double maxWidth,
+    TextStyle valueStyle,
+  ) {
+    final button = trailing;
+    if (button is! PtButton) return false;
+    final buttonStyle = context.ptType.body.copyWith(
+      fontWeight: FontWeight.w600,
+    );
+    final buttonWidth =
+        _textWidth(context, button.label, buttonStyle) +
+        36 +
+        (button.busy
+            ? 24
+            : button.icon != null
+            ? 26
+            : 0);
+    final maskText = value.isEmpty ? _emptyMark : value;
+    final bullet = String.fromCharCode(maskText.runes.first);
+    final unitWidth = _textWidth(context, bullet, valueStyle);
+    if (unitWidth <= 0) return false;
+    final remaining = maxWidth - 150 - 12 - 12 - buttonWidth;
+    return (remaining / unitWidth).floor() < 3;
+  }
 
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final valueText = Text(
-      value.isEmpty ? _emptyMark : value,
-      style: type.body.copyWith(fontWeight: FontWeight.w600),
+    final valueStyle = type.body.copyWith(fontWeight: FontWeight.w600);
+    final valueText = passwordMask
+        ? _PasswordMaskText(
+            mask: value.isEmpty ? _emptyMark : value,
+            style: valueStyle,
+          )
+        : Text(value.isEmpty ? _emptyMark : value, style: valueStyle);
+    final labelWidget = SizedBox(
+      width: 150,
+      child: Text(label, style: type.meta),
     );
+    final valueExpanded = Expanded(
+      child: ltrValue
+          ? Directionality(textDirection: TextDirection.ltr, child: valueText)
+          : valueText,
+    );
+    Widget row({required bool withTrailing}) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        labelWidget,
+        const SizedBox(width: 12),
+        valueExpanded,
+        if (withTrailing && trailing != null) ...[
+          const SizedBox(width: 12),
+          trailing!,
+        ],
+      ],
+    );
+    final Widget content;
+    if (!passwordMask || trailing == null) {
+      content = row(withTrailing: true);
+    } else {
+      content = LayoutBuilder(
+        builder: (context, constraints) {
+          if (!_maskNeedsStackedButton(
+            context,
+            constraints.maxWidth,
+            valueStyle,
+          )) {
+            return row(withTrailing: true);
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  labelWidget,
+                  const SizedBox(width: 12),
+                  valueExpanded,
+                ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: trailing!,
+              ),
+            ],
+          );
+        },
+      );
+    }
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 150, child: Text(label, style: type.meta)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: ltrValue
-                ? Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: valueText,
-                  )
-                : valueText,
-          ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-        ],
-      ),
+      child: content,
+    );
+  }
+}
+
+/// Password mask that never wraps: it measures one bullet at the active
+/// [style] and text scale, keeps as many bullets as fit the width the row
+/// actually grants (never more than the localized mask carries), and renders
+/// that many on a single line. At 200% scale on a phone the granted width
+/// shrinks, so fewer bullets show instead of the string breaking mid-mask.
+class _PasswordMaskText extends StatelessWidget {
+  const _PasswordMaskText({required this.mask, required this.style});
+
+  final String mask;
+  final TextStyle style;
+
+  String _fitMask(BuildContext context, double availableWidth) {
+    if (mask.isEmpty) return _emptyMark;
+    final bullet = String.fromCharCode(mask.runes.first);
+    final maxCount = mask.runes.length;
+    if (!availableWidth.isFinite || availableWidth <= 0) return bullet;
+    final direction = Directionality.of(context);
+    final scaler = MediaQuery.textScalerOf(context);
+    double widthOf(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: scaler,
+      )..layout();
+      return painter.width;
+    }
+
+    final unitWidth = widthOf(bullet);
+    if (unitWidth <= 0) return mask;
+    var count = (availableWidth / unitWidth).floor().clamp(1, maxCount);
+    // Verify the whole candidate string, not just the per-bullet estimate,
+    // so rounding/kerning can never push the mask onto a second line.
+    while (count > 1 && widthOf(bullet * count) > availableWidth) {
+      count--;
+    }
+    return bullet * count;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Text(
+          key: const Key('profile-password-mask'),
+          _fitMask(context, constraints.maxWidth),
+          style: style,
+          maxLines: 1,
+          softWrap: false,
+        );
+      },
     );
   }
 }
@@ -426,6 +569,7 @@ class _AccountCard extends ConsumerWidget {
         _FactRow(
           label: strings(PlatformAdminKeys.pageProfileFieldPassword),
           value: strings(PlatformAdminKeys.pageProfilePasswordMasked),
+          passwordMask: true,
           trailing: PtButton(
             key: const Key('profile-change-password'),
             label: strings(PlatformAdminKeys.pageProfileChangePassword),

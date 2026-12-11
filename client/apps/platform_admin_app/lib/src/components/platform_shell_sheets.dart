@@ -8,6 +8,7 @@ import 'package:l10n/l10n.dart';
 
 import '../platform_providers.dart';
 import '../platform_theme.dart';
+import '../ui/pt_primitives.dart';
 import 'platform_nav.dart';
 import 'shell/platform_identity_strip.dart';
 
@@ -50,19 +51,50 @@ Future<void> _showSheet(
   BuildContext context, {
   required WidgetBuilder builder,
 }) {
-  return showModalBottomSheet<void>(
+  // One modal rule for the whole app (W9): showPtModal renders a centred
+  // dialog at >= 768 px and a bottom sheet below it; _ShellModalSurface
+  // picks the matching chrome for the shell's own panels.
+  return showPtModal<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
     barrierColor: PtTheme.ink.withValues(alpha: 0.32),
-    constraints: const BoxConstraints(maxWidth: _sheetMaxWidth),
-    builder: (ctx) {
-      return Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
-        child: _SheetSurface(child: builder(ctx)),
-      );
-    },
+    builder: (ctx) => _ShellModalSurface(child: builder(ctx)),
   );
+}
+
+/// Chrome for shell panels under the one modal rule: below 768 px the
+/// existing floating sheet card; at >= 768 px a centred dialog card
+/// (20 px radius, capped at the shell's 544 px measure).
+class _ShellModalSurface extends StatelessWidget {
+  const _ShellModalSurface({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width >= ptModalDialogBreakpoint) {
+      return ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _sheetMaxWidth),
+        child: Material(
+          color: PtTheme.white,
+          elevation: 8,
+          shadowColor: PtTheme.ink.withValues(alpha: 0.14),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: PtTheme.border),
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 24, 24),
+            child: SingleChildScrollView(child: child),
+          ),
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 12),
+      child: _SheetSurface(child: child),
+    );
+  }
 }
 
 class _SheetSurface extends StatelessWidget {
@@ -94,6 +126,10 @@ class _SheetGrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Dialogs have no drag handle (one modal rule, W9).
+    if (MediaQuery.sizeOf(context).width >= ptModalDialogBreakpoint) {
+      return const SizedBox.shrink();
+    }
     return Center(
       child: Container(
         width: 36,
@@ -239,9 +275,7 @@ void showPlatformNotificationsSheet(BuildContext context) {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    strings(
-                      PlatformAdminKeys.headerNotificationsEmptyBody,
-                    ),
+                    strings(PlatformAdminKeys.headerNotificationsEmptyBody),
                     textAlign: TextAlign.center,
                     style: PtTheme.bodyMuted,
                   ),
@@ -270,9 +304,7 @@ void showPlatformHelpSheet(BuildContext context) {
           key: const Key('help-sheet'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _SheetHeader(
-              title: strings(PlatformAdminKeys.headerHelpTitle),
-            ),
+            _SheetHeader(title: strings(PlatformAdminKeys.headerHelpTitle)),
             const SizedBox(height: 10),
             Text(
               strings(PlatformAdminKeys.headerHelpBody),

@@ -932,7 +932,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
     // rows (pager in its footer), so a short page never shows an empty card.
     final layout = SingleChildScrollView(
       padding: context.ptGutterInsets.add(
-        EdgeInsets.only(top: 24, bottom: isDesktop ? 24 : 120),
+        EdgeInsets.only(top: 24, bottom: isDesktop ? 24 : 128),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1278,13 +1278,14 @@ class _AuditSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    Widget cell(String text, {required int flex}) => Expanded(
+    Widget cell(String text, {required int flex, double? fontSize}) => Expanded(
       flex: flex,
       child: Text(
         text,
         style: type.meta.copyWith(
           color: PtPalette.ink,
           fontWeight: FontWeight.w600,
+          fontSize: fontSize,
         ),
       ),
     );
@@ -1293,7 +1294,11 @@ class _AuditSurface extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 10),
       child: Row(
         children: [
-          cell(strings(PlatformAdminKeys.tableAuditOccurredAt), flex: 3),
+          cell(
+            strings(PlatformAdminKeys.tableAuditOccurredAt),
+            flex: 3,
+            fontSize: 14,
+          ),
           cell(strings(PlatformAdminKeys.filterAuditAction), flex: 3),
           cell(strings(PlatformAdminKeys.tableAuditEntity), flex: 3),
           cell(strings(PlatformAdminKeys.tableAuditActor), flex: 2),
@@ -1392,7 +1397,13 @@ class _AuditRow extends StatelessWidget {
               ? Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(flex: 3, child: Text(time, style: type.body)),
+                    Expanded(
+                      flex: 3,
+                      child: Text(
+                        time,
+                        style: type.body.copyWith(fontSize: 14),
+                      ),
+                    ),
                     Expanded(
                       flex: 3,
                       child: showReasonColumn
