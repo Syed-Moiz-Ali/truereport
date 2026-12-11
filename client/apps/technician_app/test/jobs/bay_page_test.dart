@@ -51,6 +51,13 @@ const _bundle = <String, String>{
   'technicianBayLive': 'LIVE',
   'technicianBayNext': 'NEXT',
   'technicianBayJobsCount': '{count} jobs',
+  'technicianBayKpiJobs': 'Jobs',
+  'technicianBayKpiDone': 'Done',
+  'technicianBayKpiLeft': 'Left',
+  'technicianBayKpiOverdue': 'Overdue',
+  'technicianBayMore': '+{count} more',
+  'technicianBayStartedAt': 'Started {time}',
+  'jobsOpenJob': 'Open job',
   'technicianBayEmptyBody':
       'New jobs appear here when the workshop assigns them.',
   'technicianQueueSectionToday': 'Today',
@@ -245,12 +252,27 @@ void main() {
     await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
 
     expect(find.byKey(const Key('bay_live_tile')), findsOneWidget);
-    expect(find.byKey(const Key('bay_tile_job-2')), findsOneWidget);
-    expect(find.byKey(const Key('bay_tile_job-3')), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-2')), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-3')), findsOneWidget);
     expect(find.text('Continue inspection'), findsOneWidget);
     expect(find.text('12 of 30'), findsOneWidget);
-    expect(find.text('0 of 30'), findsWidgets);
-    expect(find.text('2 to start · 1 in progress · 1 done'), findsOneWidget);
+    expect(find.byKey(const Key('bay-kpi-strip')), findsOneWidget);
+    expect(find.text('JOBS'), findsOneWidget);
+    expect(find.text('OVERDUE'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('bay-kpi-strip')),
+        matching: find.text('4'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('bay-kpi-strip')),
+        matching: find.text('3'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Done today · 1'), findsOneWidget);
     for (final widget in tester.widgetList<Text>(find.byType(Text))) {
       expect(widget.data ?? '', isNot(startsWith('technician')));
@@ -279,7 +301,7 @@ void main() {
       onPage: (q) async => _pageOf(jobs, q),
     );
 
-    await tester.tap(find.byKey(const Key('bay_tile_job-2')));
+    await tester.tap(find.byKey(const Key('bay_agenda_job-2')));
     await tester.pumpAndSettle();
     expect(find.text('JOB_PAGE job-2'), findsOneWidget);
   });
@@ -358,14 +380,15 @@ void main() {
     expect(find.text('—'), findsWidgets);
   });
 
-  testWidgets('wide layout keeps the shift summary line', (tester) async {
+  testWidgets('wide layout keeps the KPI strip', (tester) async {
     final jobs = _sampleJobs();
     await _pumpBay(
       tester,
       size: const Size(1440, 900),
       onPage: (q) async => _pageOf(jobs, q),
     );
-    expect(find.text('2 to start · 1 in progress · 1 done'), findsOneWidget);
+    expect(find.byKey(const Key('bay-kpi-strip')), findsOneWidget);
+    expect(find.text('JOBS'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -385,6 +408,15 @@ void main() {
     expect(
       find.text('Offline. Changes are saved on this phone.'),
       findsOneWidget,
+    );
+    // Shift header + KPI strip stay with real zeroes.
+    expect(find.byKey(const Key('bay-kpi-strip')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('bay-kpi-strip')),
+        matching: find.text('0'),
+      ),
+      findsNWidgets(4),
     );
   });
 
@@ -445,7 +477,7 @@ void main() {
       greaterThanOrEqualTo(48.0),
     );
     expect(
-      tester.getSize(find.byKey(const Key('bay_tile_job-2'))).height,
+      tester.getSize(find.byKey(const Key('bay_agenda_job-2'))).height,
       greaterThanOrEqualTo(48.0),
     );
   });
@@ -484,7 +516,7 @@ void main() {
     );
 
     expect(requestedPages, contains(0));
-    expect(find.byKey(const Key('bay_tile_job-19')), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-1')), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.byKey(const Key('bay_end_rule')),
@@ -494,6 +526,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(requestedPages, contains(1));
+
+    // Later-today caps at 5 rows; expanding reveals the rest.
+    await tester.ensureVisible(find.byKey(const Key('bay-later-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('bay-later-more')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('bay_agenda_job-19')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('bay_agenda_job-19')), findsOneWidget);
   });
 
   testWidgets('D2: 1024 and 1180 render the board without exceptions', (
@@ -525,16 +569,16 @@ void main() {
       );
       expect(find.text('Assigned'), findsWidgets);
       expect(
-        tester.getSize(find.byKey(const Key('bay_tile_job-2'))).width,
+        tester.getSize(find.byKey(const Key('bay_agenda_job-2'))).width,
         greaterThan(300.0),
       );
       final plateText = tester.widget<Text>(
         find.descendant(
-          of: find.byKey(const Key('bay_tile_job-2')),
-          matching: find.text('DXB-88210'),
+          of: find.byKey(const Key('bay_agenda_job-2')),
+          matching: find.textContaining('DXB-88210'),
         ),
       );
-      expect(plateText.maxLines, 1);
+      expect(plateText.maxLines, 2);
       expect(tester.takeException(), isNull);
     },
   );
@@ -547,16 +591,19 @@ void main() {
 
     final liveTileRect = tester.getRect(find.byKey(const Key('bay_live_tile')));
     final liveTextRect = tester.getRect(find.text('Toyota Land Cruiser 2023'));
-    final liveRightGap = (liveTileRect.right - 20) - liveTextRect.right;
-    final liveLeftGap = liveTextRect.left - (liveTileRect.left + 20);
-    expect(liveRightGap, lessThanOrEqualTo(16.0));
-    expect(liveLeftGap, greaterThan(liveRightGap));
+    // RTL Row mirrors: photo at right, text column at left; vehicle text
+    // hugs the column's right (start) edge: tile.right - padding - photo - gap.
+    expect(liveTextRect.right, closeTo(liveTileRect.right - 20 - 96 - 12, 2.0));
 
-    final compactRect = tester.getRect(find.byKey(const Key('bay_tile_job-2')));
+    final compactRect = tester.getRect(
+      find.byKey(const Key('bay_agenda_job-2')),
+    );
     final compactTextRect = tester.getRect(find.text('Nissan Patrol 2024'));
-    final compactRightGap = (compactRect.right - 12) - compactTextRect.right;
-    // Compact text nearly fills its tile; RTL alignment shows as the
-    // right-edge hugging the inner padding edge.
-    expect(compactRightGap, lessThanOrEqualTo(2.0));
+    // Agenda row mirrors in RTL: time(52) + gap(12) + photo(56) + gap(12)
+    // sit at the right; vehicle text hugs the text column's right edge.
+    expect(
+      compactTextRect.right,
+      closeTo(compactRect.right - 16 - 52 - 12 - 56 - 12, 2.0),
+    );
   });
 }

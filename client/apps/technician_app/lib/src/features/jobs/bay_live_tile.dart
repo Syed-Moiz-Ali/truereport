@@ -8,6 +8,7 @@ class BayLiveCarData {
   const BayLiveCarData({
     required this.id,
     required this.statusLabel,
+    required this.isLive,
     required this.time,
     required this.vehicle,
     required this.plate,
@@ -17,10 +18,13 @@ class BayLiveCarData {
     required this.total,
     required this.progressText,
     required this.actionLabel,
+    required this.openJobLabel,
+    this.startedMeta,
   });
 
   final String id;
   final String statusLabel;
+  final bool isLive;
   final String time;
   final String vehicle;
   final String plate;
@@ -30,10 +34,15 @@ class BayLiveCarData {
   final int total;
   final String progressText;
   final String actionLabel;
+  final String openJobLabel;
+
+  /// Pre-localized "Started HH:mm" meta line, or null when not started.
+  final String? startedMeta;
 }
 
-/// The LIVE card: vehicle, plate, tabular progress and the single primary
-/// action inside the card, in the thumb zone.
+/// The LIVE hero card: 96px vehicle photo, status chip, vehicle identity,
+/// segmented progress, and the single filled primary in the thumb zone
+/// (whole card also tappable, ghost "Open job" beside it).
 class BayLiveTile extends StatelessWidget {
   const BayLiveTile({required this.data, required this.onOpen, super.key});
 
@@ -43,7 +52,6 @@ class BayLiveTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    final isLive = data.statusLabel == 'LIVE';
     return TorqueSurface(
       key: const Key('bay_live_tile'),
       child: InkWell(
@@ -56,49 +64,103 @@ class BayLiveTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  TorquePill(
-                    label: data.statusLabel,
-                    tone: isLive
-                        ? TorquePillTone.signal
-                        : TorquePillTone.neutral,
+                  const TorqueVehicleImage(size: 96),
+                  const SizedBox(width: TorqueTokens.s12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            TorqueStatusChip(
+                              label: data.statusLabel,
+                              tone: data.isLive
+                                  ? TorqueStatusTone.active
+                                  : TorqueStatusTone.pending,
+                            ),
+                            const SizedBox(width: TorqueTokens.s8),
+                            Text(data.time, style: type.meta.tabular()),
+                          ],
+                        ),
+                        const SizedBox(height: TorqueTokens.s8),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            data.vehicle,
+                            style: type.section.copyWith(
+                              fontSize: 17,
+                              height: 22 / 17,
+                            ),
+                            maxLines: 2,
+                          ),
+                        ),
+                        const SizedBox(height: TorqueTokens.s8),
+                        Wrap(
+                          spacing: TorqueTokens.s8,
+                          runSpacing: TorqueTokens.s4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            BayPlatePill(text: data.plate),
+                            Text(
+                              data.customer,
+                              style: type.meta.copyWith(
+                                color: TorquePalette.muted,
+                              ),
+                              maxLines: 1,
+                            ),
+                            Text(data.jobRef, style: type.meta.tabular()),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: TorqueTokens.s8),
-                  Text(data.time, style: type.meta.tabular()),
-                  const Spacer(),
+                ],
+              ),
+              const SizedBox(height: TorqueTokens.s16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TorqueProgress(
+                      value: data.total == 0 ? 0 : data.done / data.total,
+                      segments: true,
+                      done: data.isLive,
+                    ),
+                  ),
+                  const SizedBox(width: TorqueTokens.s12),
                   Text(data.progressText, style: type.meta.tabular()),
                 ],
               ),
-              const SizedBox(height: TorqueTokens.s12),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(data.vehicle, style: type.section),
-              ),
-              const SizedBox(height: TorqueTokens.s8),
-              Wrap(
-                spacing: TorqueTokens.s8,
-                runSpacing: TorqueTokens.s8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              const SizedBox(height: TorqueTokens.s16),
+              Row(
                 children: [
-                  BayPlatePill(text: data.plate),
-                  Text(
-                    data.customer,
-                    style: type.body.copyWith(color: TorquePalette.muted),
+                  Expanded(
+                    child: TorqueButton(
+                      label: data.actionLabel,
+                      expand: true,
+                      onPressed: onOpen,
+                    ),
                   ),
-                  Text(data.jobRef, style: type.meta.tabular()),
+                  const SizedBox(width: TorqueTokens.s12),
+                  TorqueButton(
+                    label: data.openJobLabel,
+                    variant: TorqueButtonVariant.ghost,
+                    onPressed: onOpen,
+                  ),
                 ],
               ),
-              const SizedBox(height: TorqueTokens.s16),
-              TorqueProgress(
-                value: data.total == 0 ? 0 : data.done / data.total,
-                segments: true,
-              ),
-              const SizedBox(height: TorqueTokens.s16),
-              TorqueButton(
-                label: data.actionLabel,
-                expand: true,
-                onPressed: onOpen,
-              ),
+              if (data.startedMeta != null) ...[
+                const SizedBox(height: TorqueTokens.s12),
+                Text(
+                  data.startedMeta!,
+                  style: type.meta
+                      .copyWith(color: TorquePalette.muted)
+                      .tabular(),
+                  maxLines: 1,
+                ),
+              ],
             ],
           ),
         ),

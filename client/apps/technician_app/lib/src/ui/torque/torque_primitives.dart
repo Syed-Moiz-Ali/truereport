@@ -186,3 +186,135 @@ class TorquePill extends StatelessWidget {
     );
   }
 }
+
+enum TorqueStatusTone { pending, active, done, blocked, neutral }
+
+/// Status chip (DESIGN.md § Status system): exactly one component for job
+/// states. Tones are assigned by meaning only — amber `pending` =
+/// needs you, emerald `active` = in progress, `done` = finished/approved,
+/// rose `blocked` = blocked/destructive, `neutral` = assigned/idle.
+class TorqueStatusChip extends StatelessWidget {
+  const TorqueStatusChip({
+    required this.label,
+    this.tone = TorqueStatusTone.neutral,
+    super.key,
+  });
+
+  final String label;
+  final TorqueStatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.torque.type;
+    final (fg, bg) = switch (tone) {
+      TorqueStatusTone.pending => (
+        TorquePalette.warning,
+        TorquePalette.warningSoft,
+      ),
+      TorqueStatusTone.active => (
+        TorquePalette.accent,
+        TorquePalette.accentSoft,
+      ),
+      TorqueStatusTone.done => (
+        TorquePalette.success,
+        TorquePalette.successSoft,
+      ),
+      TorqueStatusTone.blocked => (
+        TorquePalette.danger,
+        TorquePalette.dangerSoft,
+      ),
+      TorqueStatusTone.neutral => (
+        TorquePalette.muted,
+        TorquePalette.sunken,
+      ),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: TorqueTokens.s8,
+        vertical: TorqueTokens.s4,
+      ),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
+      ),
+      child: Text(
+        label,
+        style: type.meta.copyWith(color: fg, fontWeight: FontWeight.w600).tabular(),
+        maxLines: 1,
+      ),
+    );
+  }
+}
+
+/// KPI stat: uppercase micro label over a 20px tabular value (DESIGN
+/// type-usage rules). Used by the bay shift ribbon.
+class TorqueStat extends StatelessWidget {
+  const TorqueStat({required this.label, required this.value, super.key});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.torque.type;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label.toUpperCase(),
+          style: type.eyebrow,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        const SizedBox(height: TorqueTokens.s4),
+        Text(
+          value,
+          style: type.section
+              .copyWith(fontSize: 20, height: 24 / 20, fontWeight: FontWeight.w700)
+              .tabular(),
+          maxLines: 1,
+        ),
+      ],
+    );
+  }
+}
+
+/// Vehicle imagery slot (DESIGN.md § Imagery): 1:1, radius 14. When no
+/// photo is served, a branded placeholder (sunken + car glyph) — never an
+/// empty grey box and never a network dependency for a missing photo.
+class TorqueVehicleImage extends StatelessWidget {
+  const TorqueVehicleImage({this.imageUrl, this.size = 56, super.key});
+
+  final String? imageUrl;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: TorquePalette.sunken,
+        borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
+      ),
+      child: Icon(
+        Icons.directions_car_outlined,
+        size: size * 0.5,
+        color: TorquePalette.muted,
+      ),
+    );
+    final url = imageUrl?.trim() ?? '';
+    if (url.isEmpty) return placeholder;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
+      child: Image.network(
+        url,
+        width: size,
+        height: size,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => placeholder,
+      ),
+    );
+  }
+}

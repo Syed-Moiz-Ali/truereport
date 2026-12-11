@@ -1,4 +1,5 @@
 import 'package:technician_app/src/inspection_models.dart';
+import 'package:technician_app/src/shared/technician_intl.dart';
 
 import 'queue/jobs_queue_format.dart';
 
@@ -12,6 +13,15 @@ String bayVehicleLabel(JobSummary job) => queueVehicleLabel(job);
 
 /// HH:mm from the job's queue moment (scheduled/completion), empty when
 /// the job has no moment.
+/// HH:mm the job actually started (startedAt, Dubai wall clock), or null
+/// when the job has not started / carries no start time.
+String? bayStartedTime(JobSummary job) {
+  final wall = parseWallTime(job.startedAt);
+  if (wall == null) return null;
+  final mm = wall.minute.toString().padLeft(2, '0');
+  return '${wall.hour}:$mm';
+}
+
 String bayShortTime(JobSummary job) {
   final m = queueMoment(job);
   if (m == null) return '';

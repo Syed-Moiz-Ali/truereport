@@ -1,34 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
-class BayTopBar extends StatelessWidget {
-  const BayTopBar({
+/// Bay shift header (T2.5): sticky canvas header with title + technician,
+/// filter/bell actions, localized date micro-line, and the KPI strip
+/// (JOBS / DONE / LEFT / OVERDUE from the same loaded jobs as the list).
+class BayShiftHeader extends StatelessWidget {
+  const BayShiftHeader({
     super.key,
     required this.title,
+    required this.technicianName,
     required this.dateLabel,
     required this.filterTooltip,
     required this.notificationsTooltip,
     required this.filterCount,
+    required this.unreadCount,
+    required this.kpiLoading,
+    required this.jobsLabel,
+    required this.jobsCount,
+    required this.doneLabel,
+    required this.doneCount,
+    required this.leftLabel,
+    required this.leftCount,
+    required this.overdueLabel,
+    required this.overdueCount,
     required this.onFilter,
     required this.onNotifications,
   });
 
   final String title;
+  final String? technicianName;
   final String dateLabel;
   final String filterTooltip;
   final String notificationsTooltip;
   final int filterCount;
+  final int unreadCount;
+  final bool kpiLoading;
+  final String jobsLabel;
+  final int jobsCount;
+  final String doneLabel;
+  final int doneCount;
+  final String leftLabel;
+  final int leftCount;
+  final String overdueLabel;
+  final int overdueCount;
   final VoidCallback onFilter;
   final VoidCallback onNotifications;
 
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
+    final name = technicianName?.trim() ?? '';
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 56),
       decoration: const BoxDecoration(
-        color: TorquePalette.surface,
+        color: TorquePalette.canvas,
         border: Border(bottom: BorderSide(color: TorquePalette.border)),
       ),
       child: SafeArea(
@@ -40,64 +65,182 @@ class BayTopBar extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 TorqueTokens.s16,
-                TorqueTokens.s8,
+                TorqueTokens.s12,
                 TorqueTokens.s16,
-                TorqueTokens.s8,
+                TorqueTokens.s12,
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(title, style: type.page),
-                        Text(dateLabel, style: type.meta),
-                      ],
-                    ),
-                  ),
-                  Stack(
-                    clipBehavior: Clip.none,
+                  Row(
                     children: [
-                      TorqueIconButton(
-                        key: const Key('bay-filter-button'),
-                        icon: Icons.filter_list,
-                        tooltip: filterTooltip,
-                        onPressed: onFilter,
-                      ),
-                      if (filterCount > 0)
-                        PositionedDirectional(
-                          end: 2,
-                          top: 2,
-                          child: Container(
-                            constraints: const BoxConstraints(minWidth: 18),
-                            height: 18,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: TorqueTokens.s4,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    title,
+                                    style: type.page,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (name.isNotEmpty) ...[
+                                  const SizedBox(width: TorqueTokens.s8),
+                                  Flexible(
+                                    child: Text(
+                                      name,
+                                      style: type.meta,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: TorquePalette.warning,
-                              borderRadius: BorderRadius.circular(
-                                TorqueTokens.radiusPill,
+                            const SizedBox(height: 2),
+                            Text(
+                              dateLabel.toUpperCase(),
+                              style: type.eyebrow,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          TorqueIconButton(
+                            key: const Key('bay-filter-button'),
+                            icon: Icons.filter_list,
+                            tooltip: filterTooltip,
+                            onPressed: onFilter,
+                          ),
+                          if (filterCount > 0)
+                            PositionedDirectional(
+                              end: 2,
+                              top: 2,
+                              child: Container(
+                                constraints: const BoxConstraints(minWidth: 18),
+                                height: 18,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: TorqueTokens.s4,
+                                ),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: TorquePalette.warning,
+                                  borderRadius: BorderRadius.circular(
+                                    TorqueTokens.radiusPill,
+                                  ),
+                                ),
+                                child: Text(
+                                  '$filterCount',
+                                  style: type.micro
+                                      .copyWith(color: TorquePalette.onAccent)
+                                      .tabular(),
+                                ),
                               ),
                             ),
-                            child: Text(
-                              '$filterCount',
-                              style: type.micro
-                                  .copyWith(color: TorquePalette.onAccent)
-                                  .tabular(),
-                            ),
+                        ],
+                      ),
+                      const SizedBox(width: TorqueTokens.s8),
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          TorqueIconButton(
+                            key: const Key('bay-bell-button'),
+                            icon: Icons.notifications_none,
+                            tooltip: notificationsTooltip,
+                            onPressed: onNotifications,
                           ),
-                        ),
+                          if (unreadCount > 0)
+                            PositionedDirectional(
+                              end: 10,
+                              top: 10,
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  color: TorquePalette.warning,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
-                  const SizedBox(width: TorqueTokens.s8),
-                  TorqueIconButton(
-                    key: const Key('bay-bell-button'),
-                    icon: Icons.notifications_none,
-                    tooltip: notificationsTooltip,
-                    onPressed: onNotifications,
+                  const SizedBox(height: TorqueTokens.s12),
+                  TorqueSurface(
+                    key: const Key('bay-kpi-strip'),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: TorqueTokens.s16,
+                      vertical: TorqueTokens.s12,
+                    ),
+                    child: kpiLoading
+                        ? const Row(
+                            children: [
+                              Expanded(child: TorqueSkeleton(height: 44)),
+                              SizedBox(width: TorqueTokens.s12),
+                              Expanded(child: TorqueSkeleton(height: 44)),
+                              SizedBox(width: TorqueTokens.s12),
+                              Expanded(child: TorqueSkeleton(height: 44)),
+                              SizedBox(width: TorqueTokens.s12),
+                              Expanded(child: TorqueSkeleton(height: 44)),
+                            ],
+                          )
+                        : IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: TorqueStat(
+                                    label: jobsLabel,
+                                    value: '$jobsCount',
+                                  ),
+                                ),
+                                const VerticalDivider(
+                                  width: 24,
+                                  thickness: 1,
+                                  color: TorquePalette.border,
+                                ),
+                                Expanded(
+                                  child: TorqueStat(
+                                    label: doneLabel,
+                                    value: '$doneCount',
+                                  ),
+                                ),
+                                const VerticalDivider(
+                                  width: 24,
+                                  thickness: 1,
+                                  color: TorquePalette.border,
+                                ),
+                                Expanded(
+                                  child: TorqueStat(
+                                    label: leftLabel,
+                                    value: '$leftCount',
+                                  ),
+                                ),
+                                const VerticalDivider(
+                                  width: 24,
+                                  thickness: 1,
+                                  color: TorquePalette.border,
+                                ),
+                                Expanded(
+                                  child: TorqueStat(
+                                    label: overdueLabel,
+                                    value: '$overdueCount',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                   ),
                 ],
               ),

@@ -56,6 +56,13 @@ const _enStrings = <String, String>{
   'technicianBayLive': 'LIVE',
   'technicianBayNext': 'NEXT',
   'technicianBayJobsCount': '{count} jobs',
+  'technicianBayKpiJobs': 'Jobs',
+  'technicianBayKpiDone': 'Done',
+  'technicianBayKpiLeft': 'Left',
+  'technicianBayKpiOverdue': 'Overdue',
+  'technicianBayMore': '+{count} more',
+  'technicianBayStartedAt': 'Started {time}',
+  'jobsOpenJob': 'Open job',
   'technicianBayEmptyBody':
       'New jobs appear here when the workshop assigns them.',
   'technicianQueueSectionToday': 'Today',
@@ -111,6 +118,13 @@ const _arStrings = <String, String>{
   'technicianBayLive': 'مباشر',
   'technicianBayNext': 'التالي',
   'technicianBayJobsCount': '{count} مهام',
+  'technicianBayKpiJobs': 'مهام',
+  'technicianBayKpiDone': 'مكتملة',
+  'technicianBayKpiLeft': 'متبقية',
+  'technicianBayKpiOverdue': 'متأخرة',
+  'technicianBayMore': '+{count} أخرى',
+  'technicianBayStartedAt': 'بدأ {time}',
+  'jobsOpenJob': 'فتح المهمة',
   'technicianBayEmptyBody': 'تظهر المهام الجديدة هنا عند تعيينها من الورشة.',
   'technicianQueueSectionToday': 'اليوم',
   'technicianQueueSectionUpcoming': 'قادم',
@@ -217,6 +231,7 @@ Future<void> _shot(
   double scale = 1,
   _BayShotState state = _BayShotState.jobs,
   bool openFilter = false,
+  bool openDone = false,
 }) async {
   tester.view.physicalSize = Size(width * 2, height * 2);
   tester.view.devicePixelRatio = 2;
@@ -302,6 +317,12 @@ Future<void> _shot(
     await tester.tap(find.byKey(const Key('bay-filter-button')));
     await tester.pumpAndSettle();
   }
+  if (openDone) {
+    await tester.ensureVisible(find.text('Done today · 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done today · 1'));
+    await tester.pumpAndSettle();
+  }
 
   expect(tester.takeException(), isNull);
   await expectLater(
@@ -380,6 +401,16 @@ void main() {
       width: 390,
       height: 844,
       state: _BayShotState.offline,
+    );
+  });
+
+  testWidgets('bay_done_expanded', (tester) async {
+    await _shot(
+      tester,
+      name: 'bay_done_expanded',
+      width: 390,
+      height: 844,
+      openDone: true,
     );
   });
 

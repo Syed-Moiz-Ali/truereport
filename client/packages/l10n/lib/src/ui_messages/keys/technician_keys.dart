@@ -2796,9 +2796,7 @@ abstract final class TechnicianKeys {
   static const technicianBayClear = UiMessageKey.technician(
     'technicianBayClear',
   );
-  static const technicianBayDone = UiMessageKey.technician(
-    'technicianBayDone',
-  );
+  static const technicianBayDone = UiMessageKey.technician('technicianBayDone');
   static const technicianBayDoneLabel = UiMessageKey.technician(
     'technicianBayDoneLabel',
   );
@@ -2835,12 +2833,21 @@ abstract final class TechnicianKeys {
   static const technicianBayLaterToday = UiMessageKey.technician(
     'technicianBayLaterToday',
   );
-  static const technicianBayLive = UiMessageKey.technician(
-    'technicianBayLive',
+  static const technicianBayKpiDone = UiMessageKey.technician(
+    'technicianBayKpiDone',
   );
-  static const technicianBayNext = UiMessageKey.technician(
-    'technicianBayNext',
+  static const technicianBayKpiJobs = UiMessageKey.technician(
+    'technicianBayKpiJobs',
   );
+  static const technicianBayKpiLeft = UiMessageKey.technician(
+    'technicianBayKpiLeft',
+  );
+  static const technicianBayKpiOverdue = UiMessageKey.technician(
+    'technicianBayKpiOverdue',
+  );
+  static const technicianBayLive = UiMessageKey.technician('technicianBayLive');
+  static const technicianBayMore = UiMessageKey.technician('technicianBayMore');
+  static const technicianBayNext = UiMessageKey.technician('technicianBayNext');
   static const technicianBayNoCar = UiMessageKey.technician(
     'technicianBayNoCar',
   );
@@ -2855,6 +2862,9 @@ abstract final class TechnicianKeys {
   );
   static const technicianBaySearchLoaded = UiMessageKey.technician(
     'technicianBaySearchLoaded',
+  );
+  static const technicianBayStartedAt = UiMessageKey.technician(
+    'technicianBayStartedAt',
   );
   static const technicianBayTitle = UiMessageKey.technician(
     'technicianBayTitle',
@@ -2907,9 +2917,7 @@ abstract final class TechnicianKeys {
   static const technicianJobChangesRequested = UiMessageKey.technician(
     'technicianJobChangesRequested',
   );
-  static const technicianJobView = UiMessageKey.technician(
-    'technicianJobView',
-  );
+  static const technicianJobView = UiMessageKey.technician('technicianJobView');
   static const technicianJobPendingSync = UiMessageKey.technician(
     'technicianJobPendingSync',
   );
@@ -3130,9 +3138,7 @@ abstract final class TechnicianKeys {
   static const technicianSyncOldest = UiMessageKey.technician(
     'technicianSyncOldest',
   );
-  static const technicianSyncNow = UiMessageKey.technician(
-    'technicianSyncNow',
-  );
+  static const technicianSyncNow = UiMessageKey.technician('technicianSyncNow');
   static const technicianSyncAllClear = UiMessageKey.technician(
     'technicianSyncAllClear',
   );

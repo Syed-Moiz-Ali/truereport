@@ -276,6 +276,31 @@ class TorqueSignInLayout extends StatelessWidget {
                             offlineBanner,
                             form,
                             const SizedBox(height: TorqueTokens.s20),
+                            _ProofStrip(
+                              labels: [
+                                (
+                                  Icons.fact_check_outlined,
+                                  t(
+                                    TechnicianKeys
+                                        .technicianSignInProofInspections,
+                                  ),
+                                ),
+                                (
+                                  Icons.cloud_off_outlined,
+                                  t(
+                                    TechnicianKeys.technicianSignInProofOffline,
+                                  ),
+                                ),
+                                (
+                                  Icons.verified_outlined,
+                                  t(
+                                    TechnicianKeys
+                                        .technicianSignInProofVerified,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: TorqueTokens.s20),
                             footer,
                           ],
                         ),
@@ -338,6 +363,37 @@ class _ProofPoint extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Mobile proof strip under the form card (T2.5): three icon+label points
+/// from the existing proof keys, occupying the dead middle gap.
+class _ProofStrip extends StatelessWidget {
+  const _ProofStrip({required this.labels});
+
+  final List<(IconData, String)> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = context.torque.type.meta.copyWith(
+      color: TorquePalette.ink2,
+      fontWeight: FontWeight.w600,
+    );
+    return Wrap(
+      spacing: TorqueTokens.s20,
+      runSpacing: TorqueTokens.s8,
+      children: [
+        for (final (icon, label) in labels)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: TorquePalette.done),
+              const SizedBox(width: TorqueTokens.s4),
+              Text(label, style: style),
+            ],
+          ),
       ],
     );
   }

@@ -1,19 +1,18 @@
+import 'package:auth/auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/inspection_models.dart';
-import 'package:technician_app/src/reference_ui.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'bay_filter_sheet.dart';
 import 'bay_format.dart';
 import 'bay_board_body.dart';
-import 'bay_job_tile.dart';
 import 'bay_top_bar.dart';
-import 'bay_live_tile.dart';
+import 'bay_view_data.dart';
 import 'queue/jobs_queue_format.dart';
 import 'queue/queue_model.dart';
 
@@ -42,6 +41,8 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
   BayDayFilter _day = BayDayFilter.today;
   String _status = '';
   String _search = '';
+  bool _expandedLater = false;
+  bool _doneExpanded = false;
 
   final List<JobSummary> _accumulated = <JobSummary>[];
   final Set<String> _seenIds = <String>{};
@@ -112,6 +113,8 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
     _totalPages = 1;
     _loadingMore = false;
     _loadMoreError = false;
+    _expandedLater = false;
+    _doneExpanded = false;
     _accumulated.clear();
     _seenIds.clear();
   }
@@ -225,88 +228,58 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
     final loading =
         page0Async.isLoading && !page0Async.hasError && page0 == null;
 
-    final liveData = focus == null
-        ? null
-        : BayLiveCarData(
-            id: focus.id,
-            statusLabel: focus.status == 'IN_PROGRESS'
-                ? t(TechnicianKeys.technicianBayLive)
-                : t(TechnicianKeys.technicianBayNext),
-            time: bayShortTime(focus),
-            vehicle: bayVehicleLabel(focus),
-            plate: focus.vehiclePlate ?? focus.reference,
-            customer: focus.customerName,
-            jobRef: focus.reference,
-            done: focus.completedItems,
-            total: focus.totalItems,
-            progressText: t(TechnicianKeys.technicianBayItemsOf, {
-              'done': '${focus.completedItems}',
-              'total': '${focus.totalItems}',
-            }),
-            actionLabel: verbFor(focus) == QueueVerb.start
-                ? t(TechnicianKeys.start)
-                : t(TechnicianKeys.technicianDeckContinueAction),
-          );
+    final isDoneView = _day == BayDayFilter.doneToday;
+    final view = deriveBayViewData(
+      t: t,
+      buckets: buckets,
+      focus: focus,
+      gridCars: gridCars,
+      statuses: statuses,
+      statusesReady: statusesAsync.hasValue,
+      isDoneView: isDoneView,
+    );
+    final liveData = view.liveData;
+    final nextUpCar = view.nextUpCar;
+    final laterCars = view.laterCars;
+    final doneCars = view.doneCars;
+    final kpiJobs = view.kpiJobs;
+    final kpiDone = view.kpiDone;
+    final kpiLeft = view.kpiLeft;
+    final kpiOverdue = view.kpiOverdue;
+    final sessionName = ref
+        .watch(authControllerProvider)
+        .value
+        ?.user
+        .displayName;
+    final unread = ref.watch(technicianInboxProvider).asData?.value.unread ?? 0;
 
-    final compactCars = gridCars
-        .map(
-          (job) => BayCompactCarData(
-            id: job.id,
-            time: bayShortTime(job),
-            vehicle: bayVehicleLabel(job),
-            plate: job.vehiclePlate ?? job.reference,
-            statusLabel: statusesAsync.hasValue
-                ? referenceStatusCodeLabel(statuses, job.status, strings: t)
-                : '—',
-            statusTone: isDoneJob(job)
-                ? TorquePillTone.done
-                : (job.status == 'IN_PROGRESS'
-                      ? TorquePillTone.signal
-                      : TorquePillTone.neutral),
-            progressText: t(TechnicianKeys.technicianBayItemsOf, {
-              'done': '${job.completedItems}',
-              'total': '${job.totalItems}',
-            }),
-          ),
-        )
-        .toList();
-
-    // Counts derive from the same buckets the tiles render (old tone-based
-    // counts made explicit): to-start = scheduled compact cars, in-progress
-    // = live focus (when present) + in-progress compact cars.
-    final toStart = gridCars
-        .where((j) => !isDoneJob(j) && j.status != 'IN_PROGRESS')
-        .length;
-    final inProg =
-        (liveData != null ? 1 : 0) +
-        gridCars.where((j) => j.status == 'IN_PROGRESS').length;
-    final doneCount = buckets.doneToday.length;
-
-    final summaryLine = [
-      t(TechnicianKeys.technicianBayToStart, {'count': '$toStart'}),
-      t(TechnicianKeys.technicianBayInProgress, {'count': '$inProg'}),
-      t(TechnicianKeys.technicianBayDone, {'count': '$doneCount'}),
-    ].join(' · ');
-
-    final width = MediaQuery.sizeOf(context).width;
-    final hasRail = width >= TorqueTokens.bpExpanded;
-    final bottomInset = hasRail
+    final bottomInset =
+        MediaQuery.sizeOf(context).width >= TorqueTokens.bpExpanded
         ? TorqueTokens.s24 + MediaQuery.paddingOf(context).bottom
         : TorqueTokens.dockHeight +
               44 +
               TorqueTokens.s16 +
               MediaQuery.paddingOf(context).bottom;
 
-    void openJob(String id) => context.push('/jobs/$id');
-
     return Column(
       children: [
-        BayTopBar(
+        BayShiftHeader(
           title: t(TechnicianKeys.technicianBayTitle),
+          technicianName: sessionName,
           dateLabel: bayDateLabel(now, locale),
           filterTooltip: t(TechnicianKeys.technicianBayFilterTitle),
           notificationsTooltip: t(TechnicianKeys.jobsNotificationsTitle),
           filterCount: activeFilterCount,
+          unreadCount: unread,
+          kpiLoading: loading,
+          jobsLabel: t(TechnicianKeys.technicianBayKpiJobs),
+          jobsCount: kpiJobs,
+          doneLabel: t(TechnicianKeys.technicianBayKpiDone),
+          doneCount: kpiDone,
+          leftLabel: t(TechnicianKeys.technicianBayKpiLeft),
+          leftCount: kpiLeft,
+          overdueLabel: t(TechnicianKeys.technicianBayKpiOverdue),
+          overdueCount: kpiOverdue,
           onFilter: () => _openFilters(statuses),
           onNotifications: () => context.push('/inbox'),
         ),
@@ -366,13 +339,39 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
                           emptyQueue: emptyQueue,
                           noMatches: noMatches,
                           liveData: liveData,
-                          compactCars: compactCars,
-                          summaryLine: summaryLine,
-                          doneCount: doneCount,
-                          isDoneView: _day == BayDayFilter.doneToday,
+                          nextUpCar: nextUpCar,
+                          laterCars: laterCars,
+                          doneCars: doneCars,
+                          doneSummaryLabel: doneCars.isEmpty
+                              ? null
+                              : t(TechnicianKeys.technicianBayDoneRow, {
+                                  'count': '${doneCars.length}',
+                                }),
+                          doneExpanded: _doneExpanded,
+                          expandedLater: _expandedLater,
+                          laterTitle: switch (_day) {
+                            BayDayFilter.today => t(
+                              TechnicianKeys.technicianBayLaterToday,
+                            ),
+                            BayDayFilter.upcoming => t(
+                              TechnicianKeys.technicianQueueSectionUpcoming,
+                            ),
+                            BayDayFilter.unfinished => t(
+                              TechnicianKeys.technicianQueueSectionUnfinished,
+                            ),
+                            BayDayFilter.doneToday => t(
+                              TechnicianKeys.technicianBayDoneToday,
+                            ),
+                          },
+                          isDoneView: isDoneView,
                           loadingMore: _loadingMore,
-                          loadMoreError: _loadMoreError,
-                          onOpenJob: openJob,
+                          loadMoreErrorText: _loadMoreError
+                              ? t(TechnicianKeys.genericError)
+                              : null,
+                          footerText: t(TechnicianKeys.technicianBayJobsCount, {
+                            'count': '$kpiJobs',
+                          }),
+                          onOpenJob: (id) => context.push('/jobs/$id'),
                           onRefresh: _refresh,
                           onClearFilters: () => setState(() {
                             _day = BayDayFilter.today;
@@ -380,8 +379,10 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
                             _search = '';
                             _resetPagination();
                           }),
-                          onDoneTodayTap: () =>
-                              setState(() => _day = BayDayFilter.doneToday),
+                          onToggleDone: () =>
+                              setState(() => _doneExpanded = !_doneExpanded),
+                          onExpandLater: () =>
+                              setState(() => _expandedLater = true),
                           onRetryLoadMore: _loadNextPage,
                         ),
                       ),

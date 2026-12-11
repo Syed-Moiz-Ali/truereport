@@ -155,6 +155,73 @@ progress instrument (count x of y, tabular).
 Disabled: ink at 38% on sunken, no ripple colour change. Focus: 2 px accent
 ring, 2 px offset. Pressed: sunken wash, no scale animation on rows.
 
+## Enterprise layer (T2.5)
+
+The screens a technician lives on (Bay, sign-in) carry an enterprise
+instrument layer on top of the family tokens. Tokens do not change; this
+section governs *usage*.
+
+### Type usage rules
+
+- **display/page** — screen titles and the one hero number only.
+- **section** — card titles, vehicle names, section headers.
+- **cardTitle** — row primary text.
+- **body** — secondary text under a primary.
+- **Micro-label recipe** (metadata groups, KPI labels, section eyebrows):
+  eyebrow style — 11/15, w600, letterSpacing +0.6, **uppercase**, muted.
+  Uppercase is applied to the localized string at render time.
+- **Value recipe:** tabular numerals, ink, at the largest size the slot
+  allows (KPI values 20 px w700 tabular).
+- **No number is ever plain body text.** Every count, progress, time and
+  measurement renders tabular (the `number`/`stat` roles or `.tabular()`).
+
+### Density grid
+
+8 pt spacing rhythm; page gutter 16; card gutter 12; list rows 60; agenda
+rows 88; section headers sit 24 above / 12 below their rows. No gap inside
+a group exceeds 24.
+
+### Status system
+
+One component, `TorqueStatusChip`, tones assigned by meaning only:
+
+| Tone | Meaning |
+| --- | --- |
+| amber (`warning`) | pending, queued, needs you |
+| emerald (`accent`/`success`) | in progress, done, approved |
+| rose (`danger`) | blocked, destructive, failed |
+| neutral (`track`/`muted`) | assigned, idle, scheduled |
+
+No other meaning may use amber. The LIVE/now chip is emerald (in progress);
+scheduled-but-not-started is amber.
+
+### Imagery
+
+Vehicle photo: 1:1, radius 14 (`radiusField`), 96 px in the hero, 56 px in
+agenda rows. When no photo is served, a branded placeholder (sunken surface
++ car glyph) — never an empty grey box.
+
+### Composition
+
+- Every scroll view ends with a hairline end rule and a meta footer
+  (counts, offline/last-sync state when served).
+- A section never renders when it has no rows.
+- Empty states are designed: glyph + one-line cause + one action — never
+  blank canvas, and the shift header/KPIs stay visible with real zeroes.
+- One primary per screen, in the thumb zone (bottom third).
+
+### Design QA checklist (per screen, before its wave closes)
+
+1. **Hierarchy:** three levels visible at a glance (screen title → hero →
+   rows).
+2. **Density:** no vertical gap > 24 inside a group.
+3. **Status completeness:** every row/job carries its status chip.
+4. **Imagery:** every vehicle cell has a photo or the branded placeholder.
+5. **Dividers:** groups separated by hairlines or surface steps, consistently.
+6. **Micro-labels:** metadata groups use the uppercase micro recipe.
+7. **One primary:** exactly one filled primary in the thumb zone.
+8. **Thumb reach:** primary reachable one-handed; targets ≥ 48.
+
 ## What "done" means per wave
 
 Analyze clean; full suite green; hygiene + parity guards green with

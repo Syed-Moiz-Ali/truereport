@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
-import 'bay_grid.dart';
 import 'bay_job_tile.dart';
 import 'bay_live_tile.dart';
 
-/// Body composition for the bay board (T2): loading skeleton, error,
-/// empty states, live card, shift line, grid/done rows, load-more footer.
+/// Body composition for the bay board (T2.5 enterprise anatomy): live hero,
+/// next-up agenda row, later-today agenda rows (hour-grouped, capped with
+/// inline expansion), expandable done-today group, load-more footer, and
+/// the designed loading/error/empty states. The shift header + KPI strip
+/// stay mounted above this body in every state (page-level).
 class BayBoardBody extends StatelessWidget {
   const BayBoardBody({
     required this.loading,
@@ -15,16 +17,22 @@ class BayBoardBody extends StatelessWidget {
     required this.emptyQueue,
     required this.noMatches,
     required this.liveData,
-    required this.compactCars,
-    required this.summaryLine,
-    required this.doneCount,
+    required this.nextUpCar,
+    required this.laterCars,
+    required this.doneCars,
+    required this.doneSummaryLabel,
+    required this.doneExpanded,
+    required this.expandedLater,
+    required this.laterTitle,
     required this.isDoneView,
     required this.loadingMore,
-    required this.loadMoreError,
+    required this.loadMoreErrorText,
+    required this.footerText,
     required this.onOpenJob,
     required this.onRefresh,
     required this.onClearFilters,
-    required this.onDoneTodayTap,
+    required this.onToggleDone,
+    required this.onExpandLater,
     required this.onRetryLoadMore,
     super.key,
   });
@@ -34,28 +42,30 @@ class BayBoardBody extends StatelessWidget {
   final bool emptyQueue;
   final bool noMatches;
   final BayLiveCarData? liveData;
-  final List<BayCompactCarData> compactCars;
-  final String summaryLine;
-  final int doneCount;
+  final BayCompactCarData? nextUpCar;
+  final List<BayCompactCarData> laterCars;
+  final List<BayCompactCarData> doneCars;
+  final String? doneSummaryLabel;
+  final bool doneExpanded;
+  final bool expandedLater;
+  final String laterTitle;
   final bool isDoneView;
   final bool loadingMore;
-  final bool loadMoreError;
+  final String? loadMoreErrorText;
+  final String footerText;
   final ValueChanged<String> onOpenJob;
   final VoidCallback onRefresh;
   final VoidCallback onClearFilters;
-  final VoidCallback onDoneTodayTap;
+  final VoidCallback onToggleDone;
+  final VoidCallback onExpandLater;
   final VoidCallback onRetryLoadMore;
+
+  static const int _laterCap = 5;
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final type = context.torque.type;
-    final width = MediaQuery.sizeOf(context).width;
-    final liveData = this.liveData;
-    final columns = BayGrid.columnsFor(
-      width,
-      MediaQuery.textScalerOf(context).scale(1) > 1.3,
-    );
 
     if (loading) {
       return Column(
@@ -68,13 +78,31 @@ class BayBoardBody extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                TorqueSkeleton(width: 80, height: 14),
-                SizedBox(height: TorqueTokens.s12),
-                TorqueSkeleton(width: 240, height: 28),
-                SizedBox(height: TorqueTokens.s8),
-                TorqueSkeleton(width: 160, height: 20),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TorqueSkeleton(
+                      width: 96,
+                      height: 96,
+                      radius: TorqueTokens.radiusField,
+                    ),
+                    SizedBox(width: TorqueTokens.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TorqueSkeleton(width: 80, height: 14),
+                          SizedBox(height: TorqueTokens.s12),
+                          TorqueSkeleton(width: 200, height: 22),
+                          SizedBox(height: TorqueTokens.s8),
+                          TorqueSkeleton(width: 140, height: 18),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
                 SizedBox(height: TorqueTokens.s16),
-                TorqueSkeleton(height: 6),
+                TorqueSkeleton(height: 10),
                 SizedBox(height: TorqueTokens.s16),
                 TorqueSkeleton(
                   height: TorqueTokens.controlHeight,
@@ -84,14 +112,10 @@ class BayBoardBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: TorqueTokens.s16),
-          Row(
-            children: [
-              for (var i = 0; i < columns; i++) ...[
-                if (i > 0) const SizedBox(width: TorqueTokens.s12),
-                const Expanded(child: TorqueSkeleton(height: 148)),
-              ],
-            ],
-          ),
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(height: TorqueTokens.s12),
+            const TorqueSkeleton(height: 88),
+          ],
         ],
       );
     }
@@ -129,46 +153,96 @@ class BayBoardBody extends StatelessWidget {
       );
     }
 
-    // isDoneView comes from the constructor field.
+    final visibleLater = expandedLater
+        ? laterCars
+        : laterCars.take(_laterCap).toList();
+    final hiddenCount = laterCars.length - visibleLater.length;
+    final groupByHour = visibleLater.length > 3;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (liveData != null) ...[
-          BayLiveTile(data: liveData, onOpen: () => onOpenJob(liveData.id)),
-          const SizedBox(height: TorqueTokens.s12),
+          BayLiveTile(data: liveData!, onOpen: () => onOpenJob(liveData!.id)),
         ],
-        Text(
-          summaryLine,
-          style: type.meta.copyWith(fontWeight: FontWeight.w600).tabular(),
-        ),
-        if (compactCars.isNotEmpty) ...[
+        if (nextUpCar != null) ...[
           const SizedBox(height: TorqueTokens.s20),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  isDoneView
-                      ? t(TechnicianKeys.technicianBayDoneToday)
-                      : t(TechnicianKeys.technicianBayLaterToday),
-                  style: type.section,
-                ),
-              ),
-              Text(
-                t(TechnicianKeys.technicianBayJobsCount, {
-                  'count': '${compactCars.length}',
-                }),
-                style: type.meta.tabular(),
-              ),
-            ],
+          _SectionHeader(
+            micro: _nextMicro(t, nextUpCar!.time),
+            countText: t(TechnicianKeys.technicianBayJobsCount, {
+              'count': '${laterCars.length + 1}',
+            }),
           ),
           const SizedBox(height: TorqueTokens.s12),
-          if (isDoneView)
-            BayDoneList(cars: compactCars, onOpenJob: onOpenJob)
-          else
-            BayGrid(cars: compactCars, onOpenJob: onOpenJob),
+          TorqueSurface(
+            padding: EdgeInsets.zero,
+            child: BayAgendaRow(
+              key: Key('bay_agenda_${nextUpCar!.id}'),
+              data: nextUpCar!,
+              onTap: () => onOpenJob(nextUpCar!.id),
+            ),
+          ),
         ],
-        if (doneCount > 0 && !isDoneView) ...[
+        if (laterCars.isNotEmpty) ...[
+          const SizedBox(height: TorqueTokens.s20),
+          _SectionHeader(
+            title: laterTitle,
+            countText: t(TechnicianKeys.technicianBayJobsCount, {
+              'count': '${laterCars.length}',
+            }),
+          ),
+          const SizedBox(height: TorqueTokens.s12),
+          TorqueSurface(
+            padding: EdgeInsets.zero,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < visibleLater.length; i++) ...[
+                  if (groupByHour && _hourChanged(visibleLater, i))
+                    _HourHeader(hour: _hourOf(visibleLater[i].time)),
+                  if (i > 0 && !(groupByHour && _hourChanged(visibleLater, i)))
+                    const Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: TorquePalette.border,
+                    ),
+                  BayAgendaRow(
+                    key: Key('bay_agenda_${visibleLater[i].id}'),
+                    data: visibleLater[i],
+                    onTap: () => onOpenJob(visibleLater[i].id),
+                  ),
+                ],
+                if (hiddenCount > 0)
+                  TorqueRow(
+                    key: const Key('bay-later-more'),
+                    title: t(
+                      TechnicianKeys.technicianBayMore,
+                      <String, Object?>{'count': hiddenCount},
+                    ),
+                    trailing: const Icon(
+                      Icons.expand_more,
+                      size: 20,
+                      color: TorquePalette.muted,
+                    ),
+                    onTap: onExpandLater,
+                  ),
+              ],
+            ),
+          ),
+        ],
+        if (doneCars.isNotEmpty && isDoneView) ...[
+          const SizedBox(height: TorqueTokens.s20),
+          _SectionHeader(
+            title: laterTitle,
+            countText: t(TechnicianKeys.technicianBayJobsCount, {
+              'count': '${doneCars.length}',
+            }),
+          ),
+          const SizedBox(height: TorqueTokens.s12),
+          BayDoneList(cars: doneCars, onOpenJob: onOpenJob),
+        ],
+        if (doneCars.isNotEmpty && !isDoneView && doneSummaryLabel != null) ...[
           const SizedBox(height: TorqueTokens.s16),
           TorqueSurface(
             padding: EdgeInsets.zero,
@@ -178,30 +252,31 @@ class BayBoardBody extends StatelessWidget {
                 size: 22,
                 color: TorquePalette.done,
               ),
-              title: t(TechnicianKeys.technicianBayDoneRow, {
-                'count': '$doneCount',
-              }),
-              trailing: const Icon(
-                Icons.chevron_right,
+              title: doneSummaryLabel!,
+              trailing: Icon(
+                doneExpanded ? Icons.expand_less : Icons.chevron_right,
                 size: 20,
                 color: TorquePalette.muted,
               ),
-              onTap: onDoneTodayTap,
+              onTap: onToggleDone,
             ),
           ),
+          if (doneExpanded) ...[
+            const SizedBox(height: TorqueTokens.s12),
+            BayDoneList(cars: doneCars, onOpenJob: onOpenJob),
+          ],
         ],
         if (loadingMore) ...[
           const SizedBox(height: TorqueTokens.s12),
-          Row(
+          const Row(
             children: [
-              for (var i = 0; i < columns; i++) ...[
-                if (i > 0) const SizedBox(width: TorqueTokens.s12),
-                const Expanded(child: TorqueSkeleton(height: 148)),
-              ],
+              Expanded(child: TorqueSkeleton(height: 88)),
+              SizedBox(width: TorqueTokens.s12),
+              Expanded(child: TorqueSkeleton(height: 88)),
             ],
           ),
         ],
-        if (loadMoreError) ...[
+        if (loadMoreErrorText != null) ...[
           const SizedBox(height: TorqueTokens.s12),
           Container(
             padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
@@ -213,7 +288,7 @@ class BayBoardBody extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    t(TechnicianKeys.genericError),
+                    loadMoreErrorText!,
                     style: type.bodySm.copyWith(color: TorquePalette.danger),
                   ),
                 ),
@@ -226,13 +301,75 @@ class BayBoardBody extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: TorqueTokens.s16),
+        const SizedBox(height: TorqueTokens.s20),
         Container(
           key: const Key('bay_end_rule'),
           height: 1,
           color: TorquePalette.border,
         ),
+        const SizedBox(height: TorqueTokens.s12),
+        Text(
+          footerText,
+          style: type.meta.tabular(),
+          textAlign: TextAlign.center,
+        ),
       ],
+    );
+  }
+
+  String _nextMicro(UiStrings t, String time) =>
+      '${t(TechnicianKeys.technicianBayNext)} · $time'.toUpperCase();
+
+  String _hourOf(String time) =>
+      time.length >= 2 ? '${time.substring(0, 2)}:00' : time;
+
+  bool _hourChanged(List<BayCompactCarData> rows, int i) =>
+      i == 0 || _hourOf(rows[i].time) != _hourOf(rows[i - 1].time);
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({this.title, this.micro, required this.countText});
+
+  final String? title;
+  final String? micro;
+  final String countText;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.torque.type;
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            micro ?? title ?? '',
+            style: micro != null ? type.eyebrow : type.section,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        Text(countText, style: type.meta.tabular()),
+      ],
+    );
+  }
+}
+
+class _HourHeader extends StatelessWidget {
+  const _HourHeader({required this.hour});
+
+  final String hour;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.torque.type;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        TorqueTokens.s16,
+        TorqueTokens.s12,
+        TorqueTokens.s16,
+        TorqueTokens.s4,
+      ),
+      child: Text(hour, style: type.eyebrow.tabular()),
     );
   }
 }

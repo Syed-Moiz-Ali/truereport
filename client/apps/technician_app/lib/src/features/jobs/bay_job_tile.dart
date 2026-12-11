@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
-/// Data for one compact job tile / done row.
+/// Data for one agenda row / done row.
 class BayCompactCarData {
   const BayCompactCarData({
     required this.id,
     required this.time,
     required this.vehicle,
     required this.plate,
+    required this.customer,
     required this.statusLabel,
     required this.statusTone,
     required this.progressText,
@@ -17,8 +18,9 @@ class BayCompactCarData {
   final String time;
   final String vehicle;
   final String plate;
+  final String customer;
   final String statusLabel;
-  final TorquePillTone statusTone;
+  final TorqueStatusTone statusTone;
   final String progressText;
 }
 
@@ -52,10 +54,10 @@ class BayPlatePill extends StatelessWidget {
   }
 }
 
-/// Grid tile for "Later today": whole tile tappable, status pill carries
-/// the state (amber = needs you, green = done, neutral = scheduled).
-class BayJobTile extends StatelessWidget {
-  const BayJobTile({required this.data, required this.onTap, super.key});
+/// 88px agenda row: time column + vehicle photo + vehicle/plate/customer +
+/// status chip + chevron. Whole row tappable (height ≥ 88 ≥ 48 target).
+class BayAgendaRow extends StatelessWidget {
+  const BayAgendaRow({required this.data, required this.onTap, super.key});
 
   final BayCompactCarData data;
   final VoidCallback onTap;
@@ -63,38 +65,57 @@ class BayJobTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    return TorqueSurface(
+    return Material(
+      color: TorquePalette.surface,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(TorqueTokens.radiusCard),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 88),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: TorqueTokens.s16,
+            vertical: TorqueTokens.s12,
+          ),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Text(data.time, style: type.meta.tabular()),
-                  const Spacer(),
-                  TorquePill(
-                    label: data.statusLabel,
-                    tone: data.statusTone,
-                    showDot: false,
-                  ),
-                ],
+              SizedBox(
+                width: 52,
+                child: Text(
+                  data.time,
+                  style: type.meta
+                      .copyWith(
+                        color: TorquePalette.ink2,
+                        fontWeight: FontWeight.w600,
+                      )
+                      .tabular(),
+                  maxLines: 1,
+                ),
               ),
-              const SizedBox(height: TorqueTokens.s8),
-              Text(data.vehicle, style: type.section, maxLines: 2),
-              const SizedBox(height: TorqueTokens.s8),
-              Wrap(
-                spacing: TorqueTokens.s8,
-                runSpacing: TorqueTokens.s4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  BayPlatePill(text: data.plate),
-                  Text(data.progressText, style: type.meta.tabular()),
-                ],
+              const SizedBox(width: TorqueTokens.s12),
+              const TorqueVehicleImage(size: 56),
+              const SizedBox(width: TorqueTokens.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(data.vehicle, style: type.section, maxLines: 2),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${data.plate} · ${data.customer}',
+                      style: type.meta.tabular(),
+                      maxLines: 2,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: TorqueTokens.s8),
+              TorqueStatusChip(label: data.statusLabel, tone: data.statusTone),
+              const SizedBox(width: TorqueTokens.s4),
+              const Icon(
+                Icons.chevron_right,
+                size: 20,
+                color: TorquePalette.muted,
               ),
             ],
           ),
@@ -104,7 +125,7 @@ class BayJobTile extends StatelessWidget {
   }
 }
 
-/// Done-today row: 60px glove row with green done pill and completed time.
+/// Done-today row: 60px glove row with green done chip and time.
 class BayDoneRow extends StatelessWidget {
   const BayDoneRow({required this.data, required this.onTap, super.key});
 
@@ -146,15 +167,47 @@ class BayDoneRow extends StatelessWidget {
                 ),
                 Text(data.time, style: type.meta.tabular()),
                 const SizedBox(width: TorqueTokens.s8),
-                TorquePill(
+                TorqueStatusChip(
                   label: data.statusLabel,
-                  tone: TorquePillTone.done,
-                  showDot: false,
+                  tone: TorqueStatusTone.done,
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Done-today rows stacked in one card surface with hairline separators.
+class BayDoneList extends StatelessWidget {
+  const BayDoneList({required this.cars, required this.onOpenJob, super.key});
+
+  final List<BayCompactCarData> cars;
+  final ValueChanged<String> onOpenJob;
+
+  @override
+  Widget build(BuildContext context) {
+    return TorqueSurface(
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < cars.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                height: 1,
+                thickness: 1,
+                color: TorquePalette.border,
+              ),
+            BayDoneRow(
+              key: Key('bay_done_${cars[i].id}'),
+              data: cars[i],
+              onTap: () => onOpenJob(cars[i].id),
+            ),
+          ],
+        ],
       ),
     );
   }
