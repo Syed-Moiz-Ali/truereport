@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import '../support/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -568,7 +569,7 @@ void main() {
     final api = _FakeSummaryApi(completeGate: gate);
     final pushed = <String>[];
     final router = _router(pushed: pushed);
-    final beforeMount = DateTime.now().millisecondsSinceEpoch;
+    final beforeMount = wallEpochMs();
 
     await tester.pumpWidget(
       _scope(
@@ -584,7 +585,7 @@ void main() {
     expect(find.text('Complete inspection'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 20));
-    final tapTime = DateTime.now().millisecondsSinceEpoch;
+    final tapTime = wallEpochMs();
 
     await tester.tap(find.byKey(const Key('summary-primary')));
     await tester.pump();

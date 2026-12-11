@@ -1,0 +1,189 @@
+# Technician app — T0 audit
+
+Measured 2026-12-11 on branch `chore/project-cleanup`, before any T0 change
+except the deletions/guards this wave itself reports. App:
+`client/apps/technician_app` (76 lib files at baseline).
+
+## Measured baseline vs the brief
+
+| Metric | Brief | Measured (T0 method) |
+| --- | --- | --- |
+| lib dart files | 76 | **76** ✓ |
+| lib lines | 24,768 | **24,844** by newline-split counting (23,753 by the guard's line count after deleting the dead kit) |
+| files > 400 lines | 20 | **20** ✓ (19 after dead-kit deletion) |
+| `Color(0x` literals | 42 | **42** ✓ (40 after deletion; 29 in pit_tokens, 9 in pit_dark, 2 signature_screen, 2 in the deleted kit) |
+| `Colors.*` usages | 309 | **8, not 309** — the brief's figure could not be reproduced by any counting method over `lib/` (7 are `Colors.transparent`, 1 real in `pit_theme`). The guard freezes the measured 8. |
+| Hardcoded `Text('…')` literals | 0 | **1**: brand monogram `'TR'` (pit_brand) |
+| test files | 56 | **56** ✓ (incl. harness/support; 16 shots suites) |
+| tracked PNGs | 184 | **184** ✓ |
+| `DateTime.now()` in tests | 4 tests | **4 call sites in 3 files** (bay_shots shell shots ×1, summary timing ×2, fixtures comment) |
+| pit_* files | 9 | **9** + `pit.dart` barrel ✓ |
+| `shared/technician_kit.dart` importers | 0 | **0** (lib and test) ✓ deleted in T0 |
+
+Suite baseline (before T0 changes): `flutter analyze` clean; **367 passed,
+4 failed** — all four failures are the DateTime-dependent `bay_shell_*`
+goldens (0.02–0.11% pixel diffs). Fixed minimally per brief §D by pinning
+the shell shots to the existing `_pinnedNow` fixture (shell gained a `now`
+passthrough); those 4 goldens regenerated. Everything else untouched.
+
+## Route / screen inventory
+
+From `lib/src/technician_router.dart` (no-touch; read-only audit). Entry:
+shell tab = inside `TechnicianShell` IndexedStack; push = GoRoute push;
+modal = opaque:false custom transition page or sheet.
+
+| Route | Widget | File | Lines | Entry | Generation (inferred*) |
+| --- | --- | --- | --- | --- | --- |
+| `/signin` | TechnicianSignInPage | features/auth/signin/technician_sign_in_page.dart | — | root | pit-bay (pit_signin_* widgets) |
+| `/jobs` | TechnicianBayPage | features/jobs/bay_home_page.dart | — | shell tab 0 | clean → pit-bay (uses pit kit) |
+| `/profile` | TechnicianProfilePage | features/profile/profile_page.dart | — | shell tab 1 | pit-bay |
+| `/sync` | TechnicianSyncPage | features/sync/sync_screen.dart | 531 | push (shell middle action / profile) | sync |
+| `/inbox` | NotificationInboxPage | features/profile/notification_inbox_page.dart | — | push | profile |
+| `/sync/conflicts/:id` | TechnicianConflictPage | features/sync/sync_conflict_page.dart | 435 | push | sync |
+| `/jobs/:id` | TechnicianJobBoardPage | features/inspection/job_board_page.dart | 517 | push | queue |
+| `/jobs/:id/items/:itemCode` | ItemSheetPage | features/inspection/item_sheet_page.dart (+ item_sheet_view 1,222) | — | modal page | queue |
+| `/jobs/:id/summary` | TechnicianSummaryPage | features/review/summary_page.dart (exported via signoff_screen) | 513 | push | review |
+| `/jobs/:id/signature` | TechnicianSignaturePage | features/review/signature_screen.dart | — | push | review |
+| `/jobs/:id/completed` | TechnicianCompletedPage | features/review/technician_completed_page.dart | — | push | review |
+| `/unauthorized` | _TechnicianUnauthorizedPage | technician_router.dart (local) | — | redirect | design_system (AppBar) |
+| (errorBuilder) | _TechnicianNotFoundPage | technician_router.dart (local) | — | 404 | design_system (AppBar) |
+
+Unrouted screens/widgets reachable by imperative navigation:
+PhotoMarkupPage (feature inspection/photo_markup_page.dart, 1,079; pushed via
+MaterialPageRoute from assessment_screen), EvidenceCaptureSheet,
+EvidenceViewerSheet (fieldwork), VehiclePhotoGate, AssignmentInvitation,
+FindingNote, SignaturePad (widget), BayFilterSheet (pit-bay).
+**AssessmentScreen (2,052 lines) is not routed at all** — a queue-generation
+duplicate of the job/item flow; replaced, not migrated, in its wave.
+
+\*Generation labels are inferred from naming/imports: *queue* = legacy
+inspection flow (job_board/item_sheet/assessment), *clean* = the bay-home
+rewrite (features/jobs), *fieldwork* = evidence capture/viewing,
+*pit-bay* = anything built on the `pit.dart` barrel. Where a screen mixes
+generations the dominant import wins; treat the label as a planning hint,
+not ground truth.
+
+**Rebuild replaces every routed screen** (11 routes + 2 router-local pages)
+plus the unrouted evidence/photo screens above.
+
+## Widget-kit map
+
+| File | Lines | Direct importers (lib) | Via barrel | Notes |
+| --- | --- | ---: | ---: | --- |
+| ui/pit.dart (barrel) | 8 | 28 | — | the de-facto kit entry point |
+| ui/pit_tokens.dart | 102 | 7 (incl. router) | exported by pit.dart | token palette; router depends on it |
+| ui/pit_theme.dart | 257 | 7 | exported | builds ThemeData on pit_tokens |
+| ui/pit_controls.dart | 501 | 4 (pit_board/feedback/nav/surfaces) | exported | PitButton/PitIconButton/PitSheet |
+| ui/pit_surfaces.dart | 527 | 1 (pit_board) | exported | PitPlate/PitRow |
+| ui/pit_board.dart | 616 | 0 direct | exported | PitCarTile/PitItemRow/PitDecisionSheet |
+| ui/pit_feedback.dart | 449 | 1 (pit_board) | exported | PitPill/PitEmpty/PitError/PitSkeleton |
+| ui/pit_nav.dart | 243 | 0 direct | exported | PitBadge/PitNavItem |
+| ui/pit_brand.dart | 79 | 0 direct | exported | brand mark ('TR' literal lives here) |
+| ui/pit_dark.dart | 16 | 1 (photo_markup_page) | **not** in barrel | dark island for photo markup only |
+| shared/technician_kit.dart | 1,023 | **0** | — | dead; deleted in T0 (proof: import+export grep over lib+test = 0) |
+
+Overlaps: buttons exist three ways (PitButton, design_system `AppButton`
+(router pages only), and per-screen privates `_DarkPrimaryButton` etc. in
+photo_markup). Rows/tiles: PitRow/PitCarTile/PitItemRow/PitSectionTile plus
+per-screen `_CaptureTile`, `_EvidenceTile`, `_BlockerRow`, `_WarningRow`,
+`_InboxRow`, `_OperationRow`, `_TodayStatTile`. Pills: PitPill vs `_NavIconPill`
+vs chip privates (`_SelectableChip`, `_ToolChip`). States: PitEmpty/PitError/
+PitSkeleton vs `_BayLoadingSkeleton`, `_LoadingBody`, `_DecodeErrorState`.
+Sheets: PitSheet/PitDecisionSheet vs EvidenceCaptureSheet,
+EvidenceViewerSheet, `_BayFilterSheetBody`, ItemSheetFrame/Footer.
+
+design_system widgets (`AppScaffold`/`AppButton`/`EmptyState`) appear only in
+the two router-local pages — everywhere else UI is pit kit or raw Material.
+
+## Debt table (T0-frozen; guards in test/hygiene_test.dart)
+
+- **>400 lines (19 after T0 deletion):** assessment_screen 2052,
+  inspection_models 1875\* (no-touch), item_sheet_view 1222,
+  photo_markup_page 1079, offline_store 672\* (no-touch), summary_view 648,
+  pit_board 616, bay_board 612, job_board_view 588, conflict_view 588,
+  sync_view 530, pit_surfaces 527, evidence_upload_queue 518,
+  job_board_page 516, summary_page 512, pit_controls 501, pit_feedback 449,
+  technician_api 442\* (no-touch), sync_conflict_page 434.
+  (\* = no-touch file; its allowlist entry can only shrink if scope changes.)
+- **Raw colours:** `Color(0x` = 40 (pit_tokens 29, pit_dark 9,
+  signature_screen 2). `Colors.*` = 8 total (7× transparent, 1 in pit_theme).
+- **Material chrome:** AppBar 2 (both in no-touch technician_router.dart),
+  CircularProgressIndicator 3 (photo_markup ×2, fieldwork viewer),
+  MaterialPageRoute 3 (assessment_screen ×2, bay_home_page), ListTile 0, Card 0.
+- **Raw label/title/hint literals:** 6 (sync_conflict_page 3,
+  assessment_screen 1, profile_view 1, technician_router 1 — the router one
+  is the 404 page's `title: '404'`).
+- **Text literals:** 1 brand monogram ('TR', pit_brand) — allowlisted.
+- **DateTime.now in tests:** was 4 sites; now only `test/support/clock.dart`
+  (guard-enforced). fixtures.dart already pinned `fixedNow()` (2026-03-12
+  10:15 Dubai); bay shots pinned to their own `_pinnedNow` (2026-12-01).
+- **Dead files:** after deleting shared/technician_kit.dart and excluding
+  entry files (main/app), conditional-import impls (`_io/_web/_stub`), and
+  part files, the zero-importer check is clean (barrel exports count as
+  references — pit_board/brand/nav are live through pit.dart).
+
+## Offline / sync surface map
+
+No-touch core: `offline/` (database, models, store 673 lines, sync_service),
+wired in `technician_providers.dart`. UI consumers today:
+
+| UI file | Needs from offline layer |
+| --- | --- |
+| features/inspection/evidence_upload_queue.dart | OfflineStore (draft evidence persistence) — the queue itself |
+| features/inspection/assessment_screen.dart | store + syncService + queue status + connectivity |
+| features/inspection/item_sheet_view.dart | EvidenceUploadQueue (photo/video enqueue) |
+| features/jobs/bay_home_page.dart | syncQueueStatus, pendingOperations, syncService.syncAll on reconnect, connectivity |
+| features/inspection/job_board_page.dart | pendingOperations, connectivity |
+| features/shell/technician_shell.dart | syncQueueStatus badge |
+| features/profile/profile_page.dart | syncQueueStatus, connectivity |
+| features/profile/notification_inbox_page.dart | connectivity |
+| features/review/summary_page.dart | offlineStore (completion payload), connectivity |
+| features/sync/sync_screen.dart | queue status, pending ops, store, syncService, connectivity |
+| features/sync/sync_conflict_page.dart | queue status, pending ops, store, connectivity |
+| features/sync/sync_providers.dart | offlineStore |
+
+Torque implication: every rebuilt screen gets its offline state (queued /
+syncing / conflict / offline) from these same providers; no new data paths.
+
+## Test inventory (56 dart files under test/ at T0 baseline)
+
+16 golden/shots suites: auth/signin, baseline/baseline,
+inspection/{evidence_capture, inbox, item_sheet, job_board, photo_markup,
+vehicle_photo}, jobs/bay, profile/profile, review/{completed, signature,
+summary}, shell/shell, sync/{conflict, sync}.
+40 behaviour/unit files (rest), incl. infra (flutter_test_config,
+support/fixtures, font_harness) and guards added in T0
+(hygiene_test, l10n/key_parity_test).
+
+Shots protect, by folder: signin (T1), baseline (queue-generation screens —
+obsolete when queue gen is replaced in T3), inspection evidence/job/item/
+photo (T3/T4), jobs/bay (T2), profile (T7), review (T5), shell (T1),
+sync (T6).
+
+**Flagged obsolete (delete in the named wave, never in T0):**
+- `test/preview/pit_lane_proof_test.dart` — pit-kit proof; obsolete at T1.
+- `test/baseline/baseline_shots_test.dart` — baseline generation; obsolete T3.
+- `test/inspection/assessment_screen_test.dart` — assessment_screen (unrouted
+  duplicate); obsolete T3.
+- `test/audit/j10_audit_matrix_test.dart`, `test/auth/signin_audit_test.dart`
+  — generation audits; obsolete at T8 cleanup.
+Behaviour tests pinning contracts that survive (sync result/server conflict,
+queue grouping/format, status fallback, evidence validation/compression,
+router 404, checklist localization, shell behaviour) stay; their screens get
+re-shot per wave, assertions re-pointed at Torque widgets then.
+
+## No-touch findings (documented, not fixed)
+
+1. `technician_router.dart` uses `AppBar` ×2 and design_system
+   `AppScaffold/AppButton/EmptyState` for the unauthorized/404 pages, and
+   hardcodes `title: '404'`. This conflicts with Torque rule 7 (no Material
+   chrome) but the file is no-touch in T0; a later wave needs an explicit
+   scope exception to restyle those two pages, or Torque accepts them as the
+   one grandfathered surface (guard allowlists them today).
+2. No-touch oversized files (inspection_models 1875, offline_store 672,
+   technician_api 442) sit in the 400-line allowlist permanently unless the
+   no-touch scope is renegotiated; the guard's exact-set assertion documents
+   them as frozen debt, not shrinkable targets.
+3. `pit_tokens.dart` is imported by the no-touch router — replacing the pit
+   kit (T1) must keep a compatible `PitTokens` surface or coordinate a
+   one-line router import change in that wave.

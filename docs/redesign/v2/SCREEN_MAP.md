@@ -1,5 +1,9 @@
 # Screen Map — Technician App
 
+> **Superseded (T0 freeze):** the technician rebuild now lives in
+> `docs/redesign/technician/` (AUDIT / DESIGN "Torque" / KILL waves T1–T8).
+> This v2 map is kept as historical evidence only — do not build against it.
+
 Source of truth: `client/apps/technician_app/lib/src/technician_router.dart`
 
 ## Routed Surfaces

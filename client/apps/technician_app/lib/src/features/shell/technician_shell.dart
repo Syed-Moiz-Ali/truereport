@@ -11,10 +11,14 @@ import 'package:technician_app/src/ui/pit.dart';
 /// [IndexedStack], with a middle Sync action that pushes `/sync` and shows a
 /// live queue badge.
 class TechnicianShell extends ConsumerWidget {
-  const TechnicianShell({required this.index, super.key});
+  const TechnicianShell({required this.index, this.now, super.key});
 
   /// 0 = Bay (/jobs), 1 = Profile (/profile).
   final int index;
+
+  /// Clock override forwarded to the Bay tab (tests pin this; production
+  /// leaves it null so the page reads the wall clock itself).
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -54,7 +58,10 @@ class TechnicianShell extends ConsumerWidget {
 
     final body = IndexedStack(
       index: index,
-      children: const [TechnicianBayPage(), TechnicianProfilePage()],
+      children: [
+        TechnicianBayPage(now: now),
+        const TechnicianProfilePage(),
+      ],
     );
 
     final wide = MediaQuery.sizeOf(context).width >= PitTokens.bpExpanded;

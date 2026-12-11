@@ -42,7 +42,8 @@ const _enStrings = <String, String>{
   'technicianBayDoneRow': 'Done today · {count}',
   'technicianBayNoCar': 'No car in the bay',
   'technicianBayAllCaughtUp': 'All caught up',
-  'technicianBayEmptyBody': 'New jobs appear here when the workshop assigns them.',
+  'technicianBayEmptyBody':
+      'New jobs appear here when the workshop assigns them.',
   'technicianBayFilterTitle': 'Filter',
   'technicianBayFilterDay': 'When',
   'technicianBayFilterStatus': 'Status',
@@ -123,31 +124,31 @@ const _arStrings = <String, String>{
 };
 
 List<ReferenceRecord> _statuses() => const [
-      ReferenceRecord(
-        code: 'ASSIGNED',
-        labelKey: 'statusAssigned',
-        selectable: true,
-        order: 1,
-      ),
-      ReferenceRecord(
-        code: 'IN_PROGRESS',
-        labelKey: 'statusInProgress',
-        selectable: true,
-        order: 2,
-      ),
-      ReferenceRecord(
-        code: 'PENDING_REVIEW',
-        labelKey: 'statusPendingReview',
-        selectable: true,
-        order: 3,
-      ),
-      ReferenceRecord(
-        code: 'COMPLETED',
-        labelKey: 'statusCompleted',
-        selectable: false,
-        order: 4,
-      ),
-    ];
+  ReferenceRecord(
+    code: 'ASSIGNED',
+    labelKey: 'statusAssigned',
+    selectable: true,
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'IN_PROGRESS',
+    labelKey: 'statusInProgress',
+    selectable: true,
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'PENDING_REVIEW',
+    labelKey: 'statusPendingReview',
+    selectable: true,
+    order: 3,
+  ),
+  ReferenceRecord(
+    code: 'COMPLETED',
+    labelKey: 'statusCompleted',
+    selectable: false,
+    order: 4,
+  ),
+];
 
 List<JobSummary> _sampleJobs({DateTime? forDay}) {
   final d = forDay ?? _pinnedNow.add(const Duration(hours: 4));
@@ -156,68 +157,68 @@ List<JobSummary> _sampleJobs({DateTime? forDay}) {
   final day = d.day.toString().padLeft(2, '0');
   final prefix = '$y-$m-$day';
   return [
-      fixtures.jobSummary(
-        id: 'job-live',
-        reference: 'JOB-10485',
-        status: 'IN_PROGRESS',
-        vehicleMake: 'Toyota',
-        vehicleModel: 'Land Cruiser',
-        vehicleYear: 2023,
-        vehiclePlate: 'AUD-354626',
-        customerName: 'Ahmed Al Mansoori',
-        scheduledAt: '${prefix}T09:00:00+04:00',
-        completedItems: 12,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-2',
-        reference: 'JOB-10486',
-        status: 'ASSIGNED',
-        vehicleMake: 'Nissan',
-        vehicleModel: 'Patrol',
-        vehicleYear: 2024,
-        vehiclePlate: 'DXB-88210',
-        scheduledAt: '${prefix}T15:30:00+04:00',
-        completedItems: 0,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-3',
-        reference: 'JOB-10487',
-        status: 'ASSIGNED',
-        vehicleMake: 'Lexus',
-        vehicleModel: 'LX 600',
-        vehicleYear: 2023,
-        vehiclePlate: 'SHJ-44109',
-        scheduledAt: '${prefix}T17:00:00+04:00',
-        completedItems: 0,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-4',
-        reference: 'JOB-10488',
-        status: 'ASSIGNED',
-        vehicleMake: 'Toyota',
-        vehicleModel: 'Corolla',
-        vehicleYear: 2024,
-        vehiclePlate: 'DXB-556210',
-        scheduledAt: '${prefix}T18:30:00+04:00',
-        completedItems: 0,
-        totalItems: 30,
-      ),
-      fixtures.jobSummary(
-        id: 'job-done',
-        reference: 'JOB-10480',
-        status: 'COMPLETED',
-        vehicleMake: 'Toyota',
-        vehicleModel: 'Camry',
-        vehicleYear: 2022,
-        vehiclePlate: 'DXB-11022',
-        scheduledAt: '${prefix}T08:00:00+04:00',
-        completedItems: 30,
-        totalItems: 30,
-      ),
-    ];
+    fixtures.jobSummary(
+      id: 'job-live',
+      reference: 'JOB-10485',
+      status: 'IN_PROGRESS',
+      vehicleMake: 'Toyota',
+      vehicleModel: 'Land Cruiser',
+      vehicleYear: 2023,
+      vehiclePlate: 'AUD-354626',
+      customerName: 'Ahmed Al Mansoori',
+      scheduledAt: '${prefix}T09:00:00+04:00',
+      completedItems: 12,
+      totalItems: 30,
+    ),
+    fixtures.jobSummary(
+      id: 'job-2',
+      reference: 'JOB-10486',
+      status: 'ASSIGNED',
+      vehicleMake: 'Nissan',
+      vehicleModel: 'Patrol',
+      vehicleYear: 2024,
+      vehiclePlate: 'DXB-88210',
+      scheduledAt: '${prefix}T15:30:00+04:00',
+      completedItems: 0,
+      totalItems: 30,
+    ),
+    fixtures.jobSummary(
+      id: 'job-3',
+      reference: 'JOB-10487',
+      status: 'ASSIGNED',
+      vehicleMake: 'Lexus',
+      vehicleModel: 'LX 600',
+      vehicleYear: 2023,
+      vehiclePlate: 'SHJ-44109',
+      scheduledAt: '${prefix}T17:00:00+04:00',
+      completedItems: 0,
+      totalItems: 30,
+    ),
+    fixtures.jobSummary(
+      id: 'job-4',
+      reference: 'JOB-10488',
+      status: 'ASSIGNED',
+      vehicleMake: 'Toyota',
+      vehicleModel: 'Corolla',
+      vehicleYear: 2024,
+      vehiclePlate: 'DXB-556210',
+      scheduledAt: '${prefix}T18:30:00+04:00',
+      completedItems: 0,
+      totalItems: 30,
+    ),
+    fixtures.jobSummary(
+      id: 'job-done',
+      reference: 'JOB-10480',
+      status: 'COMPLETED',
+      vehicleMake: 'Toyota',
+      vehicleModel: 'Camry',
+      vehicleYear: 2022,
+      vehiclePlate: 'DXB-11022',
+      scheduledAt: '${prefix}T08:00:00+04:00',
+      completedItems: 30,
+      totalItems: 30,
+    ),
+  ];
 }
 
 Future<void> _shot(
@@ -240,11 +241,10 @@ Future<void> _shot(
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
 
-  final list = jobs ??
+  final list =
+      jobs ??
       _sampleJobs(
-        forDay: withShell
-            ? DateTime.now().toUtc().add(const Duration(hours: 4))
-            : null,
+        forDay: withShell ? _pinnedNow.add(const Duration(hours: 4)) : null,
       );
   final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
   addTearDown(store.close);
@@ -265,11 +265,8 @@ Future<void> _shot(
         statusesProvider('job').overrideWith((ref) async => _statuses()),
         connectivityProvider.overrideWith((ref) => Stream.value(online)),
         syncQueueStatusProvider.overrideWith(
-          (ref) async => SyncQueueStatus(
-            pending: syncPending,
-            failed: 0,
-            conflicts: 0,
-          ),
+          (ref) async =>
+              SyncQueueStatus(pending: syncPending, failed: 0, conflicts: 0),
         ),
       ],
       child: UiStringsScope(
@@ -287,12 +284,13 @@ Future<void> _shot(
           builder: (context, child) => Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
             child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
               child: child ?? const SizedBox.shrink(),
             ),
           ),
           home: withShell
-              ? const TechnicianShell(index: 0)
+              ? TechnicianShell(index: 0, now: _pinnedNow)
               : Scaffold(body: TechnicianBayPage(now: _pinnedNow)),
         ),
       ),
@@ -337,20 +335,44 @@ void main() {
   });
 
   testWidgets('bay_390_empty', (tester) async {
-    await _shot(tester, name: 'bay_390_empty', width: 390, height: 844, jobs: []);
+    await _shot(
+      tester,
+      name: 'bay_390_empty',
+      width: 390,
+      height: 844,
+      jobs: [],
+    );
   });
 
   testWidgets('bay_390_offline', (tester) async {
-    await _shot(tester, name: 'bay_390_offline', width: 390, height: 844, online: false);
+    await _shot(
+      tester,
+      name: 'bay_390_offline',
+      width: 390,
+      height: 844,
+      online: false,
+    );
   });
 
   testWidgets('bay_390_rtl', (tester) async {
-    await _shot(tester, name: 'bay_390_rtl', width: 390, height: 844, rtl: true);
+    await _shot(
+      tester,
+      name: 'bay_390_rtl',
+      width: 390,
+      height: 844,
+      rtl: true,
+    );
     expect(find.text('Assigned'), findsNothing);
   });
 
   testWidgets('bay_390_200', (tester) async {
-    await _shot(tester, name: 'bay_390_200', width: 390, height: 844, scale: 2.0);
+    await _shot(
+      tester,
+      name: 'bay_390_200',
+      width: 390,
+      height: 844,
+      scale: 2.0,
+    );
     expect(find.text('Continue inspection'), findsOneWidget);
     expect(find.text('Assigned'), findsWidgets);
   });
@@ -385,7 +407,13 @@ void main() {
   });
 
   testWidgets('bay_filter_sheet_390', (tester) async {
-    await _shot(tester, name: 'bay_filter_sheet_390', width: 390, height: 844, openFilter: true);
+    await _shot(
+      tester,
+      name: 'bay_filter_sheet_390',
+      width: 390,
+      height: 844,
+      openFilter: true,
+    );
   });
 
   testWidgets('bay_filter_sheet_390_scrolled', (tester) async {
@@ -410,7 +438,10 @@ void main() {
       syncPending: 3,
     );
     expect(find.byType(PitDock), findsOneWidget);
-    expect(find.descendant(of: find.byType(PitBadge), matching: find.text('3')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(PitBadge), matching: find.text('3')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('bay_shell_390_scrolled', (tester) async {
