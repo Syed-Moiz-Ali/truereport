@@ -227,6 +227,9 @@ agenda rows. When no photo is served, a branded placeholder (sunken surface
 10. **No dead area** > 96 px inside any card.
 11. **Primary width:** ≤ 360 px at any viewport width (never a full-bleed
     1100 px button on tablet/desktop).
+12. **Last row not covered by the footer:** scrolled to the end, the last
+    list row sits entirely above the pinned footer's top edge (list
+    bottom padding = footer height + 16).
 
 ## What "done" means per wave
 

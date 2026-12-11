@@ -63,80 +63,86 @@ class TorqueVehiclePhotoThumb extends ConsumerWidget {
   const TorqueVehiclePhotoThumb({
     required this.jobId,
     required this.onRetake,
+    this.thumbKey = const Key('vehicle-photo-retake'),
     super.key,
   });
 
   final String jobId;
-  final VoidCallback onRetake;
+
+  /// Null renders a static (non-interactive) thumbnail — e.g. the facts
+  /// card on read-only boards.
+  final VoidCallback? onRetake;
+
+  /// Key for the tap target (facts card uses its own to avoid clashing
+  /// with the header thumb in the same tree).
+  final Key thumbKey;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final bytes = ref.watch(vehiclePhotoContentProvider(jobId)).asData?.value;
+    final thumb = SizedBox(
+      width: 56,
+      height: 56,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
+                border: Border.all(color: TorquePalette.border),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
+                child: (bytes == null || bytes.isEmpty)
+                    ? const ColoredBox(
+                        color: TorquePalette.sunken,
+                        child: Icon(
+                          Icons.photo_camera_front_outlined,
+                          size: 22,
+                          color: TorquePalette.muted,
+                        ),
+                      )
+                    : Image.memory(
+                        Uint8List.fromList(bytes),
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                      ),
+              ),
+            ),
+          ),
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                color: TorquePalette.surface,
+                shape: BoxShape.circle,
+                border: Border.all(color: TorquePalette.border),
+              ),
+              child: const Icon(
+                Icons.refresh,
+                size: 12,
+                color: TorquePalette.muted,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (onRetake == null) return thumb;
     return Semantics(
       button: true,
       label: t(TechnicianKeys.vehiclePhotoRetake),
       child: Tooltip(
         message: t(TechnicianKeys.vehiclePhotoRetake),
         child: InkWell(
-          key: const Key('vehicle-photo-retake'),
+          key: thumbKey,
           onTap: onRetake,
           borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
-          child: SizedBox(
-            width: 56,
-            height: 56,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(
-                        TorqueTokens.radiusField,
-                      ),
-                      border: Border.all(color: TorquePalette.border),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(
-                        TorqueTokens.radiusField,
-                      ),
-                      child: (bytes == null || bytes.isEmpty)
-                          ? const ColoredBox(
-                              color: TorquePalette.sunken,
-                              child: Icon(
-                                Icons.photo_camera_front_outlined,
-                                size: 22,
-                                color: TorquePalette.muted,
-                              ),
-                            )
-                          : Image.memory(
-                              Uint8List.fromList(bytes),
-                              fit: BoxFit.cover,
-                              gaplessPlayback: true,
-                            ),
-                    ),
-                  ),
-                ),
-                PositionedDirectional(
-                  end: 0,
-                  bottom: 0,
-                  child: Container(
-                    width: 18,
-                    height: 18,
-                    decoration: BoxDecoration(
-                      color: TorquePalette.surface,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: TorquePalette.border),
-                    ),
-                    child: const Icon(
-                      Icons.refresh,
-                      size: 12,
-                      color: TorquePalette.muted,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: thumb,
         ),
       ),
     );

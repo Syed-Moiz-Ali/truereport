@@ -3,6 +3,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+import 'job_facts_card.dart';
 import 'job_item_row.dart';
 import 'job_photo_gate.dart';
 import 'job_section_tile.dart';
@@ -154,6 +155,7 @@ class JobBoardBody extends StatelessWidget {
     required this.onPrimary,
     required this.onSectionTap,
     required this.onItemTap,
+    this.facts,
     super.key,
   });
 
@@ -170,6 +172,10 @@ class JobBoardBody extends StatelessWidget {
   final VoidCallback onPrimary;
   final ValueChanged<String> onSectionTap;
   final ValueChanged<ChecklistItem> onItemTap;
+
+  /// Tablet job-facts card data (shown under the sections grid at
+  /// >= 768px only; null hides it).
+  final JobFactsData? facts;
 
   @override
   Widget build(BuildContext context) {
@@ -267,6 +273,15 @@ class JobBoardBody extends StatelessWidget {
 
     final width = MediaQuery.sizeOf(context).width;
     final wide = !highScale && width >= TorqueTokens.bpExpanded;
+    // Tablet job-facts card under the sections grid (>= 768). Collapses
+    // to a single 60px row when vertical space is short so it never
+    // pushes the sections past the item pane's first screen.
+    final factsCard = (facts == null || width < TorqueTokens.bpTablet)
+        ? null
+        : JobFactsCard(
+            data: facts!,
+            compact: MediaQuery.sizeOf(context).height < 720,
+          );
 
     if (emptyChecklist) {
       return Column(
@@ -291,7 +306,14 @@ class JobBoardBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              children: [...banners, sectionsBlock],
+              children: [
+                ...banners,
+                sectionsBlock,
+                if (factsCard != null) ...[
+                  const SizedBox(height: TorqueTokens.s16),
+                  factsCard,
+                ],
+              ],
             ),
           ),
           SizedBox(width: desktop ? TorqueTokens.s32 : TorqueTokens.s24),
@@ -327,6 +349,10 @@ class JobBoardBody extends StatelessWidget {
       children: [
         ...banners,
         sectionsBlock,
+        if (factsCard != null) ...[
+          const SizedBox(height: TorqueTokens.s16),
+          factsCard,
+        ],
         const SizedBox(height: TorqueTokens.s24),
         itemsBlock,
       ],

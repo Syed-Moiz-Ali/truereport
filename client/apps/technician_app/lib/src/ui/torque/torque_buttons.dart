@@ -117,6 +117,11 @@ class _TorqueButtonState extends State<TorqueButton>
         ? fg.withValues(alpha: 0.75)
         : (disabled ? TorquePalette.muted : fg);
     final isPrimary = widget.variant == TorqueButtonVariant.primary;
+    // T3.1: primary/tonal labels wrap to 2 lines at high text scale
+    // instead of ellipsising; the button grows with the text.
+    final wrapLabel =
+        MediaQuery.textScalerOf(context).scale(1) > 1.3 &&
+        (isPrimary || widget.variant == TorqueButtonVariant.tonal);
 
     final labelWidget = Row(
       mainAxisSize: MainAxisSize.min,
@@ -129,7 +134,9 @@ class _TorqueButtonState extends State<TorqueButton>
           child: Text(
             widget.label,
             style: type.button.copyWith(color: effectiveFg),
-            maxLines: 1,
+            maxLines: wrapLabel ? 2 : 1,
+            overflow: wrapLabel ? TextOverflow.clip : null,
+            textAlign: wrapLabel ? TextAlign.center : null,
           ),
         ),
         if (widget.loading) ...[
@@ -155,8 +162,15 @@ class _TorqueButtonState extends State<TorqueButton>
         highlightColor: pressedFill?.withValues(alpha: 0.25),
         customBorder: const StadiumBorder(),
         child: Container(
-          height: TorqueTokens.controlHeight,
-          padding: const EdgeInsets.symmetric(horizontal: TorqueTokens.s20),
+          constraints: const BoxConstraints(
+            minHeight: TorqueTokens.controlHeight,
+          ),
+          padding: wrapLabel
+              ? const EdgeInsets.symmetric(
+                  horizontal: TorqueTokens.s20,
+                  vertical: TorqueTokens.s8,
+                )
+              : const EdgeInsets.symmetric(horizontal: TorqueTokens.s20),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             gradient: isPrimary && !disabled

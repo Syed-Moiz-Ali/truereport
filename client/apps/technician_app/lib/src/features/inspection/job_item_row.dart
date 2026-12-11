@@ -34,10 +34,12 @@ class JobBoardItem {
   final String safetyLabel;
 }
 
-/// Checklist item row on the shared [TorqueAgendaRow]: index leading
-/// column, result dot in the photo slot, title, result/safety secondary
-/// line, trailing result chip over chevron. Whole row tappable unless
-/// [onTap] is null (read-only boards).
+/// Checklist item row on the shared [TorqueAgendaRow] compact variant
+/// (T3.1 density): 40px leading column (index 24 + status dot 12, no
+/// image slot), 14/20 semibold title max 2 lines, trailing horizontal
+/// group [chip][chevron] in 72px. Untouched rows keep the hollow dot
+/// and the chevron alone. Whole row tappable unless [onTap] is null
+/// (read-only boards).
 class JobItemRow extends StatelessWidget {
   const JobItemRow({
     required this.item,
@@ -58,22 +60,18 @@ class JobItemRow extends StatelessWidget {
         ? item.statusLabel
         : (item.current ? nextLabel : null);
     return TorqueAgendaRow(
+      compact: true,
+      minHeight: 72,
       leadingLabel: '${item.index}',
-      image: SizedBox(
-        width: 52,
-        height: 52,
-        child: Center(
-          child: Container(
-            width: 12,
-            height: 12,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: item.hollow ? TorquePalette.transparent : item.dotColor,
-              border: item.hollow
-                  ? Border.all(color: item.dotColor, width: 2)
-                  : null,
-            ),
-          ),
+      image: Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: item.hollow ? TorquePalette.transparent : item.dotColor,
+          border: item.hollow
+              ? Border.all(color: item.dotColor, width: 2)
+              : null,
         ),
       ),
       title: item.title,
@@ -93,20 +91,21 @@ class JobItemRow extends StatelessWidget {
             ),
         ],
       ),
-      trailing: Column(
-        mainAxisSize: MainAxisSize.min,
+      trailing: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          if (chipLabel != null && chipLabel.isNotEmpty)
-            TorqueStatusChip(label: chipLabel, tone: item.chipTone),
-          if (onTap != null) ...[
-            if (chipLabel != null && chipLabel.isNotEmpty)
-              const SizedBox(height: TorqueTokens.s4),
+          if (chipLabel != null && chipLabel.isNotEmpty) ...[
+            Flexible(
+              child: TorqueStatusChip(label: chipLabel, tone: item.chipTone),
+            ),
+            if (onTap != null) const SizedBox(width: TorqueTokens.s4),
+          ],
+          if (onTap != null)
             const Icon(
               Icons.chevron_right,
               size: 20,
               color: TorquePalette.muted,
             ),
-          ],
         ],
       ),
       onTap: onTap,

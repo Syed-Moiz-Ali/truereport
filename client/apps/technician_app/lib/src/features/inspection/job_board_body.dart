@@ -6,6 +6,7 @@ import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+import 'job_format.dart';
 import 'job_header.dart';
 
 /// Frame scaffold shared by every job-board state (loading / error /
@@ -242,4 +243,77 @@ String? _commentSubtitle(Map<String, dynamic> comment) {
       created.toString().trim(),
   ];
   return parts.isEmpty ? null : parts.join(' · ');
+}
+
+/// Header Summary action (T3.1): 48px icon button with tooltip semantics
+/// below tablet / at high scale; text button at >= 768 otherwise.
+Widget jobSummaryAction({
+  required UiStrings t,
+  required bool iconOnly,
+  required VoidCallback onPressed,
+}) {
+  final label = t(TechnicianKeys.technicianJobSummary);
+  return iconOnly
+      ? TorqueIconButton(
+          key: const Key('job-board-summary-action'),
+          icon: Icons.summarize_outlined,
+          tooltip: label,
+          onPressed: onPressed,
+        )
+      : TorqueButton(
+          key: const Key('job-board-summary-action'),
+          label: label,
+          variant: TorqueButtonVariant.text,
+          onPressed: onPressed,
+        );
+}
+
+/// Primary action resolution (single source for the pinned bar and the
+/// wide inline button): read-only/all-answered -> summary; else open
+/// the section's next unanswered; else jump to the global first
+/// unanswered (selecting its section via [onJumpNext]).
+({String label, VoidCallback onPressed}) resolveJobPrimary({
+  required UiStrings t,
+  required bool isAr,
+  required bool readOnly,
+  required bool allAnswered,
+  required ChecklistItem? sectionNextUnanswered,
+  required ChecklistItem? firstUnanswered,
+  required VoidCallback onOpenSummary,
+  required ValueChanged<ChecklistItem> onOpenItem,
+  required VoidCallback onJumpNext,
+}) {
+  if (readOnly) {
+    return (
+      label: t(TechnicianKeys.technicianJobViewSummary),
+      onPressed: onOpenSummary,
+    );
+  }
+  if (allAnswered) {
+    return (
+      label: t(TechnicianKeys.technicianJobReviewSignOff),
+      onPressed: onOpenSummary,
+    );
+  }
+  if (sectionNextUnanswered != null) {
+    return (
+      label: t(TechnicianKeys.technicianJobOpenNextItem, {
+        'item': jobItemTitle(sectionNextUnanswered, isAr),
+      }),
+      onPressed: () => onOpenItem(sectionNextUnanswered),
+    );
+  }
+  if (firstUnanswered != null) {
+    return (
+      label: t(TechnicianKeys.technicianJobJumpNext),
+      onPressed: () {
+        onJumpNext();
+        onOpenItem(firstUnanswered);
+      },
+    );
+  }
+  return (
+    label: t(TechnicianKeys.technicianJobViewSummary),
+    onPressed: onOpenSummary,
+  );
 }

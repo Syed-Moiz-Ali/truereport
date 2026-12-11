@@ -16,6 +16,7 @@ class TorqueAgendaRow extends StatelessWidget {
     required this.trailing,
     this.onTap,
     this.minHeight = 88,
+    this.compact = false,
     super.key,
   });
 
@@ -37,31 +38,51 @@ class TorqueAgendaRow extends StatelessWidget {
   final VoidCallback? onTap;
   final double minHeight;
 
+  /// Dense variant (T3.1 job items): 40px leading column (24 label +
+  /// [image] dot, no photo slot), 14/20 semibold title, 8px vertical
+  /// padding. Bay agenda rows keep the standard anatomy.
+  final bool compact;
+
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
+    final leadingText = Text(
+      leadingLabel,
+      style: type.meta
+          .copyWith(color: TorquePalette.ink2, fontWeight: FontWeight.w600)
+          .tabular(),
+      maxLines: 1,
+    );
     final content = Container(
       constraints: BoxConstraints(minHeight: minHeight),
-      padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
+      padding: compact
+          ? const EdgeInsetsDirectional.fromSTEB(
+              TorqueTokens.s12,
+              TorqueTokens.s8,
+              TorqueTokens.s12,
+              TorqueTokens.s8,
+            )
+          : const EdgeInsetsDirectional.all(TorqueTokens.s12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
-            width: 56,
-            child: Text(
-              leadingLabel,
-              style: type.meta
-                  .copyWith(
-                    color: TorquePalette.ink2,
-                    fontWeight: FontWeight.w600,
-                  )
-                  .tabular(),
-              maxLines: 1,
+          if (compact) ...[
+            SizedBox(
+              width: 40,
+              child: Row(
+                children: [
+                  SizedBox(width: 24, child: leadingText),
+                  image,
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: TorqueTokens.s12),
-          image,
-          const SizedBox(width: TorqueTokens.s12),
+            const SizedBox(width: TorqueTokens.s12),
+          ] else ...[
+            SizedBox(width: 56, child: leadingText),
+            const SizedBox(width: TorqueTokens.s12),
+            image,
+            const SizedBox(width: TorqueTokens.s12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +91,9 @@ class TorqueAgendaRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: type.cardTitle.copyWith(height: 20 / 15),
+                  style: compact
+                      ? type.cardTitle.copyWith(fontSize: 14, height: 20 / 14)
+                      : type.cardTitle.copyWith(height: 20 / 15),
                   maxLines: 2,
                 ),
                 const SizedBox(height: TorqueTokens.s4),

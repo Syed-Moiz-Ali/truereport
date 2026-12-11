@@ -17,6 +17,7 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/assignment_invitation.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/features/inspection/job_item_row.dart';
+import 'package:technician_app/src/features/inspection/job_next_action.dart';
 import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
 import 'package:technician_app/src/inspection_models.dart';
@@ -59,6 +60,7 @@ const _enBundle = <String, String>{
   'technicianBayNext': 'NEXT',
   'technicianBayStartedAt': 'Started {time}',
   'technicianSafetyCritical': 'Safety critical',
+  'technicianScheduledAt': 'Scheduled',
   'jobsOpenJob': 'Open job',
   'technicianSignInOffline': "You're offline. Connect to sign in.",
   'genericError': 'Something went wrong.',
@@ -648,6 +650,124 @@ void main() {
     // Header progress agrees with the empty checklist (0/0, never stale).
     expect(find.text('0/0'), findsOneWidget);
     expect(find.byType(JobItemRow), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  // T3.1 A: pinned footer clearance — scrolled to the end, the last item
+  // row sits entirely above the footer's top edge (list bottom padding
+  // = footer height + 16).
+  testWidgets('last row clears the pinned footer when scrolled to end', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 700);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final checklist = _makeChecklist(answeredCount: 12);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    final footerRect = tester.getRect(find.byType(JobNextActionBar));
+    final lastRowRect = tester.getRect(find.byType(JobItemRow).last);
+    expect(lastRowRect.bottom, lessThanOrEqualTo(footerRect.top));
+    expect(footerRect.top - lastRowRect.bottom, greaterThanOrEqualTo(80));
+    expect(tester.takeException(), isNull);
+  });
+
+  // T3.1 B: dense item rows (72-80px) with the long-label fixture.
+  testWidgets('item rows are dense: 72-80 tall, title max 2 lines', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final checklist = _makeChecklist(answeredCount: 12);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    final firstRow = find.byType(JobItemRow).first;
+    final height = tester.getSize(firstRow).height;
+    expect(height, greaterThanOrEqualTo(72));
+    expect(height, lessThanOrEqualTo(80));
+
+    final title = tester.widget<Text>(
+      find.descendant(
+        of: firstRow,
+        matching: find.text('Engine oil level and condition'),
+      ),
+    );
+    expect(title.maxLines, 2);
+    expect(tester.takeException(), isNull);
+  });
+
+  // T3.1 C/D8: facts card at tablet widths; icon Summary below 768.
+  testWidgets('tablet shows facts card; phone hides it with icon Summary', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final checklist = _makeChecklist(answeredCount: 12);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('job-facts-card')), findsOneWidget);
+    expect(find.byKey(const Key('job-facts-photo')), findsOneWidget);
+    expect(find.text('Scheduled · 9:30'), findsOneWidget);
+    expect(find.text('12 of 30'), findsOneWidget);
+    // At >= 768 Summary is a text label.
+    expect(find.text('Summary'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('facts card collapses to 60px when height is short', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final checklist = _makeChecklist(answeredCount: 12);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    expect(tester.getSize(find.byKey(const Key('job-facts-card'))).height, 60);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('phone hides facts card and uses icon Summary', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final checklist = _makeChecklist(answeredCount: 12);
+    await tester.pumpWidget(_mount(checklist: checklist));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('job-facts-card')), findsNothing);
+    final action = find.byKey(const Key('job-board-summary-action'));
+    expect(find.byType(TorqueIconButton), findsWidgets);
+    expect(
+      find.descendant(of: action, matching: find.text('Summary')),
+      findsNothing,
+    );
+    expect(find.byTooltip('Summary'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

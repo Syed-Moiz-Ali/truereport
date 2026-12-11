@@ -89,6 +89,31 @@ void main() {
     expect(size.height, greaterThanOrEqualTo(48.0));
   });
 
+  testWidgets('primary wraps to 2 lines at 200% without ellipsis', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      SizedBox(
+        width: 200,
+        child: TorqueButton(
+          label: 'Open next · Engine idle quality',
+          expand: true,
+          onPressed: () {},
+        ),
+      ),
+      scale: 2.0,
+    );
+    expect(tester.takeException(), isNull);
+    final text = tester.widget<Text>(
+      find.text('Open next · Engine idle quality'),
+    );
+    expect(text.maxLines, 2);
+    expect(text.overflow, isNot(TextOverflow.ellipsis));
+    // Minimum height grows with the wrapped text (never clips).
+    expect(tester.getSize(find.byType(TorqueButton)).height, greaterThan(56));
+  });
+
   testWidgets('field renders label/hint and validates inline', (tester) async {
     final formKey = GlobalKey<FormState>();
     await _pump(

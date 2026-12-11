@@ -46,6 +46,7 @@ const _enBundle = <String, String>{
   'technicianBayNext': 'NEXT',
   'technicianBayStartedAt': 'Started {time}',
   'technicianSafetyCritical': 'Safety critical',
+  'technicianScheduledAt': 'Scheduled',
   'jobsOpenJob': 'Open job',
   'technicianSignInOffline': "You're offline. Connect to sign in.",
   'genericError': 'Something went wrong.',

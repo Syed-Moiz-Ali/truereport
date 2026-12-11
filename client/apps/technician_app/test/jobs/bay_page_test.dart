@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
+import 'package:technician_app/src/features/jobs/bay_job_tile.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
@@ -684,6 +685,50 @@ void main() {
     expect(find.textContaining('DXB-1234567'), findsWidgets);
     final row = tester.getSize(find.byKey(const Key('bay_agenda_job-long')));
     expect(row.height, greaterThanOrEqualTo(88.0));
+    expect(tester.takeException(), isNull);
+  });
+
+  // T3.1 A: bay scroll bottom inset (dock + strip + 16) keeps the last
+  // agenda row entirely above the shell footer's top edge.
+  testWidgets('agenda last row clears shell footer at scroll end', (
+    tester,
+  ) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+    await tester.pumpAndSettle();
+
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    const footerTop = 844 - TorqueTokens.dockHeight - 44;
+    final rowRect = tester.getRect(find.byKey(const Key('bay_agenda_job-3')));
+    expect(rowRect.bottom, lessThanOrEqualTo(footerTop));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('expanded done last row clears shell footer at scroll end', (
+    tester,
+  ) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Done today'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BayDoneRow), findsWidgets);
+
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    scrollable.position.jumpTo(scrollable.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+
+    const footerTop = 844 - TorqueTokens.dockHeight - 44;
+    final rowRect = tester.getRect(find.byType(BayDoneRow).last);
+    expect(rowRect.bottom, lessThanOrEqualTo(footerTop));
     expect(tester.takeException(), isNull);
   });
 }

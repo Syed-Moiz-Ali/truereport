@@ -33,6 +33,7 @@ class JobHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.torque.type;
     final width = MediaQuery.sizeOf(context).width;
+    final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     final hPad = width < TorqueTokens.bpMedium
         ? TorqueTokens.s16
         : TorqueTokens.s24;
@@ -69,17 +70,26 @@ class JobHeader extends StatelessWidget {
                           children: [
                             Text(
                               vehicle,
-                              style: type.section.copyWith(
-                                fontSize: 17,
-                                height: 22 / 17,
-                              ),
+                              // T3.1: title max 2 lines; shrinks to
+                              // 13/18 when it must at high text scale.
+                              style: highScale
+                                  ? type.meta.copyWith(
+                                      fontSize: 13,
+                                      height: 18 / 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: TorquePalette.ink,
+                                    )
+                                  : type.section.copyWith(
+                                      fontSize: 17,
+                                      height: 22 / 17,
+                                    ),
+                              maxLines: 2,
                             ),
                             const SizedBox(height: TorqueTokens.s4),
                             // At >130% scale the pill + meta stack so the
                             // plate never clips; otherwise one row with
                             // the meta ellipsising.
-                            if (MediaQuery.textScalerOf(context).scale(1) >
-                                1.3) ...[
+                            if (highScale) ...[
                               BayPlatePill(text: plate),
                               const SizedBox(height: TorqueTokens.s4),
                               Text(

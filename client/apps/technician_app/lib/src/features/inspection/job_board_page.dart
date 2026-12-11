@@ -12,6 +12,7 @@ import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'job_board_body.dart';
 import 'job_board_content.dart';
+import 'job_facts_card.dart';
 import 'job_format.dart';
 import 'job_item_row.dart';
 import 'job_next_action.dart';
@@ -35,6 +36,11 @@ class _TechnicianJobBoardPageState
     extends ConsumerState<TechnicianJobBoardPage> {
   String? _selectedCategoryCode;
   bool _photoPromptOpen = false;
+
+  /// Measured pinned-footer height (T3.1): the scroll list keeps
+  /// footer-height + 16 bottom padding so the last row is never covered.
+  final GlobalKey _footerKey = GlobalKey();
+  double _footerHeight = 0;
 
   Future<void> _openItem(ChecklistItem item) async {
     await context.push(
@@ -255,46 +261,30 @@ class _TechnicianJobBoardPageState
         .where((op) => op.jobId == widget.jobId && op.isPending)
         .length;
 
-    String primaryLabel;
-    VoidCallback onPrimary;
-    if (readOnly) {
-      primaryLabel = t(TechnicianKeys.technicianJobViewSummary);
-      onPrimary = _openSummary;
-    } else if (allAnswered) {
-      primaryLabel = t(TechnicianKeys.technicianJobReviewSignOff);
-      onPrimary = _openSummary;
-    } else if (sectionNextUnanswered != null) {
-      primaryLabel = t(TechnicianKeys.technicianJobOpenNextItem, {
-        'item': jobItemTitle(sectionNextUnanswered, isAr),
-      });
-      onPrimary = () => _openItem(sectionNextUnanswered!);
-    } else if (firstUnanswered != null) {
-      primaryLabel = t(TechnicianKeys.technicianJobJumpNext);
-      onPrimary = () {
-        setState(() => _selectedCategoryCode = firstUnanswered!.categoryCode);
-        _openItem(firstUnanswered!);
-      };
-    } else {
-      primaryLabel = t(TechnicianKeys.technicianJobViewSummary);
-      onPrimary = _openSummary;
-    }
+    final primary = resolveJobPrimary(
+      t: t,
+      isAr: isAr,
+      readOnly: readOnly,
+      allAnswered: allAnswered,
+      sectionNextUnanswered: sectionNextUnanswered,
+      firstUnanswered: firstUnanswered,
+      onOpenSummary: _openSummary,
+      onOpenItem: _openItem,
+      onJumpNext: () =>
+          setState(() => _selectedCategoryCode = firstUnanswered!.categoryCode),
+    );
+    final primaryLabel = primary.label;
+    final onPrimary = primary.onPressed;
 
     final photo = photoAsync.asData?.value;
     final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final summaryLabel = t(TechnicianKeys.technicianJobSummary);
-    final summaryAction = highScale
-        ? TorqueIconButton(
-            key: const Key('job-board-summary-action'),
-            icon: Icons.summarize_outlined,
-            tooltip: summaryLabel,
-            onPressed: _openSummary,
-          )
-        : TorqueButton(
-            key: const Key('job-board-summary-action'),
-            label: summaryLabel,
-            variant: TorqueButtonVariant.text,
-            onPressed: _openSummary,
-          );
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    // T3.1: icon-only Summary below tablet / at high scale; text at >= 768.
+    final summaryAction = jobSummaryAction(
+      t: t,
+      iconOnly: highScale || screenWidth < TorqueTokens.bpTablet,
+      onPressed: _openSummary,
+    );
 
     final banners = buildJobBoardBanners(
       context: context,
@@ -319,6 +309,28 @@ class _TechnicianJobBoardPageState
     final hPad = width < TorqueTokens.bpMedium
         ? TorqueTokens.s16
         : TorqueTokens.s24;
+
+    // Tablet job-facts card (T3.1): served fields only.
+    final facts = buildJobFactsData(
+      t: t,
+      job: job,
+      jobId: widget.jobId,
+      done: completedCount,
+      total: totalCount,
+      hasPhoto: photo != null,
+      readOnly: readOnly,
+      onOpenPhoto: () => setState(() => _photoPromptOpen = true),
+    );
+
+    // Measure the pinned footer so the list can reserve its height + 16.
+    if (showBottomBar) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final h = _footerKey.currentContext?.size?.height;
+        if (h != null && mounted && (h - _footerHeight).abs() > 0.5) {
+          setState(() => _footerHeight = h);
+        }
+      });
+    }
 
     return JobBoardFrameScaffold(
       vehicle: vehicle,
@@ -346,14 +358,18 @@ class _TechnicianJobBoardPageState
         ],
       ),
       bottomBar: showBottomBar
-          ? JobNextActionBar(label: primaryLabel, onPressed: onPrimary)
+          ? JobNextActionBar(
+              key: _footerKey,
+              label: primaryLabel,
+              onPressed: onPrimary,
+            )
           : null,
       body: SingleChildScrollView(
         padding: EdgeInsetsDirectional.fromSTEB(
           hPad,
           TorqueTokens.s16,
           hPad,
-          TorqueTokens.s24,
+          showBottomBar ? _footerHeight + TorqueTokens.s16 : TorqueTokens.s24,
         ),
         child: Center(
           child: ConstrainedBox(
@@ -373,6 +389,7 @@ class _TechnicianJobBoardPageState
               onSectionTap: (code) =>
                   setState(() => _selectedCategoryCode = code),
               onItemTap: (item) => _openItem(item),
+              facts: facts,
             ),
           ),
         ),
