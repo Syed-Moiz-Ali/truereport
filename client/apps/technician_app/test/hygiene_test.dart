@@ -52,8 +52,6 @@ void _checkRatchet(
 /// Files over the 400-line cap at T0 freeze (must only shrink).
 const Set<String> _oversizedAllowlist = <String>{
   'lib/src/features/inspection/evidence_upload_queue.dart',
-  'lib/src/features/review/summary_page.dart',
-  'lib/src/features/review/summary_view.dart',
   'lib/src/features/sync/conflict_view.dart',
   'lib/src/features/sync/sync_conflict_page.dart',
   'lib/src/features/sync/sync_view.dart',
@@ -69,10 +67,8 @@ const Set<String> _oversizedAllowlist = <String>{
 /// torque_palette.dart is the single hex source (T1); exempt from counts.
 const String _paletteFile = 'lib/src/ui/torque/torque_palette.dart';
 
-const Map<String, int> _rawHexAllowlist = <String, int>{
-  'lib/src/features/review/signature_screen.dart': 2,
-};
-const int _rawHexTotalAllowlist = 2;
+const Map<String, int> _rawHexAllowlist = <String, int>{};
+const int _rawHexTotalAllowlist = 0;
 
 const Map<String, int> _colorsAllowlist = <String, int>{};
 const int _colorsTotalAllowlist = 0;
@@ -103,11 +99,6 @@ const Set<String> _pitMigrationAllowlist = <String>{
   'lib/src/features/profile/inbox_view.dart',
   'lib/src/features/profile/profile_page.dart',
   'lib/src/features/profile/profile_view.dart',
-  'lib/src/features/review/completed_view.dart',
-  'lib/src/features/review/signature/signature_pad.dart',
-  'lib/src/features/review/signature_view.dart',
-  'lib/src/features/review/summary_view.dart',
-  'lib/src/features/review/technician_completed_page.dart',
   'lib/src/features/sync/conflict_view.dart',
   'lib/src/features/sync/sync_format.dart',
   'lib/src/features/sync/sync_screen.dart',

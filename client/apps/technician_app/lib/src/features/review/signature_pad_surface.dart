@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
-/// The signing sheet: a white sheet inside the signing card, a tonal baseline
-/// guide, a "Sign here" prompt that leaves on the first stroke, and Undo/Clear
-/// riding inside the pad at 44 px targets.
-///
-/// Strokes are raw pad offsets, so RTL mirroring moves only the tools — the
-/// ink itself is never transformed.
-class SignaturePad extends StatelessWidget {
-  const SignaturePad({
+/// The signing surface (T5): a white card with a guide line, a
+/// "Sign here" prompt that leaves on the first stroke, and Undo/Clear
+/// riding inside the pad at 48px targets. Strokes are raw pad offsets,
+/// so RTL mirroring moves only the tools — the ink is never
+/// transformed. The painter and the PNG export pipeline are the
+/// legacy ones, so the submitted payload is unchanged.
+class SignaturePadSurface extends StatelessWidget {
+  const SignaturePadSurface({
     required this.padKey,
     required this.strokes,
     required this.version,
@@ -25,8 +25,8 @@ class SignaturePad extends StatelessWidget {
   final GlobalKey padKey;
   final List<List<Offset>> strokes;
 
-  /// Bumps on every mutation: the stroke lists grow in place, so identity
-  /// and length checks can never see the growth.
+  /// Bumps on every mutation: the stroke lists grow in place, so
+  /// identity and length checks can never see the growth.
   final int version;
   final bool showPrompt;
   final ValueChanged<Offset> onStart;
@@ -38,12 +38,12 @@ class SignaturePad extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final pit = context.pit;
+    final type = context.torque.type;
     return Container(
       decoration: BoxDecoration(
-        color: pit.colors.surface,
-        borderRadius: BorderRadius.circular(pit.radius.control),
-        border: Border.all(color: pit.colors.border),
+        color: TorquePalette.card,
+        borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+        border: Border.all(color: TorquePalette.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -72,7 +72,7 @@ class SignaturePad extends StatelessWidget {
                       child: Container(
                         height: 2,
                         decoration: BoxDecoration(
-                          color: pit.colors.ink.withValues(alpha: 0.25),
+                          color: TorquePalette.ink.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -82,17 +82,17 @@ class SignaturePad extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.draw_outlined,
                               size: 22,
-                              color: pit.colors.ink2,
+                              color: TorquePalette.muted,
                             ),
-                            SizedBox(height: pit.space.s8),
+                            const SizedBox(height: TorqueTokens.s8),
                             Text(
                               t(TechnicianKeys.technicianSignHere),
-                              style: pit.type.bodySm.copyWith(
+                              style: type.bodySm.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: pit.colors.ink2,
+                                color: TorquePalette.muted,
                               ),
                             ),
                           ],
@@ -104,7 +104,7 @@ class SignaturePad extends StatelessWidget {
                           painter: SignaturePadPainter(
                             strokes: strokes,
                             version: version,
-                            color: pit.colors.ink,
+                            color: TorquePalette.ink,
                           ),
                         ),
                       ),
@@ -126,7 +126,7 @@ class SignaturePad extends StatelessWidget {
                   label: t(TechnicianKeys.technicianUndo),
                   onTap: onUndo,
                 ),
-                SizedBox(width: pit.space.s8),
+                const SizedBox(width: TorqueTokens.s8),
                 _PadTool(
                   buttonKey: const Key('signature-clear'),
                   icon: Icons.layers_clear_outlined,
@@ -142,7 +142,7 @@ class SignaturePad extends StatelessWidget {
   }
 }
 
-/// A 44 px pill tool living on the pad.
+/// A 48px pill tool living on the pad.
 class _PadTool extends StatelessWidget {
   const _PadTool({
     required this.buttonKey,
@@ -158,8 +158,9 @@ class _PadTool extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pit = context.pit;
+    final type = context.torque.type;
     final enabled = onTap != null;
+    final foreground = enabled ? TorquePalette.ink : TorquePalette.muted;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -168,28 +169,26 @@ class _PadTool extends StatelessWidget {
         key: buttonKey,
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-          padding: EdgeInsetsDirectional.symmetric(horizontal: pit.space.s12),
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: TorqueTokens.s12,
+          ),
           decoration: BoxDecoration(
-            color: pit.colors.surface.withValues(alpha: enabled ? 0.94 : 0.6),
-            borderRadius: BorderRadius.circular(pit.radius.plate),
-            border: Border.all(color: pit.colors.border),
+            color: TorquePalette.card.withValues(alpha: enabled ? 0.94 : 0.6),
+            borderRadius: BorderRadius.circular(TorqueTokens.radiusPill),
+            border: Border.all(color: TorquePalette.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(
-                icon,
-                size: 16,
-                color: enabled ? pit.colors.ink : pit.colors.ink3,
-              ),
-              SizedBox(width: pit.space.s4),
+              Icon(icon, size: 16, color: foreground),
+              const SizedBox(width: TorqueTokens.s4),
               Text(
                 label,
-                style: pit.type.meta.copyWith(
+                style: type.meta.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: enabled ? pit.colors.ink : pit.colors.ink3,
+                  color: foreground,
                 ),
               ),
             ],

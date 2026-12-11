@@ -3,17 +3,20 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:crypto/crypto.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
+import 'package:technician_app/src/features/jobs/bay_format.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
 import 'package:technician_app/src/features/jobs/queue/queue_model.dart';
-import 'package:technician_app/src/features/review/signature/signature_pad.dart';
-import 'package:technician_app/src/features/review/signature_view.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
+
+import 'signature_pad_surface.dart';
+import 'signature_page.dart';
+
 import 'package:uuid/uuid.dart';
 
 /// The customer's signature, captured on the device.
@@ -39,6 +42,10 @@ class _TechnicianSignaturePageState
   bool _submitting = false;
   String? _signatureFingerprint;
   String? _signatureKey;
+
+  /// The server-returned signature after a successful submit: the
+  /// page switches to the signed confirmation (no re-sign offered).
+  Signature? _submitted;
 
   bool _prefilledName = false;
   bool _nameBlurred = false;
@@ -142,12 +149,9 @@ class _TechnicianSignaturePageState
     final size = box.size;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = const Color(0xFFFFFFFF),
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = TorquePalette.card);
     final paint = Paint()
-      ..color = const Color(0xFF1A1B1F)
+      ..color = TorquePalette.ink
       ..strokeWidth = 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -210,7 +214,7 @@ class _TechnicianSignaturePageState
         _signatureFingerprint = fingerprint;
         _signatureKey = const Uuid().v7();
       }
-      await ref
+      final signature = await ref
           .read(technicianApiProvider)
           .submitSignature(
             widget.jobId,
@@ -229,11 +233,10 @@ class _TechnicianSignaturePageState
       if (!mounted) {
         return;
       }
-      showAppSnackBar(
-        context,
-        message: t(TechnicianKeys.technicianSignatureSuccess),
-      );
-      Navigator.of(context).pop();
+      setState(() {
+        _submitting = false;
+        _submitted = signature;
+      });
     } on Object {
       if (!mounted) {
         return;
@@ -264,15 +267,15 @@ class _TechnicianSignaturePageState
     final vehicle = job == null ? '' : queueVehicleLabel(job);
     final plate = (job?.vehiclePlate ?? '').trim();
 
-    return SignatureView(
-      topBarTitle: t(TechnicianKeys.technicianSignature),
+    final submitted = _submitted;
+    return SignaturePage(
+      title: t(TechnicianKeys.technicianSignature),
       backTooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onBack: _pop,
       vehicle: vehicle,
       plate: plate,
-      readOnly: readOnly,
-      cardTitle: t(TechnicianKeys.technicianSignatureTitle),
-      cardHint: t(TechnicianKeys.technicianSignatureHint),
+      signingTitle: t(TechnicianKeys.technicianSignatureTitle),
+      signingHint: t(TechnicianKeys.technicianSignatureHint),
       nameController: _name,
       nameFocus: _nameFocus,
       nameLabel: t(TechnicianKeys.technicianSignerName),
@@ -281,7 +284,7 @@ class _TechnicianSignaturePageState
       nameError: _nameError(t),
       onNameChanged: (_) => setState(() => _error = null),
       onNameSubmitted: (_) => FocusScope.of(context).unfocus(),
-      pad: SignaturePad(
+      pad: SignaturePadSurface(
         padKey: _padKey,
         strokes: _strokes,
         version: _paintVersion,
@@ -294,16 +297,42 @@ class _TechnicianSignaturePageState
       ),
       ready: _ready,
       requiredHelper: t(TechnicianKeys.technicianSignatureRequiredHelper),
-      primaryLabel: t(TechnicianKeys.technicianSaveSignature),
+      primaryLabel: t(TechnicianKeys.technicianConfirmSignature),
       onPrimary: _ready && !_submitting ? _submit : null,
-      secondaryLabel: t(TechnicianKeys.technicianBackToSummary),
-      onSecondary: _submitting ? null : _pop,
-      signedTitle: t(TechnicianKeys.technicianSigned),
-      existingSignerName: job?.customerName,
-      readOnlyBody: t(TechnicianKeys.technicianSignatureReadOnly),
-      submitting: _submitting && !readOnly,
       error: _error,
+      submitting: _submitting && !readOnly,
+      showSignedCard: submitted != null || readOnly,
+      submittedCard: submitted != null,
+      signedTitle: t(TechnicianKeys.technicianSigned),
+      signedName: submitted?.signerName ?? job?.customerName,
+      signedAtLabel: submitted == null
+          ? null
+          : _signedAtLabel(
+              Localizations.localeOf(context).languageCode,
+              submitted.signedAt,
+            ),
+      signedBody: submitted != null
+          ? t(TechnicianKeys.technicianSignatureSuccess)
+          : t(TechnicianKeys.technicianSignatureReadOnly),
+      backToSummaryLabel: t(TechnicianKeys.technicianBackToSummary),
     );
+  }
+
+  /// Humanized signed-at line from the served signature; an
+  /// unparseable served value is shown verbatim, never invented.
+  String? _signedAtLabel(String language, String? signedAt) {
+    final raw = (signedAt ?? '').trim();
+    if (raw.isEmpty) {
+      return null;
+    }
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) {
+      return raw;
+    }
+    final local = parsed.toLocal();
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${bayDateLabel(local, language)} · $hour:$minute';
   }
 
   void _pop() => Navigator.of(context).maybePop();

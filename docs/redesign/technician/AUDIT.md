@@ -286,3 +286,29 @@ model and render pipeline preserved (width formula restored after
 review: clamped proportional, ≈3px at phone sizes). Dark remains
 only inside the markup photo viewport (DESIGN.md item 12).
 QA-reviewer gate: REJECT → B1/B2/M1–M3 + minors fixed → PASS.
+
+## T5 addendum (Torque review flow: summary, signature, completed)
+
+Ratchets before → after T5 (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T4b | T5 |
+| --- | ---: | ---: |
+| Files > 400 lines (oversized allowlist) | 13 | **11** (`summary_page`/`summary_view` split or deleted) |
+| Features importing `pit_*` (migration allowlist) | 14 | **9** (all five review pit importers rebuilt Torque-only) |
+| Raw `Color(0x)` outside palette | 2 (signature export) | **0** (Torque palette) |
+| `Colors.*` / CircularProgressIndicator | 0 / 0 | unchanged |
+
+One shared `ScoreGradeBlock` now renders the served score/grade on
+summary and completed (legacy D4 gone; pinned by a cross-screen
+equivalence test). Completed renders the served status only —
+empty/unknown status shows the neutral "Status unavailable" chip,
+never an invented status (legacy D5). No signature GET exists, so
+completed's signature line is the served fact only (no
+`SIGNATURE_MISSING` blocker ⇒ "Signature captured"); signer name and
+time are not served to that screen and are not invented.
+`signoff_screen.dart` is retained as a pure re-export shim because
+the no-touch router imports it; `signature_screen.dart` remains the
+router-facing host (state + submit logic unchanged) over the new
+`signature_page`/`signature_pad_surface`/`signature_footer` split.
+Carry-over A1: the markup toolbar's lone red dot is now a static
+"Red" indicator label (signal red stays the only annotation colour).

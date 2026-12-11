@@ -99,6 +99,7 @@ class MarkupDock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final type = context.torque.type;
     final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
     final saveButton = TorqueButton(
@@ -174,23 +175,31 @@ class MarkupDock extends StatelessWidget {
                           ),
                         ],
                       ),
-                      // Single colour: signal red (T4b spec).
-                      Semantics(
-                        selected: true,
-                        label: t(TechnicianKeys.technicianMarkupColorRed),
-                        child: Container(
-                          key: const Key('markup-colour-red'),
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          child: Container(
-                            width: 24,
-                            height: 24,
-                            decoration: const BoxDecoration(
-                              color: TorquePalette.danger,
-                              shape: BoxShape.circle,
+                      // Single colour: static signal-red indicator (T4b A1).
+                      Container(
+                        key: const Key('markup-colour-red'),
+                        height: 44,
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: const BoxDecoration(
+                                color: TorquePalette.danger,
+                                shape: BoxShape.circle,
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: TorqueTokens.s8),
+                            Text(
+                              t(TechnicianKeys.technicianMarkupColorRed),
+                              style: type.meta.copyWith(
+                                color: TorquePalette.ink2,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

@@ -2,13 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:reference_data/reference_data.dart';
+import 'package:technician_app/src/features/inspection/item_form_services.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
 import 'package:technician_app/src/features/jobs/queue/queue_model.dart';
-import 'package:technician_app/src/features/review/summary_view.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
+import 'package:technician_app/src/reference_ui.dart';
 import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 import 'package:uuid/uuid.dart';
+
+import 'score_grade_block.dart';
+import 'summary_derived.dart';
+import 'summary_footer.dart';
+import 'summary_header.dart';
+import 'summary_evidence.dart';
+import 'summary_issues.dart';
+import 'summary_sections.dart';
+
+part 'summary_actions.dart';
 
 final technicianConflictsProvider = FutureProvider.autoDispose
     .family<List<SyncConflictRecord>, String>((ref, jobId) {
@@ -41,7 +54,7 @@ String? technicianBlockerRoute(String jobId, Blocker blocker) {
   return '/jobs/$jobId/items/${Uri.encodeComponent(itemCode)}';
 }
 
-/// Pit Lane sign-off gate for `/jobs/:id/summary`.
+/// Torque sign-off gate for `/jobs/:id/summary` (T5).
 class TechnicianSummaryPage extends ConsumerStatefulWidget {
   const TechnicianSummaryPage({required this.jobId, super.key});
 
@@ -57,6 +70,26 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
   final _completionKey = const Uuid().v7();
   String? _error;
   List<Blocker> _completeBlockers = const [];
+
+  /// setState bridge for the actions extension (part file).
+  void _setSummaryState(VoidCallback fn) => setState(fn);
+
+  Widget _frame({
+    required Widget header,
+    required Widget body,
+    Widget? footer,
+  }) {
+    return Scaffold(
+      backgroundColor: TorquePalette.canvas,
+      body: Column(
+        children: [
+          header,
+          Expanded(child: body),
+          ?footer,
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,82 +108,63 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
         ?.value;
     final online = ref.watch(connectivityProvider).value ?? true;
     final readOnly = job == null ? true : verbFor(job) == QueueVerb.view;
+    final resultRecords = ref.watch(enumsProvider('result')).asData?.value;
+    final jobStatuses = ref.watch(statusesProvider('job')).asData?.value;
 
     final vehicle = job == null ? '' : queueVehicleLabel(job);
     final plate = (job?.vehiclePlate ?? '').trim();
     final reference = (job?.reference ?? '').trim();
-    final backTooltip = MaterialLocalizations.of(context).backButtonTooltip;
+    final customer = (job?.customerName ?? '').trim();
+    final meta = [
+      reference.isEmpty ? null : reference,
+      customer.isEmpty ? null : customer,
+    ].whereType<String>().join(' · ');
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     void onBack() => Navigator.of(context).maybePop();
+    final header = SummaryHeader(
+      vehicle: vehicle,
+      plate: plate,
+      meta: meta,
+      leading: TorqueIconButton(
+        key: const Key('summary-back'),
+        icon: rtl ? Icons.arrow_forward : Icons.arrow_back,
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: onBack,
+      ),
+    );
 
     return summaryAsync.when(
-      loading: () => SummaryView(
-        title: t(TechnicianKeys.technicianJobSummary),
-        backTooltip: backTooltip,
-        onBack: onBack,
-        loading: true,
-        onRetryLoad: () =>
-            ref.invalidate(technicianSummaryProvider(widget.jobId)),
-        retryLabel: t(TechnicianKeys.retryAction),
-        errorTitle: t(TechnicianKeys.error),
-        errorBody: t(TechnicianKeys.genericError),
-        vehicle: vehicle,
-        plate: plate,
-        reference: reference,
-        draftScoreLabel: t(TechnicianKeys.technicianSummaryDraftScore),
-        score: null,
-        gradeLabel: t(TechnicianKeys.technicianSummaryNotGraded),
-        safetyCapApplied: false,
-        safetyCapLabel: t(TechnicianKeys.technicianSummarySafetyCap),
-        safetyCapReason: null,
-        itemsAssessed: 0,
-        itemsTotal: 0,
-        itemsProgressLabel: '',
-        blockersTitle: '',
-        blockers: const [],
-        fixLabel: t(TechnicianKeys.technicianSummaryFix),
-        warningsTitle: '',
-        warnings: const [],
-        conflictsCount: 0,
-        conflictMessage: '',
-        readyMessage: '',
-        receiptEntries: const [],
-        primaryLabel: t(TechnicianKeys.commonBack),
-        onPrimary: onBack,
+      loading: () => _frame(
+        header: header,
+        body: const SingleChildScrollView(
+          padding: EdgeInsets.all(TorqueTokens.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TorqueSkeleton(height: 150),
+              SizedBox(height: TorqueTokens.s16),
+              TorqueSkeleton(height: 64),
+              SizedBox(height: TorqueTokens.s8),
+              TorqueSkeleton(height: 64),
+              SizedBox(height: TorqueTokens.s8),
+              TorqueSkeleton(height: 64),
+            ],
+          ),
+        ),
       ),
-      error: (error, _) => SummaryView(
-        title: t(TechnicianKeys.technicianJobSummary),
-        backTooltip: backTooltip,
-        onBack: onBack,
-        loading: false,
-        hasLoadError: true,
-        onRetryLoad: () =>
-            ref.invalidate(technicianSummaryProvider(widget.jobId)),
-        retryLabel: t(TechnicianKeys.retryAction),
-        errorTitle: t(TechnicianKeys.error),
-        errorBody: t(TechnicianKeys.genericError),
-        vehicle: vehicle,
-        plate: plate,
-        reference: reference,
-        draftScoreLabel: t(TechnicianKeys.technicianSummaryDraftScore),
-        score: null,
-        gradeLabel: t(TechnicianKeys.technicianSummaryNotGraded),
-        safetyCapApplied: false,
-        safetyCapLabel: t(TechnicianKeys.technicianSummarySafetyCap),
-        safetyCapReason: null,
-        itemsAssessed: 0,
-        itemsTotal: 0,
-        itemsProgressLabel: '',
-        blockersTitle: '',
-        blockers: const [],
-        fixLabel: t(TechnicianKeys.technicianSummaryFix),
-        warningsTitle: '',
-        warnings: const [],
-        conflictsCount: 0,
-        conflictMessage: '',
-        readyMessage: '',
-        receiptEntries: const [],
-        primaryLabel: t(TechnicianKeys.commonBack),
-        onPrimary: onBack,
+      error: (error, _) => _frame(
+        header: header,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: TorqueError(
+              message: t(TechnicianKeys.genericError),
+              retryLabel: t(TechnicianKeys.retryAction),
+              onRetry: () =>
+                  ref.invalidate(technicianSummaryProvider(widget.jobId)),
+            ),
+          ),
+        ),
       ),
       data: (summary) {
         final review = reviewAsync.asData?.value;
@@ -189,324 +203,197 @@ class _TechnicianSummaryPageState extends ConsumerState<TechnicianSummaryPage> {
                 (blocker.itemCode == null || blocker.itemCode!.isEmpty))
               blocker,
         ];
-        final ordered = <Blocker>[
-          ...inspectBlockers,
-          if (conflicts.isEmpty) ...syncRows,
-        ];
-        if (signature != null) {
-          ordered.add(signature);
-        }
-        final hasSyncIssue = conflicts.isNotEmpty || syncRows.isNotEmpty;
 
-        final String primaryLabel;
-        final VoidCallback? primaryAction;
-        if (readOnly) {
-          primaryLabel = t(TechnicianKeys.commonBack);
-          primaryAction = onBack;
-        } else if (canComplete) {
-          primaryLabel = t(TechnicianKeys.technicianSummaryComplete);
-          primaryAction = _complete;
-        } else if (inspectBlockers.isNotEmpty) {
-          primaryLabel = inspectBlockers.length == 1
-              ? t(TechnicianKeys.technicianSummaryFixOneItem)
-              : t(TechnicianKeys.technicianSummaryFixItems, {
-                  'count': inspectBlockers.length,
-                });
-          primaryAction = () => _openBlocker(inspectBlockers.first);
-        } else if (hasSyncIssue) {
-          primaryLabel = t(TechnicianKeys.technicianSummaryResolveConflict);
-          primaryAction = () => _openSync(conflicts);
-        } else if (signature != null) {
-          primaryLabel = t(TechnicianKeys.technicianSummaryAddSignature);
-          primaryAction = _openSignature;
-        } else {
-          primaryLabel = t(TechnicianKeys.technicianSummaryComplete);
-          primaryAction = null;
-        }
-
-        final gradeCode = (summary.gradeCode ?? '').trim();
-        final gradeText = gradeCode.isEmpty
-            ? t(TechnicianKeys.technicianSummaryNotGraded)
-            : '${t(TechnicianKeys.technicianSummaryGrade)} $gradeCode';
+        final servedStatus = summary.status.trim();
+        final reason = summaryReasonOf(
+          canComplete: canComplete,
+          readOnly: readOnly,
+          inspectBlockers: inspectBlockers,
+          syncRows: syncRows,
+          conflicts: conflicts,
+          signature: signature,
+          language: language,
+          conflictNote: t(TechnicianKeys.technicianSummaryConflictNote, {
+            'count': conflicts.length,
+          }),
+          readOnlyStatusLabel: servedStatus.isEmpty
+              ? null
+              : referenceStatusCodeLabel(jobStatuses, servedStatus, strings: t),
+        );
+        final blockerReason = reason.message;
+        final VoidCallback? blockerReasonTap = readOnly
+            ? null
+            : switch (reason.kind) {
+                SummaryReasonKind.inspectBlocker => _openFor(
+                  inspectBlockers.first,
+                ),
+                SummaryReasonKind.conflictList => () => _openSync(conflicts),
+                SummaryReasonKind.syncBlocker => _openFor(syncRows.first),
+                SummaryReasonKind.signature => _openSignature,
+                SummaryReasonKind.none ||
+                SummaryReasonKind.servedStatus => null,
+              };
 
         final itemTitles = <String, String>{
           if (checklist != null)
             for (final item in checklist.items)
               item.itemCode: item.labelFor(language),
         };
-
-        String? subtitleFor(Blocker entry) {
-          final code = entry.itemCode;
-          if (code == null || code.isEmpty) {
-            return null;
+        final resultLabels = <String, String>{};
+        if (resultRecords != null) {
+          for (final record in resultRecords) {
+            final label = record.labelKey.isEmpty
+                ? ''
+                : t.raw(record.labelKey).trim();
+            if (label.isNotEmpty) {
+              resultLabels[record.code] = label;
+            }
           }
-          final label = itemTitles[code];
-          if (label == null || label.trim().isEmpty) {
-            return null;
-          }
-          return label;
         }
+        final sections = checklist == null
+            ? const <SummarySectionData>[]
+            : summarySectionsOf(checklist);
+        final issues = checklist == null
+            ? const <SummaryIssueData>[]
+            : summaryIssuesOf(checklist.items);
+        final evidence = checklist == null
+            ? const <Evidence>[]
+            : allEvidenceOf(checklist.items);
+        final showEmpty = checklist == null
+            ? summary.itemsTotal == 0
+            : checklist.items.isEmpty;
+        final width = MediaQuery.sizeOf(context).width;
+        final hPad = width < TorqueTokens.bpMedium
+            ? TorqueTokens.s16
+            : TorqueTokens.s24;
 
-        final warningsTitle = warnings.isEmpty
-            ? ''
-            : '${t(TechnicianKeys.technicianWarningsTitle)} · ${warnings.length}';
-
-        final receiptEntries = <SummaryReceiptEntry>[
-          if (reference.isNotEmpty)
-            SummaryReceiptEntry(
-              label: t(TechnicianKeys.technicianSummaryJobReference),
-              value: reference,
-              ltr: true,
+        return _frame(
+          header: header,
+          body: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              hPad,
+              TorqueTokens.s16,
+              hPad,
+              TorqueTokens.s24,
             ),
-          if (vehicle.isNotEmpty)
-            SummaryReceiptEntry(
-              label: t(TechnicianKeys.technicianSummaryVehicle),
-              value: vehicle,
-              ltr: true,
-            ),
-          if (plate.isNotEmpty)
-            SummaryReceiptEntry(
-              label: t(TechnicianKeys.technicianSummaryPlate),
-              value: plate,
-              ltr: true,
-            ),
-          SummaryReceiptEntry(
-            label: t(TechnicianKeys.technicianSummaryItems),
-            value: t(TechnicianKeys.technicianItemsAssessed, {
-              'done': summary.itemsAssessed,
-              'total': summary.itemsTotal,
-            }),
-          ),
-          SummaryReceiptEntry(
-            label: t(TechnicianKeys.technicianSummaryDraftScore),
-            value: summary.score != null ? '${summary.score}' : '—',
-            ltr: true,
-          ),
-          SummaryReceiptEntry(
-            label: t(TechnicianKeys.technicianSummaryGrade),
-            value: gradeCode.isEmpty
-                ? t(TechnicianKeys.technicianSummaryNotGraded)
-                : gradeCode,
-          ),
-        ];
-
-        return SummaryView(
-          title: t(TechnicianKeys.technicianJobSummary),
-          backTooltip: backTooltip,
-          onBack: onBack,
-          loading: false,
-          onRetryLoad: () =>
-              ref.invalidate(technicianSummaryProvider(widget.jobId)),
-          retryLabel: t(TechnicianKeys.retryAction),
-          errorTitle: t(TechnicianKeys.error),
-          errorBody: t(TechnicianKeys.genericError),
-          vehicle: vehicle,
-          plate: plate,
-          reference: reference,
-          draftScoreLabel: t(TechnicianKeys.technicianSummaryDraftScore),
-          score: summary.score,
-          gradeLabel: gradeText,
-          safetyCapApplied: summary.safetyCapApplied,
-          safetyCapLabel: t(TechnicianKeys.technicianSummarySafetyCap),
-          safetyCapReason: summary.safetyCapReason,
-          itemsAssessed: summary.itemsAssessed,
-          itemsTotal: summary.itemsTotal,
-          itemsProgressLabel: t(TechnicianKeys.technicianQueueItems, {
-            'done': summary.itemsAssessed,
-            'total': summary.itemsTotal,
-          }),
-          blockersTitle: t(TechnicianKeys.technicianBlockersToResolve, {
-            'count': ordered.length,
-          }),
-          blockers: [
-            for (final blocker in ordered)
-              SummaryBlockerItem(
-                kind: _kindFor(blocker, signature),
-                title: blocker.messageFor(language),
-                subtitle: subtitleFor(blocker),
-                onTap: readOnly ? null : _openFor(blocker),
+            child: Center(
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: SummaryHeader.maxWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!online) ...[
+                      TorqueBanner(
+                        key: const Key('summary-offline-banner'),
+                        message: t(TechnicianKeys.offlineBanner),
+                        tone: TorqueBannerTone.signal,
+                      ),
+                      const SizedBox(height: TorqueTokens.s12),
+                    ],
+                    ScoreGradeBlock(
+                      key: const Key('summary-score-hero'),
+                      score: summary.score,
+                      gradeCode: summary.gradeCode,
+                      label: t(TechnicianKeys.technicianSummaryGrade),
+                      notGradedLabel: t(
+                        TechnicianKeys.technicianSummaryNotGraded,
+                      ),
+                    ),
+                    const SizedBox(height: TorqueTokens.s12),
+                    TorqueProgress(
+                      value: summary.itemsTotal == 0
+                          ? 0
+                          : summary.itemsAssessed / summary.itemsTotal,
+                      segments: true,
+                      done: summary.isComplete,
+                    ),
+                    const SizedBox(height: TorqueTokens.s8),
+                    ScoreItemsLine(
+                      label: t(TechnicianKeys.technicianItemsAssessed, {
+                        'done': summary.itemsAssessed,
+                        'total': summary.itemsTotal,
+                      }),
+                    ),
+                    if (summary.safetyCapApplied) ...[
+                      const SizedBox(height: TorqueTokens.s12),
+                      Wrap(
+                        spacing: TorqueTokens.s8,
+                        runSpacing: TorqueTokens.s4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          TorquePill(
+                            key: const Key('summary-safety-cap'),
+                            label: t(TechnicianKeys.technicianSummarySafetyCap),
+                            tone: TorquePillTone.signal,
+                          ),
+                          if ((summary.safetyCapReason ?? '').trim().isNotEmpty)
+                            Text(
+                              summary.safetyCapReason!.trim(),
+                              style: context.torque.type.meta.copyWith(
+                                color: TorquePalette.muted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ],
+                    const SizedBox(height: TorqueTokens.s24),
+                    if (showEmpty)
+                      TorqueEmpty(
+                        title: t(TechnicianKeys.technicianSummaryEmpty),
+                        icon: Icons.assignment_outlined,
+                      )
+                    else ...[
+                      if (sections.isNotEmpty) ...[
+                        SummarySections(
+                          sections: sections,
+                          language: language,
+                          readOnly: readOnly,
+                          resultLabels: resultLabels,
+                          onOpenItem: _openItem,
+                        ),
+                        const SizedBox(height: TorqueTokens.s12),
+                      ],
+                      SummaryIssues(
+                        issues: issues,
+                        warnings: warnings,
+                        itemTitles: itemTitles,
+                        language: language,
+                        readOnly: readOnly,
+                        onOpenItem: _openItem,
+                      ),
+                      if (issues.isNotEmpty || warnings.isNotEmpty)
+                        const SizedBox(height: TorqueTokens.s24),
+                      if (evidence.isNotEmpty)
+                        SummaryEvidenceSection(
+                          total: evidence.length,
+                          onViewAll: () => showSummaryEvidenceList(
+                            context,
+                            evidence: evidence,
+                            itemTitles: itemTitles,
+                            loadBytes: (item) => evidenceBytesFor(ref, item),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
               ),
-          ],
-          fixLabel: t(TechnicianKeys.technicianSummaryFix),
-          warningsTitle: warningsTitle,
-          warnings: [
-            for (final warning in warnings)
-              SummaryWarningItem(
-                title: warning.messageFor(language),
-                subtitle: subtitleFor(warning),
-              ),
-          ],
-          conflictsCount: conflicts.length,
-          conflictMessage: t(TechnicianKeys.technicianSummaryConflictNote, {
-            'count': conflicts.length,
-          }),
-          readyMessage: t(TechnicianKeys.technicianSummaryReady, {
-            'total': summary.itemsTotal,
-          }),
-          receiptEntries: receiptEntries,
-          primaryLabel: primaryLabel,
-          onPrimary: primaryAction,
-          completing: _completing && !readOnly,
-          readOnly: readOnly,
-          offlineMessage: online ? null : t(TechnicianKeys.offlineBanner),
-          actionError: _error,
+            ),
+          ),
+          footer: SummaryFooter(
+            primaryLabel: t(TechnicianKeys.technicianSignOff),
+            onPrimary: canComplete ? _complete : null,
+            completing: _completing && !readOnly,
+            actionError: _error,
+            blockerReason: blockerReason,
+            onBlockerReasonTap: blockerReasonTap,
+            openBoardLabel: t(TechnicianKeys.technicianOpenBoard),
+            onOpenBoard: () => context.go('/jobs'),
+          ),
         );
       },
     );
-  }
-
-  SummaryBlockerKind _kindFor(Blocker blocker, Blocker? signature) {
-    if (identical(blocker, signature)) {
-      return SummaryBlockerKind.signature;
-    }
-    if (_isSync(blocker)) {
-      return SummaryBlockerKind.conflict;
-    }
-    return SummaryBlockerKind.item;
-  }
-
-  VoidCallback? _openFor(Blocker blocker) {
-    if (technicianBlockerRoute(widget.jobId, blocker) == null) {
-      return null;
-    }
-    return () => _openBlocker(blocker);
-  }
-
-  bool _isSignature(Blocker blocker) => blocker.code == 'SIGNATURE_MISSING';
-
-  bool _isSync(Blocker blocker) => blocker.code == 'SYNC_CONFLICT';
-
-  Blocker? _signatureBlocker(List<Blocker> blockers) {
-    for (final blocker in blockers) {
-      if (_isSignature(blocker)) {
-        return blocker;
-      }
-    }
-    return null;
-  }
-
-  Future<void> _openSync(List<SyncConflictRecord> conflicts) async {
-    final conflictId = conflicts.firstOrNull?.id.trim() ?? '';
-    final route = conflictId.isNotEmpty
-        ? '/sync/conflicts/${Uri.encodeComponent(conflictId)}'
-        : '/sync';
-    await context.push(route);
-    if (!mounted) return;
-    ref.invalidate(technicianConflictsProvider(widget.jobId));
-    ref.invalidate(technicianChecklistProvider(widget.jobId));
-    ref.invalidate(technicianSummaryProvider(widget.jobId));
-    ref.invalidate(technicianReviewProvider(widget.jobId));
-  }
-
-  Future<void> _openSignature() async {
-    await context.push('/jobs/${widget.jobId}/signature');
-    if (!mounted) return;
-    ref.invalidate(technicianSummaryProvider(widget.jobId));
-    ref.invalidate(technicianReviewProvider(widget.jobId));
-  }
-
-  List<Blocker> _merge(List<Blocker> a, List<Blocker> b, List<Blocker> c) {
-    final seen = <String>{};
-    final merged = <Blocker>[];
-    for (final blocker in [...a, ...b, ...c]) {
-      final key = switch (blocker.code) {
-        'SIGNATURE_MISSING' || 'SYNC_CONFLICT' => blocker.code,
-        _ => '${blocker.code}|${blocker.itemCode}',
-      };
-      if (seen.add(key)) {
-        merged.add(blocker);
-      }
-    }
-    return merged;
-  }
-
-  Future<void> _openBlocker(Blocker blocker) async {
-    final route = technicianBlockerRoute(widget.jobId, blocker);
-    if (route == null) {
-      return;
-    }
-    await context.push(route);
-    if (!mounted) {
-      return;
-    }
-    ref.invalidate(technicianSummaryProvider(widget.jobId));
-    ref.invalidate(technicianReviewProvider(widget.jobId));
-    ref.invalidate(technicianChecklistProvider(widget.jobId));
-  }
-
-  Future<void> _complete() async {
-    if (_completing) return;
-    final t = UiStrings.of(context);
-    setState(() {
-      _completing = true;
-      _error = null;
-    });
-    try {
-      final fresh = await ref.read(technicianApiProvider).summary(widget.jobId);
-      if (!mounted) {
-        return;
-      }
-      if (fresh.blockers.isNotEmpty) {
-        setState(() {
-          _completing = false;
-          _completeBlockers = fresh.blockers;
-          _error = t(TechnicianKeys.technicianCompleteBlocked);
-        });
-        return;
-      }
-      final request = CompleteRequest(
-        clientRevision: DateTime.now().millisecondsSinceEpoch,
-      );
-      final result = await ref
-          .read(technicianApiProvider)
-          .completeJob(
-            widget.jobId,
-            request,
-            idempotencyKey: _completionKey,
-          );
-      if (!mounted) {
-        return;
-      }
-      if (result.blockers.isNotEmpty) {
-        setState(() {
-          _completing = false;
-          _completeBlockers = result.blockers;
-          _error = t(TechnicianKeys.technicianCompleteBlocked);
-        });
-        return;
-      }
-      ref.invalidate(technicianSummaryProvider(widget.jobId));
-      ref.invalidate(technicianReviewProvider(widget.jobId));
-      ref.invalidate(technicianJobSummaryProvider(widget.jobId));
-      ref.invalidate(technicianJobPageProvider);
-      setState(() => _completing = false);
-      context.go('/jobs/${widget.jobId}/completed');
-    } on Object catch (error) {
-      if (!mounted) {
-        return;
-      }
-      final fields = ApiFieldError.fromFailure(error);
-      if (fields.isNotEmpty) {
-        setState(() {
-          _completing = false;
-          _completeBlockers = fields
-              .map(
-                (value) => Blocker(
-                  code: value.code,
-                  itemCode: value.field == value.code ? null : value.field,
-                  messageEn: value.messageEn,
-                  messageAr: value.messageAr,
-                ),
-              )
-              .toList(growable: false);
-          _error = t(TechnicianKeys.technicianCompleteBlocked);
-        });
-        return;
-      }
-      setState(() {
-        _completing = false;
-        _error = t(TechnicianKeys.commonActionFailed);
-      });
-    }
   }
 }

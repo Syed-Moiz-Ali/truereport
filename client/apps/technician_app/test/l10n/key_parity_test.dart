@@ -571,7 +571,6 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
         'technicianEvidenceStateCapturing',
         'technicianEvidenceStateQueued',
         'technicianItemsAssessed',
-        'technicianQueueItems',
         'technicianQueued',
         'technicianSyncOffline',
         'technicianUndo',
@@ -592,6 +591,8 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
       },
       'fr': <String>{
         'jobsNotificationsTab',
+        'technicianIssuePhotoCountMany',
+        'technicianIssuePhotoCountOne',
         'technicianMarkupRectangle',
         'technicianSegmentAction',
         'technicianSegmentCause',

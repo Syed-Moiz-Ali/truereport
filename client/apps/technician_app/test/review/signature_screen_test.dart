@@ -1,4 +1,4 @@
-/// Widget contract for the Pit Lane signature screen.
+/// Widget contract for the Torque signature screen (T5).
 library;
 
 import 'dart:convert';
@@ -9,9 +9,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/review/signature/signature_pad.dart';
+import 'package:technician_app/src/features/review/signature_pad_surface.dart';
+import 'package:technician_app/src/features/review/signature_page.dart';
 import 'package:technician_app/src/features/review/signature_screen.dart';
-import 'package:technician_app/src/features/review/signature_view.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -32,6 +32,7 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianSignatureRequiredHelper': 'Type the name and sign to save.',
   'technicianSignatureRequired': 'Name and signature are required.',
   'technicianSaveSignature': 'Save signature',
+  'technicianConfirmSignature': 'Confirm signature',
   'technicianBackToSummary': 'Back to summary',
   'technicianSigned': 'Signed',
   'technicianSignatureReadOnly': 'Signature already recorded.',
@@ -100,14 +101,40 @@ Widget _mount({
       supportedLocales: const [Locale('en'), Locale('ar')],
       navigatorObservers: [?observer],
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(textScale),
-        ),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
         child: child!,
       ),
-      home: const TechnicianSignaturePage(jobId: 'job-1001'),
+      home: const _PushSignatureHome(),
     ),
   );
+}
+
+/// Pushes the signature page onto a dummy root so back-pop is real
+/// (the production router always pushes this page).
+class _PushSignatureHome extends StatefulWidget {
+  const _PushSignatureHome();
+
+  @override
+  State<_PushSignatureHome> createState() => _PushSignatureHomeState();
+}
+
+class _PushSignatureHomeState extends State<_PushSignatureHome> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const TechnicianSignaturePage(jobId: 'job-1001'),
+        ),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
 }
 
 class _PopObserver extends NavigatorObserver {
@@ -120,7 +147,7 @@ class _PopObserver extends NavigatorObserver {
 }
 
 Future<void> _drawStroke(WidgetTester tester) async {
-  final pad = find.byType(SignaturePad);
+  final pad = find.byType(SignaturePadSurface);
   final center = tester.getCenter(pad);
   await tester.dragFrom(center - const Offset(40, 0), const Offset(80, 12));
   await tester.pumpAndSettle();
@@ -141,10 +168,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(const Key('signature-required-helper')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('signature-required-helper')), findsOneWidget);
     expect(find.text('Type the name and sign to save.'), findsOneWidget);
 
     // Focus then blur empty name field -> inline error.
@@ -154,15 +178,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Enter the customer name.'), findsOneWidget);
 
-    // Save button is disabled until both name and stroke exist.
+    // Confirm stays disabled until both name and stroke exist.
     final saveBtn = find.byKey(const Key('signature-save'));
-    await tester.ensureVisible(saveBtn);
     await tester.tap(saveBtn);
     await tester.pump();
     expect(api.submitCalls, 0);
   });
 
-  testWidgets('undo and clear order with >= 44 targets', (tester) async {
+  testWidgets('undo and clear order with >= 48 targets', (tester) async {
     final api = _FakeSignatureApi();
     await tester.pumpWidget(_mount(api: api));
     await tester.pumpAndSettle();
@@ -171,9 +194,9 @@ void main() {
     final clear = find.byKey(const Key('signature-clear'));
     final back = find.byKey(const Key('signature-back'));
     final save = find.byKey(const Key('signature-save'));
-    expect(tester.getSize(undo).height, greaterThanOrEqualTo(44));
-    expect(tester.getSize(clear).height, greaterThanOrEqualTo(44));
-    expect(tester.getSize(back).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(undo).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(clear).height, greaterThanOrEqualTo(48));
+    expect(tester.getSize(back).height, greaterThanOrEqualTo(48));
     expect(tester.getSize(save).height, greaterThanOrEqualTo(56));
 
     await _drawStroke(tester);
@@ -189,7 +212,7 @@ void main() {
     expect(find.text('Sign here'), findsOneWidget);
   });
 
-  testWidgets('draw and save submits payload, hash key, and pops', (
+  testWidgets('draw and save submits legacy payload, hash key, shows signed', (
     tester,
   ) async {
     final api = _FakeSignatureApi();
@@ -211,7 +234,6 @@ void main() {
     expect(find.byKey(const Key('signature-required-helper')), findsNothing);
 
     final saveBtn = find.byKey(const Key('signature-save'));
-    await tester.ensureVisible(saveBtn);
     await tester.tap(saveBtn);
     await tester.pump();
     await tester.runAsync(
@@ -219,6 +241,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Payload identical to legacy: trimmed signer, DRAWN, PNG,
+    // device id, base64 PNG bytes, fingerprint-stable idempotency.
     expect(api.submitCalls, 1);
     expect(api.lastRequest!.signerName, 'Samir Haddad');
     expect(api.lastRequest!.method, 'DRAWN');
@@ -226,10 +250,23 @@ void main() {
     expect(api.lastRequest!.deviceId, isNotEmpty);
     expect(base64Decode(api.lastRequest!.signatureBase64), isNotEmpty);
     expect(api.lastIdempotencyKey, isNotNull);
+
+    // Submitted state: signed confirmation with signer + served time,
+    // no pop, no pad, no re-sign path.
+    expect(observer.pops, 0);
+    expect(find.byKey(const Key('signature-signed-card')), findsOneWidget);
+    expect(find.text('Signed'), findsOneWidget);
+    expect(find.text('Samir Haddad'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'\d{2}:\d{2}')), findsOneWidget);
+    expect(find.byType(SignaturePadSurface), findsNothing);
+    expect(find.byKey(const Key('signature-save')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('signature-back-summary')));
+    await tester.pumpAndSettle();
     expect(observer.pops, 1);
   });
 
-  testWidgets('failed submit shows PitNote error and retries with same key', (
+  testWidgets('failed submit shows error note and retries with same key', (
     tester,
   ) async {
     final api = _FakeSignatureApi(errorOnce: true);
@@ -244,7 +281,6 @@ void main() {
 
     await _drawStroke(tester);
     final saveBtn = find.byKey(const Key('signature-save'));
-    await tester.ensureVisible(saveBtn);
     await tester.tap(saveBtn);
     await tester.pump();
     await tester.runAsync(
@@ -256,7 +292,6 @@ void main() {
     expect(find.text('Could not save signature. Try again.'), findsOneWidget);
     final firstKey = api.lastIdempotencyKey;
 
-    await tester.ensureVisible(saveBtn);
     await tester.tap(saveBtn);
     await tester.pump();
     await tester.runAsync(
@@ -265,6 +300,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.submitCalls, 2);
     expect(api.lastIdempotencyKey, firstKey);
+    expect(find.byKey(const Key('signature-signed-card')), findsOneWidget);
   });
 
   testWidgets('read-only shows signed state without pad', (tester) async {
@@ -283,7 +319,7 @@ void main() {
     expect(find.byKey(const Key('signature-readonly-card')), findsOneWidget);
     expect(find.text('Signed'), findsOneWidget);
     expect(find.text('Samir Haddad'), findsOneWidget);
-    expect(find.byType(SignaturePad), findsNothing);
+    expect(find.byType(SignaturePadSurface), findsNothing);
     expect(find.byKey(const Key('signature-save')), findsNothing);
   });
 
@@ -305,8 +341,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final cardWidth =
-        tester.getSize(find.byKey(const Key('signature-card'))).width;
-    expect(cardWidth, lessThanOrEqualTo(SignatureView.maxWidth));
+    // QA blocker #1: the full served vehicle identity must be present
+    // at 200% (the signature_390_200 golden proves it is not clipped).
+    expect(find.text('Toyota Land Cruiser 2023'), findsOneWidget);
+    final cardWidth = tester
+        .getSize(find.byKey(const Key('signature-card')))
+        .width;
+    expect(cardWidth, lessThanOrEqualTo(SignaturePage.maxWidth));
   });
 }

@@ -1,7 +1,5 @@
-/// Real-font golden screenshots for J7b: Pit Lane completed handover screen.
+/// Real-font golden screenshots for the Torque completed screen (T5).
 library;
-
-import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +17,10 @@ import '../support/fixtures.dart' as fixtures;
 const Map<String, String> _enBundle = <String, String>{
   'technicianCompletedTitle': 'Inspection complete',
   'technicianCompletedBody': 'Sent for review.',
+  'technicianJobComplete': 'Job complete',
   'technicianBackToJobs': 'Back to jobs',
+  'technicianBackToBay': 'Back to bay',
+  'technicianJobViewSummary': 'View summary',
   'technicianSummaryJobReference': 'Job reference',
   'technicianSummaryVehicle': 'Vehicle',
   'technicianSummaryPlate': 'Plate',
@@ -28,6 +29,10 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianSummaryGrade': 'Grade',
   'technicianSummaryNotGraded': 'Not graded',
   'technicianItemsAssessed': '{done} of {total} assessed',
+  'technicianStatusUnavailable': 'Status unavailable',
+  'technicianIssues': 'Issues',
+  'technicianSignature': 'Signature',
+  'technicianSignatureCaptured': 'Signature captured',
   'statusPendingReview': 'Pending review',
   'error': 'Something went wrong',
   'genericError': 'Something went wrong. Try again.',
@@ -39,7 +44,10 @@ const Map<String, String> _enBundle = <String, String>{
 const Map<String, String> _arBundle = <String, String>{
   'technicianCompletedTitle': 'اكتمل الفحص',
   'technicianCompletedBody': 'أُرسل للمراجعة.',
+  'technicianJobComplete': 'اكتمل العمل',
   'technicianBackToJobs': 'العودة إلى المهام',
+  'technicianBackToBay': 'العودة إلى الورشة',
+  'technicianJobViewSummary': 'عرض الملخص',
   'technicianSummaryJobReference': 'مرجع المهمة',
   'technicianSummaryVehicle': 'المركبة',
   'technicianSummaryPlate': 'اللوحة',
@@ -48,9 +56,15 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianSummaryGrade': 'التقدير',
   'technicianSummaryNotGraded': 'غير مُقيّم',
   'technicianItemsAssessed': 'تم تقييم {done} من {total}',
+  'technicianStatusUnavailable': 'الحالة غير متاحة',
+  'technicianIssues': 'المشكلات',
+  'technicianSignature': 'التوقيع',
+  'technicianSignatureCaptured': 'تم التقاط التوقيع',
   'statusPendingReview': 'بانتظار المراجعة',
   'error': 'حدث خطأ ما',
   'genericError': 'حدث خطأ ما. حاول مرة أخرى.',
+  'technicianCompletedErrorBody':
+      'تعذر تحميل إيصال التسليم. تحقق من الاتصال وأعد المحاولة.',
   'retryAction': 'إعادة المحاولة',
 };
 
@@ -64,17 +78,21 @@ const _statuses = <ReferenceRecord>[
   ),
 ];
 
-Summary _summary() => const Summary(
+Summary _summary({
+  int? score = 92,
+  String? grade = 'A',
+  String status = 'PENDING_REVIEW',
+}) => Summary(
   jobId: 'job-1001',
-  status: 'PENDING_REVIEW',
+  status: status,
   itemsAssessed: 30,
   itemsTotal: 30,
-  score: 92,
-  gradeCode: 'A',
+  score: score,
+  gradeCode: grade,
   safetyCapApplied: false,
   safetyCapReason: null,
-  blockers: [],
-  warnings: [],
+  blockers: const [],
+  warnings: const [],
 );
 
 Future<void> _pumpCompleted(
@@ -82,9 +100,9 @@ Future<void> _pumpCompleted(
   required Size size,
   Future<JobSummary> Function()? jobLoader,
   Future<Summary> Function()? summaryLoader,
+  List<ReferenceRecord> statuses = _statuses,
   Locale locale = const Locale('en'),
   double textScale = 1.0,
-  bool settle = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -98,13 +116,15 @@ Future<void> _pumpCompleted(
       retry: (retryCount, error) => null,
       overrides: [
         technicianJobSummaryProvider('job-1001').overrideWith(
-          (ref) => (jobLoader ??
+          (ref) =>
+              (jobLoader ??
               () async => fixtures.jobSummary(status: 'PENDING_REVIEW'))(),
         ),
-        technicianSummaryProvider('job-1001').overrideWith(
-          (ref) => (summaryLoader ?? () async => _summary())(),
-        ),
-        statusesProvider('job').overrideWith((ref) async => _statuses),
+        technicianSummaryProvider('job-1001')
+            .overrideWith((ref) => (summaryLoader ?? () async => _summary())()),
+        technicianChecklistProvider('job-1001')
+            .overrideWith((ref) async => fixtures.checklist(completed: 30)),
+        statusesProvider('job').overrideWith((ref) async => statuses),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -117,20 +137,15 @@ Future<void> _pumpCompleted(
         ],
         supportedLocales: const [Locale('en'), Locale('ar')],
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-          ),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: const TechnicianCompletedPage(jobId: 'job-1001'),
       ),
     ),
   );
-  if (settle) {
-    await tester.pumpAndSettle();
-  } else {
-    await tester.pump();
-  }
+  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -157,11 +172,7 @@ void main() {
   });
 
   testWidgets('completed_390_200', (tester) async {
-    await _pumpCompleted(
-      tester,
-      size: const Size(390, 844),
-      textScale: 2.0,
-    );
+    await _pumpCompleted(tester, size: const Size(390, 844), textScale: 2.0);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
@@ -169,40 +180,18 @@ void main() {
     );
   });
 
-  testWidgets('completed_1440', (tester) async {
-    await _pumpCompleted(tester, size: const Size(1440, 900));
-    expect(tester.takeException(), isNull);
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/completed_1440.png'),
-    );
-  });
-
-  testWidgets('completed_390_loading', (tester) async {
-    final gate = Completer<JobSummary>();
+  testWidgets('completed_ungraded', (tester) async {
     await _pumpCompleted(
       tester,
       size: const Size(390, 844),
-      jobLoader: () => gate.future,
-      settle: false,
+      jobLoader: () async => fixtures.jobSummary(status: ''),
+      summaryLoader: () async => _summary(score: null, grade: null, status: ''),
+      statuses: const [],
     );
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/completed_390_loading.png'),
-    );
-  });
-
-  testWidgets('completed_390_error', (tester) async {
-    await _pumpCompleted(
-      tester,
-      size: const Size(390, 844),
-      jobLoader: () async => throw Exception('offline'),
-    );
-    expect(tester.takeException(), isNull);
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/completed_390_error.png'),
+      matchesGoldenFile('goldens/completed_ungraded.png'),
     );
   });
 }

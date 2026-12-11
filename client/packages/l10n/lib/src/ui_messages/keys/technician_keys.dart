@@ -3140,6 +3140,39 @@ abstract final class TechnicianKeys {
   static const technicianSummaryConflictNote = UiMessageKey.technician(
     'technicianSummaryConflictNote',
   );
+  static const technicianSignOff = UiMessageKey.technician('technicianSignOff');
+  static const technicianOpenBoard = UiMessageKey.technician(
+    'technicianOpenBoard',
+  );
+  static const technicianBackToBay = UiMessageKey.technician(
+    'technicianBackToBay',
+  );
+  static const technicianJobComplete = UiMessageKey.technician(
+    'technicianJobComplete',
+  );
+  static const technicianStatusUnavailable = UiMessageKey.technician(
+    'technicianStatusUnavailable',
+  );
+  static const technicianResults = UiMessageKey.technician('technicianResults');
+  static const technicianIssues = UiMessageKey.technician('technicianIssues');
+  static const technicianSectionComplete = UiMessageKey.technician(
+    'technicianSectionComplete',
+  );
+  static const technicianSectionIncomplete = UiMessageKey.technician(
+    'technicianSectionIncomplete',
+  );
+  static const technicianIssuePhotoCountOne = UiMessageKey.technician(
+    'technicianIssuePhotoCountOne',
+  );
+  static const technicianIssuePhotoCountMany = UiMessageKey.technician(
+    'technicianIssuePhotoCountMany',
+  );
+  static const technicianConfirmSignature = UiMessageKey.technician(
+    'technicianConfirmSignature',
+  );
+  static const technicianSummaryEmpty = UiMessageKey.technician(
+    'technicianSummaryEmpty',
+  );
   static const technicianSignerHelper = UiMessageKey.technician(
     'technicianSignerHelper',
   );

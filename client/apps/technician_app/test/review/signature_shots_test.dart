@@ -1,4 +1,4 @@
-/// Real-font golden screenshots for J7b: Pit Lane signature screen.
+/// Real-font golden screenshots for the Torque signature screen (T5).
 library;
 
 import 'package:design_system/design_system.dart';
@@ -7,7 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/review/signature/signature_pad.dart';
+import 'package:technician_app/src/features/review/signature_pad_surface.dart';
 import 'package:technician_app/src/features/review/signature_screen.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -27,6 +27,7 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianClearSignature': 'Clear',
   'technicianSignatureRequiredHelper': 'Type the name and sign to save.',
   'technicianSaveSignature': 'Save signature',
+  'technicianConfirmSignature': 'Confirm signature',
   'technicianBackToSummary': 'Back to summary',
   'technicianSigned': 'Signed',
   'technicianSignatureReadOnly': 'Signature already recorded.',
@@ -46,6 +47,7 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianClearSignature': 'مسح',
   'technicianSignatureRequiredHelper': 'اكتب الاسم ووقّع للحفظ.',
   'technicianSaveSignature': 'حفظ التوقيع',
+  'technicianConfirmSignature': 'تأكيد التوقيع',
   'technicianBackToSummary': 'العودة إلى الملخص',
   'technicianSigned': 'تم التوقيع',
   'technicianSignatureReadOnly': 'تم تسجيل التوقيع مسبقًا.',
@@ -83,9 +85,8 @@ Future<void> _pumpSignature(
         ],
         supportedLocales: const [Locale('en'), Locale('ar')],
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: TextScaler.linear(textScale),
-          ),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
         home: const TechnicianSignaturePage(jobId: 'job-1001'),
@@ -96,13 +97,13 @@ Future<void> _pumpSignature(
 }
 
 Future<void> _draw(WidgetTester tester) async {
-  final center = tester.getCenter(find.byType(SignaturePad));
+  final center = tester.getCenter(find.byType(SignaturePadSurface));
   await tester.dragFrom(center - const Offset(70, 10), const Offset(140, 20));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('signature_390_empty', (tester) async {
+  testWidgets('signature_390', (tester) async {
     await _pumpSignature(
       tester,
       size: const Size(390, 844),
@@ -111,39 +112,11 @@ void main() {
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/signature_390_empty.png'),
+      matchesGoldenFile('goldens/signature_390.png'),
     );
   });
 
-  testWidgets('signature_390_drawing', (tester) async {
-    await _pumpSignature(
-      tester,
-      size: const Size(390, 844),
-      job: fixtures.jobSummary(customerName: ''),
-    );
-    await _draw(tester);
-    expect(tester.takeException(), isNull);
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/signature_390_drawing.png'),
-    );
-  });
-
-  testWidgets('signature_390_signed', (tester) async {
-    await _pumpSignature(
-      tester,
-      size: const Size(390, 844),
-      job: fixtures.jobSummary(customerName: 'Samir Haddad'),
-    );
-    await _draw(tester);
-    expect(tester.takeException(), isNull);
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/signature_390_signed.png'),
-    );
-  });
-
-  testWidgets('signature_390_readonly', (tester) async {
+  testWidgets('signature_signed', (tester) async {
     await _pumpSignature(
       tester,
       size: const Size(390, 844),
@@ -155,7 +128,7 @@ void main() {
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/signature_390_readonly.png'),
+      matchesGoldenFile('goldens/signature_signed.png'),
     );
   });
 
@@ -181,24 +154,11 @@ void main() {
       textScale: 2.0,
       job: fixtures.jobSummary(customerName: 'Samir Haddad'),
     );
-    expect(tester.takeException(), isNull);
-    await expectLater(
-      find.byType(MaterialApp),
-      matchesGoldenFile('goldens/signature_390_200.png'),
-    );
-  });
-
-  testWidgets('signature_1440', (tester) async {
-    await _pumpSignature(
-      tester,
-      size: const Size(1440, 900),
-      job: fixtures.jobSummary(customerName: 'Samir Haddad'),
-    );
     await _draw(tester);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/signature_1440.png'),
+      matchesGoldenFile('goldens/signature_390_200.png'),
     );
   });
 }

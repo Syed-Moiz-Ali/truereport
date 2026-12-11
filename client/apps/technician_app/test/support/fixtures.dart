@@ -175,16 +175,115 @@ ChecklistItem _itemFromSeed(_ItemSeed seed, int index) {
   );
 }
 
+/// Builds one served evidence row for [itemCode].
+Evidence evidence({
+  required String id,
+  required String itemCode,
+  String type = 'PHOTO',
+  String? mime = 'image/jpeg',
+  int bytes = 120000,
+  String jobId = 'job-1001',
+  String status = 'RECEIVED',
+}) => Evidence(
+  id: id,
+  jobId: jobId,
+  itemCode: itemCode,
+  type: type,
+  status: status,
+  mime: mime,
+  bytes: bytes,
+  sha256: 'sha-$id',
+  capturedAt: '2026-03-12T06:20:00Z',
+  captureSource: 'CAMERA',
+  deviceId: 'device-1',
+  width: 1600,
+  height: 1200,
+  durationMs: type == 'VIDEO' ? 4200 : null,
+  captionEn: null,
+  captionAr: null,
+  posterAvailable: false,
+  qualityStatus: null,
+  contentUrl: null,
+  createdAt: '2026-03-12T06:20:00Z',
+);
+
+/// Builds one served assessment for [itemCode] (T5 review fixtures).
+Assessment assessment({
+  required String itemCode,
+  String resultCode = 'PASS',
+  String? severityCode,
+  int? score,
+  List<Evidence> evidence = const <Evidence>[],
+}) => Assessment(
+  id: 'assess-$itemCode',
+  itemCode: itemCode,
+  itemVersionId: 'iv-$itemCode-3',
+  resultCode: resultCode,
+  severityCode: severityCode,
+  score: score,
+  suggestedResultCode: null,
+  suggestedScore: null,
+  bandResultCode: null,
+  state: 'SAVED',
+  clientRevision: 11,
+  serverRevision: 12,
+  notesEn: null,
+  notesAr: null,
+  reasonCode: null,
+  version: 2,
+  issueValues: const <IssueValue>[],
+  measurements: const <Measurement>[],
+  evidence: evidence,
+);
+
+/// Returns [item] with [value] as its served assessment.
+ChecklistItem withAssessment(ChecklistItem item, Assessment? value) =>
+    ChecklistItem(
+      itemCode: item.itemCode,
+      itemVersionId: item.itemVersionId,
+      categoryCode: item.categoryCode,
+      sortOrder: item.sortOrder,
+      labelEn: item.labelEn,
+      labelAr: item.labelAr,
+      instructionEn: item.instructionEn,
+      instructionAr: item.instructionAr,
+      standardSpecEn: item.standardSpecEn,
+      standardSpecAr: item.standardSpecAr,
+      measurementUnit: item.measurementUnit,
+      sensorTool: item.sensorTool,
+      safetyCritical: item.safetyCritical,
+      multiPoint: item.multiPoint,
+      multiPointIndexes: item.multiPointIndexes,
+      allowFreeTextNote: item.allowFreeTextNote,
+      noteRequirement: item.noteRequirement,
+      resultOptions: item.resultOptions,
+      scoreBands: item.scoreBands,
+      evidenceRules: item.evidenceRules,
+      issueFields: item.issueFields,
+      measurementBands: item.measurementBands,
+      assessment: value,
+      label: item.label,
+      instruction: item.instruction,
+      standardSpec: item.standardSpec,
+    );
+
 /// Builds the checklist served for [job], defaulting to the 30-item template.
 Checklist checklist({
   JobSummary? job,
   int itemCount = 30,
   int completed = 0,
   int serverRevision = 7,
+  Map<String, Assessment> assessments = const <String, Assessment>{},
 }) {
   final summary = job ?? jobSummary();
   final all = inspectionItems();
   final limited = itemCount < all.length ? all.sublist(0, itemCount) : all;
+  final withAssessments = <ChecklistItem>[
+    for (final item in limited)
+      assessments.containsKey(item.itemCode)
+          ? withAssessment(item, assessments[item.itemCode])
+          : item,
+  ];
   return Checklist(
     job: summary,
     pinned: PinnedTemplate(
@@ -193,8 +292,11 @@ Checklist checklist({
       snapshotHash: 'sha256:9f2c41d0e7',
     ),
     categories: inspectionCategories(),
-    items: limited,
-    progress: ChecklistProgress(completed: completed, total: limited.length),
+    items: withAssessments,
+    progress: ChecklistProgress(
+      completed: completed,
+      total: withAssessments.length,
+    ),
     serverRevision: serverRevision,
   );
 }

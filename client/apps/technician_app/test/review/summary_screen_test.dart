@@ -1,39 +1,38 @@
-/// Widget contract for the Pit Lane summary gate (`TechnicianSummaryPage`).
+/// Widget contract for the Torque summary gate (`TechnicianSummaryPage`, T5).
 library;
 
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
-import '../support/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/review/signoff_screen.dart';
-import 'package:technician_app/src/features/review/summary_view.dart';
+import 'package:reference_data/reference_data.dart';
+import 'package:technician_app/src/features/review/summary_page.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_api.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
+import '../support/clock.dart';
 import '../support/fixtures.dart' as fixtures;
 
 const Map<String, String> _enBundle = <String, String>{
   'technicianJobSummary': 'Summary',
   'technicianQueueItems': '{done} of {total} items',
   'technicianItemsAssessed': '{done} of {total} assessed',
-  'technicianBlockersToResolve':
-      '{count, plural, =1{1 blocker to resolve} other{{count} blockers to resolve}}',
+  'technicianBlockersToResolve': '{count, plural, =1{1 blocker to resolve} other{{count} blockers to resolve}}',
   'technicianWarningsTitle': 'Warnings',
   'technicianSummaryFix': 'Fix',
   'technicianSummaryFixOneItem': 'Fix item',
   'technicianSummaryFixItems': 'Fix {count} items',
   'technicianSummaryResolveConflict': 'Resolve conflict',
   'technicianSummaryAddSignature': 'Add signature',
-  'technicianSummaryComplete': 'Complete inspection',
+  'technicianSummaryComplete': 'Complete job',
   'technicianSummaryReady': 'All {total} items assessed',
   'technicianSummarySafetyCap': 'Safety cap applied',
   'technicianSummaryNotGraded': 'Not graded',
@@ -44,6 +43,27 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianSummaryPlate': 'Plate',
   'technicianSummaryItems': 'Items',
   'technicianSummaryConflictNote': 'Sync conflict on {count} item',
+  'technicianSignOff': 'Sign off',
+  'technicianOpenBoard': 'Open board',
+  'technicianResults': 'Results',
+  'technicianIssues': 'Issues',
+  'technicianSectionComplete': 'Complete',
+  'technicianSectionIncomplete': 'Incomplete',
+  'technicianIssuePhotoCountOne': '1 photo',
+  'technicianIssuePhotoCountMany': '{count} photos',
+  'technicianSummaryEmpty': 'No results yet',
+  'technicianEvidence': 'Evidence',
+  'dashboardViewAll': 'View all',
+  'technicianPhoto': 'Photo',
+  'technicianVideo': 'Video',
+  'technicianDocument': 'Document',
+  'minor': 'Minor',
+  'moderate': 'Moderate',
+  'major': 'Major',
+  'safetyCritical': 'Safety critical',
+  'defectFound': 'Defect found',
+  'attentionRecommended': 'Attention recommended',
+  'noIssueObserved': 'No issue observed',
   'technicianCompleteBlocked': 'Resolve the remaining blockers first.',
   'commonActionFailed': 'Action failed. Try again.',
   'commonBack': 'Back',
@@ -76,12 +96,78 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianSummaryPlate': 'اللوحة',
   'technicianSummaryItems': 'العناصر',
   'technicianSummaryConflictNote': 'تعارض مزامنة في {count} عنصر',
+  'technicianSignOff': 'التوقيع والإنهاء',
+  'technicianOpenBoard': 'فتح لوحة المهام',
+  'technicianResults': 'النتائج',
+  'technicianIssues': 'المشكلات',
+  'technicianSectionComplete': 'مكتمل',
+  'technicianSectionIncomplete': 'غير مكتمل',
+  'technicianIssuePhotoCountOne': 'صورة واحدة',
+  'technicianIssuePhotoCountMany': '{count} صور',
+  'technicianSummaryEmpty': 'لا توجد نتائج بعد',
+  'technicianEvidence': 'الأدلة',
+  'dashboardViewAll': 'عرض الكل',
+  'technicianPhoto': 'صورة',
+  'technicianVideo': 'فيديو',
+  'technicianDocument': 'مستند',
+  'minor': 'طفيف',
+  'moderate': 'معتدل',
+  'major': 'رئيسي',
+  'safetyCritical': 'حرج للسلامة',
+  'defectFound': 'تم العثور على عيب',
+  'attentionRecommended': 'يُنصح بالانتباه',
+  'noIssueObserved': 'لا توجد مشكلة ملحوظة',
   'commonBack': 'رجوع',
   'offlineBanner': 'غير متصل. سيتم حفظ العمل على هذا الهاتف.',
   'error': 'حدث خطأ ما',
   'genericError': 'حدث خطأ ما. حاول مرة أخرى.',
   'retryAction': 'إعادة المحاولة',
 };
+
+const List<ReferenceRecord> _resultRecords = <ReferenceRecord>[
+  ReferenceRecord(
+    code: 'PASS',
+    labelKey: 'noIssueObserved',
+    tone: 'neutral',
+    selectable: true,
+    order: 1,
+  ),
+  ReferenceRecord(
+    code: 'NO_ISSUE_OBSERVED',
+    labelKey: 'noIssueObserved',
+    tone: 'neutral',
+    selectable: true,
+    order: 2,
+  ),
+  ReferenceRecord(
+    code: 'FAIL',
+    labelKey: 'defectFound',
+    tone: 'neutral',
+    selectable: true,
+    order: 3,
+  ),
+  ReferenceRecord(
+    code: 'DEFECT_FOUND',
+    labelKey: 'defectFound',
+    tone: 'neutral',
+    selectable: true,
+    order: 4,
+  ),
+  ReferenceRecord(
+    code: 'ADVISORY',
+    labelKey: 'attentionRecommended',
+    tone: 'neutral',
+    selectable: true,
+    order: 5,
+  ),
+  ReferenceRecord(
+    code: 'ATTENTION_RECOMMENDED',
+    labelKey: 'attentionRecommended',
+    tone: 'neutral',
+    selectable: true,
+    order: 6,
+  ),
+];
 
 Summary _summary({
   List<Blocker> blockers = const [],
@@ -193,7 +279,8 @@ ProviderScope _scope({
 }) {
   return ProviderScope(
     overrides: [
-      technicianSummaryProvider('job-1001').overrideWith((ref) async => summary),
+      technicianSummaryProvider('job-1001')
+          .overrideWith((ref) async => summary),
       technicianReviewProvider('job-1001')
           .overrideWith((ref) async => review ?? _review()),
       technicianConflictsProvider('job-1001')
@@ -203,6 +290,8 @@ ProviderScope _scope({
       technicianChecklistProvider('job-1001').overrideWith(
         (ref) async => checklist ?? fixtures.checklist(completed: 28),
       ),
+      enumsProvider('result').overrideWith((ref) async => _resultRecords),
+      statusesProvider('job').overrideWith((ref) async => const []),
       connectivityProvider.overrideWith((ref) => Stream.value(online)),
       if (api != null) technicianApiProvider.overrideWith((ref) => api),
     ],
@@ -225,9 +314,8 @@ Widget _host(
     ],
     supportedLocales: const [Locale('en'), Locale('ar')],
     builder: (context, inner) => MediaQuery(
-      data: MediaQuery.of(context).copyWith(
-        textScaler: TextScaler.linear(textScale),
-      ),
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
       child: inner!,
     ),
     home: child,
@@ -265,6 +353,13 @@ GoRouter _router({required List<String> pushed}) {
         },
       ),
       GoRoute(
+        path: '/jobs',
+        builder: (context, state) {
+          pushed.add(state.uri.toString());
+          return const Scaffold(body: Text('Jobs route'));
+        },
+      ),
+      GoRoute(
         path: '/sync',
         builder: (context, state) {
           pushed.add(state.uri.toString());
@@ -282,13 +377,18 @@ GoRouter _router({required List<String> pushed}) {
   );
 }
 
+Checklist _checklistWithAssessments(Map<String, Assessment> assessments) =>
+    fixtures.checklist(completed: 28, assessments: assessments);
+
 void main() {
   setUpAll(() => setRemoteEnglish(_enBundle));
   tearDown(() => setRemoteEnglish(_enBundle));
 
-  testWidgets('blockers merge, deduplicate, and order item -> sync -> sig', (
+  testWidgets('blocker reason disables sign-off and deep-links first item', (
     tester,
   ) async {
+    final pushed = <String>[];
+    final api = _FakeSummaryApi();
     await tester.pumpWidget(
       _scope(
         summary: _summary(
@@ -301,13 +401,6 @@ void main() {
               code: 'EVIDENCE_MISSING',
               itemCode: 'brake_pads_front',
               messageEn: 'Add photo for front brake pads',
-            ),
-          ],
-          warnings: [
-            fixtures.blocker(
-              code: 'LOW_TREAD',
-              itemCode: 'tyre_tread_rear',
-              messageEn: 'Tyre tread near limit',
             ),
           ],
         ),
@@ -328,20 +421,31 @@ void main() {
             ),
           ],
         ),
-        child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
+        api: api,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('4 blockers to resolve'), findsOneWidget);
-    expect(find.text('Warnings · 1'), findsOneWidget);
-    expect(find.text('Fix 2 items'), findsOneWidget);
+    // Merged + deduped blockers: the first inspect blocker is the
+    // served reason; Sign off stays disabled while it stands.
+    expect(find.text('Sign off'), findsOneWidget);
+    expect(find.text('Add photo for front brake pads'), findsOneWidget);
+    expect(find.text('Fix'), findsNothing);
+    expect(find.textContaining('Fix item'), findsNothing);
 
-    final item1Y = tester.getTopLeft(find.text('Add photo for front brake pads')).dy;
-    final syncY = tester.getTopLeft(find.text('Resolve pending sync conflict')).dy;
-    final sigY = tester.getTopLeft(find.text('Capture customer signature')).dy;
-    expect(item1Y, lessThan(syncY));
-    expect(syncY, lessThan(sigY));
+    await tester.ensureVisible(find.byKey(const Key('summary-primary')));
+    await tester.tap(find.byKey(const Key('summary-primary')));
+    await tester.pumpAndSettle();
+    expect(api.completeCalls, 0);
+    expect(pushed, isEmpty);
+
+    await tester.tap(find.byKey(const Key('summary-blocker-reason')));
+    await tester.pumpAndSettle();
+    expect(pushed.last, '/jobs/job-1001/items/brake_pads_front');
   });
 
   testWidgets('no raw item codes rendered even for unknown itemCode', (
@@ -375,112 +479,60 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Known fixture item shows human label, unknown items omit subtitle.
-    expect(find.text('Front brake pads'), findsOneWidget);
+    expect(find.text('Brake pad wear warning'), findsOneWidget);
     expect(find.text('tyre_fl'), findsNothing);
     expect(find.text('BRK-01'), findsNothing);
-
-    final rawCodePattern = RegExp(r'^[a-z0-9]+_[a-z0-9_]+$|^[A-Z]{2,5}-\d{1,3}$');
-    for (final widget in tester.widgetList<Text>(find.byType(Text))) {
-      final data = widget.data ?? '';
-      expect(rawCodePattern.hasMatch(data), isFalse, reason: 'Found raw code: $data');
-    }
     expect(find.textContaining('SIGNATURE_MISSING'), findsNothing);
     expect(find.textContaining('EVIDENCE_MISSING'), findsNothing);
+
+    final rawCodePattern = RegExp(
+      r'^[a-z0-9]+_[a-z0-9_]+$|^[A-Z]{2,5}-\d{1,3}$',
+    );
+    for (final widget in tester.widgetList<Text>(find.byType(Text))) {
+      final data = widget.data ?? '';
+      expect(
+        rawCodePattern.hasMatch(data),
+        isFalse,
+        reason: 'Found raw code: $data',
+      );
+    }
   });
 
-  testWidgets('plural Fix item vs Fix 2 items in EN and AR', (tester) async {
-    Future<void> pumpCount(int count, Locale locale) async {
-      setRemoteEnglish(locale.languageCode == 'ar' ? _arBundle : _enBundle);
-      final blockers = [
-        for (var i = 0; i < count; i++)
-          fixtures.blocker(
-            code: 'ANSWER_MISSING',
-            itemCode: i == 0 ? 'brake_pads_front' : 'brake_pads_rear',
-            messageEn: 'Assess item $i',
-            messageAr: 'تقييم العنصر $i',
-          ),
-      ];
+  testWidgets(
+    'signature-only blocker shows its reason and routes to signature',
+    (tester) async {
+      final pushed = <String>[];
       await tester.pumpWidget(
-        ProviderScope(
-          key: UniqueKey(),
-          overrides: [
-            technicianSummaryProvider('job-1001')
-                .overrideWith((ref) async => _summary(blockers: blockers)),
-            technicianReviewProvider('job-1001')
-                .overrideWith((ref) async => _review()),
-            technicianConflictsProvider('job-1001')
-                .overrideWith((ref) async => const []),
-            technicianJobSummaryProvider('job-1001')
-                .overrideWith((ref) async => fixtures.jobSummary()),
-            technicianChecklistProvider('job-1001')
-                .overrideWith((ref) async => fixtures.checklist(completed: 28)),
-            connectivityProvider.overrideWith((ref) => Stream.value(true)),
-          ],
-          child: _host(
-            const TechnicianSummaryPage(jobId: 'job-1001'),
-            locale: locale,
+        _scope(
+          summary: _summary(
+            done: 30,
+            blockers: [
+              fixtures.blocker(
+                code: 'SIGNATURE_MISSING',
+                messageEn: 'Capture customer signature',
+              ),
+            ],
+          ),
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: _router(pushed: pushed),
           ),
         ),
       );
       await tester.pumpAndSettle();
-    }
 
-    await pumpCount(1, const Locale('en'));
-    expect(find.text('Fix item'), findsOneWidget);
+      expect(find.text('Sign off'), findsOneWidget);
+      await tester.ensureVisible(
+        find.byKey(const Key('summary-blocker-reason')),
+      );
+      await tester.tap(find.byKey(const Key('summary-blocker-reason')));
+      await tester.pumpAndSettle();
+      expect(pushed.last, '/jobs/job-1001/signature');
+    },
+  );
 
-    await pumpCount(2, const Locale('en'));
-    expect(find.text('Fix 2 items'), findsOneWidget);
-
-    await pumpCount(1, const Locale('ar'));
-    expect(find.text('إصلاح عنصر'), findsOneWidget);
-
-    await pumpCount(2, const Locale('ar'));
-    expect(find.text('إصلاح 2 عناصر'), findsOneWidget);
-  });
-
-  testWidgets('deep-links item blocker and signature', (tester) async {
+  testWidgets('conflict reason opens conflict detail by id', (tester) async {
     final pushed = <String>[];
-    final router = _router(pushed: pushed);
-
-    await tester.pumpWidget(
-      _scope(
-        summary: _summary(
-          blockers: [
-            fixtures.blocker(
-              code: 'EVIDENCE_MISSING',
-              itemCode: 'brake_pads_front',
-              messageEn: 'Add photo for front brake pads',
-            ),
-            fixtures.blocker(
-              code: 'SIGNATURE_MISSING',
-              messageEn: 'Capture customer signature',
-            ),
-          ],
-        ),
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Add photo for front brake pads'));
-    await tester.pumpAndSettle();
-    expect(pushed.last, '/jobs/job-1001/items/brake_pads_front');
-
-    router.pop();
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Capture customer signature'));
-    await tester.pumpAndSettle();
-    expect(pushed.last, '/jobs/job-1001/signature');
-  });
-
-  testWidgets('conflict state has one action and opens conflict detail by id', (
-    tester,
-  ) async {
-    final pushed = <String>[];
-    final router = _router(pushed: pushed);
-
     await tester.pumpWidget(
       _scope(
         summary: _summary(
@@ -493,25 +545,25 @@ void main() {
           ],
         ),
         conflicts: [_conflict(id: 'conflict-42')],
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('summary-conflicts-banner')), findsOneWidget);
-    expect(find.byKey(const Key('summary-conflict-resolve')), findsNothing);
-    expect(find.text('Resolve conflict'), findsOneWidget);
-    expect(find.text('Sync conflict on item'), findsNothing);
-
-    await tester.tap(find.byKey(const Key('summary-primary')));
+    expect(find.text('Sign off'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('summary-blocker-reason')));
+    await tester.tap(find.byKey(const Key('summary-blocker-reason')));
     await tester.pumpAndSettle();
     expect(pushed, ['/sync/conflicts/conflict-42']);
   });
 
-  testWidgets('conflict without id falls back to /sync', (tester) async {
+  testWidgets('sync blocker without conflict records falls back to /sync', (
+    tester,
+  ) async {
     final pushed = <String>[];
-    final router = _router(pushed: pushed);
-
     await tester.pumpWidget(
       _scope(
         summary: _summary(
@@ -519,74 +571,52 @@ void main() {
           blockers: [
             fixtures.blocker(
               code: 'SYNC_CONFLICT',
-              messageEn: 'Sync conflict on item',
+              messageEn: 'Resolve pending sync conflict',
             ),
           ],
         ),
         conflicts: const [],
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('summary-primary')));
+    await tester.ensureVisible(find.byKey(const Key('summary-blocker-reason')));
+    await tester.tap(find.byKey(const Key('summary-blocker-reason')));
     await tester.pumpAndSettle();
     expect(pushed, ['/sync']);
   });
 
-  testWidgets('ready with only signature blocker shows Add signature primary', (
-    tester,
-  ) async {
-    final pushed = <String>[];
-    final router = _router(pushed: pushed);
-
-    await tester.pumpWidget(
-      _scope(
-        summary: _summary(
-          done: 30,
-          blockers: [
-            fixtures.blocker(
-              code: 'SIGNATURE_MISSING',
-              messageEn: 'Capture customer signature',
-            ),
-          ],
-        ),
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Add signature'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('summary-primary')));
-    await tester.pumpAndSettle();
-    expect(pushed, ['/jobs/job-1001/signature']);
-  });
-
-  testWidgets('ready state completes with fresh revision, spinner, and guard', (
+  testWidgets('ready state signs off with fresh revision, guard, completes', (
     tester,
   ) async {
     final gate = Completer<CompleteResult>();
     final api = _FakeSummaryApi(completeGate: gate);
     final pushed = <String>[];
-    final router = _router(pushed: pushed);
     final beforeMount = wallEpochMs();
 
     await tester.pumpWidget(
       _scope(
         summary: _summary(done: 30),
         api: api,
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('summary-ready-note')), findsOneWidget);
-    expect(find.text('All 30 items assessed'), findsOneWidget);
-    expect(find.text('Complete inspection'), findsOneWidget);
+    expect(find.text('30 of 30 assessed'), findsOneWidget);
+    expect(find.text('Sign off'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 20));
     final tapTime = wallEpochMs();
 
+    await tester.ensureVisible(find.byKey(const Key('summary-primary')));
     await tester.tap(find.byKey(const Key('summary-primary')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('summary-primary')));
@@ -612,7 +642,7 @@ void main() {
     expect(pushed, ['/jobs/job-1001/completed']);
   });
 
-  testWidgets('server complete-blocked surfaces PitNote and keeps score', (
+  testWidgets('server complete-blocked surfaces error note and keeps score', (
     tester,
   ) async {
     final api = _FakeSummaryApi(
@@ -637,6 +667,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('summary-primary')));
     await tester.tap(find.byKey(const Key('summary-primary')));
     await tester.pumpAndSettle();
 
@@ -651,9 +682,7 @@ void main() {
     expect(find.text('Add photo for front brake pads'), findsOneWidget);
   });
 
-  testWidgets('generic completion failure surfaces PitNote error', (
-    tester,
-  ) async {
+  testWidgets('generic completion failure surfaces error note', (tester) async {
     final api = _FakeSummaryApi(completeError: Exception('timeout'));
 
     await tester.pumpWidget(
@@ -665,6 +694,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('summary-primary')));
     await tester.tap(find.byKey(const Key('summary-primary')));
     await tester.pumpAndSettle();
 
@@ -672,7 +702,7 @@ void main() {
     expect(find.text('Action failed. Try again.'), findsOneWidget);
   });
 
-  testWidgets('warnings render quietly without Fix action', (tester) async {
+  testWidgets('warnings render quietly without a fix action', (tester) async {
     await tester.pumpWidget(
       _scope(
         summary: _summary(
@@ -694,7 +724,7 @@ void main() {
     expect(find.text('Rear tyre tread near service limit'), findsOneWidget);
     expect(find.text('Rear tyre tread depth'), findsOneWidget);
     expect(find.text('Fix'), findsNothing);
-    expect(find.byKey(const Key('summary-ready-note')), findsOneWidget);
+    expect(find.text('Sign off'), findsOneWidget);
   });
 
   testWidgets('server score, safety cap, null grade, offline, and read-only', (
@@ -730,9 +760,8 @@ void main() {
     expect(find.text('Not graded'), findsWidgets);
     expect(find.byKey(const Key('summary-safety-cap')), findsOneWidget);
     expect(find.byKey(const Key('summary-offline-banner')), findsOneWidget);
-    expect(find.text('Back'), findsOneWidget);
-    expect(find.text('Fix'), findsNothing);
-    expect(find.text('Complete inspection'), findsNothing);
+    expect(find.text('Sign off'), findsOneWidget);
+    expect(find.text('Complete job'), findsNothing);
   });
 
   testWidgets('loading skeleton and error retry', (tester) async {
@@ -757,19 +786,20 @@ void main() {
               .overrideWith((ref) async => fixtures.jobSummary()),
           technicianChecklistProvider('job-1001')
               .overrideWith((ref) async => fixtures.checklist(completed: 30)),
+          enumsProvider('result').overrideWith((ref) async => _resultRecords),
           connectivityProvider.overrideWith((ref) => Stream.value(true)),
         ],
         child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
       ),
     );
     await tester.pump();
-    expect(find.byType(PitSkeleton), findsWidgets);
+    expect(find.byType(TorqueSkeleton), findsWidgets);
 
     gate.completeError(Exception('boom'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
-    expect(find.byType(PitError), findsOneWidget);
+    expect(find.byType(TorqueError), findsOneWidget);
 
     fail = false;
     await tester.tap(find.text('Retry'));
@@ -777,10 +807,10 @@ void main() {
     expect(find.byKey(const Key('summary-score-hero')), findsOneWidget);
   });
 
-  testWidgets('RTL, 200% text scale, and 1440 maxWidth 760 layout', (
+  testWidgets('RTL, 200% text scale, and 1024 maxWidth 1120 layout', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.physicalSize = const Size(1024, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -799,47 +829,196 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final heroWidth =
-        tester.getSize(find.byKey(const Key('summary-score-hero'))).width;
-    expect(heroWidth, lessThanOrEqualTo(SummaryView.maxWidth));
-    final primaryWidth =
-        tester.getSize(find.byKey(const Key('summary-primary'))).width;
-    expect(primaryWidth, lessThanOrEqualTo(SummaryView.maxWidth));
+    final heroWidth = tester
+        .getSize(find.byKey(const Key('summary-score-hero')))
+        .width;
+    expect(heroWidth, lessThanOrEqualTo(1120));
+    final primaryWidth = tester
+        .getSize(find.byKey(const Key('summary-primary')))
+        .width;
+    expect(primaryWidth, lessThanOrEqualTo(360));
   });
 
-  testWidgets('receipt renders all six rows for ready inspection', (
+  testWidgets('sections show served counts and chips, expand to items', (
+    tester,
+  ) async {
+    final pushed = <String>[];
+    final assessments = <String, Assessment>{
+      for (final code in [
+        'ac_cooling',
+        'ac_blower_speeds',
+        'ac_cabin_filter',
+        'ac_compressor_belt',
+        'ac_vent_temperature',
+      ])
+        code: fixtures.assessment(itemCode: code, resultCode: 'PASS'),
+      'brake_pads_front': fixtures.assessment(
+        itemCode: 'brake_pads_front',
+        resultCode: 'PASS',
+      ),
+      'brake_pads_rear': fixtures.assessment(
+        itemCode: 'brake_pads_rear',
+        resultCode: 'PASS',
+      ),
+    };
+    await tester.pumpWidget(
+      _scope(
+        summary: _summary(done: 7),
+        checklist: _checklistWithAssessments(assessments),
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Results'), findsOneWidget);
+    expect(find.text('5/5'), findsOneWidget);
+    expect(find.text('2/5'), findsOneWidget);
+    expect(find.text('Complete'), findsOneWidget);
+    expect(find.text('Incomplete'), findsWidgets);
+
+    // Collapsed: item rows are not rendered yet.
+    expect(find.text('Front brake pads'), findsNothing);
+
+    await tester.ensureVisible(find.text('Brakes'));
+    await tester.tap(find.text('Brakes'));
+    await tester.pumpAndSettle();
+    expect(find.text('Front brake pads'), findsOneWidget);
+    expect(find.text('No issue observed'), findsWidgets);
+
+    await tester.tap(find.text('Front brake pads'));
+    await tester.pumpAndSettle();
+    expect(pushed.last, '/jobs/job-1001/items/brake_pads_front');
+  });
+
+  testWidgets('issues order safety, severity, photo counts, tap routes', (
+    tester,
+  ) async {
+    final pushed = <String>[];
+    final assessments = <String, Assessment>{
+      'ac_cooling': fixtures.assessment(
+        itemCode: 'ac_cooling',
+        resultCode: 'ATTENTION_RECOMMENDED',
+        severityCode: 'MODERATE',
+      ),
+      'tyre_tread_front': fixtures.assessment(
+        itemCode: 'tyre_tread_front',
+        resultCode: 'DEFECT_FOUND',
+        severityCode: 'MINOR',
+        evidence: [
+          fixtures.evidence(id: 'ev-t1', itemCode: 'tyre_tread_front'),
+          fixtures.evidence(id: 'ev-t2', itemCode: 'tyre_tread_front'),
+        ],
+      ),
+      'brake_pads_front': fixtures.assessment(
+        itemCode: 'brake_pads_front',
+        resultCode: 'DEFECT_FOUND',
+        severityCode: 'SAFETY_CRITICAL',
+        evidence: [
+          fixtures.evidence(id: 'ev-b1', itemCode: 'brake_pads_front'),
+        ],
+      ),
+    };
+    await tester.pumpWidget(
+      _scope(
+        summary: _summary(done: 30),
+        checklist: _checklistWithAssessments(assessments),
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Issues'), findsOneWidget);
+    expect(find.text('Safety critical'), findsOneWidget);
+    expect(find.text('Minor'), findsOneWidget);
+    expect(find.text('Moderate'), findsOneWidget);
+    expect(find.text('1 photo'), findsOneWidget);
+    expect(find.text('2 photos'), findsOneWidget);
+
+    final brakeY = tester.getTopLeft(find.text('Front brake pads')).dy;
+    final tyreY = tester.getTopLeft(find.text('Front tyre tread depth')).dy;
+    final acY = tester.getTopLeft(find.text('AC cooling performance')).dy;
+    expect(brakeY, lessThan(tyreY));
+    expect(tyreY, lessThan(acY));
+
+    await tester.ensureVisible(find.text('Front brake pads'));
+    await tester.tap(find.text('Front brake pads'));
+    await tester.pumpAndSettle();
+    expect(pushed.last, '/jobs/job-1001/items/brake_pads_front');
+  });
+
+  testWidgets('evidence section hidden at zero, lists when present', (
     tester,
   ) async {
     await tester.pumpWidget(
       _scope(
-        summary: _summary(done: 30, score: 91, grade: 'A'),
+        summary: _summary(done: 30),
+        child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('summary-evidence-section')), findsNothing);
+    expect(find.text('View all'), findsNothing);
+
+    final assessments = <String, Assessment>{
+      'brake_pads_front': fixtures.assessment(
+        itemCode: 'brake_pads_front',
+        resultCode: 'DEFECT_FOUND',
+        severityCode: 'MAJOR',
+        evidence: [
+          fixtures.evidence(id: 'ev-b1', itemCode: 'brake_pads_front'),
+          fixtures.evidence(id: 'ev-b2', itemCode: 'brake_pads_front'),
+        ],
+      ),
+    };
+    await tester.pumpWidget(
+      ProviderScope(
+        key: UniqueKey(),
+        overrides: [
+          technicianSummaryProvider('job-1001')
+              .overrideWith((ref) async => _summary(done: 30)),
+          technicianReviewProvider('job-1001')
+              .overrideWith((ref) async => _review()),
+          technicianConflictsProvider('job-1001')
+              .overrideWith((ref) async => const []),
+          technicianJobSummaryProvider('job-1001')
+              .overrideWith((ref) async => fixtures.jobSummary()),
+          technicianChecklistProvider(
+            'job-1001',
+          ).overrideWith((ref) async => _checklistWithAssessments(assessments)),
+          enumsProvider('result').overrideWith((ref) async => _resultRecords),
+          connectivityProvider.overrideWith((ref) => Stream.value(true)),
+        ],
         child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
       ),
     );
     await tester.pumpAndSettle();
 
-    final receipt = find.byKey(const Key('summary-receipt'));
-    expect(receipt, findsOneWidget);
-    for (final label in [
-      'Job reference',
-      'Vehicle',
-      'Plate',
-      'Items',
-      'Draft score',
-      'Grade',
-    ]) {
-      expect(
-        find.descendant(of: receipt, matching: find.text(label)),
-        findsOneWidget,
-      );
-    }
+    expect(find.byKey(const Key('summary-evidence-section')), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const Key('summary-evidence-view-all')),
+    );
+    await tester.tap(find.byKey(const Key('summary-evidence-view-all')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('summary-evidence-list')), findsOneWidget);
     expect(
-      find.descendant(of: receipt, matching: find.text('30 of 30 assessed')),
+      find.byKey(const ValueKey<String>('summary-evidence-row-ev-b1')),
       findsOneWidget,
     );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('summary-evidence-row-ev-b1')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('evidence-viewer-close')), findsOneWidget);
   });
 
-  testWidgets('null score renders em dash in hero and receipt', (
+  testWidgets('null score renders Not graded chip and no number in hero', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -850,28 +1029,24 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final hero = find.byKey(const Key('summary-score-hero'));
+    expect(find.descendant(of: hero, matching: find.text('—')), findsNothing);
     expect(
-      find.descendant(
-        of: find.byKey(const Key('summary-score-hero')),
-        matching: find.text('—'),
-      ),
+      find.descendant(of: hero, matching: find.text('Not graded')),
       findsOneWidget,
     );
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('summary-receipt')),
-        matching: find.text('—'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('score-grade-not-graded')), findsOneWidget);
   });
 
-  testWidgets('read-only hides conflict banner and disables blocker taps', (
-    tester,
-  ) async {
+  testWidgets('read-only reason and issue rows are inert', (tester) async {
     final pushed = <String>[];
-    final router = _router(pushed: pushed);
-
+    final assessments = <String, Assessment>{
+      'brake_pads_front': fixtures.assessment(
+        itemCode: 'brake_pads_front',
+        resultCode: 'DEFECT_FOUND',
+        severityCode: 'MAJOR',
+      ),
+    };
     await tester.pumpWidget(
       _scope(
         summary: _summary(
@@ -883,20 +1058,26 @@ void main() {
             ),
           ],
         ),
-        conflicts: [_conflict()],
+        checklist: _checklistWithAssessments(assessments),
         jobStatus: 'SUBMITTED',
-        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: _router(pushed: pushed),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('summary-conflicts-banner')), findsNothing);
-    await tester.tap(find.text('Add photo for front brake pads'));
+    await tester.ensureVisible(find.byKey(const Key('summary-blocker-reason')));
+    await tester.tap(find.byKey(const Key('summary-blocker-reason')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Front brake pads'));
+    await tester.tap(find.text('Front brake pads'));
     await tester.pumpAndSettle();
     expect(pushed, isEmpty);
   });
 
-  testWidgets('pending checklist omits blocker item subtitle without raw code', (
+  testWidgets('pending checklist omits item labels without raw code', (
     tester,
   ) async {
     final pendingChecklist = Completer<Checklist>();
@@ -922,6 +1103,7 @@ void main() {
               .overrideWith((ref) async => fixtures.jobSummary()),
           technicianChecklistProvider('job-1001')
               .overrideWith((ref) => pendingChecklist.future),
+          enumsProvider('result').overrideWith((ref) async => _resultRecords),
           connectivityProvider.overrideWith((ref) => Stream.value(true)),
         ],
         child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
@@ -932,5 +1114,42 @@ void main() {
     expect(find.text('Add photo for front brake pads'), findsOneWidget);
     expect(find.text('brake_pads_front'), findsNothing);
     expect(find.text('Front brake pads'), findsNothing);
+  });
+
+  // QA pin: read-only with no served blocker still explains the
+  // disabled primary with the served status label (inert).
+  testWidgets('read-only without blockers shows served status reason', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _scope(
+        summary: _summary(done: 30, status: 'PENDING_REVIEW'),
+        jobStatus: 'SUBMITTED',
+        child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pending Review'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('summary-blocker-reason')));
+    await tester.tap(find.byKey(const Key('summary-blocker-reason')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign off'), findsOneWidget);
+  });
+
+  testWidgets('empty checklist shows the no-results empty state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _scope(
+        summary: _summary(done: 0, total: 0, score: null, grade: null),
+        checklist: fixtures.checklist(itemCount: 0),
+        child: _host(const TechnicianSummaryPage(jobId: 'job-1001')),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No results yet'), findsOneWidget);
+    expect(find.text('Results'), findsNothing);
   });
 }
