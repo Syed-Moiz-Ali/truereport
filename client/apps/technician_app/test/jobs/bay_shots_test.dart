@@ -26,6 +26,10 @@ const _enStrings = <String, String>{
   'technicianBayTitle': 'Bay',
   'technicianSyncTitle': 'Sync',
   'technicianProfileTitle': 'Profile',
+  'technicianSyncPendingCount': '{count} waiting to sync',
+  'technicianSyncConflictsCount': '{count} conflicts',
+  'technicianSyncStateSyncing': 'Syncing',
+  'technicianSyncOffline': 'Offline',
   'technicianBayLaterToday': 'Later today',
   'technicianBayDoneToday': 'Done today',
   'technicianBayScheduledCount': '{count} scheduled',
@@ -77,6 +81,10 @@ const _arStrings = <String, String>{
   'technicianBayTitle': 'الحظيرة',
   'technicianSyncTitle': 'المزامنة',
   'technicianProfileTitle': 'الملف الشخصي',
+  'technicianSyncPendingCount': '{count} في انتظار التزامن',
+  'technicianSyncConflictsCount': '{count} تعارضات',
+  'technicianSyncStateSyncing': 'التصفيق',
+  'technicianSyncOffline': 'Offline',
   'technicianBayLaterToday': 'لاحقًا اليوم',
   'technicianBayDoneToday': 'مكتمل اليوم',
   'technicianBayScheduledCount': '{count} مجدولة',
@@ -437,11 +445,9 @@ void main() {
       withShell: true,
       syncPending: 3,
     );
-    expect(find.byType(PitDock), findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(PitBadge), matching: find.text('3')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('shell-tab-bay')), findsOneWidget);
+    expect(find.byKey(const Key('shell-sync-status')), findsOneWidget);
+    expect(find.text('3 waiting to sync'), findsOneWidget);
   });
 
   testWidgets('bay_shell_390_scrolled', (tester) async {
@@ -454,7 +460,9 @@ void main() {
       scrollToEnd: true,
       syncPending: 3,
     );
-    final dockTop = tester.getTopLeft(find.byType(PitDock)).dy;
+    final dockTop = tester
+        .getTopLeft(find.byKey(const Key('shell-tab-bay')))
+        .dy;
     final doneBottom = tester.getBottomLeft(find.text('Done today · 1')).dy;
     expect(doneBottom, lessThanOrEqualTo(dockTop));
   });
@@ -468,7 +476,7 @@ void main() {
       withShell: true,
       syncPending: 3,
     );
-    expect(find.byType(PitRail), findsOneWidget);
+    expect(find.byKey(const Key('shell-tab-bay')), findsOneWidget);
   });
 
   testWidgets('bay_shell_390_rtl', (tester) async {

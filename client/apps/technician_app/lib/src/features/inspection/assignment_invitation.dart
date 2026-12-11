@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:technician_app/src/ui/torque/torque_palette.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
@@ -56,7 +57,7 @@ class _AssignmentInvitationState extends ConsumerState<AssignmentInvitation> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: TorquePalette.transparent,
       builder: (sheetContext) {
         var sheetBusy = false;
         String? fieldError;

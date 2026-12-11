@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:technician_app/src/ui/torque/torque_palette.dart';
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +32,7 @@ class ItemSheetFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: TorquePalette.transparent,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         bottom: false,

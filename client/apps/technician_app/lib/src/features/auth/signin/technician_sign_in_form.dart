@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
 
-class PitSignInForm extends StatelessWidget {
-  const PitSignInForm({
+/// Torque sign-in form (T1): email + password fields, reveal toggle and
+/// the lock/access line inside one card surface. The primary button lives
+/// in the layout's thumb zone, not here.
+class TorqueSignInForm extends StatelessWidget {
+  const TorqueSignInForm({
     required this.formKey,
     required this.emailController,
     required this.passwordController,
@@ -11,11 +14,10 @@ class PitSignInForm extends StatelessWidget {
     required this.passwordFocus,
     required this.onValidateEmail,
     required this.onValidateRequired,
-    required this.onSubmit,
     required this.obscurePassword,
     required this.onToggleObscure,
     required this.submitting,
-    this.errorText,
+    required this.onSubmit,
     super.key,
   });
 
@@ -26,24 +28,18 @@ class PitSignInForm extends StatelessWidget {
   final FocusNode passwordFocus;
   final FormFieldValidator<String> onValidateEmail;
   final FormFieldValidator<String> onValidateRequired;
-  final VoidCallback onSubmit;
   final bool obscurePassword;
   final VoidCallback onToggleObscure;
   final bool submitting;
-  final String? errorText;
-
-  static const double _headingSize = 22;
-  static const double _headingHeight = 28;
-  static const double _lockSize = 14;
+  final VoidCallback onSubmit;
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final pit = context.pit;
     final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
 
-    return PitCard(
-      padding: EdgeInsetsDirectional.all(pit.space.s20),
+    return TorqueSurface(
+      padding: const EdgeInsetsDirectional.all(TorqueTokens.s20),
       child: AutofillGroup(
         child: Form(
           key: formKey,
@@ -53,14 +49,14 @@ class PitSignInForm extends StatelessWidget {
             children: [
               Text(
                 t(TechnicianKeys.technicianSignInSheetTitle),
-                style: pit.type.section.copyWith(
-                  fontSize: _headingSize,
-                  height: _headingHeight / _headingSize,
+                style: context.torque.type.section.copyWith(
+                  fontSize: 22,
+                  height: 28 / 22,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: pit.space.s20),
-              PitField(
+              const SizedBox(height: TorqueTokens.s20),
+              TorqueField(
                 key: const Key('signin_email_field'),
                 label: t(TechnicianKeys.emailLabel),
                 controller: emailController,
@@ -68,26 +64,31 @@ class PitSignInForm extends StatelessWidget {
                 hint: highScale ? null : t(TechnicianKeys.technicianEmailHint),
                 keyboardType: TextInputType.emailAddress,
                 textDirection: TextDirection.ltr,
-                autofillHints: const [AutofillHints.username, AutofillHints.email],
+                autofillHints: const [
+                  AutofillHints.username,
+                  AutofillHints.email,
+                ],
                 textInputAction: TextInputAction.next,
                 enabled: !submitting,
                 validator: onValidateEmail,
                 onSubmitted: (_) => passwordFocus.requestFocus(),
               ),
-              SizedBox(height: pit.space.s16),
-              PitField(
+              const SizedBox(height: TorqueTokens.s16),
+              TorqueField(
                 key: const Key('signin_password_field'),
                 label: t(TechnicianKeys.passwordLabel),
                 controller: passwordController,
                 focusNode: passwordFocus,
-                hint: highScale ? null : t(TechnicianKeys.technicianPasswordHint),
+                hint: highScale
+                    ? null
+                    : t(TechnicianKeys.technicianPasswordHint),
                 obscure: obscurePassword,
                 autofillHints: const [AutofillHints.password],
                 textInputAction: TextInputAction.done,
                 enabled: !submitting,
                 validator: onValidateRequired,
                 onSubmitted: (_) => onSubmit(),
-                trailing: PitIconButton(
+                trailing: TorqueIconButton(
                   key: const Key('signin_reveal_toggle'),
                   icon: obscurePassword
                       ? Icons.visibility_outlined
@@ -98,41 +99,25 @@ class PitSignInForm extends StatelessWidget {
                   onPressed: submitting ? null : onToggleObscure,
                 ),
               ),
-              if (errorText != null && errorText!.isNotEmpty) ...[
-                SizedBox(height: pit.space.s16),
-                PitNote(
-                  key: const Key('signin_error_note'),
-                  message: errorText!,
-                  tone: PitTone.danger,
-                ),
-              ],
-              SizedBox(height: pit.space.s20),
-              PitButton(
-                key: const Key('signin_primary_button'),
-                label: submitting
-                    ? t(TechnicianKeys.signingIn)
-                    : t(TechnicianKeys.signInButton),
-                loading: submitting,
-                expand: true,
-                onPressed: submitting ? null : onSubmit,
-              ),
-              SizedBox(height: pit.space.s16),
+              const SizedBox(height: TorqueTokens.s16),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 2),
                     child: Icon(
                       Icons.lock_outline,
-                      size: _lockSize,
-                      color: pit.colors.ink2,
+                      size: 14,
+                      color: TorquePalette.ink2,
                     ),
                   ),
-                  SizedBox(width: pit.space.s8),
+                  const SizedBox(width: TorqueTokens.s8),
                   Expanded(
                     child: Text(
                       t(TechnicianKeys.technicianSignInAccessLine),
-                      style: pit.type.meta.copyWith(color: pit.colors.ink2),
+                      style: context.torque.type.meta.copyWith(
+                        color: TorquePalette.ink2,
+                      ),
                     ),
                   ),
                 ],

@@ -1,6 +1,15 @@
-import 'package:flutter/material.dart';
-import 'package:technician_app/src/features/auth/signin/technician_sign_in_view.dart';
+import 'dart:async';
 
+import 'package:auth/auth.dart';
+import 'package:core/core.dart';
+import 'package:domain/domain.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Test harness for the real [TechnicianSignInPage] (T1): a fake
+/// [AuthController] plus the sample string bundles the sign-in tests and
+/// shots pump against. The old AuthPreviewScreen (which rendered the
+/// deleted TechnicianSignInView directly) is gone — tests now exercise
+/// the production page and its real vendored auth path.
 enum PreviewAuthState { normal, error, submitting, offline }
 
 class PreviewAuthData {
@@ -17,71 +26,93 @@ class PreviewAuthData {
       : 'Email or password is incorrect.';
 }
 
-class AuthPreviewScreen extends StatefulWidget {
-  const AuthPreviewScreen({
-    required this.data,
-    required this.state,
-    this.onSubmitCount,
-    super.key,
+/// Controllable [AuthController] fake for sign-in tests.
+class FakeSignInController extends AuthController {
+  FakeSignInController({
+    this.failureCode,
+    this.gate,
+    this.challenge = false,
+    this.role = Role.technician,
   });
 
-  final PreviewAuthData data;
-  final PreviewAuthState state;
-  final VoidCallback? onSubmitCount;
+  /// When set, signIn throws `AppFailure(code: failureCode)`.
+  final String? failureCode;
+
+  /// When set, signIn suspends until the gate completes.
+  final Completer<AuthResult>? gate;
+
+  /// When true, signIn returns an unexpected [AuthChallenge].
+  final bool challenge;
+
+  final Role role;
+
+  int signInCalls = 0;
+  String? lastEmail;
+  String? lastPassword;
+
+  Session get session => Session(
+    accessToken: 'test-token',
+    refreshToken: 'test-refresh',
+    user: const User(
+      id: 'tech-17',
+      email: 'ahmed@workshop.ae',
+      displayName: 'Ahmed Al Mansoori',
+      platformAdmin: false,
+      totpEnabled: false,
+    ),
+    memberships: <Membership>[
+      Membership(
+        workshopId: 'ws-1',
+        workshopName: 'Al Quoz Auto Care',
+        role: role,
+      ),
+    ],
+  );
 
   @override
-  State<AuthPreviewScreen> createState() => _AuthPreviewScreenState();
+  Future<Session?> build() async => null;
+
+  @override
+  Future<AuthResult> signIn(String email, String password) async {
+    signInCalls++;
+    lastEmail = email;
+    lastPassword = password;
+    state = const AsyncLoading();
+    if (gate != null) {
+      final result = await gate!.future;
+      if (result is AuthSuccess) state = AsyncData(result.session);
+      return result;
+    }
+    if (failureCode != null) {
+      final failure = AppFailure(
+        code: failureCode!,
+        messageKey: 'genericError',
+      );
+      state = AsyncError(failure, StackTrace.current);
+      throw failure;
+    }
+    if (challenge) {
+      state = const AsyncData(null);
+      return const AuthChallenge('challenge-token');
+    }
+    state = AsyncData(session);
+    return AuthSuccess(session);
+  }
 }
 
-class _AuthPreviewScreenState extends State<AuthPreviewScreen> {
-  late final TextEditingController _email = TextEditingController(
-    text: widget.state == PreviewAuthState.normal ? '' : 'ahmed@workshop.ae',
-  );
-  late final TextEditingController _password = TextEditingController(
-    text: widget.state == PreviewAuthState.normal ? '' : '••••••••',
-  );
-  final _formKey = GlobalKey<FormState>();
-  final _emailFocus = FocusNode();
-  final _passwordFocus = FocusNode();
-  bool _submitting = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    _emailFocus.dispose();
-    _passwordFocus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isSubmitting =
-        widget.state == PreviewAuthState.submitting || _submitting;
-    return TechnicianSignInView(
-      emailController: _email,
-      passwordController: _password,
-      formKey: _formKey,
-      emailFocus: _emailFocus,
-      passwordFocus: _passwordFocus,
-      languageLabel: widget.data.languageLabel,
-      onToggleLanguage: () {},
-      submitting: isSubmitting,
-      offline: widget.state == PreviewAuthState.offline,
-      errorText: widget.state == PreviewAuthState.error
-          ? widget.data.errorText
-          : null,
-      onValidateEmail: (v) =>
-          (v == null || v.trim().isEmpty) ? 'Required' : null,
-      onValidateRequired: (v) =>
-          (v == null || v.trim().isEmpty) ? 'Required' : null,
-      onSubmit: () {
-        if (isSubmitting) return;
-        setState(() => _submitting = true);
-        widget.onSubmitCount?.call();
-      },
-    );
-  }
+/// Builds the fake controller matching a [PreviewAuthState]. The returned
+/// controller is also the observation point (call counts, last credentials).
+FakeSignInController previewAuthController(PreviewAuthState state) {
+  return switch (state) {
+    PreviewAuthState.normal => FakeSignInController(),
+    PreviewAuthState.error => FakeSignInController(
+      failureCode: 'AUTH_INVALID_CREDENTIALS',
+    ),
+    PreviewAuthState.submitting => FakeSignInController(
+      gate: Completer<AuthResult>(),
+    ),
+    PreviewAuthState.offline => FakeSignInController(),
+  };
 }
 
 const _en = <String, String>{
@@ -91,8 +122,7 @@ const _en = <String, String>{
   'technicianSignInTagline':
       'Sign in with the workshop account your admin created.',
   'technicianSignInSheetTitle': 'Technician sign in',
-  'technicianSignInSheetBody':
-      'Use the account your workshop admin created.',
+  'technicianSignInSheetBody': 'Use the account your workshop admin created.',
   'emailLabel': 'Email',
   'passwordLabel': 'Password',
   'technicianEmailHint': 'name@workshop.com',

@@ -72,24 +72,16 @@ const Set<String> _oversizedAllowlist = <String>{
   'lib/src/ui/pit_surfaces.dart',
 };
 
+/// torque_palette.dart is the single hex source (T1); exempt from counts.
+const String _paletteFile = 'lib/src/ui/torque/torque_palette.dart';
+
 const Map<String, int> _rawHexAllowlist = <String, int>{
   'lib/src/features/review/signature_screen.dart': 2,
-  'lib/src/ui/pit_dark.dart': 9,
-  'lib/src/ui/pit_tokens.dart': 29,
 };
-const int _rawHexTotalAllowlist = 40;
+const int _rawHexTotalAllowlist = 2;
 
-const Map<String, int> _colorsAllowlist = <String, int>{
-  'lib/src/features/inspection/assignment_invitation.dart': 1,
-  'lib/src/features/inspection/evidence_capture_sheet.dart': 1,
-  'lib/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart': 1,
-  'lib/src/features/inspection/item_sheet_view.dart': 1,
-  'lib/src/features/inspection/job_board_page.dart': 1,
-  'lib/src/features/inspection/photo_markup_page.dart': 1,
-  'lib/src/features/jobs/bay_filter_sheet.dart': 1,
-  'lib/src/ui/pit_theme.dart': 1,
-};
-const int _colorsTotalAllowlist = 8;
+const Map<String, int> _colorsAllowlist = <String, int>{};
+const int _colorsTotalAllowlist = 0;
 
 const Map<String, int> _appBarAllowlist = <String, int>{
   'lib/src/technician_router.dart': 2,
@@ -110,6 +102,36 @@ const Map<String, int> _labelHintAllowlist = <String, int>{
   'lib/src/features/profile/profile_view.dart': 1,
   'lib/src/features/sync/sync_conflict_page.dart': 3,
   'lib/src/technician_router.dart': 1,
+};
+
+/// Feature files still importing the pit kit at T1 freeze. Each Torque
+/// wave removes its screens from this set; the exact-set assertion in the
+/// migration test makes the list shrink-only.
+const Set<String> _pitMigrationAllowlist = <String>{
+  'lib/src/features/inspection/assessment_screen.dart',
+  'lib/src/features/inspection/assignment_invitation.dart',
+  'lib/src/features/inspection/evidence_capture_sheet.dart',
+  'lib/src/features/inspection/fieldwork/fieldwork_evidence_viewer.dart',
+  'lib/src/features/inspection/item_sheet_view.dart',
+  'lib/src/features/inspection/job_board_page.dart',
+  'lib/src/features/inspection/job_board_view.dart',
+  'lib/src/features/inspection/photo_markup_page.dart',
+  'lib/src/features/inspection/vehicle_photo_gate.dart',
+  'lib/src/features/jobs/bay_board.dart',
+  'lib/src/features/jobs/bay_filter_sheet.dart',
+  'lib/src/features/jobs/bay_home_page.dart',
+  'lib/src/features/profile/inbox_view.dart',
+  'lib/src/features/profile/profile_page.dart',
+  'lib/src/features/profile/profile_view.dart',
+  'lib/src/features/review/completed_view.dart',
+  'lib/src/features/review/signature/signature_pad.dart',
+  'lib/src/features/review/signature_view.dart',
+  'lib/src/features/review/summary_view.dart',
+  'lib/src/features/review/technician_completed_page.dart',
+  'lib/src/features/sync/conflict_view.dart',
+  'lib/src/features/sync/sync_format.dart',
+  'lib/src/features/sync/sync_screen.dart',
+  'lib/src/features/sync/sync_view.dart',
 };
 
 void main() {
@@ -133,26 +155,68 @@ void main() {
     );
   });
 
-  test('raw Color(0x...) never exceeds the T0 allowlist', () {
-    _checkRatchet('Color(0x', lib, _rawHexAllowlist, (s) {
+  test('raw Color(0x...) never exceeds the allowlist (palette exempt)', () {
+    final withoutPalette = Map<String, String>.from(lib)..remove(_paletteFile);
+    _checkRatchet('Color(0x', withoutPalette, _rawHexAllowlist, (s) {
       return RegExp(r'Color\(0x').allMatches(s).length;
     });
-    final total = lib.values.fold<int>(
+    final total = withoutPalette.values.fold<int>(
       0,
       (sum, s) => sum + RegExp(r'Color\(0x').allMatches(s).length,
     );
     expect(total, lessThanOrEqualTo(_rawHexTotalAllowlist));
   });
 
-  test('Colors.* never exceeds the T0 allowlist', () {
+  test('Colors.* never exceeds the allowlist', () {
     _checkRatchet('Colors.', lib, _colorsAllowlist, (s) {
-      return RegExp(r'Colors\.').allMatches(s).length;
+      return RegExp(r'\bColors\.').allMatches(s).length;
     });
     final total = lib.values.fold<int>(
       0,
-      (sum, s) => sum + RegExp(r'Colors\.').allMatches(s).length,
+      (sum, s) => sum + RegExp(r'\bColors\.').allMatches(s).length,
     );
     expect(total, lessThanOrEqualTo(_colorsTotalAllowlist));
+  });
+
+  test('features may import pit_* only from the migration allowlist', () {
+    String resolve(String fromRel, String uri) {
+      if (uri.startsWith('package:technician_app/')) {
+        return 'lib/${uri.substring('package:technician_app/'.length)}';
+      }
+      if (uri.startsWith('package:') || uri.startsWith('dart:')) return '';
+      final dir = fromRel.contains('/')
+          ? fromRel.substring(0, fromRel.lastIndexOf('/'))
+          : '';
+      final parts = <String>[...dir.split('/').where((p) => p.isNotEmpty)];
+      for (final seg in uri.split('/')) {
+        if (seg == '..') {
+          if (parts.isNotEmpty) parts.removeLast();
+        } else if (seg != '.' && seg.isNotEmpty) {
+          parts.add(seg);
+        }
+      }
+      return parts.join('/');
+    }
+
+    final pitPattern = RegExp(r'^lib/src/ui/pit(_\w+)?\.dart$');
+    final directive = RegExp(r"""(?:import|export)\s+'([^']+)'""");
+    final importers = <String>{};
+    lib.forEach((fromRel, source) {
+      if (!fromRel.startsWith('lib/src/features/')) return;
+      for (final m in directive.allMatches(source)) {
+        if (pitPattern.hasMatch(resolve(fromRel, m.group(1)!))) {
+          importers.add(fromRel);
+          break;
+        }
+      }
+    });
+    expect(
+      importers,
+      _pitMigrationAllowlist,
+      reason:
+          'Pit importer set changed. New pit imports are forbidden; '
+          'migrated files must be removed from the allowlist.',
+    );
   });
 
   test('Material chrome never exceeds the T0 allowlist', () {

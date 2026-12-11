@@ -1,7 +1,9 @@
-/// Tests for the Pit Lane shell navigation: dock below 900, rail at >=900,
-/// 3 items (Bay, Sync with badge, Profile), go vs push, RTL and >=44 targets.
+/// Torque shell tests (T1): dock below 900, rail at >=900, two tabs with
+/// announced selection, live sync-status pill (queued / syncing /
+/// conflict / offline from real providers), >=56 targets, RTL + 200%.
 library;
 
+import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,19 +13,39 @@ import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/shell/technician_shell.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
-import 'package:technician_app/src/ui/pit.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
+
+import '../auth/support/auth_sample.dart';
 
 const _strings = <String, String>{
   'technicianBayTitle': 'Bay',
-  'technicianSyncTitle': 'Sync',
   'technicianProfileTitle': 'Profile',
+  'technicianSyncTitle': 'Sync',
+  'technicianSyncPendingCount': '{count} waiting to sync',
+  'technicianSyncConflictsCount': '{count} conflicts',
+  'technicianSyncStateSyncing': 'Syncing',
+  'technicianSyncOffline': 'Offline',
 };
+
+SyncOperation _op(String state) => SyncOperation(
+  id: 'op-$state',
+  jobId: 'job-1001',
+  type: 'assessment_clean',
+  payload: const <String, dynamic>{'itemCode': 'brake_pads_front'},
+  state: state,
+  attempts: 0,
+  lastError: null,
+  createdAt: DateTime.utc(2026, 3, 12, 6, 15),
+);
 
 Future<void> _pumpShell(
   WidgetTester tester, {
   required Size size,
-  int badgePending = 0,
-  int badgeConflicts = 0,
+  int pending = 0,
+  int failed = 0,
+  int conflicts = 0,
+  List<SyncOperation> ops = const <SyncOperation>[],
+  bool online = true,
   bool rtl = false,
   double scale = 1,
 }) async {
@@ -53,13 +75,16 @@ Future<void> _pumpShell(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        authControllerProvider.overrideWith(() => FakeSignInController()),
+        connectivityProvider.overrideWith((ref) => Stream.value(online)),
         syncQueueStatusProvider.overrideWith(
           (ref) async => SyncQueueStatus(
-            pending: badgePending,
-            failed: 0,
-            conflicts: badgeConflicts,
+            pending: pending,
+            failed: failed,
+            conflicts: conflicts,
           ),
         ),
+        pendingOperationsProvider.overrideWith((ref) async => ops),
         technicianJobPageProvider.overrideWith(
           (ref, query) => throw UnimplementedError(),
         ),
@@ -68,7 +93,7 @@ Future<void> _pumpShell(
         strings: UiStrings.fromMessages(_strings),
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          theme: buildPitTheme(AppTheme.light),
+          theme: buildTorqueTheme(AppTheme.light),
           routerConfig: router,
           builder: (context, child) => Directionality(
             textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
@@ -86,61 +111,95 @@ Future<void> _pumpShell(
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+bool _selected(WidgetTester tester, Key key) {
+  final widget = tester.widget<Semantics>(find.byKey(key));
+  return widget.properties.selected ?? false;
+}
+
 void main() {
-  testWidgets('899 is PitDock, 900 is PitRail, 3 items', (tester) async {
+  testWidgets('dock below 900, rail at 900, two tabs announced', (
+    tester,
+  ) async {
     await _pumpShell(tester, size: const Size(899, 800));
-    expect(find.byType(PitDock), findsOneWidget);
-    expect(find.byType(PitRail), findsNothing);
+    expect(find.byKey(const Key('shell-tab-bay')), findsOneWidget);
+    expect(find.byKey(const Key('shell-tab-profile')), findsOneWidget);
+    expect(_selected(tester, const Key('shell-tab-bay')), isTrue);
+    expect(_selected(tester, const Key('shell-tab-profile')), isFalse);
     expect(find.text('Bay'), findsWidgets);
-    expect(find.text('Sync'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Profile'), findsWidgets);
 
     await _pumpShell(tester, size: const Size(900, 800));
-    expect(find.byType(PitDock), findsNothing);
-    expect(find.byType(PitRail), findsOneWidget);
+    expect(find.byKey(const Key('shell-tab-bay')), findsOneWidget);
+    expect(find.byKey(const Key('shell-tab-profile')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Sync badge shows count', (tester) async {
-    await _pumpShell(tester, size: const Size(390, 844), badgePending: 3);
+  testWidgets('queued pill shows real count and pushes /sync', (tester) async {
+    await _pumpShell(tester, size: const Size(390, 844), pending: 3);
     await tester.pumpAndSettle();
-    expect(find.byType(PitBadge), findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(PitBadge), matching: find.text('3')),
-      findsOneWidget,
-    );
-  });
+    expect(find.byKey(const Key('shell-sync-status')), findsOneWidget);
+    expect(find.text('3 waiting to sync'), findsOneWidget);
 
-  testWidgets('Sync badge caps at 9+', (tester) async {
-    await _pumpShell(tester, size: const Size(390, 844), badgePending: 12);
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: find.byType(PitBadge), matching: find.text('9+')),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('Bay/Profile use go (one shell); Sync pushes /sync', (tester) async {
-    await _pumpShell(tester, size: const Size(390, 844));
-    expect(find.byType(TechnicianShell), findsOneWidget);
-
-    await tester.tap(
-      find.descendant(of: find.byType(PitDock), matching: find.text('Profile')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byType(TechnicianShell), findsOneWidget);
-
-    await tester.tap(
-      find.descendant(of: find.byType(PitDock), matching: find.text('Sync')),
-    );
+    await tester.tap(find.byKey(const Key('shell-sync-status')));
     await tester.pumpAndSettle();
     expect(find.text('SYNC_PAGE'), findsOneWidget);
   });
 
-  testWidgets('RTL and 44x44 minimum targets', (tester) async {
-    await _pumpShell(tester, size: const Size(390, 844), rtl: true, scale: 2.0);
-    final dockSize = tester.getSize(find.byType(PitDock));
-    expect(dockSize.height, greaterThanOrEqualTo(44.0));
+  testWidgets('conflict pill outranks queued', (tester) async {
+    await _pumpShell(
+      tester,
+      size: const Size(390, 844),
+      pending: 3,
+      conflicts: 2,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2 conflicts'), findsOneWidget);
+  });
+
+  testWidgets('syncing pill shows when an operation is SYNCING', (
+    tester,
+  ) async {
+    await _pumpShell(
+      tester,
+      size: const Size(390, 844),
+      pending: 1,
+      ops: [_op('SYNCING')],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Syncing'), findsWidgets);
+  });
+
+  testWidgets('offline pill shows when connectivity is false', (tester) async {
+    await _pumpShell(tester, size: const Size(390, 844), online: false);
+    await tester.pumpAndSettle();
+    expect(find.text('Offline'), findsWidgets);
+  });
+
+  testWidgets('tabs switch with go; targets >= 56', (tester) async {
+    await _pumpShell(tester, size: const Size(390, 844));
+    expect(find.byType(TechnicianShell), findsOneWidget);
+    expect(
+      tester.getSize(find.byKey(const Key('shell-tab-bay'))).height,
+      greaterThanOrEqualTo(56.0),
+    );
+
+    await tester.tap(find.byKey(const Key('shell-tab-profile')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TechnicianShell), findsOneWidget);
+    expect(_selected(tester, const Key('shell-tab-profile')), isTrue);
+    expect(_selected(tester, const Key('shell-tab-bay')), isFalse);
+  });
+
+  testWidgets('RTL and 200% render without exceptions', (tester) async {
+    await _pumpShell(
+      tester,
+      size: const Size(390, 844),
+      rtl: true,
+      scale: 2.0,
+      pending: 2,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shell-tab-bay')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

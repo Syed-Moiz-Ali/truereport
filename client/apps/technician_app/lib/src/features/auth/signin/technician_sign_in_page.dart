@@ -6,14 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
-import 'technician_sign_in_view.dart';
+import 'technician_sign_in_layout.dart';
 
-/// Technician sign-in — email + password only.
+/// Technician sign-in — email + password only (Torque, T1).
 ///
 /// Preserves AuthController.signIn, AppFailure code mapping,
 /// TextInput.finishAutofillContext, focus-first-invalid, _submitting guard,
 /// and no PII logging. 2FA is removed; an unexpected AuthChallenge sets a
-/// defensive error and stops.
+/// defensive error and stops. The primary action is pinned in the thumb
+/// zone; there is no dock on this screen.
 class TechnicianSignInPage extends ConsumerStatefulWidget {
   const TechnicianSignInPage({super.key});
 
@@ -31,6 +32,7 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
 
   String? _errorKey;
   bool _submitting = false;
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -135,20 +137,24 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
       _ => null,
     };
 
-    return TechnicianSignInView(
+    return TorqueSignInLayout(
+      formKey: _formKey,
       emailController: _email,
       passwordController: _password,
-      formKey: _formKey,
-      onSubmit: _submit,
-      onValidateEmail: _validateEmail,
-      onValidateRequired: _validateRequired,
       emailFocus: _emailFocus,
       passwordFocus: _passwordFocus,
+      onValidateEmail: _validateEmail,
+      onValidateRequired: _validateRequired,
+      obscurePassword: _obscurePassword,
+      onToggleObscure: () =>
+          setState(() => _obscurePassword = !_obscurePassword),
+      submitting: _submitting,
+      onSubmit: _submit,
+      errorText: errorText,
+      offline: !online,
       languageLabel: languageLabel,
       onToggleLanguage: () => _toggleLanguage(locale),
-      submitting: _submitting,
-      offline: !online,
-      errorText: errorText,
     );
   }
 }
+

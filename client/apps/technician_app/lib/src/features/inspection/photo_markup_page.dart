@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as codec;
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/pit.dart';
-import 'package:technician_app/src/ui/pit_dark.dart';
+import 'package:technician_app/src/ui/torque/torque_palette.dart';
 
 /// Which mark the technician is drawing.
 enum MarkupTool { circle, pen }
@@ -66,7 +66,7 @@ void paintMarkup(
   Canvas canvas,
   List<MarkupStroke> strokes,
   Size size, {
-  Color halo = FieldworkDark.text,
+  Color halo = TorquePalette.fieldworkDarkText,
 }) {
   if (strokes.isEmpty || size.isEmpty) {
     return;
@@ -121,7 +121,8 @@ void _paintStroke(
 
 /// Marks damage on a photo and returns the marked image as JPEG.
 ///
-/// The photo is shown on the dark lightbox ([FieldworkDark]); strokes are
+/// The photo is shown on the dark lightbox (TorquePalette fieldworkDark*);
+/// strokes are
 /// circle (drag an oval around the damage) or freehand, drawn in a colour with
 /// a white halo so they read on any paintwork. The saved image is rendered at
 /// the photo's own resolution (capped), so it behaves like any other capture.
@@ -179,10 +180,7 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
 
   bool get _hasMark => _strokes.isNotEmpty;
 
-  List<({Color color, String label})> _swatches(
-    PitTheme pit,
-    UiStrings t,
-  ) => [
+  List<({Color color, String label})> _swatches(PitTheme pit, UiStrings t) => [
     (
       color: pit.tones.pair(PitTone.danger).$1,
       label: t(TechnicianKeys.technicianMarkupColorRed),
@@ -192,7 +190,7 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
       label: t(TechnicianKeys.technicianMarkupColorAmber),
     ),
     (
-      color: FieldworkDark.text,
+      color: TorquePalette.fieldworkDarkText,
       label: t(TechnicianKeys.technicianMarkupColorWhite),
     ),
   ];
@@ -241,7 +239,7 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
         : widget.title.trim();
 
     return Scaffold(
-      backgroundColor: FieldworkDark.canvas,
+      backgroundColor: TorquePalette.fieldworkDarkCanvas,
       body: SafeArea(
         child: Column(
           children: [
@@ -267,9 +265,8 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
                         ? _DecodeErrorState(
                             message: t(TechnicianKeys.technicianEvidenceFailed),
                             retryLabel: t(TechnicianKeys.retry),
-                            closeLabel: MaterialLocalizations.of(
-                              context,
-                            ).closeButtonLabel,
+                            closeLabel: MaterialLocalizations.of(context)
+                                .closeButtonLabel,
                             onRetry: _decode,
                             onClose: () => Navigator.of(context).pop(),
                           )
@@ -282,10 +279,8 @@ class _PhotoMarkupPageState extends State<PhotoMarkupPage> {
                               ),
                               strokes: _strokes,
                               active: _active,
-                              onStart: (p) => _startStroke(
-                                p,
-                                swatches[_colour].color,
-                              ),
+                              onStart: (p) =>
+                                  _startStroke(p, swatches[_colour].color),
                               onUpdate: _extendStroke,
                               onEnd: _endStroke,
                             ),
@@ -380,7 +375,9 @@ Future<MarkedPhoto> renderMarkedPhoto(
   final picture = recorder.endRecording();
   final rendered = await picture.toImage(width, height);
   picture.dispose();
-  final byteData = await rendered.toByteData(format: ui.ImageByteFormat.rawRgba);
+  final byteData = await rendered.toByteData(
+    format: ui.ImageByteFormat.rawRgba,
+  );
   rendered.dispose();
   if (byteData == null) {
     throw StateError('Unable to read marked pixels');
@@ -448,7 +445,7 @@ class _MarkupBar extends StatelessWidget {
               style: pit.type.section.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: FieldworkDark.text,
+                color: TorquePalette.fieldworkDarkText,
               ),
             ),
           ),
@@ -497,7 +494,9 @@ class _DecodeErrorState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: pit.type.bodySm.copyWith(color: FieldworkDark.textMuted),
+            style: pit.type.bodySm.copyWith(
+              color: TorquePalette.fieldworkDarkTextMuted,
+            ),
           ),
           SizedBox(height: pit.space.s16),
           Wrap(
@@ -556,13 +555,15 @@ class _Canvas extends StatelessWidget {
               height: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: FieldworkDark.textMuted,
+                color: TorquePalette.fieldworkDarkTextMuted,
               ),
             ),
             SizedBox(height: pit.space.s12),
             Text(
               loadingLabel,
-              style: pit.type.bodySm.copyWith(color: FieldworkDark.textMuted),
+              style: pit.type.bodySm.copyWith(
+                color: TorquePalette.fieldworkDarkTextMuted,
+              ),
             ),
           ],
         ),
@@ -670,8 +671,10 @@ class _MarkupDock extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: FieldworkDark.bar,
-        border: Border(top: BorderSide(color: FieldworkDark.stroke)),
+        color: TorquePalette.fieldworkDarkBar,
+        border: Border(
+          top: BorderSide(color: TorquePalette.fieldworkDarkStroke),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -818,10 +821,14 @@ class _ToolChip extends StatelessWidget {
             vertical: pit.space.s8,
           ),
           decoration: BoxDecoration(
-            color: selected ? FieldworkDark.fillStrong : Colors.transparent,
+            color: selected
+                ? TorquePalette.fieldworkDarkFillStrong
+                : TorquePalette.transparent,
             borderRadius: BorderRadius.circular(pit.radius.pill),
             border: Border.all(
-              color: selected ? FieldworkDark.text : FieldworkDark.stroke,
+              color: selected
+                  ? TorquePalette.fieldworkDarkText
+                  : TorquePalette.fieldworkDarkStroke,
             ),
           ),
           child: Row(
@@ -830,7 +837,9 @@ class _ToolChip extends StatelessWidget {
               Icon(
                 icon,
                 size: 16,
-                color: selected ? FieldworkDark.text : FieldworkDark.textMuted,
+                color: selected
+                    ? TorquePalette.fieldworkDarkText
+                    : TorquePalette.fieldworkDarkTextMuted,
               ),
               SizedBox(width: pit.space.s8),
               Flexible(
@@ -841,8 +850,8 @@ class _ToolChip extends StatelessWidget {
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,
                     color: selected
-                        ? FieldworkDark.text
-                        : FieldworkDark.textMuted,
+                        ? TorquePalette.fieldworkDarkText
+                        : TorquePalette.fieldworkDarkTextMuted,
                   ),
                 ),
               ),
@@ -891,7 +900,9 @@ class _Swatch extends StatelessWidget {
                   color: colour,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: selected ? FieldworkDark.text : FieldworkDark.stroke,
+                    color: selected
+                        ? TorquePalette.fieldworkDarkText
+                        : TorquePalette.fieldworkDarkStroke,
                     width: selected ? 2.5 : 1,
                   ),
                 ),
@@ -900,8 +911,8 @@ class _Swatch extends StatelessWidget {
                         Icons.check_rounded,
                         size: 14,
                         color: colour.computeLuminance() > 0.6
-                            ? FieldworkDark.canvas
-                            : FieldworkDark.text,
+                            ? TorquePalette.fieldworkDarkCanvas
+                            : TorquePalette.fieldworkDarkText,
                       )
                     : null,
               ),
@@ -944,12 +955,14 @@ class _DarkIconButton extends StatelessWidget {
             height: 48,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(pit.radius.control),
-              border: Border.all(color: FieldworkDark.stroke),
+              border: Border.all(color: TorquePalette.fieldworkDarkStroke),
             ),
             child: Icon(
               icon,
               size: 20,
-              color: enabled ? FieldworkDark.text : FieldworkDark.textDisabled,
+              color: enabled
+                  ? TorquePalette.fieldworkDarkText
+                  : TorquePalette.fieldworkDarkTextDisabled,
             ),
           ),
         ),
@@ -988,14 +1001,16 @@ class _DarkTextButton extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(pit.radius.control),
-            border: Border.all(color: FieldworkDark.stroke),
+            border: Border.all(color: TorquePalette.fieldworkDarkStroke),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: pit.type.bodySm.copyWith(
               fontWeight: FontWeight.w700,
-              color: enabled ? FieldworkDark.text : FieldworkDark.textDisabled,
+              color: enabled
+                  ? TorquePalette.fieldworkDarkText
+                  : TorquePalette.fieldworkDarkTextDisabled,
             ),
           ),
         ),
@@ -1022,8 +1037,10 @@ class _DarkPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final pit = context.pit;
     final enabled = onPressed != null;
-    final bg = enabled ? pit.colors.accent : FieldworkDark.fill;
-    final fg = enabled ? pit.colors.onAccent : FieldworkDark.textDisabled;
+    final bg = enabled ? pit.colors.accent : TorquePalette.fieldworkDarkFill;
+    final fg = enabled
+        ? pit.colors.onAccent
+        : TorquePalette.fieldworkDarkTextDisabled;
     return Semantics(
       button: true,
       enabled: enabled,

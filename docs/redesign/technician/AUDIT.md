@@ -187,3 +187,28 @@ re-shot per wave, assertions re-pointed at Torque widgets then.
 3. `pit_tokens.dart` is imported by the no-touch router — replacing the pit
    kit (T1) must keep a compatible `PitTokens` surface or coordinate a
    one-line router import change in that wave.
+
+## T1 addendum (Torque kit, shell, sign-in)
+
+Ratchets before → after T1 (guard-enforced; every number lower-or-equal):
+
+| Ratchet | T0 | T1 |
+| --- | ---: | ---: |
+| `Color(0x` outside `torque_palette.dart` | 40 | **2** (signature_screen, T5) |
+| `Colors.*` (word-boundary count) | 7 (+1 pit_theme false positive) | **0** |
+| Material chrome (AppBar+CPI+MaterialPageRoute) | 2+3+3 | unchanged (router AppBars frozen) |
+| Files > 400 lines | 19 | **19** (set unchanged; all new kit files < 400) |
+| Features importing `pit_*` (migration allowlist) | 28 | **24** (shell + sign-in migrated; exact-set guard) |
+| Tracked golden PNGs | 184 | **176** (16 old signin/shell shots deleted, 8 new Torque shots) |
+
+Kit: `lib/src/ui/torque/` (palette = sole hex source; tokens + `context.torque`;
+primitives split across primitives/buttons/field/states to respect the
+400-line cap). `pit_tokens.dart` became a hex-free alias shim delegating to
+Torque (router-facing motion members intact; router diff empty). Deleted:
+`pit_brand.dart`, `pit_dark.dart` (colours moved to
+`TorquePalette.fieldworkDark*` for photo markup until T4), sign-in view +
+`pit_signin_*` widgets. Shell sync states available today: queued
+(`syncQueueStatusProvider.pending+failed`), conflicts (same provider),
+offline (`connectivityProvider`), syncing (any `SYNCING` op in
+`pendingOperationsProvider`) — all rendered in the dock/rail status pill;
+no state had to be faked or omitted.

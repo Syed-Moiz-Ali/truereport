@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:technician_app/src/ui/torque/torque_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -61,7 +62,7 @@ class _TechnicianJobBoardPageState
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: TorquePalette.transparent,
       builder: (sheetContext) {
         final pit = sheetContext.pit;
         return PitDecisionSheet(

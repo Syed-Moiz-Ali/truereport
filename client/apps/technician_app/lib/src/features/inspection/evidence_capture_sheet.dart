@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:technician_app/src/ui/torque/torque_palette.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
@@ -19,7 +20,7 @@ Future<EvidenceCaptureRequest?> showEvidenceCaptureSheet(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: TorquePalette.transparent,
     builder: (sheetContext) => EvidenceCaptureSheet(
       evidenceTypes: evidenceTypes,
       evidenceType: evidenceType,

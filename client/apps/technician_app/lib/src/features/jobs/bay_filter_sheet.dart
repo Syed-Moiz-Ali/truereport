@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:technician_app/src/ui/torque/torque_palette.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/reference_ui.dart';
@@ -29,7 +30,7 @@ Future<BayFilterResult?> showBayFilterSheet(
   return showModalBottomSheet<BayFilterResult>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.transparent,
+    backgroundColor: TorquePalette.transparent,
     builder: (ctx) => _BayFilterSheetBody(
       initialDay: initialDay,
       initialStatus: initialStatus,
