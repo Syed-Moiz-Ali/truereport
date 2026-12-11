@@ -50,7 +50,8 @@ const _bundle = <String, String>{
   'technicianBayDoneLabel': 'Done',
   'technicianBayLive': 'LIVE',
   'technicianBayNext': 'NEXT',
-  'technicianBayJobsCount': '{count} jobs',
+  'technicianBayJobsCountMany': '{count} jobs',
+  'technicianBayJobsCountOne': '1 job',
   'technicianBayKpiJobs': 'Jobs',
   'technicianBayKpiDone': 'Done',
   'technicianBayKpiLeft': 'Left',
@@ -578,7 +579,7 @@ void main() {
           matching: find.textContaining('DXB-88210'),
         ),
       );
-      expect(plateText.maxLines, 2);
+      expect(plateText.maxLines, 1);
       expect(tester.takeException(), isNull);
     },
   );
@@ -599,11 +600,90 @@ void main() {
       find.byKey(const Key('bay_agenda_job-2')),
     );
     final compactTextRect = tester.getRect(find.text('Nissan Patrol 2024'));
-    // Agenda row mirrors in RTL: time(52) + gap(12) + photo(56) + gap(12)
-    // sit at the right; vehicle text hugs the text column's right edge.
+    // Agenda row mirrors in RTL: time(56) + gap(12) + photo(52) + gap(12)
+    // sit at the right inside 12px padding; vehicle text hugs the text
+    // column's right edge.
     expect(
       compactTextRect.right,
-      closeTo(compactRect.right - 16 - 52 - 12 - 56 - 12, 2.0),
+      closeTo(compactRect.right - 12 - 56 - 12 - 52 - 12, 2.0),
     );
+  });
+
+  // T2.5.1 count integrity: every section header count equals the number
+  // of rows rendered under it, for 0 / 1 / 3 upcoming jobs.
+  testWidgets('count integrity with one upcoming job', (tester) async {
+    final jobs = _sampleJobs().sublist(0, 2); // live + 1 assigned
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    // NEXT header counts its single rendered row.
+    expect(find.text('1 job'), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-2')), findsOneWidget);
+    // Later-today section does not render at all.
+    expect(find.text('Later today'), findsNothing);
+  });
+
+  testWidgets('count integrity with three upcoming jobs', (tester) async {
+    final jobs = [
+      ..._sampleJobs(),
+      fixtures.jobSummary(
+        id: 'job-4',
+        reference: 'JOB-10488',
+        status: 'ASSIGNED',
+        vehicleMake: 'Kia',
+        vehicleModel: 'Picanto',
+        vehicleYear: 2023,
+        vehiclePlate: 'DXB-77777',
+        customerName: 'Sara Ali',
+        scheduledAt: '2026-12-01T18:00:00+04:00',
+        completedItems: 0,
+        totalItems: 30,
+      ),
+    ];
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    // NEXT = 1 row ("1 job"); Later today = remaining 2 rows ("2 jobs").
+    expect(find.text('1 job'), findsOneWidget);
+    expect(find.text('2 jobs'), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-2')), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-3')), findsOneWidget);
+    expect(find.byKey(const Key('bay_agenda_job-4')), findsOneWidget);
+  });
+
+  testWidgets('count integrity with zero upcoming jobs', (tester) async {
+    final jobs = _sampleJobs().sublist(0, 1); // live only
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    expect(find.textContaining('NEXT'), findsNothing);
+    expect(find.text('Later today'), findsNothing);
+    expect(find.byKey(const Key('bay-kpi-strip')), findsOneWidget);
+  });
+
+  testWidgets('long vehicle and customer names fit the agenda row', (
+    tester,
+  ) async {
+    final jobs = [
+      _sampleJobs().first,
+      fixtures.jobSummary(
+        id: 'job-long',
+        reference: 'JOB-10999',
+        status: 'ASSIGNED',
+        vehicleMake: 'Mercedes-Benz',
+        vehicleModel: 'Sprinter 519 CDI LWB High Roof',
+        vehicleYear: 2024,
+        vehiclePlate: 'DXB-1234567',
+        customerName: 'Mohammed bin Rashid Al Maktoum Trading LLC',
+        scheduledAt: '2026-12-01T15:30:00+04:00',
+        completedItems: 0,
+        totalItems: 30,
+      ),
+    ];
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    expect(find.textContaining('Sprinter'), findsWidgets);
+    expect(find.textContaining('Mohammed'), findsWidgets);
+    expect(find.textContaining('DXB-1234567'), findsWidgets);
+    final row = tester.getSize(find.byKey(const Key('bay_agenda_job-long')));
+    expect(row.height, greaterThanOrEqualTo(88.0));
+    expect(tester.takeException(), isNull);
   });
 }

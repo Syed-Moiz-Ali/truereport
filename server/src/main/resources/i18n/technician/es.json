@@ -5,6 +5,8 @@
   "emailLabel" : "Email",
   "passwordLabel" : "Contraseña",
   "signInButton" : "Iniciar sesión",
+  "technicianBayJobsCountMany": "{count} trabajos",
+  "technicianBayJobsCountOne": "1 trabajo",
   "technicianBayKpiDone": "Hechos",
   "technicianBayKpiJobs": "Trabajos",
   "technicianBayKpiLeft": "Pendientes",

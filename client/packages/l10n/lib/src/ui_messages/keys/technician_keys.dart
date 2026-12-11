@@ -2827,8 +2827,11 @@ abstract final class TechnicianKeys {
   static const technicianBayItemsOf = UiMessageKey.technician(
     'technicianBayItemsOf',
   );
-  static const technicianBayJobsCount = UiMessageKey.technician(
-    'technicianBayJobsCount',
+  static const technicianBayJobsCountMany = UiMessageKey.technician(
+    'technicianBayJobsCountMany',
+  );
+  static const technicianBayJobsCountOne = UiMessageKey.technician(
+    'technicianBayJobsCountOne',
   );
   static const technicianBayLaterToday = UiMessageKey.technician(
     'technicianBayLaterToday',

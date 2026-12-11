@@ -1,3 +1,4 @@
+import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/shared/technician_intl.dart';
 
@@ -10,6 +11,14 @@ String bayDateLabel(DateTime day, String locale) =>
     queueDateFormat(day, locale);
 
 String bayVehicleLabel(JobSummary job) => queueVehicleLabel(job);
+
+/// Plural-safe job count for every section header/footer (T2.5.1):
+/// exactly "1 job" for one, "{count} jobs" otherwise.
+String bayJobsCountLabel(UiStrings t, int count) => count == 1
+    ? t(TechnicianKeys.technicianBayJobsCountOne)
+    : t(TechnicianKeys.technicianBayJobsCountMany, <String, Object?>{
+        'count': count,
+      });
 
 /// HH:mm from the job's queue moment (scheduled/completion), empty when
 /// the job has no moment.

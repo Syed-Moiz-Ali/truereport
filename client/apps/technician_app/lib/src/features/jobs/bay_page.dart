@@ -246,15 +246,13 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
     final kpiDone = view.kpiDone;
     final kpiLeft = view.kpiLeft;
     final kpiOverdue = view.kpiOverdue;
-    final sessionName = ref
-        .watch(authControllerProvider)
-        .value
-        ?.user
-        .displayName;
+    final session = ref.watch(authControllerProvider).value;
+    final sessionName = session?.user.displayName;
+    final workshopName = session?.memberships.firstOrNull?.workshopName;
     final unread = ref.watch(technicianInboxProvider).asData?.value.unread ?? 0;
 
-    final bottomInset =
-        MediaQuery.sizeOf(context).width >= TorqueTokens.bpExpanded
+    final width = MediaQuery.sizeOf(context).width;
+    final bottomInset = width >= TorqueTokens.bpExpanded
         ? TorqueTokens.s24 + MediaQuery.paddingOf(context).bottom
         : TorqueTokens.dockHeight +
               44 +
@@ -266,6 +264,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
         BayShiftHeader(
           title: t(TechnicianKeys.technicianBayTitle),
           technicianName: sessionName,
+          workshopName: workshopName,
           dateLabel: bayDateLabel(now, locale),
           filterTooltip: t(TechnicianKeys.technicianBayFilterTitle),
           notificationsTooltip: t(TechnicianKeys.jobsNotificationsTitle),
@@ -322,9 +321,13 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
               slivers: [
                 SliverPadding(
                   padding: EdgeInsetsDirectional.fromSTEB(
+                    width >= TorqueTokens.bpTablet
+                        ? TorqueTokens.s24
+                        : TorqueTokens.s16,
                     TorqueTokens.s16,
-                    TorqueTokens.s16,
-                    TorqueTokens.s16,
+                    width >= TorqueTokens.bpTablet
+                        ? TorqueTokens.s24
+                        : TorqueTokens.s16,
                     bottomInset,
                   ),
                   sliver: SliverToBoxAdapter(
@@ -368,9 +371,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
                           loadMoreErrorText: _loadMoreError
                               ? t(TechnicianKeys.genericError)
                               : null,
-                          footerText: t(TechnicianKeys.technicianBayJobsCount, {
-                            'count': '$kpiJobs',
-                          }),
+                          footerText: bayJobsCountLabel(t, kpiJobs),
                           onOpenJob: (id) => context.push('/jobs/$id'),
                           onRefresh: _refresh,
                           onClearFilters: () => setState(() {

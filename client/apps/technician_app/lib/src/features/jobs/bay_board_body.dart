@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+import 'bay_format.dart';
 import 'bay_job_tile.dart';
 import 'bay_live_tile.dart';
 
@@ -170,9 +171,7 @@ class BayBoardBody extends StatelessWidget {
           const SizedBox(height: TorqueTokens.s20),
           _SectionHeader(
             micro: _nextMicro(t, nextUpCar!.time),
-            countText: t(TechnicianKeys.technicianBayJobsCount, {
-              'count': '${laterCars.length + 1}',
-            }),
+            countText: bayJobsCountLabel(t, 1),
           ),
           const SizedBox(height: TorqueTokens.s12),
           TorqueSurface(
@@ -188,9 +187,7 @@ class BayBoardBody extends StatelessWidget {
           const SizedBox(height: TorqueTokens.s20),
           _SectionHeader(
             title: laterTitle,
-            countText: t(TechnicianKeys.technicianBayJobsCount, {
-              'count': '${laterCars.length}',
-            }),
+            countText: bayJobsCountLabel(t, laterCars.length),
           ),
           const SizedBox(height: TorqueTokens.s12),
           TorqueSurface(
@@ -235,9 +232,7 @@ class BayBoardBody extends StatelessWidget {
           const SizedBox(height: TorqueTokens.s20),
           _SectionHeader(
             title: laterTitle,
-            countText: t(TechnicianKeys.technicianBayJobsCount, {
-              'count': '${doneCars.length}',
-            }),
+            countText: bayJobsCountLabel(t, doneCars.length),
           ),
           const SizedBox(height: TorqueTokens.s12),
           BayDoneList(cars: doneCars, onOpenJob: onOpenJob),

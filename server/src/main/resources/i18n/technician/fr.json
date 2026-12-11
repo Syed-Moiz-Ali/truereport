@@ -896,6 +896,8 @@
   "technicianAuthorizedRepresentative" : "Représentant autorisé",
   "technicianBackToJobList" : "Retour à la liste des emplois",
   "technicianBackToJobs" : "Retour à l'emploi",
+  "technicianBayJobsCountMany": "{count} travaux",
+  "technicianBayJobsCountOne": "1 travail",
   "technicianBayKpiDone": "Terminés",
   "technicianBayKpiJobs": "Travaux",
   "technicianBayKpiLeft": "Restants",

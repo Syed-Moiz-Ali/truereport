@@ -221,6 +221,12 @@ agenda rows. When no photo is served, a branded placeholder (sunken surface
 6. **Micro-labels:** metadata groups use the uppercase micro recipe.
 7. **One primary:** exactly one filled primary in the thumb zone.
 8. **Thumb reach:** primary reachable one-handed; targets ≥ 48.
+9. **Count integrity:** every section header count equals the number of
+   rows rendered under it (0/1/N fixtures must agree) — header numbers are
+   derived from the same list the rows render.
+10. **No dead area** > 96 px inside any card.
+11. **Primary width:** ≤ 360 px at any viewport width (never a full-bleed
+    1100 px button on tablet/desktop).
 
 ## What "done" means per wave
 

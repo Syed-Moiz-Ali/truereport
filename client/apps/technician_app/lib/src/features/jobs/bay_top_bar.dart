@@ -9,6 +9,7 @@ class BayShiftHeader extends StatelessWidget {
     super.key,
     required this.title,
     required this.technicianName,
+    required this.workshopName,
     required this.dateLabel,
     required this.filterTooltip,
     required this.notificationsTooltip,
@@ -29,6 +30,7 @@ class BayShiftHeader extends StatelessWidget {
 
   final String title;
   final String? technicianName;
+  final String? workshopName;
   final String dateLabel;
   final String filterTooltip;
   final String notificationsTooltip;
@@ -50,6 +52,12 @@ class BayShiftHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.torque.type;
     final name = technicianName?.trim() ?? '';
+    final wide = MediaQuery.sizeOf(context).width >= TorqueTokens.bpTablet;
+    final workshop = workshopName?.trim() ?? '';
+    final subtitle = [
+      if (name.isNotEmpty) name,
+      if (wide && workshop.isNotEmpty) workshop,
+    ].join(' · ');
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -63,10 +71,10 @@ class BayShiftHeader extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1120),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                TorqueTokens.s16,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                wide ? TorqueTokens.s24 : TorqueTokens.s16,
                 TorqueTokens.s12,
-                TorqueTokens.s16,
+                wide ? TorqueTokens.s24 : TorqueTokens.s16,
                 TorqueTokens.s12,
               ),
               child: Column(
@@ -90,11 +98,11 @@ class BayShiftHeader extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                if (name.isNotEmpty) ...[
+                                if (subtitle.isNotEmpty) ...[
                                   const SizedBox(width: TorqueTokens.s8),
                                   Flexible(
                                     child: Text(
-                                      name,
+                                      subtitle,
                                       style: type.meta,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,

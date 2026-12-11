@@ -53,9 +53,10 @@ class BayPlatePill extends StatelessWidget {
     );
   }
 }
-
-/// 88px agenda row: time column + vehicle photo + vehicle/plate/customer +
-/// status chip + chevron. Whole row tappable (height ≥ 88 ≥ 48 target).
+/// Agenda row (fixed 390 anatomy, T2.5.1): time column 56 wide, vehicle
+/// photo 52, body line 1 = vehicle (15/20 semibold, max 2 lines) with the
+/// status chip top-right, line 2 = plate pill + customer (max 2 lines,
+/// wraps — never clipped), chevron centred. Row min 88, padding 12.
 class BayAgendaRow extends StatelessWidget {
   const BayAgendaRow({required this.data, required this.onTap, super.key});
 
@@ -71,14 +72,12 @@ class BayAgendaRow extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 88),
-          padding: const EdgeInsetsDirectional.symmetric(
-            horizontal: TorqueTokens.s16,
-            vertical: TorqueTokens.s12,
-          ),
+          padding: const EdgeInsetsDirectional.all(TorqueTokens.s12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
-                width: 52,
+                width: 56,
                 child: Text(
                   data.time,
                   style: type.meta
@@ -91,7 +90,7 @@ class BayAgendaRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: TorqueTokens.s12),
-              const TorqueVehicleImage(size: 56),
+              const TorqueVehicleImage(size: 52),
               const SizedBox(width: TorqueTokens.s12),
               Expanded(
                 child: Column(
@@ -99,18 +98,42 @@ class BayAgendaRow extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(data.vehicle, style: type.section, maxLines: 2),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${data.plate} · ${data.customer}',
-                      style: type.meta.tabular(),
-                      maxLines: 2,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            data.vehicle,
+                            style: type.cardTitle.copyWith(height: 20 / 15),
+                            maxLines: 2,
+                          ),
+                        ),
+                        const SizedBox(width: TorqueTokens.s8),
+                        TorqueStatusChip(
+                          label: data.statusLabel,
+                          tone: data.statusTone,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: TorqueTokens.s4),
+                    Wrap(
+                      spacing: TorqueTokens.s8,
+                      runSpacing: TorqueTokens.s4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        BayPlatePill(text: data.plate),
+                        Text(
+                          data.customer,
+                          style: type.meta.copyWith(
+                            color: TorquePalette.muted,
+                          ),
+                          maxLines: 2,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: TorqueTokens.s8),
-              TorqueStatusChip(label: data.statusLabel, tone: data.statusTone),
               const SizedBox(width: TorqueTokens.s4),
               const Icon(
                 Icons.chevron_right,
@@ -124,6 +147,8 @@ class BayAgendaRow extends StatelessWidget {
     );
   }
 }
+
+
 
 /// Done-today row: 60px glove row with green done chip and time.
 class BayDoneRow extends StatelessWidget {

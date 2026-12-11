@@ -417,3 +417,5 @@
 | `review.field.note` | `Note` | `ملاحظة` | `Nota` | `Note` |
 | `review.field.summary` | `Summary` | `ملخص` | `Resumen` | `Résumé` |
 | `state.loading` | `Loading` | `جارٍ التحميل` | `Cargando` | `Chargement` |
+| `technicianBayJobsCountMany` | `{count} jobs` | `{count} مهام` | `{count} trabajos` | `{count} travaux` |
+| `technicianBayJobsCountOne` | `1 job` | `مهمة واحدة` | `1 trabajo` | `1 travail` |
