@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -10,6 +12,15 @@ import 'package:platform_admin_app/src/platform_config_models.dart';
 
 import '../support/shot.dart';
 import 'translation_review_test.dart';
+
+/// Production bundle for [code] (per-language desk shots, W11).
+Map<String, String> _loadBundle(String code) {
+  final decoded = jsonDecode(
+    File('../../../server/src/main/resources/i18n/platform_admin/$code.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>;
+  return decoded.map((key, value) => MapEntry(key, value as String));
+}
 
 Future<void> _pumpSheetFrames(WidgetTester tester) async {
   await tester.pump();
@@ -78,6 +89,68 @@ void main() {
     );
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/translation_review_1440.png');
+  });
+
+  testWidgets('translation_review_1440_es', (tester) async {
+    final spanish = _loadBundle('es');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('es'),
+      messages: spanish,
+      overrides: w7bOverrides(
+        api: RecordingTranslationReviewApi(),
+        messages: spanish,
+      ),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    // Spanish desk labels render from the shipped bundle (W11 guard).
+    expect(find.text('Revisión de traducciones'), findsWidgets);
+    expect(find.textContaining('Generar'), findsWidgets);
+    expect(find.textContaining('elegibles'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/translation_review_1440_es.png');
+  });
+
+  testWidgets('translation_review_1440_fr', (tester) async {
+    final french = _loadBundle('fr');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('fr'),
+      messages: french,
+      overrides: w7bOverrides(
+        api: RecordingTranslationReviewApi(),
+        messages: french,
+      ),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    expect(find.text('Révision des traductions'), findsWidgets);
+    expect(find.textContaining('Générer'), findsWidgets);
+    expect(find.textContaining('éligibles'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/translation_review_1440_fr.png');
+  });
+
+  testWidgets('translation_review_1440_ar', (tester) async {
+    final arabic = _loadBundle('ar');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('ar'),
+      messages: arabic,
+      overrides: w7bOverrides(
+        api: RecordingTranslationReviewApi(),
+        messages: arabic,
+      ),
+      child: const TranslationReviewPage(initialLanguage: 'ar'),
+    );
+    expect(find.text('مراجعة الترجمة'), findsWidgets);
+    expect(find.text('المضمون'), findsWidgets);
+    expect(find.textContaining('اعتماد'), findsWidgets);
+    expect(find.textContaining('قديمة'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/translation_review_1440_ar.png');
   });
 
   testWidgets('translation_review_loading', (tester) async {

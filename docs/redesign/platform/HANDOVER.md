@@ -144,7 +144,16 @@ committed.
   the `_identicalByDesign` exemption set (app display names
   `page.languages.app.technician`/`workshopAdmin` shipped untranslated in
   es/fr, the fr cognate `page.profile.administration`, and the symbol-only
-  password mask). What remains, tracked here rather than in the allowlist:
+  password mask). **W11 then closed wrong/untranslated copy:** a parity
+  guard now requires every *referenced prose* key to differ from English in
+  AR/ES/FR unless allowlisted per language in `_identicalByDesignByLang`
+  (AR 5 / ES 23 / FR 22 names, tokens, emails, and shipped cognates;
+  reported count 0). Fixes per language (FIX/BY-DESIGN): AR 62/5, ES 86/23,
+  FR 72/20 (+2 correct cognates the fixes themselves produced, now
+  allowlisted). Audit action names are localized via new `audit.action.*`
+  keys (25 lifecycle codes in all four languages; other served codes fall
+  back to the `activity.action.*` map, then to humanization). What remains,
+  tracked here rather than in the allowlist:
   pre-existing identical-to-English values in the legacy stratum outside the
   closed set (multiword: ar 81 / es 53 / fr 8 shipped values byte-identical
   to EN — mostly older dashboard/workspace copy), and ~17 unreferenced EN
@@ -174,6 +183,30 @@ committed.
   via new key `page.translationReview.failedTitleCount`
   ("{count} strings couldn't be translated", EN now; AR/ES/FR allowlisted
   gaps until translations exist).
+- **W10 — translation backlog closed.** All 75 formerly allowlisted keys
+  authored in EN/AR/ES/FR terminology-matched to shipped neighbours (fixed
+  AR glossary: workshop ورشة, checklist قائمة التحقق, report تقرير), COPY.md
+  rows added (224 total; also fixed one pre-existing drifted es cell),
+  `_knownGaps` emptied, COPY-completeness + identical-to-English parity
+  guards added, and an `audit_1440_es` golden added. Before/after referenced
+  gaps: AR 11→0, ES 58→0, FR 65→0; no key left untranslated (identical-by-
+  design exemptions listed in §6).
+- **W11 — ES/FR/AR read in their own language.** Wrong terms fixed in place
+  (ES "Medida"→"Acción", "Tema"→"Elemento" family, garbled search
+  placeholder, page-info word order; FR "Décision"→"Action"; AR pagination,
+  profile title, desk verbs, export buttons), "(YYYY-MM-DD)" hints removed
+  from all date labels, and every referenced identical-to-English prose key
+  translated or explicitly allowlisted (§6). New `audit.action.*` keys
+  (25) localize audit action names in table, detail, filters, and profile;
+  unknown codes still humanize. Per-language goldens added and asserting
+  translated labels: `audit_1440_{es,fr,ar}`,
+  `translation_review_1440_{es,fr,ar}`, `templates_1440_{es,fr,ar}`
+  (evidence in `v1/W8b`, `v1/W7b`, `v1/W5` after-folders). COPY.md grew to
+  375 rows. Remaining follow-ups (unreferenced stratum, not guarded):
+  shipped-identical unreferenced keys (e.g. FR `login.showcaseHeadline`,
+  `page.audit.eyebrow`), some garbled AR neighbours not in the referenced
+  set (audit search placeholder, several `page.profile.*` MT strings), and
+  the ~30 served audit codes beyond the 25 localized (humanized fallback).
 - **Visual nits:** profile password mask is measured to fit one line at every
   width/scale (stacked-button fallback at 390@200%); languages source-chip
   row scrolls horizontally with a 12 px trailing inset; audit phone bottom
@@ -186,14 +219,6 @@ committed.
   checklist date/page-frame, impact dialog, language form rules, reference
   admin screens + dialogs + record form) and emptied the hygiene
   text-literal budget (ratchet now guards a zero baseline).
-- **W10 — translation backlog closed.** All 75 formerly allowlisted keys
-  authored in EN/AR/ES/FR terminology-matched to shipped neighbours (fixed
-  AR glossary: workshop ورشة, checklist قائمة التحقق, report تقرير), COPY.md
-  rows added (224 total; also fixed one pre-existing drifted es cell),
-  `_knownGaps` emptied, COPY-completeness + identical-to-English parity
-  guards added, and an `audit_1440_es` golden added. Before/after referenced
-  gaps: AR 11→0, ES 58→0, FR 65→0; no key left untranslated (identical-by-
-  design exemptions listed in §6).
 - **Goldens changed (18):** audit `1024/1440/filtered/detail_sheet/export_menu`;
   languages `390_200/390_rtl`; profile `390/390_rtl`; translation
   `1440/filtered/selected/progress/failed_banner/failed_sheet/reject_sheet/

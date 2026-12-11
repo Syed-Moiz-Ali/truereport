@@ -158,8 +158,52 @@ const Map<String, UiMessageKey> _reasonKeys = {
   'ROTATED_TOKEN_REUSED': PlatformAdminKeys.activityReasonRotatedTokenReused,
 };
 
+/// Audit-log action labels (`audit.action.*`, W11): the platform-served
+/// lifecycle actions localized for the audit table/detail. Codes outside
+/// this map fall through to [_actionKeys], then to [humanizeAuditCode].
+const Map<String, UiMessageKey> _auditPageActionKeys = {
+  'DOCUMENT_TYPE_CREATED': PlatformAdminKeys.auditActionDocumentTypeCreated,
+  'DOCUMENT_TYPE_RETIRED': PlatformAdminKeys.auditActionDocumentTypeRetired,
+  'ITEM_PUBLISHED': PlatformAdminKeys.auditActionItemPublished,
+  'MASTER_CATEGORY_CREATED': PlatformAdminKeys.auditActionMasterCategoryCreated,
+  'MASTER_CATEGORY_RETIRED': PlatformAdminKeys.auditActionMasterCategoryRetired,
+  'MASTER_ITEM_CREATED': PlatformAdminKeys.auditActionMasterItemCreated,
+  'MASTER_ITEM_DRAFT_CREATED':
+      PlatformAdminKeys.auditActionMasterItemDraftCreated,
+  'MASTER_ITEM_EVIDENCE_RULES_UPDATED':
+      PlatformAdminKeys.auditActionMasterItemEvidenceRulesUpdated,
+  'MASTER_ITEM_ISSUE_FIELDS_UPDATED':
+      PlatformAdminKeys.auditActionMasterItemIssueFieldsUpdated,
+  'MASTER_ITEM_MEASUREMENT_BANDS_UPDATED':
+      PlatformAdminKeys.auditActionMasterItemMeasurementBandsUpdated,
+  'MASTER_ITEM_METADATA_UPDATED':
+      PlatformAdminKeys.auditActionMasterItemMetadataUpdated,
+  'MASTER_ITEM_PUBLISHED': PlatformAdminKeys.auditActionMasterItemPublished,
+  'MASTER_ITEM_RETIRED': PlatformAdminKeys.auditActionMasterItemRetired,
+  'OPTION_SET_UPDATED': PlatformAdminKeys.auditActionOptionSetUpdated,
+  'TEMPLATE_CREATED': PlatformAdminKeys.auditActionTemplateCreated,
+  'TEMPLATE_PUBLISHED': PlatformAdminKeys.auditActionTemplatePublished,
+  'TEMPLATE_PUBLISH_REJECTED':
+      PlatformAdminKeys.auditActionTemplatePublishRejected,
+  'TEMPLATE_PUBLISH_REQUESTED':
+      PlatformAdminKeys.auditActionTemplatePublishRequested,
+  'TEMPLATE_RETIRED': PlatformAdminKeys.auditActionTemplateRetired,
+  'TRANSLATION_UPSERTED': PlatformAdminKeys.auditActionTranslationUpserted,
+  'WORKSHOP_CREATED': PlatformAdminKeys.auditActionWorkshopCreated,
+  'WORKSHOP_DEACTIVATED': PlatformAdminKeys.auditActionWorkshopDeactivated,
+  'WORKSHOP_REACTIVATED': PlatformAdminKeys.auditActionWorkshopReactivated,
+  'WORKSHOP_REGISTERED': PlatformAdminKeys.auditActionWorkshopRegistered,
+  'WORKSHOP_UPDATED': PlatformAdminKeys.auditActionWorkshopUpdated,
+};
+
 /// Localized audit action label. Unknown snake_case codes are humanized.
 String auditActionLabel(UiStrings strings, String code) {
+  final normalized = code
+      .trim()
+      .replaceAll(RegExp(r'[\s-]+'), '_')
+      .toUpperCase();
+  final auditKey = _auditPageActionKeys[normalized];
+  if (auditKey != null) return strings(auditKey);
   return _auditCodeLabel(strings, code, _actionKeys);
 }
 

@@ -37,7 +37,7 @@
 | `dashReadyOfTotal` | `{ready} of {total} ready` | `{ready} من {total} جاهز` | `{ready} de {total} listos` | `{ready} sur {total} prêts` |
 | `workshopsCountSummary` | `{total} workshops · {active} active` | `{total} ورشة · {active} نشطة` | `{total} talleres · {active} activos` | `{total} ateliers · {active} actifs` |
 | `workshopsNew` | `New workshop` | `ورشة جديدة` | `Nuevo taller` | `Nouvel atelier` |
-| `workshopsMembersSummary` | `{admins} admins · {techs} technicians · {pending} pending` | `{admins} مديرين · {techs} فنيين · {pending} قيد الانتظار` | `{admins} admins · {techs} técnicos · {pending} pendientes` | `{admins} admins · {techs} techniciens · {pending} en attente` |
+| `workshopsMembersSummary` | `{admins} admins · {techs} technicians · {pending} pending` | `{admins} مديرين · {techs} فنيين · {pending} قيد الانتظار` | `{admins} admins · {techs} técnicos · {pending} pendientes` | `{admins} administrateurs · {techs} techniciens · {pending} en attente` |
 | `workshopsListView` | `List view` | `عرض القائمة` | `Vista de lista` | `Vue liste` |
 | `workshopsGridView` | `Grid view` | `عرض الشبكة` | `Vista de cuadrícula` | `Vue grille` |
 | `workshopsCreate` | `Create` | `إنشاء` | `Crear` | `Créer` |
@@ -52,8 +52,8 @@
 | `workshopsCountMany` | `{count} workshops` | `{count} ورش` | `{count} talleres` | `{count} ateliers` |
 | `workshopsActiveOne` | `{count} active` | `{count} نشطة` | `{count} activo` | `{count} actif` |
 | `workshopsActiveMany` | `{count} active` | `{count} نشطة` | `{count} activos` | `{count} actifs` |
-| `membersAdminsOne` | `{count} admin` | `{count} مدير` | `{count} admin` | `{count} admin` |
-| `membersAdminsMany` | `{count} admins` | `{count} مديرين` | `{count} admins` | `{count} admins` |
+| `membersAdminsOne` | `{count} admin` | `{count} مدير` | `{count} administrador` | `{count} administrateur` |
+| `membersAdminsMany` | `{count} admins` | `{count} مديرين` | `{count} administradores` | `{count} administrateurs` |
 | `membersTechniciansOne` | `{count} technician` | `{count} فني` | `{count} técnico` | `{count} technicien` |
 | `membersTechniciansMany` | `{count} technicians` | `{count} فنيين` | `{count} técnicos` | `{count} techniciens` |
 | `membersPendingOne` | `{count} pending` | `{count} قيد الانتظار` | `{count} pendiente` | `{count} en attente` |
@@ -130,15 +130,27 @@
 | `profileSignOutConfirmBody` | `You will be signed out of Platform Admin on this device.` | `سيتم تسجيل خروجك من Platform Admin على هذا الجهاز.` | `Se cerrará tu sesión en Platform Admin en este dispositivo.` | `Vous serez déconnecté de Platform Admin sur cet appareil.` |
 | `button.measureBand.add` | `Add band` | `إضافة نطاق` | `Añadir rango` | `Ajouter une plage` |
 | `button.optionValue.edit` | `Edit value` | `القيمة المضافة` | `Editar valor` | `Modifier la valeur` |
+| `button.audit.exportCsv` | `Export CSV` | `تصدير CSV` | `Exportación CSV` | `Exportation CSV` |
+| `button.audit.exportJson` | `Export JSON` | `تصدير JSON` | `Exportación JSON` | `Exportation JSON` |
+| `button.item.add` | `Add item` | `البند` | `Agregar elemento` | `Ajouter un élément` |
+| `button.item.retire` | `Retire item` | `بند التقاعد` | `Retirar elemento` | `Poste de retraite` |
+| `button.retire` | `Retire` | `التقاعد` | `Retirar` | `Retraite` |
+| `button.template.addItem` | `Add item` | `البند` | `Agregar elemento` | `Ajouter un élément` |
+| `button.template.publish` | `Publish template` | `نموذج النشر` | `Publicar plantilla` | `Publier le modèle` |
+| `button.template.reject` | `Reject` | `رفض` | `Rechazo` | `Rejet` |
 | `languagesOpenReviewDesk` | `Open review desk` | `فتح مكتب المراجعة` | `Abrir escritorio de revisión` | `Ouvrir le bureau de révision` |
 | `section.languages.coverage` | `Languages` | `اللغات والتغطية` | `Idiomas y cobertura` | `Langues et couverture` |
-| `page.languages.apps.open` | `App coverage` | `بالتطبيق` | `Por aplicación` | `Par application` |
-| `page.languages.apps.count` | `{translated} of {total}` | `{translated} of {total}` | `{translated} de {total}` | `{translated} de {total}` |
+| `section.dashboard.quickActions` | `Quick actions` | `الإجراءات السريعة` | `Acciones rápidas` | `Actions rapides` |
+| `section.item.create.nextBody` | `The item is created as a draft. Add evidence rules, issue fields and measurement bands from the item page, then publish.` | `وقد أُنشئ هذا البند كمشروع. إضافة قواعد للأدلة ومجالات الإصدار وفرق القياس من صفحة البند، ثم نشرها.` | `El elemento se crea como un proyecto. Agregue reglas de evidencia, campos de emisión y bandas de medición de la página de elementos, luego publicar.` | `L'article est créé sous forme d'ébauche. Ajouter des règles de preuve, des champs de problème et des bandes de mesure à partir de la page de l'article, puis publier.` |
+| `section.item.create.previewBody` | `How this line appears in the checklist.` | `كيف يظهر هذا السطر في قائمة التحقق.` | `Cómo aparece esta línea en la lista de verificación.` | `Comment cette ligne apparaît dans la liste de contrôle.` |
+| `section.item.issueFields` | `Issue fields` | `حقول الجزر` | `Campos de emisión` | `Champs de problème` |
+| `page.languages.apps.open` | `App coverage` | `بالتطبيق` | `Por aplicación` | `Couverture par application` |
+| `page.languages.apps.count` | `{translated} of {total}` | `{translated} من {total}` | `{translated} de {total}` | `{translated} de {total}` |
 | `page.languages.apps.noCatalog` | `No catalog yet — this app falls back to English` | `لا يوجد دليل بعد - هذا التطبيق يعود إلى الإنكليزية` | `Aún no hay ningún catálogo — esta aplicación se remonta al inglés` | `Pas encore de catalogue — cette application revient à l'anglais` |
 | `page.languages.apps.title` | `Interface text by app` | `النص المشترك حسب التطبيق` | `Texto de la interfaz por aplicación` | `Texte de l'interface par application` |
-| `page.languages.sourceDefault` | `Source` | `التقصير` | `Default` | `Par défaut` |
-| `page.languages.app.common` | `Shared` | `Shared` | `Compartida` | `Partagée` |
-| `page.languages.app.platformAdmin` | `Admin console` | `Admin console` | `Consola admin` | `Console admin` |
+| `page.languages.sourceDefault` | `Source` | `التقصير` | `Default` | `Source` |
+| `page.languages.app.common` | `Shared` | `مشترك` | `Compartida` | `Partagée` |
+| `page.languages.app.platformAdmin` | `Admin console` | `لوحة تحكم الإدارة` | `Consola admin` | `Console admin` |
 | `page.languages.app.technician` | `Technician app` | `تطبيق فني` | `Technician app` | `Technician app` |
 | `page.languages.app.workshopAdmin` | `Workshop admin` | `حلقة العمل` | `Workshop admin` | `Workshop admin` |
 | `auditExportButton` | `Export` | `تصدير` | `Exportar` | `Exporter` |
@@ -156,8 +168,12 @@
 | `auditMetadata` | `Metadata` | `البيانات الوصفية` | `Metadatos` | `Métadonnées` |
 | `auditDetailId` | `ID` | `المعرّف` | `ID` | `ID` |
 | `auditSort` | `Sort` | `فرز` | `Ordenar` | `Trier` |
-| `filter.audit.dateFrom` | `From date` | `من تاريخه (YYY-MMM-DD)` | `Desde la fecha (YYYYY-MM-DD)` | `À partir de la date (AAAA-MM-JJ)` |
-| `filter.audit.dateTo` | `To date` | `حتى الآن (YYY-MMM-DD)` | `Hasta la fecha (YYYY-MM-DD)` | `À ce jour (AAAA-MM-JJ)` |
+| `filter.audit.dateFrom` | `From date` | `من تاريخ` | `Desde la fecha` | `À partir de la date` |
+| `filter.audit.dateTo` | `To date` | `إلى تاريخ` | `Hasta la fecha` | `À ce jour` |
+| `filter.audit.action` | `Action` | `الإجراء` | `Acción` | `Action` |
+| `filter.audit.actor` | `Actor` | `الممثل` | `Actor` | `Acteur` |
+| `filter.audit.search` | `Search audit events` | `أنشطة مراجعة حسابات البحث` | `Buscar eventos de auditoría` | `Recherche d'événements d'audit` |
+| `filter.workshops.search` | `Search workshops by name, branch, or status` | `ورش البحث بالاسم أو الفرع أو المركز` | `Buscar talleres por nombre, rama o estado` | `Rechercher des ateliers par nom, branche ou statut` |
 | `page.audit.title` | `Audit log` | `سجل مراجعة الحسابات` | `Audit Log` | `Registre de vérification` |
 | `page.profile.account` | `Account` | `الحساب` | `Cuenta` | `Compte` |
 | `page.profile.administration` | `Administration` | `الإدارة` | `Administración` | `Administration` |
@@ -166,13 +182,13 @@
 | `page.profile.direction.ltr` | `Left to right` | `يسار إلى اليمين` | `De izquierda a derecha` | `De gauche à droite` |
 | `page.profile.direction.rtl` | `Right to left` | `اليمين إلى اليسار` | `De derecha a izquierda` | `De droite à gauche` |
 | `page.profile.field.direction` | `Text direction` | `التوجيه النصي` | `Dirección de texto` | `Direction du texte` |
-| `page.profile.field.email` | `Email` | `Email` | `Correo electrónico` | `Courriel` |
+| `page.profile.field.email` | `Email` | `البريد الإلكتروني` | `Correo electrónico` | `Courriel` |
 | `page.profile.field.language` | `Interface language` | `اللغة المشتركة` | `Idioma de la interfaz` | `Langue de l'interface` |
 | `page.profile.field.name` | `Name` | `الاسم` | `Nombre` | `Nom` |
 | `page.profile.field.password` | `Password` | `كلمة السر` | `Contraseña` | `Mot de passe` |
 | `page.profile.field.role` | `Role` | `الدور` | `Rol` | `Rôle` |
 | `page.profile.health.issue` | `{count} issue` | `قضية {count}` | `{count} incidencia` | `{count} anomalie` |
-| `page.profile.health.issues` | `{count} issues` | `{count} issues` | `{count} incidencias` | `{count} anomalies` |
+| `page.profile.health.issues` | `{count} issues` | `{count} مشاكل` | `{count} incidencias` | `{count} anomalies` |
 | `page.profile.password.confirm` | `Confirm new password` | `تأكيد كلمة سر جديدة` | `Confirmar nueva contraseña` | `Confirmer le nouveau mot de passe` |
 | `page.profile.password.current` | `Current password` | `كلمة السر الحالية` | `Contraseña actual` | `Mot de passe actuel` |
 | `page.profile.password.currentInvalid` | `The current password is not correct.` | `كلمة السر الحالية ليست صحيحة.` | `La contraseña actual no es correcta.` | `Le mot de passe actuel n'est pas correct.` |
@@ -189,25 +205,70 @@
 | `page.profile.passwordMasked` | `••••••••` | `●` | `••••••••` | `••••••••` |
 | `page.profile.preferences` | `Preferences` | `الأفضليات` | `Preferencias` | `Préférences` |
 | `page.profile.seedConfirm` | `Load seed data` | `بيانات بذور القرض` | `Cargar datos de semilla` | `Charger les données de semence` |
+| `page.profile.title` | `Profile` | `الملف الشخصي` | `Perfil` | `Profil` |
 | `page.translationReview.approveSelectedBodyUi` | `Approve {count} selected interface strings for {language}?` | `اعتماد {count} من سلاسل الواجهة المختارة لـ {language}؟` | `Aprobar {count} cadenas de interfaz seleccionadas para {language}?` | `Approuver {count} chaînes d'interface sélectionnées pour {language}?` |
 | `page.translationReview.bulkApproveCountUiWithSkipped` | `{eligible} eligible, {skipped} safety-critical skipped` | `{eligible} مؤهلة، {skipped} عناصر حساسة للسلامة تم تخطّيها` | `{eligible} elegibles, {skipped} omitidas por seguridad crítica` | `{eligible} éligibles, {skipped} ignorées (sécurité critique)` |
 | `page.translationReview.bulkApproveCountWithSkipped` | `{eligible} eligible, {skipped} safety-critical skipped` | `{eligible} مؤهلة، {skipped} عناصر حساسة للسلامة تم تخطّيها` | `{eligible} elegibles, {skipped} omitidas por seguridad crítica` | `{eligible} éligibles, {skipped} ignorées (sécurité critique)` |
 | `page.translationReview.failedErrorTruncated` | `The sentence was cut short` | `تم اقتطاع الجملة` | `La sentencia fue cortada` | `La phrase a été raccourcie` |
 | `page.translationReview.failedTitleCount` | `{count} strings couldn't be translated` | `{count} سلاسل تعذّرت ترجمتها` | `{count} cadenas no se pudieron traducir` | `{count} chaînes n'ont pas pu être traduites` |
-| `page.translationReview.generateBody` | `Queue machine translations for {language}? {count} fields will be translated in the background.` | `وضع الترجمات الآلية لـ {language} في قائمة الانتظار؟ سيتم ترجمة {count} من الحقول في الخلفية.` | `¿Traducciones de máquina de cola para {language}? Los campos {count} se traducirán en el fondo.` | `Queue traduction automatique pour {language}? {count} champs seront traduits en arrière-plan.` |
+| `page.translationReview.generateBody` | `Queue machine translations for {language}? {count} fields will be translated in the background.` | `وضع الترجمات الآلية لـ {language} في قائمة الانتظار؟ سيتم ترجمة {count} من الحقول في الخلفية.` | `¿Traducciones de máquina de cola para {language}? Los campos {count} se traducirán en el fondo.` | `Mettre les traductions automatiques en file pour {language} ? {count} champs seront traduits en arrière-plan.` |
 | `page.translationReview.issue.more` | `and {count} more` | `و{count} أخرى` | `y {count} más` | `et {count} plus` |
+| `page.translationReview.action.edit` | `Edit` | `تحرير` | `Editar` | `Modifier` |
+| `page.translationReview.action.reject` | `Reject` | `رفض` | `Rechazo` | `Rejet` |
+| `page.translationReview.approveSelectedConfirm` | `Approve {count}` | `اعتماد {count}` | `Aprobar {count}` | `Approuver {count}` |
+| `page.translationReview.blocked.open` | `Open review queue` | `مسألة الاستعراض المفتوح` | `Oficina de revisión abierta` | `Ouvrir la file d'examen` |
+| `page.translationReview.bulkApproveConfirm` | `Approve {count}` | `اعتماد {count}` | `Aprobar {count}` | `Approuver {count}` |
+| `page.translationReview.failedErrorPlaceholder` | `A placeholder was damaged` | `أصيب صاحب منزل بأضرار` | `Un marcador de posición fue dañado` | `Un espace réservé a été endommagé` |
+| `page.translationReview.failedErrorRateLimited` | `The provider was rate limited` | `وكانت نسبة مقدمي الخدمات محدودة` | `El proveedor era limitado` | `Le fournisseur a atteint sa limite` |
+| `page.translationReview.failedRetried` | `{count} strings requeued` | `{count} سلاسل أعيدت إلى قائمة الانتظار` | `{count} cadenas reencoladas` | `{count} chaînes remises en file` |
+| `page.translationReview.filter.reviewed` | `Reviewed` | `استعراض` | `Revisado` | `Révision` |
+| `page.translationReview.filter.stale` | `Stale` | `قديمة` | `Obsoleto` | `Obsolète` |
+| `page.translationReview.generateBodyUi` | `Queue machine translations for {count} interface strings in {language}? Approved values are written to the UI catalogs.` | `ترجمات آلات كوي لسلسلة الوصلات البينية {count} في {language}؟ وتُكتب القيم المعتمدة إلى فهرس UI.` | `Traducciones de la máquina cola para cadenas de interfaz {count} en {language}? Los valores aprobados están escritos en los catálogos de la UI.` | `Mettre en file les traductions automatiques de {count} chaînes d'interface en {language} ? Les valeurs approuvées sont écrites dans les catalogues de l'interface utilisateur.` |
+| `page.translationReview.generateConfirm` | `Generate {count}` | `توليد {count}` | `Generar {count}` | `Générer {count}` |
+| `page.translationReview.generateCount` | `Generate {count}` | `توليد {count}` | `Generar {count}` | `Générer {count}` |
+| `page.translationReview.summary.stale` | `Stale` | `Stale` | `Stale` | `Obsolète` |
+| `page.item.create.subtitle` | `Only the essentials. Evidence and rules are added after the item exists.` | `فقط الأساسيات وتضاف الأدلة والقواعد بعد وجود هذا البند.` | `Sólo lo esencial. Las pruebas y las reglas se añaden después de que el elemento exista.` | `Seulement l'essentiel. Des preuves et des règles sont ajoutées après l'existence de l'article.` |
+| `page.item.create.title` | `New checklist item` | `بند قائمة مرجعية جديدة` | `Nueva lista de verificación` | `Nouvel élément de liste de contrôle` |
 | `activity.action.masterItemIssueFieldsUpdated` | `Item issue fields updated` | `مجالات المسائل المستكملة` | `Campos de incidencia de elementos actualizados` | `Mise à jour des champs de problème des éléments` |
+| `activity.action.jobCreated` | `Job created` | `الوظائف المنشأة` | `Trabajo creado` | `Emploi créé` |
+| `activity.action.jobPublished` | `Job published` | `منشور عن الوظائف` | `Trabajo publicado` | `Emploi publié` |
+| `activity.action.jobRejected` | `Job rejected` | `الوظائف المرفوضة` | `Trabajo rechazado` | `Emploi rejeté` |
+| `activity.action.jobSigned` | `Job signed` | `وظيفة موقعة` | `Trabajo firmado` | `Emploi signé` |
+| `activity.action.jobUpdated` | `Job updated` | `تحديث الوظائف` | `Trabajo actualizado` | `Emploi mis à jour` |
+| `activity.action.masterDropdownCreated` | `Dropdown created` | `الخفض` | `Desplegable creado` | `Liste déroulante créée` |
+| `activity.action.masterDropdownValueCreated` | `Dropdown value created` | `القيمة المخفضة` | `Valor desplegable creado` | `Valeur déroulante créée` |
+| `activity.action.masterItemCreated` | `Item created` | `البند المنشأ` | `Elemento creado` | `Élément créé` |
+| `activity.action.masterItemDraftCreated` | `Item draft created` | `البند المنشأ` | `Proyecto de elemento creado` | `Projet de point créé` |
+| `activity.action.masterItemPublished` | `Item published` | `البند المنشور` | `Elemento publicado` | `Point publié` |
+| `activity.action.masterItemRetired` | `Item retired` | `البند المتقاعد` | `Elemento retirado` | `Poste retiré` |
+| `activity.action.publishItem` | `Item published` | `البند المنشور` | `Elemento publicado` | `Point publié` |
+| `activity.action.uiMessagesReviewSaved` | `UI message review saved` | `انقذت عملية استعراض الرسائل` | `Revisión del mensaje de la UI guardada` | `Examen des messages de l'UI enregistré` |
+| `activity.entity.dropdown` | `Dropdown` | `هبوط` | `Desplegable` | `Liste déroulante` |
+| `activity.entity.dropdownValue` | `Dropdown value` | `القيمة التنازلية` | `Valor desplegable` | `Valeur déroulante` |
+| `activity.entity.item` | `Item` | `البند` | `Elemento` | `Point` |
+| `activity.entity.job` | `Job` | `الوظيفة` | `Trabajo` | `Emploi` |
+| `activity.entity.masterItem` | `Master item` | `البند الرئيسي` | `Elemento principal` | `Élément principal` |
+| `activity.reason.expansion` | `Expansion` | `التوسع` | `Ampliación` | `Expansion` |
+| `activity.reason.invalidCode` | `Invalid code` | `رمز غير صالح` | `Código inválido` | `Code non valide` |
+| `activity.reason.invalidCredentials` | `Invalid credentials` | `وثائق تفويض غير صالحة` | `Credenciales inválidas` | `Identifiants non valides` |
+| `activity.reason.publish` | `Publish` | `النشر` | `Publicar` | `Publier` |
+| `activity.reason.rotatedTokenReused` | `Rotated token reused` | `مُعاد استخدامها` | `Token rotado reutilizado` | `Jeton rotatif réutilisé` |
+| `activity.role.platformAdmin` | `Platform Admin` | `منهاج العمل` | `Platform Admin` | `Administrateur de plate-forme` |
+| `activity.role.workshopAdmin` | `Workshop Admin` | `Workshop Admin` | `Workshop Admin` | `Atelier Administrateur` |
 | `checklist.templates.structure` | `{categories} categories · {items} items` | `{categories} فئات · {items} بنود` | `Categorías de {categories} · {items}` | `{categories} catégories · {items} éléments` |
+| `checklist.builder.publishBlockedDesc` | `Resolve the issues below before publishing this template version.` | `حل المسائل الواردة أدناه قبل نشر هذه الصيغة النموذجية.` | `Resolver las cuestiones siguientes antes de publicar esta versión de plantilla.` | `Résolvez les problèmes ci-dessous avant de publier cette version de modèle.` |
+| `checklist.categories.itemCount` | `{count} items` | `{count} بنود` | `Artículos de {count}` | `{count} éléments` |
+| `checklist.health.affectedCount` | `{count} affected` | `{count} متضررة` | `{count} afectado` | `{count} touché` |
 | `dashboard.config.categories` | `Categories` | `فئات` | `Categorías` | `Catégories` |
 | `dashboard.config.items` | `Published items` | `البنود المنشورة` | `Elementos publicados` | `Éléments publiés` |
 | `dashboard.config.templates` | `Templates` | `النماذج` | `Plantillas` | `Modèles` |
 | `dashboard.config.versions` | `Published versions` | `النسخ المنشورة` | `Versiones publicadas` | `Versions publiées` |
-| `dashboard.days` | `{count} days` | `{count} days` | `{count} días` | `{count} jours` |
+| `dashboard.days` | `{count} days` | `{count} أيام` | `{count} días` | `{count} jours` |
 | `dashboard.flow.created` | `Created` | `المنشأة` | `Creados` | `Créés` |
 | `dashboard.flow.empty` | `No job activity in this range` | `لا نشاط وظيفي في هذا النطاق` | `No hay actividad de trabajos en este rango` | `Aucune activité d'emploi sur cette période` |
 | `dashboard.flow.published` | `Published` | `صادرة` | `Publicados` | `Publiés` |
 | `dashboard.insights.error` | `Could not load dashboard insights.` | `لا يمكن تحميل الرؤى على لوحة التحكم.` | `No se pudo cargar los análisis del Dashboard.` | `Impossible de charger les analyses du tableau de bord.` |
-| `dashboard.insights.retry` | `Retry` | `Retry` | `Reintentar` | `Réessayer` |
+| `dashboard.insights.retry` | `Retry` | `إعادة المحاولة` | `Reintentar` | `Réessayer` |
 | `dashboard.languages.draft` | `Draft` | `مشروع` | `Proyecto` | `Projet` |
 | `dashboard.languages.live` | `Live` | `الحياة` | `En directo` | `En direct` |
 | `dashboard.languages.review` | `In review` | `قيد الاستعراض` | `En examen` | `En examen` |
@@ -219,10 +280,100 @@
 | `dashboard.reports.revokedLinks` | `Revoked links` | `وصلات منقحة` | `Enlaces revocados` | `Liens révoqués` |
 | `dashboard.reports.versions` | `Report versions` | `نسخ التقرير` | `Versiones de informes` | `Versions des rapports` |
 | `dashboard.status.title` | `Jobs by status` | `الوظائف حسب المركز` | `Trabajos por estado` | `Emplois par statut` |
+| `dashboard.status.attention` | `Items need attention` | `البنود تحتاج إلى الاهتمام` | `Los elementos necesitan atención` | `Questions à examiner` |
 | `dashboard.workshops.empty` | `No workshop activity yet` | `لا يوجد نشاط لحلقة عمل بعد` | `Todavía no hay actividad del taller` | `Pas encore d'activité d'atelier` |
+| `dashboard.quickActions.title` | `Quick actions` | `الإجراءات السريعة` | `Acciones rápidas` | `Actions rapides` |
 | `field.category.select` | `Select a category` | `اختيار فئة` | `Seleccione una categoría` | `Sélectionnez une catégorie` |
 | `field.item.maxTyreAge` | `Max tyre age (years)` | `أقصى عمر للإطار (سنوات)` | `Edad máxima neumático (años)` | `Âge maximal des pneumatiques (années)` |
+| `field.item.instructionAr` | `Arabic instruction` | `التعليم باللغة العربية` | `Enseñanza árabe` | `Instruction (arabe)` |
+| `field.item.instructionEn` | `English instruction` | `التعليم باللغة الإنكليزية` | `Enseñanza en inglés` | `Instruction (anglais)` |
+| `field.item.labelAr` | `Label (Arabic)` | `لابل (عربية)` | `Etiqueta (árabe)` | `Étiquette (arabe)` |
+| `field.item.labelEn` | `Label (English)` | `لابل (بالإنكليزية)` | `Etiqueta (en inglés)` | `Étiquette (anglais)` |
+| `field.item.multiPoint` | `Multi-point item` | `البند المتعدد النقاط` | `Elemento multipunto` | `Élément multipoints` |
 | `field.workshop.emailHelper` | `Also the sign-in email for the workshop's first administrator.` | `أيضاً البريد الإلكتروني للإشارة إلى أول مدير ورشة عمل.` | `También el correo electrónico de inicio de sesión del primer administrador del taller.` | `Aussi le courriel de connexion du premier administrateur de l'atelier.` |
+| `field.evidence.minNotes` | `Min note characters` | `بيانات دقيقة` | `Personajes de nota minera` | `Caractères de note minimaux` |
+| `field.evidence.minPhotos` | `Min photos` | `صور مصغرة` | `Fotos mínimas` | `Photos minimales` |
+| `field.evidence.minVideos` | `Min videos` | `أشرطة فيديو مصغرة` | `Videos mínimos` | `Vidéos minimales` |
+| `field.measure.direction` | `Direction` | `التوجيه` | `Dirección` | `Direction` |
+| `field.optionValue.label` | `Label` | `علامة` | `Etiqueta` | `Étiquette` |
 | `reference.impactConfirm` | `Retire {code}?` | `تقاعد {code}؟` | `¿Retire {code}?` | `Retraite {code}?` |
 | `reference.valueParentLabel` | `in {parent}` | `في {parent}` | `en {parent}` | `dans {parent}` |
-| `settings.audit.eventsCountCapped` | `{count}+ audit events` | `{count}+ audit events` | `Eventos de auditoría {count}+` | `{count}+ événements de vérification` |
+| `reference.edgeCount` | `Edges: {count}` | `الحواف: {count}` | `Bordes: {count}` | `Bords: {count}` |
+| `reference.fromLabel` | `From code` | `من الرمز` | `De código` | `Code de départ` |
+| `reference.positionLabel` | `Position {index} of {total}` | `{index} of {total}` | `Posición {index} de {total}` | `Position {index} sur {total}` |
+| `reference.publish` | `Publish` | `النشر` | `Publicar` | `Publier` |
+| `reference.retire` | `Retire` | `التقاعد` | `Retirar` | `Retraite` |
+| `reference.toLabel` | `To code` | `إلى الرمز` | `Para código` | `Code d'arrivée` |
+| `reference.toneDanger` | `Danger` | `خطر` | `Peligro` | `Danger` |
+| `reference.toneInfo` | `Info` | `المعلومات` | `Info` | `Informations` |
+| `reference.toneNeutral` | `Neutral` | `المحايدة` | `Neutral` | `Neutre` |
+| `reference.transitionsTitle` | `Transitions` | `الانتقال` | `Transiciones` | `Transitions` |
+| `reference.unsavedChanges` | `{count} unsaved changes` | `{count} تغييرات غير محفوظة` | `{count} cambios sin salvar` | `{count} changements non enregistrés` |
+| `settings.audit.eventsCountCapped` | `{count}+ audit events` | `{count}+ أحداث مراجعة الحسابات` | `Eventos de auditoría {count}+` | `{count}+ événements de vérification` |
+| `addStaff.role.adminDescription` | `Workshop Admins manage staff, templates, and workshop settings.` | `وتدير إدارة حلقات العمل الموظفين والنماذج وأماكن العمل.` | `Los administradores del taller gestionan el personal, las plantillas y los ajustes del taller.` | `Les administrateurs des ateliers gèrent le personnel, les modèles et les paramètres des ateliers.` |
+| `audit.action.documentTypeCreated` | `Document type created` | `نوع الوثيقة المنشأ` | `Tipo de documento creado` | `Type de document créé` |
+| `audit.action.documentTypeRetired` | `Document type retired` | `نوع الوثيقة المتقاعد` | `Tipo de documento retirado` | `Type de document retiré` |
+| `audit.action.itemPublished` | `Item published` | `البند المنشور` | `Elemento publicado` | `Point publié` |
+| `audit.action.masterCategoryCreated` | `Master category created` | `الفئة الرئيسية المنشأة` | `Categoría principal creada` | `Catégorie principale créée` |
+| `audit.action.masterCategoryRetired` | `Master category retired` | `الفئة الرئيسية المتقاعدة` | `Categoría principal retirada` | `Catégorie principale retraitée` |
+| `audit.action.masterItemCreated` | `Master item created` | `البند الرئيسي المنشأ` | `Elemento principal creado` | `Élément principal créé` |
+| `audit.action.masterItemDraftCreated` | `Master item draft created` | `مسودة البند الرئيسي المنشأة` | `Borrador de elemento principal creado` | `Projet d'élément principal créé` |
+| `audit.action.masterItemEvidenceRulesUpdated` | `Master item evidence rules updated` | `تحديث قواعد أدلة البند الرئيسي` | `Reglas de evidencia del elemento principal actualizadas` | `Mise à jour des règles de preuve de l'élément principal` |
+| `audit.action.masterItemIssueFieldsUpdated` | `Master item issue fields updated` | `تحديث حقول المشكلة للبند الرئيسي` | `Campos de incidencia del elemento principal actualizados` | `Mise à jour des champs de problème de l'élément principal` |
+| `audit.action.masterItemMeasurementBandsUpdated` | `Master item measurement bands updated` | `تحديث نطاقات قياس البند الرئيسي` | `Bandas de medición del elemento principal actualizadas` | `Mise à jour des bandes de mesure de l'élément principal` |
+| `audit.action.masterItemMetadataUpdated` | `Master item metadata updated` | `تحديث البيانات الوصفية للبند الرئيسي` | `Metadatos del elemento principal actualizados` | `Mise à jour des métadonnées de l'élément principal` |
+| `audit.action.masterItemPublished` | `Master item published` | `البند الرئيسي المنشور` | `Elemento principal publicado` | `Élément principal publié` |
+| `audit.action.masterItemRetired` | `Master item retired` | `البند الرئيسي المتقاعد` | `Elemento principal retirado` | `Élément principal retiré` |
+| `audit.action.optionSetUpdated` | `Option set updated` | `تحديث مجموعة الخيارات` | `Conjunto de opciones actualizado` | `Ensemble d'options mis à jour` |
+| `audit.action.templateCreated` | `Template created` | `النموذج المنشأ` | `Plantilla creada` | `Modèle créé` |
+| `audit.action.templatePublishRejected` | `Template publish rejected` | `رفض نشر النموذج` | `Publicación de plantilla rechazada` | `Modèle de publication rejeté` |
+| `audit.action.templatePublishRequested` | `Template publish requested` | `طلب نشر النموذج` | `Publicación de plantilla solicitada` | `Modèle de publication demandé` |
+| `audit.action.templatePublished` | `Template published` | `النموذج المنشور` | `Plantilla publicada` | `Modèle publié` |
+| `audit.action.templateRetired` | `Template retired` | `النموذج المتقاعد` | `Plantilla retirada` | `Modèle retiré` |
+| `audit.action.translationUpserted` | `Translation upserted` | `ترجمة مدخلة أو محدثة` | `Traducción actualizada` | `Traduction enregistrée` |
+| `audit.action.workshopCreated` | `Workshop created` | `ورشة منشأة` | `Taller creado` | `Atelier créé` |
+| `audit.action.workshopDeactivated` | `Workshop deactivated` | `ورشة ملغية` | `Taller desactivado` | `Atelier désactivé` |
+| `audit.action.workshopReactivated` | `Workshop reactivated` | `ورشة أعيد تنشيطها` | `Taller reactivado` | `Atelier réactivé` |
+| `audit.action.workshopRegistered` | `Workshop registered` | `ورشة مسجلة` | `Taller registrado` | `Atelier enregistré` |
+| `audit.action.workshopUpdated` | `Workshop updated` | `تحديث الورشة` | `Taller actualizado` | `Atelier actualisé` |
+| `dialog.category.retire.title` | `Retire category` | `فئة التقاعد` | `Categoría restante` | `Retirer la catégorie` |
+| `dialog.retire.confirm` | `Retire this record? Referenced records cannot be deleted, only retired.` | `تقاعد هذا الرقم؟ ولا يمكن حذف السجلات المشار إليها، ولا تتقاعد إلا.` | `¿Retire este disco? Los registros de referencia no pueden ser eliminados, sólo retirados.` | `Retirer cet enregistrement ? Les enregistrements référencés ne peuvent pas être supprimés, seulement retraités.` |
+| `empty.activity.title` | `No recent activity recorded` | `لا نشاط أخير مسجل` | `No se ha registrado ninguna actividad reciente` | `Aucune activité récente enregistrée` |
+| `header.help.contact` | `support@truereport.test` | `support@truereport.test` | `support@truereport.test` | `support@truereport.test` |
+| `header.notifications` | `Notifications` | `الإخطارات` | `Notificaciones` | `Notifications` |
+| `header.notifications.empty` | `No notifications yet` | `لا إخطارات بعد` | `No notificaciones todavía` | `Pas encore de notification` |
+| `header.notifications.emptyBody` | `You're all caught up. New platform alerts will appear here.` | `جميعكم محاصرون تنبيهات منصة جديدة ستظهر هنا.` | `Están todos atrapados. Nuevas alertas de plataforma aparecerán aquí.` | `Vous êtes à jour. De nouvelles alertes de plateforme apparaîtront ici.` |
+| `header.notifications.title` | `Notifications` | `الإخطارات` | `Notificaciones` | `Notifications` |
+| `header.title` | `Platform Admin` | `منهاج العمل` | `Platform Admin` | `Administrateur de plate-forme` |
+| `label.direction.ltr` | `LTR` | `LTR` | `LTR` | `LTR` |
+| `label.direction.rtl` | `RTL` | `RTL` | `RTL` | `RTL` |
+| `label.entityType.item` | `Item` | `البند` | `Elemento` | `Point` |
+| `languageWorkspace.field.uiTextCoverage` | `UI text coverage` | `التغطية النصية UI` | `Cobertura de texto de la UI` | `Couverture du texte de l'interface utilisateur` |
+| `languageWorkspace.uiText.placeholderMismatch` | `Placeholder mismatch` | `غائبة عن المسكن` | `Desigualdad del titular` | `Incohérence des espaces réservés` |
+| `languages.add.error.default` | `The default language cannot be added again.` | `لا يمكن إضافة اللغة الافتراضية مرة أخرى.` | `El idioma predeterminado no puede ser añadido de nuevo.` | `La langue par défaut ne peut plus être ajoutée.` |
+| `languages.add.search` | `Search languages` | `لغات البحث` | `Idiomas de búsqueda` | `Rechercher des langues` |
+| `languages.retire.error.default` | `The default language cannot be retired.` | `لا يمكن تقاعد اللغة الافتراضية.` | `El idioma predeterminado no puede ser retirado.` | `La langue par défaut ne peut être retirée.` |
+| `login.appName` | `TrueReport` | `التقرير الحقيقي` | `TrueReport` | `TrueReport` |
+| `login.emailHint` | `name@truereport.local` | `name@truereport.local` | `name@truereport.local` | `name@truereport.local` |
+| `login.emailLabel` | `Corporate Email Address` | `عنوان البريد الإلكتروني للشركات` | `Correo electrónico corporativo` | `Adresse électronique de l'entreprise` |
+| `login.portalBadge` | `PLATFORM ADMINISTRATION` | `إدارة المعلومات` | `ADMINISTRACIÓN DE PLATAFORMA` | `ADMINISTRATION DU PLATFORME` |
+| `manualTranslations.pageInfo` | `Page {page} of {pages} · {total} fields` | `صفحة {page} من {pages} · {total} حقول` | `Página {page} de {pages} · {total} campos` | `Page {page} sur {pages} · {total} champs` |
+| `manualTranslations.source` | `English source` | `المصدر بالإنكليزية` | `Fuente de inglés` | `Source anglaise` |
+| `manualTranslations.status.stale` | `Stale` | `Stale` | `Stale` | `Obsolète` |
+| `nav.dashboard` | `Dashboard` | `لوحة` | `Dashboard` | `Tableau de bord` |
+| `optionSets.labelManaged` | `Label is managed by the language catalog.` | `العلامة تُدار بواسطة كتالوج اللغة.` | `Etiqueta es gestionada por el catálogo de idiomas.` | `L'étiquette est gérée par le catalogue des langues.` |
+| `pagination.pageInfo` | `Page {page} of {pages} · {total} events` | `صفحة {page} من {pages} · {total} أحداث` | `Página {page} de {pages} · {total} eventos` | `Page {page} de {pages} · {total} événements` |
+| `plural.items.one` | `1 item` | `بند واحد` | `1 artículo` | `1 poste` |
+| `status.language.live` | `Live` | `الحياة` | `Vivir` | `En direct` |
+| `step.item.issueOptions` | `Issue options` | `خيارات المسألة` | `Opciones de publicación` | `Options de problème` |
+| `tab.checklist.items` | `Items` | `البنود` | `Elementos` | `Éléments` |
+| `tab.item.english` | `English` | `الإنكليزية` | `Inglés` | `Anglais` |
+| `tab.optionSets.enums` | `Enums` | `التعدادات` | `Enums` | `Énumérations` |
+| `table.audit.actor` | `Actor` | `الممثل` | `Actor` | `Acteur` |
+| `taxonomy.dropdownsTitle` | `Dropdowns` | `إسقاطات` | `Desplegables` | `Baisses` |
+| `taxonomy.no` | `No` | `لا` | `No` | `Non` |
+| `taxonomy.retry` | `Retry` | `إعادة المحاولة` | `Entrada` | `Réessayer` |
+| `taxonomy.setCode` | `Dropdown set` | `الإنهاء` | `Conjunto desplegable` | `Réglage de la liste déroulante` |
+| `toast.item.created` | `Item created` | `البند المنشأ` | `Elemento creado` | `Élément créé` |
+| `toast.item.published` | `Item version published` | `نسخة منشورة` | `Versión publicada` | `Version de l'élément publiée` |
+| `toast.item.retired` | `Item retired` | `البند المتقاعد` | `Elemento retirado` | `Poste retiré` |

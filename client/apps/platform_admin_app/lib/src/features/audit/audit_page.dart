@@ -715,7 +715,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
                 value: effective.action,
                 options: options?.actions ?? const <String>[],
                 allLabel: strings(PlatformAdminKeys.auditAllActions),
-                labelOf: humanizeAuditCode,
+                labelOf: (code) => auditActionLabel(strings, code),
                 onChanged: (value) =>
                     _applyQuery(effective.copyWith(action: value)),
               ),
@@ -1376,7 +1376,7 @@ class _AuditRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.ptType;
     final time = _auditTimeLabel(event.occurredAt, localeName);
-    final action = humanizeAuditCode(event.action);
+    final action = auditActionLabel(strings, event.action);
     final entityLabel = auditEntityLabel(strings, event.entityType);
     final roleLabel = auditRoleLabel(strings, event.actorRole);
     final hasReason = event.reasonCode.trim().isNotEmpty;
@@ -1651,7 +1651,7 @@ class _AuditFiltersSheetContentState
               value: _action,
               options: options?.actions ?? const <String>[],
               allLabel: strings(PlatformAdminKeys.auditAllActions),
-              labelOf: humanizeAuditCode,
+              labelOf: (code) => auditActionLabel(strings, code),
               onChanged: (value) => setState(() => _action = value),
             ),
             const SizedBox(height: 12),
@@ -1913,7 +1913,7 @@ class _AuditDetailSheet extends StatelessWidget {
     final actorId = event.actorUserId;
     return PtSheet(
       key: const Key('audit-detail-sheet'),
-      title: humanizeAuditCode(event.action),
+      title: auditActionLabel(strings, event.action),
       trailing: PtIconButton(
         icon: Icons.close_rounded,
         semanticLabel: strings(CommonKeys.buttonClose),
@@ -1936,7 +1936,10 @@ class _AuditDetailSheet extends StatelessWidget {
                 _row(
                   context,
                   strings(PlatformAdminKeys.filterAuditAction),
-                  Text(humanizeAuditCode(event.action), style: type.body),
+                  Text(
+                    auditActionLabel(strings, event.action),
+                    style: type.body,
+                  ),
                 ),
                 const Divider(height: 1, color: PtPalette.border),
                 _row(

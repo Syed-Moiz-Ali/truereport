@@ -477,9 +477,10 @@ class RecordingTranslationReviewApi implements PlatformConfigApi {
 List<Override> w7bOverrides({
   RecordingTranslationReviewApi? api,
   List<Override> extra = const <Override>[],
+  Map<String, String>? messages,
 }) {
   return platformBaseOverrides(
-    messages: w7bTestMessages,
+    messages: messages ?? w7bTestMessages,
     extra: <Override>[
       platformConfigApiProvider.overrideWithValue(
         api ?? RecordingTranslationReviewApi(),

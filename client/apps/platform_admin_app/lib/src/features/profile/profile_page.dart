@@ -780,7 +780,7 @@ class _AdministrationCard extends ConsumerWidget {
             data: (events) {
               if (events.isEmpty) return null;
               final latest = events.first;
-              return '${humanizeAuditCode(latest.action)} · '
+              return '${auditActionLabel(strings, latest.action)} · '
                   '${auditTimestampLabel(latest.occurredAt, localeName)}';
             },
             orElse: () => null,

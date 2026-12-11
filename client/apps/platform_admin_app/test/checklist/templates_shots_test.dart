@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +16,15 @@ import '../support/shot.dart';
 import 'checklist_test.dart';
 import 'templates_test.dart';
 
+/// Production bundle for [code] (per-language templates shots, W11).
+Map<String, String> _loadBundle(String code) {
+  final decoded = jsonDecode(
+    File('../../../server/src/main/resources/i18n/platform_admin/$code.json')
+        .readAsStringSync(),
+  ) as Map<String, dynamic>;
+  return decoded.map((key, value) => MapEntry(key, value as String));
+}
+
 void main() {
   List<Override> overrides({
     List<PlatformTemplateSummary>? templates,
@@ -21,8 +32,9 @@ void main() {
     PlatformTemplateVersion? version,
     Object? error,
     bool neverComplete = false,
+    Map<String, String>? messages,
   }) => platformBaseOverrides(
-    messages: templatesTestMessages,
+    messages: messages ?? templatesTestMessages,
     extra: [
       masterTemplatesProvider.overrideWith((_) {
         if (neverComplete) {
@@ -115,6 +127,57 @@ void main() {
     );
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/templates_1440.png');
+  });
+
+  testWidgets('templates_1440_es', (tester) async {
+    final spanish = _loadBundle('es');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('es'),
+      overrides: overrides(messages: spanish),
+      messages: spanish,
+      child: const TemplatesPage(),
+    );
+    expect(find.text('Plantillas mundiales'), findsWidgets);
+    expect(find.text('Crear plantilla'), findsWidgets);
+    expect(find.text('Plantillas inspección'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/templates_1440_es.png');
+  });
+
+  testWidgets('templates_1440_fr', (tester) async {
+    final french = _loadBundle('fr');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('fr'),
+      overrides: overrides(messages: french),
+      messages: french,
+      child: const TemplatesPage(),
+    );
+    expect(find.text('Modèles globaux'), findsWidgets);
+    expect(find.text('Créer un modèle'), findsWidgets);
+    expect(find.text("Modèles d'inspection"), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/templates_1440_fr.png');
+  });
+
+  testWidgets('templates_1440_ar', (tester) async {
+    final arabic = _loadBundle('ar');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('ar'),
+      overrides: overrides(messages: arabic),
+      messages: arabic,
+      child: const TemplatesPage(),
+    );
+    expect(find.text('النماذج العالمية'), findsWidgets);
+    expect(find.text('نماذج التفتيش'), findsWidgets);
+    expect(find.text('نموذج الخلق'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/templates_1440_ar.png');
   });
 
   testWidgets('templates_loading', (tester) async {

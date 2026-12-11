@@ -12,11 +12,12 @@ import '../support/overrides.dart';
 import '../support/shot.dart';
 import 'audit_test.dart';
 
-/// Production Spanish bundle, loaded so the es shot renders the shipped
-/// strings (missing keys fall back to the seeded English remote bundle).
-Map<String, String> _loadSpanishBundle() {
+/// Production bundle for [code], loaded so the per-language shots render
+/// the shipped strings (missing keys fall back to the seeded English
+/// remote bundle).
+Map<String, String> _loadBundle(String code) {
   final decoded = jsonDecode(
-    File('../../../server/src/main/resources/i18n/platform_admin/es.json')
+    File('../../../server/src/main/resources/i18n/platform_admin/$code.json')
         .readAsStringSync(),
   ) as Map<String, dynamic>;
   return decoded.map((key, value) => MapEntry(key, value as String));
@@ -106,7 +107,7 @@ void main() {
   });
 
   testWidgets('audit_1440_es', (tester) async {
-    final spanish = _loadSpanishBundle();
+    final spanish = _loadBundle('es');
     await pumpShot(
       tester,
       size: const Size(1440, 900),
@@ -124,6 +125,53 @@ void main() {
     expect(find.textContaining('Desde la fecha'), findsOneWidget);
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/audit_1440_es.png');
+  });
+
+  testWidgets('audit_1440_fr', (tester) async {
+    final french = _loadBundle('fr');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('fr'),
+      messages: french,
+      overrides: platformBaseOverrides(
+        messages: french,
+        extra: [
+          platformConfigApiProvider.overrideWithValue(RecordingAuditApi()),
+        ],
+      ),
+      child: const AuditLogPage(),
+    );
+    // A French session renders shipped French labels (W11 guard shot).
+    expect(find.text('À partir de la date'), findsOneWidget);
+    expect(find.text('Exporter'), findsOneWidget);
+    expect(find.text('Toute date'), findsWidgets);
+    expect(find.textContaining('événements'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/audit_1440_fr.png');
+  });
+
+  testWidgets('audit_1440_ar', (tester) async {
+    final arabic = _loadBundle('ar');
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      locale: const Locale('ar'),
+      messages: arabic,
+      overrides: platformBaseOverrides(
+        messages: arabic,
+        extra: [
+          platformConfigApiProvider.overrideWithValue(RecordingAuditApi()),
+        ],
+      ),
+      child: const AuditLogPage(),
+    );
+    // An Arabic (RTL) session renders shipped Arabic labels (W11 guard).
+    expect(find.text('تصدير'), findsOneWidget);
+    expect(find.text('أي تاريخ'), findsWidgets);
+    expect(find.textContaining('أحداث'), findsWidgets);
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/audit_1440_ar.png');
   });
 
   testWidgets('audit_empty', (tester) async {

@@ -128,6 +128,70 @@ const Set<String> _identicalByDesign = <String>{
   'page.profile.passwordMasked',
 };
 
+/// Referenced keys allowed to stay byte-identical to English per language
+/// (W11): role/product names, emails, direction tokens, symbols, and
+/// legitimate cognates whose shipped spelling matches English. Everything
+/// else referenced and prose-like must differ per language — see the
+/// 'referenced prose keys read in their own language' test below.
+const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
+  'ar': <String>{
+    'activity.role.workshopAdmin',
+    'header.help.contact',
+    'label.direction.ltr',
+    'label.direction.rtl',
+    'login.emailHint',
+  },
+  'es': <String>{
+    'activity.role.platformAdmin',
+    'activity.role.workshopAdmin',
+    'auditDetailId',
+    'dashRange14d',
+    'dashRange30d',
+    'dashRange7d',
+    'dashTotalCount',
+    'filter.audit.actor',
+    'header.help.contact',
+    'header.title',
+    'label.direction.ltr',
+    'label.direction.rtl',
+    'login.emailHint',
+    'nav.dashboard',
+    'page.languages.app.technician',
+    'page.languages.app.workshopAdmin',
+    'page.profile.passwordMasked',
+    'reference.toneInfo',
+    'reference.toneNeutral',
+    'tab.optionSets.enums',
+    'table.audit.actor',
+    'taxonomy.no',
+    'translationReviewOriginManual',
+  },
+  'fr': <String>{
+    'activity.reason.expansion',
+    'auditDetailId',
+    'checklistColVersion',
+    'dashConfig',
+    'field.measure.direction',
+    'filter.audit.action',
+    'header.help.contact',
+    'header.notifications',
+    'header.notifications.title',
+    'label.direction.ltr',
+    'label.direction.rtl',
+    'login.emailHint',
+    'page.languages.app.technician',
+    'page.languages.app.workshopAdmin',
+    'page.languages.sourceDefault',
+    'page.profile.administration',
+    'page.profile.passwordMasked',
+    'reference.toneDanger',
+    'reference.transitionsTitle',
+    'templateVersionsMany',
+    'templateVersionsOne',
+    'workshopsColContact',
+  },
+};
+
 void main() {
   const codes = <String>['en', 'ar', 'es', 'fr'];
   final bundles = <String, Map<String, dynamic>>{};
@@ -332,6 +396,37 @@ void main() {
       violations,
       isEmpty,
       reason: 'Closed keys regressed to English:\n${violations.join('\n')}',
+    );
+  });
+
+  test('referenced prose keys read in their own language', () {
+    bool isProse(String v) {
+      final stripped = v.replaceAll(RegExp(r'\{[^}]*\}'), '').trim();
+      if (!RegExp(r'[A-Za-z]').hasMatch(stripped)) return false;
+      if (stripped.contains('@')) return false;
+      return stripped.contains(' ') || stripped.length >= 4;
+    }
+
+    final constants = parsePlatformAdminKeys();
+    final violations = <String>[];
+    for (final name in referencedConstantNames()) {
+      final key = constants[name];
+      if (key == null) continue;
+      final english = en[key];
+      if (english == null || !isProse(english)) continue;
+      for (final code in const <String>['ar', 'es', 'fr']) {
+        if (_identicalByDesignByLang[code]?.contains(key) ?? false) continue;
+        final value = bundles[code]![key];
+        if (value != null && value == english) {
+          violations.add('$key: $code value identical to English');
+        }
+      }
+    }
+    expect(
+      violations,
+      isEmpty,
+      reason:
+          'Referenced prose keys still reading in English:\n${violations.join('\n')}',
     );
   });
 }
