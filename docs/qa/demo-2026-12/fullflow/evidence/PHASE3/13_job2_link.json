@@ -2,7 +2,7 @@
   "status": 200,
   "body": {
     "state": "ACTIVE",
-    "publicUrl": "http://localhost:8080/r/-I0o2JCI5OWFHZgJGxhtYc42ol4Gvk7pAlij5Sd20g4",
+    "publicUrl": "http://localhost:8080/r/<redacted-revoked-token>",
     "pdfDownloadEnabled": true
   }
 }

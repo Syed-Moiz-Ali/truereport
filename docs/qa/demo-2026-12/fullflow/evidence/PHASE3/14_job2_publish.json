@@ -3,8 +3,8 @@
   "body": {
     "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
     "status": "ACTIVE",
-    "publicUrl": "http://localhost:8080/r/-I0o2JCI5OWFHZgJGxhtYc42ol4Gvk7pAlij5Sd20g4",
-    "token": "-I0o2JCI5OWFHZgJGxhtYc42ol4Gvk7pAlij5Sd20g4",
+    "publicUrl": "http://localhost:8080/r/<redacted-revoked-token>",
+    "token": "<redacted-revoked-token>",
     "qrUrl": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/qr",
     "pdfDownloadEnabled": true,
     "activatedAt": "2026-12-12T19:05:33.937092Z"
