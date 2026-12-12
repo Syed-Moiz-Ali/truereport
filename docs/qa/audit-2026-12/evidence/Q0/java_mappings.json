@@ -1,0 +1,1418 @@
+[
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\delivery\\api\\DeliveryWebhookController.java",
+    "method": "POST",
+    "base": "/api/v1/delivery/webhooks",
+    "path": "/api/v1/delivery/webhooks/{provider}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\delivery\\api\\WorkshopDeliveryController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/jobs/{jobId}/deliveries",
+    "path": "/api/v1/workshop/jobs/{jobId}/deliveries/{deliveryId}/retry"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\documents\\PlatformDocumentTypeController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/document-types",
+    "path": "/api/v1/platform/document-types/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\documents\\PlatformDocumentTypeController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/document-types",
+    "path": "/api/v1/platform/document-types/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\documents\\PlatformDocumentTypeController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/document-types",
+    "path": "/api/v1/platform/document-types/reorder"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/config-health"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/config-health/{entityType}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/master/{entityType}/{id}/impact"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/releases"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/releases"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/releases/{id}/submit"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/releases/{id}/approve"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/releases/{id}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/releases/{id}/deprecate"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/login"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/refresh"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/2fa/verify"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/2fa/enroll"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/2fa/confirm"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/2fa/recovery-codes"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/logout"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/change-password"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "POST",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/logout-all"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java",
+    "method": "GET",
+    "base": "/api/v1/auth",
+    "path": "/api/v1/auth/me"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/hierarchy"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/workshops/{workshopId}/hierarchy"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/users"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/users/{userId}/password-reset"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/users/{userId}/disable"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/users/{userId}/reactivate"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "POST",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/users/{userId}/transfer"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/audit-events"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/audit-events/export"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\StaffController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/staff"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\StaffController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/technicians"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\StaffController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/technicians/{userId}/disable"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\StaffController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/technicians/{userId}/reactivate"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\identity\\api\\StaffController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/technicians/{userId}/password-reset"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/template-versions/available"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/template-versions/{versionId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/counts"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/dashboard"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "PUT",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "PATCH",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/assign"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/unassign"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/reschedule"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "PUT",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/consent"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/cancel"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/assignments"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/submissions"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/review"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/evidence/{evidenceId}/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/signature/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/publish-checklist"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/approve"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/reject"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/reopen"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/acknowledge"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/close"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/history"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/unpublish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/rotate-token"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/revoke"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/public-link"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/qr"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/documents"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/documents/{type}/retry"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/jobs/{id}/documents/{documentId}/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/notifications"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop",
+    "path": "/api/v1/workshop/notifications/{id}/read"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/legacy/jobs",
+    "path": "/api/v1/workshop/legacy/jobs/counts"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/legacy/jobs",
+    "path": "/api/v1/workshop/legacy/jobs/{id}/assignments"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\I18nController.java",
+    "method": "GET",
+    "base": "/api/v1/i18n",
+    "path": "/api/v1/i18n/languages"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\I18nController.java",
+    "method": "GET",
+    "base": "/api/v1/i18n",
+    "path": "/api/v1/i18n/me"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\I18nController.java",
+    "method": "PUT",
+    "base": "/api/v1/i18n",
+    "path": "/api/v1/i18n/me"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/languages"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/backfill"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/review"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/review/summary"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/jobs/failed"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/jobs/retry"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/review"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/review/bulk-approve"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/review/approve-selected"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/units"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/coverage"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java",
+    "method": "DELETE",
+    "base": "/api/v1/platform/i18n/content",
+    "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages/{code}/apps"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages/catalog"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "DELETE",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages/{code}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/coverage"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/coverage"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/translations"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages/{code}/backlog"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages/{code}/readiness"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/i18n",
+    "path": "/api/v1/platform/i18n/languages/{code}/go-live"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformWorkshopController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/workshops",
+    "path": "/api/v1/platform/workshops/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformWorkshopController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/workshops",
+    "path": "/api/v1/platform/workshops/{id}/deactivate"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformWorkshopController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/workshops",
+    "path": "/api/v1/platform/workshops/{id}/reactivate"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\TranslationGlossaryController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/i18n/glossary",
+    "path": "/api/v1/platform/i18n/glossary/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\localization\\api\\TranslationGlossaryController.java",
+    "method": "DELETE",
+    "base": "/api/v1/platform/i18n/glossary",
+    "path": "/api/v1/platform/i18n/glossary/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/categories"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/categories"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/categories/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/categories/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/translations/{locale}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/rules"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/reasons"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/reasons"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/equipment"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/equipment"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/dropdowns"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/dropdowns"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/dropdowns/{id}/values"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/guide-images"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/guide-images"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/guide-images/{id}/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/guide-images/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/categories/reorder"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/reorder"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/draft"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/metadata"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/metadata"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/config"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/evidence-rules"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/evidence-rules"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/issue-fields"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/issue-fields"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/measurement-bands"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/measurement-bands"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}/values"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}/values"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}/values/{valueId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}/values/{valueId}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master/option-sets",
+    "path": "/api/v1/platform/master/option-sets/{id}/values/reorder"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\media\\api\\VehiclePhotoController.java",
+    "method": "PUT",
+    "base": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\media\\api\\VehiclePhotoController.java",
+    "method": "POST",
+    "base": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/complete"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\media\\api\\VehiclePhotoController.java",
+    "method": "GET",
+    "base": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "GET",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/statuses/{statusType}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "GET",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/enums/{enumCode}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "GET",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/transitions/{entity}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "GET",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/dropdowns/{setCode}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "GET",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/{domain}/{key}/impact"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "POST",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/statuses/{statusType}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "PUT",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/statuses/{statusType}/{code}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "POST",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/statuses/{statusType}/{code}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "POST",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/statuses/{statusType}/{code}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "PUT",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/statuses/{statusType}/reorder"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "PUT",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/enums/{enumCode}/reorder"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "POST",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/enums/{enumCode}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "PUT",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/enums/{enumCode}/{code}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "POST",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/enums/{enumCode}/{code}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "POST",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/enums/{enumCode}/{code}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java",
+    "method": "PUT",
+    "base": "/api/v1/reference",
+    "path": "/api/v1/reference/transitions/{entity}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java",
+    "method": "GET",
+    "base": "",
+    "path": "/r/unavailable"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java",
+    "method": "GET",
+    "base": "",
+    "path": "/r/{token}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java",
+    "method": "GET",
+    "base": "",
+    "path": "/r/{token}/photo/{derivativeId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java",
+    "method": "GET",
+    "base": "",
+    "path": "/r/{token}/video/{derivativeId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java",
+    "method": "GET",
+    "base": "",
+    "path": "/r/{token}/pdf"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java",
+    "method": "GET",
+    "base": "",
+    "path": "/r/{token}/vehicle-photo"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\WorkshopReportController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/jobs/{jobId}/report",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/retry"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\WorkshopReportController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/jobs/{jobId}/report",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/link"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\WorkshopReportController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/jobs/{jobId}/report",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/link/revoke"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\WorkshopReportController.java",
+    "method": "PUT",
+    "base": "/api/v1/workshop/jobs/{jobId}/report",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/pdf-download"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\reports\\api\\WorkshopReportController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/jobs/{jobId}/report",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/pdf"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\seed\\PlatformSeedController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/seed",
+    "path": "/api/v1/platform/seed/default-checklist"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/accept"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/decline"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/checklist"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "PUT",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/summary"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/review"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/signature"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/complete"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/sync"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/sync/conflicts"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/init"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "PUT",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "POST",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/complete"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "GET",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java",
+    "method": "DELETE",
+    "base": "/api/v1/technician",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianNotificationController.java",
+    "method": "GET",
+    "base": "/api/v1/technician/notifications",
+    "path": "/api/v1/technician/notifications/paged"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianNotificationController.java",
+    "method": "POST",
+    "base": "/api/v1/technician/notifications",
+    "path": "/api/v1/technician/notifications/{id}/read"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopMasterController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/master",
+    "path": "/api/v1/workshop/master/categories"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopMasterController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/master",
+    "path": "/api/v1/workshop/master/items"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopMasterController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/master",
+    "path": "/api/v1/workshop/master/items/{versionId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/versions"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/clone"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/draft"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "PUT",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/draft"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/versions"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/versions/{versionId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/workshop/templates",
+    "path": "/api/v1/workshop/templates/{id}/preview"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "GET",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/categories"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "PUT",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/items"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/publish"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/approve"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/reject"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java",
+    "method": "POST",
+    "base": "/api/v1/platform/master/templates",
+    "path": "/api/v1/platform/master/templates/{id}/retire"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\tenancy\\api\\PlatformController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/workshops"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\tenancy\\api\\PlatformController.java",
+    "method": "GET",
+    "base": "/api/v1/platform",
+    "path": "/api/v1/platform/workshops/{workshopId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\tenancy\\api\\WorkshopController.java",
+    "method": "GET",
+    "base": "/api/v1",
+    "path": "/api/v1/workshops/{workshopId}"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\uimessages\\api\\UiMessageController.java",
+    "method": "GET",
+    "base": "/api/v1/i18n/ui-messages",
+    "path": "/api/v1/i18n/ui-messages/{client}/manifest"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\uimessages\\api\\UiMessageController.java",
+    "method": "GET",
+    "base": "/api/v1/i18n/ui-messages",
+    "path": "/api/v1/i18n/ui-messages/{client}/bundle"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\uimessages\\api\\UiMessageController.java",
+    "method": "GET",
+    "base": "/api/v1/i18n/ui-messages",
+    "path": "/api/v1/i18n/ui-messages/manifest"
+  },
+  {
+    "file": "server\\src\\main\\java\\com\\truereport\\uimessages\\api\\UiMessageController.java",
+    "method": "GET",
+    "base": "/api/v1/i18n/ui-messages",
+    "path": "/api/v1/i18n/ui-messages/bundle"
+  }
+]

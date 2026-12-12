@@ -1,0 +1,423 @@
+[
+  {
+    "case": "x-tenant adminB->A job detail",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "role": "workshopB",
+    "status": 404,
+    "ms": 28,
+    "resp": {
+      "detail": "Job not found.",
+      "instance": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4",
+      "status": 404,
+      "title": "Not Found",
+      "type": "https://truereport.example/problems/job_not_found",
+      "code": "JOB_NOT_FOUND",
+      "messageKey": "error.job.notFound",
+      "messageEn": "Job not found.",
+      "traceId": "4bf39104-f379-488d-aae8-1e8b357a156f"
+    }
+  },
+  {
+    "case": "x-tenant adminB search A ref",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs?search=JOB-4BE94E43&size=10",
+    "role": "workshopB",
+    "status": 200,
+    "ms": 10,
+    "resp": {
+      "items": [],
+      "page": 0,
+      "size": 10,
+      "total": 0,
+      "totalPages": 0
+    }
+  },
+  {
+    "case": "x-tenant techA->B-only area jobs list (own tenant)",
+    "method": "GET",
+    "path": "/api/v1/technician/jobs?size=50",
+    "role": "techA",
+    "status": 200,
+    "ms": 45,
+    "resp": {
+      "items": [
+        {
+          "id": "01a26a41-a809-7722-8662-e1e7b07ed110",
+          "reference": "JOB-099C12BF",
+          "status": "IN_PROGRESS",
+          "reviewStatus": "NOT_SUBMITTED",
+          "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+          "templateName": "Comprehensive 30-Point GCC Standard",
+          "templateVersionNo": 1,
+          "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+          "customerName": "QA Demo",
+          "customerPhone": "+971500000001",
+          "vehicleVin": "1HGCM82633A004352",
+          "vehicleMake": "Toyota",
+          "vehicleModel": "Land Cruiser",
+          "vehicleYear": 2024,
+          "vehiclePlate": "QA-9001",
+          "odometerValue": 45000,
+          "odometerUnit": "KM",
+          "transmission": "AUTOMATIC",
+          "fuelType": "PETROL",
+          "preferredLanguage": "en",
+          "startedAt": "2026-12-12T12:43:37.769934Z",
+          "assessmentState": "IN_PROGRESS",
+          "completedItems": 4,
+          "totalItems": 30,
+          "version": 6,
+          "assignmentStatus": "ACCEPTED"
+        },
+        {
+          "id": "01a269ef-857c-74a2-a58c-01aceda0b5fc",
+          "reference": "JOB-4E7397F7",
+          "status": "ASSIGNED",
+          "reviewStatus": "NOT_SUBMITTED",
+          "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+          "templateName": "Comprehensive 30-Point GCC Standard",
+          "templateVersionNo": 1,
+          "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+          "customerName": "QA Demo W",
+          "customerPhone": "+971500000099",
+          "vehicleVin": "9BWZZZ3775B9DBBAA",
+          "vehicleMake": "Toyota",
+          "vehicleModel": "Camry",
+          "vehicleYear": 2024,
+          "vehiclePlate": "QA-9102",
+          "odometerValue": 12500,
+          "odometerUnit": "KM",
+          "transmission": "AUTOMATIC",
+          "fuelType": "PETROL",
+          "preferredLanguage": "en",
+          "assessmentState": "NOT_STARTED",
+          "completedItems": 0,
+          "totalItems": 30,
+          "version": 1,
+          "assignmentStatus": "INVITED"
+        },
+        {
+          "id": "01a23817-8b5a-74a0-9ca3-7095ba9f14f8",
+          "reference": "JOB-045D7EC7",
+          "status": "IN_PROGRESS",
+          "reviewStatus": "NOT_SUBMITTED",
+          "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+          "templateName": "Comprehensive 30-Point GCC Standard",
+          "templateVersionNo": 1,
+          "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+          "customerName": "QA Concurrent Booking",
+          "customerPhone": "+971500000178",
+          "vehicleVin": "9BWZZZ377VT654322",
+          "vehicleMake": "Toyota",
+          "vehicleModel": "Yaris",
+          "vehicleYear": 2022,
+          "vehiclePlate": "QA-CONCURRENT",
+          "odometerValue": 100,
+          "odometerUnit": "KM",
+          "transmission": "AUTOMATIC",
+          "fuelType": "PETROL",
+          "preferredLanguage": "en",
+          "scheduledAt": "2026-12-06T18:49:56.802917Z",
+          "startedAt": "2026-12-12T11:12:28.71902Z",
+          "assessmentState": "IN_PROGRESS",
+          "completedItems": 1,
+          "totalItems": 30,
+          "version": 3,
+          "assignmentStatus": "ACCEPTED"
+        },
+        {
+          "id": "01a235e9-dad5-7c14-8460-b8dc07ecb9f6",
+          "reference": "JOB-09842249",
+          "status": "PUBLISHED",
+          "reviewStatus": "APPROVED",
+          "templateVersionId": "01a235e9-daa7-7cdc-853e-524798218e8a",
+          "templateName": "Workshop Custom Clone UTPL-6e4dc338",
+          "templateVersionNo": 2,
+          "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+          "customerName": "QA Customer",
+          "customerPhone": "+971500000011",
+          "customerEmail": "qa@test.local",
+          "vehicleVin": "9BWZZZ3775B9DBBA6",
+          "vehicleMake": "Toyota",
+          "vehicleModel": "Camry",
+          "vehicleYear": 2024,
+          "vehiclePlate": "PLT-99",
+          "odometerValue": 12000,
+          "odometerUnit": "KM",
+          "transmission": "AUTOMATIC",
+          "fuelType": "PETROL",
+          "preferredLanguage": "en",
+          "startedAt": "2026-12-12T11:26:39.172509Z",
+          "assessmentState": "COMPLETED",
+          "completedItems": 1,
+          "totalItems": 1,
+          "version": 6,
+          "assignmentStatus": "ACCEPTED"
+        }
+      ],
+      "page": 0,
+      "size": 50,
+      "total": 4,
+      "totalPages": 1
+    }
+  },
+  {
+    "case": "platform->workshop jobs (expect 403?)",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs?size=5",
+    "role": "platform",
+    "status": 403,
+    "ms": 18,
+    "resp": {
+      "type": "https://truereport.example/problems/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "Request denied",
+      "instance": "/api/v1/workshop/jobs",
+      "properties": {
+        "code": "FORBIDDEN",
+        "messageKey": "error.forbidden",
+        "traceId": null
+      }
+    }
+  },
+  {
+    "case": "workshopA->platform workshops (expect 403)",
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "role": "workshopA",
+    "status": 403,
+    "ms": 15,
+    "resp": {
+      "type": "https://truereport.example/problems/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "Request denied",
+      "instance": "/api/v1/platform/workshops",
+      "properties": {
+        "code": "FORBIDDEN",
+        "messageKey": "error.forbidden",
+        "traceId": null
+      }
+    }
+  },
+  {
+    "case": "techA->platform workshops (expect 403)",
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "role": "techA",
+    "status": 403,
+    "ms": 16,
+    "resp": {
+      "type": "https://truereport.example/problems/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "Request denied",
+      "instance": "/api/v1/platform/workshops",
+      "properties": {
+        "code": "FORBIDDEN",
+        "messageKey": "error.forbidden",
+        "traceId": null
+      }
+    }
+  },
+  {
+    "case": "techA->workshop jobs (expect 403)",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs?size=5",
+    "role": "techA",
+    "status": 403,
+    "ms": 16,
+    "resp": {
+      "type": "https://truereport.example/problems/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "Request denied",
+      "instance": "/api/v1/workshop/jobs",
+      "properties": {
+        "code": "FORBIDDEN",
+        "messageKey": "error.forbidden",
+        "traceId": null
+      }
+    }
+  },
+  {
+    "case": "workshopA->tech jobs (expect 403)",
+    "method": "GET",
+    "path": "/api/v1/technician/jobs",
+    "role": "workshopA",
+    "status": 403,
+    "ms": 2,
+    "resp": {
+      "type": "https://truereport.example/problems/forbidden",
+      "title": "Forbidden",
+      "status": 403,
+      "detail": "Request denied",
+      "instance": "/api/v1/technician/jobs",
+      "properties": {
+        "code": "FORBIDDEN",
+        "messageKey": "error.forbidden",
+        "traceId": null
+      }
+    }
+  },
+  {
+    "case": "anon->i18n languages (public)",
+    "method": "GET",
+    "path": "/api/v1/i18n/languages",
+    "role": "anon",
+    "status": 200,
+    "ms": 14,
+    "resp": [
+      {
+        "code": "en",
+        "nativeName": "English",
+        "direction": "ltr",
+        "active": true,
+        "isDefault": true,
+        "sortOrder": 1,
+        "status": "LIVE"
+      },
+      {
+        "code": "es",
+        "nativeName": "Español",
+        "direction": "ltr",
+        "active": true,
+        "isDefault": false,
+        "sortOrder": 2,
+        "status": "LIVE"
+      },
+      {
+        "code": "fr",
+        "nativeName": "Français",
+        "direction": "ltr",
+        "active": true,
+        "isDefault": false,
+        "sortOrder": 3,
+        "status": "LIVE"
+      },
+      {
+        "code": "de",
+        "nativeName": "Deutsch",
+        "direction": "ltr",
+        "active": true,
+        "isDefault": false,
+        "sortOrder": 4,
+        "status": "LIVE"
+      },
+      {
+        "code": "ar",
+        "nativeName": "العربية",
+        "direction": "rtl",
+        "active": true,
+        "isDefault": false,
+        "sortOrder": 5,
+        "status": "LIVE"
+      }
+    ]
+  },
+  {
+    "case": "anon->platform workshops",
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "role": "anon",
+    "status": 401,
+    "ms": 16,
+    "resp": {
+      "type": "https://truereport.example/problems/unauthenticated",
+      "title": "Unauthorized",
+      "status": 401,
+      "detail": "Request denied",
+      "instance": "/api/v1/platform/workshops",
+      "properties": {
+        "code": "UNAUTHENTICATED",
+        "messageKey": "error.unauthenticated",
+        "traceId": null
+      }
+    }
+  },
+  {
+    "case": "refresh-rotate",
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "role": "techA",
+    "status": 200,
+    "resp": {
+      "rotated": true
+    }
+  },
+  {
+    "case": "refresh-reuse-old",
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "role": "techA",
+    "status": 401,
+    "resp": {
+      "detail": "Authentication is required.",
+      "instance": "/api/v1/auth/refresh",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "https://truereport.example/problems/auth_refresh_reused",
+      "code": "AUTH_REFRESH_REUSED",
+      "messageKey": "error.unauthorized",
+      "messageEn": "Authentication is required.",
+      "traceId": "56c6be9e-f848-4423-a5be-5d0a88c5a4cb"
+    }
+  },
+  {
+    "case": "refresh-garbage",
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "role": "techA",
+    "status": 401,
+    "resp": {
+      "detail": "Authentication is required.",
+      "instance": "/api/v1/auth/refresh",
+      "status": 401,
+      "title": "Unauthorized",
+      "type": "https://truereport.example/problems/auth_token_invalid",
+      "code": "AUTH_TOKEN_INVALID",
+      "messageKey": "error.unauthorized",
+      "messageEn": "Authentication is required.",
+      "traceId": "ae36ada5-5b8b-452d-acd0-3dc065367248"
+    }
+  },
+  {
+    "case": "garbage access token",
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "role": "custom",
+    "status": 401,
+    "resp": "see status"
+  },
+  {
+    "case": "idempotency-repeat-create-technician",
+    "method": "POST",
+    "path": "/api/v1/workshop/technicians",
+    "role": "workshopA",
+    "status": "200/200",
+    "resp": {
+      "sameUserId": true
+    }
+  },
+  {
+    "case": "stale-version-assign",
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/assign",
+    "role": "workshopA",
+    "status": 409,
+    "resp": {
+      "detail": "The job cannot be changed in its current state.",
+      "instance": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/assign",
+      "status": 409,
+      "title": "Conflict",
+      "type": "https://truereport.example/problems/job_not_assignable",
+      "code": "JOB_NOT_ASSIGNABLE",
+      "messageKey": "error.job.statusInvalid",
+      "messageEn": "The job cannot be changed in its current state.",
+      "traceId": "6c1e7b3e-0546-4df7-9dfb-c0d56e1728db"
+    },
+    "currentVersion": 12
+  }
+]

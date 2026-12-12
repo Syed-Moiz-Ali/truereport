@@ -1,0 +1,218 @@
+import sys, os, re, json, glob, collections
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_lib import *
+
+evdir("Q1")
+spec = json.load(open(os.path.join(EV, "Q0/openapi.json"), encoding="utf-8"))
+schemas = spec.get("components", {}).get("schemas", {})
+print("securitySchemes:", spec.get("components", {}).get("securitySchemes"))
+print("global security:", spec.get("security"))
+
+ops = []
+for path, methods in sorted(spec.get("paths", {}).items()):
+    for m, op in methods.items():
+        if m == "parameters":
+            continue
+        params = op.get("parameters", [])
+        pname = [p.get("name") for p in params]
+        rb = op.get("requestBody", {}).get("content", {})
+        req_ref = ""
+        for ct, v in rb.items():
+            req_ref = v.get("schema", {}).get("$ref", str(v.get("schema", {})))[:80]
+        codes = sorted(op.get("responses", {}).keys())
+        resp_ref = ""
+        r200 = op.get("responses", {}).get("200", {})
+        for ct, v in r200.get("content", {}).items():
+            resp_ref = str(v.get("schema", {}))[:100]
+        ops.append(
+            {
+                "method": m.upper(),
+                "path": path,
+                "op": op.get("operationId"),
+                "tags": op.get("tags") or [],
+                "security": op.get("security"),
+                "params": pname,
+                "hasPage": ("page" in pname or "size" in pname),
+                "idempotency": ("Idempotency-Key" in pname),
+                "codes": codes,
+                "req": req_ref,
+                "resp200": resp_ref,
+                "isCollection": ("{" not in path and m == "get"),
+            }
+        )
+
+flags = {
+    "total_ops": len(ops),
+    "no_security_field": [o for o in ops if o["security"] is None],
+    "only_200_declared": [o for o in ops if set(o["codes"]) <= {"200", "204"}],
+    "post_without_idempotency": [
+        o
+        for o in ops
+        if o["method"] in ("POST", "PUT", "PATCH") and not o["idempotency"]
+    ],
+    "post_with_idempotency": [o for o in ops if o["idempotency"]],
+    "collections_without_pagination": [
+        o for o in ops if o["isCollection"] and not o["hasPage"]
+    ],
+    "collections_with_pagination": [
+        o for o in ops if o["isCollection"] and o["hasPage"]
+    ],
+}
+for k, v in flags.items():
+    if isinstance(v, list):
+        print(k, len(v))
+    else:
+        print(k, v)
+save(
+    "Q1/flags.json",
+    {
+        k: (
+            v
+            if not isinstance(v, list)
+            else [{"method": o["method"], "path": o["path"], "op": o["op"]} for o in v]
+        )
+        for k, v in flags.items()
+    },
+)
+
+# Controller-level @PreAuthorize scan (java)
+ctrl_auth = {}
+for f in glob.glob(
+    os.path.join(ROOT, "server/src/main/java/**/*.java"), recursive=True
+):
+    text = open(f, encoding="utf-8", errors="replace").read()
+    if "@RestController" not in text and "@Controller" not in text:
+        continue
+    pres = re.findall(r'@PreAuthorize\("([^"]+)"\)', text)
+    permitall = text.count("@PermitAll")
+    bm = re.search(r'@RequestMapping\s*\(\s*"([^"]+)"', text)
+    base = bm.group(1) if bm else ""
+    if pres or permitall or base.startswith("/api"):
+        ctrl_auth[os.path.relpath(f, ROOT)] = {
+            "base": base,
+            "preauthorize": pres,
+            "permitAll_count": permitall,
+        }
+save("Q1/controller_auth.json", ctrl_auth)
+print("controllers with auth annotations:", len(ctrl_auth))
+
+# Error envelope: sample declared error responses across spec
+err_codes = collections.Counter()
+for o in ops:
+    for c in o["codes"]:
+        if c not in ("200", "201", "204"):
+            err_codes[c] += 1
+print("declared non-2xx response codes across ops:", dict(err_codes))
+
+# CONTRACT DRIFT: client Dart model classes vs server schemas
+dart_files = {
+    "platform_config_models": "client/apps/platform_admin_app/lib/src/platform_config_models.dart",
+    "inspection_models": "client/apps/technician_app/lib/src/inspection_models.dart",
+}
+# discover other model files
+extra = (
+    glob.glob(
+        os.path.join(ROOT, "client/apps/workshop_admin_app/lib/src/**/*model*.dart"),
+        recursive=True,
+    )
+    + glob.glob(
+        os.path.join(ROOT, "client/apps/platform_admin_app/lib/src/**/*model*.dart"),
+        recursive=True,
+    )
+    + glob.glob(
+        os.path.join(ROOT, "client/packages/**/lib/**/*model*.dart"), recursive=True
+    )
+)
+print("model files:", dart_files, [os.path.relpath(x, ROOT) for x in extra])
+
+
+def dart_classes(path):
+    text = open(path, encoding="utf-8", errors="replace").read()
+    out = {}
+    for m in re.finditer(
+        r"class\s+(\w+)(?:\s+extends\s+\w+)?\s*\{(.*?)\n\}", text, re.S
+    ):
+        cls, body = m.group(1), m.group(2)
+        fields = re.findall(r"final\s+(?:[\w<>?, ]+?)\s+(\w+)\s*;", body)
+        out[cls] = fields
+    return out
+
+
+lines = [
+    "# CONTRACT-DRIFT — client Dart models vs /v3/api-docs schemas",
+    "",
+    f"Generated by tools/qa/audit/q1_static.py. Server schemas: {len(schemas)}. Heuristic name matching (client class -> server schema with same/similar name); field-level diffs listed.",
+    "",
+]
+drift_rows = []
+all_dart = dict(dart_files)
+for x in extra:
+    all_dart[os.path.basename(x)[:-5]] = os.path.relpath(x, ROOT)
+for label, rel in all_dart.items():
+    f = os.path.join(ROOT, rel)
+    if not os.path.exists(f):
+        lines.append(f"## {label} — FILE NOT FOUND {rel}")
+        continue
+    classes = dart_classes(f)
+    lines.append(f"## {label} (`{rel}`) — {len(classes)} classes parsed")
+    lines.append("")
+    for cls, fields in sorted(classes.items()):
+        if not fields:
+            continue
+        # find server schema candidate: exact or suffix match
+        cand = None
+        for sname in schemas:
+            if (
+                sname.lower() == cls.lower()
+                or sname.lower().endswith(cls.lower())
+                or cls.lower().endswith(sname.lower().replace("dto", ""))
+            ):
+                cand = sname
+                break
+        if cand:
+            server_fields = list(schemas[cand].get("properties", {}).keys())
+            missing_in_client = [
+                x for x in server_fields if x not in fields and x not in ("__type",)
+            ]
+            extra_in_client = [x for x in fields if x not in server_fields]
+            lines.append(
+                f"- `{cls}` ↔ `{cand}`: client {len(fields)} fields; server-only: {missing_in_client[:12]}{'...' if len(missing_in_client) > 12 else ''}; client-only: {extra_in_client[:12]}"
+            )
+            drift_rows.append(
+                {
+                    "client": cls,
+                    "server": cand,
+                    "missing_in_client": missing_in_client,
+                    "extra_in_client": extra_in_client,
+                }
+            )
+        else:
+            lines.append(
+                f"- `{cls}`: no same-name server schema (client fields={len(fields)}: {fields[:8]})"
+            )
+            drift_rows.append({"client": cls, "server": None, "fields": fields})
+    lines.append("")
+save("Q1/contract_drift.json", drift_rows)
+open(os.path.join(OUT, "CONTRACT-DRIFT.md"), "w", encoding="utf-8").write(
+    "\n".join(lines) + "\n"
+)
+print("CONTRACT-DRIFT.md written, matched/unmatched rows:", len(drift_rows))
+
+# Q1 summary md -> append into API-MATRIX? write Q1 section file used later for FINDINGS
+summary = [
+    "# Q1 static flags (evidence/Q1/flags.json)",
+    "",
+    f"- Total operations: {flags['total_ops']}",
+    f"- No `security` field in OpenAPI (relies on global/default or permitAll): {len(flags['no_security_field'])}",
+    f"- Only 200/204 declared (no 4xx in spec): {len(flags['only_200_declared'])}",
+    f"- POST/PUT/PATCH without Idempotency-Key param: {len(flags['post_without_idempotency'])}; with: {len(flags['post_with_idempotency'])}",
+    f"- Collection GETs without page/size params: {len(flags['collections_without_pagination'])}; with: {len(flags['collections_with_pagination'])}",
+    f"- Declared non-2xx codes across ops: {dict(err_codes)}",
+    f"- Controllers with @PreAuthorize/@PermitAll parsed: {len(ctrl_auth)}",
+]
+for s in summary:
+    print(s)
+open(os.path.join(EV, "Q1/summary.txt"), "w", encoding="utf-8").write(
+    "\n".join(summary) + "\n"
+)

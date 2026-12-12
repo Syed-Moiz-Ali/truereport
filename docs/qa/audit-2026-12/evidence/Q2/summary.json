@@ -1,0 +1,15 @@
+{
+  "cases": 822,
+  "verdicts": {
+    "PASS": 732,
+    "CHECK": 51,
+    "SKIPPED": 5,
+    "FAIL-200-wrong-role": 10,
+    "INFO-public": 5,
+    "CHECK-200": 3,
+    "CHECK-200-accepted-empty-body": 10,
+    "CHECK-422": 4,
+    "CHECK-500-accepted-empty-body": 1,
+    "CHECK-404": 1
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "assessments_without_job": [
+    {
+      "n": 0
+    }
+  ],
+  "evidence_without_assessment": [
+    {
+      "n": 0
+    }
+  ],
+  "evidence_total": {
+    "error": "(1054, \"Unknown column 'category' in 'field list'\")"
+  },
+  "jobs_without_template": [
+    {
+      "n": 0
+    }
+  ],
+  "jobs_by_status": [
+    {
+      "status": "CANCELLED",
+      "n": 2
+    },
+    {
+      "status": "ASSIGNED",
+      "n": 8
+    },
+    {
+      "status": "IN_PROGRESS",
+      "n": 20
+    },
+    {
+      "status": "PUBLISHED",
+      "n": 6
+    },
+    {
+      "status": "CLOSED",
+      "n": 1
+    },
+    {
+      "status": "APPROVED",
+      "n": 2
+    }
+  ],
+  "jobs_by_workshop": [
+    {
+      "workshop_id": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+      "n": 8
+    },
+    {
+      "workshop_id": "01a23108-b961-7286-afcf-12ee63aad69e",
+      "n": 30
+    },
+    {
+      "workshop_id": "01a231cc-8176-7cbe-ae3d-58a6ab44e79f",
+      "n": 1
+    }
+  ],
+  "checklists_without_job": [
+    {
+      "n": 0
+    }
+  ],
+  "orphan_content_translations": [
+    {
+      "n": 0
+    }
+  ],
+  "flyway_by_type": [
+    {
+      "type": "SQL",
+      "n": 80,
+      "maxv": "9"
+    },
+    {
+      "type": "JDBC",
+      "n": 12,
+      "maxv": "16"
+    }
+  ],
+  "duplicate_memberships": [
+    {
+      "n": 0
+    }
+  ],
+  "users": {
+    "error": "(1054, \"Unknown column 'is_platform_admin' in 'field list'\")"
+  },
+  "audit_events": [
+    {
+      "n": 1179
+    }
+  ],
+  "sync_conflicts": [
+    {
+      "n": 0
+    }
+  ],
+  "null_required": [
+    {
+      "job_null_customer": 0,
+      "assess_null_result": 0
+    }
+  ]
+}

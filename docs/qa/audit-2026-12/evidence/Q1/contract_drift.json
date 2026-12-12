@@ -1,0 +1,1635 @@
+[
+  {
+    "client": "AppCoverageRow",
+    "server": null,
+    "fields": [
+      "app",
+      "translated",
+      "total",
+      "catalog"
+    ]
+  },
+  {
+    "client": "ConfigHealth",
+    "server": "ConfigHealthDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ConfigRelease",
+    "server": "ReleaseDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "CoverageNamespace",
+    "server": "CoverageNamespace",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "EntityReadiness",
+    "server": null,
+    "fields": [
+      "total",
+      "approved"
+    ]
+  },
+  {
+    "client": "EvidenceRule",
+    "server": "EvidenceRuleDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "HealthCheck",
+    "server": "HealthCheckDto",
+    "missing_in_client": [],
+    "extra_in_client": [
+      "messageAr",
+      "messageKey",
+      "entityType"
+    ]
+  },
+  {
+    "client": "ImpactAnalysis",
+    "server": null,
+    "fields": [
+      "entityType",
+      "entityId",
+      "blocked",
+      "affectedTemplates",
+      "affectedItems",
+      "affectedJobs",
+      "templateCodes",
+      "itemCodes",
+      "messageEn",
+      "messageAr"
+    ]
+  },
+  {
+    "client": "IssueField",
+    "server": "IssueFieldDto",
+    "missing_in_client": [
+      "labelEn",
+      "labelAr"
+    ],
+    "extra_in_client": [
+      "_legacyLabel"
+    ]
+  },
+  {
+    "client": "ItemConfig",
+    "server": "ItemConfigDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ItemMetadata",
+    "server": "ItemMetadataDto",
+    "missing_in_client": [
+      "translations",
+      "standardSpecEn",
+      "standardSpecAr"
+    ],
+    "extra_in_client": [
+      "_legacyStandardSpec"
+    ]
+  },
+  {
+    "client": "ItemTranslation",
+    "server": "TranslationDto",
+    "missing_in_client": [
+      "entityType",
+      "entityId",
+      "field",
+      "lang",
+      "body",
+      "origin",
+      "status",
+      "sourceLang",
+      "sourceHash",
+      "provider"
+    ],
+    "extra_in_client": [
+      "locale",
+      "label",
+      "instruction"
+    ]
+  },
+  {
+    "client": "LanguageCatalogEntry",
+    "server": "LanguageCatalogEntryDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "LanguageReadiness",
+    "server": "LanguageReadinessDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "MeLanguage",
+    "server": "MeLanguageDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "MeasurementBand",
+    "server": "MeasurementBandDto",
+    "missing_in_client": [
+      "defaultScore",
+      "labelEn",
+      "labelAr"
+    ],
+    "extra_in_client": [
+      "_legacyLabel"
+    ]
+  },
+  {
+    "client": "OptionSet",
+    "server": "OptionSetDto",
+    "missing_in_client": [
+      "setKind",
+      "nameEn",
+      "nameAr"
+    ],
+    "extra_in_client": [
+      "kind",
+      "_legacyName"
+    ]
+  },
+  {
+    "client": "OptionValue",
+    "server": "OptionValueDto",
+    "missing_in_client": [
+      "labelEn",
+      "labelAr"
+    ],
+    "extra_in_client": [
+      "tone",
+      "icon",
+      "_legacyLabel"
+    ]
+  },
+  {
+    "client": "OverviewActivityEntry",
+    "server": null,
+    "fields": [
+      "id",
+      "action",
+      "entityType",
+      "entityId",
+      "actor",
+      "occurredAt"
+    ]
+  },
+  {
+    "client": "OverviewAlert",
+    "server": "AlertDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "OverviewChecklist",
+    "server": "ChecklistDto",
+    "missing_in_client": [
+      "job",
+      "pinned",
+      "progress",
+      "serverRevision",
+      "reviewComments"
+    ],
+    "extra_in_client": [
+      "templates",
+      "healthy",
+      "issues"
+    ]
+  },
+  {
+    "client": "OverviewJobs",
+    "server": null,
+    "fields": [
+      "active",
+      "pendingReview",
+      "byStatus"
+    ]
+  },
+  {
+    "client": "OverviewLanguages",
+    "server": null,
+    "fields": [
+      "live",
+      "translating"
+    ]
+  },
+  {
+    "client": "OverviewLocalizedAlert",
+    "server": "AlertDto",
+    "missing_in_client": [
+      "title",
+      "body",
+      "route"
+    ],
+    "extra_in_client": [
+      "code",
+      "order",
+      "actionLabelKey",
+      "actionRoute"
+    ]
+  },
+  {
+    "client": "OverviewMetricCard",
+    "server": "MetricCardDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "OverviewReports",
+    "server": null,
+    "fields": [
+      "published",
+      "byMonth"
+    ]
+  },
+  {
+    "client": "OverviewStaff",
+    "server": "StaffDto",
+    "missing_in_client": [
+      "userId",
+      "displayName",
+      "emailMasked",
+      "role",
+      "status"
+    ],
+    "extra_in_client": [
+      "technicians",
+      "admins"
+    ]
+  },
+  {
+    "client": "OverviewSummary",
+    "server": "Summary",
+    "missing_in_client": [
+      "findingsCount",
+      "safetyCriticalCount",
+      "passedCount",
+      "coveragePercent"
+    ],
+    "extra_in_client": [
+      "workshops",
+      "staff",
+      "jobs",
+      "reports",
+      "checklist",
+      "languages",
+      "recentActivity",
+      "alerts",
+      "metricCards",
+      "localizedAlerts"
+    ]
+  },
+  {
+    "client": "OverviewWorkshops",
+    "server": null,
+    "fields": [
+      "total",
+      "active"
+    ]
+  },
+  {
+    "client": "PlatformCategory",
+    "server": "CategoryDto",
+    "missing_in_client": [
+      "slug",
+      "nameEn",
+      "nameAr",
+      "description",
+      "translationStatus"
+    ],
+    "extra_in_client": [
+      "_legacyName"
+    ]
+  },
+  {
+    "client": "PlatformEquipment",
+    "server": "EquipmentDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformItem",
+    "server": null,
+    "fields": [
+      "id",
+      "code",
+      "categoryId",
+      "categoryLabelEn",
+      "status",
+      "currentVersion",
+      "label",
+      "instruction",
+      "standardSpec",
+      "sampleData",
+      "updatedAt",
+      "measurementUnit",
+      "sensorTool",
+      "safetyCritical",
+      "multiPoint",
+      "maxTyreAgeYears",
+      "allowFreeTextNote",
+      "sortOrder",
+      "guideImageId",
+      "translations",
+      "_legacyLabel",
+      "_legacyStandardSpec",
+      "_legacyInstruction"
+    ]
+  },
+  {
+    "client": "PlatformItemDetail",
+    "server": "ItemDetailDto",
+    "missing_in_client": [
+      "translationFields"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformItemVersion",
+    "server": "ItemVersionDto",
+    "missing_in_client": [
+      "severityPolicy",
+      "applicability",
+      "reasonCodes",
+      "equipmentIds",
+      "guideImageId",
+      "labelAr",
+      "instructionAr",
+      "translationStatus"
+    ],
+    "extra_in_client": [
+      "fieldTranslations"
+    ]
+  },
+  {
+    "client": "PlatformLanguage",
+    "server": "LanguageDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTemplateCategory",
+    "server": "TemplateCategoryDto",
+    "missing_in_client": [
+      "translations"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTemplateItem",
+    "server": "TemplateItemDto",
+    "missing_in_client": [
+      "translations"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTemplateSummary",
+    "server": "TemplateSummaryDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTemplateVersion",
+    "server": "TemplateVersionDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTemplateVersionSummary",
+    "server": "TemplateVersionSummaryDto",
+    "missing_in_client": [
+      "itemCount"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "ReadinessBlocker",
+    "server": "BlockerDto",
+    "missing_in_client": [
+      "itemCode",
+      "messageEn"
+    ],
+    "extra_in_client": [
+      "tab",
+      "count",
+      "message"
+    ]
+  },
+  {
+    "client": "ReportDocumentType",
+    "server": "DocumentTypeDto",
+    "missing_in_client": [
+      "nameEn",
+      "nameAr"
+    ],
+    "extra_in_client": [
+      "_legacyName"
+    ]
+  },
+  {
+    "client": "SeedResult",
+    "server": "SeedResult",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "TranslationCoverage",
+    "server": "Coverage",
+    "missing_in_client": [
+      "total",
+      "applicable",
+      "completed",
+      "notApplicable",
+      "notChecked",
+      "couldNotVerify"
+    ],
+    "extra_in_client": [
+      "languages",
+      "namespaces"
+    ]
+  },
+  {
+    "client": "UiMessageCoverage",
+    "server": "Coverage",
+    "missing_in_client": [
+      "applicable",
+      "completed",
+      "notApplicable",
+      "notChecked",
+      "couldNotVerify"
+    ],
+    "extra_in_client": [
+      "approved",
+      "missing",
+      "changed",
+      "path",
+      "generationStatus"
+    ]
+  },
+  {
+    "client": "ApiFieldError",
+    "server": null,
+    "fields": [
+      "field",
+      "code",
+      "messageEn",
+      "messageAr"
+    ]
+  },
+  {
+    "client": "Assessment",
+    "server": "AssessmentDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "AssessmentRequest",
+    "server": "AssessmentRequest",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "Blocker",
+    "server": "BlockerDto",
+    "missing_in_client": [],
+    "extra_in_client": [
+      "messageAr"
+    ]
+  },
+  {
+    "client": "Category",
+    "server": "CategoryDto",
+    "missing_in_client": [
+      "id",
+      "slug",
+      "status",
+      "name",
+      "itemCount",
+      "active",
+      "translations",
+      "description",
+      "translationStatus"
+    ],
+    "extra_in_client": [
+      "iconCode"
+    ]
+  },
+  {
+    "client": "Checklist",
+    "server": "ChecklistDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ChecklistItem",
+    "server": "ChecklistItemDto",
+    "missing_in_client": [
+      "code",
+      "passed",
+      "messageEn",
+      "messageAr"
+    ],
+    "extra_in_client": [
+      "itemCode",
+      "itemVersionId",
+      "categoryCode",
+      "sortOrder",
+      "labelEn",
+      "labelAr",
+      "instructionEn",
+      "instructionAr",
+      "standardSpecEn",
+      "standardSpecAr",
+      "measurementUnit",
+      "sensorTool",
+      "safetyCritical",
+      "multiPoint",
+      "multiPointIndexes",
+      "allowFreeTextNote",
+      "noteRequirement",
+      "resultOptions",
+      "scoreBands",
+      "evidenceRules",
+      "issueFields",
+      "measurementBands",
+      "assessment",
+      "label",
+      "instruction",
+      "standardSpec"
+    ]
+  },
+  {
+    "client": "ChecklistProgress",
+    "server": "ProgressDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "CompleteRequest",
+    "server": "EvidenceCompleteRequest",
+    "missing_in_client": [
+      "captionEn",
+      "captionAr",
+      "posterBase64"
+    ],
+    "extra_in_client": [
+      "clientRevision"
+    ]
+  },
+  {
+    "client": "CompleteResult",
+    "server": null,
+    "fields": [
+      "jobId",
+      "status",
+      "completedAt",
+      "score",
+      "gradeCode",
+      "safetyCapApplied",
+      "blockers"
+    ]
+  },
+  {
+    "client": "Conflict",
+    "server": "ConflictDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "Evidence",
+    "server": "EvidenceDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "EvidenceCompleteRequest",
+    "server": "EvidenceCompleteRequest",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "EvidenceInitRequest",
+    "server": "EvidenceInitRequest",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "EvidenceRule",
+    "server": "EvidenceRuleDto",
+    "missing_in_client": [
+      "minDurationSeconds",
+      "maxDurationSeconds"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "IssueField",
+    "server": "IssueFieldDto",
+    "missing_in_client": [
+      "id",
+      "label",
+      "allowedValues",
+      "translations"
+    ],
+    "extra_in_client": [
+      "options",
+      "allowedOptionCodes"
+    ]
+  },
+  {
+    "client": "IssueOption",
+    "server": null,
+    "fields": [
+      "code",
+      "labelEn",
+      "labelAr",
+      "labelKey",
+      "sortOrder",
+      "label"
+    ]
+  },
+  {
+    "client": "IssueValue",
+    "server": "IssueValueDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "JobSummary",
+    "server": "Summary",
+    "missing_in_client": [
+      "findingsCount",
+      "safetyCriticalCount",
+      "passedCount",
+      "coveragePercent"
+    ],
+    "extra_in_client": [
+      "assignmentStatus",
+      "id",
+      "reference",
+      "status",
+      "reviewStatus",
+      "templateVersionId",
+      "templateName",
+      "templateVersionNo",
+      "assignedTechnicianId",
+      "customerName",
+      "customerPhone",
+      "customerEmail",
+      "vehicleVin",
+      "vehicleMake",
+      "vehicleModel",
+      "vehicleYear",
+      "vehiclePlate",
+      "odometerValue",
+      "odometerUnit",
+      "transmission",
+      "fuelType",
+      "vehicleType",
+      "preferredLanguage",
+      "scheduledAt",
+      "startedAt",
+      "assessmentState",
+      "completedItems",
+      "totalItems",
+      "version"
+    ]
+  },
+  {
+    "client": "JobSummaryPage",
+    "server": null,
+    "fields": [
+      "items",
+      "page",
+      "size",
+      "total",
+      "totalPages"
+    ]
+  },
+  {
+    "client": "Measurement",
+    "server": "MeasurementDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "MeasurementBand",
+    "server": "MeasurementBandDto",
+    "missing_in_client": [
+      "label",
+      "sortOrder",
+      "translations"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "NotificationPage",
+    "server": "NotificationPageDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PinnedTemplate",
+    "server": null,
+    "fields": [
+      "templateVersionId",
+      "templateVersionNo",
+      "snapshotHash"
+    ]
+  },
+  {
+    "client": "Review",
+    "server": "ReviewDto",
+    "missing_in_client": [
+      "itemsAssessed",
+      "itemsTotal",
+      "scorePreview",
+      "gradePreview",
+      "safetyCapPreview",
+      "allowedActions"
+    ],
+    "extra_in_client": [
+      "blockers",
+      "warnings"
+    ]
+  },
+  {
+    "client": "ScoreBand",
+    "server": null,
+    "fields": [
+      "resultCode",
+      "minScore",
+      "maxScore",
+      "defaultScore",
+      "criteriaEn",
+      "criteriaAr"
+    ]
+  },
+  {
+    "client": "ServerConflict",
+    "server": "ConflictDto",
+    "missing_in_client": [
+      "serverPayloadJson",
+      "clientPayloadJson"
+    ],
+    "extra_in_client": [
+      "state",
+      "createdAt"
+    ]
+  },
+  {
+    "client": "Signature",
+    "server": "SignatureDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "SignatureRequest",
+    "server": "SignatureRequest",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "Summary",
+    "server": "Summary",
+    "missing_in_client": [
+      "findingsCount",
+      "safetyCriticalCount",
+      "passedCount",
+      "coveragePercent"
+    ],
+    "extra_in_client": [
+      "jobId",
+      "status",
+      "itemsAssessed",
+      "itemsTotal",
+      "score",
+      "gradeCode",
+      "safetyCapApplied",
+      "safetyCapReason",
+      "blockers",
+      "warnings",
+      "hasVehiclePhoto"
+    ]
+  },
+  {
+    "client": "SyncMutation",
+    "server": "SyncMutation",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "SyncRequest",
+    "server": "SyncRequest",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "SyncResult",
+    "server": "SyncResult",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "VehiclePhoto",
+    "server": "VehiclePhotoDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "VehiclePhotoInitRequest",
+    "server": "VehiclePhotoInitRequest",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ReferenceImpact",
+    "server": "ImpactDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ReferenceRecord",
+    "server": "ReferenceRecordDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ReferenceValue",
+    "server": null,
+    "fields": [
+      "code",
+      "labelKey",
+      "order",
+      "selectable",
+      "parentCode",
+      "version"
+    ]
+  },
+  {
+    "client": "ReferenceWrite",
+    "server": null,
+    "fields": [
+      "code",
+      "labelKey",
+      "tone",
+      "icon",
+      "order",
+      "selectable",
+      "visibleFor",
+      "allowedNext"
+    ]
+  },
+  {
+    "client": "StatusTransitions",
+    "server": null,
+    "fields": [
+      "entity",
+      "current",
+      "allowedNext",
+      "records"
+    ]
+  },
+  {
+    "client": "AvailableTemplate",
+    "server": "AvailableTemplateDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ChecklistEntry",
+    "server": null,
+    "fields": [
+      "code",
+      "passed",
+      "messageEn",
+      "messageAr"
+    ]
+  },
+  {
+    "client": "CleanJob",
+    "server": "JobDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "CleanJobCounts",
+    "server": "JobCountsDto",
+    "missing_in_client": [
+      "newScheduled",
+      "readyToFinalize",
+      "finalized",
+      "finalizedToday"
+    ],
+    "extra_in_client": [
+      "pendingReview",
+      "approved",
+      "published",
+      "rejected",
+      "closed"
+    ]
+  },
+  {
+    "client": "DashboardActivity",
+    "server": "ActivityDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardCustomerLoad",
+    "server": "CustomerLoadDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardCustomers",
+    "server": null,
+    "fields": [
+      "served",
+      "repeat",
+      "top"
+    ]
+  },
+  {
+    "client": "DashboardFlow",
+    "server": "FlowDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardGradeCount",
+    "server": "GradeCountDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardQuality",
+    "server": "QualityDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardReports",
+    "server": null,
+    "fields": [
+      "versions",
+      "published",
+      "documents",
+      "readyDocuments",
+      "failedDocuments",
+      "exportBytes",
+      "activeLinks",
+      "revokedLinks"
+    ]
+  },
+  {
+    "client": "DashboardStaff",
+    "server": "StaffDto",
+    "missing_in_client": [
+      "userId",
+      "displayName",
+      "emailMasked",
+      "role",
+      "status"
+    ],
+    "extra_in_client": [
+      "technicians",
+      "withOpenJobs",
+      "top"
+    ]
+  },
+  {
+    "client": "DashboardStaffLoad",
+    "server": "StaffLoadDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardTemplateUsage",
+    "server": "TemplateUsageDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "DashboardTurnaround",
+    "server": "TurnaroundDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "JobAction",
+    "server": null,
+    "fields": [
+      "code",
+      "labelKey",
+      "tone",
+      "dangerous",
+      "requiresConsent"
+    ]
+  },
+  {
+    "client": "JobAssignment",
+    "server": "JobAssignmentDto",
+    "missing_in_client": [],
+    "extra_in_client": [
+      "endReason"
+    ]
+  },
+  {
+    "client": "JobDocument",
+    "server": null,
+    "fields": [
+      "id",
+      "documentTypeCode",
+      "nameEn",
+      "nameAr",
+      "language",
+      "status",
+      "bytes",
+      "generatedAt",
+      "error",
+      "downloadUrl"
+    ]
+  },
+  {
+    "client": "JobHistoryEvent",
+    "server": "HistoryEventDto",
+    "missing_in_client": [
+      "actorId"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "JobPage",
+    "server": "JobPageDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "JobReview",
+    "server": "ReviewDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "JobTemplateDetail",
+    "server": "TemplateDetailDto",
+    "missing_in_client": [
+      "id",
+      "scope",
+      "description",
+      "serviceType",
+      "vehicleType",
+      "currentPublishedVersionId",
+      "versions",
+      "draft"
+    ],
+    "extra_in_client": [
+      "versionId",
+      "templateId",
+      "versionNo",
+      "items"
+    ]
+  },
+  {
+    "client": "JobTemplateItem",
+    "server": "TemplateItemDto",
+    "missing_in_client": [
+      "id",
+      "itemId",
+      "itemCode",
+      "included",
+      "itemStatus",
+      "translations"
+    ],
+    "extra_in_client": [
+      "stableCode",
+      "categoryName",
+      "safetyCritical",
+      "measurementUnit"
+    ]
+  },
+  {
+    "client": "NewCleanJob",
+    "server": "JobDto",
+    "missing_in_client": [
+      "id",
+      "reference",
+      "status",
+      "reviewStatus",
+      "publicationStatus",
+      "templateName",
+      "templateVersionNo",
+      "assignedTechnicianName",
+      "startedAt",
+      "completedAt",
+      "approvedAt",
+      "publishedAt",
+      "cancelledAt",
+      "approvedBy",
+      "cancelledBy",
+      "cancelReason",
+      "score",
+      "gradeCode",
+      "safetyCapApplied",
+      "safetyCapReason",
+      "signaturePresent",
+      "createdAt",
+      "updatedAt",
+      "version",
+      "allowedActions",
+      "warnings",
+      "acknowledgedAt",
+      "closedAt"
+    ],
+    "extra_in_client": [
+      "idempotencyKey"
+    ]
+  },
+  {
+    "client": "PublicLink",
+    "server": "PublicLinkDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PublishChecklist",
+    "server": "PublishChecklistDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "ReviewFinding",
+    "server": "ReviewFindingDto",
+    "missing_in_client": [
+      "issueValuesJson",
+      "evidence"
+    ],
+    "extra_in_client": [
+      "issueValues"
+    ]
+  },
+  {
+    "client": "SubmissionRevision",
+    "server": null,
+    "fields": [
+      "revision",
+      "hash",
+      "submittedAt",
+      "score",
+      "grade",
+      "findings"
+    ]
+  },
+  {
+    "client": "UpdateCleanJob",
+    "server": "JobDto",
+    "missing_in_client": [
+      "id",
+      "reference",
+      "status",
+      "reviewStatus",
+      "publicationStatus",
+      "templateVersionId",
+      "templateName",
+      "templateVersionNo",
+      "assignedTechnicianId",
+      "assignedTechnicianName",
+      "scheduledAt",
+      "startedAt",
+      "completedAt",
+      "approvedAt",
+      "publishedAt",
+      "cancelledAt",
+      "approvedBy",
+      "cancelledBy",
+      "cancelReason",
+      "score",
+      "gradeCode",
+      "safetyCapApplied",
+      "safetyCapReason",
+      "consentGranted",
+      "signaturePresent",
+      "createdAt",
+      "updatedAt",
+      "allowedActions",
+      "warnings",
+      "durationMinutes",
+      "acknowledgedAt",
+      "closedAt"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "WorkshopDashboard",
+    "server": "WorkshopDashboardDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "WorkshopNotification",
+    "server": "NotificationDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "AuditEventPage",
+    "server": null,
+    "fields": [
+      "items",
+      "total",
+      "page",
+      "size"
+    ]
+  },
+  {
+    "client": "PlatformAuditEvent",
+    "server": null,
+    "fields": [
+      "id",
+      "action",
+      "entityType",
+      "entityId",
+      "actorRole",
+      "occurredAt",
+      "reasonCode",
+      "metadataJson",
+      "actorUserId",
+      "workshopId"
+    ]
+  },
+  {
+    "client": "PlatformCatalogueEntry",
+    "server": null,
+    "fields": [
+      "id",
+      "code",
+      "status",
+      "sortOrder",
+      "labelEn",
+      "values"
+    ]
+  },
+  {
+    "client": "PlatformCatalogueValue",
+    "server": null,
+    "fields": [
+      "id",
+      "code",
+      "status",
+      "sortOrder",
+      "labelEn"
+    ]
+  },
+  {
+    "client": "PlatformDashboard",
+    "server": "PlatformDashboardDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformDashboardActivity",
+    "server": "ActivityDto",
+    "missing_in_client": [
+      "jobId",
+      "fromStatus",
+      "toStatus",
+      "reference"
+    ],
+    "extra_in_client": [
+      "action",
+      "entityType",
+      "entityId"
+    ]
+  },
+  {
+    "client": "PlatformDashboardConfig",
+    "server": null,
+    "fields": [
+      "templates",
+      "templateVersions",
+      "categories",
+      "items",
+      "languagesLive",
+      "languagesTranslating",
+      "languagesReview",
+      "languagesDraft"
+    ]
+  },
+  {
+    "client": "PlatformDashboardJobs",
+    "server": null,
+    "fields": [
+      "total",
+      "active",
+      "pendingReview",
+      "published",
+      "publishedInRange",
+      "byStatus"
+    ]
+  },
+  {
+    "client": "PlatformDashboardReports",
+    "server": null,
+    "fields": [
+      "versions",
+      "published",
+      "documents",
+      "readyDocuments",
+      "failedDocuments",
+      "exportBytes",
+      "activeLinks",
+      "revokedLinks"
+    ]
+  },
+  {
+    "client": "PlatformDashboardStaff",
+    "server": "StaffDto",
+    "missing_in_client": [
+      "userId",
+      "displayName",
+      "emailMasked",
+      "role",
+      "status"
+    ],
+    "extra_in_client": [
+      "admins",
+      "technicians",
+      "createdInRange"
+    ]
+  },
+  {
+    "client": "PlatformDashboardWorkshops",
+    "server": null,
+    "fields": [
+      "total",
+      "active",
+      "disabled",
+      "createdInRange",
+      "top"
+    ]
+  },
+  {
+    "client": "PlatformFlowDay",
+    "server": null,
+    "fields": [
+      "date",
+      "created",
+      "published"
+    ]
+  },
+  {
+    "client": "PlatformGradeCount",
+    "server": "GradeCountDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformQuality",
+    "server": "QualityDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTemplateUsage",
+    "server": "TemplateUsageDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformTurnaround",
+    "server": "TurnaroundDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "PlatformWorkshopLeader",
+    "server": "WorkshopLeaderDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "HierarchyResponse",
+    "server": "HierarchyResponse",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "HierarchyWorkshop",
+    "server": "WorkshopDto",
+    "missing_in_client": [],
+    "extra_in_client": [
+      "branchName",
+      "admins",
+      "technicians",
+      "pendingInvitations",
+      "initialTemplate",
+      "autoSyncMasterCatalog"
+    ]
+  },
+  {
+    "client": "MasterInspectionItem",
+    "server": null,
+    "fields": [
+      "id",
+      "code",
+      "name",
+      "description",
+      "category",
+      "requirementLevel",
+      "tags",
+      "requiresPhoto",
+      "requiresDualSignoff",
+      "telemetryLinked",
+      "translations"
+    ]
+  },
+  {
+    "client": "PlatformAccount",
+    "server": "PlatformAccountDto",
+    "missing_in_client": [],
+    "extra_in_client": [
+      "invitationExpiresAt",
+      "bayAssignment",
+      "certifications",
+      "avatarUrl"
+    ]
+  },
+  {
+    "client": "ManualTranslationPage",
+    "server": null,
+    "fields": [
+      "lang",
+      "total",
+      "page",
+      "size",
+      "items"
+    ]
+  },
+  {
+    "client": "ManualTranslationQuery",
+    "server": null,
+    "fields": [
+      "lang",
+      "entityType",
+      "filter",
+      "search",
+      "page",
+      "size"
+    ]
+  },
+  {
+    "client": "ManualTranslationSummary",
+    "server": "Summary",
+    "missing_in_client": [
+      "findingsCount",
+      "safetyCriticalCount",
+      "passedCount",
+      "coveragePercent"
+    ],
+    "extra_in_client": [
+      "total",
+      "missing"
+    ]
+  },
+  {
+    "client": "ManualTranslationUnit",
+    "server": null,
+    "fields": [
+      "entityType",
+      "entityId",
+      "field",
+      "sourceText",
+      "text",
+      "status",
+      "origin",
+      "safetyCritical"
+    ]
+  },
+  {
+    "client": "BulkApproveResult",
+    "server": "BulkApproveResult",
+    "missing_in_client": [
+      "entityTypes"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "ContentBackfillResult",
+    "server": "BackfillResultDto",
+    "missing_in_client": [
+      "languages",
+      "entityTypes"
+    ],
+    "extra_in_client": []
+  },
+  {
+    "client": "FailedTranslationJob",
+    "server": "JobDto",
+    "missing_in_client": [
+      "id",
+      "reference",
+      "status",
+      "reviewStatus",
+      "publicationStatus",
+      "templateVersionId",
+      "templateName",
+      "templateVersionNo",
+      "assignedTechnicianId",
+      "assignedTechnicianName",
+      "customerName",
+      "customerPhone",
+      "customerEmail",
+      "vehicleVin",
+      "vehicleMake",
+      "vehicleModel",
+      "vehicleYear",
+      "vehiclePlate",
+      "odometerValue",
+      "odometerUnit",
+      "transmission",
+      "fuelType",
+      "preferredLanguage",
+      "scheduledAt",
+      "startedAt",
+      "completedAt",
+      "approvedAt",
+      "publishedAt",
+      "cancelledAt",
+      "approvedBy",
+      "cancelledBy",
+      "cancelReason",
+      "score",
+      "gradeCode",
+      "safetyCapApplied",
+      "safetyCapReason",
+      "consentGranted",
+      "signaturePresent",
+      "createdAt",
+      "updatedAt",
+      "version",
+      "allowedActions",
+      "warnings",
+      "durationMinutes",
+      "acknowledgedAt",
+      "closedAt"
+    ],
+    "extra_in_client": [
+      "entityType",
+      "entityId",
+      "field",
+      "source",
+      "error"
+    ]
+  },
+  {
+    "client": "TranslationJobProgress",
+    "server": "ProgressDto",
+    "missing_in_client": [
+      "completed",
+      "total"
+    ],
+    "extra_in_client": [
+      "pending",
+      "running",
+      "done",
+      "failed"
+    ]
+  },
+  {
+    "client": "TranslationReviewItem",
+    "server": "ReviewItemDto",
+    "missing_in_client": [],
+    "extra_in_client": []
+  },
+  {
+    "client": "TranslationReviewSummary",
+    "server": "Summary",
+    "missing_in_client": [
+      "findingsCount",
+      "safetyCriticalCount",
+      "passedCount",
+      "coveragePercent"
+    ],
+    "extra_in_client": [
+      "lang",
+      "states",
+      "safetyCriticalPendingReview",
+      "safetyCriticalBlocked",
+      "jobs",
+      "targets"
+    ]
+  }
+]

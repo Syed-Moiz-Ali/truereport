@@ -1,0 +1,263 @@
+[
+  {
+    "endpoint": "platform workshops list",
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 11.0,
+    "p95ms": 17,
+    "maxms": 30,
+    "respBytes": 679
+  },
+  {
+    "endpoint": "platform items list",
+    "method": "GET",
+    "path": "/api/v1/platform/master/items?lang=en&size=50",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 142.0,
+    "p95ms": 173,
+    "maxms": 185,
+    "respBytes": 77802
+  },
+  {
+    "endpoint": "platform dashboard",
+    "method": "GET",
+    "path": "/api/v1/platform/dashboard",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 27.0,
+    "p95ms": 42,
+    "maxms": 109,
+    "respBytes": 3746
+  },
+  {
+    "endpoint": "config health",
+    "method": "GET",
+    "path": "/api/v1/platform/config-health",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 223.5,
+    "p95ms": 249,
+    "maxms": 270,
+    "respBytes": 1924
+  },
+  {
+    "endpoint": "audit recent",
+    "method": "GET",
+    "path": "/api/v1/platform/audit-events?limit=50",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 28.0,
+    "p95ms": 44,
+    "maxms": 54,
+    "respBytes": 24401
+  },
+  {
+    "endpoint": "workshop jobs size=10",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs?size=10",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 31.0,
+    "p95ms": 37,
+    "maxms": 47,
+    "respBytes": 9911
+  },
+  {
+    "endpoint": "workshop jobs size=50",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs?size=50",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 28.0,
+    "p95ms": 34,
+    "maxms": 37,
+    "respBytes": 9911
+  },
+  {
+    "endpoint": "workshop jobs size=100",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs?size=100",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 17.0,
+    "p95ms": 31,
+    "maxms": 34,
+    "respBytes": 9912
+  },
+  {
+    "endpoint": "workshop dashboard",
+    "method": "GET",
+    "path": "/api/v1/workshop/dashboard",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 23.5,
+    "p95ms": 48,
+    "maxms": 50,
+    "respBytes": 3834
+  },
+  {
+    "endpoint": "tech jobs list",
+    "method": "GET",
+    "path": "/api/v1/technician/jobs?size=50",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 51.5,
+    "p95ms": 59,
+    "maxms": 113,
+    "respBytes": 3394
+  },
+  {
+    "endpoint": "workshop available templates",
+    "method": "GET",
+    "path": "/api/v1/workshop/template-versions/available",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 17.0,
+    "p95ms": 32,
+    "maxms": 32,
+    "respBytes": 232
+  },
+  {
+    "endpoint": "i18n languages",
+    "method": "GET",
+    "path": "/api/v1/i18n/languages",
+    "codes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "p50ms": 3.0,
+    "p95ms": 4,
+    "maxms": 5,
+    "respBytes": 700
+  },
+  {
+    "endpoint": "workshop report pdf job1",
+    "p50ms": 11,
+    "times": [
+      21,
+      11,
+      8
+    ]
+  }
+]

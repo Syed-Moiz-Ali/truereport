@@ -1,0 +1,9 @@
+# Q1 static flags (evidence/Q1/flags.json)
+
+- Total operations: 252
+- No `security` field in OpenAPI (relies on global/default or permitAll): 252
+- Only 200/204 declared (no 4xx in spec): 252
+- POST/PUT/PATCH without Idempotency-Key param: 127; with: 12
+- Collection GETs without page/size params: 43; with: 6
+- Declared non-2xx codes across ops: {}
+- Controllers with @PreAuthorize/@PermitAll parsed: 34

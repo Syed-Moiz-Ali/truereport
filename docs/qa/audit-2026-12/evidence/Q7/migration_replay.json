@@ -1,0 +1,110 @@
+{
+  "files": 52,
+  "started": "01:50:41",
+  "create_db_rc": 1,
+  "ok": 0,
+  "fail": 52,
+  "seconds": 2.1,
+  "failures": [
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V1__core_tenancy_auth.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V2__audit_events.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V3__platform_hierarchy.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V4__master_content.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V5__workshop_templates_and_jobs.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V7__inspection_execution.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V9__evidence_uploads.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V10__reports_public_links.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V12__delivery.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V14__delivery_retry_idempotency.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V17__totp_recovery_and_lockout.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V18__account_idempotency_keys.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V100__platform_admin_clean_baseline.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V101__platform_clean_content.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V103__platform_clean_content_constraints.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V105__workshop_jobs_clean.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V106__technician_inspection.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V107__template_categories.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V108__platform_language_lifecycle.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    },
+    {
+      "file": "server\\src\\main\\resources\\db\\migration\\V114__drop_platform_ui_messages.sql",
+      "rc": 1,
+      "err": "mysql: [Warning] Using a password on the command line interface can be insecure.\r\nERROR 1044 (42000): Access denied for user 'truereport'@'localhost' to database 'truereport_audit_tmp'\r\n"
+    }
+  ]
+}

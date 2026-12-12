@@ -1,0 +1,606 @@
+{
+  "todos": [
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobController.java",
+      "line": 21,
+      "kind": "TODO",
+      "text": "// TODO(phase6): replaced once inspection_jobs rows are migrated or dropped."
+    },
+    {
+      "file": "client\\packages\\api_client\\lib\\src\\api_endpoints.dart",
+      "line": 114,
+      "kind": "TODO",
+      "text": "/// TODO(phase6): backend `/workshop/legacy/jobs` has no clean equivalent;"
+    },
+    {
+      "file": "client\\packages\\video_compress\\README.md",
+      "line": 28,
+      "kind": "TODO",
+      "text": "- [TODO](#todo)"
+    },
+    {
+      "file": "client\\packages\\video_compress\\README.md",
+      "line": 141,
+      "kind": "TODO",
+      "text": "### TODO"
+    }
+  ],
+  "secret_hits": [
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DemoDataSeeder.java",
+      "line": 59,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 56,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 57,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 58,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 59,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 66,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 67,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 68,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 69,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\dev\\DevDataInitializer.java",
+      "line": 79,
+      "kind": "email_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\identity\\TotpService.java",
+      "line": 79,
+      "kind": "password_literal"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\reports\\PublicBaseUrlGuard.java",
+      "line": 13,
+      "kind": "localhost_url"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\reports\\PublicBaseUrlGuard.java",
+      "line": 27,
+      "kind": "localhost_url"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\security\\SecurityConfig.java",
+      "line": 110,
+      "kind": "localhost_url"
+    },
+    {
+      "file": "server\\src\\main\\resources\\application-prod.yml",
+      "line": 46,
+      "kind": "localhost_url"
+    },
+    {
+      "file": "server\\src\\main\\resources\\application.yml",
+      "line": 82,
+      "kind": "localhost_url"
+    },
+    {
+      "file": "server\\src\\main\\resources\\application.yml",
+      "line": 115,
+      "kind": "localhost_url"
+    },
+    {
+      "file": "server\\src\\main\\resources\\application.yml",
+      "line": 144,
+      "kind": "localhost_url"
+    }
+  ],
+  "run_backend_secret_lines": [
+    4,
+    5,
+    6,
+    8
+  ],
+  "sql_candidates": [
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\governance\\GovernanceService.java",
+      "line": 345,
+      "text": "String code = jdbc.query(\"SELECT code FROM platform_templates WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\jobs\\PlatformJobStore.java",
+      "line": 193,
+      "text": "return jdbc.query(\"SELECT * FROM platform_jobs WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\jobs\\PlatformJobStore.java",
+      "line": 955,
+      "text": "\"UPDATE platform_jobs SET acknowledged_at=?, acknowledged_by=?, updated_at=?, version=version+1 WHERE id=? AND version=?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\jobs\\PlatformJobStore.java",
+      "line": 1044,
+      "text": "UPDATE platform_jobs SET consent_granted = ?, updated_at = ?, version = version + 1"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\jobs\\PlatformJobStore.java",
+      "line": 1483,
+      "text": "return jdbc.query(\"SELECT * FROM platform_report_versions WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\jobs\\PlatformJobStore.java",
+      "line": 1544,
+      "text": "return jdbc.query(\"SELECT * FROM platform_public_links WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\DynamicContentTranslations.java",
+      "line": 174,
+      "text": "jdbc.update(\"DELETE FROM platform_translations WHERE entity_type = ? AND entity_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\LanguageRepository.java",
+      "line": 48,
+      "text": "return jdbc.query(\"SELECT \" + COLUMNS"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\LanguageRepository.java",
+      "line": 54,
+      "text": "return jdbc.query(\"SELECT \" + COLUMNS"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\PlatformDashboardService.java",
+      "line": 79,
+      "text": "jdbc.query(\"SELECT status, COUNT(*) AS c FROM platform_jobs GROUP BY status\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\PlatformDashboardService.java",
+      "line": 101,
+      "text": "jdbc.query(\"SELECT id, name FROM workshops\", rs -> {"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\PlatformDashboardService.java",
+      "line": 108,
+      "text": "jdbc.query(\"SELECT workshop_id, COUNT(*) AS c FROM platform_jobs GROUP BY workshop_id\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\PlatformOverviewService.java",
+      "line": 136,
+      "text": "+ \" AND id NOT IN (SELECT job_id FROM platform_public_links WHERE status = 'ACTIVE')\");"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 271,
+      "text": "return jdbc.query(\"SELECT id, code, name, status FROM platform_categories WHERE \""
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 309,
+      "text": "return jdbc.query(\"SELECT id, code, name, status FROM platform_option_sets WHERE \""
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 351,
+      "text": "return jdbc.query(\"SELECT id, code, name, status FROM platform_document_types WHERE \""
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 432,
+      "text": "case \"CATEGORY\" -> jdbc.query(\"SELECT name FROM platform_categories WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 434,
+      "text": "case \"ITEM\" -> jdbc.query(\"SELECT \""
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 442,
+      "text": "case \"OPTION_SET\" -> jdbc.query(\"SELECT name FROM platform_option_sets WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 444,
+      "text": "case \"OPTION_VALUE\" -> jdbc.query(\"SELECT label FROM platform_option_values WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 446,
+      "text": "case \"TEMPLATE\" -> jdbc.query(\"SELECT \" + (\"name\".equals(field) ? \"name\" : \"description\")"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 449,
+      "text": "case \"DOCUMENT_TYPE\" -> jdbc.query(\"SELECT name FROM platform_document_types WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\localization\\TranslationBacklogService.java",
+      "line": 451,
+      "text": "case \"ISSUE_FIELD\" -> jdbc.query(\"SELECT label FROM platform_issue_fields WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\ItemConfigRepository.java",
+      "line": 48,
+      "text": "jdbc.update(\"DELETE FROM platform_evidence_rules WHERE item_version_id = ?\", versionId);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\ItemConfigRepository.java",
+      "line": 82,
+      "text": "jdbc.update(\"DELETE FROM platform_measurement_bands WHERE item_version_id = ?\", versionId);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\ItemConfigRepository.java",
+      "line": 139,
+      "text": "jdbc.update(\"DELETE FROM platform_issue_field_options WHERE issue_field_id = ?\", id);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\ItemConfigRepository.java",
+      "line": 141,
+      "text": "jdbc.update(\"DELETE FROM platform_issue_fields WHERE item_version_id = ?\", versionId);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\ItemConfigRepository.java",
+      "line": 223,
+      "text": "return jdbc.query(\"SELECT id FROM platform_option_sets WHERE code = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\OptionSetRepository.java",
+      "line": 62,
+      "text": "return new LinkedHashSet<>(jdbc.query(\"SELECT code FROM platform_option_sets\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\OptionSetRepository.java",
+      "line": 215,
+      "text": "jdbc.update(\"DELETE FROM platform_issue_field_options WHERE issue_field_id = ? AND option_value_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\OptionSetRepository.java",
+      "line": 229,
+      "text": "+ (SELECT COUNT(*) FROM platform_issue_fields WHERE unit_set_id = ?)"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\media\\VehiclePhotoStore.java",
+      "line": 86,
+      "text": "jdbc.update(\"DELETE FROM platform_job_media WHERE id = ?\", id);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\reference\\ReferenceRepository.java",
+      "line": 122,
+      "text": "jdbc.update(\"DELETE FROM status_transition WHERE entity = ?\", entity);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\reference\\ReferenceSeeder.java",
+      "line": 165,
+      "text": "return jdbc.query(\"SELECT id FROM platform_option_sets WHERE code = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\seed\\DefaultChecklistSeeder.java",
+      "line": 151,
+      "text": "String setId = jdbc.query(\"SELECT id FROM platform_option_sets WHERE code = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\seed\\DefaultChecklistSeeder.java",
+      "line": 193,
+      "text": "return jdbc.query(\"SELECT id FROM platform_categories WHERE code = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\seed\\DefaultChecklistSeeder.java",
+      "line": 236,
+      "text": "return jdbc.query(\"SELECT id FROM platform_items WHERE stable_code = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\seed\\DefaultChecklistSeeder.java",
+      "line": 242,
+      "text": "return jdbc.query(\"SELECT current_published_version_id FROM platform_items WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\i18n\\ContentSourceCatalog.java",
+      "line": 77,
+      "text": "\"SELECT COUNT(*) FROM \" + table + \" WHERE id = ?\", Integer.class, entityId);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\i18n\\ContentSourceCatalog.java",
+      "line": 95,
+      "text": "\"SELECT \" + column + \" FROM \" + table + \" WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\i18n\\ContentSourceCatalog.java",
+      "line": 114,
+      "text": "return jdbc.update(\"UPDATE \" + table + \" SET \" + column + \" = ? WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\i18n\\ContentTranslationStore.java",
+      "line": 101,
+      "text": "return jdbc.queryForList(\"SELECT DISTINCT lang FROM content_translation\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\i18n\\ContentTranslationStore.java",
+      "line": 314,
+      "text": "\"SELECT COUNT(*) FROM content_translation t \" + where,"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\shared\\i18n\\TranslationGlossaryStore.java",
+      "line": 92,
+      "text": "return jdbc.update(\"DELETE FROM translation_glossary WHERE id = ?\", id);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 203,
+      "text": "\"UPDATE platform_jobs SET assignment_status='ACCEPTED', updated_at=?, version=version+1 WHERE id=?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 552,
+      "text": "return jdbc.query(\"SELECT * FROM platform_assessments WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 625,
+      "text": "jdbc.update(\"DELETE FROM platform_assessment_issue_values WHERE assessment_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 642,
+      "text": "jdbc.update(\"DELETE FROM platform_assessment_measurements WHERE assessment_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 695,
+      "text": "return jdbc.query(\"SELECT * FROM platform_job_checklists WHERE job_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 818,
+      "text": "return jdbc.query(\"SELECT * FROM platform_job_signatures WHERE job_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 852,
+      "text": "jdbc.update(\"DELETE FROM platform_job_results WHERE job_id = ?\", jobId);"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 875,
+      "text": "\"SELECT COALESCE(MAX(revision), 0) + 1 FROM platform_job_submissions WHERE job_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\technician\\TechnicianStore.java",
+      "line": 939,
+      "text": "return jdbc.query(\"SELECT weight_percentage FROM platform_categories WHERE id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\templates\\WorkshopTemplateService.java",
+      "line": 293,
+      "text": "jdbc.update(\"DELETE FROM platform_template_items WHERE template_version_id = ?\", draft.id());"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\templates\\WorkshopTemplateService.java",
+      "line": 294,
+      "text": "jdbc.update(\"DELETE FROM platform_template_categories WHERE template_version_id = ?\", draft.id());"
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\TemplateRepository.java",
+      "line": 316,
+      "text": "jdbc.update(\"DELETE FROM platform_template_categories WHERE template_version_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\TemplateRepository.java",
+      "line": 319,
+      "text": "jdbc.update(\"DELETE FROM platform_template_items WHERE template_version_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\templates\\config\\TemplateRepository.java",
+      "line": 416,
+      "text": "jdbc.update(\"DELETE FROM platform_template_items WHERE template_version_id = ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\com\\truereport\\uimessages\\StaticLanguageSync.java",
+      "line": 62,
+      "text": "jdbc.update(\"UPDATE platform_languages SET is_default = FALSE WHERE code <> ?\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 211,
+      "text": "+ \"(SELECT id FROM platform_item_versions)\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 213,
+      "text": "+ \"(SELECT id FROM platform_item_versions)\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 215,
+      "text": "+ \"(SELECT id FROM platform_item_versions)\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 217,
+      "text": "+ \"(SELECT id FROM platform_issue_fields)\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 219,
+      "text": "+ \"(SELECT id FROM platform_option_values)\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 221,
+      "text": "+ \"(SELECT id FROM platform_item_versions)\","
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 223,
+      "text": "+ \"(SELECT id FROM platform_item_versions)\""
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V102__Migrate_platform_content.java",
+      "line": 238,
+      "text": "ResultSet rs = statement.executeQuery(\"SELECT COUNT(*) FROM \" + table)) {"
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V120__Dynamic_language_content.java",
+      "line": 116,
+      "text": "String select = \"SELECT id, \" + mapping.legacyColumn() + \" FROM \" + mapping.table()"
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V120__Dynamic_language_content.java",
+      "line": 201,
+      "text": "ResultSet rs = statement.executeQuery(\"SELECT * FROM \" + table + \" WHERE 1=0\")) {"
+    },
+    {
+      "file": "server\\src\\main\\java\\db\\migration\\V16__Encrypt_existing_pii.java",
+      "line": 109,
+      "text": "ResultSet result = statement.executeQuery(\"SELECT COUNT(*) FROM \" + table)) {"
+    }
+  ],
+  "test_now": [
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\identity\\LoginLockoutTest.java",
+      "count": 1
+    },
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\identity\\UserLockoutTest.java",
+      "count": 1
+    },
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\jobs\\JobConcurrencyIntegrationTest.java",
+      "count": 1
+    },
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\jobs\\JobSecurityIntegrationTest.java",
+      "count": 8
+    },
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\technician\\TechnicianAssessmentNotesTest.java",
+      "count": 1
+    },
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\technician\\TechnicianConflictResolveTest.java",
+      "count": 1
+    },
+    {
+      "file": "server\\src\\test\\java\\com\\truereport\\technician\\TechnicianReportLineTest.java",
+      "count": 1
+    },
+    {
+      "file": "client\\apps\\platform_admin_app\\test\\dashboard\\dashboard_test.dart",
+      "count": 2
+    },
+    {
+      "file": "client\\apps\\platform_admin_app\\test\\support\\overrides.dart",
+      "count": 2
+    },
+    {
+      "file": "client\\apps\\platform_admin_app\\test\\workshops\\workshop_record_test.dart",
+      "count": 1
+    },
+    {
+      "file": "client\\apps\\technician_app\\test\\hygiene_test.dart",
+      "count": 1
+    },
+    {
+      "file": "client\\apps\\technician_app\\test\\support\\clock.dart",
+      "count": 3
+    },
+    {
+      "file": "client\\apps\\technician_app\\test\\support\\fixtures.dart",
+      "count": 1
+    },
+    {
+      "file": "client\\apps\\workshop_admin_app\\test\\jobs\\job_record_test.dart",
+      "count": 5
+    },
+    {
+      "file": "client\\apps\\workshop_admin_app\\test\\jobs\\record_shots_test.dart",
+      "count": 3
+    },
+    {
+      "file": "client\\apps\\workshop_admin_app\\test\\notifications\\notifications_shots_test.dart",
+      "count": 1
+    },
+    {
+      "file": "client\\apps\\workshop_admin_app\\test\\notifications\\relative_fixture_guard_test.dart",
+      "count": 1
+    },
+    {
+      "file": "client\\apps\\workshop_admin_app\\test\\support\\overrides.dart",
+      "count": 4
+    }
+  ],
+  "zero_importer_dart": [
+    "client\\apps\\platform_admin_app\\lib\\src\\download_file_web.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\web_url_strategy_web.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\components\\platform_dialogs.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\components\\platform_form.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\components\\platform_shell.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\features\\checklist\\checklist_tab_bar.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\features\\checklist\\catalog\\catalog_ui.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\features\\reference\\reference_failures.dart",
+    "client\\apps\\platform_admin_app\\lib\\src\\features\\reference\\reference_rows.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\report_pdf_saver_io.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\report_pdf_saver_stub.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\report_pdf_saver_web.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\web_url_strategy_web.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\job_fact.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\job_fact_grid.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\job_reason_sheet.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\job_status_badge.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\job_technician.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\review_video_source_io.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\review_video_source_stub.dart",
+    "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\shared\\review_video_source_web.dart",
+    "client\\apps\\technician_app\\lib\\src\\features\\inspection\\video_compression_io.dart",
+    "client\\apps\\technician_app\\lib\\src\\features\\inspection\\video_compression_stub.dart",
+    "client\\apps\\technician_app\\lib\\src\\features\\inspection\\video_duration_probe_web.dart",
+    "client\\apps\\technician_app\\lib\\src\\features\\review\\summary_actions.dart",
+    "client\\apps\\technician_app\\lib\\src\\features\\review\\summary_page.dart",
+    "client\\apps\\technician_app\\lib\\src\\ui\\torque\\torque_agenda.dart",
+    "client\\apps\\technician_app\\lib\\src\\ui\\torque\\torque_field.dart",
+    "client\\apps\\technician_app\\lib\\src\\ui\\torque\\torque_primitives.dart",
+    "client\\apps\\technician_app\\lib\\src\\ui\\torque\\torque_states.dart"
+  ],
+  "dart_import_counts_top": {
+    "client\\apps\\workshop_admin_app\\lib\\src\\models.dart": 102,
+    "client\\apps\\technician_app\\lib\\src\\ui\\torque\\torque.dart": 73,
+    "client\\apps\\technician_app\\lib\\src\\inspection_models.dart": 44,
+    "client\\apps\\platform_admin_app\\lib\\src\\platform_providers.dart": 38,
+    "client\\apps\\platform_admin_app\\lib\\src\\ui\\pt_tokens.dart": 29,
+    "client\\apps\\platform_admin_app\\lib\\src\\ui\\pt_primitives.dart": 28,
+    "client\\apps\\platform_admin_app\\lib\\src\\ui\\pt_palette.dart": 27,
+    "client\\apps\\platform_admin_app\\lib\\src\\platform_config_models.dart": 23,
+    "client\\apps\\workshop_admin_app\\lib\\src\\ui\\ws_palette.dart": 23,
+    "client\\apps\\technician_app\\lib\\src\\technician_providers.dart": 23
+  },
+  "duplicate_helpers": {
+    "formatInstant": [
+      "client\\apps\\workshop_admin_app\\lib\\src\\workshop_clock.dart",
+      "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\job_widgets.dart"
+    ],
+    "formatInstantWithZone": [
+      "client\\apps\\workshop_admin_app\\lib\\src\\workshop_clock.dart",
+      "client\\apps\\workshop_admin_app\\lib\\src\\features\\jobs\\job_widgets.dart"
+    ]
+  }
+}

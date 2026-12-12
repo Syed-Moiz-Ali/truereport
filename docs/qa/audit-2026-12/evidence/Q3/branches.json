@@ -1,0 +1,960 @@
+[
+  {
+    "case": "create-audit-job",
+    "status": 201,
+    "resp": {
+      "id": "01a26be7-9e97-7c58-9758-b0bc3b2084e5",
+      "reference": "JOB-D89A4490",
+      "status": "ASSIGNED",
+      "reviewStatus": "NOT_SUBMITTED",
+      "publicationStatus": "UNPUBLISHED",
+      "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "templateName": "Comprehensive 30-Point GCC Standard",
+      "templateVersionNo": 1,
+      "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+      "assignedTechnicianName": "Technician A",
+      "customerName": "AUDIT-Job",
+      "customerPhone": "+971500000001",
+      "vehicleVin": "1HGCM82633A004352",
+      "vehicleMake": "Toyota",
+      "vehicleModel": "Camry",
+      "vehicleYear": 2022,
+      "vehiclePlate": "AUDIT-001",
+      "odometerValue": 1000,
+      "odometerUnit": "KM",
+      "transmission": "AUTOMATIC",
+      "fuelType": "PETROL",
+      "preferredLanguage": "en",
+      "safetyCapApplied": false,
+      "consentGranted": true,
+      "signaturePresent": false,
+      "createdAt": "2026-12-12T20:17:51.255016Z",
+      "updatedAt": "2026-12-12T20:17:51.255016Z",
+      "version": 0,
+      "allowedActions": [
+        {
+          "code": "EDIT",
+          "labelKey": "jobsEdit",
+          "tone": "neutral",
+          "dangerous": false,
+          "requiresConsent": false
+        },
+        {
+          "code": "RESCHEDULE",
+          "labelKey": "jobsReschedule",
+          "tone": "neutral",
+          "dangerous": false,
+          "requiresConsent": false
+        },
+        {
+          "code": "ASSIGN",
+          "labelKey": "jobsAssignTechnician",
+          "tone": "neutral",
+          "dangerous": false,
+          "requiresConsent": false
+        },
+        {
+          "code": "UNASSIGN",
+          "labelKey": "jobsUnassign",
+          "tone": "warning",
+          "dangerous": true,
+          "requiresConsent": false
+        },
+        {
+          "code": "CONSENT",
+          "labelKey": "consentPublicLink",
+          "tone": "info",
+          "dangerous": false,
+          "requiresConsent": false
+        },
+        {
+          "code": "CANCEL",
+          "labelKey": "cancelJob",
+          "tone": "danger",
+          "dangerous": true,
+          "requiresConsent": false
+        }
+      ],
+      "warnings": [
+        "DUPLICATE_VIN"
+      ]
+    }
+  },
+  {
+    "case": "job-reschedule-1",
+    "status": 422,
+    "resp": {
+      "detail": "Validation failed.",
+      "instance": "/api/v1/workshop/jobs/01a26be7-9e97-7c58-9758-b0bc3b2084e5/reschedule",
+      "status": 422,
+      "title": "Unprocessable Entity",
+      "type": "https://truereport.example/problems/duration_invalid",
+      "code": "DURATION_INVALID",
+      "messageKey": "error.validation.failed",
+      "messageEn": "Validation failed.",
+      "traceId": "abecc1ce-68f6-49dd-ad86-81a28eef5158"
+    }
+  },
+  {
+    "case": "job-reject-nonsubmitted",
+    "status": 409,
+    "resp": {
+      "detail": "The job cannot be changed in its current state.",
+      "instance": "/api/v1/workshop/jobs/01a26be7-9e97-7c58-9758-b0bc3b2084e5/reject",
+      "status": 409,
+      "title": "Conflict",
+      "type": "https://truereport.example/problems/job_not_pending_review",
+      "code": "JOB_NOT_PENDING_REVIEW",
+      "messageKey": "error.job.statusInvalid",
+      "messageEn": "The job cannot be changed in its current state.",
+      "traceId": "3f2c9b05-4872-4032-81c0-4917f163cbda"
+    }
+  },
+  {
+    "case": "job-cancel",
+    "status": 200,
+    "resp": {
+      "id": "01a26be7-9e97-7c58-9758-b0bc3b2084e5",
+      "reference": "JOB-D89A4490",
+      "status": "CANCELLED",
+      "reviewStatus": "NOT_SUBMITTED",
+      "publicationStatus": "UNPUBLISHED",
+      "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "templateName": "Comprehensive 30-Point GCC Standard",
+      "templateVersionNo": 1,
+      "customerName": "AUDIT-Job",
+      "customerPhone": "+971500000001",
+      "vehicleVin": "1HGCM82633A004352",
+      "vehicleMake": "Toyota",
+      "vehicleModel": "Camry",
+      "vehicleYear": 2022,
+      "vehiclePlate": "AUDIT-001",
+      "odometerValue": 1000,
+      "odometerUnit": "KM",
+      "transmission": "AUTOMATIC",
+      "fuelType": "PETROL",
+      "preferredLanguage": "en",
+      "cancelledAt": "2026-12-12T20:17:51.357694Z",
+      "cancelledBy": "01a23108-b9f7-785e-9d5a-5c346f1f5e2d",
+      "cancelReason": "AUDIT cancel test",
+      "safetyCapApplied": false,
+      "consentGranted": true,
+      "signaturePresent": false,
+      "createdAt": "2026-12-12T20:17:51.255016Z",
+      "updatedAt": "2026-12-12T20:17:51.357694Z",
+      "version": 1,
+      "allowedActions": [],
+      "warnings": [
+        "DUPLICATE_VIN"
+      ]
+    }
+  },
+  {
+    "case": "job-after-cancel",
+    "status": "CANCELLED"
+  },
+  {
+    "case": "staff-transfer-to-e2e",
+    "status": 409,
+    "resp": {
+      "detail": "The request conflicts with the current state.",
+      "instance": "/api/v1/platform/users/01a26b9f-de94-7036-a334-e6e1bc9b4cc6/transfer",
+      "status": 409,
+      "title": "Conflict",
+      "type": "https://truereport.example/problems/workshop_disabled",
+      "code": "WORKSHOP_DISABLED",
+      "messageKey": "error.conflict",
+      "traceId": "2855e76b-50f0-4ccb-b963-ff9cca09e2fc"
+    }
+  },
+  {
+    "case": "staff-transfer-back",
+    "status": 409,
+    "resp": {
+      "detail": "The request conflicts with the current state.",
+      "instance": "/api/v1/platform/users/01a26b9f-de94-7036-a334-e6e1bc9b4cc6/transfer",
+      "status": 409,
+      "title": "Conflict",
+      "type": "https://truereport.example/problems/no_active_membership",
+      "code": "NO_ACTIVE_MEMBERSHIP",
+      "messageKey": "error.conflict",
+      "traceId": "de30afb3-b97a-456b-9a71-b918b104f7de"
+    }
+  },
+  {
+    "case": "template-clone",
+    "status": 201,
+    "resp": {
+      "id": "01a26be7-9f82-73fe-8dcf-91aae029d1bb",
+      "code": "WS-01A26BE79F8273FE8DCF91AAE029D1BB",
+      "scope": "WORKSHOP",
+      "name": "Comprehensive 30-Point GCC Standard (Copy) 2",
+      "description": "Full 6-category, 30-item inspection package.",
+      "serviceType": "FULL",
+      "status": "DRAFT",
+      "versions": [
+        {
+          "id": "01a26be7-9f82-7116-b85a-5199d813f00e",
+          "versionNo": 1,
+          "status": "DRAFT",
+          "publishedAt": "",
+          "itemCount": 30
+        }
+      ],
+      "draft": {
+        "id": "01a26be7-9f82-7116-b85a-5199d813f00e",
+        "versionNo": 1,
+        "status": "DRAFT",
+        "publishedAt": "",
+        "categories": [
+          {
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "categoryCode": "CAT-ENG",
+            "name": "Powertrain & Mechanical",
+            "sortOrder": 1,
+            "included": true
+          },
+          {
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "categoryCode": "CAT-SUS",
+            "name": "Suspension, Steering & Underbody",
+            "sortOrder": 2,
+            "included": true
+          },
+          {
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "categoryCode": "CAT-BRK",
+            "name": "Braking Systems & Tyres",
+            "sortOrder": 3,
+            "included": true
+          },
+          {
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "categoryCode": "CAT-ELE",
+            "name": "Electrical, Battery & Diagnostics",
+            "sortOrder": 4,
+            "included": true
+          },
+          {
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "categoryCode": "CAT-BOD",
+            "name": "Body, Glass & Interior",
+            "sortOrder": 5,
+            "included": true
+          },
+          {
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "categoryCode": "CAT-ROA",
+            "name": "Road Test & Dynamic Performance",
+            "sortOrder": 6,
+            "included": true
+          }
+        ],
+        "items": [
+          {
+            "masterItemVersionId": "01a2310d-dc55-7c71-9786-d6d9116ea6af",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 1,
+            "stableCode": "ENG-OIL-01",
+            "categoryLabel": "Powertrain & Mechanical",
+            "label": "Engine Oil Condition & Level",
+            "instruction": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dc7b-776a-842e-e67e04fa0681",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 2,
+            "stableCode": "ENG-FLT-01",
+            "categoryLabel": "Powertrain & Mechanical",
+            "label": "Engine Air Filter & Intake System",
+            "instruction": "Inspect Engine Air Filter & Intake System and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dc88-73ee-9570-a82b3f82aecd",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 3,
+            "stableCode": "TRN-FLU-01",
+            "categoryLabel": "Powertrain & Mechanical",
+            "label": "Transmission Fluid & Drivetrain Health",
+            "instruction": "Inspect Transmission Fluid & Drivetrain Health and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dc91-7853-b71b-7738dbef0e22",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 4,
+            "stableCode": "ENG-CLT-01",
+            "categoryLabel": "Powertrain & Mechanical",
+            "label": "Cooling System, Radiator & Hoses",
+            "instruction": "Inspect Cooling System, Radiator & Hoses and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dc9b-7912-a5f8-06d7e1f9b95e",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 5,
+            "stableCode": "ENG-BEL-01",
+            "categoryLabel": "Powertrain & Mechanical",
+            "label": "Drive Belts, Pulleys & Tensioners",
+            "instruction": "Inspect Drive Belts, Pulleys & Tensioners and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dca3-72b9-8c02-217820107a12",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 6,
+            "stableCode": "ENG-EXH-01",
+            "categoryLabel": "Powertrain & Mechanical",
+            "label": "Exhaust System, Catalytic Converter & Emissions",
+            "instruction": "Inspect Exhaust System, Catalytic Converter & Emissions and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcad-7593-9ee5-22d24a281b5f",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 1,
+            "stableCode": "SUS-FRT-01",
+            "categoryLabel": "Suspension, Steering & Underbody",
+            "label": "Front Shocks, Struts & Springs",
+            "instruction": "Inspect Front Shocks, Struts & Springs and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcb7-7798-bd16-f8ba87784c14",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 2,
+            "stableCode": "SUS-REA-01",
+            "categoryLabel": "Suspension, Steering & Underbody",
+            "label": "Rear Dampers & Linkages",
+            "instruction": "Inspect Rear Dampers & Linkages and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcc1-7779-9255-ca21ad115d96",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 3,
+            "stableCode": "STR-RCK-01",
+            "categoryLabel": "Suspension, Steering & Underbody",
+            "label": "Steering Rack, Tie Rods & Boots",
+            "instruction": "Inspect Steering Rack, Tie Rods & Boots and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcca-726a-a2bf-1e3b2478b77e",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 4,
+            "stableCode": "SUS-CTL-01",
+            "categoryLabel": "Suspension, Steering & Underbody",
+            "label": "Control Arms & Ball Joints",
+            "instruction": "Inspect Control Arms & Ball Joints and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcd3-76a3-a91c-cd854fe5bdbc",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 5,
+            "stableCode": "BOD-UND-01",
+            "categoryLabel": "Suspension, Steering & Underbody",
+            "label": "Chassis Rails, Subframe & Floor Pan",
+            "instruction": "Inspect Chassis Rails, Subframe & Floor Pan and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcdc-7d01-af44-d0846a54c5dc",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 1,
+            "stableCode": "BRK-PAD-01",
+            "categoryLabel": "Braking Systems & Tyres",
+            "label": "Brake Pad Thickness (All 4 Corners)",
+            "instruction": "Inspect Brake Pad Thickness (All 4 Corners) and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcef-70c5-84ec-bb7d38412dac",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 2,
+            "stableCode": "BRK-ROT-01",
+            "categoryLabel": "Braking Systems & Tyres",
+            "label": "Brake Disc Rotors & Runout",
+            "instruction": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dcf9-7422-928f-8a0ba99d466e",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 3,
+            "stableCode": "BRK-HYD-01",
+            "categoryLabel": "Braking Systems & Tyres",
+            "label": "Brake Fluid Moisture & Hydraulic Lines",
+            "instruction": "Inspect Brake Fluid Moisture & Hydraulic Lines and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd04-7f81-9eef-9708db405c7e",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 4,
+            "stableCode": "TYRE-SET-01",
+            "categoryLabel": "Braking Systems & Tyres",
+            "label": "Tyre Tread Depth (FL, FR, RL, RR)",
+            "instruction": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd12-7de1-b7f6-f4568547227a",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 5,
+            "stableCode": "TYRE-CND-01",
+            "categoryLabel": "Braking Systems & Tyres",
+            "label": "Tyre Age (DOT), Sidewall & Structural Integrity",
+            "instruction": "Inspect Tyre Age (DOT), Sidewall & Structural Integrity and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd19-79b8-9c03-1df61ee093e7",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 1,
+            "stableCode": "ELE-BAT-01",
+            "categoryLabel": "Electrical, Battery & Diagnostics",
+            "label": "Battery Health & CCA",
+            "instruction": "Inspect Battery Health & CCA and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd23-78f9-98c6-02bdfd2ef6ad",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 2,
+            "stableCode": "ELE-ALT-01",
+            "categoryLabel": "Electrical, Battery & Diagnostics",
+            "label": "Alternator Charging Voltage & Diode Ripple",
+            "instruction": "Inspect Alternator Charging Voltage & Diode Ripple and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd2f-7350-899b-d6cde69104c8",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 3,
+            "stableCode": "OBD-SCN-01",
+            "categoryLabel": "Electrical, Battery & Diagnostics",
+            "label": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+            "instruction": "Inspect Diagnostic Trouble Codes (OBD-II Full Scan) and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd37-76dc-9a6f-aa5fa3b607ab",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 4,
+            "stableCode": "ELE-LGT-01",
+            "categoryLabel": "Electrical, Battery & Diagnostics",
+            "label": "Exterior & Interior Lighting Systems",
+            "instruction": "Inspect Exterior & Interior Lighting Systems and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd3e-7516-8862-031ad53b6aec",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 5,
+            "stableCode": "ELE-INF-01",
+            "categoryLabel": "Electrical, Battery & Diagnostics",
+            "label": "Infotainment, Cameras, Radar & ADAS Sensors",
+            "instruction": "Inspect Infotainment, Cameras, Radar & ADAS Sensors and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd46-75f9-bdfa-2a3ece832bae",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 1,
+            "stableCode": "BOD-PNT-01",
+            "categoryLabel": "Body, Glass & Interior",
+            "label": "Paint Thickness & Body Panel Integrity",
+            "instruction": "Inspect Paint Thickness & Body Panel Integrity and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd50-731b-b950-a793314ac78a",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 2,
+            "stableCode": "BOD-GLS-01",
+            "categoryLabel": "Body, Glass & Interior",
+            "label": "Windshield, Windows & Mirror Glass",
+            "instruction": "Inspect Windshield, Windows & Mirror Glass and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd57-7bb1-beec-421cdccf0c54",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 3,
+            "stableCode": "INT-AC-01",
+            "categoryLabel": "Body, Glass & Interior",
+            "label": "Air Conditioning & Climate Performance",
+            "instruction": "Inspect Air Conditioning & Climate Performance and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd63-77b7-918d-2f0b66937795",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 4,
+            "stableCode": "INT-SFT-01",
+            "categoryLabel": "Body, Glass & Interior",
+            "label": "Seat Belts, Airbags & Restraint Systems",
+            "instruction": "Inspect Seat Belts, Airbags & Restraint Systems and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd6b-7c48-be3a-21598e242f8a",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 5,
+            "stableCode": "INT-ROF-01",
+            "categoryLabel": "Body, Glass & Interior",
+            "label": "Sunroof, Weatherstripping & Cabin Seals",
+            "instruction": "Inspect Sunroof, Weatherstripping & Cabin Seals and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd73-7814-b49e-3e9d5a69cd91",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 1,
+            "stableCode": "ROA-STR-01",
+            "categoryLabel": "Road Test & Dynamic Performance",
+            "label": "Cold Start, Cranking & Idle Smoothness",
+            "instruction": "Inspect Cold Start, Cranking & Idle Smoothness and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd7d-793e-b9ec-a955342ba2e4",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 2,
+            "stableCode": "ROA-TRN-01",
+            "categoryLabel": "Road Test & Dynamic Performance",
+            "label": "Transmission Shift Quality & Clutch Engagement",
+            "instruction": "Inspect Transmission Shift Quality & Clutch Engagement and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd85-75d8-9b9e-22bb037f6956",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 3,
+            "stableCode": "ROA-ALN-01",
+            "categoryLabel": "Road Test & Dynamic Performance",
+            "label": "Steering Centering, Tracking & Drift",
+            "instruction": "Inspect Steering Centering, Tracking & Drift and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          },
+          {
+            "masterItemVersionId": "01a2310d-dd8e-7141-b480-e13214ad4924",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 4,
+            "stableCode": "ROA-BRK-01",
+            "categoryLabel": "Road Test & Dynamic Performance",
+            "label": "Dynamic Emergency Braking & ABS Cycling",
+            "instruction": "Inspect Dynamic Emergency Braking & ABS Cycling and record the condition with evidence.",
+            "versionNo": 1,
+            "resultOptions": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "severityPolicy": "{}",
+            "applicability": "{}",
+            "reasonCodes": [],
+            "noteRequirement": "OPTIONAL",
+            "evidenceRequirement": "REQUIRED_MIN_N",
+            "minPhotos": 1,
+            "equipmentIds": [],
+            "sampleData": false
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "bulk-approve-fr-ITEM-real",
+    "status": 200,
+    "resp": {
+      "approved": 34,
+      "lang": "fr",
+      "entityTypes": [
+        "ITEM"
+      ],
+      "dryRun": false
+    }
+  }
+]

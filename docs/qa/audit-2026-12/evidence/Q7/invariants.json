@@ -1,0 +1,36 @@
+{
+  "table_count": [
+    {
+      "n": 87
+    }
+  ],
+  "flyway": [
+    {
+      "applied": 92,
+      "maxv": 158
+    }
+  ],
+  "assessments_without_job": {
+    "error": "(1146, \"Table 'truereport.job_item_assessments' doesn't exist\")"
+  },
+  "evidence_rows": {
+    "error": "(1146, \"Table 'truereport.job_evidence' doesn't exist\")"
+  },
+  "evidence_without_assessment": {
+    "error": "(1146, \"Table 'truereport.job_evidence' doesn't exist\")"
+  },
+  "jobs_without_template_version": {
+    "error": "(1146, \"Table 'truereport.jobs' doesn't exist\")"
+  },
+  "jobs_by_status": {
+    "error": "(1146, \"Table 'truereport.jobs' doesn't exist\")"
+  },
+  "duplicate_active_memberships": [
+    {
+      "n": 0
+    }
+  ],
+  "orphan_translations_item_draft": {
+    "error": "(1146, \"Table 'truereport.content_translations' doesn't exist\")"
+  }
+}

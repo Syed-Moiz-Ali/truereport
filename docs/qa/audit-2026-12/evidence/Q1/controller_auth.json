@@ -1,0 +1,253 @@
+{
+  "server\\src\\main\\java\\com\\truereport\\delivery\\api\\DeliveryChannelsController.java": {
+    "base": "/api/v1/workshop/delivery-channels",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\delivery\\api\\DeliveryWebhookController.java": {
+    "base": "/api/v1/delivery/webhooks",
+    "preauthorize": [],
+    "permitAll_count": 1
+  },
+  "server\\src\\main\\java\\com\\truereport\\delivery\\api\\PlatformDeliveryController.java": {
+    "base": "/api/v1/platform/deliveries",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\delivery\\api\\WorkshopDeliveryController.java": {
+    "base": "/api/v1/workshop/jobs/{jobId}/deliveries",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\documents\\PlatformDocumentTypeController.java": {
+    "base": "/api/v1/platform/document-types",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\governance\\PlatformGovernanceController.java": {
+    "base": "/api/v1/platform",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\identity\\api\\AuthController.java": {
+    "base": "/api/v1/auth",
+    "preauthorize": [
+      "hasAnyRole('WORKSHOP_ADMIN','PLATFORM_ADMIN')",
+      "hasAnyRole('WORKSHOP_ADMIN','PLATFORM_ADMIN')",
+      "hasAnyRole('WORKSHOP_ADMIN','PLATFORM_ADMIN')",
+      "isAuthenticated()",
+      "isAuthenticated()",
+      "isAuthenticated()",
+      "isAuthenticated()"
+    ],
+    "permitAll_count": 3
+  },
+  "server\\src\\main\\java\\com\\truereport\\identity\\api\\PlatformHierarchyController.java": {
+    "base": "/api/v1/platform",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\identity\\api\\StaffController.java": {
+    "base": "/api/v1/workshop",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')",
+      "hasRole('WORKSHOP_ADMIN')",
+      "hasRole('WORKSHOP_ADMIN')",
+      "hasRole('WORKSHOP_ADMIN')",
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobAdminController.java": {
+    "base": "/api/v1/workshop",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\jobs\\api\\WorkshopJobController.java": {
+    "base": "/api/v1/workshop/legacy/jobs",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')",
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\I18nController.java": {
+    "base": "/api/v1/i18n",
+    "preauthorize": [
+      "permitAll()",
+      "isAuthenticated()",
+      "isAuthenticated()"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformContentTranslationController.java": {
+    "base": "/api/v1/platform/i18n/content",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformDashboardController.java": {
+    "base": "/api/v1/platform/dashboard",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformLanguageController.java": {
+    "base": "/api/v1/platform/i18n",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformOverviewController.java": {
+    "base": "/api/v1/platform/overview",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\PlatformWorkshopController.java": {
+    "base": "/api/v1/platform/workshops",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\localization\\api\\TranslationGlossaryController.java": {
+    "base": "/api/v1/platform/i18n/glossary",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\masterdata\\api\\MasterContentController.java": {
+    "base": "/api/v1/platform/master",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformMasterConfigController.java": {
+    "base": "/api/v1/platform/master",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\masterdata\\config\\PlatformOptionSetController.java": {
+    "base": "/api/v1/platform/master/option-sets",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\media\\api\\VehiclePhotoController.java": {
+    "base": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "preauthorize": [
+      "hasRole('TECHNICIAN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\reference\\api\\ReferenceController.java": {
+    "base": "/api/v1/reference",
+    "preauthorize": [
+      "isAuthenticated()"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\reports\\api\\PublicReportController.java": {
+    "base": "",
+    "preauthorize": [],
+    "permitAll_count": 1
+  },
+  "server\\src\\main\\java\\com\\truereport\\reports\\api\\WorkshopReportController.java": {
+    "base": "/api/v1/workshop/jobs/{jobId}/report",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\seed\\PlatformSeedController.java": {
+    "base": "/api/v1/platform/seed",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianInspectionController.java": {
+    "base": "/api/v1/technician",
+    "preauthorize": [
+      "hasRole('TECHNICIAN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\technician\\api\\TechnicianNotificationController.java": {
+    "base": "/api/v1/technician/notifications",
+    "preauthorize": [
+      "hasRole('TECHNICIAN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopMasterController.java": {
+    "base": "/api/v1/workshop/master",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\templates\\api\\WorkshopTemplateController.java": {
+    "base": "/api/v1/workshop/templates",
+    "preauthorize": [
+      "hasRole('WORKSHOP_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\templates\\config\\PlatformTemplateController.java": {
+    "base": "/api/v1/platform/master/templates",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\tenancy\\api\\PlatformController.java": {
+    "base": "/api/v1/platform",
+    "preauthorize": [
+      "hasRole('PLATFORM_ADMIN')"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\tenancy\\api\\WorkshopController.java": {
+    "base": "/api/v1",
+    "preauthorize": [
+      "isAuthenticated()"
+    ],
+    "permitAll_count": 0
+  },
+  "server\\src\\main\\java\\com\\truereport\\uimessages\\api\\UiMessageController.java": {
+    "base": "/api/v1/i18n/ui-messages",
+    "preauthorize": [
+      "permitAll()",
+      "permitAll()",
+      "permitAll()",
+      "permitAll()",
+      "permitAll()"
+    ],
+    "permitAll_count": 0
+  }
+}

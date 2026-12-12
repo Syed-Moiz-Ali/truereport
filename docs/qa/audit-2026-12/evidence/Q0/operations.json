@@ -1,0 +1,5341 @@
+[
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/2fa/confirm",
+    "op": "confirm",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/TwoFactorConfirmRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/2fa/enroll",
+    "op": "enroll",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/2fa/recovery-codes",
+    "op": "recoveryCodes",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/2fa/verify",
+    "op": "verifyTwoFactor",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/TwoFactorVerifyRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/change-password",
+    "op": "changePassword",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/ChangePasswordRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "op": "login",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/LoginRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout",
+    "op": "logout",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/logout-all",
+    "op": "logoutAll",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/auth/me",
+    "op": "me_1",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/auth/refresh",
+    "op": "refresh",
+    "tags": [
+      "auth-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/RefreshRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/delivery/webhooks/{provider}",
+    "op": "webhook",
+    "tags": [
+      "delivery-webhook-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "provider",
+        "path",
+        true
+      ],
+      [
+        "X-Delivery-Signature",
+        "header",
+        true
+      ]
+    ],
+    "req": "application/json:{'type': 'string'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/i18n/languages",
+    "op": "languages_2",
+    "tags": [
+      "i-18n-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/i18n/me",
+    "op": "me",
+    "tags": [
+      "i-18n-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/i18n/me",
+    "op": "setMe",
+    "tags": [
+      "i-18n-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/SetLanguageRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/i18n/ui-messages/bundle",
+    "op": "bundle",
+    "tags": [
+      "ui-message-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        false
+      ],
+      [
+        "namespaces",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/i18n/ui-messages/manifest",
+    "op": "manifest",
+    "tags": [
+      "ui-message-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "namespaces",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/i18n/ui-messages/{client}/bundle",
+    "op": "clientBundle",
+    "tags": [
+      "ui-message-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "client",
+        "path",
+        true
+      ],
+      [
+        "lang",
+        "query",
+        false
+      ],
+      [
+        "namespaces",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/i18n/ui-messages/{client}/manifest",
+    "op": "clientManifest",
+    "tags": [
+      "ui-message-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "client",
+        "path",
+        true
+      ],
+      [
+        "namespaces",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/audit-events",
+    "op": "auditEvents",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "action",
+        "query",
+        false
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ],
+      [
+        "actor",
+        "query",
+        false
+      ],
+      [
+        "dateFrom",
+        "query",
+        false
+      ],
+      [
+        "dateTo",
+        "query",
+        false
+      ],
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "sort",
+        "query",
+        false
+      ],
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ],
+      [
+        "limit",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/audit-events/export",
+    "op": "exportAuditEvents",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "format",
+        "query",
+        false
+      ],
+      [
+        "action",
+        "query",
+        false
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ],
+      [
+        "actor",
+        "query",
+        false
+      ],
+      [
+        "dateFrom",
+        "query",
+        false
+      ],
+      [
+        "dateTo",
+        "query",
+        false
+      ],
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "sort",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/config-health",
+    "op": "configHealth",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/config-health/{entityType}",
+    "op": "configHealth_1",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entityType",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/dashboard",
+    "op": "dashboard_1",
+    "tags": [
+      "platform-dashboard-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "days",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/deliveries",
+    "op": "list_9",
+    "tags": [
+      "platform-delivery-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/document-types",
+    "op": "list_6",
+    "tags": [
+      "platform-document-type-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/document-types",
+    "op": "create_6",
+    "tags": [
+      "platform-document-type-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateDocumentTypeRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/document-types/reorder",
+    "op": "reorder",
+    "tags": [
+      "platform-document-type-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/ReorderDocumentTypesRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/document-types/{id}",
+    "op": "update_5",
+    "tags": [
+      "platform-document-type-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/UpdateDocumentTypeRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/document-types/{id}/retire",
+    "op": "retire_4",
+    "tags": [
+      "platform-document-type-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/hierarchy",
+    "op": "hierarchy",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "status",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/content/backfill",
+    "op": "backfill",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/BackfillRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/content/coverage",
+    "op": "coverage_1",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        true
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/content/jobs/failed",
+    "op": "failedJobs",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        true
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ],
+      [
+        "limit",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/content/jobs/retry",
+    "op": "retryFailed",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'type': 'object', 'additionalProperties': {}}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/content/languages",
+    "op": "languages_1",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/content/review",
+    "op": "reviewQueue",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        true
+      ],
+      [
+        "state",
+        "query",
+        false
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ],
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/content/review/approve-selected",
+    "op": "approveSelected",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/ApproveSelectedRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/content/review/bulk-approve",
+    "op": "bulkApprove",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/BulkApproveRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/content/review/summary",
+    "op": "reviewSummary",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        true
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/content/units",
+    "op": "units",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        false
+      ],
+      [
+        "entityType",
+        "query",
+        false
+      ],
+      [
+        "filter",
+        "query",
+        false
+      ],
+      [
+        "query",
+        "query",
+        false
+      ],
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}",
+    "op": "write",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entityType",
+        "path",
+        true
+      ],
+      [
+        "entityId",
+        "path",
+        true
+      ],
+      [
+        "field",
+        "path",
+        true
+      ],
+      [
+        "lang",
+        "query",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TranslationBodyRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}",
+    "op": "delete_1",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entityType",
+        "path",
+        true
+      ],
+      [
+        "entityId",
+        "path",
+        true
+      ],
+      [
+        "field",
+        "path",
+        true
+      ],
+      [
+        "lang",
+        "query",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/review",
+    "op": "review",
+    "tags": [
+      "platform-content-translation-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entityType",
+        "path",
+        true
+      ],
+      [
+        "entityId",
+        "path",
+        true
+      ],
+      [
+        "field",
+        "path",
+        true
+      ],
+      [
+        "lang",
+        "query",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReviewRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/coverage",
+    "op": "coverage",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "language",
+        "query",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/glossary",
+    "op": "list_5",
+    "tags": [
+      "translation-glossary-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "sourceLang",
+        "query",
+        false
+      ],
+      [
+        "targetLang",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/glossary",
+    "op": "create_5",
+    "tags": [
+      "translation-glossary-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/GlossaryRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/i18n/glossary/{id}",
+    "op": "update_4",
+    "tags": [
+      "translation-glossary-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/GlossaryRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/platform/i18n/glossary/{id}",
+    "op": "delete",
+    "tags": [
+      "translation-glossary-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/languages",
+    "op": "languages",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/languages",
+    "op": "createLanguage",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateLanguageRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/languages/catalog",
+    "op": "languageCatalog",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/platform/i18n/languages/{code}",
+    "op": "retireLanguage",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/languages/{code}/apps",
+    "op": "appCoverage",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/languages/{code}/backlog",
+    "op": "backlog",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/i18n/languages/{code}/go-live",
+    "op": "goLive",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/i18n/languages/{code}/readiness",
+    "op": "readiness",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/i18n/translations",
+    "op": "upsertTranslation",
+    "tags": [
+      "platform-language-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/UpsertTranslationRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/categories",
+    "op": "categories",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "lang",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/categories",
+    "op": "createCategory",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CategoryRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/categories/reorder",
+    "op": "reorderCategories",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/ReorderIdsRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/categories/{id}",
+    "op": "updateCategory",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CategoryRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/categories/{id}/retire",
+    "op": "retireCategory",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/dropdowns",
+    "op": "dropdowns",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/dropdowns",
+    "op": "createDropdown",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CatalogItemRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/dropdowns/{id}/values",
+    "op": "addDropdownValue",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CatalogItemRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/equipment",
+    "op": "equipment",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/equipment",
+    "op": "createEquipment",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CatalogItemRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/guide-images",
+    "op": "guideImages",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/guide-images",
+    "op": "uploadGuideImage",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "altEn",
+        "query",
+        false
+      ],
+      [
+        "licenceNote",
+        "query",
+        false
+      ]
+    ],
+    "req": "application/json:{'type': 'object', 'properties': {'file': {'type': 'string', 'format': 'binary'}}, 'required': ['file']}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/guide-images/{id}/content",
+    "op": "guideImageContent",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/guide-images/{id}/retire",
+    "op": "retireGuideImage",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items",
+    "op": "items",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "categoryId",
+        "query",
+        false
+      ],
+      [
+        "status",
+        "query",
+        false
+      ],
+      [
+        "lang",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/items",
+    "op": "createItem",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/ItemCreateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/reorder",
+    "op": "reorderItems",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/ReorderIdsRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}",
+    "op": "item_1",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "lang",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/items/{id}/draft",
+    "op": "createDraft_3",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}/metadata",
+    "op": "metadata",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/{id}/metadata",
+    "op": "updateMetadata",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ItemMetadataRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/items/{id}/retire",
+    "op": "retire_3",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}/versions",
+    "op": "versions",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "lang",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/items/{id}/versions",
+    "op": "createDraft_2",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/config",
+    "op": "config",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/evidence-rules",
+    "op": "evidenceRules",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/evidence-rules",
+    "op": "replaceEvidenceRules",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/EvidenceRulesRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/issue-fields",
+    "op": "issueFields",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/issue-fields",
+    "op": "replaceIssueFields",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/IssueFieldsRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/measurement-bands",
+    "op": "measurementBands",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/measurement-bands",
+    "op": "replaceMeasurementBands",
+    "tags": [
+      "platform-master-config-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/MeasurementBandsRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/publish",
+    "op": "publish_4",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/rules",
+    "op": "updateRules",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RulesRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/translations/{locale}",
+    "op": "updateTranslation",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ],
+      [
+        "locale",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TranslationRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/option-sets",
+    "op": "list_4",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/option-sets",
+    "op": "create_4",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/OptionSetRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/option-sets/{id}",
+    "op": "get",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/option-sets/{id}",
+    "op": "update_3",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/OptionSetRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/option-sets/{id}/retire",
+    "op": "retire_2",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/option-sets/{id}/values",
+    "op": "values",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/option-sets/{id}/values",
+    "op": "addValue",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/OptionValueRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/option-sets/{id}/values/reorder",
+    "op": "reorderValues",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReorderCodesRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/option-sets/{id}/values/{valueId}",
+    "op": "updateValue",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "valueId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/OptionValueUpdateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/option-sets/{id}/values/{valueId}/retire",
+    "op": "retireValue",
+    "tags": [
+      "platform-option-set-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "valueId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RetireOptionValueRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/reasons",
+    "op": "reasons",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/reasons",
+    "op": "createReason",
+    "tags": [
+      "master-content-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CatalogItemRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/templates",
+    "op": "list_3",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "publishedOnly",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/templates",
+    "op": "create_3",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateTemplateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/templates/{id}",
+    "op": "detail",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/templates/{id}",
+    "op": "update_2",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/UpdateTemplateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/templates/{id}/retire",
+    "op": "retire_1",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/templates/{id}/versions",
+    "op": "createDraft_1",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}",
+    "op": "version_1",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/approve",
+    "op": "approve_2",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/categories",
+    "op": "replaceCategories",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TemplateCategoriesRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/items",
+    "op": "replaceItems",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TemplateItemsRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/publish",
+    "op": "publish_3",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/reject",
+    "op": "reject_1",
+    "tags": [
+      "platform-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RejectRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/master/{entityType}/{id}/impact",
+    "op": "impact_1",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entityType",
+        "path",
+        true
+      ],
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/overview",
+    "op": "overview",
+    "tags": [
+      "platform-overview-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/releases",
+    "op": "releases",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/releases",
+    "op": "createRelease",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateReleaseRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/releases/{id}/approve",
+    "op": "approve_1",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TransitionReleaseRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/releases/{id}/deprecate",
+    "op": "deprecate",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TransitionReleaseRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/releases/{id}/publish",
+    "op": "publish_2",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/releases/{id}/submit",
+    "op": "submit",
+    "tags": [
+      "platform-governance-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/seed/default-checklist",
+    "op": "seedDefaultChecklist",
+    "tags": [
+      "platform-seed-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/users",
+    "op": "createUser",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "Idempotency-Key",
+        "header",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateUserRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/users/{userId}/disable",
+    "op": "disable_1",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/AccountActionRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/users/{userId}/password-reset",
+    "op": "resetPassword",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/PasswordResetRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/users/{userId}/reactivate",
+    "op": "reactivate_2",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/AccountActionRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/users/{userId}/transfer",
+    "op": "transfer",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TransferRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "op": "workshops",
+    "tags": [
+      "platform-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/workshops",
+    "op": "create_2",
+    "tags": [
+      "platform-workshop-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/WorkshopCreateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/platform/workshops/{id}",
+    "op": "update_1",
+    "tags": [
+      "platform-workshop-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/WorkshopUpdateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/workshops/{id}/deactivate",
+    "op": "deactivate",
+    "tags": [
+      "platform-workshop-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/WorkshopReasonRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/platform/workshops/{id}/reactivate",
+    "op": "reactivate_1",
+    "tags": [
+      "platform-workshop-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/WorkshopReasonRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/workshops/{workshopId}",
+    "op": "workshop",
+    "tags": [
+      "platform-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "workshopId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/platform/workshops/{workshopId}/hierarchy",
+    "op": "workshopDetail",
+    "tags": [
+      "platform-hierarchy-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "workshopId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reference/dropdowns/{setCode}",
+    "op": "dropdowns_1",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "setCode",
+        "path",
+        true
+      ],
+      [
+        "If-None-Match",
+        "header",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reference/enums/{enumCode}",
+    "op": "enums",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "enumCode",
+        "path",
+        true
+      ],
+      [
+        "includeDraft",
+        "query",
+        false
+      ],
+      [
+        "If-None-Match",
+        "header",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reference/enums/{enumCode}",
+    "op": "createEnum",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "enumCode",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReferenceWriteRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/reference/enums/{enumCode}/reorder",
+    "op": "reorderEnums",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "enumCode",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'type': 'array', 'items': {'$ref': '#/components/schemas/ReorderEntry'}}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/reference/enums/{enumCode}/{code}",
+    "op": "updateEnum",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "enumCode",
+        "path",
+        true
+      ],
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReferenceWriteRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reference/enums/{enumCode}/{code}/publish",
+    "op": "publishEnum",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "enumCode",
+        "path",
+        true
+      ],
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reference/enums/{enumCode}/{code}/retire",
+    "op": "retireEnum",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "enumCode",
+        "path",
+        true
+      ],
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reference/statuses/{statusType}",
+    "op": "statuses",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "statusType",
+        "path",
+        true
+      ],
+      [
+        "includeDraft",
+        "query",
+        false
+      ],
+      [
+        "If-None-Match",
+        "header",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reference/statuses/{statusType}",
+    "op": "createStatus",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "statusType",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReferenceWriteRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/reference/statuses/{statusType}/reorder",
+    "op": "reorderStatuses",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "statusType",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'type': 'array', 'items': {'$ref': '#/components/schemas/ReorderEntry'}}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/reference/statuses/{statusType}/{code}",
+    "op": "updateStatus",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "statusType",
+        "path",
+        true
+      ],
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReferenceWriteRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reference/statuses/{statusType}/{code}/publish",
+    "op": "publishStatus",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "statusType",
+        "path",
+        true
+      ],
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/reference/statuses/{statusType}/{code}/retire",
+    "op": "retireStatus",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "statusType",
+        "path",
+        true
+      ],
+      [
+        "code",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reference/transitions/{entity}",
+    "op": "transitions",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entity",
+        "path",
+        true
+      ],
+      [
+        "If-None-Match",
+        "header",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/reference/transitions/{entity}",
+    "op": "replaceTransitions",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "entity",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'type': 'array', 'items': {'$ref': '#/components/schemas/TransitionEntry'}}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/reference/{domain}/{key}/impact",
+    "op": "impact",
+    "tags": [
+      "reference-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "domain",
+        "path",
+        true
+      ],
+      [
+        "key",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs",
+    "op": "jobs",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ],
+      [
+        "status",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}",
+    "op": "job_1",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/accept",
+    "op": "acceptAssignment",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/AssignmentDecisionRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/checklist",
+    "op": "checklist_1",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/complete",
+    "op": "complete_1",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        false
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CompleteRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/decline",
+    "op": "declineAssignment",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/AssignmentDecisionRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}",
+    "op": "assess",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        false
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/AssessmentRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence",
+    "op": "evidence",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/init",
+    "op": "initEvidence",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/EvidenceInitRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}",
+    "op": "deleteEvidence",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ],
+      [
+        "evidenceId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/complete",
+    "op": "completeEvidence",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ],
+      [
+        "evidenceId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/EvidenceCompleteRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content",
+    "op": "evidenceContent",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ],
+      [
+        "evidenceId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content",
+    "op": "uploadEvidence",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ],
+      [
+        "evidenceId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/octet-stream:{'type': 'string', 'format': 'byte'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/review",
+    "op": "review_2",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/signature",
+    "op": "signature",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        false
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/SignatureRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/summary",
+    "op": "summary",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/sync",
+    "op": "sync",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/SyncRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/sync/conflicts",
+    "op": "syncConflicts",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}",
+    "op": "syncConflict",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve",
+    "op": "resolveConflict",
+    "tags": [
+      "technician-inspection-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "itemCode",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ResolveConflictRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "op": "get_1",
+    "tags": [
+      "vehicle-photo-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "op": "init",
+    "tags": [
+      "vehicle-photo-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/VehiclePhotoInitRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+    "op": "delete_2",
+    "tags": [
+      "vehicle-photo-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/content",
+    "op": "content",
+    "tags": [
+      "vehicle-photo-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/complete",
+    "op": "complete",
+    "tags": [
+      "vehicle-photo-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ],
+      [
+        "photoId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/content",
+    "op": "upload",
+    "tags": [
+      "vehicle-photo-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ],
+      [
+        "photoId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/octet-stream:{'type': 'string', 'format': 'byte'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/notifications",
+    "op": "list_8",
+    "tags": [
+      "technician-notification-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "unreadOnly",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/technician/notifications/paged",
+    "op": "listPaged",
+    "tags": [
+      "technician-notification-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "unreadOnly",
+        "query",
+        false
+      ],
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/technician/notifications/{id}/read",
+    "op": "read",
+    "tags": [
+      "technician-notification-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/dashboard",
+    "op": "dashboard",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "days",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/delivery-channels",
+    "op": "channels",
+    "tags": [
+      "delivery-channels-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs",
+    "op": "list_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ],
+      [
+        "status",
+        "query",
+        false
+      ],
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "from",
+        "query",
+        false
+      ],
+      [
+        "to",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs",
+    "op": "create_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "Idempotency-Key",
+        "header",
+        false
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/counts",
+    "op": "counts_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}",
+    "op": "job",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/workshop/jobs/{id}",
+    "op": "update",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/UpdateJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/workshop/jobs/{id}",
+    "op": "patch",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/PatchJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/acknowledge",
+    "op": "acknowledge",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RejectJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/approve",
+    "op": "approve",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        false
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ApproveJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/assign",
+    "op": "assign",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/AssignTechnicianRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/assignments",
+    "op": "assignments_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/cancel",
+    "op": "cancel",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CancelJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/close",
+    "op": "close",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RejectJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/workshop/jobs/{id}/consent",
+    "op": "consent",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/JobConsentRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/documents",
+    "op": "documents",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/documents/{documentId}/content",
+    "op": "documentContent",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "documentId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/documents/{type}/retry",
+    "op": "retryDocument",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "type",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/evidence/{evidenceId}/content",
+    "op": "reviewEvidenceContent",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "evidenceId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/history",
+    "op": "history",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "page",
+        "query",
+        false
+      ],
+      [
+        "size",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/public-link",
+    "op": "publicLink",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/publish",
+    "op": "publish_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        false
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/PublishJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/publish-checklist",
+    "op": "checklist",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/qr",
+    "op": "qr",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/reject",
+    "op": "reject",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RejectJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/reopen",
+    "op": "reopen",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RejectJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/reschedule",
+    "op": "reschedule",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RescheduleJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/review",
+    "op": "review_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/revoke",
+    "op": "revoke_1",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReasonRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/rotate-token",
+    "op": "rotateToken",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/signature/content",
+    "op": "reviewSignatureContent",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{id}/submissions",
+    "op": "submissions",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/unassign",
+    "op": "unassign",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/UnassignJobRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{id}/unpublish",
+    "op": "unpublish",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/ReasonRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{jobId}/deliveries",
+    "op": "list_2",
+    "tags": [
+      "workshop-delivery-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{jobId}/deliveries",
+    "op": "send",
+    "tags": [
+      "workshop-delivery-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/SendDeliveryRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{jobId}/deliveries/{deliveryId}/retry",
+    "op": "retry_1",
+    "tags": [
+      "workshop-delivery-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ],
+      [
+        "deliveryId",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{jobId}/report",
+    "op": "get_2",
+    "tags": [
+      "workshop-report-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/link",
+    "op": "activate",
+    "tags": [
+      "workshop-report-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/link/revoke",
+    "op": "revoke",
+    "tags": [
+      "workshop-report-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/RevokeLinkRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/pdf",
+    "op": "pdf",
+    "tags": [
+      "workshop-report-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/pdf-download",
+    "op": "pdfDownload",
+    "tags": [
+      "workshop-report-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/PdfDownloadRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/{jobId}/report/retry",
+    "op": "retry",
+    "tags": [
+      "workshop-report-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "jobId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/legacy/jobs",
+    "op": "list_7",
+    "tags": [
+      "workshop-job-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "status",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/legacy/jobs/counts",
+    "op": "counts",
+    "tags": [
+      "workshop-job-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/legacy/jobs/{id}/assignments",
+    "op": "assignments",
+    "tags": [
+      "workshop-job-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/master/categories",
+    "op": "categories_1",
+    "tags": [
+      "workshop-master-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/master/items",
+    "op": "items_1",
+    "tags": [
+      "workshop-master-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "search",
+        "query",
+        false
+      ],
+      [
+        "categoryId",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/master/items/{versionId}",
+    "op": "item",
+    "tags": [
+      "workshop-master-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/notifications",
+    "op": "notifications",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "unreadOnly",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/notifications/{id}/read",
+    "op": "markRead",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/staff",
+    "op": "staff",
+    "tags": [
+      "staff-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/technicians",
+    "op": "createTechnician",
+    "tags": [
+      "staff-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "Idempotency-Key",
+        "header",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/CreateTechnicianRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/technicians/{userId}/disable",
+    "op": "disable",
+    "tags": [
+      "staff-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/StaffStatusRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/technicians/{userId}/password-reset",
+    "op": "resetTechnicianPassword",
+    "tags": [
+      "staff-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ],
+      [
+        "Idempotency-Key",
+        "header",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/PasswordResetRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/technicians/{userId}/reactivate",
+    "op": "reactivate",
+    "tags": [
+      "staff-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "userId",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/StaffStatusRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/template-versions/available",
+    "op": "availableTemplates",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/template-versions/{versionId}",
+    "op": "templateVersion",
+    "tags": [
+      "workshop-job-admin-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/templates",
+    "op": "list",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "includePlatform",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/templates",
+    "op": "create",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "application/json:{'$ref': '#/components/schemas/TemplateCreateRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/templates/versions",
+    "op": "publishedVersions",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/templates/{id}",
+    "op": "detail_1",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/templates/{id}/clone",
+    "op": "cloneTemplate",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/workshop/templates/{id}/draft",
+    "op": "saveDraft",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "application/json:{'$ref': '#/components/schemas/TemplateDraftRequest'}",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/templates/{id}/draft",
+    "op": "createDraft",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/templates/{id}/preview",
+    "op": "preview",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "query",
+        false
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/templates/{id}/publish",
+    "op": "publish",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/workshop/templates/{id}/retire",
+    "op": "retire",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/templates/{id}/versions",
+    "op": "versions_1",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshop/templates/{id}/versions/{versionId}",
+    "op": "version",
+    "tags": [
+      "workshop-template-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "id",
+        "path",
+        true
+      ],
+      [
+        "versionId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/workshops/{workshopId}",
+    "op": "getWorkshop",
+    "tags": [
+      "workshop-controller"
+    ],
+    "security": null,
+    "params": [
+      [
+        "workshopId",
+        "path",
+        true
+      ]
+    ],
+    "req": "",
+    "codes": [
+      "200"
+    ]
+  }
+]

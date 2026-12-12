@@ -1,0 +1,10 @@
+{
+  "counts": {
+    "stack_trace_like": 0,
+    "sql_like": 6,
+    "password_like": 0,
+    "jwt_like": 0,
+    "public_token_like": 1
+  },
+  "examples": []
+}
