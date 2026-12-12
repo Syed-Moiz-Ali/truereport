@@ -1,6 +1,7 @@
 package com.truereport.technician;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.truereport.support.TestCredentials;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.jobs.PlatformJobStore;
 import org.junit.jupiter.api.AfterEach;
@@ -102,7 +103,7 @@ class TechnicianNotificationPagedTest {
 
     @Test
     void notificationsPagedEnvelopeAndFlatBackwardsCompat() {
-        String platTok = login("platform@truereport.test", "Truereport#Local123");
+        String platTok = login("platform@truereport.test", TestCredentials.devSeedPassword());
         String workshopId = null;
         for (JsonNode w : get("/api/v1/platform/workshops", platTok)) {
             if ("Workshop B".equals(w.get("name").asText())) {
