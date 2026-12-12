@@ -188,7 +188,6 @@ const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
     'page.profile.administration',
     'page.profile.passwordMasked',
     'reference.toneDanger',
-    'reference.transitionsTitle',
     'templateVersionsMany',
     'templateVersionsOne',
     'workshopsColContact',

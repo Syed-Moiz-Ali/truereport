@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../components/platform_shell_sheets.dart';
-import '../../platform_features.dart';
 import '../../platform_providers.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
@@ -714,7 +713,6 @@ class _AdministrationCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
-    final workflowEditing = ref.watch(workflowEditingEnabledProvider);
     final languages = ref.watch(platformLanguagesProvider);
     final audit = ref.watch(auditEventsProvider);
     final health = ref.watch(configHealthProvider);
@@ -848,16 +846,6 @@ class _AdministrationCard extends ConsumerWidget {
             orElse: () => -1,
           ),
         ),
-        if (workflowEditing) ...[
-          _hairline,
-          _NavRow(
-            navKey: const Key('profile-nav-transitions'),
-            icon: Icons.swap_horiz_rounded,
-            title: strings(PlatformAdminKeys.referenceTransitionsTitle),
-            route: '/configuration/transitions',
-            onNavigate: onNavigate,
-          ),
-        ],
       ],
     );
   }

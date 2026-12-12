@@ -15,7 +15,6 @@ import 'features/master_library/item_edit_page.dart';
 import 'features/master_library/master_library_screen.dart';
 import 'features/master_library/categories_screen.dart';
 import 'features/master_library/option_sets_page.dart';
-import 'features/reference/reference_transitions_screen.dart';
 import 'features/governance/config_health_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/templates/template_builder_page.dart';
@@ -23,7 +22,6 @@ import 'features/templates/templates_page.dart';
 import 'features/workshops/workshop_record_page.dart';
 import 'features/workshops/workshops_screen.dart';
 import 'features/workshops/workshop_form.dart';
-import 'platform_features.dart';
 
 /// Notifies GoRouter to re-run `redirect` when auth state changes.
 class _AuthRefresh extends ChangeNotifier {
@@ -85,9 +83,8 @@ List<RouteBase> _buildRoutes() {
         ),
         GoRoute(
           path: ':id/edit',
-          builder: (context, state) => WorkshopFormPage(
-            workshopId: state.pathParameters['id'],
-          ),
+          builder: (context, state) =>
+              WorkshopFormPage(workshopId: state.pathParameters['id']),
         ),
         GoRoute(
           path: ':id',
@@ -171,10 +168,8 @@ List<RouteBase> _buildRoutes() {
       path: '/configuration/dropdowns',
       redirect: (context, state) => configurationOptionSetsRedirect(state.uri),
     ),
-    GoRoute(
-      path: '/configuration/transitions',
-      builder: (context, state) => const ReferenceTransitionsScreen(),
-    ),
+    // Removed in TRAN.1: redirect (not 404) so old bookmarks land on Profile.
+    GoRoute(path: '/configuration/transitions', redirect: (_, _) => '/profile'),
     GoRoute(
       path: '/configuration/translations',
       builder: (context, state) => TranslationReviewPage(
@@ -191,10 +186,7 @@ List<RouteBase> _buildRoutes() {
       path: '/reports/document-types',
       builder: (context, state) => const DocumentTypesPage(),
     ),
-    GoRoute(
-      path: '/profile',
-      builder: (context, state) => const ProfilePage(),
-    ),
+    GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
     GoRoute(
       path: '/profile/languages',
       builder: (context, state) => const LanguagesPage(),
@@ -277,13 +269,6 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
       }
       if (location == '/signin') {
         return '/dashboard';
-      }
-      // Expert workflow editing is hidden unless the build enables it. The
-      // route is redirected rather than deleted so enabling the flag restores
-      // the screen without any other change.
-      if (location == '/configuration/transitions' &&
-          !ref.read(workflowEditingEnabledProvider)) {
-        return '/profile';
       }
       return null;
     },

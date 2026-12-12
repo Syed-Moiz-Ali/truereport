@@ -2723,9 +2723,6 @@ abstract final class PlatformAdminKeys {
     'queue.selectedCount',
   );
   static const queueTotal = UiMessageKey.platformAdmin('queue.total');
-  static const referenceAddEdge = UiMessageKey.platformAdmin(
-    'reference.addEdge',
-  );
   static const referenceCodeHelper = UiMessageKey.platformAdmin(
     'reference.codeHelper',
   );
@@ -2750,9 +2747,6 @@ abstract final class PlatformAdminKeys {
   );
   static const referenceDraftGroupTitle = UiMessageKey.platformAdmin(
     'reference.draftGroupTitle',
-  );
-  static const referenceEdgeCount = UiMessageKey.platformAdmin(
-    'reference.edgeCount',
   );
   static const referenceEditEnumTitle = UiMessageKey.platformAdmin(
     'reference.editEnumTitle',
@@ -2789,9 +2783,6 @@ abstract final class PlatformAdminKeys {
   );
   static const referenceErrorTransitionInvalid = UiMessageKey.platformAdmin(
     'reference.errorTransitionInvalid',
-  );
-  static const referenceFromLabel = UiMessageKey.platformAdmin(
-    'reference.fromLabel',
   );
   static const referenceImpactClean = UiMessageKey.platformAdmin(
     'reference.impactClean',
@@ -2838,9 +2829,6 @@ abstract final class PlatformAdminKeys {
   static const referenceRecordSummary = UiMessageKey.platformAdmin(
     'reference.recordSummary',
   );
-  static const referenceRemoveEdge = UiMessageKey.platformAdmin(
-    'reference.removeEdge',
-  );
   static const referenceReordered = UiMessageKey.platformAdmin(
     'reference.reordered',
   );
@@ -2848,15 +2836,9 @@ abstract final class PlatformAdminKeys {
   static const referenceRetired = UiMessageKey.platformAdmin(
     'reference.retired',
   );
-  static const referenceSaveTransitions = UiMessageKey.platformAdmin(
-    'reference.saveTransitions',
-  );
   static const referenceSaved = UiMessageKey.platformAdmin('reference.saved');
   static const referenceSelectableHelper = UiMessageKey.platformAdmin(
     'reference.selectableHelper',
-  );
-  static const referenceToLabel = UiMessageKey.platformAdmin(
-    'reference.toLabel',
   );
   static const referenceToneDanger = UiMessageKey.platformAdmin(
     'reference.toneDanger',
@@ -2872,27 +2854,6 @@ abstract final class PlatformAdminKeys {
   );
   static const referenceToneWarning = UiMessageKey.platformAdmin(
     'reference.toneWarning',
-  );
-  static const referenceTransitionRoleHelper = UiMessageKey.platformAdmin(
-    'reference.transitionRoleHelper',
-  );
-  static const referenceTransitionSaved = UiMessageKey.platformAdmin(
-    'reference.transitionSaved',
-  );
-  static const referenceTransitionsEmpty = UiMessageKey.platformAdmin(
-    'reference.transitionsEmpty',
-  );
-  static const referenceTransitionsLoadError = UiMessageKey.platformAdmin(
-    'reference.transitionsLoadError',
-  );
-  static const referenceTransitionsSubtitle = UiMessageKey.platformAdmin(
-    'reference.transitionsSubtitle',
-  );
-  static const referenceTransitionsTitle = UiMessageKey.platformAdmin(
-    'reference.transitionsTitle',
-  );
-  static const referenceUnsavedChanges = UiMessageKey.platformAdmin(
-    'reference.unsavedChanges',
   );
   static const referenceValueParentLabel = UiMessageKey.platformAdmin(
     'reference.valueParentLabel',

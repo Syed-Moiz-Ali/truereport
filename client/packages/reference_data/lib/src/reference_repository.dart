@@ -72,14 +72,6 @@ class ReferenceRepository {
     );
   }
 
-  Future<List<ReferenceTransition>> transitionRules(String entity) {
-    return _cached<List<ReferenceTransition>>(
-      'transitionRules:$entity',
-      '$_transitionsPath/$entity',
-      parseTransitions,
-    );
-  }
-
   Future<T> _cached<T>(
     String key,
     String path,

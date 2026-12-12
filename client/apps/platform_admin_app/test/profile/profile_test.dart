@@ -8,7 +8,6 @@ import 'package:platform_admin_app/src/features/profile/profile_page.dart';
 import 'package:platform_admin_app/src/platform_catalogue_models.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
-import 'package:platform_admin_app/src/platform_features.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
@@ -66,7 +65,6 @@ final Map<String, String> w8aTestMessages = <String, String>{
   'settings.maintenance.body': 'Load or reset the default checklist seed data. Report history is not affected.',
   'tab.checklist.optionSets': 'Option sets',
   'page.health.title': 'Configuration health',
-  'reference.transitionsTitle': 'Transitions',
   'button.seed.loadDefault': 'Load default checklist',
   'dialog.seed.confirm':
       'Load the default checklist now? Existing records are kept and skipped.',
@@ -126,7 +124,6 @@ List<Override> w8aOverrides({
   Future<List<PlatformLanguage>>? languagesFuture,
   List<PlatformAuditEvent>? auditEvents,
   ConfigHealth? health,
-  bool workflowEditing = false,
   List<Override> extra = const <Override>[],
 }) {
   return platformBaseOverrides(
@@ -148,7 +145,6 @@ List<Override> w8aOverrides({
       configHealthProvider.overrideWith(
         (ref) async => health ?? _healthyFixture,
       ),
-      workflowEditingEnabledProvider.overrideWithValue(workflowEditing),
       ...extra,
     ],
   );
@@ -166,7 +162,6 @@ Future<void> _pumpProfile(
   Future<List<PlatformLanguage>>? languagesFuture,
   List<PlatformAuditEvent>? auditEvents,
   ConfigHealth? health,
-  bool workflowEditing = false,
   List<Override> extra = const <Override>[],
 }) {
   return pumpShot(
@@ -183,7 +178,6 @@ Future<void> _pumpProfile(
       languagesFuture: languagesFuture,
       auditEvents: auditEvents,
       health: health,
-      workflowEditing: workflowEditing,
       extra: extra,
     ),
     child: const ProfilePage(),
@@ -347,11 +341,10 @@ void main() {
           },
         ],
       });
-      await _pumpProfile(tester, health: unhealthy, workflowEditing: true);
+      await _pumpProfile(tester, health: unhealthy);
 
       expect(find.text('1 issue'), findsOneWidget);
       expect(find.text('Broken thing'), findsOneWidget);
-      expect(find.text('Transitions'), findsOneWidget);
     },
   );
 

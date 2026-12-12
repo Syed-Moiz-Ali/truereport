@@ -2,7 +2,6 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models.dart';
-import 'reference_admin_api.dart';
 import 'reference_repository.dart';
 import 'reference_store.dart';
 
@@ -71,11 +70,6 @@ final adminEnumsProvider = FutureProvider.family<List<ReferenceRecord>, String>(
   },
 );
 
-final transitionRulesProvider =
-    FutureProvider.family<List<ReferenceTransition>, String>((ref, entity) {
-      return ref.watch(referenceRepositoryProvider).transitionRules(entity);
-    });
-
-final referenceAdminProvider = Provider<ReferenceAdminActions>((ref) {
-  return ReferenceAdminApi(ref.watch(referenceApiProvider));
-});
+// Transition-rules fetching/editing providers were removed in TRAN.1
+// with their only consumer screen. The server transition table and
+// endpoints remain deliberately unexposed.

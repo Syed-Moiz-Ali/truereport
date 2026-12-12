@@ -37,7 +37,7 @@ All 18 active routes (plus `/configuration/transitions` redirect and 404) are ve
 | `/profile` | `PlatformProfileScreen` | `profile_390.png`, `profile_1440.png` | Uses `settings_tokens.dart` (`Deck*`) |
 | `/profile/languages` | `LanguagesScreen` | `languages_390.png`, `languages_1440.png` | |
 | `/audit-log` | `AuditLogScreen` | `audit_log_390.png`, `audit_log_1440.png` | |
-| `/configuration/transitions` | `ReferenceTransitionsScreen` | — | Redirects to `/profile` when `workflowEditingEnabledProvider` is `false` |
+| `/configuration/transitions` | — (removed) | — | Removed (redirect to `/profile`) |
 | `*` (unknown) | `_PlatformNotFoundPage` | — | Explicit 404 with Back to dashboard |
 
 ## 3. Token Systems & Duplicated Tint Values
@@ -90,4 +90,4 @@ Post-W0 active `lib/` total is **86** across **15** files, locked by `test/hygie
 - **Deleted** `lib/preview/dashboard_directions_preview.dart` (2,565 lines, 0 references).
 - **Deleted** unused static `platformRouter` from `lib/src/platform_router.dart` (0 references; kept `_PlatformNotFoundPage` used by `platformRouterProvider`).
 - **Date formatting** in `lib/main.dart`: initialized `es` and `fr` alongside `en` and `ar`.
-- **W8 decision note (`ReferenceTransitionsScreen` / `workflowEditingEnabledProvider`)**: kept untouched in W0; in **W8** decide whether to rebuild and expose workflow transitions editing or delete both the screen and feature flag.
+- **W8 decision note (`ReferenceTransitionsScreen` / `workflowEditingEnabledProvider`)**: kept untouched in W0; in **W8** decide whether to rebuild and expose workflow transitions editing or delete both the screen and feature flag. **TRAN.1 decision (2026-12): deleted** — screen, flag and route removed (route redirects to `/profile`); the server `status_transition` table/endpoints remain deliberately unexposed because no service consumes them. Re-introducing requires wiring enforcement first.

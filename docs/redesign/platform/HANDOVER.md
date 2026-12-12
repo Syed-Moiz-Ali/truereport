@@ -198,9 +198,11 @@ did not inspect.
   data with enough volume to matter.
 - **Glossary endpoint unused.** The backend glossary endpoint has no UI;
   nothing in the app calls it. Deliberately parked.
-- **Transitions parked.** `ReferenceTransitionsScreen` exists and is routed,
-  but the reference-transitions feature is parked pending a product decision;
-  its legacy admin screens/dialogs/form were removed as dead code in W9.
+- **Transition editing removed.** The `status_transition` table and
+  `PUT /reference/transitions` endpoints remain server-side but are
+  deliberately unexposed; no client or service consumes them (verified),
+  so runtime transition editing would change no behaviour. Re-introducing
+  it requires wiring enforcement first.
 - **No dark mode, by design.** Control Room is a light-only language; there
   is no dark theme to restore.
 - **Native Arabic review deferred.** AR strings shipped from COPY were

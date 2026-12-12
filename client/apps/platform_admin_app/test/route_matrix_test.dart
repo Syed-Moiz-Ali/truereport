@@ -116,7 +116,7 @@ void main() {
       );
     }
 
-    // Hidden transitions route redirects to /profile when workflowEditingEnabled is false.
+    // Removed transitions route redirects to /profile (old-bookmark redirect).
     router.go('/configuration/transitions');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

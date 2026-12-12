@@ -306,17 +306,12 @@
 | `field.email` | `Email` | `البريد الإلكتروني` | `Correo electrónico` | `Courriel` |
 | `reference.impactConfirm` | `Retire {code}?` | `تقاعد {code}؟` | `¿Retire {code}?` | `Retraite {code}?` |
 | `reference.valueParentLabel` | `in {parent}` | `في {parent}` | `en {parent}` | `dans {parent}` |
-| `reference.edgeCount` | `Edges: {count}` | `الحواف: {count}` | `Bordes: {count}` | `Bords: {count}` |
-| `reference.fromLabel` | `From code` | `من الرمز` | `De código` | `Code de départ` |
 | `reference.positionLabel` | `Position {index} of {total}` | `{index} of {total}` | `Posición {index} de {total}` | `Position {index} sur {total}` |
 | `reference.publish` | `Publish` | `النشر` | `Publicar` | `Publier` |
 | `reference.retire` | `Retire` | `التقاعد` | `Retirar` | `Retraite` |
-| `reference.toLabel` | `To code` | `إلى الرمز` | `Para código` | `Code d'arrivée` |
 | `reference.toneDanger` | `Danger` | `خطر` | `Peligro` | `Danger` |
 | `reference.toneInfo` | `Info` | `المعلومات` | `Info` | `Informations` |
 | `reference.toneNeutral` | `Neutral` | `المحايدة` | `Neutral` | `Neutre` |
-| `reference.transitionsTitle` | `Transitions` | `الانتقال` | `Transiciones` | `Transitions` |
-| `reference.unsavedChanges` | `{count} unsaved changes` | `{count} تغييرات غير محفوظة` | `{count} cambios sin salvar` | `{count} changements non enregistrés` |
 | `settings.audit.eventsCountCapped` | `{count}+ audit events` | `{count}+ أحداث مراجعة الحسابات` | `Eventos de auditoría {count}+` | `{count}+ événements de vérification` |
 | `addStaff.role.adminDescription` | `Workshop Admins manage staff, templates, and workshop settings.` | `وتدير إدارة حلقات العمل الموظفين والنماذج وأماكن العمل.` | `Los administradores del taller gestionan el personal, las plantillas y los ajustes del taller.` | `Les administrateurs des ateliers gèrent le personnel, les modèles et les paramètres des ateliers.` |
 | `audit.action.documentTypeCreated` | `Document type created` | `نوع الوثيقة المنشأ` | `Tipo de documento creado` | `Type de document créé` |

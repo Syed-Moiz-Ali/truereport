@@ -266,42 +266,6 @@ String encodeCacheEntry(String? etag, Object? data) =>
   }
 }
 
-/// One edge in the transition table.
-class ReferenceTransition {
-  const ReferenceTransition({
-    required this.fromCode,
-    required this.toCode,
-    required this.role,
-    this.guard = const <String, Object?>{},
-    this.version = 0,
-  });
-
-  final String fromCode;
-  final String toCode;
-  final String role;
-  final Map<String, Object?> guard;
-  final int version;
-
-  factory ReferenceTransition.fromJson(Map<String, dynamic> json) {
-    return ReferenceTransition(
-      fromCode: _string(json['fromCode']),
-      toCode: _string(json['toCode']),
-      role: _string(json['role']),
-      guard: json['guard'] is Map
-          ? Map<String, Object?>.from(json['guard'] as Map)
-          : const <String, Object?>{},
-      version: _int(json['version']),
-    );
-  }
-
-  Map<String, dynamic> toJson() => <String, dynamic>{
-    'fromCode': fromCode,
-    'toCode': toCode,
-    'role': role,
-    'guard': guard,
-  };
-}
-
 /// In-use counts returned by `/{domain}/{key}/impact`.
 class ReferenceImpact {
   const ReferenceImpact({
@@ -360,19 +324,4 @@ class ReferenceWrite {
     'visibleFor': visibleFor,
     'allowedNext': allowedNext,
   };
-}
-
-/// Parses transition rules from `/reference/transitions/{entity}`.
-List<ReferenceTransition> parseTransitions(Object? data) {
-  final list = _listPayload(data);
-  final result = <ReferenceTransition>[];
-  for (final item in list) {
-    if (item is Map) {
-      final transition = ReferenceTransition.fromJson(asMap(item));
-      if (transition.fromCode.isNotEmpty && transition.toCode.isNotEmpty) {
-        result.add(transition);
-      }
-    }
-  }
-  return result;
 }
