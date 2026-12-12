@@ -1,7 +1,9 @@
 import json, urllib.request, urllib.error, os, re, time
 
 BASE = "http://127.0.0.1:8080"
-PW = "Truereport#Local123"
+PW = os.environ.get(
+    "AUDIT_QA_PASSWORD", ""
+)  # set locally; never commit credential values
 ROOT = r"E:\syed_moiz_ali\bitlogix\truereport"
 OUT = os.path.join(ROOT, "docs/qa/audit-2026-12")
 EV = os.path.join(OUT, "evidence")

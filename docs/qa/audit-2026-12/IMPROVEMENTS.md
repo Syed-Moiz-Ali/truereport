@@ -264,3 +264,48 @@ Priority: P0 = before release, P1 = next sprint, P2 = backlog. Effort S/M/L.
 - **Today:** QA creates real objects that cleanup must chase (undeletable category, jobs with no delete, 11.5k backfill jobs from one empty POST).
 - **Improvement:** QA namespace conventions already used (`AUDIT-`/`E2E-` prefixes) plus: soft-delete/retire in bulk for test tenants, backfill scope guardrails (IMP-14), and a nightly purge job for objects older than X with the prefix.
 - **Enterprise look/use:** QA runs against a disposable tenant/database refreshed nightly; findings reference stable seeded IDs instead of accumulated debris. (Supports Q7 replay work: scratch-DB replay needs a privileged — but throwaway — database grant in CI.)
+
+---
+
+## 9. API & UI gap register (added on request — every known gap, module × file)
+
+### API gaps
+
+| # | Module | File(s) | Gap | Impact | Fix (see IMP) |
+|---|---|---|---|---|---|
+| GAP-A1 | Reports/public | `server/.../reports/api/PublicReportController.java` | `/r/*` public endpoints (page/pdf/photo/video/vehicle-photo) absent from OpenAPI (252 documented vs 259 code routes) | Clients/integrators cannot discover the customer surface | IMP-32 |
+| GAP-A2 | All APIs | springdoc config + every controller | All 252 ops declare only 200/204; no 401/403/404/409/422 documented; no per-op security (global bearer only) | Error handling must be reverse-engineered; permitAll endpoints indistinguishable | IMP-32 |
+| GAP-A3 | Translations | `localization/api/PlatformContentTranslationController.java` | No per-item/per-entity generate endpoint (bulk backfill + UI Generate-50 only); empty-body backfill defaults to ALL languages/types → 11,551 jobs (A-FF-03) | Cannot regenerate one string safely; mass-enqueue footgun | IMP-14 |
+| GAP-A4 | Translations | `ContentTranslationService` write/review | Create-time translations dropped beyond EN (D-FF-05) | Authors must redo work in desk | IMP-04 |
+| GAP-A5 | Identity | `identity/HierarchyService.java` (WorkshopRole enum), `PlatformHierarchyController.java` | No way to create a second PLATFORM_ADMIN (role rejected) → maker-checker approval dead-end (D-FF-02) | Platform template publishing impossible single-admin | IMP-09 |
+| GAP-A6 | Identity/workshops | `tenancy/api/PlatformController.java` deactivate | Empty reason accepted; disabled-workshop admin sign-in still succeeds (A-FF-05/D-FF-01) | Deactivation does not mean locked out | IMP-01 |
+| GAP-A7 | Jobs | `jobs/api/WorkshopJobAdminController.java` | No job delete (only cancel/close lifecycle); no bulk job actions | Test/erroneous jobs accumulate forever | IMP-40 (test tenants) + backlog: bulk cancel with reason |
+| GAP-A8 | Notifications | workshop/tech notification controllers | No mark-all endpoint (per-id read only) | UI cannot offer inbox-zero actions | IMP-23 |
+| GAP-A9 | Reference/i18n | `reference/api/ReferenceController.java`, `localization/api/I18nController.java` | Unknown code/entity handling inconsistent: 200-zero-filled vs 422 vs 404 by family (A-FF-06) | Clients cannot rely on 404 semantics | Standardise (S) |
+| GAP-A10 | Lists/pagination | items list, notifications/paged | Items list unpaginated (78 KB full payload); paged endpoint accepts page=-1/size=101 (A-FF-07) | Payload grows unbounded; bounds unenforced in places | IMP-34 |
+| GAP-A11 | Idempotency | mutating controllers (127 ops) | Idempotency-Key only on 12 ops; double-submit safety uneven | Duplicate creates on retry/double-click possible outside covered paths | IMP-34 |
+| GAP-A12 | Governance | `governance/PlatformGovernanceController.java` | Config health never flags dangling references after retire (E20/Q7) | Broken refs invisible to ops | IMP-17 |
+| GAP-A13 | Audit | `identity/api/PlatformHierarchyController.java` (audit-events) | Search by job reference misses assessment/sign/publish events (UUID-only metadata, D-FF-08); actor filter needs userId not email | Compliance searches silently incomplete | IMP-16 |
+| GAP-A14 | Evidence rules | `technician/TechnicianInspectionService.java` `requirements()` | Published minVideos ignored (hardcoded ≥1, D-FF-03) | Platform cannot configure photo-only items | IMP-26 |
+| GAP-A15 | Sync | `technician/TechnicianInspectionService.java` sync path | Stale-baseVersion mutations applied, no conflict recorded (D-FF-11; DB conflicts=0) | Silent last-write-wins data loss risk offline | IMP-25 |
+| GAP-A16 | Errors | `masterdata/api/*` guide-images | Malformed create → 500 Spring-default envelope (A-FF-04) | Inconsistent client error handling | IMP-33 |
+| GAP-A17 | Documents | `documents/PlatformDocumentTypeController.java` | No auto-code (422 CODE_REQUIRED, D-FF-09); retired type still listed on old job documents | Authoring friction; retire semantics confusing | IMP-12 |
+| GAP-A18 | Master data | `masterdata/MasterContentService.java` retireCategory | Category undeletable after items retired (count includes retired, D-FF-10) | Taxonomy cleanup impossible | IMP-06 |
+
+### UI gaps
+
+| # | Module | File(s) | Gap | Impact | Fix (see IMP) |
+|---|---|---|---|---|---|
+| GAP-U1 | Platform items | `features/master_library/master_library_screen.dart` | Three duplicate “In review” chips (1440+390) | Filter confusion | IMP-08 |
+| GAP-U2 | Platform dashboard | `features/dashboard/*` | Flow totals contradict breakdown (0 +37, D-A2 family re-verified); header counts ambiguous | Numbers not trusted in exec reviews | IMP-18 |
+| GAP-U3 | Platform (all lists) | list screens + providers | API-down/abort → skeleton forever, no error/retry (D-34 family, reproduced on platform Workshops Q3) | Users cannot distinguish loading vs dead backend | Error-state pattern (see IMP-17/21): skeleton → timeout → error card with Retry |
+| GAP-U4 | Responsive (390px) | dashboard range control, items tabs, workshop job chips | Horizontal clipping: “30D”, “Inspection Te…”, “Approved” cut off | Mobile admins lose controls | IMP-09 responsive pass: scrollable chip rows + wrapping segmented controls (S) |
+| GAP-U5 | Item edit | `features/master_library/item_edit_page.dart` | Standard Spec shows derived band text, authored text displaced (A-FF-13) | Wrong text visible to authors | IMP-05 |
+| GAP-U6 | Technician board | `features/jobs/bay_board_body.dart` | Completed-job item rows don’t open read-only sheet (D-FF-13) | Extra taps via summary to read own work | IMP-31 |
+| GAP-U7 | Technician i18n | technician locale bundles | FR partial: several strings stay English (“Done today”, “4 unread”); sign-in AR toggle didn’t flip chrome (FULLFLOW) | Mixed-language screens erode trust | Locale completeness gate in CI (parity test already exists — extend to runtime strings) (S/M) |
+| GAP-U8 | Technician evidence | `features/inspection/*` | No live requirement checklist / band gauge while capturing (requirements discovered on failed save) | Field rework, glove-unfriendly retries | IMP-26/27 |
+| GAP-U9 | Technician sync | `features/sync/*` | Queue trust gap: offline drain broken (D-C2), conflicts never surface (D-FF-11) | Field data loss risk | IMP-25 |
+| GAP-U10 | Workshop review | workshop job review widgets | Pre-submission assessed/evidence counts read 0 (D-FF-07) | Admins misread progress mid-inspection | IMP-21 |
+| GAP-U11 | Desktop apps (perf) | uiStrings providers (all apps) | i18n bundle fetched 5× per page load (traced Q4) | Wasteful, slower cold loads | IMP-36 |
+| GAP-U12 | Workshop settings/notifications | settings + bell panel | No mark-all-read; payloads raw JSON types; settings scope unexplained | Inbox never reaches zero; settings anxiety | IMP-23/24 |
+| GAP-U13 | Keyboard/a11y | shells + forms | Focus ring works, but no command palette/shortcuts; screen-reader names and Escape/Enter flows unverified | Power users mouse-bound; a11y unknown | IMP-39 + a11y sweep (P2) |

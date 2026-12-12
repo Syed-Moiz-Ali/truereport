@@ -35,6 +35,10 @@ The transactional core (auth, tenant isolation, job lifecycle, assessments/evide
 
 **Backlog:** unknown-id standardisation (A-FF-06), paged-notifications bounds (A-FF-07), duplicate chips + 390px clipping (A-FF-08/09), audit search by reference (D-FF-08), doc auto-code (D-FF-09), category retire after item retire (D-FF-10), localhost public URL config (D-FF-12), board item tap (D-FF-13), dead-code candidates from zero-importer scan (verify conditional imports first), TODO(phase6) legacy-jobs replacement.
 
+## Enterprise improvements backlog
+
+See **IMPROVEMENTS.md** (same folder): 40 scoped improvements (IMP-01…40) by module with exact files, plus §9 API/UI gap register (GAP-A1…A18, GAP-U1…U13) describing each gap, its file, impact, and the enterprise look-and-feel of the fix.
+
 ## If it shipped tomorrow — fix these three first
 
 1. **Rotate/untrack the committed JWT + encryption secrets** — cheapest security win, prevents forged dev tokens.
