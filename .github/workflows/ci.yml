@@ -45,13 +45,22 @@ jobs:
         run: flutter analyze --fatal-infos
       - name: Test (technician app)
         working-directory: client/apps/technician_app
-        run: flutter test
+        run: flutter test --coverage
       - name: Test (workshop app)
         working-directory: client/apps/workshop_admin_app
-        run: flutter test
+        run: flutter test --coverage
       - name: Test (platform app)
         working-directory: client/apps/platform_admin_app
-        run: flutter test
+        run: flutter test --coverage
+      - name: Upload Flutter coverage (AUDIT.2 Wave A)
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-coverage-${{ github.run_number }}
+          path: |
+            client/apps/technician_app/coverage/lcov.info
+            client/apps/workshop_admin_app/coverage/lcov.info
+            client/apps/platform_admin_app/coverage/lcov.info
+          if-no-files-found: warn
       - name: Golden reproducibility (shots suites)
         shell: bash
         run: |
@@ -153,6 +162,12 @@ jobs:
       - name: Maven test
         working-directory: server
         run: mvn -B test
+      - name: Upload JaCoCo report (AUDIT.2 Wave A)
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report-${{ github.run_number }}
+          path: server/target/site/jacoco
+          if-no-files-found: warn
 
   secret-scan:
     name: Secret scan

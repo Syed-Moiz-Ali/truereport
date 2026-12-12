@@ -87,3 +87,5 @@ server/.truereport-storage/
 
 # Golden failure artifacts are local, never committed
 client/**/test/**/failures/
+
+tools/qa/.tokens.json

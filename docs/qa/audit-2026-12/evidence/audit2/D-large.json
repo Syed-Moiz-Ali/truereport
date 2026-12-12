@@ -1,0 +1,75 @@
+{
+  "seedResult": "{'error': 'not enough arguments for format string'}",
+  "seededJobs": {
+    "error": "not enough arguments for format string"
+  },
+  "timings": {
+    "jobs size=100 (5k seeded)": {
+      "status": 200,
+      "times_ms": [
+        35,
+        29,
+        34,
+        39,
+        22
+      ],
+      "median": 34
+    },
+    "jobs search AUDIT-SEED-4999": {
+      "status": 200,
+      "times_ms": [
+        25,
+        34,
+        30,
+        31,
+        35
+      ],
+      "median": 31
+    },
+    "workshop dashboard (5k)": {
+      "status": 200,
+      "times_ms": [
+        30,
+        46,
+        21,
+        22,
+        19
+      ],
+      "median": 22
+    },
+    "platform dashboard (5k)": {
+      "status": 200,
+      "times_ms": [
+        41,
+        20,
+        39,
+        28,
+        34
+      ],
+      "median": 34
+    },
+    "audit limit=100": {
+      "status": 200,
+      "times_ms": [
+        43,
+        40,
+        60,
+        50,
+        42
+      ],
+      "median": 43
+    },
+    "audit limit=100 (5k seeded)": {
+      "status": 200,
+      "times_ms": [
+        51,
+        21,
+        37,
+        26,
+        38
+      ],
+      "median": 37
+    }
+  },
+  "auditSeed": "{'error': '(1054, \"Unknown column \\'action\\' in \\'field list\\'\")'}"
+}

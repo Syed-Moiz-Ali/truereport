@@ -1,0 +1,128 @@
+{
+  "workshop row": [
+    {
+      "name": "A2-Workshop-Edited",
+      "status": "ACTIVE"
+    }
+  ],
+  "admin membership": [
+    {
+      "n": 1
+    }
+  ],
+  "tech user count (idempotency=1)": [
+    {
+      "n": 1
+    }
+  ],
+  "tech membership workshop": [
+    {
+      "workshop_id": "b'\\x01\\xa21\\x08\\xb9E~\\xd8\\xa7\\xc1\\xaf\\x8c8\\xa8\\x01\\x1d'"
+    }
+  ],
+  "category row": [
+    {
+      "name": "A2-Category Renamed",
+      "sort_order": 9,
+      "status": "ACTIVE"
+    }
+  ],
+  "item row": [
+    {
+      "status": "PUBLISHED",
+      "current_published_version_id": "01a26c0a-5a1a-7440-93fe-fdacc1b36908"
+    }
+  ],
+  "item version status": [
+    {
+      "status": "PUBLISHED"
+    }
+  ],
+  "issue fields count": [
+    {
+      "n": 4
+    }
+  ],
+  "bands count": [
+    {
+      "n": 2
+    }
+  ],
+  "evidence rules count": [
+    {
+      "n": 3
+    }
+  ],
+  "reviewed translations for itemVer": [
+    {
+      "lang": "ar",
+      "field_name": "instruction",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "ar",
+      "field_name": "label",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "ar",
+      "field_name": "standardSpec",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "de",
+      "field_name": "instruction",
+      "status": "PENDING_REVIEW"
+    },
+    {
+      "lang": "de",
+      "field_name": "label",
+      "status": "PENDING_REVIEW"
+    },
+    {
+      "lang": "de",
+      "field_name": "standardSpec",
+      "status": "PENDING_REVIEW"
+    },
+    {
+      "lang": "es",
+      "field_name": "instruction",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "es",
+      "field_name": "label",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "es",
+      "field_name": "standardSpec",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "fr",
+      "field_name": "instruction",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "fr",
+      "field_name": "label",
+      "status": "REVIEWED"
+    },
+    {
+      "lang": "fr",
+      "field_name": "standardSpec",
+      "status": "REVIEWED"
+    }
+  ],
+  "A2-VAL status": [
+    {
+      "status": "RETIRED"
+    }
+  ],
+  "A2-SET rows (expect 0)": [
+    {
+      "n": 0
+    }
+  ]
+}

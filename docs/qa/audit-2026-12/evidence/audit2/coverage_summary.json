@@ -1,0 +1,110 @@
+{
+  "jacoco_total": {
+    "INSTRUCTION": [
+      45697,
+      66416
+    ],
+    "BRANCH": [
+      2167,
+      6282
+    ],
+    "LINE": [
+      7643,
+      11524
+    ],
+    "COMPLEXITY": [
+      2029,
+      6118
+    ],
+    "METHOD": [
+      1492,
+      2379
+    ],
+    "CLASS": [
+      428,
+      293
+    ]
+  },
+  "flutter": {
+    "platform_admin_app": {
+      "line_pct": 81.9,
+      "hit": 13214,
+      "total": 16135,
+      "files": 61
+    },
+    "workshop_admin_app": {
+      "line_pct": 77.7,
+      "hit": 8911,
+      "total": 11474,
+      "files": 52
+    },
+    "technician_app": {
+      "line_pct": 80.2,
+      "hit": 8569,
+      "total": 10681,
+      "files": 115
+    }
+  },
+  "controllers_lowest": [
+    [
+      "com/truereport/reports/api/PublicReportController",
+      6.1,
+      4,
+      62
+    ],
+    [
+      "com/truereport/reference/api/ReferenceController",
+      9.6,
+      5,
+      47
+    ],
+    [
+      "com/truereport/jobs/api/WorkshopJobAdminController",
+      10.3,
+      7,
+      61
+    ],
+    [
+      "com/truereport/masterdata/api/MasterContentController",
+      10.3,
+      4,
+      35
+    ],
+    [
+      "com/truereport/localization/api/PlatformContentTranslationController",
+      11.6,
+      8,
+      61
+    ],
+    [
+      "com/truereport/identity/api/AuthController",
+      18.5,
+      5,
+      22
+    ],
+    [
+      "com/truereport/templates/config/PlatformTemplateController",
+      19.0,
+      4,
+      17
+    ],
+    [
+      "com/truereport/masterdata/config/PlatformMasterConfigController",
+      20.8,
+      5,
+      19
+    ],
+    [
+      "com/truereport/identity/api/PlatformHierarchyController",
+      22.0,
+      9,
+      32
+    ],
+    [
+      "com/truereport/templates/api/WorkshopTemplateController",
+      22.2,
+      4,
+      14
+    ]
+  ]
+}

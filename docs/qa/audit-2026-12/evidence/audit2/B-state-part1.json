@@ -1,0 +1,19 @@
+{
+  "ws": "01a26c0a-5222-7a0c-978f-16b5f66e146d",
+  "admin": {
+    "userId": "01a26c0a-52c4-724d-a360-8b3559e02dbf",
+    "displayName": "A2 Admin",
+    "email": "a2.admin@truereport.test",
+    "emailMasked": "a***@truereport.test",
+    "role": "WORKSHOP_ADMIN",
+    "status": "ACTIVE",
+    "workshopId": "01a26c0a-5222-7a0c-978f-16b5f66e146d",
+    "primary": true
+  },
+  "tech": "01a26c0a-54ad-7e32-a647-6134b3db33dd",
+  "cat": "01a26c0a-570d-7427-8a41-805f2b16c3af",
+  "issueSet": "01a2310d-dbf8-7aca-a387-f1066f88d10e",
+  "a2val": "01a26c0a-595f-7cef-ae62-aa9408866508",
+  "item": "01a26c0a-5a1a-7aae-8345-c177cfabbe81",
+  "itemVer": "01a26c0a-5a1a-7440-93fe-fdacc1b36908"
+}

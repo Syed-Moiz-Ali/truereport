@@ -1,0 +1,59 @@
+{
+  "timings": {
+    "jobs size=100 (5k)": {
+      "status": 200,
+      "times_ms": [
+        104,
+        118,
+        136,
+        92,
+        99
+      ],
+      "median": 104
+    },
+    "jobs search AUDIT-SEED-4999": {
+      "status": 200,
+      "times_ms": [
+        76,
+        106,
+        120,
+        100,
+        103
+      ],
+      "median": 103
+    },
+    "workshop dashboard (5k)": {
+      "status": 200,
+      "times_ms": [
+        344,
+        233,
+        216,
+        247,
+        221
+      ],
+      "median": 233
+    },
+    "platform dashboard (5k)": {
+      "status": 200,
+      "times_ms": [
+        116,
+        97,
+        88,
+        70,
+        122
+      ],
+      "median": 97
+    },
+    "audit limit=100 (seeded)": {
+      "status": 200,
+      "times_ms": [
+        114,
+        180,
+        99,
+        127,
+        122
+      ],
+      "median": 122
+    }
+  }
+}

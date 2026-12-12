@@ -309,3 +309,61 @@ Priority: P0 = before release, P1 = next sprint, P2 = backlog. Effort S/M/L.
 | GAP-U11 | Desktop apps (perf) | uiStrings providers (all apps) | i18n bundle fetched 5× per page load (traced Q4) | Wasteful, slower cold loads | IMP-36 |
 | GAP-U12 | Workshop settings/notifications | settings + bell panel | No mark-all-read; payloads raw JSON types; settings scope unexplained | Inbox never reaches zero; settings anxiety | IMP-23/24 |
 | GAP-U13 | Keyboard/a11y | shells + forms | Focus ring works, but no command palette/shortcuts; screen-reader names and Escape/Enter flows unverified | Power users mouse-bound; a11y unknown | IMP-39 + a11y sweep (P2) |
+
+---
+
+## 10. AUDIT.2 additions (IMP-41+, appended — do not renumber above)
+
+### IMP-41 [P1][M] Clean-install CI job: flyway migrate on empty DB + seed-twice assert
+- **Files:** `.github/workflows/ci.yml` (java job), `server/pom.xml` (flyway plugin if added).
+- **Today:** Replay blocked locally for app-user privileges (audit2/MIGRATION.md); proof relies on boot-twice side effects in CI.
+- **Improvement:** Dedicated step: fresh schema → `flyway migrate` (timed) → assert 92 applied → boot app → seed counts → restart → assert unchanged.
+- **Enterprise look/use:** Release pipeline shows a “Clean install” check with duration + migration count; upgrades become provable instead of assumed.
+
+### IMP-42 [P1][S] A11Y: live-region counters, icon-button labels, chip contrast fix
+- **Files:** palette tokens (success text FF15803D → darker), Bay/inbox counters, icon buttons across apps (152 IconButton sites, ~30% tooltip-adjacent per AUDIT.2 scan).
+- **Today:** Success chip text contrast 4.48:1 (AA fail by 0.02); counters not live regions; most icon buttons lack tooltips/semantics labels.
+- **Improvement:** Darken success token; add `Semantics(liveRegion: true)` to KPI/badge counters; tooltip + semanticsLabel on every icon-only button (lint rule).
+- **Enterprise look/use:** Screen-reader users hear “3 jobs, 1 overdue” updates and every icon announces its action; chips pass AA in light/dark.
+
+### IMP-43 [P0][S] i18n go-live gate: no LIVE language at ~100% English
+- **Files:** `server/.../localization/LanguageReadinessService.java`, `PlatformLanguageController.java` (go-live), languages UI.
+- **Today:** DE is LIVE with 99.8% English-identical bundles (A2-NEW-03); FR leaves visible English strings.
+- **Improvement:** Go-live/blocked computation includes identical-to-source ratio ceiling (e.g. >90% identical = not ready) + visible-string completeness for sign-in/bay keys.
+- **Enterprise look/use:** Language card shows “German — Blocked: 99.8% English” with a task list; picker hides blocked languages. Honest localisation instead of labelled English.
+
+### IMP-44 [P0][S] Version window: increment version on first assessment save
+- **Files:** `server/.../technician/TechnicianInspectionService.java` (assess + sync apply paths).
+- **Today:** Create-vs-create lost update: two writers at baseVersion=0 both succeed (A2-NEW-01); sync path shares the window.
+- **Improvement:** First save sets version=1 (or compares serverRevision), so the second writer at baseVersion=0 gets 409/conflict.
+- **Enterprise look/use:** Second technician sees “Changed by you on another device — review” instead of silently overwriting; no field data loss.
+
+### IMP-45 [P0][M] Conflict detail DTO: return client + server payloads for diff UI
+- **Files:** `server/.../technician/api/TechnicianInspectionController.java` (conflict detail), `client/.../features/sync/conflict_diff.dart`.
+- **Today:** Resolve works (USE_SERVER verified) but detail DTO lacks payloads — resolution is blind (OBS-42).
+- **Improvement:** Detail returns both assessment payloads (parsed field values) so the diff screen can render field-level Mine/Theirs.
+- **Enterprise look/use:** Conflict card shows per-field diffs with pick-one toggles (Dropbox/Google Docs conflict pattern), then Resolve applies chosen fields.
+
+### IMP-46 [P1][S] Eager checklist snapshot at job creation (or documented lazy semantics)
+- **Files:** `server/.../jobs/*` (job create + checklist materialization).
+- **Today:** `platform_job_checklists` row absent until first technician fetch (A2-NEW-05); DB audits undercount new jobs.
+- **Improvement:** Materialize snapshot synchronously at create (transactional with job row).
+- **Enterprise look/use:** Job creation response includes snapshot hash (already does) and DB audits/support queries see the snapshot immediately — “created” means fully persisted.
+
+### IMP-47 [P1][S] Delivery: surface test-recipient allowlist + channel readiness in settings
+- **Files:** `server/.../delivery/*`, workshop report/delivery UI.
+- **Today:** Send fails 403 “only configured test recipients” with no discovery path (A2-NEW-04); SMS/WhatsApp show unavailable without explanation.
+- **Improvement:** Delivery-channels response includes configured test recipients (masked) + per-channel readiness reason; UI shows it in the send sheet.
+- **Enterprise look/use:** Send sheet lists “Test mode: deliveries go to a2.customer@…” with channel pills (Email ready · SMS not configured) instead of a dead-end 403.
+
+### IMP-48 [P1][S] Language readiness: unify/label the two content denominators
+- **Files:** `server/.../localization/LanguageReadinessService.java`; languages page + translation desk headers.
+- **Today:** Languages page says Content 0/2124 while desk holds thousands REVIEWED (A2-NEW-06).
+- **Improvement:** Label metrics precisely (“Approved for live” vs “Reviewed”) on both surfaces, or compute one definition.
+- **Enterprise look/use:** One vocabulary everywhere: Reviewed → Approved-for-live → Live, with counts that funnel visibly instead of contradicting.
+
+### IMP-49 [P2][S] Document-type create: show generated code live + post-create activation guidance
+- **Files:** `features/documents/document_types_page.dart`; `documents/PlatformDocumentTypeController.java`.
+- **Today:** UI dialog hides code generation (dash placeholder) and lands new types in DRAFT with no next-step guidance (OBS-12); API-direct requires explicit code (A2-NEW-02).
+- **Improvement:** Live slug preview under Label; server slugifies when code omitted; success toast offers “Activate now”.
+- **Enterprise look/use:** Stripe-style creation: name → code preview → save → “Draft created · Activate to include in new reports [Activate]”.
