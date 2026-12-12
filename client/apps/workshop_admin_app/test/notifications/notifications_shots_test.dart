@@ -57,7 +57,8 @@ const Map<String, String> _ar = <String, String>{
   'jobsNotificationsMarkRead': 'تحديد كمقروء',
   'jobsNotificationsMarkedRead': 'تم التحديد كمقروء',
   'jobsNotificationsEmpty': 'لا توجد إشعارات بعد',
-  'notificationsEmptyUnread': 'أنت مطلع على كل شيء — لا توجد إشعارات غير مقروءة',
+  'notificationsEmptyUnread':
+      'أنت مطلع على كل شيء — لا توجد إشعارات غير مقروءة',
   'commonLoadFailed': 'تعذر تحميل الإشعارات',
   'retryAction': 'إعادة المحاولة',
   'notifJobCompleted': 'اكتمل الفحص',
@@ -68,39 +69,45 @@ const Map<String, String> _ar = <String, String>{
   'dashAgoDays': 'منذ {count} ي',
 };
 
-const _items = <WorkshopNotification>[
+/// Fixture timestamps are computed relative to now with a +2h safety
+/// margin past the day boundary, so the rendered "{count}d ago"
+/// buckets (4d) are identical on any run date. Literal ISO fixtures
+/// here drifted daily (RELEASE.1 root cause).
+String _isoAgo(Duration ago) =>
+    DateTime.now().toUtc().subtract(ago).toIso8601String();
+
+final _items = <WorkshopNotification>[
   WorkshopNotification(
     id: 'n1',
     type: 'JOB_COMPLETED',
-    payloadJson: '{"jobId":"j1","reference":"TR-1001","reason":"Ready for review"}',
+    payloadJson:
+        '{"jobId":"j1","reference":"TR-1001","reason":"Ready for review"}',
     readAt: null,
-    createdAt: '2026-12-08T10:00:00Z',
+    createdAt: _isoAgo(const Duration(days: 4, hours: 2)),
   ),
   WorkshopNotification(
     id: 'n2',
     type: 'JOB_ASSIGNED',
     payloadJson: '{"jobId":"j2","reference":"TR-1002"}',
     readAt: null,
-    createdAt: '2026-12-08T09:00:00Z',
+    createdAt: _isoAgo(const Duration(days: 4, hours: 3)),
   ),
   WorkshopNotification(
     id: 'n3',
     type: 'JOB_PUBLISHED',
     payloadJson: '{"jobId":"j3","reference":"TR-1003"}',
-    readAt: '2026-12-08T08:00:00Z',
-    createdAt: '2026-12-08T07:00:00Z',
+    readAt: _isoAgo(const Duration(days: 4, hours: 4)),
+    createdAt: _isoAgo(const Duration(days: 4, hours: 5)),
   ),
 ];
 
-Widget _shell(Widget child) => WorkshopAdminShell(
-  location: '/workshop/notifications',
-  child: child,
-);
+Widget _shell(Widget child) =>
+    WorkshopAdminShell(location: '/workshop/notifications', child: child);
 
 void main() {
   final defaultOverrides = workshopOverrides(
-    notificationsAllOverride:
-        notificationsProvider(false).overrideWith((ref) async => _items),
+    notificationsAllOverride: notificationsProvider(false)
+        .overrideWith((ref) async => _items),
     notificationsUnreadOverride: notificationsProvider(true).overrideWith(
       (ref) async => _items.where((e) => !e.isRead).toList(growable: false),
     ),
@@ -175,9 +182,8 @@ void main() {
       ProviderScope(
         retry: (_, _) => null,
         overrides: workshopOverrides(
-          notificationsAllOverride: notificationsProvider(false).overrideWith(
-            (ref) => completer.future,
-          ),
+          notificationsAllOverride: notificationsProvider(false)
+              .overrideWith((ref) => completer.future),
         ),
         child: UiStringsScope(
           strings: UiStrings.fromMessages(_en),
