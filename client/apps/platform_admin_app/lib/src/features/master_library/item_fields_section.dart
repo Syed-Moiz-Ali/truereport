@@ -732,7 +732,19 @@ class _IssueFieldEditorSheetState
       for (final r in inputTypeRecords ?? const <ReferenceRecord>[])
         if (r.selectable) r.code,
     ];
-    final inputTypeCodes = servedInputTypes;
+    final List<String> inputTypeCodes;
+    if (servedInputTypes.isNotEmpty) {
+      inputTypeCodes = servedInputTypes;
+    } else {
+      // gate-allow: codes - loading fallback until served input-type records arrive; served codes win when present.
+      inputTypeCodes = const <String>[
+        'SELECT',
+        'MULTI_SELECT',
+        'BOOLEAN',
+        'NUMBER',
+        'TEXT',
+      ];
+    }
 
     final resultRecords = ref.watch(enumsProvider('result')).value;
     final resultCodes = widget.resultOptions.isNotEmpty

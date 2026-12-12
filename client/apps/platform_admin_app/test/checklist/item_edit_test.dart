@@ -539,6 +539,7 @@ Future<GoRouter> _pumpEditRouter(
   String initialLocation = '/checklist/items/item-1/edit',
   Locale locale = const Locale('en'),
   double textScale = 1.0,
+  bool emptyInputTypes = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -580,8 +581,10 @@ Future<GoRouter> _pumpEditRouter(
           enumsProvider('result').overrideWith((_) async => w4dResultRecords),
           enumsProvider('evidence-type')
               .overrideWith((_) async => w4dEvidenceTypeRecords),
-          enumsProvider('input-type')
-              .overrideWith((_) async => w4eInputTypeRecords),
+          enumsProvider('input-type').overrideWith(
+            (_) async =>
+                emptyInputTypes ? const <ReferenceRecord>[] : w4eInputTypeRecords,
+          ),
         ],
       ),
       child: UiStringsScope(
@@ -924,6 +927,30 @@ void main() {
     expect(defect.minVideos, 1);
     expect(defect.minDurationSeconds, 5);
     expect(defect.maxDurationSeconds, 30);
+  });
+
+  testWidgets('issue field editor falls back when input-type enums are empty', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4eFieldsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=fields',
+      emptyInputTypes: true,
+    );
+
+    // GATE.1 B1 regression: with no served input-type records the editor
+    // must fall back to the loading codes instead of crashing on .first.
+    await tester.tap(find.byKey(const Key('issue-fields-add')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
+    expect(find.byKey(const Key('issue-field-input-type')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('issue-field-input-type')));
+    await tester.pumpAndSettle();
+    expect(find.text('Select'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('issue fields add/edit/reorder/remove, type switches, validation, and exact payload', (

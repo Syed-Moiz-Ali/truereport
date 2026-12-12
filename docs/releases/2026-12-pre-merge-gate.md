@@ -135,15 +135,16 @@ findings list is empty and the ratchet is strict again (any new
 finding fails `npm run gate`; proven both directions — see the
 GATE.1 report). Resolution per gate: literals → 4 new platform
 keys (`shortcut.ctrlK`, `legacyStandard`, `legacyUnitPickFromList`,
-`legacyToolPickFromList`, all four bundles + COPY.md) and 10
+`legacyToolPickFromList`, all four bundles + COPY.md) and 11
 `gate-allow: literal` markers on debug-log/MIME/idempotency lines;
 the three finding-note labels already existed as keys and their
 duplicate English fallbacks were removed. Status-switch → labels
 were already served and sync labels already keyed; the 11 tone
-switches carry `gate-allow: behaviour` markers. Code arrays →
-evidence-type and input-type choices derive from served
-`enumsProvider` records; the remaining 8 arrays carry
-`gate-allow: codes` markers with reasons. One genuinely-wrong
+cases (4 switches) carry `gate-allow: behaviour` markers. Code
+arrays → evidence-type and input-type choices derive from served
+`enumsProvider` records (input-type keeps a marked loading
+fallback); the remaining 10 arrays carry `gate-allow: codes`
+markers with reasons. One genuinely-wrong
 string corrected with approval: double-encoded em-dash mojibake
 (`â€"`) in the two legacy-picker pills and the `⌘K` glyph now
 render as proper `—`/`⌘` (one golden regenerated:

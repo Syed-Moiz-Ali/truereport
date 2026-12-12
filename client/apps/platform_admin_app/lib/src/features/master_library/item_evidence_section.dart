@@ -21,12 +21,16 @@ List<String> _evidenceTypeChoices(Iterable<ReferenceRecord>? records) =>
         if (r.selectable) r.code,
     ];
 
-// Drafts are built before the served records load, so normalization here
-// only canonicalizes case/emptiness; the dropdown falls back to 'NONE'
-// for values the served taxonomy no longer offers.
-String _normalizeEvidenceType(String raw) {
+// Drafts are built before the served records load, so initial
+// normalization only canonicalizes case/emptiness. Once the served
+// records arrive (see the listenManual in initState), drafts are
+// re-normalized against the served choices so the dropdown display
+// and the saved value can never disagree.
+String _normalizeEvidenceType(String raw, {Set<String>? allowed}) {
   final upper = raw.trim().toUpperCase();
-  return upper.isEmpty ? 'NONE' : upper;
+  if (upper.isEmpty) return 'NONE';
+  if (allowed == null) return upper;
+  return allowed.contains(upper) ? upper : 'NONE';
 }
 
 /// Control Room rebuild of the Evidence Rules step (`?step=evidence`).
@@ -52,6 +56,7 @@ class EvidenceRulesSection extends ConsumerStatefulWidget {
 class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
   late List<_RuleDraft> _drafts;
   ProviderSubscription<AsyncValue<List<ReferenceRecord>>>? _enumSub;
+  ProviderSubscription<AsyncValue<List<ReferenceRecord>>>? _evidenceSub;
   bool _saving = false;
   String? _error;
 
@@ -70,6 +75,25 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
         },
       );
     }
+    // Re-normalize drafts against the served evidence taxonomy once it
+    // arrives, so display and saved values can never disagree.
+    _evidenceSub = ref.listenManual<AsyncValue<List<ReferenceRecord>>>(
+      enumsProvider('evidence-type'),
+      (prev, next) {
+        if (!mounted) return;
+        final records = next.value;
+        if (records == null) return;
+        final allowed = _evidenceTypeChoices(records).toSet();
+        setState(() {
+          for (final draft in _drafts) {
+            draft.requiredEvidenceType = _normalizeEvidenceType(
+              draft.requiredEvidenceType,
+              allowed: allowed,
+            );
+          }
+        });
+      },
+    );
   }
 
   @override
@@ -96,8 +120,14 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
     final byCode = <String, EvidenceRule>{
       for (final r in widget.rules) r.resultCode: r,
     };
+    final evidenceRecords = ref.read(enumsProvider('evidence-type')).value;
+    final allowedEvidence = evidenceRecords == null
+        ? null
+        : _evidenceTypeChoices(evidenceRecords).toSet();
     if (codes.isEmpty && widget.rules.isNotEmpty) {
-      return widget.rules.map(_RuleDraft.new).toList();
+      return widget.rules
+          .map((r) => _RuleDraft(r, allowedEvidenceTypes: allowedEvidence))
+          .toList();
     }
     return <String>{...codes, ...byCode.keys}.map((code) {
       final existing = byCode[code];
@@ -110,6 +140,7 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
               minNotesChars: 0,
               requiredEvidenceType: 'NONE',
             ),
+        allowedEvidenceTypes: allowedEvidence,
       );
     }).toList();
   }
@@ -123,6 +154,7 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
   @override
   void dispose() {
     _enumSub?.close();
+    _evidenceSub?.close();
     _disposeDrafts();
     super.dispose();
   }
@@ -572,9 +604,12 @@ class _CountStepperRow extends StatelessWidget {
 }
 
 class _RuleDraft {
-  _RuleDraft(EvidenceRule rule)
+  _RuleDraft(EvidenceRule rule, {Set<String>? allowedEvidenceTypes})
     : resultCode = rule.resultCode,
-      requiredEvidenceType = _normalizeEvidenceType(rule.requiredEvidenceType),
+      requiredEvidenceType = _normalizeEvidenceType(
+        rule.requiredEvidenceType,
+        allowed: allowedEvidenceTypes,
+      ),
       minPhotos = rule.minPhotos.clamp(0, 10),
       minVideos = rule.minVideos.clamp(0, 5),
       minDuration = TextEditingController(
