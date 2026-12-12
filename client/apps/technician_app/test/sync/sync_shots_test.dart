@@ -121,7 +121,10 @@ SyncOperation _op({
   state: state,
   attempts: state == 'FAILED' ? 2 : 0,
   lastError: state == 'FAILED' ? 'NETWORK' : null,
-  createdAt: DateTime.utc(2026, 3, 12, 6, minute),
+  // Local (not UTC) on purpose: the screen renders toLocal() clock
+  // labels, so a UTC fixture reads 06:xx on a UTC runner but 11:xx on
+  // a PKT dev machine — timezone-drifted goldens (CI catch, 2026-12).
+  createdAt: DateTime(2026, 3, 12, 6, minute),
 );
 
 SyncConflictRecord _conflict() => SyncConflictRecord(
@@ -133,7 +136,7 @@ SyncConflictRecord _conflict() => SyncConflictRecord(
   serverPayloadJson: '{}',
   clientPayloadJson: '{}',
   state: 'OPEN',
-  createdAt: DateTime.utc(2026, 3, 12, 6, 20),
+  createdAt: DateTime(2026, 3, 12, 6, 20),
 );
 
 List<SyncOperation> _richOps() => <SyncOperation>[
