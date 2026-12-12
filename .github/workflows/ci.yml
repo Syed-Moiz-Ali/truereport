@@ -11,7 +11,9 @@ permissions:
 jobs:
   flutter:
     name: Flutter analyze
-    runs-on: ubuntu-latest
+    # Goldens are rendered on Windows dev machines; Linux runners
+    # rasterize text differently and churn ~115 pixel diffs.
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +42,7 @@ jobs:
         working-directory: client/apps/platform_admin_app
         run: flutter test
       - name: Golden reproducibility (shots suites)
+        shell: bash
         run: |
           set -e
           for app in technician_app workshop_admin_app platform_admin_app; do
@@ -50,6 +53,21 @@ jobs:
   java:
     name: Java build
     runs-on: ubuntu-latest
+    # Integration tests boot the full context against MySQL at
+    # localhost:3306 (truereport/truereport123) — mirror local dev.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: truereport
+          MYSQL_USER: truereport
+          MYSQL_PASSWORD: truereport123
+          MYSQL_ROOT_PASSWORD: root123
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -proot123"
+          --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
