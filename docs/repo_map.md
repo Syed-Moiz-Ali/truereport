@@ -6,9 +6,9 @@ layout: `client/` Flutter workspace (SDK >=3.13.0 <4.0.0, Flutter 3.47.9 in CI) 
 <!-- checked: 2026-11-30 · 4f7ccfb+WT · limit 50 commits -->
 | app | path | kind | dev port | platforms | notes |
 |---|---|---|---|---|---|
-| technician_app | client/apps/technician_app | flutter | 8145 (e2e web only) | android, ios, web | workspace member · v0.2.0+1 · 7 feature folders · 62 Dart files under lib/src/features |
-| workshop_admin_app | client/apps/workshop_admin_app | flutter | ? | android, ios, web | workspace member · v0.2.0+1 · 8 feature folders · 108 Dart files under lib/src/features |
-| platform_admin_app | client/apps/platform_admin_app | flutter-web | ? | web | workspace member · v0.1.0+1 · 12 feature folders · 61 Dart files under lib/src/features |
+| technician_app | client/apps/technician_app | flutter | 8145 (e2e web only) | android, ios, web | workspace member · v0.3.0+1 · 7 feature folders · 62 Dart files under lib/src/features |
+| workshop_admin_app | client/apps/workshop_admin_app | flutter | ? | android, ios, web | workspace member · v0.3.0+1 · 8 feature folders · 108 Dart files under lib/src/features |
+| platform_admin_app | client/apps/platform_admin_app | flutter-web | ? | web | workspace member · v0.2.0+1 · 12 feature folders · 61 Dart files under lib/src/features |
 | ui_gallery | client/apps/ui_gallery | flutter-web | ? | web | workspace member · v0.1.0+1 · only lib/support, no feature folders |
 | admin_app | client/apps/admin_app | empty dir | ? | none | 0 files, not a workspace member |
 

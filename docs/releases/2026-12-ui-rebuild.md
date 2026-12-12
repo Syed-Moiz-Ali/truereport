@@ -131,3 +131,16 @@ commit; `git reset --hard 9cdf27ef` returns to pre-rebuild
 `main`. After push, `git revert -m 1 4032c067`. Code rollback
 does **not** undo applied Flyway migrations — read the rollback
 doc's migration table before deciding.
+
+## Release
+
+Versions bumped for this release (RELEASE.2, no behaviour change):
+
+- technician_app: `0.2.0+1` → `0.3.0+1`
+- workshop_admin_app: `0.2.0+1` → `0.3.0+1`
+- platform_admin_app: `0.1.0+1` → `0.2.0+1`
+
+Merge commit `4032c067`, pre-merge tag `pre-ui-rebuild-merge`,
+release tag `v0.3.0`. Final CI run on the merged release:
+`48934618298` (Flutter analyze, Java build and Secret scan all
+green; see `2026-12-pre-merge-gate.md`).
