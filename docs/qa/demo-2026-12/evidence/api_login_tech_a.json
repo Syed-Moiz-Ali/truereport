@@ -1,0 +1,8 @@
+﻿{
+    "email":  "tech.a@truereport.test",
+    "httpStatus":  200,
+    "userId":  null,
+    "role":  null,
+    "workshopId":  null,
+    "hasAccessToken":  true
+}
