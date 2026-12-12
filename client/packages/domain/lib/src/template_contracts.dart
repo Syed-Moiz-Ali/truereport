@@ -57,6 +57,9 @@ String resolveFieldTranslation(
 }
 
 /// Standard service types offered when configuring inspection templates.
+/// Client catalogue mirroring the server template contract (serviceType
+/// is a free string server-side; see TemplateCreateRequest), not taxonomy.
+// gate-allow: codes - server contract constants, not served taxonomy.
 const List<String> standardServiceTypes = <String>[
   'FULL',
   'PRE_PURCHASE',
@@ -65,6 +68,9 @@ const List<String> standardServiceTypes = <String>[
 ];
 
 /// Standard vehicle types offered when configuring inspection templates.
+/// Client catalogue mirroring the server template contract (vehicleType
+/// is a free string server-side; see TemplateCreateRequest), not taxonomy.
+// gate-allow: codes - server contract constants, not served taxonomy.
 const List<String> standardVehicleTypes = <String>[
   'CAR',
   'SUV',

@@ -243,6 +243,7 @@ class _JobReviewPageState extends ConsumerState<JobReviewPage> {
         : (review != null && review.allowedActions.isNotEmpty
               ? review.allowedActions
               : effectiveReviewActions(job, review: review));
+    // gate-allow: codes - preference order over served actions, not taxonomy.
     final approveAction = jobActionFor(actions, const <String>[
       'APPROVE',
       'REVIEWAPPROVE',
@@ -328,7 +329,9 @@ class _JobReviewPageState extends ConsumerState<JobReviewPage> {
           enabled: canDecide,
           busy: _busy,
           busyIsReject: _busyIsReject,
-          onApprove: approveAction == null ? null : () => _openApproveSheet(job),
+          onApprove: approveAction == null
+              ? null
+              : () => _openApproveSheet(job),
           onReject: rejectAction == null
               ? null
               : () => _openRejectSheet(job, review),
@@ -614,10 +617,7 @@ class _ReviewHeader extends StatelessWidget {
 }
 
 class _MainReviewColumn extends ConsumerWidget {
-  const _MainReviewColumn({
-    required this.job,
-    required this.reviewAsync,
-  });
+  const _MainReviewColumn({required this.job, required this.reviewAsync});
 
   final CleanJob job;
   final AsyncValue<JobReview> reviewAsync;
@@ -779,11 +779,7 @@ class _ReviewFindingRow extends StatelessWidget {
           body: ReviewFindingDetails(jobId: jobId, finding: finding),
         ),
       ),
-      title: Text(
-        finding.label,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(finding.label, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Wrap(
         spacing: 12,
         runSpacing: 4,
@@ -791,21 +787,14 @@ class _ReviewFindingRow extends StatelessWidget {
         children: [
           if (finding.score != null)
             WsLtrText(
-              t(
-                WorkshopAdminKeys.jobsRecordScore,
-              ).replaceAll('{score}', '${finding.score}'),
+              t(WorkshopAdminKeys.jobsRecordScore)
+                  .replaceAll('{score}', '${finding.score}'),
               style: context.wsType.meta.copyWith(color: WsPalette.ink),
             ),
           if (photos > 0)
-            _EvidenceCount(
-              icon: Icons.photo_outlined,
-              label: photoLabel,
-            ),
+            _EvidenceCount(icon: Icons.photo_outlined, label: photoLabel),
           if (videos > 0)
-            _EvidenceCount(
-              icon: Icons.videocam_outlined,
-              label: videoLabel,
-            ),
+            _EvidenceCount(icon: Icons.videocam_outlined, label: videoLabel),
         ],
       ),
       trailing: resultCode.isEmpty
@@ -855,17 +844,12 @@ class _SideDecisionColumn extends StatelessWidget {
                 : t(WorkshopAdminKeys.jobsReviewNoOutcomes));
       return WsSurface(
         key: const Key('review-side-readonly'),
-        header: WsSectionHeader(
-          title: t(WorkshopAdminKeys.reviewAndFinalize),
-        ),
+        header: WsSectionHeader(title: t(WorkshopAdminKeys.reviewAndFinalize)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              message,
-              style: type.body.copyWith(color: WsPalette.muted),
-            ),
+            Text(message, style: type.body.copyWith(color: WsPalette.muted)),
             const SizedBox(height: 16),
             WsButton(
               key: const Key('review-readonly-back'),
@@ -1055,9 +1039,7 @@ class _EvidenceCount extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(
-            child: Icon(icon, size: 15, color: WsPalette.muted),
-          ),
+          ExcludeSemantics(child: Icon(icon, size: 15, color: WsPalette.muted)),
           const SizedBox(width: 4),
           ExcludeSemantics(
             child: Text(
@@ -1105,7 +1087,8 @@ bool _isConflict(Object error) {
 ) {
   final record = referenceRecordFor(statuses, code);
   if (record != null) {
-    final label = referenceLabelFor(record, strings: t) ??
+    final label =
+        referenceLabelFor(record, strings: t) ??
         humanizeReferenceCode(record.code);
     return (label: label, tone: wsToneFromString(record.tone));
   }
@@ -1164,9 +1147,9 @@ class _ApproveConfirmSheetState extends State<_ApproveConfirmSheet> {
               child: WsButton(
                 label: t(WorkshopAdminKeys.cancel),
                 variant: WsButtonVariant.ghost,
-                onPressed: () => Navigator.of(context).pop(
-                  const _ApproveSheetResult(confirmed: false),
-                ),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pop(const _ApproveSheetResult(confirmed: false)),
               ),
             ),
             const SizedBox(width: 12),
@@ -1317,9 +1300,9 @@ class _RejectConfirmSheetState extends State<_RejectConfirmSheet> {
                       comments[entry.key] = text;
                     }
                   }
-                  Navigator.of(context).pop(
-                    _RejectSheetResult(reason: reason, comments: comments),
-                  );
+                  Navigator.of(
+                    context,
+                  ).pop(_RejectSheetResult(reason: reason, comments: comments));
                 },
               ),
             ),

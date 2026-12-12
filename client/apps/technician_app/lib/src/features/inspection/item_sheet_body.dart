@@ -174,6 +174,7 @@ class ItemSheetBody extends ConsumerWidget {
       );
     }
 
+    // gate-allow: codes - presentation preference over served result options, not taxonomy.
     const primaryCodes = [
       'NO_ISSUE_OBSERVED',
       'ATTENTION_RECOMMENDED',

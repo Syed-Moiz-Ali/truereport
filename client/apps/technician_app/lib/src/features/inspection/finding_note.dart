@@ -31,8 +31,10 @@ const Set<String> _reportableResults = {
   'DEFECT_FOUND',
 };
 
+// gate-allow: codes - report-line field order, not taxonomy (mirrors server FindingNoteComposer).
 const List<String> _headOrder = ['LOCATION', 'COMPONENT', 'ISSUE_TYPE'];
 
+// gate-allow: codes - report-line field order, not taxonomy (mirrors server FindingNoteComposer).
 const List<String> _tailFixedOrder = [
   'CONDITION',
   'CAUSE',
@@ -40,6 +42,7 @@ const List<String> _tailFixedOrder = [
   'URGENCY',
 ];
 
+// gate-allow: codes - report-line field order, not taxonomy (mirrors server FindingNoteComposer).
 const List<String> _dtcOrder = ['DTC_COUNT', 'DTC_CODE'];
 
 const Set<String> _excludedFields = {'SEVERITY', 'MEASUREMENT'};

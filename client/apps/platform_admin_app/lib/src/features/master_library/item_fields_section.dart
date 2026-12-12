@@ -113,9 +113,9 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
         .firstOrNull;
     final derivedValues = usesOptions && selectedSet != null
         ? selectedSet.values
-            .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
-            .map((v) => v.code)
-            .toList(growable: false)
+              .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
+              .map((v) => v.code)
+              .toList(growable: false)
         : const <String>[];
 
     return IssueField(
@@ -478,7 +478,11 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
         }
       }
       if (valueLabel.isEmpty) {
-        valueLabel = referenceCodeLabel(strings, null, field.dependsOnValueCode);
+        valueLabel = referenceCodeLabel(
+          strings,
+          null,
+          field.dependsOnValueCode,
+        );
       }
     }
     return '${strings(PlatformAdminKeys.fieldIssueDependsOn)}: $parentLabel${valueLabel.isNotEmpty ? ' = $valueLabel' : ''}';
@@ -552,9 +556,7 @@ class _IssueFieldEditorSheetState
     final hasUnitSet = widget.allOptionSets.any(
       (s) => s.code.toUpperCase() == 'UNIT',
     );
-    _unitSetCode = f != null
-        ? f.unitSetCode
-        : (hasUnitSet ? 'UNIT' : '');
+    _unitSetCode = f != null ? f.unitSetCode : (hasUnitSet ? 'UNIT' : '');
     _required = f?.required ?? false;
     _requiredForStatuses = Set<String>.from(f?.requiredForStatuses ?? const []);
     _dependsOnFieldCode = f?.dependsOnFieldCode ?? '';
@@ -581,6 +583,7 @@ class _IssueFieldEditorSheetState
         .where((f) => f.fieldCode == parentCode)
         .firstOrNull;
     if (parent == null) return const <String>[];
+    // gate-allow: codes - wire values for a BOOLEAN field's dependency values, not taxonomy.
     if (parent.inputType == 'BOOLEAN') return const <String>['TRUE', 'FALSE'];
     final set = widget.allOptionSets
         .where((s) => s.code == parent.optionSetCode)
@@ -618,8 +621,7 @@ class _IssueFieldEditorSheetState
   void _submit(UiStrings strings) {
     final label = _label.text.trim();
     final code = _isEditingExisting ? _fieldCode : slugIssueFieldCode(label);
-    final usesOptions =
-        _inputType == 'SELECT' || _inputType == 'MULTI_SELECT';
+    final usesOptions = _inputType == 'SELECT' || _inputType == 'MULTI_SELECT';
     final isNumber = _inputType == 'NUMBER';
 
     String? labelErr;
@@ -684,9 +686,9 @@ class _IssueFieldEditorSheetState
         .firstOrNull;
     final derivedAllowed = usesOptions && selectedSet != null
         ? selectedSet.values
-            .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
-            .map((v) => v.code)
-            .toList(growable: false)
+              .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
+              .map((v) => v.code)
+              .toList(growable: false)
         : const <String>[];
 
     Navigator.of(context).pop(
@@ -702,8 +704,9 @@ class _IssueFieldEditorSheetState
         requiredForStatuses: _requiredForStatuses.toList(growable: false),
         minValue: isNumber ? parsedMin : null,
         maxValue: isNumber ? parsedMax : null,
-        decimalPlaces:
-            isNumber ? (int.tryParse(_decimalPlaces.text.trim()) ?? 0) : 0,
+        decimalPlaces: isNumber
+            ? (int.tryParse(_decimalPlaces.text.trim()) ?? 0)
+            : 0,
         dependsOnFieldCode: _dependsOnFieldCode == code
             ? ''
             : _dependsOnFieldCode,
@@ -729,9 +732,7 @@ class _IssueFieldEditorSheetState
       for (final r in inputTypeRecords ?? const <ReferenceRecord>[])
         if (r.selectable) r.code,
     ];
-    final inputTypeCodes = servedInputTypes.isNotEmpty
-        ? servedInputTypes
-        : const <String>['SELECT', 'MULTI_SELECT', 'BOOLEAN', 'NUMBER', 'TEXT'];
+    final inputTypeCodes = servedInputTypes;
 
     final resultRecords = ref.watch(enumsProvider('result')).value;
     final resultCodes = widget.resultOptions.isNotEmpty
@@ -741,8 +742,7 @@ class _IssueFieldEditorSheetState
               if (r.selectable) r.code,
           ];
 
-    final usesOptions =
-        _inputType == 'SELECT' || _inputType == 'MULTI_SELECT';
+    final usesOptions = _inputType == 'SELECT' || _inputType == 'MULTI_SELECT';
     final isNumber = _inputType == 'NUMBER';
     final selectedSet = widget.optionSets
         .where((s) => s.code == _optionSetCode)
@@ -750,8 +750,8 @@ class _IssueFieldEditorSheetState
     final allowedValues = selectedSet == null
         ? const <OptionValue>[]
         : selectedSet.values
-            .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
-            .toList(growable: false);
+              .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
+              .toList(growable: false);
 
     final unitSets = widget.allOptionSets
         .where(
@@ -1040,7 +1040,9 @@ class _IssueFieldEditorSheetState
                     if (resultCodes.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       Text(
-                        strings(PlatformAdminKeys.fieldIssueRequiredForStatuses),
+                        strings(
+                          PlatformAdminKeys.fieldIssueRequiredForStatuses,
+                        ),
                         style: type.meta.copyWith(color: PtPalette.ink),
                       ),
                       const SizedBox(height: 6),
@@ -1078,7 +1080,8 @@ class _IssueFieldEditorSheetState
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         key: const Key('issue-field-depends-on'),
-                        initialValue: widget.otherFields.any(
+                        initialValue:
+                            widget.otherFields.any(
                               (f) => f.fieldCode == _dependsOnFieldCode,
                             )
                             ? _dependsOnFieldCode

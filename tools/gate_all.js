@@ -87,7 +87,7 @@ if (updateBaseline) {
   const unique = [...new Map(findings.map((f) => [f.key, f])).values()];
   const doc = {
     _comment:
-      'Shrink-only gate baseline (RELEASE.1). Key = gate + file + sha256(normalized text)[0:16]; line numbers excluded. Regenerate ONLY by deliberately accepting current findings: node tools/gate_all.js --update-baseline. Fixing a finding shrinks this file; never add entries to silence new debt.',
+      'Shrink-only gate baseline (RELEASE.1). Key = gate + file + sha256(normalized text)[0:16]; line numbers excluded. Regenerate ONLY by deliberately accepting current findings: node tools/gate_all.js --update-baseline. Fixing a finding shrinks this file; never add entries to silence new debt. Updating this baseline requires a written justification in the commit/PR description.',
     version: 1,
     findings: unique.sort((a, b) => a.key.localeCompare(b.key)),
   };

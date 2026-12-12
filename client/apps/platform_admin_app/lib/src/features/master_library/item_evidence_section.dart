@@ -11,18 +11,22 @@ import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
 
-const List<String> evidenceTypeChoices = <String>[
-  'NONE',
-  'PHOTO',
-  'VIDEO',
-  'DOCUMENT',
-];
+/// Evidence-type choices for the rule editor: the client 'NONE' sentinel
+/// ("no evidence required" — not server taxonomy) plus the served
+/// enumsProvider('evidence-type') codes.
+List<String> _evidenceTypeChoices(Iterable<ReferenceRecord>? records) =>
+    <String>[
+      'NONE',
+      for (final r in records ?? const <ReferenceRecord>[])
+        if (r.selectable) r.code,
+    ];
 
+// Drafts are built before the served records load, so normalization here
+// only canonicalizes case/emptiness; the dropdown falls back to 'NONE'
+// for values the served taxonomy no longer offers.
 String _normalizeEvidenceType(String raw) {
   final upper = raw.trim().toUpperCase();
-  if (upper.isEmpty || upper == 'NONE') return 'NONE';
-  if (evidenceTypeChoices.contains(upper)) return upper;
-  return 'NONE';
+  return upper.isEmpty ? 'NONE' : upper;
 }
 
 /// Control Room rebuild of the Evidence Rules step (`?step=evidence`).
@@ -78,10 +82,11 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
     }
   }
 
-  List<String> _codesFromRecords(Iterable<ReferenceRecord>? records) => <String>[
-    for (final r in records ?? const <ReferenceRecord>[])
-      if (r.selectable) r.code,
-  ];
+  List<String> _codesFromRecords(Iterable<ReferenceRecord>? records) =>
+      <String>[
+        for (final r in records ?? const <ReferenceRecord>[])
+          if (r.selectable) r.code,
+      ];
 
   List<_RuleDraft> _buildDrafts({List<String>? servedCodes}) {
     final codes = widget.resultOptions.isNotEmpty
@@ -176,7 +181,9 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
       _error = null;
     });
     try {
-      await widget.onSave(_drafts.map((d) => d.toRule()).toList(growable: false));
+      await widget.onSave(
+        _drafts.map((d) => d.toRule()).toList(growable: false),
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -234,7 +241,11 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
     if (parts.isEmpty) {
       final typeLabel = draft.requiredEvidenceType == 'NONE'
           ? strings(PlatformAdminKeys.labelEvidenceTypeNone)
-          : referenceCodeLabel(strings, typeRecords, draft.requiredEvidenceType);
+          : referenceCodeLabel(
+              strings,
+              typeRecords,
+              draft.requiredEvidenceType,
+            );
       return '$resultLabel: $typeLabel';
     }
     return '$resultLabel: ${parts.join(' + ')}';
@@ -346,6 +357,7 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
     Iterable<ReferenceRecord>? typeRecords,
   ) {
     final code = draft.resultCode;
+    final evidenceChoices = _evidenceTypeChoices(typeRecords);
     final resultLabel = referenceCodeLabel(strings, resultRecords, code);
     final tone = ptToneFromString(
       referenceRecordForStatus(resultRecords, code)?.tone,
@@ -374,9 +386,8 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 key: Key('evidence-rule-type-$code'),
-                initialValue: evidenceTypeChoices.contains(
-                  draft.requiredEvidenceType,
-                )
+                initialValue:
+                    evidenceChoices.contains(draft.requiredEvidenceType)
                     ? draft.requiredEvidenceType
                     : 'NONE',
                 isExpanded: true,
@@ -401,7 +412,7 @@ class EvidenceRulesSectionState extends ConsumerState<EvidenceRulesSection> {
                   ),
                 ),
                 items: [
-                  for (final choice in evidenceTypeChoices)
+                  for (final choice in evidenceChoices)
                     DropdownMenuItem<String>(
                       value: choice,
                       child: Text(

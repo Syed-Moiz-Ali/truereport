@@ -84,7 +84,8 @@ class _JobRecordPageState extends ConsumerState<JobRecordPage> {
                 loading: () => const _RecordSkeleton(),
                 error: (error, _) {
                   final isNotFound =
-                      jobErrorCopy(t, error) == t(WorkshopAdminKeys.jobsNotFound);
+                      jobErrorCopy(t, error) ==
+                      t(WorkshopAdminKeys.jobsNotFound);
                   if (isNotFound) {
                     return WsEmpty(
                       icon: Icons.search_off_outlined,
@@ -215,10 +216,7 @@ class _RecordBody extends StatelessWidget {
             else ...[
               mainColumn,
               const SizedBox(height: 16),
-              _IdentityCard(
-                key: const Key('record-identity-card'),
-                job: job,
-              ),
+              _IdentityCard(key: const Key('record-identity-card'), job: job),
               const SizedBox(height: 16),
               _LifecycleRail(status: job.status, statuses: statuses),
               const SizedBox(height: 16),
@@ -393,10 +391,7 @@ class _SideColumn extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _IdentityCard(
-          key: const Key('record-identity-card'),
-          job: job,
-        ),
+        _IdentityCard(key: const Key('record-identity-card'), job: job),
         const SizedBox(height: 16),
         _LifecycleRail(status: job.status, statuses: statuses),
         const SizedBox(height: 16),
@@ -445,11 +440,7 @@ class _IdentityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final vehicle = wsMetaLine([
-      wsJobTitle(
-        make: job.vehicleMake,
-        model: job.vehicleModel,
-        customer: '',
-      ),
+      wsJobTitle(make: job.vehicleMake, model: job.vehicleModel, customer: ''),
       if (job.vehicleYear != null) '${job.vehicleYear}',
     ]);
     final odometer = job.odometerValue != null
@@ -497,14 +488,8 @@ class _IdentityCard extends StatelessWidget {
                 : t(WorkshopAdminKeys.unassigned),
           ),
           if (template.trim().isNotEmpty)
-            _FactRow(
-              label: t(WorkshopAdminKeys.templatesTab),
-              value: template,
-            ),
-          _FactRow(
-            label: t(WorkshopAdminKeys.scheduledAt),
-            value: scheduled,
-          ),
+            _FactRow(label: t(WorkshopAdminKeys.templatesTab), value: template),
+          _FactRow(label: t(WorkshopAdminKeys.scheduledAt), value: scheduled),
           if ((job.preferredLanguage ?? '').trim().isNotEmpty)
             _FactRow(
               label: t(WorkshopAdminKeys.jobsFieldPreferredLanguage),
@@ -579,10 +564,11 @@ class _LifecycleRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final steps = statuses
-        .where((s) => s.code != 'REJECTED' && s.code != 'CANCELLED')
-        .toList(growable: false)
-      ..sort((a, b) => a.order.compareTo(b.order));
+    final steps =
+        statuses
+            .where((s) => s.code != 'REJECTED' && s.code != 'CANCELLED')
+            .toList(growable: false)
+          ..sort((a, b) => a.order.compareTo(b.order));
 
     if (steps.isEmpty) return const SizedBox.shrink();
 
@@ -714,7 +700,8 @@ class _VerticalStepper extends StatelessWidget {
         for (var i = 0; i < steps.length; i++) ...[
           _StepperRow(
             key: Key('record-step-${steps[i].code}'),
-            label: referenceLabelFor(steps[i], strings: t) ??
+            label:
+                referenceLabelFor(steps[i], strings: t) ??
                 humanizeReferenceCode(steps[i].code),
             completed: currentIndex > i,
             current: currentIndex == i,
@@ -897,15 +884,12 @@ class _ReportAndLinkCard extends ConsumerWidget {
     final report = ref.watch(reportProvider(job.id)).value;
     final docs = ref.watch(jobDocumentsProvider(job.id)).value ?? const [];
     final link = ref.watch(publicLinkProvider(job.id)).value;
-    final pubStatuses = ref.watch(statusesProvider('publication')).value ?? const [];
+    final pubStatuses =
+        ref.watch(statusesProvider('publication')).value ?? const [];
 
     final readyDocs = docs.where((d) => d.status == 'READY').length;
     final linkStatus = link?.status ?? job.publicationStatus;
-    final linkLabel = referenceStatusText(
-      pubStatuses,
-      linkStatus,
-      strings: t,
-    );
+    final linkLabel = referenceStatusText(pubStatuses, linkStatus, strings: t);
 
     return WsSurface(
       header: WsSectionHeader(
@@ -939,19 +923,22 @@ class _ReportAndLinkCard extends ConsumerWidget {
                 label: t(WorkshopAdminKeys.jobsRecordOpenReport),
                 variant: WsButtonVariant.tonal,
                 onPressed: () =>
-                    GoRouter.maybeOf(context)?.go('/workshop/jobs/${job.id}/report'),
+                    GoRouter.maybeOf(context)
+                        ?.go('/workshop/jobs/${job.id}/report'),
               ),
               WsButton(
                 label: t(WorkshopAdminKeys.jobsRecordDocuments),
                 variant: WsButtonVariant.ghost,
                 onPressed: () =>
-                    GoRouter.maybeOf(context)?.go('/workshop/jobs/${job.id}/publish'),
+                    GoRouter.maybeOf(context)
+                        ?.go('/workshop/jobs/${job.id}/publish'),
               ),
               WsButton(
                 label: t(WorkshopAdminKeys.jobsRecordCustomerLink),
                 variant: WsButtonVariant.ghost,
                 onPressed: () =>
-                    GoRouter.maybeOf(context)?.go('/workshop/jobs/${job.id}/publish'),
+                    GoRouter.maybeOf(context)
+                        ?.go('/workshop/jobs/${job.id}/publish'),
               ),
             ],
           ),
@@ -1156,11 +1143,7 @@ class _FindingRow extends StatelessWidget {
           body: ReviewFindingDetails(jobId: jobId, finding: finding),
         ),
       ),
-      title: Text(
-        finding.label,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(finding.label, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Wrap(
         spacing: 12,
         runSpacing: 4,
@@ -1168,21 +1151,14 @@ class _FindingRow extends StatelessWidget {
         children: [
           if (finding.score != null)
             WsLtrText(
-              t(
-                WorkshopAdminKeys.jobsRecordScore,
-              ).replaceAll('{score}', '${finding.score}'),
+              t(WorkshopAdminKeys.jobsRecordScore)
+                  .replaceAll('{score}', '${finding.score}'),
               style: context.wsType.meta.copyWith(color: WsPalette.ink),
             ),
           if (photos > 0)
-            _EvidenceCount(
-              icon: Icons.photo_outlined,
-              label: photoLabel,
-            ),
+            _EvidenceCount(icon: Icons.photo_outlined, label: photoLabel),
           if (videos > 0)
-            _EvidenceCount(
-              icon: Icons.videocam_outlined,
-              label: videoLabel,
-            ),
+            _EvidenceCount(icon: Icons.videocam_outlined, label: videoLabel),
         ],
       ),
       trailing: resultCode.isEmpty
@@ -1205,9 +1181,7 @@ class _EvidenceCount extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ExcludeSemantics(
-            child: Icon(icon, size: 15, color: WsPalette.muted),
-          ),
+          ExcludeSemantics(child: Icon(icon, size: 15, color: WsPalette.muted)),
           const SizedBox(width: 4),
           ExcludeSemantics(
             child: Text(
@@ -1258,8 +1232,9 @@ class _SubmissionsSectionState extends ConsumerState<_SubmissionsSection> {
               style: context.wsType.body.copyWith(color: WsPalette.muted),
             );
           }
-          final visible =
-              items.length > 5 && !_showAll ? items.take(5).toList() : items;
+          final visible = items.length > 5 && !_showAll
+              ? items.take(5).toList()
+              : items;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -1354,7 +1329,9 @@ class _TimelineSectionState extends ConsumerState<_TimelineSection> {
         children: [
           for (var page = 0; page < _pages; page++)
             ref
-                .watch(jobHistoryPageProvider((jobId: widget.jobId, page: page)))
+                .watch(
+                  jobHistoryPageProvider((jobId: widget.jobId, page: page)),
+                )
                 .when(
                   loading: () => const WsSkeleton(lines: 2, card: false),
                   error: (_, _) => WsError(
@@ -1370,7 +1347,8 @@ class _TimelineSectionState extends ConsumerState<_TimelineSection> {
                         WsRowTile(
                           showDivider: i < rows.length - 1,
                           leadingIcon: Icons.history,
-                          title: rows[i].fromStatus != null &&
+                          title:
+                              rows[i].fromStatus != null &&
                                   rows[i].fromStatus!.isNotEmpty
                               ? Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -1486,7 +1464,12 @@ _PrimaryRecordAction? _resolvePrimaryAction(
 ) {
   switch (job.status) {
     case 'PENDING_REVIEW':
-      final action = jobActionFor(served, const ['REVIEW', 'APPROVE', 'REJECT']);
+      // gate-allow: codes - preference order over served actions, not taxonomy.
+      final action = jobActionFor(served, const [
+        'REVIEW',
+        'APPROVE',
+        'REJECT',
+      ]);
       if (action == null) return null;
       return _PrimaryRecordAction(
         label: t(WorkshopAdminKeys.jobsRecordReviewAndDecide),
@@ -1494,7 +1477,11 @@ _PrimaryRecordAction? _resolvePrimaryAction(
         onPressed: () => actions.openReview(job),
       );
     case 'APPROVED':
-      final action = jobActionFor(served, const ['PUBLISH', 'PUBLISHCHECKLIST']);
+      // gate-allow: codes - preference order over served actions, not taxonomy.
+      final action = jobActionFor(served, const [
+        'PUBLISH',
+        'PUBLISHCHECKLIST',
+      ]);
       if (action == null) return null;
       return _PrimaryRecordAction(
         label: t(WorkshopAdminKeys.jobsRecordPublish),
@@ -1555,17 +1542,14 @@ List<JobAction> _mergeActions(List<JobAction> primary, List<JobAction> extra) {
 ) {
   final record = referenceRecordFor(statuses, code);
   if (record != null) {
-    final label = referenceLabelFor(record, strings: t) ??
+    final label =
+        referenceLabelFor(record, strings: t) ??
         humanizeReferenceCode(record.code);
     return (label: label, tone: wsToneFromString(record.tone));
   }
   return (label: humanizeReferenceCode(code), tone: WsTone.neutral);
 }
 
-String _statusLabel(
-  UiStrings t,
-  List<ReferenceRecord> statuses,
-  String code,
-) {
+String _statusLabel(UiStrings t, List<ReferenceRecord> statuses, String code) {
   return _resolveStatus(t, statuses, code).label;
 }
