@@ -1,0 +1,26 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "userId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+      "displayName": "Technician A",
+      "emailMasked": "t***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a269f3-de93-7565-a98d-99851429e02f",
+      "displayName": "QA Tech Temp",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a23108-b9f7-785e-9d5a-5c346f1f5e2d",
+      "displayName": "Workshop Admin A",
+      "emailMasked": "a***@truereport.test",
+      "role": "WORKSHOP_ADMIN",
+      "status": "ACTIVE"
+    }
+  ]
+}

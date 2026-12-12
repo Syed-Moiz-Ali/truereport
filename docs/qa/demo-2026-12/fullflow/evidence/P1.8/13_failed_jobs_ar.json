@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "OPTION_SET",
+      "entityId": "01a2310d-dbf8-7aca-a387-f1066f88d10e",
+      "field": "name",
+      "source": "Issue Type",
+      "error": "TRUNCATED"
+    },
+    {
+      "entityType": "OPTION_VALUE",
+      "entityId": "01a2310d-dbfc-7dae-a375-4c1e9cba51cf",
+      "field": "label",
+      "source": "Worn",
+      "error": "NO_CHANGE"
+    },
+    {
+      "entityType": "OPTION_VALUE",
+      "entityId": "01a2310d-dc01-73e1-b41d-f0fe638478db",
+      "field": "label",
+      "source": "Loose",
+      "error": "NO_CHANGE"
+    },
+    {
+      "entityType": "OPTION_VALUE",
+      "entityId": "01a2310d-dc02-7e7f-80e5-3f0d9fee1420",
+      "field": "label",
+      "source": "Corroded",
+      "error": "NO_CHANGE"
+    },
+    {
+      "entityType": "OPTION_VALUE",
+      "entityId": "01a2310d-dc04-721d-8bc9-e32b97069b36",
+      "field": "label",
+      "source": "Noisy",
+      "error": "NO_CHANGE"
+    }
+  ]
+}

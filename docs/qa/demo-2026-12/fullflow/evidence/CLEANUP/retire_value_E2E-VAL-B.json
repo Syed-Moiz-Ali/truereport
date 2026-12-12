@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9b-d92d-7cb3-a931-9580da6d4af0",
+    "code": "E2E-VAL-B",
+    "label": "E2E Value Beta",
+    "status": "RETIRED",
+    "sortOrder": 91,
+    "translations": {
+      "label": {
+        "en": "E2E Value Beta",
+        "de": "E2E-Wert Beta",
+        "fr": "Valeur E2E Beta"
+      }
+    },
+    "labelEn": "E2E Value Beta",
+    "labelAr": "E2E Value Beta",
+    "labelKey": "option.issueType.e2eValB"
+  }
+}

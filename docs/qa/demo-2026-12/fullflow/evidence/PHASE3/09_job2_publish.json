@@ -1,0 +1,14 @@
+{
+  "status": 409,
+  "body": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/publish",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_approved",
+    "code": "JOB_NOT_APPROVED",
+    "messageKey": "error.conflict",
+    "messageEn": "The request conflicts with the current state.",
+    "traceId": "c73ed615-f695-4fa3-afb7-c33828fc641a"
+  }
+}

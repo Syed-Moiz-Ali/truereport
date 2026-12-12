@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9e-7c00-766d-a4af-edd89c6ed79c",
+    "code": "WS-01A26B9E7C00766DA4AFEDD89C6ED79C",
+    "scope": "WORKSHOP",
+    "name": "E2E-WorkshopTemplate",
+    "serviceType": "FULL",
+    "vehicleType": "CAR",
+    "status": "DRAFT",
+    "itemCount": 0,
+    "updatedAt": "2026-12-13T00:27:58"
+  }
+}

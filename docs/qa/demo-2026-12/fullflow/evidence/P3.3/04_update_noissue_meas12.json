@@ -1,0 +1,42 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/evidence_rule_not_met",
+    "code": "EVIDENCE_RULE_NOT_MET",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "26716b77-798c-4d70-8673-3e0a48fdde1b",
+    "errors": [
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_TYPE_REQUIRED",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_TYPE_REQUIRED",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ]
+  }
+}

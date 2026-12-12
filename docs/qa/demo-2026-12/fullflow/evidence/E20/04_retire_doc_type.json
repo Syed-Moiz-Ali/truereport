@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9f-7ffe-7573-b3df-1faea37c8c9a",
+    "code": "E2E-DOC",
+    "name": "E2E-Document Edited",
+    "status": "RETIRED",
+    "required": true,
+    "sortOrder": 7,
+    "translations": {
+      "name": {
+        "en": "E2E-Document Edited",
+        "de": "E2E-Dokument bearbeitet",
+        "es": "E2E-Documento editado",
+        "fr": "E2E-Document modifié"
+      }
+    },
+    "nameEn": "E2E-Document Edited",
+    "nameAr": "E2E-Document Edited"
+  }
+}

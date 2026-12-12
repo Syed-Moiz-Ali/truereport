@@ -1,0 +1,81 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "reference": "JOB-44BCB545",
+    "status": "ASSIGNED",
+    "reviewStatus": "NOT_SUBMITTED",
+    "publicationStatus": "UNPUBLISHED",
+    "templateVersionId": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+    "templateName": "E2E-WorkshopTemplate",
+    "templateVersionNo": 2,
+    "assignedTechnicianId": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+    "assignedTechnicianName": "E2E Tech",
+    "customerName": "E2E-Customer2",
+    "customerPhone": "+971500000099",
+    "customerEmail": "e2e.customer@truereport.test",
+    "vehicleVin": "1HGCM82633A004352",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Camry",
+    "vehicleYear": 2023,
+    "vehiclePlate": "E2E-002",
+    "odometerValue": 54321,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": false,
+    "createdAt": "2026-12-12T19:04:47.437043Z",
+    "updatedAt": "2026-12-12T19:04:47.437043Z",
+    "version": 0,
+    "allowedActions": [
+      {
+        "code": "EDIT",
+        "labelKey": "jobsEdit",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "RESCHEDULE",
+        "labelKey": "jobsReschedule",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "ASSIGN",
+        "labelKey": "jobsAssignTechnician",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "UNASSIGN",
+        "labelKey": "jobsUnassign",
+        "tone": "warning",
+        "dangerous": true,
+        "requiresConsent": false
+      },
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ],
+    "warnings": [
+      "DUPLICATE_VIN"
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26ba2-1683-7f75-bd71-aebcdb23357a",
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "itemCode": "E2E-ITEM-01",
+    "type": "PHOTO",
+    "status": "VERIFIED",
+    "mime": "image/jpeg",
+    "bytes": 106022,
+    "sha256": "a05b197295ecfb53af78a91183fd61d4a37c17a87665d7b45dadd615fd16a1b2",
+    "capturedAt": "2026-12-12T23:01:54.416308",
+    "captureSource": "FILE",
+    "deviceId": "E2E-DEVICE",
+    "width": 1920,
+    "height": 1080,
+    "captionEn": "E2E marked photo",
+    "posterAvailable": false,
+    "qualityStatus": "PASS",
+    "contentUrl": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01/evidence/01a26ba2-1683-7f75-bd71-aebcdb23357a/content",
+    "createdAt": "2026-12-12T19:01:54.436862"
+  }
+}

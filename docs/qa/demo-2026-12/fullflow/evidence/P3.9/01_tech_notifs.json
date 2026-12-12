@@ -1,0 +1,36 @@
+{
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "01a26ba5-6ff4-7d4a-9f99-2bfd8cb7a7d7",
+        "type": "JOB_PUBLISHED",
+        "payloadJson": "{\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+        "createdAt": "2026-12-12T19:05:33.940092Z"
+      },
+      {
+        "id": "01a26ba4-ba4f-7b23-ab43-5b898f45ab88",
+        "type": "JOB_ASSIGNED",
+        "payloadJson": "{\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+        "createdAt": "2026-12-12T19:04:47.439781Z"
+      },
+      {
+        "id": "01a26ba3-3c1c-7be1-ac1f-37446e8a6ae0",
+        "type": "JOB_PUBLISHED",
+        "payloadJson": "{\"reference\":\"JOB-4BE94E43\",\"jobId\":\"01a26ba0-1273-731f-8e43-3de22b6109d4\"}",
+        "createdAt": "2026-12-12T19:03:09.596868Z"
+      },
+      {
+        "id": "01a26ba0-14b2-75a7-96ac-2b35a1a9be01",
+        "type": "JOB_ASSIGNED",
+        "payloadJson": "{\"reference\":\"JOB-4BE94E43\",\"jobId\":\"01a26ba0-1273-731f-8e43-3de22b6109d4\"}",
+        "createdAt": "2026-12-12T18:59:42.898247Z"
+      }
+    ],
+    "page": 0,
+    "size": 10,
+    "total": 4,
+    "totalPages": 1,
+    "unread": 4
+  }
+}

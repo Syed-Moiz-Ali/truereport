@@ -1,0 +1,18 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26b9f-7ffe-7573-b3df-1faea37c8c9a",
+    "code": "E2E-DOC",
+    "name": "E2E-Document",
+    "status": "ACTIVE",
+    "required": false,
+    "sortOrder": 99,
+    "translations": {
+      "name": {
+        "en": "E2E-Document"
+      }
+    },
+    "nameEn": "E2E-Document",
+    "nameAr": "E2E-Document"
+  }
+}

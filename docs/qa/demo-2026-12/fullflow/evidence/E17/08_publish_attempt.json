@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "status": "ACTIVE",
+    "publicUrl": "http://localhost:8080/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k",
+    "token": "YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k",
+    "qrUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/qr",
+    "pdfDownloadEnabled": true,
+    "activatedAt": "2026-12-12T19:03:09.591845Z"
+  }
+}

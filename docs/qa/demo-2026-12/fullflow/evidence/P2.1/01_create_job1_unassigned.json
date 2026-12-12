@@ -1,0 +1,30 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/workshop/jobs",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/job_validation_failed",
+    "code": "JOB_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "487f3d15-9eee-49ef-b145-ed1869185bf2",
+    "errors": [
+      {
+        "field": "vehicleVin",
+        "code": "VIN_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "vehicleVin",
+        "code": "VIN_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ]
+  }
+}

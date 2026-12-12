@@ -1,0 +1,14 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Revocation reason is invalid",
+    "instance": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/report/link/revoke",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/revocation_reason_invalid",
+    "code": "REVOCATION_REASON_INVALID",
+    "messageKey": "error.revocation.reason",
+    "messageEn": "Revocation reason is invalid",
+    "traceId": "b46eb3e4-1db3-4148-8cce-8a81ba0c7b3d"
+  }
+}

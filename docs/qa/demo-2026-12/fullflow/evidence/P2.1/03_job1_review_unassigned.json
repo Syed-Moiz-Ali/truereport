@@ -1,0 +1,57 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "status": "DRAFT",
+    "itemsAssessed": 0,
+    "itemsTotal": 1,
+    "findings": [
+      {
+        "itemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "stableCode": "E2E-ITEM-01",
+        "label": "E2E-Item Alpha",
+        "evidencePhotos": 0,
+        "evidenceVideos": 0,
+        "signaturePresent": false,
+        "evidence": []
+      }
+    ],
+    "allowedActions": [
+      {
+        "code": "EDIT",
+        "labelKey": "jobsEdit",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "RESCHEDULE",
+        "labelKey": "jobsReschedule",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "ASSIGN",
+        "labelKey": "jobsAssignTechnician",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ]
+  }
+}

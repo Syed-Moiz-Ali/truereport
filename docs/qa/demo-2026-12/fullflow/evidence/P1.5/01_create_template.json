@@ -1,0 +1,28 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26b9d-3ac4-7324-bd76-3dc626f870b4",
+    "code": "E2E-TPL",
+    "name": "E2E-Template",
+    "description": "E2E template containing E2E item for FULLFLOW propagation tests.",
+    "status": "DRAFT",
+    "versionCount": 1,
+    "currentVersionNo": 1,
+    "versions": [
+      {
+        "id": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+        "versionNo": 1,
+        "status": "DRAFT"
+      }
+    ],
+    "categories": [],
+    "translations": {
+      "name": {
+        "en": "E2E-Template"
+      },
+      "description": {
+        "en": "E2E template containing E2E item for FULLFLOW propagation tests."
+      }
+    }
+  }
+}

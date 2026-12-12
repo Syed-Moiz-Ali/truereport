@@ -1,0 +1,101 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a2310d-dd97-700b-bbd4-3d759221d348",
+      "code": "ELECTRICAL_DIAGNOSTICS",
+      "name": "Electrical Diagnostics Report",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 1,
+      "translations": {
+        "name": {
+          "en": "Electrical Diagnostics Report",
+          "ar": "تقرير التشخيص الكهربائي"
+        }
+      },
+      "nameEn": "Electrical Diagnostics Report",
+      "nameAr": "تقرير التشخيص الكهربائي"
+    },
+    {
+      "id": "01a2310d-dd97-7bbc-943c-5b40c2836fdc",
+      "code": "BATTERY_HEALTH",
+      "name": "Battery Health & Conductance Test",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 2,
+      "translations": {
+        "name": {
+          "en": "Battery Health & Conductance Test",
+          "ar": "Battery Health and Conductance Test"
+        }
+      },
+      "nameEn": "Battery Health & Conductance Test",
+      "nameAr": "Battery Health and Conductance Test"
+    },
+    {
+      "id": "01a2310d-dd98-78ff-8c45-afe1e4abbe41",
+      "code": "PRE_TEST_DRIVE",
+      "name": "Pre-Test Drive Inspection",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 3,
+      "translations": {
+        "name": {
+          "en": "Pre-Test Drive Inspection",
+          "ar": "التفتيش السابق على المركبات"
+        }
+      },
+      "nameEn": "Pre-Test Drive Inspection",
+      "nameAr": "التفتيش السابق على المركبات"
+    },
+    {
+      "id": "01a2310d-dd98-7dc6-9372-020a600310d3",
+      "code": "POST_ROAD_TEST",
+      "name": "Post-Road Test Performance",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 4,
+      "translations": {
+        "name": {
+          "en": "Post-Road Test Performance",
+          "ar": "الأداء بعد الاختبار"
+        }
+      },
+      "nameEn": "Post-Road Test Performance",
+      "nameAr": "الأداء بعد الاختبار"
+    },
+    {
+      "id": "01a26a1a-f8a7-7451-bcdc-f9666ab3a276",
+      "code": "W_QA_DOCUMENT_REPORT",
+      "name": "W-QA Document Report Renamed",
+      "status": "RETIRED",
+      "required": false,
+      "sortOrder": 5,
+      "translations": {
+        "name": {
+          "en": "W-QA Document Report Renamed",
+          "de": "W-QA Document Report Umbenannt",
+          "fr": "Rapport sur les documents de l ' AQ-W"
+        }
+      },
+      "nameEn": "W-QA Document Report Renamed",
+      "nameAr": "W-QA Document Report Renamed"
+    },
+    {
+      "id": "01a2310d-dd99-78f0-b1c9-dd0004478ff7",
+      "code": "TYRE_ALIGNMENT",
+      "name": "Tyre Alignment & Laser Wear Analysis",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 6,
+      "translations": {
+        "name": {
+          "en": "Tyre Alignment & Laser Wear Analysis"
+        }
+      },
+      "nameEn": "Tyre Alignment & Laser Wear Analysis",
+      "nameAr": "Tyre Alignment & Laser Wear Analysis"
+    }
+  ]
+}

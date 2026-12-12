@@ -1,0 +1,14 @@
+{
+  "status": 401,
+  "body": {
+    "detail": "Authentication is required.",
+    "instance": "/api/v1/technician/jobs",
+    "status": 401,
+    "title": "Unauthorized",
+    "type": "https://truereport.example/problems/auth_session_inactive",
+    "code": "AUTH_SESSION_INACTIVE",
+    "messageKey": "error.unauthorized",
+    "messageEn": "Authentication is required.",
+    "traceId": "f3e23dec-13b3-4760-ab47-8edf3107d1e2"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "ITEM",
+      "entityId": "01a231da-b6a1-70b7-8b3d-f9ebeaa1b7c1",
+      "field": "instruction",
+      "lang": "de",
+      "body": "[[de]] werty",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "werty",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a231da-b6a1-70b7-8b3d-f9ebeaa1b7c1",
+      "field": "label",
+      "lang": "de",
+      "body": "[[de]] FRINT SUSPENSION SPRING",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "fake",
+      "sourceText": "FRINT SUSPENSION SPRING",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "label",
+      "lang": "de",
+      "body": "Motoröl Zustand und Niveau",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Engine Oil Condition & Level",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "standardSpec",
+      "lang": "de",
+      "body": "Ölgehalt zwischen MIN/MAX; gelb/braun; Normalviskosität.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "instruction",
+      "lang": "de",
+      "body": "Inspizieren Sie Motoröl Zustand und Niveau und notieren Sie den Zustand mit Beweisen.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "instruction",
+      "lang": "de",
+      "body": "Prüfen Sie die Reifentiefe (FL, FR, RL, RR) und notieren Sie den Zustand mit Nachweisen.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "label",
+      "lang": "de",
+      "body": "Reifenlaufflächentiefe (FL, FR, RL, RR)",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Tyre Tread Depth (FL, FR, RL, RR)",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "standardSpec",
+      "lang": "de",
+      "body": "Gesetzliches Minimum über 1.6 mm; empfohlener Ersatz unter 3.0 mm.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f5-def8-7cf5-b771-bd36e4263d3c",
+      "field": "instruction",
+      "lang": "de",
+      "body": "Überprüfen Sie das QA-Element und notieren Sie die Bedingung.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Check the QA item and record the condition.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "instruction",
+      "lang": "de",
+      "body": "Überprüfen Sie Bremsscheibenrotoren und Runout und notieren Sie den Zustand mit Beweisen.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "label",
+      "lang": "de",
+      "body": "Bremsscheibenrotoren und -auslaufrotoren",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Brake Disc Rotors & Runout",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "standardSpec",
+      "lang": "de",
+      "body": "Oberhalb der Mindestdicke; seitlicher Auslauf unterhalb von 0.05 mm.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Above minimum thickness; lateral runout below 0.05 mm.",
+      "safetyCritical": true
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "status": "PENDING_REVIEW",
+    "itemsAssessed": 1,
+    "itemsTotal": 1,
+    "scorePreview": 100,
+    "gradePreview": "A",
+    "findings": [
+      {
+        "itemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "stableCode": "E2E-ITEM-01",
+        "label": "E2E-Item Alpha",
+        "resultCode": "NO_ISSUE_OBSERVED",
+        "score": 100,
+        "evidencePhotos": 3,
+        "evidenceVideos": 1,
+        "signaturePresent": true,
+        "completedAt": "2026-12-12T19:03:09.250858",
+        "issueValuesJson": "[{\"fieldCode\":\"E2E_CHOICE\",\"valueIndex\":\"0\",\"optionValueCode\":\"E2E-VAL-B\",\"numericValue\":null,\"unitCode\":null,\"textValue\":null}]",
+        "evidence": [
+          {
+            "id": "01a26ba2-158d-77b1-ac61-1675bf87c167",
+            "type": "PHOTO",
+            "status": "VERIFIED",
+            "mime": "image/jpeg",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/evidence/01a26ba2-158d-77b1-ac61-1675bf87c167/content",
+            "captionEn": "E2E photo one"
+          },
+          {
+            "id": "01a26ba2-1647-7c35-9762-650b456178eb",
+            "type": "PHOTO",
+            "status": "VERIFIED",
+            "mime": "image/jpeg",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/evidence/01a26ba2-1647-7c35-9762-650b456178eb/content",
+            "captionEn": "E2E photo two"
+          },
+          {
+            "id": "01a26ba2-1683-7f75-bd71-aebcdb23357a",
+            "type": "PHOTO",
+            "status": "VERIFIED",
+            "mime": "image/jpeg",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/evidence/01a26ba2-1683-7f75-bd71-aebcdb23357a/content",
+            "captionEn": "E2E marked photo"
+          },
+          {
+            "id": "01a26ba2-e523-74b4-bb87-38d5d1075eeb",
+            "type": "VIDEO",
+            "status": "VERIFIED",
+            "mime": "video/mp4",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/evidence/01a26ba2-e523-74b4-bb87-38d5d1075eeb/content",
+            "captionEn": "E2E video one"
+          }
+        ],
+        "notesEn": "E2E updated to pass 12mm"
+      }
+    ],
+    "allowedActions": [
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "APPROVE",
+        "labelKey": "jobsApprove",
+        "tone": "success",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "REJECT",
+        "labelKey": "jobsReject",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ]
+  }
+}

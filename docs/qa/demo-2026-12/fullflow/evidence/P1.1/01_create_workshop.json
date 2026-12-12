@@ -1,0 +1,10 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26b99-dc00-7845-85c8-0cbd35eea231",
+    "name": "E2E-Workshop",
+    "status": "ACTIVE",
+    "contactEmail": "e2e-workshop@truereport.test",
+    "memberCount": 0
+  }
+}

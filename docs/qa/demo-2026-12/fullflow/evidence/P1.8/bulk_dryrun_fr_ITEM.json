@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "approved": 4,
+    "lang": "fr",
+    "entityTypes": [
+      "ITEM"
+    ],
+    "dryRun": true
+  }
+}

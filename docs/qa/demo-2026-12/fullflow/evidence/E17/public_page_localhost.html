@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f6f5">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="A vehicle inspection report is available at this link.">
+  <meta property="og:title" content="Vehicle inspection report">
+  <meta property="og:description" content="A vehicle inspection report is available at this link.">
+  <meta property="og:type" content="article">
+  <title>Vehicle inspection report</title>
+  <link rel="preload" href="/r/assets/fonts/PlusJakartaSans-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tr-report-theme");
+        if (stored === "dark" || stored === "light") {
+          document.documentElement.setAttribute("data-theme", stored);
+        }
+      } catch (error) { /* storage disabled: stay on the light default */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="/r/assets/report.css">
+  <script type="module" src="/r/assets/report.js"></script>
+</head>
+<body data-copied="Details copied" data-share-copied="Report link copied" data-copy-failed="Could not copy" data-switch-to-dark="Switch to dark mode" data-switch-to-light="Switch to light mode">
+<a class="skip-link" href="#main">Inspection summary</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="brand" href="#main">
+      <span class="brand__mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </span>
+      <span class="brand__name">TrueReport</span>
+      <span class="brand__divider" aria-hidden="true"></span>
+      <span class="brand__kind">Vehicle inspection</span>
+    </a>
+
+    <p class="masthead__section" id="currentSection" aria-hidden="true"></p>
+
+    <div class="masthead__actions">
+      <label class="lang">
+        <span class="visually-hidden">Language</span>
+        <select id="reportLanguageSelect" class="lang__select">
+          <option value="en"
+                  lang="en" selected="selected">English</option>
+          <option value="es"
+                  lang="es">Español</option>
+          <option value="fr"
+                  lang="fr">Français</option>
+          <option value="de"
+                  lang="de">Deutsch</option>
+          <option value="ar"
+                  lang="ar">العربية</option>
+          <option value="fa"
+                  lang="fa">fa</option>
+        </select>
+        <svg class="lang__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </label>
+
+      <button type="button" class="icon-btn theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode">
+        <svg class="theme-toggle__sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="theme-toggle__moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+
+      <a class="btn btn--primary header-download-btn" href="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/pdf?lang=en" aria-label="Download PDF"
+         data-action="download-pdf" data-pdf-href="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/pdf?lang=en">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download PDF</span>
+      </a>
+
+      <button type="button" class="icon-btn" id="reportShareBtn" aria-label="Share Report">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      </button>
+    </div>
+  </div>
+
+  
+</header>
+
+<main id="main">
+  <article class="record">
+
+    <!-- Cover -->
+    <section class="cover" aria-labelledby="record-title">
+      <p class="kicker">
+        <span>Report Number</span>
+        <span class="kicker__sep" aria-hidden="true">/</span>
+        <span class="kicker__mono ltr">JOB-4BE94E43</span>
+        <span class="kicker__sep" aria-hidden="true">/</span>
+        <span>Version</span>
+        <span class="kicker__mono ltr">1</span>
+      </p>
+
+      <h1 class="cover__title" id="record-title">
+        <span>Toyota</span>
+        <em>Land Cruiser</em>
+      </h1>
+
+      <p class="cover__meta">
+        <span class="ltr">2024</span>
+        <span class="ltr">12,345 KM</span>
+        <span class="ltr">AUTOMATIC</span>
+        <span class="ltr">PETROL</span>
+        
+      </p>
+
+      <p class="cover__byline">
+        <span><span>Workshop:</span> <strong>Workshop A</strong></span>
+        <span aria-hidden="true">·</span>
+        <span><span>Inspection:</span> <strong>12 Dec 2026, 23:03 GST</strong></span>
+      </p>
+
+      <div class="verdict">
+        <div class="verdict__figure">
+          <span class="verdict__label">Overall condition</span>
+          <strong class="verdict__number">100%</strong>
+          <span class="verdict__grade">
+            <span>Inspection Grade</span>
+            <strong>A</strong>
+          </span>
+        </div>
+
+        <div class="verdict__copy">
+          <span class="verdict__label">Final Decision</span>
+          <p class="verdict__state">
+            <span class="dot" aria-hidden="true"></span>
+            <span>APPROVED</span>
+          </p>
+          <p class="verdict__summary">1 Category Passed • 0 Categories Need Attention</p>
+          <button type="button" class="link-btn" data-action="open-scoring-modal">Inspection Systems Summary</button>
+          <p class="verdict__note">Coverage is not a condition score.</p>
+        </div>
+
+        <div class="verdict__counts-wrap">
+          <span class="verdict__label">checks</span>
+          <dl class="verdict__counts">
+            <div class="verdict__count">
+              <dt>Passed</dt>
+              <dd class="is-pass">1</dd>
+            </div>
+            <div class="verdict__count">
+              <dt>Attention</dt>
+              <dd class="is-attention">0</dd>
+            </div>
+            <div class="verdict__count">
+              <dt>Defects</dt>
+              <dd class="is-defect">0</dd>
+            </div>
+            <div class="verdict__count verdict__count--coverage">
+              <dt>checks completed</dt>
+              <dd class="is-mono">1 / 1</dd>
+            </div>
+          </dl>
+        </div>
+
+        <progress class="coverage" max="1" value="1" aria-label="checks completed">1 / 1</progress>
+      </div>
+
+      <figure class="cover__plate">
+        <img src="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167"
+             alt="Toyota Land Cruiser"
+             width="1600" height="1000" fetchpriority="high" decoding="async">
+        <figcaption>
+          <span class="mark mark--ok">Vehicle inspection</span>
+          <span class="mark">3 Evidence photos</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Contents -->
+    <nav class="contents" aria-label="Report details">
+      <h2 class="contents__title">Contents</h2>
+      <ol>
+        <li><a href="#overview"><span>01</span><span>Overview</span></a></li>
+        <li><a href="#findings"><span>02</span><span>Key findings</span></a></li>
+        <li><a href="#checklist"><span>03</span><span>Findings by category</span></a></li>
+        <li><a href="#wireframe"><span>04</span><span>Exterior damage map</span></a></li>
+        <li><a href="#tyres"><span>05</span><span>Tyres &amp; brakes</span></a></li>
+        <li><a href="#photos"><span>06</span><span>Evidence photos</span></a></li>
+        <li><a href="#videos"><span>07</span><span>Inspection Videos</span></a></li>
+        <li><a href="#verification"><span>08</span><span>Audit &amp; verification</span></a></li>
+      </ol>
+    </nav>
+
+    <!-- 01 Summary -->
+    <section class="chapter" id="overview" aria-labelledby="overview-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">01</span>
+        <h2 id="overview-title">Overview</h2>
+        <p class="chapter__lede">Standardized technical evaluation criteria across all vehicle systems.</p>
+      </header>
+
+      <dl class="spec-grid">
+        <div class="spec">
+          <dt>Client Name</dt>
+          <dd>E2E-Customer***</dd>
+        </div>
+        <div class="spec">
+          <dt>VIN</dt>
+          <dd class="spec__copy">
+            <span class="ltr" id="vinValue">****4352</span>
+            <button type="button" class="icon-btn icon-btn--sm" data-copy-target="#vinValue" aria-label="VIN">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+            </button>
+          </dd>
+        </div>
+        <div class="spec">
+          <dt>Workshop</dt>
+          <dd>Workshop A</dd>
+        </div>
+        <div class="spec">
+          <dt>Technician</dt>
+          <dd>E2E Tech</dd>
+        </div>
+        <div class="spec">
+          <dt>Inspection</dt>
+          <dd>12 Dec 2026, 23:03 GST</dd>
+        </div>
+        <div class="spec">
+          <dt>Odometer</dt>
+          <dd class="ltr">12,345 KM</dd>
+        </div>
+        <div class="spec">
+          <dt>Gearbox</dt>
+          <dd>AUTOMATIC</dd>
+        </div>
+        <div class="spec">
+          <dt>Fuel Type</dt>
+          <dd>PETROL</dd>
+        </div>
+      </dl>
+
+      <p class="footnote">
+        <span>1 / 1</span>
+        <span>checks completed</span>
+        <span aria-hidden="true">·</span>
+        <span>Coverage is not a condition score.</span>
+      </p>
+    </section>
+
+    <!-- 02 Key findings -->
+    <section class="chapter" id="findings" aria-labelledby="findings-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">02</span>
+        <h2 id="findings-title">Key findings</h2>
+        
+        <p class="chapter__lede">No safety-critical or defect findings were recorded in this inspection.</p>
+      </header>
+
+      
+
+      <p class="empty">No safety-critical or defect findings were recorded in this inspection.</p>
+    </section>
+
+    <!-- 03 Checklist -->
+    <section class="chapter" id="checklist" aria-labelledby="checklist-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">03</span>
+        <h2 id="checklist-title">Findings by category</h2>
+        <p class="chapter__lede">Standardized technical evaluation criteria across all vehicle systems.</p>
+        <p class="chapter__count">1 checks completed</p>
+      </header>
+
+      <div class="segmented" role="group" aria-label="Inspection Criteria">
+        <button type="button" class="segmented__btn is-active" data-checklist-filter="ALL" aria-pressed="true">
+          <span>All Checks</span><span class="segmented__count">1</span>
+        </button>
+        <button type="button" class="segmented__btn" data-checklist-filter="NO_ISSUE_OBSERVED" aria-pressed="false">
+          <span>Passed Checks</span><span class="segmented__count">1</span>
+        </button>
+        <button type="button" class="segmented__btn" data-checklist-filter="ATTENTION_RECOMMENDED" aria-pressed="false">
+          <span>Needs Attention</span><span class="segmented__count">0</span>
+        </button>
+        <button type="button" class="segmented__btn" data-checklist-filter="DEFECT_FOUND" aria-pressed="false">
+          <span>Failed &amp; Defects</span><span class="segmented__count">0</span>
+        </button>
+      </div>
+
+      <div class="groups">
+        <details class="group group--pass" open>
+          <summary class="group__summary">
+            <span class="group__name">
+              <span class="group__chevron" aria-hidden="true"></span>
+              <strong>E2E-Category</strong>
+            </span>
+            <span class="group__meta">
+              <span class="chip chip--pass">Pass</span>
+              <span class="group__score">Score: 100%</span>
+              <span class="group__total">1</span>
+            </span>
+          </summary>
+
+          <ul class="check-list">
+            <li>
+              <button type="button" class="check"
+                      data-action="open-part-dialog" data-result="NO_ISSUE_OBSERVED" data-title="E2E-Item Alpha" data-category="E2E-Category" data-status="No issue observed" data-status-code="NO_ISSUE_OBSERVED" data-pass-fail="PASS" data-score="100" data-score-text="100/100" data-measured="0: 12.000 MM" data-standard="E2E standard: measurement 0-20 mm passes; above 20 mm is a defect." data-note="E2E updated to pass 12mm" data-img="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167" data-photos="[&quot;/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167&quot;,&quot;/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-1647-7c35-9762-650b456178eb&quot;,&quot;/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-1683-7f75-bd71-aebcdb23357a&quot;]" data-video="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/video/01a26ba2-e523-74b4-bb87-38d5d1075eeb" data-video-caption="E2E updated to pass 12mm">
+                <span class="check-mark check-mark--pass" aria-hidden="true">
+                  <span>✓</span>
+                  
+                  
+                </span>
+                <span class="check__body">
+                  <strong>E2E-Item Alpha</strong>
+                  <span class="check__instruction">Inspect the E2E item and record condition with evidence.</span>
+                </span>
+                <span class="check__metric">0: 12.000 MM</span>
+                <span class="check__score">Score: 100/100</span>
+                <span class="chip chip--pass">PASS</span>
+              </button>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 04 Exterior damage map -->
+    <section class="chapter chapter--plate" id="wireframe" aria-labelledby="wireframe-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">04</span>
+        <h2 id="wireframe-title">Exterior damage map</h2>
+        <p class="chapter__lede">Click or tap any vehicle zone to inspect panel condition</p>
+        <p class="chapter__count">Top-View Zones Mapped &amp; Verified</p>
+      </header>
+
+      <div class="map">
+        <figure class="map__figure">
+          <img class="map__base" src="/r/assets/vehicle-map-base.png" alt="Exterior damage map">
+          <svg class="map__overlay" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
+            <path class="map__part map-part-neutral"
+                  d="M360 88 C372 49 420 25 490 25 L764 25 C834 25 883 49 895 88 L878 151 C842 129 806 115 767 106 L487 106 C448 115 412 129 376 151 Z" data-part-id="front_bumper">
+              <title>Front Bumper</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M440 102 C504 92 750 92 814 102 C824 157 827 232 811 301 C759 322 501 322 443 303 C426 234 429 158 440 102 Z" data-part-id="hood">
+              <title>Hood / Bonnet</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M365 63 C387 44 422 37 456 42 C478 50 489 68 482 92 C470 116 444 132 414 136 C386 132 369 114 363 92 Z" data-part-id="front_left_headlight">
+              <title>Front Left Headlight</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M772 42 C806 37 840 44 863 63 L865 92 C858 114 842 132 813 136 C783 132 758 116 746 92 C739 68 750 50 772 42 Z" data-part-id="front_right_headlight">
+              <title>Front Right Headlight</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M451 304 C513 278 740 278 803 304 L787 436 C726 424 530 423 468 440 Z" data-part-id="front_windshield">
+              <title>Front Windshield</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M486 438 C542 425 712 425 768 438 L761 819 C704 831 550 831 493 819 Z" data-part-id="roof">
+              <title>Roof</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M467 841 C531 822 724 822 788 841 L798 956 C724 986 529 986 451 956 Z" data-part-id="rear_windshield">
+              <title>Rear Windshield</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M452 966 C529 985 725 985 802 966 L790 1097 C720 1127 536 1127 465 1097 Z" data-part-id="trunk">
+              <title>Boot / Trunk</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M390 1052 C407 1139 463 1198 625 1217 C787 1198 844 1139 862 1052 L872 1120 C853 1186 785 1223 625 1232 C465 1223 397 1186 378 1120 Z" data-part-id="rear_bumper">
+              <title>Rear Bumper</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M286 129 C331 142 382 176 418 228 L426 333 C395 348 371 366 352 389 L309 350 C321 307 332 267 329 220 C327 179 305 150 286 129 Z" data-part-id="front_left_fender">
+              <title>Front Left Fender</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M968 129 C923 142 872 176 836 228 L828 333 C859 348 883 366 902 389 L945 350 C933 307 922 267 925 220 C927 179 949 150 968 129 Z" data-part-id="front_right_fender">
+              <title>Front Right Fender</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M237 359 C291 356 345 364 390 382 L455 491 L455 587 C383 580 309 570 237 579 Z" data-part-id="front_left_door">
+              <title>Front Left Door</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M237 589 C311 580 384 588 455 607 L455 758 C420 799 373 828 313 847 L237 779 Z" data-part-id="rear_left_door">
+              <title>Rear Left Door</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M1017 359 C963 356 909 364 864 382 L799 491 L799 587 C871 580 945 570 1017 579 Z" data-part-id="front_right_door">
+              <title>Front Right Door</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M1017 589 C943 580 870 588 799 607 L799 758 C834 799 881 828 941 847 L1017 779 Z" data-part-id="rear_right_door">
+              <title>Rear Right Door</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M279 836 C330 827 379 806 420 769 L458 905 C438 958 383 1011 329 1055 L284 1049 C268 981 270 906 279 836 Z" data-part-id="rear_left_quarter">
+              <title>Rear Left Quarter Panel</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M975 836 C924 827 875 806 834 769 L796 905 C816 958 871 1011 925 1055 L970 1049 C986 981 984 906 975 836 Z" data-part-id="rear_right_quarter">
+              <title>Rear Right Quarter Panel</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M356 327 C375 317 401 320 421 334 L428 352 C412 365 381 371 359 362 C350 352 349 338 356 327 Z" data-part-id="left_mirror">
+              <title>Left Mirror</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M898 327 C879 317 853 320 833 334 L826 352 C842 365 873 371 895 362 C904 352 905 338 898 327 Z" data-part-id="right_mirror">
+              <title>Right Mirror</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M261 191 C302 191 332 224 332 267 C332 310 302 343 261 343 C220 343 198 310 198 267 C198 224 220 191 261 191 Z" data-part-id="front_left_wheel">
+              <title>Front Left Wheel / Tyre</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M993 191 C952 191 922 224 922 267 C922 310 952 343 993 343 C1034 343 1056 310 1056 267 C1056 224 1034 191 993 191 Z" data-part-id="front_right_wheel">
+              <title>Front Right Wheel / Tyre</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M261 826 C302 826 332 858 332 902 C332 945 302 980 261 980 C220 980 198 945 198 902 C198 858 220 826 261 826 Z" data-part-id="rear_left_wheel">
+              <title>Rear Left Wheel / Tyre</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M993 826 C952 826 922 858 922 902 C922 945 952 980 993 980 C1034 980 1056 945 1056 902 C1056 858 1034 826 993 826 Z" data-part-id="rear_right_wheel">
+              <title>Rear Right Wheel / Tyre</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M389 1016 C413 1038 440 1056 470 1063 L472 1118 C435 1113 404 1095 385 1069 Z" data-part-id="rear_left_taillight">
+              <title>Rear Left Tail Light</title>
+            </path><path class="map__part map-part-neutral"
+                  d="M865 1016 C841 1038 814 1056 784 1063 L782 1118 C819 1113 850 1095 869 1069 Z" data-part-id="rear_right_taillight">
+              <title>Rear Right Tail Light</title>
+            </path>
+          </svg>
+          <figcaption class="map__legend">
+            <span><span class="swatch swatch--pass" aria-hidden="true"></span><span>Passed</span></span>
+            <span><span class="swatch swatch--attention" aria-hidden="true"></span><span>Attention</span></span>
+            <span><span class="swatch swatch--defect" aria-hidden="true"></span><span>Defects</span></span>
+          </figcaption>
+        </figure>
+
+        <div class="map__index">
+          <p class="map__index-label">Zone Panel Analysis</p>
+          <div class="zone-list" role="group" aria-label="Exterior damage map">
+            
+          </div>
+          <p class="map__hint">No Damage Observed</p>
+        </div>
+
+        <div class="zone-panels">
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 Tyres -->
+    <section class="chapter" id="tyres" aria-labelledby="tyres-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">05</span>
+        <h2 id="tyres-title">Tyres &amp; brakes</h2>
+        <p class="chapter__lede">Click to view part inspection details, photos &amp; video proof</p>
+        
+      </header>
+
+      <p class="empty">Checks not completed</p>
+
+      
+    </section>
+
+    <!-- 06 Photos -->
+    <section class="chapter" id="photos" aria-labelledby="photos-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">06</span>
+        <h2 id="photos-title">Evidence photos</h2>
+        <p class="chapter__lede">Vehicle condition photos recorded by the inspecting technician.</p>
+        <p class="chapter__count">3 Photos Documented</p>
+      </header>
+
+      <div class="segmented" role="group" aria-label="Evidence photos">
+        <button type="button" class="segmented__btn is-active" data-gallery-filter="all" aria-pressed="true">
+          <span>All Photos</span><span class="segmented__count">3</span>
+        </button>
+        <button type="button" class="segmented__btn" data-gallery-filter="exterior" aria-pressed="false">
+          <span>Exterior Body</span><span class="segmented__count">0</span>
+        </button>
+        <button type="button" class="segmented__btn" data-gallery-filter="interior" aria-pressed="false">
+          <span>Interior &amp; Cabin</span><span class="segmented__count">0</span>
+        </button>
+        <button type="button" class="segmented__btn" data-gallery-filter="mechanical" aria-pressed="false">
+          <span>Engine &amp; Mechanical</span><span class="segmented__count">3</span>
+        </button>
+      </div>
+
+      
+
+      <div class="collage">
+        <button type="button" class="shot"
+                data-action="open-lightbox" data-category="mechanical" data-img="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167" data-caption="E2E-Item Alpha" data-note="E2E updated to pass 12mm">
+          <img loading="lazy" src="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167" alt="" width="800" height="600" decoding="async">
+          <span class="shot__caption">E2E-Item Alpha</span>
+          <span class="shot__zoom" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </span>
+        </button><button type="button" class="shot"
+                data-action="open-lightbox" data-category="mechanical" data-img="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-1647-7c35-9762-650b456178eb" data-caption="E2E-Item Alpha" data-note="E2E updated to pass 12mm">
+          <img loading="lazy" src="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-1647-7c35-9762-650b456178eb" alt="" width="800" height="600" decoding="async">
+          <span class="shot__caption">E2E-Item Alpha</span>
+          <span class="shot__zoom" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </span>
+        </button><button type="button" class="shot"
+                data-action="open-lightbox" data-category="mechanical" data-img="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-1683-7f75-bd71-aebcdb23357a" data-caption="E2E-Item Alpha" data-note="E2E updated to pass 12mm">
+          <img loading="lazy" src="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-1683-7f75-bd71-aebcdb23357a" alt="" width="800" height="600" decoding="async">
+          <span class="shot__caption">E2E-Item Alpha</span>
+          <span class="shot__zoom" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 07 Videos -->
+    <section class="chapter" id="videos" aria-labelledby="videos-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">07</span>
+        <h2 id="videos-title">Inspection Videos</h2>
+        <p class="chapter__lede">Video documentation recorded by the inspecting technician</p>
+        <p class="chapter__count">1 Video Proof</p>
+      </header>
+
+      
+
+      <ul class="video-list">
+        <li>
+          <button type="button" class="video-item"
+                  data-action="open-video-dialog" data-title="E2E-Item Alpha" data-category="E2E-Category" data-video="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/video/01a26ba2-e523-74b4-bb87-38d5d1075eeb" data-img="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167" data-caption="E2E updated to pass 12mm">
+            <span class="video-item__thumb">
+              <img loading="lazy" src="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/photo/01a26ba2-158d-77b1-ac61-1675bf87c167" alt="" width="320" height="200">
+              <span class="video-item__play" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+              </span>
+              
+            </span>
+            <span class="video-item__body">
+              <span class="video-item__cat">E2E-Category</span>
+              <strong>E2E-Item Alpha</strong>
+              <span class="video-item__caption">E2E updated to pass 12mm</span>
+              <span class="chip chip--pass">High-Resolution Capture</span>
+            </span>
+          </button>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 08 Verification -->
+    <section class="chapter chapter--inverse" id="verification" aria-labelledby="verification-title">
+      <header class="chapter__head">
+        <span class="chapter__no" aria-hidden="true">08</span>
+        <h2 id="verification-title">Audit &amp; verification</h2>
+        <p class="chapter__lede">Limitations and disclaimer</p>
+      </header>
+
+      <div class="verify">
+        <dl class="verify__facts">
+          <div><dt>Finalized</dt><dd>12 Dec 2026, 23:03 GST</dd></div>
+          <div><dt>Published</dt><dd>12 Dec 2026, 23:03 GST</dd></div>
+          <div><dt>Workshop</dt><dd>Workshop A</dd></div>
+        </dl>
+
+        <p class="verify__stamp">
+          <span class="verify__shield" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <span>
+            <strong>Tamper-evident verification</strong>
+            <span>Verified by TrueReport Workshop A</span>
+          </span>
+        </p>
+
+        <div class="verify__hash">
+          <span class="verify__hash-label">Report integrity hash</span>
+          <code class="ltr" id="report-hash-val">40bc5f59d6ae9d7ee7eb9ed454ee1f4253e75de6435990f36dd10846a7f706f8</code>
+          <button type="button" class="icon-btn icon-btn--inverse" data-copy-target="#report-hash-val" aria-label="Report integrity hash">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>
+          </button>
+        </div>
+
+        <figure class="signature">
+          <figcaption>Customer acknowledgement signature</figcaption>
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA8CAIAAACsOWLGAAAA+ElEQVR4nO3SwQ2DMBQFQfffNLlHuSC8xOCZBuz/tOOAwPj3B3gnYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFkuGNc6Y9Gce4Nawzpp0I3+wdFhnTdqECV4V1lmTNuSHrcM6a9LmW7h1rLGZY2NLHz82c7zIu47ZzLGwpT9XG5u5dds7H3u6sZlLW82bnW/j4S7dPm9GrhqLuXTLvFm4m7BYgrB4PGGREBYJYZEQFglhkRAWCWGREBYJYZEQFglhkRAWCWGREBYJYZEQFglhcRQ+/SrTUNm8HoIAAAAASUVORK5CYII=" alt="">
+          <p><strong>E2E Tech</strong>
+             <span>2026-12-12T19:03:09.195123Z</span></p>
+        </figure>
+
+        <ul class="verify__limits">
+          <li>Visual inspection only; components were not dismantled.</li>
+          <li>Road testing, diagnostics and fluid analysis are limited to the recorded scope.</li>
+          <li>Hidden, intermittent or future faults may not be visible at the time of inspection.</li>
+          <li>Coverage is not a condition score and a clean result does not mean the vehicle is perfect.</li>
+        </ul>
+
+        <p class="verify__disclaimer">This is a visual, non-invasive inspection. Components were not dismantled. Hidden faults may remain. This report is not a warranty, official certificate or independent approval, and reflects the vehicle only at the time and within the scope of the inspection.</p>
+
+        <a class="btn btn--light" href="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/pdf?lang=en"
+           data-action="download-pdf" data-pdf-href="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/pdf?lang=en">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download PDF</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Appendix -->
+    
+
+  </article>
+</main>
+
+<footer class="colophon">
+  <div class="colophon__inner">
+    <span class="brand__name">TrueReport</span>
+    <span>JOB-4BE94E43 · Version 1</span>
+    <span>Workshop A</span>
+  </div>
+</footer>
+
+<aside class="dock">
+  <a class="btn btn--primary" href="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/pdf?lang=en"
+     data-action="download-pdf" data-pdf-href="/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k/pdf?lang=en">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    <span>Download PDF</span>
+  </a>
+  <button type="button" class="icon-btn" id="mobileShareBtn" aria-label="Share Report">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+  </button>
+</aside>
+
+<p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+<p id="filter-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+<!-- Part / video detail -->
+<dialog id="part-detail-dialog" class="sheet" aria-labelledby="dialog-part-title">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <div>
+        <span class="sheet__cat" id="dialog-part-cat"></span>
+        <h2 id="dialog-part-title"></h2>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-part-dialog" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+
+    <div class="status-bar" id="dialog-status-ribbon">
+      <span class="status-bar__badge" id="dialog-pass-fail-badge"></span>
+      <span class="status-bar__text" id="dialog-part-status"></span>
+      <span class="status-bar__score">
+        <span>Health Score</span>
+        <strong id="dialog-part-score"></strong>
+      </span>
+    </div>
+
+    <div class="sheet__body">
+      <div class="sheet__info">
+        <section aria-labelledby="dialog-spec-heading">
+          <h3 id="dialog-spec-heading">Detailed Diagnostic Specs</h3>
+          <dl class="dialog-specs">
+            <div><dt>Measured Spec</dt><dd id="dialog-measured-spec"></dd></div>
+            <div><dt>Factory Standard</dt><dd id="dialog-standard-spec"></dd></div>
+            <div class="dialog-specs__bar">
+              <dt>Health Score</dt>
+              <dd><progress id="dialog-score-fill" max="100" value="0" aria-label="Health Score"></progress></dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="observations">
+          <h3>Technician observations</h3>
+          <p id="dialog-part-note"></p>
+        </section>
+      </div>
+
+      <div class="sheet__media">
+        <figure class="proof" id="dialog-photo-box">
+          <figcaption>Evidence photos</figcaption>
+          <button type="button" class="proof__open" data-action="open-photo-dialog" title="Click or tap to inspect photo">
+            <img id="dialog-part-img" alt="" width="800" height="560">
+            <span class="proof__zoom">Click or tap to inspect photo</span>
+          </button>
+          <div class="proof__thumbs" id="dialog-part-thumbs"></div>
+        </figure>
+
+        <figure class="proof" id="dialog-video-box">
+          <figcaption>Video Proof</figcaption>
+          <video id="dialog-part-video" controls playsinline preload="metadata"></video>
+          <p class="proof__caption" id="dialog-video-caption"></p>
+        </figure>
+      </div>
+    </div>
+
+    <footer class="sheet__foot">
+      <button type="button" class="btn btn--ghost" data-action="close-part-dialog">Close</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- Photo lightbox -->
+<dialog id="photo-lightbox" class="lightbox" aria-labelledby="lightbox-caption">
+  <div class="lightbox__panel">
+    <header class="lightbox__head">
+      <span class="lightbox__counter"><span id="lightbox-counter-current">1</span> / <span id="lightbox-counter-total">1</span></span>
+      <button type="button" class="icon-btn icon-btn--inverse" data-action="close-lightbox" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="lightbox__stage">
+      <button type="button" class="lightbox__nav lightbox__nav--prev" data-action="lightbox-prev" aria-label="Previous photo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <img id="lightbox-img" alt="">
+      <button type="button" class="lightbox__nav lightbox__nav--next" data-action="lightbox-next" aria-label="Next photo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <footer class="lightbox__foot">
+      <h2 id="lightbox-caption"></h2>
+      <p id="lightbox-note"></p>
+    </footer>
+  </div>
+</dialog>
+
+<!-- Scoring -->
+<dialog id="scoring-modal" class="sheet sheet--narrow sheet--simple" aria-labelledby="scoring-modal-title">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <h2 id="scoring-modal-title">Inspection Systems Summary</h2>
+      <button type="button" class="icon-btn" data-action="close-scoring-modal" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="sheet__body sheet__body--single">
+      <table class="grade-table">
+        <caption class="visually-hidden">Inspection Systems Summary</caption>
+        <thead>
+          <tr>
+            <th scope="col">Inspection Grade</th>
+            <th scope="col">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+        </tbody>
+      </table>
+      <p class="footnote">Coverage is not a condition score.</p>
+    </div>
+    <footer class="sheet__foot">
+      <button type="button" class="btn btn--ghost" data-action="close-scoring-modal">Close</button>
+    </footer>
+  </div>
+</dialog>
+<!-- PDF language chooser -->
+<dialog id="pdf-language-dialog" class="sheet sheet--narrow sheet--simple" aria-labelledby="pdf-language-title">
+  <div class="sheet__panel">
+    <header class="sheet__head">
+      <div>
+        <h2 id="pdf-language-title">Download PDF</h2>
+      </div>
+      <button type="button" class="icon-btn" data-action="close-pdf-language" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <form id="pdf-language-form" class="sheet__body sheet__body--single">
+      <fieldset class="lang-choice">
+        <legend>Language</legend>
+        <label class="lang-choice__row">
+          <input type="radio" name="pdfLanguage" value="en" checked="checked">
+          <span class="lang-choice__name" lang="en">English</span>
+          <span class="lang-choice__code">en</span>
+        </label><label class="lang-choice__row">
+          <input type="radio" name="pdfLanguage" value="es">
+          <span class="lang-choice__name" lang="es">Español</span>
+          <span class="lang-choice__code">es</span>
+        </label><label class="lang-choice__row">
+          <input type="radio" name="pdfLanguage" value="fr">
+          <span class="lang-choice__name" lang="fr">Français</span>
+          <span class="lang-choice__code">fr</span>
+        </label><label class="lang-choice__row">
+          <input type="radio" name="pdfLanguage" value="de">
+          <span class="lang-choice__name" lang="de">Deutsch</span>
+          <span class="lang-choice__code">de</span>
+        </label><label class="lang-choice__row">
+          <input type="radio" name="pdfLanguage" value="ar">
+          <span class="lang-choice__name" lang="ar">العربية</span>
+          <span class="lang-choice__code">ar</span>
+        </label><label class="lang-choice__row">
+          <input type="radio" name="pdfLanguage" value="fa">
+          <span class="lang-choice__name" lang="fa">fa</span>
+          <span class="lang-choice__code">fa</span>
+        </label>
+      </fieldset>
+      <p class="footnote">The inspection details below are shown in the language the report was issued in.</p>
+    </form>
+    <footer class="sheet__foot">
+      <button type="button" class="btn btn--ghost" data-action="close-pdf-language">Close</button>
+      <button type="submit" form="pdf-language-form" class="btn btn--primary">Download PDF</button>
+    </footer>
+  </div>
+</dialog>
+</body>
+</html>

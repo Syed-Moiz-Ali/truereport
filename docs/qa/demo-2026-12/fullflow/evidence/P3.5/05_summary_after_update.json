@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "status": "IN_PROGRESS",
+    "itemsAssessed": 1,
+    "itemsTotal": 1,
+    "score": 100,
+    "gradeCode": "A",
+    "safetyCapApplied": false,
+    "blockers": [
+      {
+        "code": "SIGNATURE_MISSING",
+        "messageEn": "Technician signature is missing"
+      }
+    ],
+    "warnings": [],
+    "conflicts": [],
+    "hasVehiclePhoto": false
+  }
+}

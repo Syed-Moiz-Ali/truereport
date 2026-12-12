@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ISSUE_FIELD",
+    "entityId": "01a26b9b-da34-7dc4-8c0f-896468a0f72f",
+    "field": "label",
+    "lang": "fr",
+    "body": "Component FR E2E",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceText": "Component",
+    "safetyCritical": false
+  }
+}

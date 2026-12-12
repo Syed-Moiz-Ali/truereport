@@ -1,0 +1,93 @@
+{
+  "status": 200,
+  "body": {
+    "language": "fa",
+    "status": "LIVE",
+    "nativeName": "fa",
+    "direction": "ltr",
+    "isDefault": false,
+    "uiMessagesPath": "",
+    "readinessPercent": 0,
+    "uiMessages": {
+      "total": 0,
+      "approved": 0,
+      "missing": 0,
+      "changed": 0,
+      "path": ""
+    },
+    "content": {
+      "CATEGORY": {
+        "total": 7,
+        "approved": 0
+      },
+      "ITEM": {
+        "total": 95,
+        "approved": 0
+      },
+      "OPTION_SET": {
+        "total": 32,
+        "approved": 0
+      },
+      "OPTION_VALUE": {
+        "total": 200,
+        "approved": 0
+      },
+      "TEMPLATE": {
+        "total": 7,
+        "approved": 0
+      },
+      "DOCUMENT_TYPE": {
+        "total": 6,
+        "approved": 0
+      },
+      "ISSUE_FIELD": {
+        "total": 198,
+        "approved": 0
+      }
+    },
+    "blockers": [
+      {
+        "code": "CATEGORY_TRANSLATION_MISSING",
+        "tab": "categories",
+        "count": 7,
+        "message": "7 CATEGORY translation(s) missing"
+      },
+      {
+        "code": "ITEM_TRANSLATION_MISSING",
+        "tab": "items",
+        "count": 95,
+        "message": "95 ITEM translation(s) missing"
+      },
+      {
+        "code": "OPTION_SET_TRANSLATION_MISSING",
+        "tab": "option-sets",
+        "count": 32,
+        "message": "32 OPTION_SET translation(s) missing"
+      },
+      {
+        "code": "OPTION_VALUE_TRANSLATION_MISSING",
+        "tab": "option-values",
+        "count": 200,
+        "message": "200 OPTION_VALUE translation(s) missing"
+      },
+      {
+        "code": "TEMPLATE_TRANSLATION_MISSING",
+        "tab": "templates",
+        "count": 7,
+        "message": "7 TEMPLATE translation(s) missing"
+      },
+      {
+        "code": "DOCUMENT_TYPE_TRANSLATION_MISSING",
+        "tab": "document-types",
+        "count": 6,
+        "message": "6 DOCUMENT_TYPE translation(s) missing"
+      },
+      {
+        "code": "ISSUE_FIELD_TRANSLATION_MISSING",
+        "tab": "issue-fields",
+        "count": 198,
+        "message": "198 ISSUE_FIELD translation(s) missing"
+      }
+    ]
+  }
+}

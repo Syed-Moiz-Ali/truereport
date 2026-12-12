@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": {
+    "lang": "ar",
+    "total": 3,
+    "page": 0,
+    "size": 50,
+    "items": [
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "sourceText": "E2E-Item Alpha",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": false
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "sourceText": "Inspect the E2E item and record condition with evidence.",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": true
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "sourceText": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+        "text": null,
+        "status": null,
+        "origin": null,
+        "safetyCritical": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a2696c-b958-7d09-8af6-1f79ef8e467d",
+      "actorUserId": "86ef75fb-e48c-46de-814f-eb5df5023930",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISHED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a2696c-b910-7b91-a03b-4fca1e6bd8d7",
+      "occurredAt": "2026-12-12T14:14:22Z",
+      "metadataJson": "{\"templateId\":\"01a2696c-b90d-74bc-b975-397669e48272\",\"versionId\":\"01a2696c-b910-7b91-a03b-4fca1e6bd8d7\",\"status\":\"PUBLISHED\"}"
+    },
+    {
+      "id": "1001a26b-9ecd-8e77-d8b0-3e4d6c1d3ccc",
+      "workshopId": "1001a26b-9ecd-8e77-d8b0-3e4d6c1d3ccc",
+      "actorUserId": "1001a26b-9ecd-8e77-d8b0-3e4d6c1d3ccc",
+      "actorRole": "WORKSHOP_ADMIN",
+      "action": "TEMPLATE_PUBLISHED",
+      "entityType": "TEMPLATE",
+      "entityId": "1001a26b-9ecd-8e77-d8b0-3e4d6c1d3ccc",
+      "occurredAt": "2026-12-12T13:28:19.150132Z",
+      "metadataJson": "{\"templateId\":\"01a26b9e-7c00-766d-a4af-edd89c6ed79c\",\"itemCount\":\"1\",\"version\":\"1\"}"
+    },
+    {
+      "id": "01a26926-0beb-7bb4-b17b-7a2e3c4df6c3",
+      "actorUserId": "8cc4497d-1d45-477e-a782-30ed4465c754",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISHED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26926-0b86-7ccf-aaa1-dac9c78ea8a4",
+      "occurredAt": "2026-12-12T12:57:10Z",
+      "metadataJson": "{\"versionId\":\"01a26926-0b86-7ccf-aaa1-dac9c78ea8a4\",\"templateId\":\"01a26926-0b84-75e7-8a2a-b9e22a1721e5\",\"status\":\"PUBLISHED\"}"
+    },
+    {
+      "id": "01a2691f-230d-703c-815c-f28ac6f0ff91",
+      "actorUserId": "285708d1-bba8-4d01-8e8d-f4c661a8cb65",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISHED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a2691f-22b0-716f-9c0f-735172122a1c",
+      "occurredAt": "2026-12-12T12:49:37Z",
+      "metadataJson": "{\"status\":\"PUBLISHED\",\"versionId\":\"01a2691f-22b0-716f-9c0f-735172122a1c\",\"templateId\":\"01a2691f-22ab-7c05-b407-13749b3119ee\"}"
+    },
+    {
+      "id": "01a26856-eadc-7d2c-a38a-9b95f24ac868",
+      "actorUserId": "da0dcb19-65e7-41b3-80ca-e21051db6d9d",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISHED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26856-ea8e-75b3-9b99-1a56cf4423d0",
+      "occurredAt": "2026-12-12T09:10:56Z",
+      "metadataJson": "{\"templateId\":\"01a26856-ea85-7e4b-9ae1-23b1e32a825e\",\"status\":\"PUBLISHED\",\"versionId\":\"01a26856-ea8e-75b3-9b99-1a56cf4423d0\"}"
+    }
+  ]
+}

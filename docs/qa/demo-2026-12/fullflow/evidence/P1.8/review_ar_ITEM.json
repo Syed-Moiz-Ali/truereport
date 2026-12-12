@@ -1,0 +1,65 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "instruction",
+      "lang": "ar",
+      "body": "فتفتّشْ حالةَ نفطِ المهندسَ ومستواها وسجلَ الحالةَ بالأدلةِ.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f5-def8-7cf5-b771-bd36e4263d3c",
+      "field": "instruction",
+      "lang": "ar",
+      "body": "تحقق من صنف QA وسجل الحالة.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Check the QA item and record the condition.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "instruction",
+      "lang": "ar",
+      "body": "تحقق من رواسب (براك) و(رونت) وسجل الحالة بالأدلة.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "label",
+      "lang": "ar",
+      "body": "مشغلو المكابح والمهربون",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Brake Disc Rotors & Runout",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "standardSpec",
+      "lang": "ar",
+      "body": "أعلى من الحد الأدنى للسماكة؛ الركض الأفقي تحت 0.05 mm.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Above minimum thickness; lateral runout below 0.05 mm.",
+      "safetyCritical": true
+    }
+  ]
+}

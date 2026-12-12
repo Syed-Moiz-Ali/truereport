@@ -1,0 +1,315 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a2310d-dbfc-7dae-a375-4c1e9cba51cf",
+      "code": "WORN",
+      "label": "Worn",
+      "status": "ACTIVE",
+      "sortOrder": 1,
+      "translations": {
+        "label": {
+          "en": "Worn"
+        }
+      },
+      "labelEn": "Worn",
+      "labelAr": "Worn",
+      "labelKey": "option.issueType.worn"
+    },
+    {
+      "id": "01a2310d-dbfe-75c8-afa2-9224d2179911",
+      "code": "CRACKED",
+      "label": "Cracked",
+      "status": "ACTIVE",
+      "sortOrder": 2,
+      "translations": {
+        "label": {
+          "en": "Cracked",
+          "ar": "محاصرة"
+        }
+      },
+      "labelEn": "Cracked",
+      "labelAr": "محاصرة",
+      "labelKey": "option.issueType.cracked"
+    },
+    {
+      "id": "01a2310d-dbff-7dd1-b386-856b954e3ef1",
+      "code": "LEAKING",
+      "label": "Leaking",
+      "status": "ACTIVE",
+      "sortOrder": 3,
+      "translations": {
+        "label": {
+          "en": "Leaking",
+          "ar": "الصراخ"
+        }
+      },
+      "labelEn": "Leaking",
+      "labelAr": "الصراخ",
+      "labelKey": "option.issueType.leaking"
+    },
+    {
+      "id": "01a2310d-dc00-7635-861d-998e95bd28f1",
+      "code": "BENT",
+      "label": "Bent",
+      "status": "ACTIVE",
+      "sortOrder": 4,
+      "translations": {
+        "label": {
+          "en": "Bent",
+          "ar": "بنت"
+        }
+      },
+      "labelEn": "Bent",
+      "labelAr": "بنت",
+      "labelKey": "option.issueType.bent"
+    },
+    {
+      "id": "01a2310d-dc01-73e1-b41d-f0fe638478db",
+      "code": "LOOSE",
+      "label": "Loose",
+      "status": "ACTIVE",
+      "sortOrder": 5,
+      "translations": {
+        "label": {
+          "en": "Loose"
+        }
+      },
+      "labelEn": "Loose",
+      "labelAr": "Loose",
+      "labelKey": "option.issueType.loose"
+    },
+    {
+      "id": "01a2310d-dc02-7e7f-80e5-3f0d9fee1420",
+      "code": "CORRODED",
+      "label": "Corroded",
+      "status": "ACTIVE",
+      "sortOrder": 6,
+      "translations": {
+        "label": {
+          "en": "Corroded"
+        }
+      },
+      "labelEn": "Corroded",
+      "labelAr": "Corroded",
+      "labelKey": "option.issueType.corroded"
+    },
+    {
+      "id": "01a2310d-dc03-7966-bf8f-4997423290d1",
+      "code": "MISSING",
+      "label": "Missing",
+      "status": "ACTIVE",
+      "sortOrder": 7,
+      "translations": {
+        "label": {
+          "en": "Missing",
+          "ar": "مفقودة"
+        }
+      },
+      "labelEn": "Missing",
+      "labelAr": "مفقودة",
+      "labelKey": "option.issueType.missing"
+    },
+    {
+      "id": "01a2310d-dc04-721d-8bc9-e32b97069b36",
+      "code": "NOISY",
+      "label": "Noisy",
+      "status": "ACTIVE",
+      "sortOrder": 8,
+      "translations": {
+        "label": {
+          "en": "Noisy"
+        }
+      },
+      "labelEn": "Noisy",
+      "labelAr": "Noisy",
+      "labelKey": "option.issueType.noisy"
+    },
+    {
+      "id": "01a2310d-dc05-7527-951d-7e8e2a8eaaf1",
+      "code": "CONTAMINATED",
+      "label": "Contaminated",
+      "status": "ACTIVE",
+      "sortOrder": 9,
+      "translations": {
+        "label": {
+          "en": "Contaminated"
+        }
+      },
+      "labelEn": "Contaminated",
+      "labelAr": "Contaminated",
+      "labelKey": "option.issueType.contaminated"
+    },
+    {
+      "id": "01a2310d-dc06-700d-bee9-023c202e6b86",
+      "code": "DAMAGED",
+      "label": "Damaged",
+      "status": "ACTIVE",
+      "sortOrder": 10,
+      "translations": {
+        "label": {
+          "en": "Damaged",
+          "ar": "الأضرار"
+        }
+      },
+      "labelEn": "Damaged",
+      "labelAr": "الأضرار",
+      "labelKey": "option.issueType.damaged"
+    },
+    {
+      "id": "01a2310d-dc07-7ef0-a0d7-4e69c9d8b351",
+      "code": "SEIZED",
+      "label": "Seized",
+      "status": "ACTIVE",
+      "sortOrder": 11,
+      "translations": {
+        "label": {
+          "en": "Seized"
+        }
+      },
+      "labelEn": "Seized",
+      "labelAr": "Seized",
+      "labelKey": "option.issueType.seized"
+    },
+    {
+      "id": "01a2310d-dc07-748b-940b-ab90e54938de",
+      "code": "MISALIGNED",
+      "label": "Misaligned",
+      "status": "ACTIVE",
+      "sortOrder": 12,
+      "translations": {
+        "label": {
+          "en": "Misaligned",
+          "ar": "Misarange"
+        }
+      },
+      "labelEn": "Misaligned",
+      "labelAr": "Misarange",
+      "labelKey": "option.issueType.misaligned"
+    },
+    {
+      "id": "01a2310d-dc08-79c8-a576-972efc16e61a",
+      "code": "WORN_OUT",
+      "label": "Worn out",
+      "status": "ACTIVE",
+      "sortOrder": 13,
+      "translations": {
+        "label": {
+          "en": "Worn out"
+        }
+      },
+      "labelEn": "Worn out",
+      "labelAr": "Worn out",
+      "labelKey": "option.issueType.wornOut"
+    },
+    {
+      "id": "01a2310d-dc09-7d4f-b829-f9bfdcd88bf7",
+      "code": "ACTIVE_DTC",
+      "label": "Active DTC",
+      "status": "ACTIVE",
+      "sortOrder": 14,
+      "translations": {
+        "label": {
+          "en": "Active DTC",
+          "ar": "لجنة مكافحة الإرهاب العاملة"
+        }
+      },
+      "labelEn": "Active DTC",
+      "labelAr": "لجنة مكافحة الإرهاب العاملة",
+      "labelKey": "option.issueType.activeDtc"
+    },
+    {
+      "id": "01a2310d-dc0a-734c-880f-1aa0ffe886ee",
+      "code": "HISTORICAL_DTC",
+      "label": "Historical DTC",
+      "status": "ACTIVE",
+      "sortOrder": 15,
+      "translations": {
+        "label": {
+          "en": "Historical DTC"
+        }
+      },
+      "labelEn": "Historical DTC",
+      "labelAr": "Historical DTC",
+      "labelKey": "option.issueType.historicalDtc"
+    },
+    {
+      "id": "01a2310d-dc0b-7f33-8d4e-3333008df918",
+      "code": "NO_FAULT",
+      "label": "No fault",
+      "status": "ACTIVE",
+      "sortOrder": 16,
+      "translations": {
+        "label": {
+          "en": "No fault",
+          "ar": "لا خطأ"
+        }
+      },
+      "labelEn": "No fault",
+      "labelAr": "لا خطأ",
+      "labelKey": "option.issueType.noFault"
+    },
+    {
+      "id": "01a26a05-c1f4-7134-81d4-e94fc6008ede",
+      "code": "QA_WORN",
+      "label": "QA Worn",
+      "status": "DRAFT",
+      "sortOrder": 16,
+      "translations": {
+        "label": {
+          "en": "QA Worn",
+          "de": "QA abgenutzt",
+          "fr": "QA écrit"
+        }
+      },
+      "labelEn": "QA Worn",
+      "labelAr": "QA Worn",
+      "labelKey": "option.issueType.qaWorn"
+    },
+    {
+      "id": "01a26b9b-d901-7a52-a966-49af1e61f58a",
+      "code": "E2E-VAL",
+      "label": "E2E Value Alpha Edited",
+      "status": "ACTIVE",
+      "sortOrder": 90,
+      "translations": {
+        "label": {
+          "en": "E2E Value Alpha Edited"
+        }
+      },
+      "labelEn": "E2E Value Alpha Edited",
+      "labelAr": "E2E Value Alpha Edited",
+      "labelKey": "option.issueType.e2eVal"
+    },
+    {
+      "id": "01a26b9b-d92d-7cb3-a931-9580da6d4af0",
+      "code": "E2E-VAL-B",
+      "label": "E2E Value Beta",
+      "status": "ACTIVE",
+      "sortOrder": 91,
+      "translations": {
+        "label": {
+          "en": "E2E Value Beta"
+        }
+      },
+      "labelEn": "E2E Value Beta",
+      "labelAr": "E2E Value Beta",
+      "labelKey": "option.issueType.e2eValB"
+    },
+    {
+      "id": "01a26b9b-d996-7cc7-a27d-374b4bcb096e",
+      "code": "E2E-VAL-RETIRE",
+      "label": "E2E Value Retire",
+      "status": "ACTIVE",
+      "sortOrder": 92,
+      "translations": {
+        "label": {
+          "en": "E2E Value Retire"
+        }
+      },
+      "labelEn": "E2E Value Retire",
+      "labelAr": "E2E Value Retire",
+      "labelKey": "option.issueType.e2eValRetire"
+    }
+  ]
+}

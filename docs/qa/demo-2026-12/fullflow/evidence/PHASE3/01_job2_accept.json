@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "reference": "JOB-44BCB545",
+    "status": "ASSIGNED",
+    "reviewStatus": "NOT_SUBMITTED",
+    "templateVersionId": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+    "templateName": "E2E-WorkshopTemplate",
+    "templateVersionNo": 2,
+    "assignedTechnicianId": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+    "customerName": "E2E-Customer2",
+    "customerPhone": "+971500000099",
+    "customerEmail": "e2e.customer@truereport.test",
+    "vehicleVin": "1HGCM82633A004352",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Camry",
+    "vehicleYear": 2023,
+    "vehiclePlate": "E2E-002-EDITED",
+    "odometerValue": 54321,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "vehicleType": "CAR",
+    "preferredLanguage": "en",
+    "assessmentState": "NOT_STARTED",
+    "completedItems": 0,
+    "totalItems": 2,
+    "version": 2,
+    "assignmentStatus": "ACCEPTED"
+  }
+}

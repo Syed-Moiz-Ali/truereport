@@ -1,0 +1,12 @@
+{
+  "status": 201,
+  "body": {
+    "code": "he",
+    "nativeName": "עברית",
+    "direction": "rtl",
+    "active": true,
+    "isDefault": false,
+    "sortOrder": 7,
+    "status": "LIVE"
+  }
+}

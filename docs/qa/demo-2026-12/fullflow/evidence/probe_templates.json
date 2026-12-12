@@ -1,0 +1,44 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a2310d-dd9a-7b7f-93f9-c9017919b0b8",
+      "code": "TPL-30-GCC",
+      "name": "Comprehensive 30-Point GCC Standard",
+      "description": "Full 6-category, 30-item inspection package.",
+      "status": "ACTIVE",
+      "currentPublishedVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "versionCount": 2,
+      "currentVersionNo": 1,
+      "versions": [
+        {
+          "id": "01a26a0b-170b-743f-bee2-58c08976a1e7",
+          "versionNo": 2,
+          "status": "DRAFT"
+        },
+        {
+          "id": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+          "versionNo": 1,
+          "status": "PUBLISHED",
+          "publishedAt": "2026-12-01T15:32:02"
+        }
+      ],
+      "categories": [],
+      "translations": {
+        "name": {
+          "en": "Comprehensive 30-Point GCC Standard",
+          "ar": "المعايير الشاملة لـ 30 نقطة",
+          "es": "Estándar GCC de 30 puntos",
+          "fr": "Norme complète du CCG en 30 points"
+        },
+        "description": {
+          "en": "Full 6-category, 30-item inspection package.",
+          "ar": "حزمة تفتيش كاملة من 6 فئات، 30 بندا.",
+          "de": "Vollständiges 6-Kategorie-, 30-Artikel-Inspektionspaket.",
+          "es": "Paquete completo de inspección de 6 piezas, 30 puntos.",
+          "fr": "Colis d'inspection complet de 6 catégories, 30 articles."
+        }
+      }
+    }
+  ]
+}

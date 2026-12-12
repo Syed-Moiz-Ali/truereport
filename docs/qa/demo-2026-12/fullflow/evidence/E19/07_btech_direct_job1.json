@@ -1,0 +1,14 @@
+{
+  "status": 404,
+  "body": {
+    "detail": "Job not found.",
+    "instance": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/job_not_found",
+    "code": "JOB_NOT_FOUND",
+    "messageKey": "error.job.notFound",
+    "messageEn": "Job not found.",
+    "traceId": "78580c5d-2cf9-4204-a0e2-bdab41952abd"
+  }
+}

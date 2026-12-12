@@ -1,0 +1,8 @@
+{
+  "status": 200,
+  "body": {
+    "state": "ACTIVE",
+    "publicUrl": "http://localhost:8080/r/YH6BzXIilkiJ87yYyAeZZAdSkr9yzN2BG5lhvj4jI4k",
+    "pdfDownloadEnabled": true
+  }
+}

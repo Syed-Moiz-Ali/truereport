@@ -1,0 +1,54 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/sync",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/item_validation_failed",
+    "code": "ITEM_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "fbcc0fa9-c55e-4039-b6fc-73ee119d0f0d",
+    "errors": [
+      {
+        "field": "LOCATION",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "SEVERITY",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "notes",
+        "code": "NOTES_NOT_ALLOWED",
+        "messageKey": "error.technician.notesNotAllowed",
+        "messageEn": "Notes are not allowed for this item."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "LOCATION",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "SEVERITY",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "notes",
+        "code": "NOTES_NOT_ALLOWED",
+        "messageKey": "error.technician.notesNotAllowed",
+        "messageEn": "Notes are not allowed for this item."
+      }
+    ]
+  }
+}

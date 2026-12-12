@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "status": "REVOKED",
+    "qrUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/qr",
+    "pdfDownloadEnabled": true,
+    "activatedAt": "2026-12-12T19:03:31.778514Z",
+    "revokedAt": "2026-12-12T19:03:52.857809Z",
+    "revocationReason": "E2E E22 unpublish test"
+  }
+}

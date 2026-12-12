@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ISSUE_FIELD",
+    "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+    "field": "label",
+    "lang": "es",
+    "body": "Severity ES E2E",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceLang": "en",
+    "sourceHash": "5e9f98120dbe568255ee059f39671686982b113d4e917b6d6faf149918c81709"
+  }
+}

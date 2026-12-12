@@ -1,0 +1,148 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "slug": "CAT-ENG",
+      "status": "ACTIVE",
+      "sortOrder": 1,
+      "name": "Powertrain & Mechanical",
+      "itemCount": 7,
+      "code": "CAT-ENG",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Powertrain & Mechanical",
+          "ar": "الطاقة الكهربائية والميكانيكية"
+        }
+      },
+      "nameEn": "Powertrain & Mechanical",
+      "nameAr": "الطاقة الكهربائية والميكانيكية"
+    },
+    {
+      "id": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "slug": "CAT-SUS",
+      "status": "ACTIVE",
+      "sortOrder": 2,
+      "name": "Suspension, Steering & Underbody",
+      "itemCount": 6,
+      "code": "CAT-SUS",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Suspension, Steering & Underbody",
+          "ar": "الإيقاف، التوجيه، الجسد"
+        }
+      },
+      "nameEn": "Suspension, Steering & Underbody",
+      "nameAr": "الإيقاف، التوجيه، الجسد"
+    },
+    {
+      "id": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "slug": "CAT-BRK",
+      "status": "ACTIVE",
+      "sortOrder": 3,
+      "name": "Braking Systems & Tyres",
+      "itemCount": 5,
+      "code": "CAT-BRK",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Braking Systems & Tyres",
+          "ar": "نظم وصور الإبداع"
+        }
+      },
+      "nameEn": "Braking Systems & Tyres",
+      "nameAr": "نظم وصور الإبداع"
+    },
+    {
+      "id": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+      "slug": "CAT-ELE",
+      "status": "ACTIVE",
+      "sortOrder": 4,
+      "name": "Electrical, Battery & Diagnostics",
+      "itemCount": 5,
+      "code": "CAT-ELE",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Electrical, Battery & Diagnostics",
+          "ar": "كهرباء وبطاريات وتشخيص"
+        }
+      },
+      "nameEn": "Electrical, Battery & Diagnostics",
+      "nameAr": "كهرباء وبطاريات وتشخيص"
+    },
+    {
+      "id": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+      "slug": "CAT-BOD",
+      "status": "ACTIVE",
+      "sortOrder": 5,
+      "name": "Body, Glass & Interior",
+      "itemCount": 5,
+      "code": "CAT-BOD",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Body, Glass & Interior",
+          "ar": "الجسد والغلاس والداخلية"
+        }
+      },
+      "nameEn": "Body, Glass & Interior",
+      "nameAr": "الجسد والغلاس والداخلية"
+    },
+    {
+      "id": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+      "slug": "CAT-ROA",
+      "status": "ACTIVE",
+      "sortOrder": 6,
+      "name": "Road Test & Dynamic Performance",
+      "itemCount": 4,
+      "code": "CAT-ROA",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "Road Test & Dynamic Performance",
+          "ar": "اختبار الطرق والأداء الديناميكي"
+        }
+      },
+      "nameEn": "Road Test & Dynamic Performance",
+      "nameAr": "اختبار الطرق والأداء الديناميكي"
+    },
+    {
+      "id": "01a269fb-f403-750f-95d5-37e424bf50f5",
+      "slug": "CAT-QA",
+      "status": "DRAFT",
+      "sortOrder": 7,
+      "name": "W-QA Category",
+      "itemCount": 0,
+      "code": "CAT-QA",
+      "active": false,
+      "translations": {
+        "name": {
+          "en": "W-QA Category",
+          "fr": "Catégorie W-QA"
+        }
+      },
+      "nameEn": "W-QA Category",
+      "nameAr": "W-QA Category"
+    },
+    {
+      "id": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+      "slug": "E2E-CAT",
+      "status": "ACTIVE",
+      "sortOrder": 8,
+      "name": "E2E-Category",
+      "itemCount": 0,
+      "code": "E2E-CAT",
+      "active": true,
+      "translations": {
+        "name": {
+          "en": "E2E-Category"
+        }
+      },
+      "nameEn": "E2E-Category",
+      "nameAr": "E2E-Category"
+    }
+  ]
+}

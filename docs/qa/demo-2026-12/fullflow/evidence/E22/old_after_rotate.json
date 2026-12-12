@@ -1,0 +1,6 @@
+{
+  "status": 404,
+  "contentType": "text/html;charset=UTF-8",
+  "len": 696,
+  "preview": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow, noarchive\">\n  <meta name=\"referrer\" content=\"no-referrer\">\n  <title>Vehicle inspection report</title>\n  <link rel=\"stylesheet\" href=\"/r/assets/report.css\">\n</head>\n<body>\n<main id=\"main\" class=\"container\">\n  <section class=\"unavailable\" aria-labelledby=\"unavailable-title\">\n    <h1 id=\"unavailable-title\">This link is unavailable</h1>\n"
+}

@@ -1,0 +1,654 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a2310d-dd9a-7b7f-93f9-c9017919b0b8",
+    "code": "TPL-30-GCC",
+    "name": "Comprehensive 30-Point GCC Standard",
+    "description": "Full 6-category, 30-item inspection package.",
+    "status": "ACTIVE",
+    "currentPublishedVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+    "versionCount": 2,
+    "currentVersionNo": 1,
+    "versions": [
+      {
+        "id": "01a26a0b-170b-743f-bee2-58c08976a1e7",
+        "versionNo": 2,
+        "status": "DRAFT"
+      },
+      {
+        "id": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "versionNo": 1,
+        "status": "PUBLISHED",
+        "publishedAt": "2026-12-01T15:32:02"
+      }
+    ],
+    "categories": [
+      {
+        "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+        "categoryCode": "CAT-ENG",
+        "name": "Powertrain & Mechanical",
+        "sortOrder": 1,
+        "itemCount": 6,
+        "includedCount": 6,
+        "included": true,
+        "items": [
+          {
+            "id": "01a2310d-dd9e-72dd-b4f2-e7c9f2537e57",
+            "itemId": "01a2310d-dc55-7e2d-968c-28f70828fbbc",
+            "itemVersionId": "01a2310d-dc55-7c71-9786-d6d9116ea6af",
+            "itemCode": "ENG-OIL-01",
+            "label": "Engine Oil Condition & Level",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Engine Oil Condition & Level",
+                "ar": "Engine Oil Condition and Level"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dd9f-7ab1-a681-a746c0ab0043",
+            "itemId": "01a2310d-dc7b-75ac-9166-8def33af088d",
+            "itemVersionId": "01a2310d-dc7b-776a-842e-e67e04fa0681",
+            "itemCode": "ENG-FLT-01",
+            "label": "Engine Air Filter & Intake System",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 2,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Engine Air Filter & Intake System",
+                "ar": "Engine Air Filter and Intake System"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dd9f-7538-a2ab-828eba1b6fbe",
+            "itemId": "01a2310d-dc88-7ba0-b976-829b3202619d",
+            "itemVersionId": "01a2310d-dc88-73ee-9570-a82b3f82aecd",
+            "itemCode": "TRN-FLU-01",
+            "label": "Transmission Fluid & Drivetrain Health",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 3,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Transmission Fluid & Drivetrain Health",
+                "ar": "صحة الذئاب والقيادة"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dd9f-7207-b5b5-a63c2036a4fb",
+            "itemId": "01a2310d-dc91-7b46-b00e-949302430fdd",
+            "itemVersionId": "01a2310d-dc91-7853-b71b-7738dbef0e22",
+            "itemCode": "ENG-CLT-01",
+            "label": "Cooling System, Radiator & Hoses",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 4,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Cooling System, Radiator & Hoses",
+                "ar": "نظام التبريد، السلم، الحوسس"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda0-7aad-b128-2aa7f2d0a546",
+            "itemId": "01a2310d-dc9b-73d3-adb0-66b8fc32aa04",
+            "itemVersionId": "01a2310d-dc9b-7912-a5f8-06d7e1f9b95e",
+            "itemCode": "ENG-BEL-01",
+            "label": "Drive Belts, Pulleys & Tensioners",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 5,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Drive Belts, Pulleys & Tensioners",
+                "ar": "حزام السيارات، والبوليس، والتوتر"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda0-7300-84b2-ec28c0d92b89",
+            "itemId": "01a2310d-dca3-7411-be91-3348cb6ee21c",
+            "itemVersionId": "01a2310d-dca3-72b9-8c02-217820107a12",
+            "itemCode": "ENG-EXH-01",
+            "label": "Exhaust System, Catalytic Converter & Emissions",
+            "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+            "sortOrder": 6,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Exhaust System, Catalytic Converter & Emissions",
+                "ar": "Exhaust System, Catalytic Converter and Emissions"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "Powertrain & Mechanical",
+            "ar": "الطاقة الكهربائية والميكانيكية"
+          }
+        }
+      },
+      {
+        "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+        "categoryCode": "CAT-SUS",
+        "name": "Suspension, Steering & Underbody",
+        "sortOrder": 2,
+        "itemCount": 6,
+        "includedCount": 5,
+        "included": true,
+        "items": [
+          {
+            "id": "01a2310d-dda0-773d-965e-a7d3ae6f77ac",
+            "itemId": "01a2310d-dcad-700e-9578-5de52aace5a4",
+            "itemVersionId": "01a2310d-dcad-7593-9ee5-22d24a281b5f",
+            "itemCode": "SUS-FRT-01",
+            "label": "Front Shocks, Struts & Springs",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Front Shocks, Struts & Springs",
+                "ar": "حواجز أمامية، سترات و سبرينغز"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda1-7b15-b390-8ce27cf99d27",
+            "itemId": "01a2310d-dcb7-710a-aaec-0fe7de1a7d50",
+            "itemVersionId": "01a2310d-dcb7-7798-bd16-f8ba87784c14",
+            "itemCode": "SUS-REA-01",
+            "label": "Rear Dampers & Linkages",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 2,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Rear Dampers & Linkages",
+                "ar": "Rear Dampers and Linkages"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda1-7bbf-bdf4-27333b0881fd",
+            "itemId": "01a2310d-dcc0-75d7-8c2a-9040c8891253",
+            "itemVersionId": "01a2310d-dcc1-7779-9255-ca21ad115d96",
+            "itemCode": "STR-RCK-01",
+            "label": "Steering Rack, Tie Rods & Boots",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 3,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Steering Rack, Tie Rods & Boots",
+                "ar": "Steering Rack, Tie Rods and Boots"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda1-7ad9-ab18-6c2cda5c1c3c",
+            "itemId": "01a2310d-dcca-7f1a-b1ae-cd1cc343ff24",
+            "itemVersionId": "01a2310d-dcca-726a-a2bf-1e3b2478b77e",
+            "itemCode": "SUS-CTL-01",
+            "label": "Control Arms & Ball Joints",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 4,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Control Arms & Ball Joints",
+                "ar": "Arms and Ball Joints"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda1-709c-807c-d6303e0de695",
+            "itemId": "01a2310d-dcd3-7f08-b12e-8a3bea928bc5",
+            "itemVersionId": "01a2310d-dcd3-76a3-a91c-cd854fe5bdbc",
+            "itemCode": "BOD-UND-01",
+            "label": "Chassis Rails, Subframe & Floor Pan",
+            "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+            "sortOrder": 5,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Chassis Rails, Subframe & Floor Pan",
+                "ar": "خطوط السكك الحديدية، والإطار الفرعي، وفلور بان"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "Suspension, Steering & Underbody",
+            "ar": "الإيقاف، التوجيه، الجسد"
+          }
+        }
+      },
+      {
+        "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+        "categoryCode": "CAT-BRK",
+        "name": "Braking Systems & Tyres",
+        "sortOrder": 3,
+        "itemCount": 5,
+        "includedCount": 5,
+        "included": true,
+        "items": [
+          {
+            "id": "01a2310d-dda2-7d57-a85c-a0f59bd52397",
+            "itemId": "01a2310d-dcdc-7384-a0ef-afcaa720debf",
+            "itemVersionId": "01a2310d-dcdc-7d01-af44-d0846a54c5dc",
+            "itemCode": "BRK-PAD-01",
+            "label": "Brake Pad Thickness (All 4 Corners)",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Brake Pad Thickness (All 4 Corners)",
+                "ar": "براك باد ثيكنيس (جميعها 4 كورنر)"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda2-7526-a57d-76396e04a0bf",
+            "itemId": "01a2310d-dcef-7a08-90e7-cf5e38385c95",
+            "itemVersionId": "01a2310d-dcef-70c5-84ec-bb7d38412dac",
+            "itemCode": "BRK-ROT-01",
+            "label": "Brake Disc Rotors & Runout",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 2,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Brake Disc Rotors & Runout",
+                "ar": "مشغلو المكابح والمهربون"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda2-7d07-b62d-5322a379b466",
+            "itemId": "01a2310d-dcf9-7ac9-82f1-862474d8cb10",
+            "itemVersionId": "01a2310d-dcf9-7422-928f-8a0ba99d466e",
+            "itemCode": "BRK-HYD-01",
+            "label": "Brake Fluid Moisture & Hydraulic Lines",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 3,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Brake Fluid Moisture & Hydraulic Lines",
+                "ar": "رطوبة فلويد والخطوط الهيدروليكية"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda2-793a-b3a8-4867b79b8f9d",
+            "itemId": "01a2310d-dd04-7710-8473-883fede23dc0",
+            "itemVersionId": "01a2310d-dd04-7f81-9eef-9708db405c7e",
+            "itemCode": "TYRE-SET-01",
+            "label": "Tyre Tread Depth (FL, FR, RL, RR)",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 4,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Tyre Tread Depth (FL, FR, RL, RR)"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda3-7524-98c7-6058797f2702",
+            "itemId": "01a2310d-dd12-7d09-8d1e-4764ed232640",
+            "itemVersionId": "01a2310d-dd12-7de1-b7f6-f4568547227a",
+            "itemCode": "TYRE-CND-01",
+            "label": "Tyre Age (DOT), Sidewall & Structural Integrity",
+            "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+            "sortOrder": 5,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Tyre Age (DOT), Sidewall & Structural Integrity",
+                "ar": "تاير إيج (DOT) وسيدوال ونزاهة الهياكل الأساسية"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "Braking Systems & Tyres",
+            "ar": "نظم وصور الإبداع"
+          }
+        }
+      },
+      {
+        "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+        "categoryCode": "CAT-ELE",
+        "name": "Electrical, Battery & Diagnostics",
+        "sortOrder": 4,
+        "itemCount": 5,
+        "includedCount": 5,
+        "included": true,
+        "items": [
+          {
+            "id": "01a2310d-dda3-7a53-abc0-92dbf1f2f2ac",
+            "itemId": "01a2310d-dd19-7a8c-a007-81b93687353f",
+            "itemVersionId": "01a2310d-dd19-79b8-9c03-1df61ee093e7",
+            "itemCode": "ELE-BAT-01",
+            "label": "Battery Health & CCA",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Battery Health & CCA",
+                "ar": "Battery Health and CCA"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda3-7a15-ab28-2eb5c0e97b2b",
+            "itemId": "01a2310d-dd23-7f0e-be4b-3cceb605bbae",
+            "itemVersionId": "01a2310d-dd23-78f9-98c6-02bdfd2ef6ad",
+            "itemCode": "ELE-ALT-01",
+            "label": "Alternator Charging Voltage & Diode Ripple",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 2,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Alternator Charging Voltage & Diode Ripple",
+                "ar": "Alternator Charging Voltage and Diode Ripple"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda3-7f3c-8f4f-730cae653ab1",
+            "itemId": "01a2310d-dd2f-7ad9-9204-2ec6ae4e0feb",
+            "itemVersionId": "01a2310d-dd2f-7350-899b-d6cde69104c8",
+            "itemCode": "OBD-SCN-01",
+            "label": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 3,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+                "ar": "مدونات الاضطرابات التشخيصية (OBD-II Full Scan)"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda4-77e7-8ad7-2a4631969123",
+            "itemId": "01a2310d-dd37-7da4-b49e-cf7c38d8a0e5",
+            "itemVersionId": "01a2310d-dd37-76dc-9a6f-aa5fa3b607ab",
+            "itemCode": "ELE-LGT-01",
+            "label": "Exterior & Interior Lighting Systems",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 4,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Exterior & Interior Lighting Systems",
+                "ar": "نظم الإضاءة الداخلية والخارجية"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda4-7576-9f87-bb9c329a4bd2",
+            "itemId": "01a2310d-dd3e-7588-809f-897b5bf3921d",
+            "itemVersionId": "01a2310d-dd3e-7516-8862-031ad53b6aec",
+            "itemCode": "ELE-INF-01",
+            "label": "Infotainment, Cameras, Radar & ADAS Sensors",
+            "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+            "sortOrder": 5,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Infotainment, Cameras, Radar & ADAS Sensors",
+                "ar": "أجهزة الاستعلام والكاميرات والرادار والآداب"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "Electrical, Battery & Diagnostics",
+            "ar": "كهرباء وبطاريات وتشخيص"
+          }
+        }
+      },
+      {
+        "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+        "categoryCode": "CAT-BOD",
+        "name": "Body, Glass & Interior",
+        "sortOrder": 5,
+        "itemCount": 5,
+        "includedCount": 5,
+        "included": true,
+        "items": [
+          {
+            "id": "01a2310d-dda4-7b2d-8f18-ab70a7723f15",
+            "itemId": "01a2310d-dd46-7ded-b723-29407d54b078",
+            "itemVersionId": "01a2310d-dd46-75f9-bdfa-2a3ece832bae",
+            "itemCode": "BOD-PNT-01",
+            "label": "Paint Thickness & Body Panel Integrity",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Paint Thickness & Body Panel Integrity",
+                "ar": "درجة حرارة فريق النزاهة"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda5-780b-ae4c-abfb07b73251",
+            "itemId": "01a2310d-dd50-70b9-8850-1f7f6bac75d6",
+            "itemVersionId": "01a2310d-dd50-731b-b950-a793314ac78a",
+            "itemCode": "BOD-GLS-01",
+            "label": "Windshield, Windows & Mirror Glass",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 2,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Windshield, Windows & Mirror Glass",
+                "ar": "Windshield, Windows and Mirror Glas"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda5-72f6-92d3-41af1e2deca7",
+            "itemId": "01a2310d-dd57-7dbd-b75a-ecdd7107dcc1",
+            "itemVersionId": "01a2310d-dd57-7bb1-beec-421cdccf0c54",
+            "itemCode": "INT-AC-01",
+            "label": "Air Conditioning & Climate Performance",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 3,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Air Conditioning & Climate Performance",
+                "ar": "تكييف الهواء وأداء المناخ"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda5-740f-849f-3fe1739bf380",
+            "itemId": "01a2310d-dd63-7b51-b817-da3c5af89e7e",
+            "itemVersionId": "01a2310d-dd63-77b7-918d-2f0b66937795",
+            "itemCode": "INT-SFT-01",
+            "label": "Seat Belts, Airbags & Restraint Systems",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 4,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Seat Belts, Airbags & Restraint Systems",
+                "ar": "أحزمة الأمان وأكياس الهواء ونظم تقييد"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda6-7618-83a6-a604ff7feaf9",
+            "itemId": "01a2310d-dd6b-7640-9e1d-5cfe5eb6d650",
+            "itemVersionId": "01a2310d-dd6b-7c48-be3a-21598e242f8a",
+            "itemCode": "INT-ROF-01",
+            "label": "Sunroof, Weatherstripping & Cabin Seals",
+            "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+            "sortOrder": 5,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Sunroof, Weatherstripping & Cabin Seals",
+                "ar": "Sunroof, Weatherstripping and Cabin Seals"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "Body, Glass & Interior",
+            "ar": "الجسد والغلاس والداخلية"
+          }
+        }
+      },
+      {
+        "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+        "categoryCode": "CAT-ROA",
+        "name": "Road Test & Dynamic Performance",
+        "sortOrder": 6,
+        "itemCount": 4,
+        "includedCount": 4,
+        "included": true,
+        "items": [
+          {
+            "id": "01a2310d-dda6-7dc3-af3e-385c4e16c664",
+            "itemId": "01a2310d-dd73-7b62-8f28-3c97085d2112",
+            "itemVersionId": "01a2310d-dd73-7814-b49e-3e9d5a69cd91",
+            "itemCode": "ROA-STR-01",
+            "label": "Cold Start, Cranking & Idle Smoothness",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Cold Start, Cranking & Idle Smoothness",
+                "ar": "\"البداية الباردة، (كينغ) و(إيدل)\""
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda6-7ec2-8423-9eb4b5daf2a0",
+            "itemId": "01a2310d-dd7d-7712-bc54-e89eff6e3a40",
+            "itemVersionId": "01a2310d-dd7d-793e-b9ec-a955342ba2e4",
+            "itemCode": "ROA-TRN-01",
+            "label": "Transmission Shift Quality & Clutch Engagement",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 2,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Transmission Shift Quality & Clutch Engagement",
+                "ar": "Transmission Shift Quality and Clutch Engagement"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda7-7357-8738-5531915cd11a",
+            "itemId": "01a2310d-dd85-7680-a047-a3f1985e4a51",
+            "itemVersionId": "01a2310d-dd85-75d8-9b9e-22bb037f6956",
+            "itemCode": "ROA-ALN-01",
+            "label": "Steering Centering, Tracking & Drift",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 3,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Steering Centering, Tracking & Drift",
+                "ar": "مركز التوجيه والتتبع والحفر"
+              }
+            }
+          },
+          {
+            "id": "01a2310d-dda7-7f36-a4b5-1bce71f5cc75",
+            "itemId": "01a2310d-dd8e-712b-85aa-9a05a3380f5e",
+            "itemVersionId": "01a2310d-dd8e-7141-b480-e13214ad4924",
+            "itemCode": "ROA-BRK-01",
+            "label": "Dynamic Emergency Braking & ABS Cycling",
+            "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+            "sortOrder": 4,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "Dynamic Emergency Braking & ABS Cycling",
+                "ar": "Dynamic Emergency Braking and ABS Cycling"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "Road Test & Dynamic Performance",
+            "ar": "اختبار الطرق والأداء الديناميكي"
+          }
+        }
+      }
+    ],
+    "translations": {
+      "name": {
+        "en": "Comprehensive 30-Point GCC Standard",
+        "ar": "المعايير الشاملة لـ 30 نقطة",
+        "es": "Estándar GCC de 30 puntos",
+        "fr": "Norme complète du CCG en 30 points"
+      },
+      "description": {
+        "en": "Full 6-category, 30-item inspection package.",
+        "ar": "حزمة تفتيش كاملة من 6 فئات، 30 بندا.",
+        "de": "Vollständiges 6-Kategorie-, 30-Artikel-Inspektionspaket.",
+        "es": "Paquete completo de inspección de 6 piezas, 30 puntos.",
+        "fr": "Colis d'inspection complet de 6 catégories, 30 articles."
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": 409,
+  "body": {
+    "detail": "You cannot approve your own change.",
+    "instance": "/api/v1/platform/master/templates/01a26b9d-3ac4-7324-bd76-3dc626f870b4/versions/01a26b9d-3ac6-7e6f-a29f-3d02056404a8/approve",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/maker_checker_self_approval",
+    "code": "MAKER_CHECKER_SELF_APPROVAL",
+    "messageKey": "error.makerChecker.selfApproval",
+    "traceId": "d81eebf1-4062-4140-89de-f5fb5f34eef4"
+  }
+}

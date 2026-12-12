@@ -1,0 +1,18 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26b9b-d996-7cc7-a27d-374b4bcb096e",
+    "code": "E2E-VAL-RETIRE",
+    "label": "E2E Value Retire",
+    "status": "ACTIVE",
+    "sortOrder": 92,
+    "translations": {
+      "label": {
+        "en": "E2E Value Retire"
+      }
+    },
+    "labelEn": "E2E Value Retire",
+    "labelAr": "E2E Value Retire",
+    "labelKey": "option.issueType.e2eValRetire"
+  }
+}

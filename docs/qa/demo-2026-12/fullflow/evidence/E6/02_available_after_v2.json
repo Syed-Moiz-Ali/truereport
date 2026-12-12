@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "versionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "templateId": "01a2310d-dd9a-7b7f-93f9-c9017919b0b8",
+      "code": "TPL-30-GCC",
+      "scope": "PLATFORM",
+      "name": "Comprehensive 30-Point GCC Standard",
+      "versionNo": 1,
+      "itemCount": 30
+    },
+    {
+      "versionId": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+      "templateId": "01a26b9e-7c00-766d-a4af-edd89c6ed79c",
+      "code": "WS-01A26B9E7C00766DA4AFEDD89C6ED79C",
+      "scope": "WORKSHOP",
+      "name": "E2E-WorkshopTemplate",
+      "versionNo": 2,
+      "itemCount": 2
+    }
+  ]
+}

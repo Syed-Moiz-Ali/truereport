@@ -1,0 +1,14 @@
+{
+  "status": 409,
+  "body": {
+    "detail": "The job cannot be changed in its current state.",
+    "instance": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/approve",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_pending_review",
+    "code": "JOB_NOT_PENDING_REVIEW",
+    "messageKey": "error.job.statusInvalid",
+    "messageEn": "The job cannot be changed in its current state.",
+    "traceId": "13470371-b9a4-44d6-9518-a568712d11a3"
+  }
+}

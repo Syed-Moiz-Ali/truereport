@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26ba5-2999-7177-aa59-fcfdc460b393",
+    "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "itemCode": "ENG-OIL-01",
+    "type": "PHOTO",
+    "status": "VERIFIED",
+    "mime": "image/jpeg",
+    "bytes": 11284,
+    "sha256": "db89bb6618b9aa9ce1372f755fd634b423a809e5f037471621968286ff68f9b3",
+    "capturedAt": "2026-12-12T23:05:15.919789",
+    "captureSource": "FILE",
+    "deviceId": "E2E-DEVICE",
+    "width": 1920,
+    "height": 1080,
+    "captionEn": "E2E engoil photo1",
+    "posterAvailable": false,
+    "qualityStatus": "PASS",
+    "contentUrl": "/api/v1/technician/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/items/ENG-OIL-01/evidence/01a26ba5-2999-7177-aa59-fcfdc460b393/content",
+    "createdAt": "2026-12-12T19:05:15.929645"
+  }
+}

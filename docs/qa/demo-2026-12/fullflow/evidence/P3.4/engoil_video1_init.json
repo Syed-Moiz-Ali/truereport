@@ -1,0 +1,22 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26ba5-2a55-7dba-a8e6-ecacb9b9a885",
+    "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "itemCode": "ENG-OIL-01",
+    "type": "VIDEO",
+    "status": "PENDING",
+    "mime": "video/mp4",
+    "bytes": 7644,
+    "sha256": "b441b1feac51292ca721a75c5bb4ef818fbe65ab73c95dfbf40234751e26d759",
+    "capturedAt": "2026-12-12T23:05:16.088770",
+    "captureSource": "FILE",
+    "deviceId": "E2E-DEVICE",
+    "durationMs": 6000,
+    "captionEn": "E2E engoil video",
+    "posterAvailable": false,
+    "qualityStatus": "PENDING",
+    "contentUrl": "/api/v1/technician/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/items/ENG-OIL-01/evidence/01a26ba5-2a55-7dba-a8e6-ecacb9b9a885/content",
+    "createdAt": "2026-12-12T19:05:16.117425"
+  }
+}

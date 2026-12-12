@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "status": "IN_PROGRESS",
+    "itemsAssessed": 2,
+    "itemsTotal": 2,
+    "score": 75,
+    "gradeCode": "C",
+    "safetyCapApplied": false,
+    "blockers": [],
+    "warnings": [],
+    "conflicts": [],
+    "hasVehiclePhoto": false
+  }
+}

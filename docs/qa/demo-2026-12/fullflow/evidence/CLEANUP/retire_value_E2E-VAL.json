@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9b-d901-7a52-a966-49af1e61f58a",
+    "code": "E2E-VAL",
+    "label": "E2E Value Alpha Edited",
+    "status": "RETIRED",
+    "sortOrder": 90,
+    "translations": {
+      "label": {
+        "en": "E2E Value Alpha Edited",
+        "de": "E2E Wert Alpha Bearbeitet",
+        "es": "E2E Value Alpha Editado",
+        "fr": "E2E Valeur alpha modifiée"
+      }
+    },
+    "labelEn": "E2E Value Alpha Edited",
+    "labelAr": "E2E Value Alpha Edited",
+    "labelKey": "option.issueType.e2eVal"
+  }
+}

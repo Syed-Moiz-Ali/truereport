@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": {
+    "lang": "es",
+    "total": 3,
+    "page": 0,
+    "size": 50,
+    "items": [
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "sourceText": "E2E-Item Alpha",
+        "text": "E2E-Element Alpha ES",
+        "status": "REVIEWED",
+        "origin": "AUTHORED",
+        "safetyCritical": false
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "sourceText": "Inspect the E2E item and record condition with evidence.",
+        "text": "Inspeccione el elemento E2E y registre la condicion con evidencia.",
+        "status": "REVIEWED",
+        "origin": "AUTHORED",
+        "safetyCritical": true
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "sourceText": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+        "text": "E2E estandar ES: 0-20 mm pasa; mas de 20 mm es defecto.",
+        "status": "REVIEWED",
+        "origin": "AUTHORED",
+        "safetyCritical": true
+      }
+    ]
+  }
+}

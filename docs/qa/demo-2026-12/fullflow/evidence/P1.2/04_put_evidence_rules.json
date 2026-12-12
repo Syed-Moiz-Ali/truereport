@@ -1,0 +1,26 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "resultCode": "ATTENTION_RECOMMENDED",
+      "minPhotos": 1,
+      "minVideos": 0,
+      "minNotesChars": 0,
+      "requiredEvidenceType": "PHOTO"
+    },
+    {
+      "resultCode": "DEFECT_FOUND",
+      "minPhotos": 2,
+      "minVideos": 0,
+      "minNotesChars": 0,
+      "requiredEvidenceType": "PHOTO"
+    },
+    {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "minPhotos": 1,
+      "minVideos": 0,
+      "minNotesChars": 0,
+      "requiredEvidenceType": "PHOTO"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "body": {
+    "user": {
+      "id": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+      "email": "e2e.tech@truereport.test",
+      "displayName": "E2E Tech",
+      "platformAdmin": false,
+      "totpEnabled": false
+    },
+    "memberships": [
+      {
+        "workshopId": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+        "workshopName": "Workshop A",
+        "role": "TECHNICIAN"
+      }
+    ]
+  }
+}

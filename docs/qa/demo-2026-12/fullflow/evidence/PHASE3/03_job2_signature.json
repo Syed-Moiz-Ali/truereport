@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "signerName": "E2E Tech",
+    "signedAt": "2026-12-12T19:05:16.4292521Z",
+    "deviceId": "E2E-DEVICE",
+    "method": "DRAWN",
+    "signatureHash": "eb8beb39e5c24adb7557d064ac15abcf36aa30ebe0dcf350df578323afe911c4"
+  }
+}

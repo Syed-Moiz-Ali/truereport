@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "body": {
+    "expiresInSeconds": 604800,
+    "user": {
+      "id": "01a26b99-dc8b-7867-b356-4546ff4cc863",
+      "email": "e2e.admin@truereport.test",
+      "displayName": "E2E Admin",
+      "platformAdmin": false,
+      "totpEnabled": false
+    },
+    "memberships": [
+      {
+        "workshopId": "01a26b99-dc00-7845-85c8-0cbd35eea231",
+        "workshopName": "E2E-Workshop-Edited",
+        "role": "WORKSHOP_ADMIN"
+      }
+    ],
+    "requiresTwoFactor": false
+  }
+}

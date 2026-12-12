@@ -1,0 +1,12 @@
+{
+  "status": 201,
+  "body": {
+    "code": "fa",
+    "nativeName": "fa",
+    "direction": "ltr",
+    "active": true,
+    "isDefault": false,
+    "sortOrder": 6,
+    "status": "LIVE"
+  }
+}

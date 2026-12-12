@@ -1,0 +1,143 @@
+{
+  "status": 409,
+  "body": {
+    "detail": "Safety-critical translations must be reviewed before publishing",
+    "instance": "/api/v1/platform/master/items/01a26b9b-da08-70b8-8089-4e5a7e86cab9/versions/01a26b9b-da08-79ac-a113-91edbdd88187/publish",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/translation_review_required",
+    "code": "TRANSLATION_REVIEW_REQUIRED",
+    "messageKey": "error.translation.reviewRequired",
+    "traceId": "cff8d4b0-ca11-480e-8d8f-8d8be49a487b",
+    "translationIssues": [
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "lang": "ar",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "lang": "ar",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "lang": "ar",
+        "reason": "MISSING"
+      }
+    ],
+    "errors": [
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "label",
+        "lang": "ar",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "instruction",
+        "lang": "ar",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ITEM",
+        "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "field": "standardSpec",
+        "lang": "ar",
+        "reason": "MISSING"
+      }
+    ]
+  }
+}

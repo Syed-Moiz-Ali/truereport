@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "body": {
+    "detail": "Failed to read request",
+    "instance": "/api/v1/platform/master/items",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

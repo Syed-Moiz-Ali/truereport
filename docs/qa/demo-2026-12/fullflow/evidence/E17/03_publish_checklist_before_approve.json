@@ -1,0 +1,101 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "ready": true,
+    "items": [
+      {
+        "code": "ALL_ITEMS_ASSESSED",
+        "passed": true,
+        "messageEn": "All configured items are assessed",
+        "messageAr": "تم تقييم جميع بنود الفحص"
+      },
+      {
+        "code": "EVIDENCE_RULES_MET",
+        "passed": true,
+        "messageEn": "Every finding meets the photo/video evidence rules",
+        "messageAr": "تستوفي الأدلة المطلوبة قواعد الصور والفيديو"
+      },
+      {
+        "code": "SIGNATURE_PRESENT",
+        "passed": true,
+        "messageEn": "Customer acknowledgement signature is present",
+        "messageAr": "تم تسجيل توقيع العميل"
+      },
+      {
+        "code": "SCORE_COMPUTED",
+        "passed": true,
+        "messageEn": "Score and grade are computed",
+        "messageAr": "تم احتساب الدرجة والتقييم"
+      },
+      {
+        "code": "SAFETY_CAP_EXPLAINED",
+        "passed": true,
+        "messageEn": "Safety cap explanation is provided when required",
+        "messageAr": "تم تسجيل سبب تقييد التقييم لأسباب السلامة عند الحاجة"
+      },
+      {
+        "code": "CONSENT_GRANTED",
+        "passed": true,
+        "messageEn": "Public-link consent is granted",
+        "messageAr": "تم منح الموافقة على الرابط العام"
+      },
+      {
+        "code": "APPROVER_NOT_TECHNICIAN",
+        "passed": true,
+        "messageEn": "Approver is a Workshop Admin and not the technician",
+        "messageAr": "المراجع مسؤول الورشة وليس الفني المكلف بالفحص"
+      },
+      {
+        "code": "TRANSLATIONS_REVIEWED",
+        "passed": true,
+        "messageEn": "Required translations are reviewed for the selected report language",
+        "messageAr": "تمت مراجعة الترجمات المطلوبة للغة التقرير المحددة"
+      },
+      {
+        "code": "DOCUMENTS_QUEUED",
+        "passed": true,
+        "messageEn": "Documents will be generated in the selected report language",
+        "messageAr": "سيتم إنشاء المستندات بلغة التقرير المحددة"
+      }
+    ],
+    "itemsAssessed": 1,
+    "itemsTotal": 1,
+    "score": 100,
+    "gradeCode": "A",
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": true,
+    "documentsReady": false,
+    "allowedActions": [
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "APPROVE",
+        "labelKey": "jobsApprove",
+        "tone": "success",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "REJECT",
+        "labelKey": "jobsReject",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ]
+  }
+}

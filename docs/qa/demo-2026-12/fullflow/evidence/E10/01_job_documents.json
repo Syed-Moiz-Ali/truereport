@@ -1,0 +1,69 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26ba3-3cd6-7b78-9d14-b29379d15c4d",
+      "documentTypeCode": "ELECTRICAL_DIAGNOSTICS",
+      "nameEn": "Electrical Diagnostics Report",
+      "nameAr": "تقرير التشخيص الكهربائي",
+      "language": "en",
+      "status": "READY",
+      "bytes": 375906,
+      "generatedAt": "2026-12-12T19:03:11.871653Z",
+      "downloadUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/documents/01a26ba3-3cd6-7b78-9d14-b29379d15c4d/content"
+    },
+    {
+      "id": "01a26ba3-4500-753b-83eb-7cca1cc07c24",
+      "documentTypeCode": "BATTERY_HEALTH",
+      "nameEn": "Battery Health & Conductance Test",
+      "nameAr": "Battery Health and Conductance Test",
+      "language": "en",
+      "status": "READY",
+      "bytes": 375906,
+      "generatedAt": "2026-12-12T19:03:11.894705Z",
+      "downloadUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/documents/01a26ba3-4500-753b-83eb-7cca1cc07c24/content"
+    },
+    {
+      "id": "01a26ba3-4517-76b6-bf5e-80bea1623ea9",
+      "documentTypeCode": "PRE_TEST_DRIVE",
+      "nameEn": "Pre-Test Drive Inspection",
+      "nameAr": "التفتيش السابق على المركبات",
+      "language": "en",
+      "status": "READY",
+      "bytes": 375906,
+      "generatedAt": "2026-12-12T19:03:11.900705Z",
+      "downloadUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/documents/01a26ba3-4517-76b6-bf5e-80bea1623ea9/content"
+    },
+    {
+      "id": "01a26ba3-451d-7287-8d5e-2a518554454b",
+      "documentTypeCode": "POST_ROAD_TEST",
+      "nameEn": "Post-Road Test Performance",
+      "nameAr": "الأداء بعد الاختبار",
+      "language": "en",
+      "status": "READY",
+      "bytes": 375906,
+      "generatedAt": "2026-12-12T19:03:11.905715Z",
+      "downloadUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/documents/01a26ba3-451d-7287-8d5e-2a518554454b/content"
+    },
+    {
+      "id": "01a26ba3-4522-733d-a9d5-2626a4131cdf",
+      "documentTypeCode": "TYRE_ALIGNMENT",
+      "nameEn": "Tyre Alignment & Laser Wear Analysis",
+      "language": "en",
+      "status": "READY",
+      "bytes": 375906,
+      "generatedAt": "2026-12-12T19:03:11.910234Z",
+      "downloadUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/documents/01a26ba3-4522-733d-a9d5-2626a4131cdf/content"
+    },
+    {
+      "id": "01a26ba3-4527-7415-a5c2-118f957675ef",
+      "documentTypeCode": "E2E-DOC",
+      "nameEn": "E2E-Document Edited",
+      "language": "en",
+      "status": "READY",
+      "bytes": 375906,
+      "generatedAt": "2026-12-12T19:03:11.914216Z",
+      "downloadUrl": "/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/documents/01a26ba3-4527-7415-a5c2-118f957675ef/content"
+    }
+  ]
+}

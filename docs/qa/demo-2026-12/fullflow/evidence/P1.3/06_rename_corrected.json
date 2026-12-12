@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+    "slug": "E2E-CAT",
+    "status": "ACTIVE",
+    "sortOrder": 99,
+    "name": "E2E-Category Renamed",
+    "itemCount": 0,
+    "code": "E2E-CAT",
+    "active": true,
+    "translations": {
+      "name": {
+        "en": "E2E-Category Renamed"
+      }
+    },
+    "nameEn": "E2E-Category Renamed",
+    "nameAr": "E2E-Category Renamed"
+  }
+}

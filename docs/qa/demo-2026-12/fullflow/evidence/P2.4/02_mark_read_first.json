@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26ba5-6ff4-7f9a-bcaa-5617b66570f9",
+    "type": "JOB_PUBLISHED",
+    "payloadJson": "{\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+    "readAt": "2026-12-12T19:06:15.574621Z",
+    "createdAt": "2026-12-12T19:05:33.940092Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ITEM",
+    "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+    "field": "label",
+    "lang": "ar",
+    "body": "E2E-Item Alpha AR",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceLang": "en",
+    "sourceHash": "30d352b7b64caa98bfbad83225ed0571b45591ab97a1cc102d9ff5c9a8455965"
+  }
+}

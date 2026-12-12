@@ -1,0 +1,65 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "label",
+      "lang": "fr",
+      "body": "État et niveau de l'huile moteur",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Engine Oil Condition & Level",
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "standardSpec",
+      "lang": "fr",
+      "body": "Niveau d'huile entre MIN/MAX; couleur jaune-auto/brun; viscosité normale.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "instruction",
+      "lang": "fr",
+      "body": "Inspecter l'état et le niveau de l'huile moteur et consigner l'état avec des preuves.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "instruction",
+      "lang": "fr",
+      "body": "Inspecter la profondeur du pneu (FL, FR, RL, RR) et consigner l'état avec des preuves.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "label",
+      "lang": "fr",
+      "body": "Profondeur des pneus (FL, FR, RL, RR)",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Tyre Tread Depth (FL, FR, RL, RR)",
+      "safetyCritical": false
+    }
+  ]
+}

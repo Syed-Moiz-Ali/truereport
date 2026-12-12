@@ -1,0 +1,70 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9e-7c00-766d-a4af-edd89c6ed79c",
+    "code": "WS-01A26B9E7C00766DA4AFEDD89C6ED79C",
+    "scope": "WORKSHOP",
+    "name": "E2E-WorkshopTemplate",
+    "description": "E2E workshop template with E2E item",
+    "serviceType": "FULL",
+    "vehicleType": "CAR",
+    "status": "PUBLISHED",
+    "currentPublishedVersionId": "01a26b9e-7c00-73f1-8f8b-fcf5bf8c765f",
+    "versions": [
+      {
+        "id": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+        "versionNo": 2,
+        "status": "DRAFT",
+        "publishedAt": "",
+        "itemCount": 1
+      },
+      {
+        "id": "01a26b9e-7c00-73f1-8f8b-fcf5bf8c765f",
+        "versionNo": 1,
+        "status": "PUBLISHED",
+        "publishedAt": "2026-12-13T00:28:19",
+        "itemCount": 1
+      }
+    ],
+    "draft": {
+      "id": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+      "versionNo": 2,
+      "status": "DRAFT",
+      "publishedAt": "",
+      "categories": [
+        {
+          "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+          "categoryCode": "E2E-CAT",
+          "name": "E2E-Category",
+          "sortOrder": 1,
+          "included": true
+        }
+      ],
+      "items": [
+        {
+          "masterItemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+          "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+          "sortOrder": 1,
+          "stableCode": "E2E-ITEM-01",
+          "categoryLabel": "E2E-Category",
+          "label": "E2E-Item Alpha",
+          "instruction": "Inspect the E2E item and record condition with evidence.",
+          "versionNo": 1,
+          "resultOptions": [
+            "NO_ISSUE_OBSERVED",
+            "ATTENTION_RECOMMENDED",
+            "DEFECT_FOUND"
+          ],
+          "severityPolicy": "{}",
+          "applicability": "{}",
+          "reasonCodes": [],
+          "noteRequirement": "OPTIONAL",
+          "evidenceRequirement": "REQUIRED_MIN_N",
+          "minPhotos": 1,
+          "equipmentIds": [],
+          "sampleData": false
+        }
+      ]
+    }
+  }
+}

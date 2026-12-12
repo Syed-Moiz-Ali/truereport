@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "ITEM",
+      "field": "instruction",
+      "total": 37,
+      "translated": 32,
+      "missing": 5,
+      "stale": 0,
+      "pendingReview": 3,
+      "blocked": 3,
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "field": "label",
+      "total": 37,
+      "translated": 32,
+      "missing": 5,
+      "stale": 0,
+      "pendingReview": 1,
+      "blocked": 1,
+      "safetyCritical": false
+    },
+    {
+      "entityType": "ITEM",
+      "field": "standardSpec",
+      "total": 34,
+      "translated": 23,
+      "missing": 11,
+      "stale": 0,
+      "pendingReview": 1,
+      "blocked": 1,
+      "safetyCritical": true
+    }
+  ]
+}

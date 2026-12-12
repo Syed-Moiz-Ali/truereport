@@ -1,0 +1,51 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9b-da08-70b8-8089-4e5a7e86cab9",
+    "stableCode": "E2E-ITEM-01",
+    "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+    "categoryLabelEn": "E2E-Category",
+    "categoryLabelAr": "E2E-Category",
+    "status": "RETIRED",
+    "currentVersion": 1,
+    "label": "E2E-Item Alpha",
+    "instruction": "Inspect the E2E item and record condition with evidence.",
+    "sampleData": false,
+    "updatedAt": "",
+    "measurementUnit": "MM",
+    "sensorTool": "E2E Caliper",
+    "standardSpec": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+    "safetyCritical": false,
+    "multiPoint": false,
+    "allowFreeTextNote": true,
+    "sortOrder": 99,
+    "guideImageId": "",
+    "translations": {
+      "label": {
+        "en": "E2E-Item Alpha",
+        "ar": "E2E-Item Alpha AR",
+        "de": "E2E-Position Alpha",
+        "es": "E2E-Element Alpha ES",
+        "fr": "E2E-Element Alpha FR"
+      },
+      "instruction": {
+        "en": "Inspect the E2E item and record condition with evidence.",
+        "ar": "Inspect the E2E item AR",
+        "de": "Überprüfen Sie den E2E-Artikel und zeichnen Sie den Zustand mit Beweisen auf.",
+        "es": "Inspeccione el elemento E2E y registre la condicion con evidencia.",
+        "fr": "Inspectez l element E2E et consignez l etat avec preuves."
+      },
+      "standardSpec": {
+        "en": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+        "ar": "E2E standard AR",
+        "de": "E2E-Standard: Messung 0-20 mm durchläuft; oberhalb von 20 mm liegt ein Defekt vor.",
+        "es": "E2E estandar ES: 0-20 mm pasa; mas de 20 mm es defecto.",
+        "fr": "E2E standard FR: 0-20 mm passe; plus de 20 mm = defaut."
+      }
+    },
+    "labelEn": "E2E-Item Alpha",
+    "labelAr": "E2E-Item Alpha AR",
+    "standardSpecEn": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+    "standardSpecAr": "E2E standard AR"
+  }
+}

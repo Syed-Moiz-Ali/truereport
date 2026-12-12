@@ -1,0 +1,57 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26b9e-cc76-70de-93eb-20ad1334435c",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISH_REJECTED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:28:18Z",
+      "reasonCode": "E2E reject test",
+      "metadataJson": "{\"status\":\"DRAFT\"}"
+    },
+    {
+      "id": "01a26b9e-7bc7-7070-9e08-4d38afb587ef",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISH_REJECTED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:27:58Z",
+      "reasonCode": "E2E reject test",
+      "metadataJson": "{\"status\":\"DRAFT\"}"
+    },
+    {
+      "id": "01a26b9d-3acd-71af-9874-7096a1de591c",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_CREATED",
+      "entityType": "TEMPLATE",
+      "entityId": "01a26b9d-3ac4-7324-bd76-3dc626f870b4",
+      "occurredAt": "2026-12-13T00:26:36Z",
+      "metadataJson": "{\"code\":\"E2E-TPL\",\"name\":\"E2E-Template\",\"draftVersionId\":\"01a26b9d-3ac6-7e6f-a29f-3d02056404a8\"}"
+    },
+    {
+      "id": "01a26b9b-d78f-7468-8b2b-542883744b0d",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "MASTER_CATEGORY_UPDATED",
+      "entityType": "CATEGORY",
+      "entityId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+      "occurredAt": "2026-12-13T00:25:05Z",
+      "metadataJson": "{\"status\":\"ACTIVE\",\"code\":\"E2E-CAT\"}"
+    },
+    {
+      "id": "01a26b9b-d79e-7f5b-856a-dfaec516c670",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "MASTER_CATEGORY_UPDATED",
+      "entityType": "CATEGORY",
+      "entityId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+      "occurredAt": "2026-12-13T00:25:05Z",
+      "metadataJson": "{\"status\":\"ACTIVE\",\"code\":\"E2E-CAT\"}"
+    }
+  ]
+}

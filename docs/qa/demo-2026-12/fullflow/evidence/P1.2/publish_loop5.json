@@ -1,0 +1,59 @@
+{
+  "status": 409,
+  "body": {
+    "detail": "Safety-critical translations must be reviewed before publishing",
+    "instance": "/api/v1/platform/master/items/01a26b9b-da08-70b8-8089-4e5a7e86cab9/versions/01a26b9b-da08-79ac-a113-91edbdd88187/publish",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/translation_review_required",
+    "code": "TRANSLATION_REVIEW_REQUIRED",
+    "messageKey": "error.translation.reviewRequired",
+    "traceId": "87750f61-e9b6-4cb4-8940-8624a047a7fc",
+    "translationIssues": [
+      {
+        "entityType": "ISSUE_FIELD",
+        "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+        "field": "label",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ISSUE_FIELD",
+        "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+        "field": "label",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ISSUE_FIELD",
+        "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+        "field": "label",
+        "lang": "ar",
+        "reason": "MISSING"
+      }
+    ],
+    "errors": [
+      {
+        "entityType": "ISSUE_FIELD",
+        "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+        "field": "label",
+        "lang": "es",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ISSUE_FIELD",
+        "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+        "field": "label",
+        "lang": "fr",
+        "reason": "MISSING"
+      },
+      {
+        "entityType": "ISSUE_FIELD",
+        "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+        "field": "label",
+        "lang": "ar",
+        "reason": "MISSING"
+      }
+    ]
+  }
+}

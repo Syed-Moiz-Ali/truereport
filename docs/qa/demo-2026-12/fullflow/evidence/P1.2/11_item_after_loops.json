@@ -1,0 +1,97 @@
+{
+  "status": 200,
+  "body": {
+    "item": {
+      "id": "01a26b9b-da08-70b8-8089-4e5a7e86cab9",
+      "stableCode": "E2E-ITEM-01",
+      "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+      "categoryLabelEn": "E2E-Category",
+      "categoryLabelAr": "E2E-Category",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "E2E-Item Alpha",
+      "instruction": "Inspect the E2E item and record condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "MM",
+      "sensorTool": "E2E Caliper",
+      "standardSpec": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": true,
+      "sortOrder": 99,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "E2E-Item Alpha",
+          "ar": "E2E-Item Alpha AR",
+          "es": "E2E-Element Alpha ES",
+          "fr": "E2E-Element Alpha FR"
+        },
+        "instruction": {
+          "en": "Inspect the E2E item and record condition with evidence.",
+          "ar": "Inspect the E2E item AR",
+          "es": "Inspeccione el elemento E2E y registre la condicion con evidencia.",
+          "fr": "Inspectez l element E2E et consignez l etat avec preuves."
+        },
+        "standardSpec": {
+          "en": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+          "ar": "E2E standard AR",
+          "es": "E2E estandar ES: 0-20 mm pasa; mas de 20 mm es defecto.",
+          "fr": "E2E standard FR: 0-20 mm passe; plus de 20 mm = defaut."
+        }
+      },
+      "labelEn": "E2E-Item Alpha",
+      "labelAr": "E2E-Item Alpha AR",
+      "standardSpecEn": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+      "standardSpecAr": "E2E standard AR"
+    },
+    "versions": [
+      {
+        "id": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "versionNo": 1,
+        "status": "PUBLISHED",
+        "resultOptions": [
+          "NO_ISSUE_OBSERVED",
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "severityPolicy": "{}",
+        "applicability": "{}",
+        "reasonCodes": [],
+        "noteRequirement": "OPTIONAL",
+        "evidenceRequirement": "REQUIRED_MIN_N",
+        "minPhotos": 1,
+        "equipmentIds": [],
+        "publishedAt": "2026-12-12T18:56:21.245105",
+        "label": "E2E-Item Alpha",
+        "instruction": "Inspect the E2E item and record condition with evidence.",
+        "standardSpec": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+        "translations": {
+          "label": {
+            "en": "E2E-Item Alpha",
+            "ar": "E2E-Item Alpha AR",
+            "es": "E2E-Element Alpha ES",
+            "fr": "E2E-Element Alpha FR"
+          },
+          "instruction": {
+            "en": "Inspect the E2E item and record condition with evidence.",
+            "ar": "Inspect the E2E item AR",
+            "es": "Inspeccione el elemento E2E y registre la condicion con evidencia.",
+            "fr": "Inspectez l element E2E et consignez l etat avec preuves."
+          },
+          "standardSpec": {
+            "en": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+            "ar": "E2E standard AR",
+            "es": "E2E estandar ES: 0-20 mm pasa; mas de 20 mm es defecto.",
+            "fr": "E2E standard FR: 0-20 mm passe; plus de 20 mm = defaut."
+          }
+        },
+        "labelEn": "E2E-Item Alpha",
+        "labelAr": "E2E-Item Alpha AR",
+        "instructionEn": "Inspect the E2E item and record condition with evidence.",
+        "instructionAr": "Inspect the E2E item AR"
+      }
+    ]
+  }
+}

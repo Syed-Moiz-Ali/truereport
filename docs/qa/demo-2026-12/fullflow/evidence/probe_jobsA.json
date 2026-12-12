@@ -1,0 +1,303 @@
+{
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "01a26a41-a809-7722-8662-e1e7b07ed110",
+        "reference": "JOB-099C12BF",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+        "assignedTechnicianName": "Technician A",
+        "customerName": "QA Demo",
+        "customerPhone": "+971500000001",
+        "vehicleVin": "1HGCM82633A004352",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Land Cruiser",
+        "vehicleYear": 2024,
+        "vehiclePlate": "QA-9001",
+        "odometerValue": 45000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T12:43:37.769934Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T12:36:57.484092Z",
+        "updatedAt": "2026-12-12T13:34:08.052048Z",
+        "version": 6,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": [],
+        "durationMinutes": 60
+      },
+      {
+        "id": "01a269ef-857c-74a2-a58c-01aceda0b5fc",
+        "reference": "JOB-4E7397F7",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+        "assignedTechnicianName": "Technician A",
+        "customerName": "QA Demo W",
+        "customerPhone": "+971500000099",
+        "vehicleVin": "9BWZZZ3775B9DBBAA",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2024,
+        "vehiclePlate": "QA-9102",
+        "odometerValue": 12500,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T11:07:14.686882Z",
+        "updatedAt": "2026-12-12T11:08:10.803063Z",
+        "version": 1,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a23817-8b5a-74a0-9ca3-7095ba9f14f8",
+        "reference": "JOB-045D7EC7",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+        "assignedTechnicianName": "Technician A",
+        "customerName": "QA Concurrent Booking",
+        "customerPhone": "+971500000178",
+        "vehicleVin": "9BWZZZ377VT654322",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Yaris",
+        "vehicleYear": 2022,
+        "vehiclePlate": "QA-CONCURRENT",
+        "odometerValue": 100,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "scheduledAt": "2026-12-06T18:49:56.802917Z",
+        "startedAt": "2026-12-12T11:12:28.71902Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-02T18:49:56.829443Z",
+        "updatedAt": "2026-12-12T11:13:19.163614Z",
+        "version": 3,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": [],
+        "durationMinutes": 60
+      },
+      {
+        "id": "01a235e9-dad5-7c14-8460-b8dc07ecb9f6",
+        "reference": "JOB-09842249",
+        "status": "PUBLISHED",
+        "reviewStatus": "APPROVED",
+        "publicationStatus": "PUBLISHED",
+        "templateVersionId": "01a235e9-daa7-7cdc-853e-524798218e8a",
+        "templateName": "Workshop Custom Clone UTPL-6e4dc338",
+        "templateVersionNo": 2,
+        "assignedTechnicianId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+        "assignedTechnicianName": "Technician A",
+        "customerName": "QA Customer",
+        "customerPhone": "+971500000011",
+        "customerEmail": "qa@test.local",
+        "vehicleVin": "9BWZZZ3775B9DBBA6",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2024,
+        "vehiclePlate": "PLT-99",
+        "odometerValue": 12000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T11:26:39.172509Z",
+        "completedAt": "2026-12-12T11:28:45.9875Z",
+        "approvedAt": "2026-12-12T13:40:43.125575Z",
+        "publishedAt": "2026-12-12T13:41:47.148243Z",
+        "approvedBy": "01a23108-b9f7-785e-9d5a-5c346f1f5e2d",
+        "score": 100,
+        "gradeCode": "A",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-02T08:40:48.091971Z",
+        "updatedAt": "2026-12-12T13:41:47.148243Z",
+        "version": 6,
+        "allowedActions": [
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNPUBLISH",
+            "labelKey": "jobsUnpublish",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "ROTATE_TOKEN",
+            "labelKey": "jobsRotateToken",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "REVOKE",
+            "labelKey": "jobsRevoke",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "ACKNOWLEDGE",
+            "labelKey": "jobsAcknowledge",
+            "tone": "success",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      }
+    ],
+    "page": 0,
+    "size": 50,
+    "total": 4,
+    "totalPages": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "totalItems": 2,
+  "hash": "a1fd61353b9c213fc131d6ced88be8ddf6c7a57f73074cdf793afe9f3a4fcf73",
+  "items": [
+    {
+      "itemCode": "E2E-ITEM-01",
+      "labelEn": "E2E-Item Alpha",
+      "cat": "E2E-CAT",
+      "E2Eopts": [
+        "E2E-VAL",
+        "E2E-VAL-B"
+      ]
+    },
+    {
+      "itemCode": "ENG-OIL-01",
+      "labelEn": "Engine Oil Condition & Level",
+      "cat": "CAT-ENG",
+      "E2Eopts": [
+        "E2E-VAL",
+        "E2E-VAL-B"
+      ]
+    }
+  ]
+}

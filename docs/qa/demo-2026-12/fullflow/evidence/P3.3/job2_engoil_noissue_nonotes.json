@@ -1,0 +1,60 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26ba5-6f31-7206-8c01-3d458acd03ec",
+    "itemCode": "ENG-OIL-01",
+    "itemVersionId": "01a2310d-dc55-7c71-9786-d6d9116ea6af",
+    "resultCode": "NO_ISSUE_OBSERVED",
+    "score": 100,
+    "suggestedResultCode": "NO_ISSUE_OBSERVED",
+    "bandResultCode": "NO_ISSUE_OBSERVED",
+    "state": "COMPLETE",
+    "clientRevision": 2333720,
+    "serverRevision": 1,
+    "version": 0,
+    "issueValues": [],
+    "measurements": [],
+    "evidence": [
+      {
+        "id": "01a26ba5-2999-7177-aa59-fcfdc460b393",
+        "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+        "itemCode": "ENG-OIL-01",
+        "type": "PHOTO",
+        "status": "VERIFIED",
+        "mime": "image/jpeg",
+        "bytes": 11284,
+        "sha256": "db89bb6618b9aa9ce1372f755fd634b423a809e5f037471621968286ff68f9b3",
+        "capturedAt": "2026-12-12T23:05:15.919789",
+        "captureSource": "FILE",
+        "deviceId": "E2E-DEVICE",
+        "width": 1920,
+        "height": 1080,
+        "captionEn": "E2E engoil photo1",
+        "posterAvailable": false,
+        "qualityStatus": "PASS",
+        "contentUrl": "/api/v1/technician/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/items/ENG-OIL-01/evidence/01a26ba5-2999-7177-aa59-fcfdc460b393/content",
+        "createdAt": "2026-12-12T19:05:15.929645"
+      },
+      {
+        "id": "01a26ba5-2a55-7dba-a8e6-ecacb9b9a885",
+        "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+        "itemCode": "ENG-OIL-01",
+        "type": "VIDEO",
+        "status": "VERIFIED",
+        "mime": "video/mp4",
+        "bytes": 7644,
+        "sha256": "b441b1feac51292ca721a75c5bb4ef818fbe65ab73c95dfbf40234751e26d759",
+        "capturedAt": "2026-12-12T23:05:16.088770",
+        "captureSource": "FILE",
+        "deviceId": "E2E-DEVICE",
+        "durationMs": 6000,
+        "captionEn": "E2E engoil video",
+        "posterAvailable": false,
+        "qualityStatus": "PASS",
+        "contentUrl": "/api/v1/technician/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/items/ENG-OIL-01/evidence/01a26ba5-2a55-7dba-a8e6-ecacb9b9a885/content",
+        "createdAt": "2026-12-12T19:05:16.117425"
+      }
+    ],
+    "reportLine": ""
+  }
+}

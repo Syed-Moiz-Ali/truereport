@@ -1,0 +1,83 @@
+{
+  "status": 200,
+  "body": {
+    "healthy": false,
+    "checks": [
+      {
+        "code": "TRANSLATIONS",
+        "severity": "ERROR",
+        "messageEn": "11402 strings still need a translation",
+        "affected": 11402,
+        "references": [
+          "es:ui_message=19",
+          "es:content=419",
+          "fr:ui_message=4726",
+          "fr:content=412",
+          "de:ui_message=4726",
+          "de:content=424",
+          "ar:ui_message=627",
+          "ar:content=49"
+        ],
+        "labelKey": "health.check.translations.label",
+        "descriptionKey": "health.check.translations.description",
+        "tone": "danger",
+        "status": "ERROR"
+      },
+      {
+        "code": "MEASUREMENT_BANDS",
+        "severity": "OK",
+        "messageEn": "Measurement bands are contiguous and non-overlapping",
+        "affected": 0,
+        "references": [],
+        "labelKey": "health.check.measurementBands.label",
+        "descriptionKey": "health.check.measurementBands.description",
+        "tone": "success",
+        "status": "OK"
+      },
+      {
+        "code": "RETIRED_OPTIONS",
+        "severity": "OK",
+        "messageEn": "No retired option values are referenced by active items",
+        "affected": 0,
+        "references": [],
+        "labelKey": "health.check.retiredOptions.label",
+        "descriptionKey": "health.check.retiredOptions.description",
+        "tone": "success",
+        "status": "OK"
+      },
+      {
+        "code": "SAFETY_EVIDENCE",
+        "severity": "OK",
+        "messageEn": "Safety-critical items have FAIL evidence rules",
+        "affected": 0,
+        "references": [],
+        "labelKey": "health.check.safetyEvidence.label",
+        "descriptionKey": "health.check.safetyEvidence.description",
+        "tone": "success",
+        "status": "OK"
+      },
+      {
+        "code": "TEMPLATE_ITEMS",
+        "severity": "OK",
+        "messageEn": "All active template versions contain items",
+        "affected": 0,
+        "references": [],
+        "labelKey": "health.check.templateItems.label",
+        "descriptionKey": "health.check.templateItems.description",
+        "tone": "success",
+        "status": "OK"
+      },
+      {
+        "code": "NUMERIC_MEASUREMENTS",
+        "severity": "OK",
+        "messageEn": "Numeric items have measurement bands",
+        "affected": 0,
+        "references": [],
+        "labelKey": "health.check.numericMeasurements.label",
+        "descriptionKey": "health.check.numericMeasurements.description",
+        "tone": "success",
+        "status": "OK"
+      }
+    ]
+  }
+}

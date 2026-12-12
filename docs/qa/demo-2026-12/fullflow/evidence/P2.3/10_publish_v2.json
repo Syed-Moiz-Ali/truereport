@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9e-7c00-766d-a4af-edd89c6ed79c",
+    "code": "WS-01A26B9E7C00766DA4AFEDD89C6ED79C",
+    "scope": "WORKSHOP",
+    "name": "E2E-WorkshopTemplate",
+    "description": "E2E workshop template v2 with E2E item + Engine Oil",
+    "serviceType": "FULL",
+    "vehicleType": "CAR",
+    "status": "PUBLISHED",
+    "currentPublishedVersionId": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+    "versions": [
+      {
+        "id": "01a26ba4-8736-74bc-99fb-4ff5f081369e",
+        "versionNo": 2,
+        "status": "PUBLISHED",
+        "publishedAt": "2026-12-13T00:34:34",
+        "itemCount": 2
+      },
+      {
+        "id": "01a26b9e-7c00-73f1-8f8b-fcf5bf8c765f",
+        "versionNo": 1,
+        "status": "RETIRED",
+        "publishedAt": "2026-12-13T00:28:19",
+        "itemCount": 1
+      }
+    ]
+  }
+}

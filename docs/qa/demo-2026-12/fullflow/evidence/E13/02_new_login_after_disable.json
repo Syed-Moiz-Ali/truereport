@@ -1,0 +1,14 @@
+{
+  "status": 403,
+  "body": {
+    "detail": "No active workshop membership",
+    "instance": "/api/v1/auth/login",
+    "status": 403,
+    "title": "Forbidden",
+    "type": "https://truereport.example/problems/no_workshop_membership",
+    "code": "NO_WORKSHOP_MEMBERSHIP",
+    "messageKey": "error.noMembership",
+    "messageEn": "No active workshop membership",
+    "traceId": "4a5b017c-1764-4a36-b6a7-d7e7c7106922"
+  }
+}

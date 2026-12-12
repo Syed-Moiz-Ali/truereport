@@ -1,0 +1,70 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26b9d-3ac4-7324-bd76-3dc626f870b4",
+    "code": "E2E-TPL",
+    "name": "E2E-Template",
+    "description": "E2E template containing E2E item for FULLFLOW propagation tests.",
+    "status": "DRAFT",
+    "versionCount": 1,
+    "currentVersionNo": 1,
+    "versions": [
+      {
+        "id": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+        "versionNo": 1,
+        "status": "PENDING_APPROVAL"
+      }
+    ],
+    "categories": [
+      {
+        "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+        "categoryCode": "E2E-CAT",
+        "name": "E2E-Category",
+        "sortOrder": 1,
+        "itemCount": 1,
+        "includedCount": 1,
+        "included": true,
+        "items": [
+          {
+            "id": "01a26b9d-a98e-757c-8786-a6b5fc442381",
+            "itemId": "01a26b9b-da08-70b8-8089-4e5a7e86cab9",
+            "itemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+            "itemCode": "E2E-ITEM-01",
+            "label": "E2E-Item Alpha",
+            "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+            "sortOrder": 1,
+            "included": true,
+            "itemStatus": "PUBLISHED",
+            "translations": {
+              "label": {
+                "en": "E2E-Item Alpha",
+                "ar": "E2E-Item Alpha AR",
+                "es": "E2E-Element Alpha ES",
+                "fr": "E2E-Element Alpha FR"
+              }
+            }
+          }
+        ],
+        "translations": {
+          "name": {
+            "en": "E2E-Category"
+          }
+        }
+      }
+    ],
+    "translations": {
+      "name": {
+        "en": "E2E-Template",
+        "ar": "E2E-Template AR",
+        "es": "E2E-Template ES",
+        "fr": "E2E-Template FR"
+      },
+      "description": {
+        "en": "E2E template containing E2E item for FULLFLOW propagation tests.",
+        "ar": "E2E template AR",
+        "es": "E2E template ES",
+        "fr": "E2E template FR"
+      }
+    }
+  }
+}

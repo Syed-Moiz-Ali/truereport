@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26b9b-da08-70b8-8089-4e5a7e86cab9",
+      "stableCode": "E2E-ITEM-01",
+      "categoryId": "01a26b9b-04dc-7a4e-ba79-f7167f29c7e7",
+      "categoryLabelEn": "E2E-Category",
+      "categoryLabelAr": "E2E-Category",
+      "status": "DRAFT",
+      "currentVersion": 1,
+      "label": "E2E-Item Alpha",
+      "instruction": "Inspect the E2E item and record condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "MM",
+      "sensorTool": "E2E Caliper",
+      "standardSpec": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": true,
+      "sortOrder": 99,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "E2E-Item Alpha"
+        },
+        "instruction": {
+          "en": "Inspect the E2E item and record condition with evidence."
+        },
+        "standardSpec": {
+          "en": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect."
+        }
+      },
+      "labelEn": "E2E-Item Alpha",
+      "labelAr": "E2E-Item Alpha",
+      "standardSpecEn": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+      "standardSpecAr": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect."
+    }
+  ]
+}

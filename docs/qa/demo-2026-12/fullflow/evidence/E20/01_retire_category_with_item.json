@@ -1,0 +1,13 @@
+{
+  "status": 409,
+  "body": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/master/categories/01a26b9b-04dc-7a4e-ba79-f7167f29c7e7/retire",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/category_in_use",
+    "code": "CATEGORY_IN_USE",
+    "messageKey": "error.conflict",
+    "traceId": "fa0be84a-4ade-4b58-ba56-2b8a73bfd7de"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "code": "es",
+      "name": "Español",
+      "nativeName": "Español",
+      "direction": "ltr",
+      "sortOrder": 2
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "nativeName": "Français",
+      "direction": "ltr",
+      "sortOrder": 3
+    },
+    {
+      "code": "de",
+      "name": "Deutsch",
+      "nativeName": "Deutsch",
+      "direction": "ltr",
+      "sortOrder": 4
+    },
+    {
+      "code": "ar",
+      "name": "العربية",
+      "nativeName": "العربية",
+      "direction": "rtl",
+      "sortOrder": 5
+    }
+  ]
+}

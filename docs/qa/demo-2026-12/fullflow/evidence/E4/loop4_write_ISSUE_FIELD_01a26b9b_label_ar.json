@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ISSUE_FIELD",
+    "entityId": "01a26b9b-da36-741f-95b8-b8ce36c41b51",
+    "field": "label",
+    "lang": "ar",
+    "body": "Measured Value AR E2E",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceLang": "en",
+    "sourceHash": "d96949c73621f40db3d21d8b99d4465263ba8347118c81e79052188587547bf9"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ITEM",
+    "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+    "field": "instruction",
+    "lang": "ar",
+    "body": "فتفتّشْ حالةَ نفطِ المهندسَ ومستواها وسجلَ الحالةَ بالأدلةِ.",
+    "origin": "MACHINE",
+    "status": "REVIEWED",
+    "provider": "libretranslate",
+    "sourceText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+    "safetyCritical": true
+  }
+}

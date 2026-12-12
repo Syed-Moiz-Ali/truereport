@@ -1,0 +1,153 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26b9b-da30-77b6-acfc-d54d2ceb878b",
+      "fieldCode": "ISSUE_TYPE",
+      "label": "Issue Type",
+      "inputType": "SELECT",
+      "optionSetCode": "ISSUE_TYPE",
+      "required": false,
+      "requiredForStatuses": [
+        "ATTENTION_RECOMMENDED",
+        "DEFECT_FOUND"
+      ],
+      "decimalPlaces": 0,
+      "allowMultiple": false,
+      "allowFreeText": false,
+      "sortOrder": 1,
+      "allowedValues": [],
+      "translations": {
+        "label": {
+          "en": "Issue Type"
+        }
+      },
+      "labelEn": "Issue Type",
+      "labelAr": "Issue Type"
+    },
+    {
+      "id": "01a26b9b-da33-7979-ae0c-08ede3b01197",
+      "fieldCode": "LOCATION",
+      "label": "Location",
+      "inputType": "SELECT",
+      "optionSetCode": "LOCATION",
+      "required": false,
+      "requiredForStatuses": [
+        "ATTENTION_RECOMMENDED",
+        "DEFECT_FOUND"
+      ],
+      "decimalPlaces": 0,
+      "allowMultiple": false,
+      "allowFreeText": false,
+      "sortOrder": 2,
+      "allowedValues": [],
+      "translations": {
+        "label": {
+          "en": "Location"
+        }
+      },
+      "labelEn": "Location",
+      "labelAr": "Location"
+    },
+    {
+      "id": "01a26b9b-da34-7dc4-8c0f-896468a0f72f",
+      "fieldCode": "COMPONENT",
+      "label": "Component",
+      "inputType": "SELECT",
+      "optionSetCode": "COMPONENT",
+      "required": false,
+      "requiredForStatuses": [
+        "ATTENTION_RECOMMENDED",
+        "DEFECT_FOUND"
+      ],
+      "decimalPlaces": 0,
+      "dependsOnFieldCode": "LOCATION",
+      "dependsOnValueCode": "FRONT_LEFT",
+      "allowMultiple": false,
+      "allowFreeText": false,
+      "sortOrder": 3,
+      "allowedValues": [],
+      "translations": {
+        "label": {
+          "en": "Component"
+        }
+      },
+      "labelEn": "Component",
+      "labelAr": "Component"
+    },
+    {
+      "id": "01a26b9b-da36-741f-95b8-b8ce36c41b51",
+      "fieldCode": "MEASUREMENT",
+      "label": "Measured Value",
+      "inputType": "NUMBER",
+      "unitSetCode": "UNIT",
+      "required": true,
+      "requiredForStatuses": [
+        "NO_ISSUE_OBSERVED",
+        "ATTENTION_RECOMMENDED",
+        "DEFECT_FOUND"
+      ],
+      "minValue": 0.0,
+      "maxValue": 9999.0,
+      "decimalPlaces": 2,
+      "allowMultiple": false,
+      "allowFreeText": false,
+      "sortOrder": 4,
+      "allowedValues": [],
+      "translations": {
+        "label": {
+          "en": "Measured Value"
+        }
+      },
+      "labelEn": "Measured Value",
+      "labelAr": "Measured Value"
+    },
+    {
+      "id": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+      "fieldCode": "SEVERITY",
+      "label": "Severity",
+      "inputType": "SELECT",
+      "optionSetCode": "SEVERITY",
+      "required": false,
+      "requiredForStatuses": [
+        "ATTENTION_RECOMMENDED",
+        "DEFECT_FOUND"
+      ],
+      "decimalPlaces": 0,
+      "allowMultiple": false,
+      "allowFreeText": false,
+      "sortOrder": 5,
+      "allowedValues": [],
+      "translations": {
+        "label": {
+          "en": "Severity"
+        }
+      },
+      "labelEn": "Severity",
+      "labelAr": "Severity"
+    },
+    {
+      "id": "01a26b9b-da3a-76c6-8cde-bf26e5ca7b80",
+      "fieldCode": "E2E_CHOICE",
+      "label": "E2E Choice",
+      "inputType": "SELECT",
+      "optionSetCode": "ISSUE_TYPE",
+      "required": false,
+      "requiredForStatuses": [
+        "DEFECT_FOUND"
+      ],
+      "decimalPlaces": 0,
+      "allowMultiple": false,
+      "allowFreeText": false,
+      "sortOrder": 6,
+      "allowedValues": [],
+      "translations": {
+        "label": {
+          "en": "E2E Choice"
+        }
+      },
+      "labelEn": "E2E Choice",
+      "labelAr": "E2E Choice"
+    }
+  ]
+}

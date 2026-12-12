@@ -1,0 +1,37 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/master/items/01a26b9b-da08-70b8-8089-4e5a7e86cab9/versions/01a26b9b-da08-79ac-a113-91edbdd88187/measurement-bands",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/measurement_bands_invalid",
+    "code": "MEASUREMENT_BANDS_INVALID",
+    "messageKey": "error.validation.failed",
+    "traceId": "f64cf6cc-5752-469d-a36c-8bca604b55d4",
+    "errors": [
+      {
+        "field": "direction",
+        "code": "DIRECTION_INVALID",
+        "messageKey": "error.measurementBands.invalid"
+      },
+      {
+        "field": "direction",
+        "code": "DIRECTION_INVALID",
+        "messageKey": "error.measurementBands.invalid"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "direction",
+        "code": "DIRECTION_INVALID",
+        "messageKey": "error.measurementBands.invalid"
+      },
+      {
+        "field": "direction",
+        "code": "DIRECTION_INVALID",
+        "messageKey": "error.measurementBands.invalid"
+      }
+    ]
+  }
+}

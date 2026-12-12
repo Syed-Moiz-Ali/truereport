@@ -1,0 +1,44 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "CATEGORY",
+      "entityId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "field": "name",
+      "lang": "ar",
+      "body": "الطاقة الكهربائية والميكانيكية",
+      "origin": "MACHINE",
+      "status": "REVIEWED",
+      "provider": "libretranslate",
+      "sourceText": "Powertrain & Mechanical",
+      "safetyCritical": false,
+      "reviewNote": "Bulk approved (non-safety)"
+    },
+    {
+      "entityType": "CATEGORY",
+      "entityId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "field": "name",
+      "lang": "ar",
+      "body": "الإيقاف، التوجيه، الجسد",
+      "origin": "MACHINE",
+      "status": "REVIEWED",
+      "provider": "libretranslate",
+      "sourceText": "Suspension, Steering & Underbody",
+      "safetyCritical": false,
+      "reviewNote": "Bulk approved (non-safety)"
+    },
+    {
+      "entityType": "CATEGORY",
+      "entityId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "field": "name",
+      "lang": "ar",
+      "body": "نظم وصور الإبداع",
+      "origin": "MACHINE",
+      "status": "REVIEWED",
+      "provider": "libretranslate",
+      "sourceText": "Braking Systems & Tyres",
+      "safetyCritical": false,
+      "reviewNote": "Bulk approved (non-safety)"
+    }
+  ]
+}

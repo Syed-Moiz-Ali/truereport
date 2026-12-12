@@ -1,0 +1,22 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26ba2-e523-74b4-bb87-38d5d1075eeb",
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "itemCode": "E2E-ITEM-01",
+    "type": "VIDEO",
+    "status": "PENDING",
+    "mime": "video/mp4",
+    "bytes": 6865,
+    "sha256": "38cfd813bfb12d090c6d59a20fa92fd2f34b948fdd8aebed841fa2bdacc21115",
+    "capturedAt": "2026-12-12T23:02:47.321834",
+    "captureSource": "FILE",
+    "deviceId": "E2E-DEVICE",
+    "durationMs": 6000,
+    "captionEn": "E2E video one",
+    "posterAvailable": false,
+    "qualityStatus": "PENDING",
+    "contentUrl": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01/evidence/01a26ba2-e523-74b4-bb87-38d5d1075eeb/content",
+    "createdAt": "2026-12-12T19:02:47.331800"
+  }
+}

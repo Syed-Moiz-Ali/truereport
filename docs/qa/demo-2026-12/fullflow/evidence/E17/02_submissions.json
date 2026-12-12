@@ -1,0 +1,39 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "revision": 1,
+      "snapshotHash": "e2bde326a0a85ae266b69778cf167feed0107e16eb3800028fce4be94a90840f",
+      "submittedBy": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+      "submittedAt": "2026-12-12T19:03:09.265451Z",
+      "score": {
+        "score": 100,
+        "grade": "A",
+        "capApplied": false
+      },
+      "findings": [
+        {
+          "itemCode": "E2E-ITEM-01",
+          "resultCode": "NO_ISSUE_OBSERVED",
+          "score": 100,
+          "notesEn": "E2E updated to pass 12mm",
+          "issueValues": [
+            {
+              "fieldCode": "E2E_CHOICE",
+              "valueIndex": "0",
+              "optionValueCode": "E2E-VAL-B"
+            }
+          ],
+          "measurements": [
+            {
+              "fieldCode": "MEASUREMENT",
+              "valueIndex": "0",
+              "numericValue": 12.0,
+              "unitCode": "MM"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/i18n/content/units",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/language_default",
+    "code": "LANGUAGE_DEFAULT",
+    "messageKey": "error.validation.failed",
+    "traceId": "4d5e71aa-739b-4feb-af5b-fdb9c2dac123",
+    "errors": [
+      {
+        "field": "lang",
+        "code": "DEFAULT_LANGUAGE",
+        "messageKey": "error.locale.invalid"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "lang",
+        "code": "DEFAULT_LANGUAGE",
+        "messageKey": "error.locale.invalid"
+      }
+    ]
+  }
+}

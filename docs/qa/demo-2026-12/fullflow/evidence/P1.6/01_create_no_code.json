@@ -1,0 +1,27 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/document-types",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/code_required",
+    "code": "CODE_REQUIRED",
+    "messageKey": "error.validation.failed",
+    "traceId": "e1294636-6364-4d02-9696-65b1b787cf73",
+    "errors": [
+      {
+        "field": "code",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "code",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid"
+      }
+    ]
+  }
+}

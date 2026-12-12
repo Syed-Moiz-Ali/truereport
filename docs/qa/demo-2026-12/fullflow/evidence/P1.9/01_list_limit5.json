@@ -1,0 +1,57 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26b9e-cc76-70de-93eb-20ad1334435c",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISH_REJECTED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:28:18Z",
+      "reasonCode": "E2E reject test",
+      "metadataJson": "{\"status\":\"DRAFT\"}"
+    },
+    {
+      "id": "01a26b9e-ccc1-7fb8-a82f-25f88dbeef4f",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISH_REQUESTED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:28:18Z",
+      "metadataJson": "{\"status\":\"PENDING_APPROVAL\",\"changeRequestId\":\"01a26b9e-ccbd-70d2-b8c8-bfe6f0c8bf8c\"}"
+    },
+    {
+      "id": "01a26b9e-7bc7-7070-9e08-4d38afb587ef",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISH_REJECTED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:27:58Z",
+      "reasonCode": "E2E reject test",
+      "metadataJson": "{\"status\":\"DRAFT\"}"
+    },
+    {
+      "id": "01a26b9e-7bef-718e-bfb6-afa5bd9ae8ef",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_PUBLISH_REQUESTED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:27:58Z",
+      "metadataJson": "{\"status\":\"PENDING_APPROVAL\",\"changeRequestId\":\"01a26b9e-7bef-7748-ab6a-469bb6402702\"}"
+    },
+    {
+      "id": "01a26b9d-a98e-7aed-9cfc-e3b2c817d1d1",
+      "actorUserId": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "actorRole": "PLATFORM_ADMIN",
+      "action": "TEMPLATE_ITEMS_REPLACED",
+      "entityType": "TEMPLATE_VERSION",
+      "entityId": "01a26b9d-3ac6-7e6f-a29f-3d02056404a8",
+      "occurredAt": "2026-12-13T00:27:04Z",
+      "metadataJson": "{\"itemCount\":1}"
+    }
+  ]
+}

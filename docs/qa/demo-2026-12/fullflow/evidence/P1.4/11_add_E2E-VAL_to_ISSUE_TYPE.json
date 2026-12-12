@@ -1,0 +1,18 @@
+{
+  "status": 201,
+  "body": {
+    "id": "01a26b9b-d901-7a52-a966-49af1e61f58a",
+    "code": "E2E-VAL",
+    "label": "E2E Value Alpha",
+    "status": "ACTIVE",
+    "sortOrder": 90,
+    "translations": {
+      "label": {
+        "en": "E2E Value Alpha"
+      }
+    },
+    "labelEn": "E2E Value Alpha",
+    "labelAr": "E2E Value Alpha",
+    "labelKey": "option.issueType.e2eVal"
+  }
+}

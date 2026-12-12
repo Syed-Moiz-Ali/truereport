@@ -1,0 +1,13 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/master/option-sets",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/option_set_backend_defined",
+    "code": "OPTION_SET_BACKEND_DEFINED",
+    "messageKey": "error.validation.failed",
+    "traceId": "853e74ed-df44-4d7b-9632-72d96082eeb0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ITEM",
+    "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+    "field": "instruction",
+    "lang": "es",
+    "body": "Inspeccione el elemento E2E y registre la condicion con evidencia.",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceLang": "en",
+    "sourceHash": "323a57221dcc62fe043ba098e9c9f7f82862a27bc29b43592b530e51f84de2d5"
+  }
+}

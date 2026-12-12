@@ -1,0 +1,42 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/complete",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/completion_blocked",
+    "code": "COMPLETION_BLOCKED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "36a58e58-b054-4193-b7e0-cc818bb57c5c",
+    "errors": [
+      {
+        "field": "ENG-OIL-01",
+        "code": "ITEM_NOT_ASSESSED",
+        "messageKey": "error.technician.completionBlocked",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "field": "SCORE_NOT_COMPUTABLE",
+        "code": "SCORE_NOT_COMPUTABLE",
+        "messageKey": "error.technician.completionBlocked",
+        "messageEn": "The inspection score is not computable"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "ENG-OIL-01",
+        "code": "ITEM_NOT_ASSESSED",
+        "messageKey": "error.technician.completionBlocked",
+        "messageEn": "The item has not been assessed"
+      },
+      {
+        "field": "SCORE_NOT_COMPUTABLE",
+        "code": "SCORE_NOT_COMPUTABLE",
+        "messageKey": "error.technician.completionBlocked",
+        "messageEn": "The inspection score is not computable"
+      }
+    ]
+  }
+}

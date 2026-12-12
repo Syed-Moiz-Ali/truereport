@@ -1,0 +1,13 @@
+{
+  "status": 400,
+  "body": {
+    "detail": "Invalid role",
+    "instance": "/api/v1/platform/users",
+    "status": 400,
+    "title": "Bad Request",
+    "type": "https://truereport.example/problems/invalid_role",
+    "code": "INVALID_ROLE",
+    "messageKey": "error.role.invalid",
+    "traceId": "4214f2cf-d4e1-4084-87d4-fa0cfc70808e"
+  }
+}

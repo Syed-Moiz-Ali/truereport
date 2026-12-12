@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26b99-dc00-7845-85c8-0cbd35eea231",
+      "name": "E2E-Workshop",
+      "status": "ACTIVE",
+      "contactEmail": "e2e-workshop@truereport.test",
+      "memberCount": 1
+    },
+    {
+      "id": "01a231cc-8176-7cbe-ae3d-58a6ab44e79f",
+      "name": "Syed Workshop",
+      "status": "ACTIVE",
+      "contactEmail": "smoiz2295@gmail.com",
+      "memberCount": 2
+    },
+    {
+      "id": "01a269ec-a014-716f-bff6-c1651787360f",
+      "name": "W-QA",
+      "status": "DISABLED",
+      "contactEmail": "qa-workshop@truereport.test",
+      "memberCount": 1
+    },
+    {
+      "id": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+      "name": "Workshop A",
+      "status": "ACTIVE",
+      "memberCount": 3
+    },
+    {
+      "id": "01a23108-b961-7286-afcf-12ee63aad69e",
+      "name": "Workshop B",
+      "status": "ACTIVE",
+      "memberCount": 100
+    }
+  ]
+}

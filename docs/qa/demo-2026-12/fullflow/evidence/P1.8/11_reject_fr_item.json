@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ITEM",
+    "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+    "field": "label",
+    "lang": "fr",
+    "body": "État et niveau de l'huile moteur",
+    "origin": "MACHINE",
+    "status": "STALE",
+    "provider": "libretranslate",
+    "sourceText": "Engine Oil Condition & Level",
+    "safetyCritical": false,
+    "reviewNote": "E2E P1.8 reject test"
+  }
+}

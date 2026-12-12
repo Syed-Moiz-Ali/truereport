@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ISSUE_FIELD",
+    "entityId": "01a26b9b-da36-741f-95b8-b8ce36c41b51",
+    "field": "label",
+    "lang": "fr",
+    "body": "Measured Value FR E2E",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceText": "Measured Value",
+    "safetyCritical": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ISSUE_FIELD",
+    "entityId": "01a26b9b-da39-71d5-877a-1ae39d5081f1",
+    "field": "label",
+    "lang": "ar",
+    "body": "Severity AR E2E",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceText": "Severity",
+    "safetyCritical": false
+  }
+}

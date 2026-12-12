@@ -1,0 +1,4 @@
+{
+  "status": 415,
+  "body": "{\"detail\":\"Content-Type 'application/x-www-form-urlencoded;charset=UTF-8' is not supported.\",\"instance\":\"/api/v1/workshop/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/report/link/revoke\",\"status\":415,\"title\":\"Unsupported Media Type\"}"
+}

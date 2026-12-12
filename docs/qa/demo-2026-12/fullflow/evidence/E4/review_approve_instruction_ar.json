@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ITEM",
+    "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+    "field": "instruction",
+    "lang": "ar",
+    "body": "Inspect the E2E item AR",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceText": "Inspect the E2E item and record condition with evidence.",
+    "safetyCritical": true
+  }
+}

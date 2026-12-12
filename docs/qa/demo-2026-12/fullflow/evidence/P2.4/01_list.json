@@ -1,0 +1,77 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26ba5-6ff4-7f9a-bcaa-5617b66570f9",
+      "type": "JOB_PUBLISHED",
+      "payloadJson": "{\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+      "createdAt": "2026-12-12T19:05:33.940092Z"
+    },
+    {
+      "id": "01a26ba5-6fe2-7c75-88bd-aa9b9613ea50",
+      "type": "JOB_APPROVED",
+      "payloadJson": "{\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+      "createdAt": "2026-12-12T19:05:33.923581Z"
+    },
+    {
+      "id": "01a26ba5-6fc4-7a3d-8039-35d3268899d4",
+      "type": "JOB_COMPLETED",
+      "payloadJson": "{\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+      "createdAt": "2026-12-12T19:05:33.89206Z"
+    },
+    {
+      "id": "01a26ba5-2989-7c3b-afa7-fb5bdab556a3",
+      "type": "ASSIGNMENT_ACCEPTED",
+      "payloadJson": "{\"reason\":\"\",\"reference\":\"JOB-44BCB545\",\"jobId\":\"01a26ba4-ba4d-7d1b-821b-c2e5399646a6\"}",
+      "createdAt": "2026-12-12T19:05:15.91319Z"
+    },
+    {
+      "id": "01a26ba3-3c1c-7312-ae1a-7cd8a8af2b96",
+      "type": "JOB_PUBLISHED",
+      "payloadJson": "{\"reference\":\"JOB-4BE94E43\",\"jobId\":\"01a26ba0-1273-731f-8e43-3de22b6109d4\"}",
+      "createdAt": "2026-12-12T19:03:09.596868Z"
+    },
+    {
+      "id": "01a26ba3-3bcf-70c2-b13d-fb23b15f1688",
+      "type": "JOB_APPROVED",
+      "payloadJson": "{\"reference\":\"JOB-4BE94E43\",\"jobId\":\"01a26ba0-1273-731f-8e43-3de22b6109d4\"}",
+      "createdAt": "2026-12-12T19:03:09.519261Z"
+    },
+    {
+      "id": "01a26ba3-3ae0-78d7-9a16-26de217dd97d",
+      "type": "JOB_COMPLETED",
+      "payloadJson": "{\"reference\":\"JOB-4BE94E43\",\"jobId\":\"01a26ba0-1273-731f-8e43-3de22b6109d4\"}",
+      "createdAt": "2026-12-12T19:03:09.280478Z"
+    },
+    {
+      "id": "01a26ba1-06c6-7904-8fef-88d5fd8e1ef3",
+      "type": "ASSIGNMENT_ACCEPTED",
+      "payloadJson": "{\"reason\":\"\",\"reference\":\"JOB-4BE94E43\",\"jobId\":\"01a26ba0-1273-731f-8e43-3de22b6109d4\"}",
+      "createdAt": "2026-12-12T19:00:44.870039Z"
+    },
+    {
+      "id": "01a26a7d-0211-72c4-ab8b-69e6c775b782",
+      "type": "JOB_PUBLISHED",
+      "payloadJson": "{\"jobId\":\"01a235e9-dad5-7c14-8460-b8dc07ecb9f6\",\"reference\":\"JOB-09842249\"}",
+      "createdAt": "2026-12-12T13:41:47.153234Z"
+    },
+    {
+      "id": "01a26a7c-0803-7165-9ba9-417f3e37b1ac",
+      "type": "JOB_APPROVED",
+      "payloadJson": "{\"jobId\":\"01a235e9-dad5-7c14-8460-b8dc07ecb9f6\",\"reference\":\"JOB-09842249\"}",
+      "createdAt": "2026-12-12T13:40:43.139102Z"
+    },
+    {
+      "id": "01a26a44-1345-7568-8771-6c1743923a99",
+      "type": "ASSIGNMENT_ACCEPTED",
+      "payloadJson": "{\"jobId\":\"01a26a41-a809-7722-8662-e1e7b07ed110\",\"reference\":\"JOB-099C12BF\",\"reason\":\"\"}",
+      "createdAt": "2026-12-12T12:39:36.005963Z"
+    },
+    {
+      "id": "01a26a03-39a7-7e0f-9880-eb98536145c7",
+      "type": "JOB_COMPLETED",
+      "payloadJson": "{\"jobId\":\"01a235e9-dad5-7c14-8460-b8dc07ecb9f6\",\"reference\":\"JOB-09842249\"}",
+      "createdAt": "2026-12-12T11:28:45.991499Z"
+    }
+  ]
+}

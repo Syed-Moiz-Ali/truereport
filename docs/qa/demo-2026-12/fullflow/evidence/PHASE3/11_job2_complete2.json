@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "status": "PENDING_REVIEW",
+    "completedAt": "2026-12-12T19:05:33.8725509Z",
+    "score": 75,
+    "gradeCode": "C",
+    "safetyCapApplied": false,
+    "blockers": []
+  }
+}

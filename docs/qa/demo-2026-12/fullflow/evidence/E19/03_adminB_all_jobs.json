@@ -1,0 +1,2067 @@
+{
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "01a2696c-aef3-788a-bfc7-a52b7c33a9a4",
+        "reference": "JOB-2199AA9C",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2696c-aeaa-7703-b211-31c99ca82801",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377A2B534B6",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-A2B5",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T08:44:20.553863Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T08:44:20.08316Z",
+        "updatedAt": "2026-12-12T08:44:20.553863Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a26925-fd5e-7abf-8a04-208539779998",
+        "reference": "JOB-B2F41C5D",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a26925-fcfd-7dca-a5ae-05644cded545",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377456F4421",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-456F",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T07:27:07.767328Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T07:27:07.103533Z",
+        "updatedAt": "2026-12-12T07:27:07.767328Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2691f-986b-73f6-b889-9e1bf82764d0",
+        "reference": "JOB-825B3206",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2691f-980e-787a-8d41-376b3735cec7",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ37705EEFA37",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-05EE",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T07:20:08.550848Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T07:20:08.04366Z",
+        "updatedAt": "2026-12-12T07:20:08.550848Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2691f-17ed-70d4-94d5-f987a169b9f7",
+        "reference": "JOB-DC210B89",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2691f-17a9-7fb9-83d1-c3ec8d9b6b1a",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ3779981A6B8",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-9981",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T07:19:35.561368Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T07:19:35.149754Z",
+        "updatedAt": "2026-12-12T07:19:35.561368Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a26856-df4c-79ae-a6c9-6f9a16b4f230",
+        "reference": "JOB-BBE5BA4A",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a26856-df07-7861-a929-eb744e2e1d39",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377321ABB27",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-321A",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-12T03:40:53.903707Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-12T03:40:53.453287Z",
+        "updatedAt": "2026-12-12T03:40:53.903707Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a26629-894e-7fa4-9230-b89d1a344f35",
+        "reference": "JOB-5024E42A",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a26629-890b-7812-adfa-c8698ccb4c01",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377D5DCA75E",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-D5DC",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-11T17:32:08.328221Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-11T17:32:07.88633Z",
+        "updatedAt": "2026-12-11T17:32:08.328221Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a25a62-f83f-7251-9ca7-daf6682e912e",
+        "reference": "JOB-0ED4FA3E",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a25a62-f7dd-7f27-920f-38820496d011",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ3771A23858E",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-1A23",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-09T10:39:25.856007Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-09T10:39:25.247264Z",
+        "updatedAt": "2026-12-09T10:39:25.856007Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a258cb-a249-714c-878d-9e64f6e2eec2",
+        "reference": "JOB-14409A94",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a258cb-a208-76f6-92fd-0f166f9f658d",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377B0F5BE75",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-B0F5",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-09T03:14:30.48916Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-09T03:14:30.089975Z",
+        "updatedAt": "2026-12-09T03:14:30.48916Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2548f-2498-76f5-8e28-fadea0411464",
+        "reference": "JOB-63F17C9D",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2548f-2443-74d4-9217-5617f8517b93",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ37770B8BD5E",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-70B8",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T07:29:57.377229Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T07:29:56.889005Z",
+        "updatedAt": "2026-12-08T07:29:57.377229Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2548d-c51c-752b-b336-33d5e0723637",
+        "reference": "JOB-6C621D56",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2548d-c483-7e96-bc28-c1eb1d9945ef",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377EB0061D7",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-EB00",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T07:28:27.976835Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T07:28:26.908775Z",
+        "updatedAt": "2026-12-08T07:28:27.976835Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2547e-16a4-7b5f-97f1-a19ad84c3cd0",
+        "reference": "JOB-AFBDA412",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2547e-1632-711f-b507-07e266634453",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ37791C1DB4D",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-91C1",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T07:11:20.000964Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T07:11:19.204716Z",
+        "updatedAt": "2026-12-08T07:11:20.000964Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a25478-6b31-733e-a979-e3102c010369",
+        "reference": "JOB-FF92F1C0",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a25478-6adf-7d96-85ef-cd5e85f236ec",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377BC16190C",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-BC16",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T07:05:08.116757Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T07:05:07.633422Z",
+        "updatedAt": "2026-12-08T07:05:08.116757Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2546f-f944-7e1d-a34f-64880658200f",
+        "reference": "JOB-5E3D2EB9",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2546f-f8ad-7d18-bffb-40fc0f13053d",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ37729893704",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-2989",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T06:55:55.532502Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T06:55:54.185499Z",
+        "updatedAt": "2026-12-08T06:55:55.532502Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2546f-2ce6-7dbf-9b0b-d28a23c7407d",
+        "reference": "JOB-1A123D55",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2546f-2c58-7043-a9a3-b714bfdd46ff",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377C0B57AF1",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-C0B5",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T06:55:03.071467Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T06:55:01.867369Z",
+        "updatedAt": "2026-12-08T06:55:03.071467Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2546e-69da-77d9-8e6f-fe1864d58343",
+        "reference": "JOB-FD615E5E",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2546e-690d-75b5-841e-e2d561c56ca1",
+        "assignedTechnicianName": "J12 Tech",
+        "customerName": "J12 Owner",
+        "customerPhone": "+971500000112",
+        "customerEmail": "j12@truereport.test",
+        "vehicleVin": "9BWZZZ377E8A46A22",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Camry",
+        "vehicleYear": 2023,
+        "vehiclePlate": "J12-E8A4",
+        "odometerValue": 25,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-08T06:54:13.205577Z",
+        "safetyCapApplied": false,
+        "consentGranted": false,
+        "signaturePresent": false,
+        "createdAt": "2026-12-08T06:54:11.933566Z",
+        "updatedAt": "2026-12-08T06:54:13.205577Z",
+        "version": 2,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a236a1-2107-7da3-85f3-75860151ad0f",
+        "reference": "JOB-902A2F30",
+        "status": "CLOSED",
+        "reviewStatus": "APPROVED",
+        "publicationStatus": "PUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a236d6-1fd6-76c1-984a-1ec5ed96b501",
+        "assignedTechnicianName": "QA Lifecycle Technician",
+        "customerName": "Remediation UI Test",
+        "customerPhone": "+971500000177",
+        "customerEmail": "qa.remediation.customer@truereport.test",
+        "vehicleVin": "9BWZZZ377VT654321",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Yaris",
+        "vehicleYear": 2022,
+        "vehiclePlate": "QA-REMEDIATION",
+        "odometerValue": 23456,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "scheduledAt": "2026-12-04T05:00:00Z",
+        "startedAt": "2026-12-03T05:34:57.348798Z",
+        "completedAt": "2026-12-03T05:39:33.593576Z",
+        "approvedAt": "2026-12-03T05:47:41.229255Z",
+        "publishedAt": "2026-12-03T06:45:17.353298Z",
+        "approvedBy": "01a2369e-9085-7965-9a3c-2a6294136acd",
+        "score": 100,
+        "gradeCode": "A",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-02T12:00:59.145577Z",
+        "updatedAt": "2026-12-03T06:45:17.353298Z",
+        "version": 54,
+        "allowedActions": [
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNPUBLISH",
+            "labelKey": "jobsUnpublish",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "ROTATE_TOKEN",
+            "labelKey": "jobsRotateToken",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "REVOKE",
+            "labelKey": "jobsRevoke",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": [],
+        "durationMinutes": 90,
+        "acknowledgedAt": "2026-12-03T06:14:05.802929Z",
+        "closedAt": "2026-12-03T06:26:22.083205Z"
+      },
+      {
+        "id": "01a231e0-b6ea-796a-8ecc-9c34815802f8",
+        "reference": "JOB-FC456EE9",
+        "status": "PUBLISHED",
+        "reviewStatus": "APPROVED",
+        "publicationStatus": "REVOKED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231e0-b68f-7776-a062-f7bf348ef3e3",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT0EDFCAFB12345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-0EDF",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-01T13:52:20.975132Z",
+        "completedAt": "2026-12-01T13:52:29.781301Z",
+        "approvedAt": "2026-12-01T13:52:29.947775Z",
+        "approvedBy": "01a231e0-b5eb-71f0-8c46-2a7b7da64e77",
+        "score": 96,
+        "gradeCode": "A",
+        "safetyCapApplied": true,
+        "safetyCapReason": "Brake pad below minimum; replacement required before handover",
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:52:20.202046Z",
+        "updatedAt": "2026-12-01T13:52:34.077063Z",
+        "version": 35,
+        "allowedActions": [
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "PUBLISH",
+            "labelKey": "jobsPublishNow",
+            "tone": "success",
+            "dangerous": false,
+            "requiresConsent": true
+          },
+          {
+            "code": "ACKNOWLEDGE",
+            "labelKey": "jobsAcknowledge",
+            "tone": "success",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231d8-0593-7280-bb5b-66208c874f91",
+        "reference": "JOB-01CB832B",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2313f-09e4-7123-b34c-b56677ee643e",
+        "assignedTechnicianName": "Retest Technician",
+        "customerName": "FPT UI Owner",
+        "customerPhone": "+971500000222",
+        "vehicleVin": "JHMCM5655C4044531",
+        "vehicleMake": "Honda",
+        "vehicleModel": "Accord",
+        "vehicleYear": 2020,
+        "vehiclePlate": "FPT-UI",
+        "odometerValue": 51000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": false,
+        "createdAt": "2026-12-01T13:42:50.515098Z",
+        "updatedAt": "2026-12-01T13:42:50.515098Z",
+        "version": 0,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231d5-021b-7957-b4f3-7787513d34ef",
+        "reference": "JOB-A7ACA689",
+        "status": "PUBLISHED",
+        "reviewStatus": "APPROVED",
+        "publicationStatus": "REVOKED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231d5-01c4-7676-b158-31f2e45d015a",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT5EE101B912345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-5EE1",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-01T13:39:34.146849Z",
+        "completedAt": "2026-12-01T13:39:41.981812Z",
+        "approvedAt": "2026-12-01T13:39:42.071264Z",
+        "approvedBy": "01a231d5-012f-7f2a-8468-5e8a23761162",
+        "score": 96,
+        "gradeCode": "A",
+        "safetyCapApplied": true,
+        "safetyCapReason": "Brake pad below minimum; replacement required before handover",
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:39:33.019669Z",
+        "updatedAt": "2026-12-01T13:47:56.215771Z",
+        "version": 35,
+        "allowedActions": [
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "PUBLISH",
+            "labelKey": "jobsPublishNow",
+            "tone": "success",
+            "dangerous": false,
+            "requiresConsent": true
+          },
+          {
+            "code": "ACKNOWLEDGE",
+            "labelKey": "jobsAcknowledge",
+            "tone": "success",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231cb-98c9-7f71-9bf1-09cc0673e057",
+        "reference": "JOB-F349FDFA",
+        "status": "PUBLISHED",
+        "reviewStatus": "APPROVED",
+        "publicationStatus": "REVOKED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231cb-9856-7a96-8187-fff2587e4aa7",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPTF42FE59212345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-F42F",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-01T13:29:17.003992Z",
+        "completedAt": "2026-12-01T13:29:24.393041Z",
+        "approvedAt": "2026-12-01T13:29:24.510674Z",
+        "approvedBy": "01a231cb-97b5-756e-a0d0-66f7ba17c7a4",
+        "score": 96,
+        "gradeCode": "A",
+        "safetyCapApplied": true,
+        "safetyCapReason": "Brake pad below minimum; replacement required before handover",
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:29:16.233358Z",
+        "updatedAt": "2026-12-01T13:29:28.283232Z",
+        "version": 35,
+        "allowedActions": [
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "PUBLISH",
+            "labelKey": "jobsPublishNow",
+            "tone": "success",
+            "dangerous": false,
+            "requiresConsent": true
+          },
+          {
+            "code": "ACKNOWLEDGE",
+            "labelKey": "jobsAcknowledge",
+            "tone": "success",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231cb-4b70-7421-9ef3-af008a277d30",
+        "reference": "JOB-544E1FDE",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231cb-4b0b-7f71-83d7-b4330a549ef1",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPTD503B59712345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-D503",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-01T13:28:57.204935Z",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:28:56.432047Z",
+        "updatedAt": "2026-12-01T13:29:04.494224Z",
+        "version": 28,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231ca-b5d8-7803-8037-ec199c69260e",
+        "reference": "JOB-E7EE1A64",
+        "status": "IN_PROGRESS",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231ca-b578-787e-80a2-ddb708c97141",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT677A112612345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-677A",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-01T13:28:18.985852Z",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:28:18.136644Z",
+        "updatedAt": "2026-12-01T13:28:27.023429Z",
+        "version": 24,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231c9-b994-7488-a6c7-4aaeecfa4bfe",
+        "reference": "JOB-623BAF81",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231c9-b92d-74fc-ac0f-529e5d53927a",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT7BAB329912345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-7BAB",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:27:13.556387Z",
+        "updatedAt": "2026-12-01T13:27:21.413015Z",
+        "version": 1,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231c8-5ed9-7d39-927b-fad9377349a0",
+        "reference": "JOB-10AB16A3",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231c8-5e50-7ad7-a7c5-b55489ceb7b8",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT6293C3CF12345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-6293",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:25:44.793002Z",
+        "updatedAt": "2026-12-01T13:25:52.208996Z",
+        "version": 1,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231c7-f803-73b6-b48d-eacaacb01843",
+        "reference": "JOB-61F777F8",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231c7-f79a-762c-9943-2ee963aa7e3a",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT6D3B000912345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-6D3B",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:25:18.467235Z",
+        "updatedAt": "2026-12-01T13:25:24.07885Z",
+        "version": 1,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231c7-a610-7b6c-91cf-13c946d2ca22",
+        "reference": "JOB-8284A91A",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231c7-a5b2-70b0-895e-2978f2dbe0d5",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT36AD9D2212345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-36AD",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:24:57.488371Z",
+        "updatedAt": "2026-12-01T13:25:01.132551Z",
+        "version": 1,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a231c6-eaa8-738e-aa66-694365e9d7ab",
+        "reference": "JOB-204E7E24",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a231c6-ea3b-749e-9b5e-4e70d9cfb266",
+        "assignedTechnicianName": "FPT Technician",
+        "customerName": "FPT Owner",
+        "customerPhone": "+971500000111",
+        "customerEmail": "fpt@truereport.test",
+        "vehicleVin": "1FPT1FF0747012345",
+        "vehicleMake": "Nissan",
+        "vehicleModel": "Sunny",
+        "vehicleYear": 2021,
+        "vehiclePlate": "FPT-1FF0",
+        "odometerValue": 42000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T13:24:09.512486Z",
+        "updatedAt": "2026-12-01T13:24:12.438183Z",
+        "version": 1,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2313f-35bd-7d99-978a-15a48b59a059",
+        "reference": "JOB-570B7168",
+        "status": "ASSIGNED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "publicationStatus": "UNPUBLISHED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2313f-09e4-7123-b34c-b56677ee643e",
+        "assignedTechnicianName": "Retest Technician",
+        "customerName": "Retest Empty",
+        "customerPhone": "+971500000095",
+        "customerEmail": "retest@truereport.test",
+        "vehicleVin": "3FAHPH36X58C81234",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Yaris",
+        "vehicleYear": 2022,
+        "vehiclePlate": "RE-58C8",
+        "odometerValue": 10,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "safetyCapApplied": false,
+        "consentGranted": true,
+        "signaturePresent": false,
+        "createdAt": "2026-12-01T10:55:55.837465Z",
+        "updatedAt": "2026-12-01T10:55:55.837465Z",
+        "version": 0,
+        "allowedActions": [
+          {
+            "code": "EDIT",
+            "labelKey": "jobsEdit",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "RESCHEDULE",
+            "labelKey": "jobsReschedule",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "ASSIGN",
+            "labelKey": "jobsAssignTechnician",
+            "tone": "neutral",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNASSIGN",
+            "labelKey": "jobsUnassign",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "CANCEL",
+            "labelKey": "cancelJob",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      },
+      {
+        "id": "01a2313f-0aa4-7e4a-b307-af0ede245a81",
+        "reference": "JOB-9CF65E13",
+        "status": "PUBLISHED",
+        "reviewStatus": "APPROVED",
+        "publicationStatus": "REVOKED",
+        "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+        "templateName": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a2313f-09e4-7123-b34c-b56677ee643e",
+        "assignedTechnicianName": "Retest Technician",
+        "customerName": "Retest Owner",
+        "customerPhone": "+971500000095",
+        "customerEmail": "retest@truereport.test",
+        "vehicleVin": "2T1BURHE7C4271234",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "Yaris",
+        "vehicleYear": 2022,
+        "vehiclePlate": "RT-C427",
+        "odometerValue": 10,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "startedAt": "2026-12-01T10:55:45.600561Z",
+        "completedAt": "2026-12-01T10:55:53.962971Z",
+        "approvedAt": "2026-12-01T10:55:54.310619Z",
+        "approvedBy": "01a2313f-0944-793e-87de-4ba9a7b44970",
+        "score": 96,
+        "gradeCode": "A",
+        "safetyCapApplied": true,
+        "safetyCapReason": "Safety-critical brake defect explained; replacement required before handover",
+        "consentGranted": true,
+        "signaturePresent": true,
+        "createdAt": "2026-12-01T10:55:44.804892Z",
+        "updatedAt": "2026-12-01T13:38:40.037592Z",
+        "version": 36,
+        "allowedActions": [
+          {
+            "code": "CONSENT",
+            "labelKey": "consentPublicLink",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "UNPUBLISH",
+            "labelKey": "jobsUnpublish",
+            "tone": "warning",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "ROTATE_TOKEN",
+            "labelKey": "jobsRotateToken",
+            "tone": "info",
+            "dangerous": false,
+            "requiresConsent": false
+          },
+          {
+            "code": "REVOKE",
+            "labelKey": "jobsRevoke",
+            "tone": "danger",
+            "dangerous": true,
+            "requiresConsent": false
+          },
+          {
+            "code": "ACKNOWLEDGE",
+            "labelKey": "jobsAcknowledge",
+            "tone": "success",
+            "dangerous": true,
+            "requiresConsent": false
+          }
+        ],
+        "warnings": []
+      }
+    ],
+    "page": 0,
+    "size": 50,
+    "total": 29,
+    "totalPages": 1
+  }
+}

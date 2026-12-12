@@ -1,0 +1,81 @@
+{
+  "status": 200,
+  "body": {
+    "id": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "reference": "JOB-4BE94E43",
+    "status": "ASSIGNED",
+    "reviewStatus": "NOT_SUBMITTED",
+    "publicationStatus": "UNPUBLISHED",
+    "templateVersionId": "01a26b9e-7c00-73f1-8f8b-fcf5bf8c765f",
+    "templateName": "E2E-WorkshopTemplate",
+    "templateVersionNo": 1,
+    "assignedTechnicianId": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+    "assignedTechnicianName": "E2E Tech",
+    "customerName": "E2E-Customer",
+    "customerPhone": "+971500000099",
+    "customerEmail": "e2e.customer@truereport.test",
+    "vehicleVin": "1HGCM82633A004352",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Land Cruiser",
+    "vehicleYear": 2024,
+    "vehiclePlate": "E2E-001",
+    "odometerValue": 12345,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": false,
+    "createdAt": "2026-12-12T18:59:42.325428Z",
+    "updatedAt": "2026-12-12T19:00:44.86704Z",
+    "version": 3,
+    "allowedActions": [
+      {
+        "code": "EDIT",
+        "labelKey": "jobsEdit",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "RESCHEDULE",
+        "labelKey": "jobsReschedule",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "ASSIGN",
+        "labelKey": "jobsAssignTechnician",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "UNASSIGN",
+        "labelKey": "jobsUnassign",
+        "tone": "warning",
+        "dangerous": true,
+        "requiresConsent": false
+      },
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ],
+    "warnings": [
+      "DUPLICATE_VIN"
+    ]
+  }
+}

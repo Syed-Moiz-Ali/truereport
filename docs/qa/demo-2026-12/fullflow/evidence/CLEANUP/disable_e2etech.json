@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "body": {
+    "userId": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+    "displayName": "E2E Tech",
+    "emailMasked": "e***@truereport.test",
+    "role": "TECHNICIAN",
+    "status": "DISABLED"
+  }
+}

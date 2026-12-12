@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a26b5b-e362-7d86-bf2c-ae993a2308b5",
+      "code": "WS-01A26B5BE3627D86BF2CAE993A2308B5",
+      "scope": "WORKSHOP",
+      "name": "Comprehensive 30-Point GCC Standard (Copy)",
+      "serviceType": "FULL",
+      "status": "DRAFT",
+      "itemCount": 30,
+      "updatedAt": "2026-12-12T23:15:13"
+    },
+    {
+      "id": "01a235e9-da38-7e06-ac33-a44c6c62538b",
+      "code": "WS-01A235E9DA387E06AC33A44C6C62538B",
+      "scope": "WORKSHOP",
+      "name": "Workshop Custom Clone UTPL-6e4dc338",
+      "serviceType": "PRE_PURCHASE",
+      "vehicleType": "SUV",
+      "status": "RETIRED",
+      "currentVersion": 2,
+      "itemCount": 1,
+      "updatedAt": "2026-12-02T14:10:48"
+    }
+  ]
+}

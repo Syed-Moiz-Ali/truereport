@@ -1,0 +1,13 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "A template must include at least one item before publishing.",
+    "instance": "/api/v1/platform/master/templates/01a26b9d-3ac4-7324-bd76-3dc626f870b4/versions/01a26b9d-3ac6-7e6f-a29f-3d02056404a8/publish",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/template_items_required",
+    "code": "TEMPLATE_ITEMS_REQUIRED",
+    "messageKey": "error.template.itemsRequired",
+    "traceId": "4e1b5373-f1cf-417d-bbc2-534150ed2eec"
+  }
+}

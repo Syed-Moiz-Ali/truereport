@@ -1,0 +1,908 @@
+{
+  "status": 200,
+  "body": {
+    "job": {
+      "id": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+      "reference": "JOB-4BE94E43",
+      "status": "APPROVED",
+      "reviewStatus": "APPROVED",
+      "templateVersionId": "01a26b9e-7c00-73f1-8f8b-fcf5bf8c765f",
+      "templateName": "E2E-WorkshopTemplate",
+      "templateVersionNo": 1,
+      "assignedTechnicianId": "01a26b9f-de94-7036-a334-e6e1bc9b4cc6",
+      "customerName": "E2E-Customer",
+      "customerPhone": "+971500000099",
+      "customerEmail": "e2e.customer@truereport.test",
+      "vehicleVin": "1HGCM82633A004352",
+      "vehicleMake": "Toyota",
+      "vehicleModel": "Land Cruiser",
+      "vehicleYear": 2024,
+      "vehiclePlate": "E2E-001",
+      "odometerValue": 12345,
+      "odometerUnit": "KM",
+      "transmission": "AUTOMATIC",
+      "fuelType": "PETROL",
+      "vehicleType": "CAR",
+      "preferredLanguage": "en",
+      "startedAt": "2026-12-12T19:02:47.38259Z",
+      "assessmentState": "COMPLETED",
+      "completedItems": 1,
+      "totalItems": 1,
+      "version": 11,
+      "assignmentStatus": "ACCEPTED"
+    },
+    "pinned": {
+      "templateVersionId": "01a26b9e-7c00-73f1-8f8b-fcf5bf8c765f",
+      "templateVersionNo": 1,
+      "snapshotHash": "0dba8a9c6bca3816d42fc0f7c67870e8553f25cf5ec42ece5e62d51ddcc8e7d3"
+    },
+    "categories": [
+      {
+        "code": "E2E-CAT",
+        "nameEn": "E2E-Category",
+        "iconCode": "e2e-cat",
+        "sortOrder": 1
+      }
+    ],
+    "items": [
+      {
+        "itemCode": "E2E-ITEM-01",
+        "itemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "categoryCode": "E2E-CAT",
+        "sortOrder": 1,
+        "labelEn": "E2E-Item Alpha",
+        "labelAr": "E2E-Item Alpha AR",
+        "instructionEn": "Inspect the E2E item and record condition with evidence.",
+        "instructionAr": "Inspect the E2E item AR",
+        "standardSpecEn": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+        "standardSpecAr": "E2E standard AR",
+        "measurementUnit": "MM",
+        "sensorTool": "E2E Caliper",
+        "safetyCritical": false,
+        "multiPoint": false,
+        "multiPointIndexes": [],
+        "allowFreeTextNote": true,
+        "noteRequirement": "OPTIONAL",
+        "resultOptions": [
+          "NO_ISSUE_OBSERVED",
+          "ATTENTION_RECOMMENDED",
+          "DEFECT_FOUND"
+        ],
+        "scoreBands": [],
+        "evidenceRules": [
+          {
+            "resultCode": "ATTENTION_RECOMMENDED",
+            "minPhotos": 1,
+            "minVideos": 0,
+            "minNotesChars": 0,
+            "requiredEvidenceType": "PHOTO"
+          },
+          {
+            "resultCode": "DEFECT_FOUND",
+            "minPhotos": 2,
+            "minVideos": 0,
+            "minNotesChars": 0,
+            "requiredEvidenceType": "PHOTO"
+          },
+          {
+            "resultCode": "NO_ISSUE_OBSERVED",
+            "minPhotos": 1,
+            "minVideos": 0,
+            "minNotesChars": 0,
+            "requiredEvidenceType": "PHOTO"
+          }
+        ],
+        "issueFields": [
+          {
+            "fieldCode": "ISSUE_TYPE",
+            "labelEn": "Issue Type",
+            "labelAr": "Issue Type AR E2E",
+            "inputType": "SELECT",
+            "optionSetCode": "ISSUE_TYPE",
+            "options": [
+              {
+                "code": "WORN",
+                "labelEn": "Worn",
+                "sortOrder": 1,
+                "labelKey": "option.issueType.worn"
+              },
+              {
+                "code": "CRACKED",
+                "labelEn": "Cracked",
+                "labelAr": "محاصرة",
+                "sortOrder": 2,
+                "labelKey": "option.issueType.cracked"
+              },
+              {
+                "code": "LEAKING",
+                "labelEn": "Leaking",
+                "labelAr": "الصراخ",
+                "sortOrder": 3,
+                "labelKey": "option.issueType.leaking"
+              },
+              {
+                "code": "BENT",
+                "labelEn": "Bent",
+                "labelAr": "بنت",
+                "sortOrder": 4,
+                "labelKey": "option.issueType.bent"
+              },
+              {
+                "code": "LOOSE",
+                "labelEn": "Loose",
+                "sortOrder": 5,
+                "labelKey": "option.issueType.loose"
+              },
+              {
+                "code": "CORRODED",
+                "labelEn": "Corroded",
+                "sortOrder": 6,
+                "labelKey": "option.issueType.corroded"
+              },
+              {
+                "code": "MISSING",
+                "labelEn": "Missing",
+                "labelAr": "مفقودة",
+                "sortOrder": 7,
+                "labelKey": "option.issueType.missing"
+              },
+              {
+                "code": "NOISY",
+                "labelEn": "Noisy",
+                "sortOrder": 8,
+                "labelKey": "option.issueType.noisy"
+              },
+              {
+                "code": "CONTAMINATED",
+                "labelEn": "Contaminated",
+                "sortOrder": 9,
+                "labelKey": "option.issueType.contaminated"
+              },
+              {
+                "code": "DAMAGED",
+                "labelEn": "Damaged",
+                "labelAr": "الأضرار",
+                "sortOrder": 10,
+                "labelKey": "option.issueType.damaged"
+              },
+              {
+                "code": "SEIZED",
+                "labelEn": "Seized",
+                "sortOrder": 11,
+                "labelKey": "option.issueType.seized"
+              },
+              {
+                "code": "MISALIGNED",
+                "labelEn": "Misaligned",
+                "labelAr": "Misarange",
+                "sortOrder": 12,
+                "labelKey": "option.issueType.misaligned"
+              },
+              {
+                "code": "WORN_OUT",
+                "labelEn": "Worn out",
+                "sortOrder": 13,
+                "labelKey": "option.issueType.wornOut"
+              },
+              {
+                "code": "ACTIVE_DTC",
+                "labelEn": "Active DTC",
+                "labelAr": "لجنة مكافحة الإرهاب العاملة",
+                "sortOrder": 14,
+                "labelKey": "option.issueType.activeDtc"
+              },
+              {
+                "code": "HISTORICAL_DTC",
+                "labelEn": "Historical DTC",
+                "sortOrder": 15,
+                "labelKey": "option.issueType.historicalDtc"
+              },
+              {
+                "code": "NO_FAULT",
+                "labelEn": "No fault",
+                "labelAr": "لا خطأ",
+                "sortOrder": 16,
+                "labelKey": "option.issueType.noFault"
+              },
+              {
+                "code": "E2E-VAL",
+                "labelEn": "E2E Value Alpha Edited",
+                "sortOrder": 90,
+                "labelKey": "option.issueType.e2eVal"
+              },
+              {
+                "code": "E2E-VAL-B",
+                "labelEn": "E2E Value Beta",
+                "sortOrder": 91,
+                "labelKey": "option.issueType.e2eValB"
+              },
+              {
+                "code": "E2E-VAL-RETIRE",
+                "labelEn": "E2E Value Retire",
+                "labelAr": "متقاعد القيمة",
+                "sortOrder": 92,
+                "labelKey": "option.issueType.e2eValRetire"
+              }
+            ],
+            "allowedOptionCodes": [
+              "WORN",
+              "CRACKED",
+              "LEAKING",
+              "BENT",
+              "LOOSE",
+              "CORRODED",
+              "MISSING",
+              "NOISY",
+              "CONTAMINATED",
+              "DAMAGED",
+              "SEIZED",
+              "MISALIGNED",
+              "WORN_OUT",
+              "ACTIVE_DTC",
+              "HISTORICAL_DTC",
+              "NO_FAULT",
+              "E2E-VAL",
+              "E2E-VAL-B",
+              "E2E-VAL-RETIRE"
+            ],
+            "required": false,
+            "requiredForStatuses": [
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "decimalPlaces": 0,
+            "allowMultiple": false,
+            "allowFreeText": false,
+            "sortOrder": 1
+          },
+          {
+            "fieldCode": "LOCATION",
+            "labelEn": "Location",
+            "labelAr": "Location AR E2E",
+            "inputType": "SELECT",
+            "optionSetCode": "LOCATION",
+            "options": [
+              {
+                "code": "FRONT_LEFT",
+                "labelEn": "Front Left",
+                "sortOrder": 1,
+                "labelKey": "option.location.frontLeft"
+              },
+              {
+                "code": "FRONT_RIGHT",
+                "labelEn": "Front Right",
+                "sortOrder": 2,
+                "labelKey": "option.location.frontRight"
+              },
+              {
+                "code": "REAR_LEFT",
+                "labelEn": "Rear Left",
+                "labelAr": "اليسار الخلفي",
+                "sortOrder": 3,
+                "labelKey": "option.location.rearLeft"
+              },
+              {
+                "code": "REAR_RIGHT",
+                "labelEn": "Rear Right",
+                "labelAr": "الحق في الإقامة",
+                "sortOrder": 4,
+                "labelKey": "option.location.rearRight"
+              },
+              {
+                "code": "FRONT",
+                "labelEn": "Front",
+                "labelAr": "الجبهة",
+                "sortOrder": 5,
+                "labelKey": "option.location.front"
+              },
+              {
+                "code": "REAR",
+                "labelEn": "Rear",
+                "sortOrder": 6,
+                "labelKey": "option.location.rear"
+              },
+              {
+                "code": "LEFT",
+                "labelEn": "Left",
+                "labelAr": "يسار",
+                "sortOrder": 7,
+                "labelKey": "option.location.left"
+              },
+              {
+                "code": "RIGHT",
+                "labelEn": "Right",
+                "labelAr": "الحق",
+                "sortOrder": 8,
+                "labelKey": "option.location.right"
+              },
+              {
+                "code": "UNDERBODY",
+                "labelEn": "Underbody",
+                "labelAr": "تحت",
+                "sortOrder": 9,
+                "labelKey": "option.location.underbody"
+              },
+              {
+                "code": "ENGINE_BAY",
+                "labelEn": "Engine Bay",
+                "sortOrder": 10,
+                "labelKey": "option.location.engineBay"
+              },
+              {
+                "code": "CABIN",
+                "labelEn": "Cabin",
+                "sortOrder": 11,
+                "labelKey": "option.location.cabin"
+              },
+              {
+                "code": "EXTERIOR",
+                "labelEn": "Exterior",
+                "labelAr": "المناطق الداخلية",
+                "sortOrder": 12,
+                "labelKey": "option.location.exterior"
+              },
+              {
+                "code": "WHEEL_ARCH",
+                "labelEn": "Wheel Arch",
+                "sortOrder": 13,
+                "labelKey": "option.location.wheelArch"
+              }
+            ],
+            "allowedOptionCodes": [
+              "FRONT_LEFT",
+              "FRONT_RIGHT",
+              "REAR_LEFT",
+              "REAR_RIGHT",
+              "FRONT",
+              "REAR",
+              "LEFT",
+              "RIGHT",
+              "UNDERBODY",
+              "ENGINE_BAY",
+              "CABIN",
+              "EXTERIOR",
+              "WHEEL_ARCH"
+            ],
+            "required": false,
+            "requiredForStatuses": [
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "decimalPlaces": 0,
+            "allowMultiple": false,
+            "allowFreeText": false,
+            "sortOrder": 2
+          },
+          {
+            "fieldCode": "COMPONENT",
+            "labelEn": "Component",
+            "labelAr": "Component AR E2E",
+            "inputType": "SELECT",
+            "optionSetCode": "COMPONENT",
+            "options": [
+              {
+                "code": "PAD",
+                "labelEn": "Brake Pad",
+                "sortOrder": 1,
+                "labelKey": "option.component.pad"
+              },
+              {
+                "code": "ROTOR",
+                "labelEn": "Rotor",
+                "labelAr": "روتور",
+                "sortOrder": 2,
+                "labelKey": "option.component.rotor"
+              },
+              {
+                "code": "CALIPER",
+                "labelEn": "Caliper",
+                "labelAr": "كاليبر",
+                "sortOrder": 3,
+                "labelKey": "option.component.caliper"
+              },
+              {
+                "code": "HOSE",
+                "labelEn": "Hose",
+                "sortOrder": 4,
+                "labelKey": "option.component.hose"
+              },
+              {
+                "code": "FLUID",
+                "labelEn": "Fluid",
+                "sortOrder": 5,
+                "labelKey": "option.component.fluid"
+              },
+              {
+                "code": "BUSHING",
+                "labelEn": "Bushing",
+                "labelAr": "ادفع",
+                "sortOrder": 6,
+                "labelKey": "option.component.bushing"
+              },
+              {
+                "code": "BALL_JOINT",
+                "labelEn": "Ball Joint",
+                "labelAr": "الكرة المشتركة",
+                "sortOrder": 7,
+                "labelKey": "option.component.ballJoint"
+              },
+              {
+                "code": "STRUT",
+                "labelEn": "Strut",
+                "sortOrder": 8,
+                "labelKey": "option.component.strut"
+              },
+              {
+                "code": "SPRING",
+                "labelEn": "Spring",
+                "labelAr": "الربيع",
+                "sortOrder": 9,
+                "labelKey": "option.component.spring"
+              },
+              {
+                "code": "BELT",
+                "labelEn": "Belt",
+                "labelAr": "الحزام",
+                "sortOrder": 10,
+                "labelKey": "option.component.belt"
+              },
+              {
+                "code": "PULLEY",
+                "labelEn": "Pulley",
+                "labelAr": "اسحب",
+                "sortOrder": 11,
+                "labelKey": "option.component.pulley"
+              },
+              {
+                "code": "BATTERY",
+                "labelEn": "Battery",
+                "labelAr": "البطارية",
+                "sortOrder": 12,
+                "labelKey": "option.component.battery"
+              },
+              {
+                "code": "ALTERNATOR",
+                "labelEn": "Alternator",
+                "sortOrder": 13,
+                "labelKey": "option.component.alternator"
+              },
+              {
+                "code": "SENSOR",
+                "labelEn": "Sensor",
+                "sortOrder": 14,
+                "labelKey": "option.component.sensor"
+              },
+              {
+                "code": "LAMP",
+                "labelEn": "Lamp",
+                "sortOrder": 15,
+                "labelKey": "option.component.lamp"
+              },
+              {
+                "code": "FILTER",
+                "labelEn": "Filter",
+                "labelAr": "فيلم",
+                "sortOrder": 16,
+                "labelKey": "option.component.filter"
+              },
+              {
+                "code": "GLASS",
+                "labelEn": "Glass",
+                "labelAr": "Glas",
+                "sortOrder": 17,
+                "labelKey": "option.component.glass"
+              },
+              {
+                "code": "SEAL",
+                "labelEn": "Seal",
+                "sortOrder": 18,
+                "labelKey": "option.component.seal"
+              }
+            ],
+            "allowedOptionCodes": [
+              "PAD",
+              "ROTOR",
+              "CALIPER",
+              "HOSE",
+              "FLUID",
+              "BUSHING",
+              "BALL_JOINT",
+              "STRUT",
+              "SPRING",
+              "BELT",
+              "PULLEY",
+              "BATTERY",
+              "ALTERNATOR",
+              "SENSOR",
+              "LAMP",
+              "FILTER",
+              "GLASS",
+              "SEAL"
+            ],
+            "required": false,
+            "requiredForStatuses": [
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "decimalPlaces": 0,
+            "dependsOnFieldCode": "LOCATION",
+            "dependsOnValueCode": "FRONT_LEFT",
+            "allowMultiple": false,
+            "allowFreeText": false,
+            "sortOrder": 3
+          },
+          {
+            "fieldCode": "MEASUREMENT",
+            "labelEn": "Measured Value",
+            "labelAr": "Measured Value AR E2E",
+            "inputType": "NUMBER",
+            "options": [],
+            "allowedOptionCodes": [],
+            "required": true,
+            "requiredForStatuses": [
+              "NO_ISSUE_OBSERVED",
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "minValue": 0.0,
+            "maxValue": 9999.0,
+            "decimalPlaces": 2,
+            "unitSetCode": "UNIT",
+            "allowMultiple": false,
+            "allowFreeText": false,
+            "sortOrder": 4
+          },
+          {
+            "fieldCode": "SEVERITY",
+            "labelEn": "Severity",
+            "labelAr": "Severity AR E2E",
+            "inputType": "SELECT",
+            "optionSetCode": "SEVERITY",
+            "options": [
+              {
+                "code": "MINOR",
+                "labelEn": "Minor",
+                "sortOrder": 1,
+                "labelKey": "minor"
+              },
+              {
+                "code": "MODERATE",
+                "labelEn": "Moderate",
+                "sortOrder": 2,
+                "labelKey": "moderate"
+              },
+              {
+                "code": "MAJOR",
+                "labelEn": "Major",
+                "sortOrder": 3,
+                "labelKey": "major"
+              },
+              {
+                "code": "SAFETY_CRITICAL",
+                "labelEn": "Safety critical",
+                "sortOrder": 4,
+                "labelKey": "safetyCritical"
+              }
+            ],
+            "allowedOptionCodes": [
+              "MINOR",
+              "MODERATE",
+              "MAJOR",
+              "SAFETY_CRITICAL"
+            ],
+            "required": false,
+            "requiredForStatuses": [
+              "ATTENTION_RECOMMENDED",
+              "DEFECT_FOUND"
+            ],
+            "decimalPlaces": 0,
+            "allowMultiple": false,
+            "allowFreeText": false,
+            "sortOrder": 5
+          },
+          {
+            "fieldCode": "E2E_CHOICE",
+            "labelEn": "E2E Choice",
+            "labelAr": "E2E Choice AR E2E",
+            "inputType": "SELECT",
+            "optionSetCode": "ISSUE_TYPE",
+            "options": [
+              {
+                "code": "WORN",
+                "labelEn": "Worn",
+                "sortOrder": 1,
+                "labelKey": "option.issueType.worn"
+              },
+              {
+                "code": "CRACKED",
+                "labelEn": "Cracked",
+                "labelAr": "محاصرة",
+                "sortOrder": 2,
+                "labelKey": "option.issueType.cracked"
+              },
+              {
+                "code": "LEAKING",
+                "labelEn": "Leaking",
+                "labelAr": "الصراخ",
+                "sortOrder": 3,
+                "labelKey": "option.issueType.leaking"
+              },
+              {
+                "code": "BENT",
+                "labelEn": "Bent",
+                "labelAr": "بنت",
+                "sortOrder": 4,
+                "labelKey": "option.issueType.bent"
+              },
+              {
+                "code": "LOOSE",
+                "labelEn": "Loose",
+                "sortOrder": 5,
+                "labelKey": "option.issueType.loose"
+              },
+              {
+                "code": "CORRODED",
+                "labelEn": "Corroded",
+                "sortOrder": 6,
+                "labelKey": "option.issueType.corroded"
+              },
+              {
+                "code": "MISSING",
+                "labelEn": "Missing",
+                "labelAr": "مفقودة",
+                "sortOrder": 7,
+                "labelKey": "option.issueType.missing"
+              },
+              {
+                "code": "NOISY",
+                "labelEn": "Noisy",
+                "sortOrder": 8,
+                "labelKey": "option.issueType.noisy"
+              },
+              {
+                "code": "CONTAMINATED",
+                "labelEn": "Contaminated",
+                "sortOrder": 9,
+                "labelKey": "option.issueType.contaminated"
+              },
+              {
+                "code": "DAMAGED",
+                "labelEn": "Damaged",
+                "labelAr": "الأضرار",
+                "sortOrder": 10,
+                "labelKey": "option.issueType.damaged"
+              },
+              {
+                "code": "SEIZED",
+                "labelEn": "Seized",
+                "sortOrder": 11,
+                "labelKey": "option.issueType.seized"
+              },
+              {
+                "code": "MISALIGNED",
+                "labelEn": "Misaligned",
+                "labelAr": "Misarange",
+                "sortOrder": 12,
+                "labelKey": "option.issueType.misaligned"
+              },
+              {
+                "code": "WORN_OUT",
+                "labelEn": "Worn out",
+                "sortOrder": 13,
+                "labelKey": "option.issueType.wornOut"
+              },
+              {
+                "code": "ACTIVE_DTC",
+                "labelEn": "Active DTC",
+                "labelAr": "لجنة مكافحة الإرهاب العاملة",
+                "sortOrder": 14,
+                "labelKey": "option.issueType.activeDtc"
+              },
+              {
+                "code": "HISTORICAL_DTC",
+                "labelEn": "Historical DTC",
+                "sortOrder": 15,
+                "labelKey": "option.issueType.historicalDtc"
+              },
+              {
+                "code": "NO_FAULT",
+                "labelEn": "No fault",
+                "labelAr": "لا خطأ",
+                "sortOrder": 16,
+                "labelKey": "option.issueType.noFault"
+              },
+              {
+                "code": "E2E-VAL",
+                "labelEn": "E2E Value Alpha Edited",
+                "sortOrder": 90,
+                "labelKey": "option.issueType.e2eVal"
+              },
+              {
+                "code": "E2E-VAL-B",
+                "labelEn": "E2E Value Beta",
+                "sortOrder": 91,
+                "labelKey": "option.issueType.e2eValB"
+              },
+              {
+                "code": "E2E-VAL-RETIRE",
+                "labelEn": "E2E Value Retire",
+                "labelAr": "متقاعد القيمة",
+                "sortOrder": 92,
+                "labelKey": "option.issueType.e2eValRetire"
+              }
+            ],
+            "allowedOptionCodes": [
+              "WORN",
+              "CRACKED",
+              "LEAKING",
+              "BENT",
+              "LOOSE",
+              "CORRODED",
+              "MISSING",
+              "NOISY",
+              "CONTAMINATED",
+              "DAMAGED",
+              "SEIZED",
+              "MISALIGNED",
+              "WORN_OUT",
+              "ACTIVE_DTC",
+              "HISTORICAL_DTC",
+              "NO_FAULT",
+              "E2E-VAL",
+              "E2E-VAL-B",
+              "E2E-VAL-RETIRE"
+            ],
+            "required": false,
+            "requiredForStatuses": [
+              "DEFECT_FOUND"
+            ],
+            "decimalPlaces": 0,
+            "allowMultiple": false,
+            "allowFreeText": false,
+            "sortOrder": 6
+          }
+        ],
+        "measurementBands": [
+          {
+            "fieldCode": "MEASUREMENT",
+            "unitCode": "MM",
+            "direction": "HIGHER_IS_BETTER",
+            "minValue": 0.0,
+            "maxValue": 20.0,
+            "resultCode": "NO_ISSUE_OBSERVED",
+            "defaultScore": 100,
+            "labelEn": "E2E Within 0-20 mm"
+          },
+          {
+            "fieldCode": "MEASUREMENT",
+            "unitCode": "MM",
+            "direction": "HIGHER_IS_BETTER",
+            "minValue": 20.001,
+            "maxValue": 999.0,
+            "resultCode": "DEFECT_FOUND",
+            "defaultScore": 0,
+            "labelEn": "E2E Above 20 mm"
+          }
+        ],
+        "assessment": {
+          "id": "01a26ba2-e558-766a-8752-a4ad53bec01e",
+          "itemCode": "E2E-ITEM-01",
+          "itemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+          "resultCode": "NO_ISSUE_OBSERVED",
+          "score": 100,
+          "suggestedResultCode": "NO_ISSUE_OBSERVED",
+          "suggestedScore": 100,
+          "bandResultCode": "NO_ISSUE_OBSERVED",
+          "state": "COMPLETE",
+          "clientRevision": 2167478,
+          "serverRevision": 2,
+          "notesEn": "E2E updated to pass 12mm",
+          "version": 1,
+          "issueValues": [
+            {
+              "fieldCode": "E2E_CHOICE",
+              "valueIndex": "0",
+              "optionValueCode": "E2E-VAL-B"
+            }
+          ],
+          "measurements": [
+            {
+              "fieldCode": "MEASUREMENT",
+              "valueIndex": "0",
+              "numericValue": 12.0,
+              "unitCode": "MM"
+            }
+          ],
+          "evidence": [
+            {
+              "id": "01a26ba2-158d-77b1-ac61-1675bf87c167",
+              "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+              "itemCode": "E2E-ITEM-01",
+              "type": "PHOTO",
+              "status": "VERIFIED",
+              "mime": "image/jpeg",
+              "bytes": 97680,
+              "sha256": "903f5d675851a082d5224f8d962d53e2f0a4b8241c70074ce29189d997f705fe",
+              "capturedAt": "2026-12-12T23:01:54.154503",
+              "captureSource": "FILE",
+              "deviceId": "E2E-DEVICE",
+              "width": 1920,
+              "height": 1080,
+              "captionEn": "E2E photo one",
+              "posterAvailable": false,
+              "qualityStatus": "PASS",
+              "contentUrl": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01/evidence/01a26ba2-158d-77b1-ac61-1675bf87c167/content",
+              "createdAt": "2026-12-12T19:01:54.191885"
+            },
+            {
+              "id": "01a26ba2-1647-7c35-9762-650b456178eb",
+              "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+              "itemCode": "E2E-ITEM-01",
+              "type": "PHOTO",
+              "status": "VERIFIED",
+              "mime": "image/jpeg",
+              "bytes": 35375,
+              "sha256": "c9255a6dd4a51c89de6aa23ad46f12e6a35f052ef69461281dac10c56d6a8808",
+              "capturedAt": "2026-12-12T23:01:54.348241",
+              "captureSource": "FILE",
+              "deviceId": "E2E-DEVICE",
+              "width": 1920,
+              "height": 1080,
+              "captionEn": "E2E photo two",
+              "posterAvailable": false,
+              "qualityStatus": "PASS",
+              "contentUrl": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01/evidence/01a26ba2-1647-7c35-9762-650b456178eb/content",
+              "createdAt": "2026-12-12T19:01:54.375501"
+            },
+            {
+              "id": "01a26ba2-1683-7f75-bd71-aebcdb23357a",
+              "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+              "itemCode": "E2E-ITEM-01",
+              "type": "PHOTO",
+              "status": "VERIFIED",
+              "mime": "image/jpeg",
+              "bytes": 106022,
+              "sha256": "a05b197295ecfb53af78a91183fd61d4a37c17a87665d7b45dadd615fd16a1b2",
+              "capturedAt": "2026-12-12T23:01:54.416308",
+              "captureSource": "FILE",
+              "deviceId": "E2E-DEVICE",
+              "width": 1920,
+              "height": 1080,
+              "captionEn": "E2E marked photo",
+              "posterAvailable": false,
+              "qualityStatus": "PASS",
+              "contentUrl": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01/evidence/01a26ba2-1683-7f75-bd71-aebcdb23357a/content",
+              "createdAt": "2026-12-12T19:01:54.436862"
+            },
+            {
+              "id": "01a26ba2-e523-74b4-bb87-38d5d1075eeb",
+              "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+              "itemCode": "E2E-ITEM-01",
+              "type": "VIDEO",
+              "status": "VERIFIED",
+              "mime": "video/mp4",
+              "bytes": 6865,
+              "sha256": "38cfd813bfb12d090c6d59a20fa92fd2f34b948fdd8aebed841fa2bdacc21115",
+              "capturedAt": "2026-12-12T23:02:47.321834",
+              "captureSource": "FILE",
+              "deviceId": "E2E-DEVICE",
+              "durationMs": 6000,
+              "captionEn": "E2E video one",
+              "posterAvailable": false,
+              "qualityStatus": "PASS",
+              "contentUrl": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/items/E2E-ITEM-01/evidence/01a26ba2-e523-74b4-bb87-38d5d1075eeb/content",
+              "createdAt": "2026-12-12T19:02:47.331800"
+            }
+          ],
+          "reportLine": ""
+        }
+      }
+    ],
+    "progress": {
+      "completed": 1,
+      "total": 1
+    },
+    "serverRevision": 11,
+    "reviewComments": []
+  }
+}

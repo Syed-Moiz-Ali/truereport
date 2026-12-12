@@ -1,0 +1,101 @@
+{
+  "status": 200,
+  "body": {
+    "jobId": "01a26ba4-ba4d-7d1b-821b-c2e5399646a6",
+    "status": "IN_PROGRESS",
+    "itemsAssessed": 0,
+    "itemsTotal": 2,
+    "findings": [
+      {
+        "itemVersionId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+        "stableCode": "E2E-ITEM-01",
+        "label": "E2E-Item Alpha",
+        "evidencePhotos": 0,
+        "evidenceVideos": 0,
+        "signaturePresent": false,
+        "evidence": [
+          {
+            "id": "01a26ba5-2a93-7922-95c2-3a45ec73f71b",
+            "type": "PHOTO",
+            "status": "VERIFIED",
+            "mime": "image/jpeg",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/evidence/01a26ba5-2a93-7922-95c2-3a45ec73f71b/content",
+            "captionEn": "E2E job2 item photo"
+          },
+          {
+            "id": "01a26ba5-2adc-7e83-85b3-4f508c145d2d",
+            "type": "VIDEO",
+            "status": "VERIFIED",
+            "mime": "video/mp4",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/evidence/01a26ba5-2adc-7e83-85b3-4f508c145d2d/content",
+            "captionEn": "E2E job2 item video"
+          }
+        ],
+        "notesEn": "E2E job2 note E2E-ITEM-01"
+      },
+      {
+        "itemVersionId": "01a2310d-dc55-7c71-9786-d6d9116ea6af",
+        "stableCode": "ENG-OIL-01",
+        "label": "Engine Oil Condition & Level",
+        "evidencePhotos": 0,
+        "evidenceVideos": 0,
+        "signaturePresent": false,
+        "evidence": [
+          {
+            "id": "01a26ba5-2999-7177-aa59-fcfdc460b393",
+            "type": "PHOTO",
+            "status": "VERIFIED",
+            "mime": "image/jpeg",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/evidence/01a26ba5-2999-7177-aa59-fcfdc460b393/content",
+            "captionEn": "E2E engoil photo1"
+          },
+          {
+            "id": "01a26ba5-2a55-7dba-a8e6-ecacb9b9a885",
+            "type": "VIDEO",
+            "status": "VERIFIED",
+            "mime": "video/mp4",
+            "contentUrl": "/api/v1/workshop/jobs/01a26ba4-ba4d-7d1b-821b-c2e5399646a6/evidence/01a26ba5-2a55-7dba-a8e6-ecacb9b9a885/content",
+            "captionEn": "E2E engoil video"
+          }
+        ]
+      }
+    ],
+    "allowedActions": [
+      {
+        "code": "EDIT",
+        "labelKey": "jobsEdit",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "ASSIGN",
+        "labelKey": "jobsAssignTechnician",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "UNASSIGN",
+        "labelKey": "jobsUnassign",
+        "tone": "warning",
+        "dangerous": true,
+        "requiresConsent": false
+      },
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ]
+  }
+}

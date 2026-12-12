@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ISSUE_FIELD",
+    "entityId": "01a26b9b-da3a-76c6-8cde-bf26e5ca7b80",
+    "field": "label",
+    "lang": "ar",
+    "body": "E2E Choice AR E2E",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceLang": "en",
+    "sourceHash": "45ca5876ee37b7d69d4f11f7be5d7b4eee73a3f77d46033e19fbf47f11e22f9d"
+  }
+}

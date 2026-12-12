@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "versionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "templateId": "01a2310d-dd9a-7b7f-93f9-c9017919b0b8",
+      "code": "TPL-30-GCC",
+      "scope": "PLATFORM",
+      "name": "Comprehensive 30-Point GCC Standard",
+      "versionNo": 1,
+      "itemCount": 30
+    }
+  ]
+}

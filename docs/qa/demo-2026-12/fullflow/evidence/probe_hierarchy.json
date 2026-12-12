@@ -1,0 +1,1120 @@
+{
+  "status": 200,
+  "body": {
+    "workshops": [
+      {
+        "id": "01a231cc-8176-7cbe-ae3d-58a6ab44e79f",
+        "name": "Syed Workshop",
+        "status": "ACTIVE",
+        "contactEmail": "smoiz2295@gmail.com",
+        "memberCount": 2,
+        "admins": [
+          {
+            "userId": "01a231cc-8343-78cc-b521-9080db0f07c2",
+            "displayName": "Syed Workshop",
+            "email": "smoiz2295@gmail.com",
+            "emailMasked": "s***@gmail.com",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a231cc-8176-7cbe-ae3d-58a6ab44e79f",
+            "primary": true
+          },
+          {
+            "userId": "01a235c5-df51-798c-97a1-c29e2ad5cf70",
+            "displayName": "QA Tabs",
+            "email": "qa.tabs@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "DISABLED",
+            "workshopId": "01a231cc-8176-7cbe-ae3d-58a6ab44e79f",
+            "primary": true
+          }
+        ],
+        "technicians": [
+          {
+            "userId": "01a231cd-9b6f-70c4-89ac-ee0ca10fffbd",
+            "displayName": "Syed Technision",
+            "email": "smoiz2296@gmail.com",
+            "emailMasked": "s***@gmail.com",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a231cc-8176-7cbe-ae3d-58a6ab44e79f",
+            "primary": true
+          }
+        ]
+      },
+      {
+        "id": "01a269ec-a014-716f-bff6-c1651787360f",
+        "name": "W-QA",
+        "status": "DISABLED",
+        "contactEmail": "qa-workshop@truereport.test",
+        "memberCount": 1,
+        "admins": [
+          {
+            "userId": "01a269ec-a180-7396-934f-93455e889625",
+            "displayName": "W-QA",
+            "email": "qa-workshop@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a269ec-a014-716f-bff6-c1651787360f",
+            "primary": true
+          }
+        ],
+        "technicians": []
+      },
+      {
+        "id": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+        "name": "Workshop A",
+        "status": "ACTIVE",
+        "memberCount": 3,
+        "admins": [
+          {
+            "userId": "01a23108-b9f7-785e-9d5a-5c346f1f5e2d",
+            "displayName": "Workshop Admin A",
+            "email": "admin.a@truereport.test",
+            "emailMasked": "a***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+            "primary": true
+          }
+        ],
+        "technicians": [
+          {
+            "userId": "01a23108-ba57-7e3e-afb9-b60bb84094cb",
+            "displayName": "Technician A",
+            "email": "tech.a@truereport.test",
+            "emailMasked": "t***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+            "primary": true
+          },
+          {
+            "userId": "01a269f3-de93-7565-a98d-99851429e02f",
+            "displayName": "QA Tech Temp",
+            "email": "qa.tech.w@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b945-7ed8-a7c1-af8c38a8011d",
+            "primary": true
+          }
+        ]
+      },
+      {
+        "id": "01a23108-b961-7286-afcf-12ee63aad69e",
+        "name": "Workshop B",
+        "status": "ACTIVE",
+        "memberCount": 100,
+        "admins": [
+          {
+            "userId": "01a23108-baa7-710c-bf2e-c1801add3697",
+            "displayName": "Workshop Admin B",
+            "email": "admin.b@truereport.test",
+            "emailMasked": "a***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a23119-5cfd-7ca2-bd23-1fb10604008d",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.84933ec7@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a23119-9bad-76ba-af32-6fb27623f102",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.0d4a0d65@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2311a-e50d-73be-a5e8-3e9765e2d6ca",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.9cc9af9f@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2311b-89a5-73f7-b985-43c273f275bb",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.1c0a8123@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a23139-2ac3-72e9-a6a6-0e3baa93e338",
+            "displayName": "S2 Admin",
+            "email": "qa.s2.admin.3104aa84@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313d-0069-7fef-a67c-78179078a19f",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.6fc02759@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313d-aedb-7da3-8080-a8d1382210c8",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.9c21803f@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313e-6bba-7990-b902-f27cb86c696d",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.053aa933@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313f-0944-793e-87de-4ba9a7b44970",
+            "displayName": "Retest Workshop Admin",
+            "email": "qa.retest.admin.c42758c8@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c6-e976-7d46-b2ae-d676cbbdd9a2",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.1ff07470@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c7-a4fb-7567-bb16-ea7eed15c49b",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.36ad9d22@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c7-f6e2-7f98-8acc-326b2727cee0",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.6d3b0009@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c8-5d99-7087-aea0-5d56d6323f5a",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.6293c3cf@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c9-b888-7952-b1e4-aca4f018ddaa",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.7bab3299@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231ca-b4ca-7b46-8075-fd737235d31b",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.677a1126@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231cb-4a76-7801-8f44-45a099e6ff4b",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.d503b597@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231cb-97b5-756e-a0d0-66f7ba17c7a4",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.f42fe592@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231cf-dfdc-7d74-9b68-30f5d8896cd5",
+            "displayName": "FPT Lock Probe",
+            "email": "qa.fpt.lock.fptrun01@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231d5-012f-7f2a-8468-5e8a23761162",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.5ee101b9@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231e0-b5eb-71f0-8c46-2a7b7da64e77",
+            "displayName": "FPT Workshop Admin",
+            "email": "qa.fpt.admin.0edfcafb@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2369e-9085-7965-9a3c-2a6294136acd",
+            "displayName": "Remediation QA Admin",
+            "email": "qa.remediation.admin.20261202@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2546e-687a-762e-9be8-a209b181f22c",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.e8a46a22@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2546f-2b96-7a6c-adc1-9c8edd42e192",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.c0b57af1@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2546f-f808-7a91-be62-3e914d4a3349",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.29893704@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25478-6a8d-7938-858e-a8cd8956539b",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.bc16190c@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2547e-15af-77bd-85b8-ca540676d501",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.91c1db4d@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548d-c3f7-7135-8a02-e6b19bbc534b",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.eb0061d7@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548f-23ee-79b4-a608-a0271337f745",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.70b8bd5e@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a258cb-a1b2-7f94-9ffe-0a56ff935da9",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.b0f5be75@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25a62-f758-777f-b7d1-e362f532bbb1",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.1a23858e@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26629-88a0-7902-b2c8-8139efa759ac",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.d5dca75e@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26856-debb-7bff-9959-59986866343e",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.321abb27@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-1762-723d-9988-42a2d8bb53ce",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.9981a6b8@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-97b3-7bf4-a171-af6fac92763b",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.05eefa37@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26925-fc85-7bdf-8d91-2e9754df5130",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.456f4421@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2696c-ae5b-7fea-adb6-3dd6664c8f77",
+            "displayName": "J12 Admin",
+            "email": "qa.j12.admin.a2b534b6@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          }
+        ],
+        "technicians": [
+          {
+            "userId": "01a23119-5dc4-7187-9a49-20472d1ee0ed",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.84933ec7@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a23119-9c73-745a-b117-6f563bd14411",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.0d4a0d65@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2311a-e5c5-7ea2-ab00-21b5cb22c859",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.9cc9af9f@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2311b-8a57-75df-879f-c5429c7dc4a4",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.1c0a8123@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a23139-2b34-7f0b-b335-24481ba7275b",
+            "displayName": "S2 Technician",
+            "email": "qa.s2.tech.3104aa84@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313d-014d-792f-9890-082d22823d74",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.6fc02759@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313d-af7d-71d4-ba44-ba568642fa0a",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.9c21803f@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313e-6c4d-7e66-ac2e-841303a8f4a5",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.053aa933@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2313f-09e4-7123-b34c-b56677ee643e",
+            "displayName": "Retest Technician",
+            "email": "qa.retest.tech.c42758c8@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c6-ea3b-749e-9b5e-4e70d9cfb266",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.1ff07470@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c7-a5b2-70b0-895e-2978f2dbe0d5",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.36ad9d22@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c7-f79a-762c-9943-2ee963aa7e3a",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.6d3b0009@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c8-5e50-7ad7-a7c5-b55489ceb7b8",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.6293c3cf@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231c9-b92d-74fc-ac0f-529e5d53927a",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.7bab3299@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231ca-b578-787e-80a2-ddb708c97141",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.677a1126@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231cb-4b0b-7f71-83d7-b4330a549ef1",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.d503b597@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231cb-9856-7a96-8187-fff2587e4aa7",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.f42fe592@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231d5-01c4-7676-b158-31f2e45d015a",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.5ee101b9@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a231e0-b68f-7776-a062-f7bf348ef3e3",
+            "displayName": "FPT Technician",
+            "email": "qa.fpt.tech.0edfcafb@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a236d6-1fd6-76c1-984a-1ec5ed96b501",
+            "displayName": "QA Lifecycle Technician",
+            "email": "qa.lifecycle.tech.20261202@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25442-1d99-7ec0-b09a-33297e2eac1d",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.ab6c8b2b@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25442-1e32-7b5f-a450-e866c8645719",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.ab6c8b2b@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25447-b5f4-7f1b-bd9d-e55c4d43fc94",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.72869c6b@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25447-b65c-7fee-99c4-1ae78eb2fac8",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.72869c6b@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2546e-690d-75b5-841e-e2d561c56ca1",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.e8a46a22@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2546f-2c58-7043-a9a3-b714bfdd46ff",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.c0b57af1@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2546f-f8ad-7d18-bffb-40fc0f13053d",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.29893704@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25478-68ac-7fe4-9678-90d293c29478",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.ea789c26@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25478-691d-712f-acd8-212b58f5cd26",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.ea789c26@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25478-6adf-7d96-85ef-cd5e85f236ec",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.bc16190c@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2547e-1344-7338-81fc-63be3a3b688f",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.ea174569@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2547e-13c7-7a3c-beaa-a078280013f5",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.ea174569@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2547e-1632-711f-b507-07e266634453",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.91c1db4d@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548d-c126-751d-8f8c-af6cd4e0512a",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.439fc64b@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548d-c1c6-71cc-8d33-fc290e6b00df",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.439fc64b@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548d-c483-7e96-bc28-c1eb1d9945ef",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.eb0061d7@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548f-2266-7f1a-8307-f095a3d74659",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.9b6f60ef@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548f-22c2-7630-894e-a1f6a6e55613",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.9b6f60ef@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2548f-2443-74d4-9217-5617f8517b93",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.70b8bd5e@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a258cb-a012-73e9-a1ee-886fd3e425c7",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.d5ef31f4@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a258cb-a079-778d-aa98-bea2b6792219",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.d5ef31f4@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a258cb-a208-76f6-92fd-0f166f9f658d",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.b0f5be75@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25a62-f4fc-7a2a-9bf4-0eb6c50ac372",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.b43486e3@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25a62-f568-7e8c-b108-d09b586da5dd",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.b43486e3@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a25a62-f7dd-7f27-920f-38820496d011",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.1a23858e@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26629-86f4-72d1-8df5-db43852bc696",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.4c2ff21d@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26629-8744-7581-83cd-db62df0a4bc3",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.4c2ff21d@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26629-890b-7812-adfa-c8698ccb4c01",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.d5dca75e@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26856-dc7e-70e4-9565-2c49761f8522",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.a0cc4cf4@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26856-dccc-78cc-80b4-24881f4d9496",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.a0cc4cf4@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26856-df07-7861-a929-eb744e2e1d39",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.321abb27@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-150f-7f86-8031-96bde6dee715",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.3f2268e0@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-1574-7d72-b125-53005235596a",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.3f2268e0@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-17a9-7fb9-83d1-c3ec8d9b6b1a",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.9981a6b8@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-95d7-7571-8387-47b10f0a5b8e",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.c10f7984@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-9660-75c5-b24c-a769d0187bca",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.c10f7984@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2691f-980e-787a-8d41-376b3735cec7",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.05eefa37@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26925-fab2-71d1-b98b-49d10869955b",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.7519ebb6@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26925-fb35-78f9-8b56-faa4d14cf466",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.7519ebb6@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a26925-fcfd-7dca-a5ae-05644cded545",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.456f4421@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2696c-ac8f-7641-9d07-a472163b30d1",
+            "displayName": "J11B Tech",
+            "email": "qa.j11b.tech.a20250ff@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2696c-acfc-7727-bad8-fd883cef5336",
+            "displayName": "J11B Other",
+            "email": "qa.j11b.other.a20250ff@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          },
+          {
+            "userId": "01a2696c-aeaa-7703-b211-31c99ca82801",
+            "displayName": "J12 Tech",
+            "email": "qa.j12.tech.a2b534b6@truereport.test",
+            "emailMasked": "q***@truereport.test",
+            "role": "TECHNICIAN",
+            "status": "ACTIVE",
+            "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e",
+            "primary": true
+          }
+        ]
+      }
+    ],
+    "totalWorkshops": 4,
+    "totalAccounts": 107
+  }
+}

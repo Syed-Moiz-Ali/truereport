@@ -1,0 +1,59 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "code": "en",
+      "nativeName": "English",
+      "direction": "ltr",
+      "active": true,
+      "isDefault": true,
+      "sortOrder": 1,
+      "status": "LIVE"
+    },
+    {
+      "code": "es",
+      "nativeName": "Español",
+      "direction": "ltr",
+      "active": true,
+      "isDefault": false,
+      "sortOrder": 2,
+      "status": "LIVE"
+    },
+    {
+      "code": "fr",
+      "nativeName": "Français",
+      "direction": "ltr",
+      "active": true,
+      "isDefault": false,
+      "sortOrder": 3,
+      "status": "LIVE"
+    },
+    {
+      "code": "de",
+      "nativeName": "Deutsch",
+      "direction": "ltr",
+      "active": true,
+      "isDefault": false,
+      "sortOrder": 4,
+      "status": "LIVE"
+    },
+    {
+      "code": "ar",
+      "nativeName": "العربية",
+      "direction": "rtl",
+      "active": true,
+      "isDefault": false,
+      "sortOrder": 5,
+      "status": "LIVE"
+    },
+    {
+      "code": "fa",
+      "nativeName": "fa",
+      "direction": "ltr",
+      "active": true,
+      "isDefault": false,
+      "sortOrder": 6,
+      "status": "LIVE"
+    }
+  ]
+}

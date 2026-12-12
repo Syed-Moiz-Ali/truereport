@@ -1,0 +1,1241 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "id": "01a231da-1e32-753f-9c70-3102811aeceb",
+      "stableCode": "FRINT_SUSPENSION_SPRING",
+      "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "categoryLabelEn": "Suspension, Steering & Underbody",
+      "categoryLabelAr": "الإيقاف، التوجيه، الجسد",
+      "status": "PUBLISHED",
+      "currentVersion": 2,
+      "label": "FRINT SUSPENSION SPRING",
+      "instruction": "werty",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "",
+      "standardSpec": "",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 0,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "FRINT SUSPENSION SPRING",
+          "de": "[[de]] FRINT SUSPENSION SPRING",
+          "es": "[[es]] FRINT SUSPENSION SPRING",
+          "fr": "[[fr]] FRINT SUSPENSION SPRING"
+        },
+        "instruction": {
+          "en": "werty",
+          "ar": "الرهيبة",
+          "de": "[[de]] werty",
+          "es": "[[es]] werty",
+          "fr": "[[fr]] werty"
+        },
+        "standardSpec": {}
+      },
+      "labelEn": "FRINT SUSPENSION SPRING",
+      "labelAr": "FRINT SUSPENSION SPRING",
+      "standardSpecEn": "",
+      "standardSpecAr": ""
+    },
+    {
+      "id": "01a269f5-def8-7b60-b2aa-77dac07760f5",
+      "stableCode": "W_QA_CHECK_ITEM",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "RETIRED",
+      "currentVersion": 1,
+      "label": "W-QA Check Item",
+      "instruction": "Check the QA item and record the condition.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "",
+      "standardSpec": "",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 0,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "W-QA Check Item",
+          "fr": "Élément de vérification W-QA"
+        },
+        "instruction": {
+          "en": "Check the QA item and record the condition.",
+          "ar": "تحقق من صنف QA وسجل الحالة.",
+          "de": "Überprüfen Sie das QA-Element und notieren Sie die Bedingung.",
+          "es": "Revise el elemento QA y registre la condición.",
+          "fr": "Vérifiez l'élément QA et enregistrez l'état."
+        },
+        "standardSpec": {}
+      },
+      "labelEn": "W-QA Check Item",
+      "labelAr": "W-QA Check Item",
+      "standardSpecEn": "",
+      "standardSpecAr": ""
+    },
+    {
+      "id": "01a2310d-dc55-7e2d-968c-28f70828fbbc",
+      "stableCode": "ENG-OIL-01",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Engine Oil Condition & Level",
+      "instruction": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Optical Refractometer / Dipstick",
+      "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 1,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Engine Oil Condition & Level",
+          "ar": "Engine Oil Condition and Level"
+        },
+        "instruction": {
+          "en": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+          "ar": "فتفتّشْ حالةَ نفطِ المهندسَ ومستواها وسجلَ الحالةَ بالأدلةِ."
+        },
+        "standardSpec": {
+          "en": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+          "ar": ":: مستوى النفط بين البعثة/الماكس؛ واللون الكهرماني/اللون الرخوي؛ والارتداد الطبيعي."
+        }
+      },
+      "labelEn": "Engine Oil Condition & Level",
+      "labelAr": "Engine Oil Condition and Level",
+      "standardSpecEn": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "standardSpecAr": ":: مستوى النفط بين البعثة/الماكس؛ واللون الكهرماني/اللون الرخوي؛ والارتداد الطبيعي."
+    },
+    {
+      "id": "01a2310d-dc7b-75ac-9166-8def33af088d",
+      "stableCode": "ENG-FLT-01",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Engine Air Filter & Intake System",
+      "instruction": "Inspect Engine Air Filter & Intake System and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Visual / Airflow Gauge",
+      "standardSpec": "Clean filter pleats; intact housing seals; clean MAF housing.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 2,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Engine Air Filter & Intake System",
+          "ar": "Engine Air Filter and Intake System"
+        },
+        "instruction": {
+          "en": "Inspect Engine Air Filter & Intake System and record the condition with evidence.",
+          "ar": "فتفتّشْ نظامَ المُخدِّرات والإستلام الجويِ وسجلْ الحالةَ بالأدلةِ."
+        },
+        "standardSpec": {
+          "en": "Clean filter pleats; intact housing seals; clean MAF housing.",
+          "ar": "All filter pleats; intact housing seals; clean MAF housing."
+        }
+      },
+      "labelEn": "Engine Air Filter & Intake System",
+      "labelAr": "Engine Air Filter and Intake System",
+      "standardSpecEn": "Clean filter pleats; intact housing seals; clean MAF housing.",
+      "standardSpecAr": "All filter pleats; intact housing seals; clean MAF housing."
+    },
+    {
+      "id": "01a2310d-dc88-7ba0-b976-829b3202619d",
+      "stableCode": "TRN-FLU-01",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Transmission Fluid & Drivetrain Health",
+      "instruction": "Inspect Transmission Fluid & Drivetrain Health and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Dipstick / Sight Tube",
+      "standardSpec": "Pink/red or clear fluid; no burnt odour; no gear shudder.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 3,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Transmission Fluid & Drivetrain Health",
+          "ar": "صحة الذئاب والقيادة"
+        },
+        "instruction": {
+          "en": "Inspect Transmission Fluid & Drivetrain Health and record the condition with evidence.",
+          "ar": "Inspect Transmission Fluid and Drivetrain Health and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Pink/red or clear fluid; no burnt odour; no gear shudder.",
+          "ar": "سائل من الورد/الضوء أو السائل النظيف؛ لا سائل محترق؛ لا سطوع للعتاد."
+        }
+      },
+      "labelEn": "Transmission Fluid & Drivetrain Health",
+      "labelAr": "صحة الذئاب والقيادة",
+      "standardSpecEn": "Pink/red or clear fluid; no burnt odour; no gear shudder.",
+      "standardSpecAr": "سائل من الورد/الضوء أو السائل النظيف؛ لا سائل محترق؛ لا سطوع للعتاد."
+    },
+    {
+      "id": "01a2310d-dc91-7b46-b00e-949302430fdd",
+      "stableCode": "ENG-CLT-01",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Cooling System, Radiator & Hoses",
+      "instruction": "Inspect Cooling System, Radiator & Hoses and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Pressure Tester (15 psi)",
+      "standardSpec": "Holds 15 psi for 5 minutes; clean coolant; flexible hoses.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 4,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Cooling System, Radiator & Hoses",
+          "ar": "نظام التبريد، السلم، الحوسس"
+        },
+        "instruction": {
+          "en": "Inspect Cooling System, Radiator & Hoses and record the condition with evidence.",
+          "ar": "فحص نظام التبريد و الرادى و الحوسى و سجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Holds 15 psi for 5 minutes; clean coolant; flexible hoses."
+        }
+      },
+      "labelEn": "Cooling System, Radiator & Hoses",
+      "labelAr": "نظام التبريد، السلم، الحوسس",
+      "standardSpecEn": "Holds 15 psi for 5 minutes; clean coolant; flexible hoses.",
+      "standardSpecAr": "Holds 15 psi for 5 minutes; clean coolant; flexible hoses."
+    },
+    {
+      "id": "01a2310d-dc9b-73d3-adb0-66b8fc32aa04",
+      "stableCode": "ENG-BEL-01",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Drive Belts, Pulleys & Tensioners",
+      "instruction": "Inspect Drive Belts, Pulleys & Tensioners and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Belt Wear Gauge & Stethoscope",
+      "standardSpec": "No cracks; no pulley chirp; tensioner aligned.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 5,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Drive Belts, Pulleys & Tensioners",
+          "ar": "حزام السيارات، والبوليس، والتوتر"
+        },
+        "instruction": {
+          "en": "Inspect Drive Belts, Pulleys & Tensioners and record the condition with evidence.",
+          "ar": "فتفتّش حزام القيادة، و(بوليس) و(تيشنرز) وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "No cracks; no pulley chirp; tensioner aligned.",
+          "ar": "لا شقق، لا شدّة، توتر متوازّق."
+        }
+      },
+      "labelEn": "Drive Belts, Pulleys & Tensioners",
+      "labelAr": "حزام السيارات، والبوليس، والتوتر",
+      "standardSpecEn": "No cracks; no pulley chirp; tensioner aligned.",
+      "standardSpecAr": "لا شقق، لا شدّة، توتر متوازّق."
+    },
+    {
+      "id": "01a2310d-dca3-7411-be91-3348cb6ee21c",
+      "stableCode": "ENG-EXH-01",
+      "categoryId": "01a2310d-dc4f-70c2-b585-9aa875712253",
+      "categoryLabelEn": "Powertrain & Mechanical",
+      "categoryLabelAr": "الطاقة الكهربائية والميكانيكية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Exhaust System, Catalytic Converter & Emissions",
+      "instruction": "Inspect Exhaust System, Catalytic Converter & Emissions and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Thermal Gun",
+      "standardSpec": "No exhaust leaks; catalyst delta temperature above 50 C.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 6,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Exhaust System, Catalytic Converter & Emissions",
+          "ar": "Exhaust System, Catalytic Converter and Emissions"
+        },
+        "instruction": {
+          "en": "Inspect Exhaust System, Catalytic Converter & Emissions and record the condition with evidence.",
+          "ar": "Inspect Exhaust System, Catalytic Converter and Emissions and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "No exhaust leaks; catalyst delta temperature above 50 C.",
+          "ar": "لا تسربات للعادم؛ درجة حرارة الدلتا الحفازة أعلى من 50 درجة مئوية."
+        }
+      },
+      "labelEn": "Exhaust System, Catalytic Converter & Emissions",
+      "labelAr": "Exhaust System, Catalytic Converter and Emissions",
+      "standardSpecEn": "No exhaust leaks; catalyst delta temperature above 50 C.",
+      "standardSpecAr": "لا تسربات للعادم؛ درجة حرارة الدلتا الحفازة أعلى من 50 درجة مئوية."
+    },
+    {
+      "id": "01a2310d-dcad-700e-9578-5de52aace5a4",
+      "stableCode": "SUS-FRT-01",
+      "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "categoryLabelEn": "Suspension, Steering & Underbody",
+      "categoryLabelAr": "الإيقاف، التوجيه، الجسد",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Front Shocks, Struts & Springs",
+      "instruction": "Inspect Front Shocks, Struts & Springs and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Pry Bar & Bounce Tester",
+      "standardSpec": "No hydraulic weeping; rebound dampens in 1.5 cycles; unbroken coil.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 7,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Front Shocks, Struts & Springs",
+          "ar": "حواجز أمامية، سترات و سبرينغز"
+        },
+        "instruction": {
+          "en": "Inspect Front Shocks, Struts & Springs and record the condition with evidence.",
+          "ar": "يفتشون (فروند شوكز) و(ستروتس) و(سبرينغ) ويسجلون الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "No hydraulic weeping; rebound dampens in 1.5 cycles; unbroken coil."
+        }
+      },
+      "labelEn": "Front Shocks, Struts & Springs",
+      "labelAr": "حواجز أمامية، سترات و سبرينغز",
+      "standardSpecEn": "No hydraulic weeping; rebound dampens in 1.5 cycles; unbroken coil.",
+      "standardSpecAr": "No hydraulic weeping; rebound dampens in 1.5 cycles; unbroken coil."
+    },
+    {
+      "id": "01a2310d-dcb7-710a-aaec-0fe7de1a7d50",
+      "stableCode": "SUS-REA-01",
+      "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "categoryLabelEn": "Suspension, Steering & Underbody",
+      "categoryLabelAr": "الإيقاف، التوجيه، الجسد",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Rear Dampers & Linkages",
+      "instruction": "Inspect Rear Dampers & Linkages and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Pry Bar & Visual Check",
+      "standardSpec": "Bushings intact; no clunking; symmetrical ride height.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 8,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Rear Dampers & Linkages",
+          "ar": "Rear Dampers and Linkages"
+        },
+        "instruction": {
+          "en": "Inspect Rear Dampers & Linkages and record the condition with evidence.",
+          "ar": "تحقق من الأضرار والوصلات وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Bushings intact; no clunking; symmetrical ride height.",
+          "ar": "الارتطام سليم، لا اصطياد، إرتفاع متناظر."
+        }
+      },
+      "labelEn": "Rear Dampers & Linkages",
+      "labelAr": "Rear Dampers and Linkages",
+      "standardSpecEn": "Bushings intact; no clunking; symmetrical ride height.",
+      "standardSpecAr": "الارتطام سليم، لا اصطياد، إرتفاع متناظر."
+    },
+    {
+      "id": "01a2310d-dcc0-75d7-8c2a-9040c8891253",
+      "stableCode": "STR-RCK-01",
+      "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "categoryLabelEn": "Suspension, Steering & Underbody",
+      "categoryLabelAr": "الإيقاف، التوجيه، الجسد",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Steering Rack, Tie Rods & Boots",
+      "instruction": "Inspect Steering Rack, Tie Rods & Boots and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Dial Indicator & Play Check",
+      "standardSpec": "Tie rod play below 0.5 mm; boots sealed; power assist normal.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 9,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Steering Rack, Tie Rods & Boots",
+          "ar": "Steering Rack, Tie Rods and Boots"
+        },
+        "instruction": {
+          "en": "Inspect Steering Rack, Tie Rods & Boots and record the condition with evidence.",
+          "ar": "فتفتّش (ريك) و(تاي رودز) و(بوتس) وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Tie rod play below 0.5 mm; boots sealed; power assist normal."
+        }
+      },
+      "labelEn": "Steering Rack, Tie Rods & Boots",
+      "labelAr": "Steering Rack, Tie Rods and Boots",
+      "standardSpecEn": "Tie rod play below 0.5 mm; boots sealed; power assist normal.",
+      "standardSpecAr": "Tie rod play below 0.5 mm; boots sealed; power assist normal."
+    },
+    {
+      "id": "01a2310d-dcca-7f1a-b1ae-cd1cc343ff24",
+      "stableCode": "SUS-CTL-01",
+      "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "categoryLabelEn": "Suspension, Steering & Underbody",
+      "categoryLabelAr": "الإيقاف، التوجيه، الجسد",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Control Arms & Ball Joints",
+      "instruction": "Inspect Control Arms & Ball Joints and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Ball Joint Gauge & Pry Bar",
+      "standardSpec": "Joint play below 1.0 mm; rubber boots intact.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 10,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Control Arms & Ball Joints",
+          "ar": "Arms and Ball Joints"
+        },
+        "instruction": {
+          "en": "Inspect Control Arms & Ball Joints and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Joint play below 1.0 mm; rubber boots intact."
+        }
+      },
+      "labelEn": "Control Arms & Ball Joints",
+      "labelAr": "Arms and Ball Joints",
+      "standardSpecEn": "Joint play below 1.0 mm; rubber boots intact.",
+      "standardSpecAr": "Joint play below 1.0 mm; rubber boots intact."
+    },
+    {
+      "id": "01a2310d-dcd3-7f08-b12e-8a3bea928bc5",
+      "stableCode": "BOD-UND-01",
+      "categoryId": "01a2310d-dc50-7ff2-82b4-53b3f2eb1e7f",
+      "categoryLabelEn": "Suspension, Steering & Underbody",
+      "categoryLabelAr": "الإيقاف، التوجيه، الجسد",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Chassis Rails, Subframe & Floor Pan",
+      "instruction": "Inspect Chassis Rails, Subframe & Floor Pan and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "High-Lumen Inspection",
+      "standardSpec": "Zero structural deformation; no frame straightening marks.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 11,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Chassis Rails, Subframe & Floor Pan",
+          "ar": "خطوط السكك الحديدية، والإطار الفرعي، وفلور بان"
+        },
+        "instruction": {
+          "en": "Inspect Chassis Rails, Subframe & Floor Pan and record the condition with evidence.",
+          "ar": "Inspect Chassis Rails, Subframe and Floor Pan and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Zero structural deformation; no frame straightening marks.",
+          "ar": "لا تشوهات هيكلية؛ ولا علامات لتصحيح الإطار."
+        }
+      },
+      "labelEn": "Chassis Rails, Subframe & Floor Pan",
+      "labelAr": "خطوط السكك الحديدية، والإطار الفرعي، وفلور بان",
+      "standardSpecEn": "Zero structural deformation; no frame straightening marks.",
+      "standardSpecAr": "لا تشوهات هيكلية؛ ولا علامات لتصحيح الإطار."
+    },
+    {
+      "id": "01a2310d-dcdc-7384-a0ef-afcaa720debf",
+      "stableCode": "BRK-PAD-01",
+      "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "categoryLabelEn": "Braking Systems & Tyres",
+      "categoryLabelAr": "نظم وصور الإبداع",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Brake Pad Thickness (All 4 Corners)",
+      "instruction": "Inspect Brake Pad Thickness (All 4 Corners) and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "MM",
+      "sensorTool": "Digital Vernier Brake Gauge",
+      "standardSpec": "Friction material above 3.0 mm (above 25% remaining).",
+      "safetyCritical": true,
+      "multiPoint": true,
+      "allowFreeTextNote": false,
+      "sortOrder": 12,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Brake Pad Thickness (All 4 Corners)",
+          "ar": "براك باد ثيكنيس (جميعها 4 كورنر)"
+        },
+        "instruction": {
+          "en": "Inspect Brake Pad Thickness (All 4 Corners) and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Friction material above 3.0 mm (above 25% remaining).",
+          "ar": "مواد التطهير فوق منطقة 3.0 mm (أكثر من 25 في المائة متبقية)."
+        }
+      },
+      "labelEn": "Brake Pad Thickness (All 4 Corners)",
+      "labelAr": "براك باد ثيكنيس (جميعها 4 كورنر)",
+      "standardSpecEn": "Friction material above 3.0 mm (above 25% remaining).",
+      "standardSpecAr": "مواد التطهير فوق منطقة 3.0 mm (أكثر من 25 في المائة متبقية)."
+    },
+    {
+      "id": "01a2310d-dcef-7a08-90e7-cf5e38385c95",
+      "stableCode": "BRK-ROT-01",
+      "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "categoryLabelEn": "Braking Systems & Tyres",
+      "categoryLabelAr": "نظم وصور الإبداع",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Brake Disc Rotors & Runout",
+      "instruction": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "MM",
+      "sensorTool": "Micrometer & Dial Indicator",
+      "standardSpec": "Above minimum thickness; lateral runout below 0.05 mm.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 13,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Brake Disc Rotors & Runout",
+          "ar": "مشغلو المكابح والمهربون"
+        },
+        "instruction": {
+          "en": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+          "ar": "تحقق من رواسب (براك) و(رونت) وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Above minimum thickness; lateral runout below 0.05 mm.",
+          "ar": "Above minimum fishness; lateral runout below 0.05 mm."
+        }
+      },
+      "labelEn": "Brake Disc Rotors & Runout",
+      "labelAr": "مشغلو المكابح والمهربون",
+      "standardSpecEn": "Above minimum thickness; lateral runout below 0.05 mm.",
+      "standardSpecAr": "Above minimum fishness; lateral runout below 0.05 mm."
+    },
+    {
+      "id": "01a2310d-dcf9-7ac9-82f1-862474d8cb10",
+      "stableCode": "BRK-HYD-01",
+      "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "categoryLabelEn": "Braking Systems & Tyres",
+      "categoryLabelAr": "نظم وصور الإبداع",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Brake Fluid Moisture & Hydraulic Lines",
+      "instruction": "Inspect Brake Fluid Moisture & Hydraulic Lines and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "PERCENT",
+      "sensorTool": "Digital Moisture Pen",
+      "standardSpec": "Fluid moisture below 2.0%; steel lines free of rust.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 14,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Brake Fluid Moisture & Hydraulic Lines",
+          "ar": "رطوبة فلويد والخطوط الهيدروليكية"
+        },
+        "instruction": {
+          "en": "Inspect Brake Fluid Moisture & Hydraulic Lines and record the condition with evidence.",
+          "ar": "فتفتّش (براك فلويد) والخطوط الهيدروليكية وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Fluid moisture below 2.0%; steel lines free of rust.",
+          "ar": "الرطوبة السائلة أقل من 2 في المائة؛ خطوط الصلب خالية من الصدأ."
+        }
+      },
+      "labelEn": "Brake Fluid Moisture & Hydraulic Lines",
+      "labelAr": "رطوبة فلويد والخطوط الهيدروليكية",
+      "standardSpecEn": "Fluid moisture below 2.0%; steel lines free of rust.",
+      "standardSpecAr": "الرطوبة السائلة أقل من 2 في المائة؛ خطوط الصلب خالية من الصدأ."
+    },
+    {
+      "id": "01a2310d-dd04-7710-8473-883fede23dc0",
+      "stableCode": "TYRE-SET-01",
+      "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "categoryLabelEn": "Braking Systems & Tyres",
+      "categoryLabelAr": "نظم وصور الإبداع",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Tyre Tread Depth (FL, FR, RL, RR)",
+      "instruction": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "MM",
+      "sensorTool": "Digital Tread Depth Gauge",
+      "standardSpec": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm.",
+      "safetyCritical": true,
+      "multiPoint": true,
+      "allowFreeTextNote": false,
+      "sortOrder": 15,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Tyre Tread Depth (FL, FR, RL, RR)"
+        },
+        "instruction": {
+          "en": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm."
+        }
+      },
+      "labelEn": "Tyre Tread Depth (FL, FR, RL, RR)",
+      "labelAr": "Tyre Tread Depth (FL, FR, RL, RR)",
+      "standardSpecEn": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm.",
+      "standardSpecAr": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm."
+    },
+    {
+      "id": "01a2310d-dd12-7d09-8d1e-4764ed232640",
+      "stableCode": "TYRE-CND-01",
+      "categoryId": "01a2310d-dc51-7651-9bd8-f2b3ba537665",
+      "categoryLabelEn": "Braking Systems & Tyres",
+      "categoryLabelAr": "نظم وصور الإبداع",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Tyre Age (DOT), Sidewall & Structural Integrity",
+      "instruction": "Inspect Tyre Age (DOT), Sidewall & Structural Integrity and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Visual DOT Inspection",
+      "standardSpec": "Age below 5 years (GCC strict below 2 years); zero sidewall bulges.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "maxTyreAgeYears": 2,
+      "allowFreeTextNote": false,
+      "sortOrder": 16,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Tyre Age (DOT), Sidewall & Structural Integrity",
+          "ar": "تاير إيج (DOT) وسيدوال ونزاهة الهياكل الأساسية"
+        },
+        "instruction": {
+          "en": "Inspect Tyre Age (DOT), Sidewall & Structural Integrity and record the condition with evidence.",
+          "ar": "Inspect Tyre Age (DOT), Sidewall and Structural Integrity and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Age below 5 years (GCC strict below 2 years); zero sidewall bulges."
+        }
+      },
+      "labelEn": "Tyre Age (DOT), Sidewall & Structural Integrity",
+      "labelAr": "تاير إيج (DOT) وسيدوال ونزاهة الهياكل الأساسية",
+      "standardSpecEn": "Age below 5 years (GCC strict below 2 years); zero sidewall bulges.",
+      "standardSpecAr": "Age below 5 years (GCC strict below 2 years); zero sidewall bulges."
+    },
+    {
+      "id": "01a2310d-dd19-7a8c-a007-81b93687353f",
+      "stableCode": "ELE-BAT-01",
+      "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+      "categoryLabelEn": "Electrical, Battery & Diagnostics",
+      "categoryLabelAr": "كهرباء وبطاريات وتشخيص",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Battery Health & CCA",
+      "instruction": "Inspect Battery Health & CCA and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "PERCENT",
+      "sensorTool": "Digital Conductance Analyzer",
+      "standardSpec": "State of health at least 80%; resting voltage at least 12.6 V.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 17,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Battery Health & CCA",
+          "ar": "Battery Health and CCA"
+        },
+        "instruction": {
+          "en": "Inspect Battery Health & CCA and record the condition with evidence.",
+          "ar": "فحص صحة البطاريات و CCA وتسجيل الحالة مع الأدلة."
+        },
+        "standardSpec": {
+          "en": "State of health at least 80%; resting voltage at least 12.6 V."
+        }
+      },
+      "labelEn": "Battery Health & CCA",
+      "labelAr": "Battery Health and CCA",
+      "standardSpecEn": "State of health at least 80%; resting voltage at least 12.6 V.",
+      "standardSpecAr": "State of health at least 80%; resting voltage at least 12.6 V."
+    },
+    {
+      "id": "01a2310d-dd23-7f0e-be4b-3cceb605bbae",
+      "stableCode": "ELE-ALT-01",
+      "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+      "categoryLabelEn": "Electrical, Battery & Diagnostics",
+      "categoryLabelAr": "كهرباء وبطاريات وتشخيص",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Alternator Charging Voltage & Diode Ripple",
+      "instruction": "Inspect Alternator Charging Voltage & Diode Ripple and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "V",
+      "sensorTool": "Digital Multimeter",
+      "standardSpec": "Idle charging 13.8-14.5 V; ripple below 0.5 V.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 18,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Alternator Charging Voltage & Diode Ripple",
+          "ar": "Alternator Charging Voltage and Diode Ripple"
+        },
+        "instruction": {
+          "en": "Inspect Alternator Charging Voltage & Diode Ripple and record the condition with evidence.",
+          "ar": "فتّش المُتدرّب (الفولتاج) و(ديود ريبل) وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Idle charging 13.8-14.5 V; ripple below 0.5 V."
+        }
+      },
+      "labelEn": "Alternator Charging Voltage & Diode Ripple",
+      "labelAr": "Alternator Charging Voltage and Diode Ripple",
+      "standardSpecEn": "Idle charging 13.8-14.5 V; ripple below 0.5 V.",
+      "standardSpecAr": "Idle charging 13.8-14.5 V; ripple below 0.5 V."
+    },
+    {
+      "id": "01a2310d-dd2f-7ad9-9204-2ec6ae4e0feb",
+      "stableCode": "OBD-SCN-01",
+      "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+      "categoryLabelEn": "Electrical, Battery & Diagnostics",
+      "categoryLabelAr": "كهرباء وبطاريات وتشخيص",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+      "instruction": "Inspect Diagnostic Trouble Codes (OBD-II Full Scan) and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Professional OBD-II Scanner",
+      "standardSpec": "Zero active or pending powertrain DTCs.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 19,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+          "ar": "مدونات الاضطرابات التشخيصية (OBD-II Full Scan)"
+        },
+        "instruction": {
+          "en": "Inspect Diagnostic Trouble Codes (OBD-II Full Scan) and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Zero active or pending powertrain DTCs.",
+          "ar": "صفر فعال أو معلق."
+        }
+      },
+      "labelEn": "Diagnostic Trouble Codes (OBD-II Full Scan)",
+      "labelAr": "مدونات الاضطرابات التشخيصية (OBD-II Full Scan)",
+      "standardSpecEn": "Zero active or pending powertrain DTCs.",
+      "standardSpecAr": "صفر فعال أو معلق."
+    },
+    {
+      "id": "01a2310d-dd37-7da4-b49e-cf7c38d8a0e5",
+      "stableCode": "ELE-LGT-01",
+      "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+      "categoryLabelEn": "Electrical, Battery & Diagnostics",
+      "categoryLabelAr": "كهرباء وبطاريات وتشخيص",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Exterior & Interior Lighting Systems",
+      "instruction": "Inspect Exterior & Interior Lighting Systems and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Visual & Lux Meter",
+      "standardSpec": "All lights function; correct beam aiming; clear lenses.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 20,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Exterior & Interior Lighting Systems",
+          "ar": "نظم الإضاءة الداخلية والخارجية"
+        },
+        "instruction": {
+          "en": "Inspect Exterior & Interior Lighting Systems and record the condition with evidence.",
+          "ar": "فحص أنظمة الإضاءة الداخلية والخارجية وتسجيل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "All lights function; correct beam aiming; clear lenses."
+        }
+      },
+      "labelEn": "Exterior & Interior Lighting Systems",
+      "labelAr": "نظم الإضاءة الداخلية والخارجية",
+      "standardSpecEn": "All lights function; correct beam aiming; clear lenses.",
+      "standardSpecAr": "All lights function; correct beam aiming; clear lenses."
+    },
+    {
+      "id": "01a2310d-dd3e-7588-809f-897b5bf3921d",
+      "stableCode": "ELE-INF-01",
+      "categoryId": "01a2310d-dc51-78d8-8d93-95104b64a42f",
+      "categoryLabelEn": "Electrical, Battery & Diagnostics",
+      "categoryLabelAr": "كهرباء وبطاريات وتشخيص",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Infotainment, Cameras, Radar & ADAS Sensors",
+      "instruction": "Inspect Infotainment, Cameras, Radar & ADAS Sensors and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Functional Testing",
+      "standardSpec": "360 camera active; parking sensors trigger; touchscreen responsive.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 21,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Infotainment, Cameras, Radar & ADAS Sensors",
+          "ar": "أجهزة الاستعلام والكاميرات والرادار والآداب"
+        },
+        "instruction": {
+          "en": "Inspect Infotainment, Cameras, Radar & ADAS Sensors and record the condition with evidence.",
+          "ar": "Inspect Infotainment, Cameras, Radar and ADAS Sensors and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "360 camera active; parking sensors trigger; touchscreen responsive.",
+          "ar": "360 آلة تصوير نشطة؛ وأجهزة استشعار مواقف السيارات؛ ومستجيبة لمسة."
+        }
+      },
+      "labelEn": "Infotainment, Cameras, Radar & ADAS Sensors",
+      "labelAr": "أجهزة الاستعلام والكاميرات والرادار والآداب",
+      "standardSpecEn": "360 camera active; parking sensors trigger; touchscreen responsive.",
+      "standardSpecAr": "360 آلة تصوير نشطة؛ وأجهزة استشعار مواقف السيارات؛ ومستجيبة لمسة."
+    },
+    {
+      "id": "01a2310d-dd46-7ded-b723-29407d54b078",
+      "stableCode": "BOD-PNT-01",
+      "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+      "categoryLabelEn": "Body, Glass & Interior",
+      "categoryLabelAr": "الجسد والغلاس والداخلية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Paint Thickness & Body Panel Integrity",
+      "instruction": "Inspect Paint Thickness & Body Panel Integrity and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "UM",
+      "sensorTool": "Coating Thickness Gauge",
+      "standardSpec": "Factory paint 90-150 um; uniform readings across panels.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 22,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Paint Thickness & Body Panel Integrity",
+          "ar": "درجة حرارة فريق النزاهة"
+        },
+        "instruction": {
+          "en": "Inspect Paint Thickness & Body Panel Integrity and record the condition with evidence.",
+          "ar": "Inspect Paint Thickness and Body Panel Integrity and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Factory paint 90-150 um; uniform readings across panels."
+        }
+      },
+      "labelEn": "Paint Thickness & Body Panel Integrity",
+      "labelAr": "درجة حرارة فريق النزاهة",
+      "standardSpecEn": "Factory paint 90-150 um; uniform readings across panels.",
+      "standardSpecAr": "Factory paint 90-150 um; uniform readings across panels."
+    },
+    {
+      "id": "01a2310d-dd50-70b9-8850-1f7f6bac75d6",
+      "stableCode": "BOD-GLS-01",
+      "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+      "categoryLabelEn": "Body, Glass & Interior",
+      "categoryLabelAr": "الجسد والغلاس والداخلية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Windshield, Windows & Mirror Glass",
+      "instruction": "Inspect Windshield, Windows & Mirror Glass and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Defroster Grid Tester",
+      "standardSpec": "Zero cracks in driver line of sight; OEM glass stamps match.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 23,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Windshield, Windows & Mirror Glass",
+          "ar": "Windshield, Windows and Mirror Glas"
+        },
+        "instruction": {
+          "en": "Inspect Windshield, Windows & Mirror Glass and record the condition with evidence.",
+          "ar": "تفحص (ويندشيلد) و (ويندوز) و (ميرور غلاس) و سجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Zero cracks in driver line of sight; OEM glass stamps match.",
+          "ar": "صفر من الشقوق في خط القيادة من البصر؛ الطوابع الزجاجية OEM تطابق."
+        }
+      },
+      "labelEn": "Windshield, Windows & Mirror Glass",
+      "labelAr": "Windshield, Windows and Mirror Glas",
+      "standardSpecEn": "Zero cracks in driver line of sight; OEM glass stamps match.",
+      "standardSpecAr": "صفر من الشقوق في خط القيادة من البصر؛ الطوابع الزجاجية OEM تطابق."
+    },
+    {
+      "id": "01a2310d-dd57-7dbd-b75a-ecdd7107dcc1",
+      "stableCode": "INT-AC-01",
+      "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+      "categoryLabelEn": "Body, Glass & Interior",
+      "categoryLabelAr": "الجسد والغلاس والداخلية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Air Conditioning & Climate Performance",
+      "instruction": "Inspect Air Conditioning & Climate Performance and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "DEG_C",
+      "sensorTool": "Digital Thermocouple",
+      "standardSpec": "Vent temperature at most 7 C after five minutes.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 24,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Air Conditioning & Climate Performance",
+          "ar": "تكييف الهواء وأداء المناخ"
+        },
+        "instruction": {
+          "en": "Inspect Air Conditioning & Climate Performance and record the condition with evidence.",
+          "ar": "Inspect Air Conditioning and Climate Performance and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Vent temperature at most 7 C after five minutes.",
+          "ar": "درجة حرارة في أكثر من 7 سي بعد خمس دقائق."
+        }
+      },
+      "labelEn": "Air Conditioning & Climate Performance",
+      "labelAr": "تكييف الهواء وأداء المناخ",
+      "standardSpecEn": "Vent temperature at most 7 C after five minutes.",
+      "standardSpecAr": "درجة حرارة في أكثر من 7 سي بعد خمس دقائق."
+    },
+    {
+      "id": "01a2310d-dd63-7b51-b817-da3c5af89e7e",
+      "stableCode": "INT-SFT-01",
+      "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+      "categoryLabelEn": "Body, Glass & Interior",
+      "categoryLabelAr": "الجسد والغلاس والداخلية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Seat Belts, Airbags & Restraint Systems",
+      "instruction": "Inspect Seat Belts, Airbags & Restraint Systems and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Belt Retraction Tester",
+      "standardSpec": "Belts lock on yank; pretensioners active; airbag covers uncut.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 25,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Seat Belts, Airbags & Restraint Systems",
+          "ar": "أحزمة الأمان وأكياس الهواء ونظم تقييد"
+        },
+        "instruction": {
+          "en": "Inspect Seat Belts, Airbags & Restraint Systems and record the condition with evidence.",
+          "ar": "Inspect Seat Belts, Airbags and Restraint Systems and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Belts lock on yank; pretensioners active; airbag covers uncut.",
+          "ar": "الحزام يغلق على يانك؛ المفترسون النشطون؛ حقائب الهواء تغطي دون توقف."
+        }
+      },
+      "labelEn": "Seat Belts, Airbags & Restraint Systems",
+      "labelAr": "أحزمة الأمان وأكياس الهواء ونظم تقييد",
+      "standardSpecEn": "Belts lock on yank; pretensioners active; airbag covers uncut.",
+      "standardSpecAr": "الحزام يغلق على يانك؛ المفترسون النشطون؛ حقائب الهواء تغطي دون توقف."
+    },
+    {
+      "id": "01a2310d-dd6b-7640-9e1d-5cfe5eb6d650",
+      "stableCode": "INT-ROF-01",
+      "categoryId": "01a2310d-dc52-7f74-aa3a-3e2e11e93c64",
+      "categoryLabelEn": "Body, Glass & Interior",
+      "categoryLabelAr": "الجسد والغلاس والداخلية",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Sunroof, Weatherstripping & Cabin Seals",
+      "instruction": "Inspect Sunroof, Weatherstripping & Cabin Seals and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Water Spray Test",
+      "standardSpec": "Seals supple; drains unclogged; sunroof glides smoothly.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 26,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Sunroof, Weatherstripping & Cabin Seals",
+          "ar": "Sunroof, Weatherstripping and Cabin Seals"
+        },
+        "instruction": {
+          "en": "Inspect Sunroof, Weatherstripping & Cabin Seals and record the condition with evidence.",
+          "ar": "فحص (سونروف) و (ويذرس) و (كابين سيلز) و سجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Seals supple; drains unclogged; sunroof glides smoothly.",
+          "ar": "أزرق البحر؛ الصرف غير مُسجَّل؛ شروق الأنهار الجليدية بسلاسة."
+        }
+      },
+      "labelEn": "Sunroof, Weatherstripping & Cabin Seals",
+      "labelAr": "Sunroof, Weatherstripping and Cabin Seals",
+      "standardSpecEn": "Seals supple; drains unclogged; sunroof glides smoothly.",
+      "standardSpecAr": "أزرق البحر؛ الصرف غير مُسجَّل؛ شروق الأنهار الجليدية بسلاسة."
+    },
+    {
+      "id": "01a2310d-dd73-7b62-8f28-3c97085d2112",
+      "stableCode": "ROA-STR-01",
+      "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+      "categoryLabelEn": "Road Test & Dynamic Performance",
+      "categoryLabelAr": "اختبار الطرق والأداء الديناميكي",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Cold Start, Cranking & Idle Smoothness",
+      "instruction": "Inspect Cold Start, Cranking & Idle Smoothness and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "RPM",
+      "sensorTool": "Engine RPM Log",
+      "standardSpec": "Quick start; smooth idle 650-750 RPM; no smoke.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 27,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Cold Start, Cranking & Idle Smoothness",
+          "ar": "\"البداية الباردة، (كينغ) و(إيدل)\""
+        },
+        "instruction": {
+          "en": "Inspect Cold Start, Cranking & Idle Smoothness and record the condition with evidence.",
+          "ar": "ابحثوا عن \"البداية الباردة\" و \"كريج\" و \"إيدل سموثنس\" و سجلوا الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Quick start; smooth idle 650-750 RPM; no smoke.",
+          "ar": "البداية السريعة؛ العجلة السلسة 650-750 RPM؛ لا دخان."
+        }
+      },
+      "labelEn": "Cold Start, Cranking & Idle Smoothness",
+      "labelAr": "\"البداية الباردة، (كينغ) و(إيدل)\"",
+      "standardSpecEn": "Quick start; smooth idle 650-750 RPM; no smoke.",
+      "standardSpecAr": "البداية السريعة؛ العجلة السلسة 650-750 RPM؛ لا دخان."
+    },
+    {
+      "id": "01a2310d-dd7d-7712-bc54-e89eff6e3a40",
+      "stableCode": "ROA-TRN-01",
+      "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+      "categoryLabelEn": "Road Test & Dynamic Performance",
+      "categoryLabelAr": "اختبار الطرق والأداء الديناميكي",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Transmission Shift Quality & Clutch Engagement",
+      "instruction": "Inspect Transmission Shift Quality & Clutch Engagement and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Road Acceleration Test",
+      "standardSpec": "Smooth upshifts and downshifts; no flare; instant torque.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 28,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Transmission Shift Quality & Clutch Engagement",
+          "ar": "Transmission Shift Quality and Clutch Engagement"
+        },
+        "instruction": {
+          "en": "Inspect Transmission Shift Quality & Clutch Engagement and record the condition with evidence.",
+          "ar": "Inspect Transmission Shift Quality and Clutch Engagement and record the condition with evidence."
+        },
+        "standardSpec": {
+          "en": "Smooth upshifts and downshifts; no flare; instant torque.",
+          "ar": "شغّل الشظايا والسرقات؛ لا شعلة؛ تمزق فوري."
+        }
+      },
+      "labelEn": "Transmission Shift Quality & Clutch Engagement",
+      "labelAr": "Transmission Shift Quality and Clutch Engagement",
+      "standardSpecEn": "Smooth upshifts and downshifts; no flare; instant torque.",
+      "standardSpecAr": "شغّل الشظايا والسرقات؛ لا شعلة؛ تمزق فوري."
+    },
+    {
+      "id": "01a2310d-dd85-7680-a047-a3f1985e4a51",
+      "stableCode": "ROA-ALN-01",
+      "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+      "categoryLabelEn": "Road Test & Dynamic Performance",
+      "categoryLabelAr": "اختبار الطرق والأداء الديناميكي",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Steering Centering, Tracking & Drift",
+      "instruction": "Inspect Steering Centering, Tracking & Drift and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Road Test at 80 km/h",
+      "standardSpec": "Tracks straight for 100 m; steering wheel level.",
+      "safetyCritical": false,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 29,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Steering Centering, Tracking & Drift",
+          "ar": "مركز التوجيه والتتبع والحفر"
+        },
+        "instruction": {
+          "en": "Inspect Steering Centering, Tracking & Drift and record the condition with evidence.",
+          "ar": "فحص مركز التوجيه وتتبعه وحفره وتسجيل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Tracks straight for 100 m; steering wheel level.",
+          "ar": "المسارات مباشرة إلى 100 متر؛ مستوى العجلات المتحركة."
+        }
+      },
+      "labelEn": "Steering Centering, Tracking & Drift",
+      "labelAr": "مركز التوجيه والتتبع والحفر",
+      "standardSpecEn": "Tracks straight for 100 m; steering wheel level.",
+      "standardSpecAr": "المسارات مباشرة إلى 100 متر؛ مستوى العجلات المتحركة."
+    },
+    {
+      "id": "01a2310d-dd8e-712b-85aa-9a05a3380f5e",
+      "stableCode": "ROA-BRK-01",
+      "categoryId": "01a2310d-dc53-7701-b093-87da9bdc2b8b",
+      "categoryLabelEn": "Road Test & Dynamic Performance",
+      "categoryLabelAr": "اختبار الطرق والأداء الديناميكي",
+      "status": "PUBLISHED",
+      "currentVersion": 1,
+      "label": "Dynamic Emergency Braking & ABS Cycling",
+      "instruction": "Inspect Dynamic Emergency Braking & ABS Cycling and record the condition with evidence.",
+      "sampleData": false,
+      "updatedAt": "",
+      "measurementUnit": "",
+      "sensorTool": "Deceleration Test at 60 km/h",
+      "standardSpec": "Straight-line stop; no pedal pulsation; ABS pulses.",
+      "safetyCritical": true,
+      "multiPoint": false,
+      "allowFreeTextNote": false,
+      "sortOrder": 30,
+      "guideImageId": "",
+      "translations": {
+        "label": {
+          "en": "Dynamic Emergency Braking & ABS Cycling",
+          "ar": "Dynamic Emergency Braking and ABS Cycling"
+        },
+        "instruction": {
+          "en": "Inspect Dynamic Emergency Braking & ABS Cycling and record the condition with evidence.",
+          "ar": "فتفتّش الإدخال في حالات الطوارئ الديناميكية و Cycling وسجل الحالة بالأدلة."
+        },
+        "standardSpec": {
+          "en": "Straight-line stop; no pedal pulsation; ABS pulses.",
+          "ar": "توقف على خط مستقيم، لا تلويث بدائية، نبضات بيسبول."
+        }
+      },
+      "labelEn": "Dynamic Emergency Braking & ABS Cycling",
+      "labelAr": "Dynamic Emergency Braking and ABS Cycling",
+      "standardSpecEn": "Straight-line stop; no pedal pulsation; ABS pulses.",
+      "standardSpecAr": "توقف على خط مستقيم، لا تلويث بدائية، نبضات بيسبول."
+    }
+  ]
+}

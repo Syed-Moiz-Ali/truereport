@@ -1,0 +1,116 @@
+{
+  "status": 200,
+  "body": {
+    "reportId": "01a26ba3-3bc3-72cb-ad5b-d279542b45e9",
+    "jobId": "01a26ba0-1273-731f-8e43-3de22b6109d4",
+    "reportNumber": "JOB-4BE94E43",
+    "version": 1,
+    "generationStatus": "READY",
+    "attempts": 0,
+    "reportReady": true,
+    "pdfReady": true,
+    "pdfDownloadEnabled": true,
+    "linkState": "ACTIVE",
+    "consentState": "GRANTED",
+    "finalizedAt": "2026-12-12T19:03:09.270489Z",
+    "snapshotHash": "40bc5f59d6ae9d7ee7eb9ed454ee1f4253e75de6435990f36dd10846a7f706f8",
+    "activeLinkCount": 1,
+    "content": {
+      "reportNumber": "JOB-4BE94E43",
+      "reportVersion": 1,
+      "finalizedAt": "2026-12-12T19:03:09.4907678Z",
+      "publishedAt": "",
+      "vehicle": {
+        "make": "Toyota",
+        "model": "Land Cruiser",
+        "year": 2024,
+        "vinMasked": "****4352",
+        "odometerValue": 12345,
+        "odometerUnit": "KM",
+        "vehicleType": "CAR",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL"
+      },
+      "inspection": {
+        "scope": "FULL",
+        "templateVersionNo": 1,
+        "dateTime": "2026-12-12T19:03:09.270489Z"
+      },
+      "workshop": {
+        "name": "Workshop A"
+      },
+      "technician": {
+        "displayName": "E2E Tech"
+      },
+      "customerName": "E2E-Customer***",
+      "coverage": {
+        "total": 1,
+        "applicable": 1,
+        "completed": 1,
+        "notApplicable": 0,
+        "notChecked": 0,
+        "couldNotVerify": 0
+      },
+      "summary": {
+        "findingsCount": 0,
+        "safetyCriticalCount": 0,
+        "passedCount": 1,
+        "coveragePercent": 100.0
+      },
+      "score": 100,
+      "gradeCode": "A",
+      "safetyCapApplied": false,
+      "keyFindings": [],
+      "categories": [
+        {
+          "labelEn": "E2E-Category",
+          "label": "E2E-Category",
+          "items": [
+            {
+              "stableCode": "E2E-ITEM-01",
+              "labelEn": "E2E-Item Alpha",
+              "labelAr": "E2E-Item Alpha AR",
+              "instructionEn": "Inspect the E2E item and record condition with evidence.",
+              "instructionAr": "Inspect the E2E item AR",
+              "label": "E2E-Item Alpha",
+              "instruction": "Inspect the E2E item and record condition with evidence.",
+              "standardSpec": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+              "resultCode": "NO_ISSUE_OBSERVED",
+              "note": "E2E updated to pass 12mm",
+              "noteLanguage": "en",
+              "reasonCode": "",
+              "reasonText": "",
+              "evidenceIds": [
+                "01a26ba2-158d-77b1-ac61-1675bf87c167",
+                "01a26ba2-1647-7c35-9762-650b456178eb",
+                "01a26ba2-1683-7f75-bd71-aebcdb23357a",
+                "01a26ba2-e523-74b4-bb87-38d5d1075eeb"
+              ],
+              "measurements": [
+                {
+                  "fieldCode": "MEASUREMENT",
+                  "valueIndex": "0",
+                  "numericValue": 12.0,
+                  "unitCode": "MM",
+                  "resultCode": "NO_ISSUE_OBSERVED",
+                  "score": 100
+                }
+              ],
+              "score": 100,
+              "generatedNote": ""
+            }
+          ]
+        }
+      ],
+      "notChecked": [],
+      "limitations": [
+        "Visual inspection only; components were not dismantled.",
+        "Road testing, diagnostics and fluid analysis are limited to the recorded scope.",
+        "Hidden, intermittent or future faults may not be visible at the time of inspection.",
+        "Coverage is not a condition score and a clean result does not mean the vehicle is perfect."
+      ],
+      "disclaimer": "This is a visual, non-invasive inspection. Components were not dismantled. Hidden faults may remain. This report is not a warranty, official certificate or independent approval, and reflects the vehicle only at the time and within the scope of the inspection.",
+      "language": "en"
+    }
+  }
+}

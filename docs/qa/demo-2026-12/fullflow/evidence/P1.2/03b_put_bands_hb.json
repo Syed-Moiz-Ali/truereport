@@ -1,0 +1,41 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "fieldCode": "MEASUREMENT",
+      "unitCode": "MM",
+      "direction": "HIGHER_IS_BETTER",
+      "minValue": 0.0,
+      "maxValue": 20.0,
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "defaultScore": 100,
+      "label": "E2E Within 0-20 mm",
+      "sortOrder": 1,
+      "translations": {
+        "label": {
+          "en": "E2E Within 0-20 mm"
+        }
+      },
+      "labelEn": "E2E Within 0-20 mm",
+      "labelAr": "E2E Within 0-20 mm"
+    },
+    {
+      "fieldCode": "MEASUREMENT",
+      "unitCode": "MM",
+      "direction": "HIGHER_IS_BETTER",
+      "minValue": 20.001,
+      "maxValue": 999.0,
+      "resultCode": "DEFECT_FOUND",
+      "defaultScore": 0,
+      "label": "E2E Above 20 mm",
+      "sortOrder": 2,
+      "translations": {
+        "label": {
+          "en": "E2E Above 20 mm"
+        }
+      },
+      "labelEn": "E2E Above 20 mm",
+      "labelAr": "E2E Above 20 mm"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/workshop/jobs",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/job_validation_failed",
+    "code": "JOB_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "96c59b80-77d7-4607-b1c6-2400695f23a8",
+    "errors": [
+      {
+        "field": "transmission",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "fuelType",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "transmission",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      },
+      {
+        "field": "fuelType",
+        "code": "REQUIRED",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ]
+  }
+}

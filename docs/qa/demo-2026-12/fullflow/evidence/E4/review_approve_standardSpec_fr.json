@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "ITEM",
+    "entityId": "01a26b9b-da08-79ac-a113-91edbdd88187",
+    "field": "standardSpec",
+    "lang": "fr",
+    "body": "E2E standard FR: 0-20 mm passe; plus de 20 mm = defaut.",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceText": "E2E standard: measurement 0-20 mm passes; above 20 mm is a defect.",
+    "safetyCritical": true
+  }
+}

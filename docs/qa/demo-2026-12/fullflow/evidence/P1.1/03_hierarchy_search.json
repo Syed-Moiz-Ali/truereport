@@ -1,0 +1,30 @@
+{
+  "status": 200,
+  "body": {
+    "workshops": [
+      {
+        "id": "01a26b99-dc00-7845-85c8-0cbd35eea231",
+        "name": "E2E-Workshop",
+        "branchName": "E2E Branch",
+        "status": "ACTIVE",
+        "contactEmail": "e2e-workshop@truereport.test",
+        "memberCount": 1,
+        "admins": [
+          {
+            "userId": "01a26b99-dc8b-7867-b356-4546ff4cc863",
+            "displayName": "E2E Admin",
+            "email": "e2e.admin@truereport.test",
+            "emailMasked": "e***@truereport.test",
+            "role": "WORKSHOP_ADMIN",
+            "status": "ACTIVE",
+            "workshopId": "01a26b99-dc00-7845-85c8-0cbd35eea231",
+            "primary": true
+          }
+        ],
+        "technicians": []
+      }
+    ],
+    "totalWorkshops": 1,
+    "totalAccounts": 1
+  }
+}

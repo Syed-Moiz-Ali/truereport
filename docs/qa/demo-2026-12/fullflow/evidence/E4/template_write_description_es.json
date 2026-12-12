@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "body": {
+    "entityType": "TEMPLATE",
+    "entityId": "01a26b9d-3ac4-7324-bd76-3dc626f870b4",
+    "field": "description",
+    "lang": "es",
+    "body": "E2E template ES",
+    "origin": "AUTHORED",
+    "status": "REVIEWED",
+    "sourceLang": "en",
+    "sourceHash": "420ee4c6be9d42cb2f00497f095493adad8ce39e573486bd44186da76644f0b9"
+  }
+}

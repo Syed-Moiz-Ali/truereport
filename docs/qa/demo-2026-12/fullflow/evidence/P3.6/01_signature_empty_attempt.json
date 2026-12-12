@@ -1,0 +1,30 @@
+{
+  "status": 422,
+  "body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a26ba0-1273-731f-8e43-3de22b6109d4/signature",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/signature_invalid",
+    "code": "SIGNATURE_INVALID",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "278e57ce-5059-4057-a2ee-bc3fc9c78cf0",
+    "errors": [
+      {
+        "field": "signatureBase64",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "signatureBase64",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ]
+  }
+}

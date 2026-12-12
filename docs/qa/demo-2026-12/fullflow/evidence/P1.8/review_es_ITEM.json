@@ -1,0 +1,89 @@
+{
+  "status": 200,
+  "body": [
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "standardSpec",
+      "lang": "es",
+      "body": "Nivel de aceite entre MIN/MAX; amber/brown colour; viscosidad normal.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269ee-6fae-7f89-885f-e512d2c4743d",
+      "field": "instruction",
+      "lang": "es",
+      "body": "Inspeccione condición y nivel del aceite del motor y registre la condición con evidencia.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Engine Oil Condition & Level and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "instruction",
+      "lang": "es",
+      "body": "Inspect Tyre Tread Depth (FL, FR, RL, RR) y registrar la condición con evidencia.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Tyre Tread Depth (FL, FR, RL, RR) and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f3-332b-72d8-ab65-61760e4bbb30",
+      "field": "standardSpec",
+      "lang": "es",
+      "body": "Mínimo legal por encima de 1.6 mm; reemplazo recomendado por debajo de 3.0 mm.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Legal minimum above 1.6 mm; recommended replacement below 3.0 mm.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a269f5-def8-7cf5-b771-bd36e4263d3c",
+      "field": "instruction",
+      "lang": "es",
+      "body": "Revise el elemento QA y registre la condición.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Check the QA item and record the condition.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "instruction",
+      "lang": "es",
+      "body": "Inspeccione Rotors y Runout Brake Disc y registre la condición con evidencia.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Inspect Brake Disc Rotors & Runout and record the condition with evidence.",
+      "safetyCritical": true
+    },
+    {
+      "entityType": "ITEM",
+      "entityId": "01a26a3c-c776-7140-8734-f96bbd2cbf60",
+      "field": "standardSpec",
+      "lang": "es",
+      "body": "Sobre el espesor mínimo; correa lateral por debajo de 0.05 mm.",
+      "origin": "MACHINE",
+      "status": "PENDING_REVIEW",
+      "provider": "libretranslate",
+      "sourceText": "Above minimum thickness; lateral runout below 0.05 mm.",
+      "safetyCritical": true
+    }
+  ]
+}
