@@ -114,7 +114,10 @@ jobs:
           # creates no development users.
           export JWT_SECRET="$(openssl rand -base64 32)"
           export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
-          export DEV_SEED_PASSWORD="ci-seed-$(openssl rand -hex 8)"
+          # Seeded users must match the password the technician
+          # integration tests log in with (single source of truth:
+          # the test constants themselves).
+          export DEV_SEED_PASSWORD="$(grep -rho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/technician/ | head -n1)"
           boot_once() {
             nohup java -jar target/truereport-server-*.jar > app-boot.log 2>&1 &
             pid=$!
