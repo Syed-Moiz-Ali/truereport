@@ -138,9 +138,9 @@ class MeasurementUnitPicker extends ConsumerWidget {
         ),
         if (isLegacy) ...[
           const SizedBox(height: 6),
-          const PtPill(
-            key: Key('item-legacy-unit-warning'),
-            label: 'Legacy unit â€” pick from the list',
+          PtPill(
+            key: const Key('item-legacy-unit-warning'),
+            label: strings(PlatformAdminKeys.legacyUnitPickFromList),
             tone: PtTone.warning,
           ),
         ],
@@ -249,9 +249,9 @@ class EquipmentToolPicker extends ConsumerWidget {
         ),
         if (isLegacy) ...[
           const SizedBox(height: 6),
-          const PtPill(
-            key: Key('item-legacy-tool-warning'),
-            label: 'Legacy tool â€” pick from the list',
+          PtPill(
+            key: const Key('item-legacy-tool-warning'),
+            label: strings(PlatformAdminKeys.legacyToolPickFromList),
             tone: PtTone.warning,
           ),
         ],
@@ -292,12 +292,14 @@ class _EquipmentPickerSheetState extends State<_EquipmentPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final type = context.ptType;
-    final filtered = widget.catalog.where((item) {
-      if (_query.isEmpty) return true;
-      final q = _query.toLowerCase();
-      return item.displayLabel.toLowerCase().contains(q) ||
-          item.code.toLowerCase().contains(q);
-    }).toList(growable: false);
+    final filtered = widget.catalog
+        .where((item) {
+          if (_query.isEmpty) return true;
+          final q = _query.toLowerCase();
+          return item.displayLabel.toLowerCase().contains(q) ||
+              item.code.toLowerCase().contains(q);
+        })
+        .toList(growable: false);
 
     return PtSheet(
       key: const Key('item-tool-picker-sheet'),
@@ -320,40 +322,44 @@ class _EquipmentPickerSheetState extends State<_EquipmentPickerSheet> {
                 type: MaterialType.transparency,
                 child: ListView(
                   shrinkWrap: true,
-                children: [
-                  ListTile(
-                    key: const Key('item-tool-none'),
-                    title: Text(widget.noneLabel, style: type.body),
-                    trailing: widget.current.isEmpty
-                        ? const Icon(Icons.check_rounded, color: PtPalette.accent)
-                        : null,
-                    onTap: () => Navigator.of(context).pop(''),
-                  ),
-                  for (final item in filtered)
+                  children: [
                     ListTile(
-                      key: Key('item-tool-option-${item.code}'),
-                      title: Text(item.displayLabel, style: type.body),
-                      subtitle: Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(item.code, style: type.micro),
-                      ),
-                      trailing: item.displayLabel.toLowerCase() ==
-                              widget.current.toLowerCase()
+                      key: const Key('item-tool-none'),
+                      title: Text(widget.noneLabel, style: type.body),
+                      trailing: widget.current.isEmpty
                           ? const Icon(
                               Icons.check_rounded,
                               color: PtPalette.accent,
                             )
                           : null,
-                      onTap: () =>
-                        Navigator.of(context).pop(item.displayLabel),
-                  ),
-                ],
+                      onTap: () => Navigator.of(context).pop(''),
+                    ),
+                    for (final item in filtered)
+                      ListTile(
+                        key: Key('item-tool-option-${item.code}'),
+                        title: Text(item.displayLabel, style: type.body),
+                        subtitle: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(item.code, style: type.micro),
+                        ),
+                        trailing:
+                            item.displayLabel.toLowerCase() ==
+                                widget.current.toLowerCase()
+                            ? const Icon(
+                                Icons.check_rounded,
+                                color: PtPalette.accent,
+                              )
+                            : null,
+                        onTap: () =>
+                            Navigator.of(context).pop(item.displayLabel),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
   }
 }

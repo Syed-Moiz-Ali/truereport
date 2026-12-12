@@ -1375,5 +1375,9 @@
   "checklistColCategory": "Category",
   "checklistColVersion": "Version",
   "checklistColUnitTool": "Unit / tool",
-  "checklistColSafety": "Safety"
+  "checklistColSafety": "Safety",
+  "shortcut.ctrlK": "Ctrl K",
+  "legacyStandard": "Legacy standard",
+  "legacyUnitPickFromList": "Legacy unit — pick from the list",
+  "legacyToolPickFromList": "Legacy tool — pick from the list"
 }

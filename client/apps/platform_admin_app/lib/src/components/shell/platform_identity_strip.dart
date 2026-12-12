@@ -342,6 +342,7 @@ class _Keycap extends StatelessWidget {
     final apple =
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.iOS;
+    final strings = UiStrings.of(context);
     return IgnorePointer(
       child: Container(
         height: 20,
@@ -353,7 +354,7 @@ class _Keycap extends StatelessWidget {
         ),
         child: Center(
           child: Text(
-            apple ? 'âŒ˜K' : 'Ctrl K',
+            apple ? '⌘K' : strings(PlatformAdminKeys.shortcutCtrlK),
             style: PtTheme.font(
               9.5,
               lineHeight: 12,

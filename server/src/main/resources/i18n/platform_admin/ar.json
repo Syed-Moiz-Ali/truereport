@@ -1369,5 +1369,9 @@
   "checklistColCategory": "الفئة",
   "checklistColVersion": "الإصدار",
   "checklistColUnitTool": "الوحدة / الأداة",
-  "checklistColSafety": "السلامة"
+  "checklistColSafety": "السلامة",
+  "shortcut.ctrlK": "Ctrl K",
+  "legacyStandard": "المعيار القديم",
+  "legacyUnitPickFromList": "وحدة قديمة — اختر من القائمة",
+  "legacyToolPickFromList": "أداة قديمة — اختر من القائمة"
 }

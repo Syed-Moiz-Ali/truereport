@@ -393,20 +393,28 @@ class ApiClient {
     // is dead. Without this, the app stayed on a protected screen and issued
     // the same 401 request forever instead of returning to sign-in.
     if (request.extra[_retryFlag] == true) {
-      _authLog('retried ${request.path} still 401; signing out');
+      _authLog(
+        'retried ${request.path} still 401; signing out', // gate-allow: literal - debug auth trace, not user-visible copy.
+      );
       _expireSession();
       handler.next(error);
       return;
     }
-    _authLog('401 on ${request.path}; trying the refresh token');
+    _authLog(
+      '401 on ${request.path}; trying the refresh token', // gate-allow: literal - debug auth trace, not user-visible copy.
+    );
     final token = await _refreshOnce();
     if (token == null || token.isEmpty) {
-      _authLog('refresh failed or unavailable; signing out');
+      _authLog(
+        'refresh failed or unavailable; signing out', // gate-allow: literal - debug auth trace, not user-visible copy.
+      );
       _expireSession();
       handler.next(error);
       return;
     }
-    _authLog('refresh ok; retrying ${request.path}');
+    _authLog(
+      'refresh ok; retrying ${request.path}', // gate-allow: literal - debug auth trace, not user-visible copy.
+    );
     accessToken = token;
     request.extra[_retryFlag] = true;
     request.headers['Authorization'] = 'Bearer $token';
@@ -415,7 +423,9 @@ class ApiClient {
       handler.resolve(response);
     } on DioException catch (retryError) {
       if (retryError.response?.statusCode == 401) {
-        _authLog('retried ${request.path} still 401; signing out');
+        _authLog(
+          'retried ${request.path} still 401; signing out', // gate-allow: literal - debug auth trace, not user-visible copy.
+        );
         _expireSession();
       }
       handler.next(retryError);
@@ -449,7 +459,9 @@ class ApiClient {
     if (existing != null) return existing;
     final refresher = tokenRefresher;
     if (refresher == null) {
-      _authLog('no token refresher registered');
+      _authLog(
+        'no token refresher registered', // gate-allow: literal - debug auth trace, not user-visible copy.
+      );
       return Future<String?>.value();
     }
     final Future<String?> future;
@@ -462,12 +474,14 @@ class ApiClient {
           .then<String?>(
             (value) => value,
             onError: (Object error) {
-              _authLog('refresh threw: $error');
+              _authLog('refresh threw: $error'); // gate-allow: literal - debug auth trace, not user-visible copy.
               return null;
             },
           );
     } on Object catch (error) {
-      _authLog('refresh could not start: $error');
+      _authLog(
+        'refresh could not start: $error', // gate-allow: literal - debug auth trace, not user-visible copy.
+      );
       return Future<String?>.value();
     }
     _refreshInFlight = future;

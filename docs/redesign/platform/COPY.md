@@ -419,3 +419,7 @@
 | `state.loading` | `Loading` | `جارٍ التحميل` | `Cargando` | `Chargement` |
 | `technicianBayJobsCountMany` | `{count} jobs` | `{count} مهام` | `{count} trabajos` | `{count} travaux` |
 | `technicianBayJobsCountOne` | `1 job` | `مهمة واحدة` | `1 trabajo` | `1 travail` |
+| `shortcut.ctrlK` | `Ctrl K` | `Ctrl K` | `Ctrl K` | `Ctrl K` |
+| `legacyStandard` | `Legacy standard` | `المعيار القديم` | `Estándar heredado` | `Standard hérité` |
+| `legacyUnitPickFromList` | `Legacy unit — pick from the list` | `وحدة قديمة — اختر من القائمة` | `Unidad heredada — seleccione de la lista` | `Unité héritée — choisissez dans la liste` |
+| `legacyToolPickFromList` | `Legacy tool — pick from the list` | `أداة قديمة — اختر من القائمة` | `Herramienta heredada — seleccione de la lista` | `Outil hérité — choisissez dans la liste` |

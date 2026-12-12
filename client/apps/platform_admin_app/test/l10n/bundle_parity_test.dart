@@ -140,6 +140,7 @@ const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
     'label.direction.ltr',
     'label.direction.rtl',
     'login.emailHint',
+    'shortcut.ctrlK',
   },
   'es': <String>{
     'activity.role.platformAdmin',
@@ -166,6 +167,7 @@ const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
     'taxonomy.no',
     'translationReviewOriginManual',
     'audit.reason.legal',
+    'shortcut.ctrlK',
   },
   'fr': <String>{
     'activity.reason.expansion',
@@ -194,6 +196,7 @@ const Map<String, Set<String>> _identicalByDesignByLang = <String, Set<String>>{
     'review.field.description',
     'review.field.note',
     'audit.reason.expansion',
+    'shortcut.ctrlK',
   },
 };
 

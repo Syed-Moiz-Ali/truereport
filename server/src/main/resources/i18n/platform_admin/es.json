@@ -1360,5 +1360,9 @@
   "checklistColCategory" : "Categoría",
   "checklistColVersion" : "Versión",
   "checklistColUnitTool" : "Unidad / herramienta",
-  "checklistColSafety" : "Seguridad"
+  "checklistColSafety" : "Seguridad",
+  "shortcut.ctrlK": "Ctrl K",
+  "legacyStandard": "Estándar heredado",
+  "legacyUnitPickFromList": "Unidad heredada — seleccione de la lista",
+  "legacyToolPickFromList": "Herramienta heredada — seleccione de la lista"
 }

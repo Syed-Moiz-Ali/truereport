@@ -16,7 +16,8 @@ Future<String> saveReviewMedia(
   String mime,
 ) async {
   final anchor = web.HTMLAnchorElement()
-    ..href = 'data:$mime;base64,${base64Encode(bytes)}'
+    ..href =
+        'data:$mime;base64,${base64Encode(bytes)}' // gate-allow: literal - data URI MIME prefix, not copy.
     ..download = filename;
   anchor.click();
   return filename;

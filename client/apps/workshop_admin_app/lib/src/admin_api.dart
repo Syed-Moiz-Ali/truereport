@@ -1316,7 +1316,9 @@ class HttpAdminApi implements AdminApi {
   }) async {
     final data = await _api.postDynamic(
       _endpoints.workshopJobApprove(jobId),
-      headers: {'Idempotency-Key': 'approve:$jobId:$version'},
+      headers: {
+        'Idempotency-Key': 'approve:$jobId:$version', // gate-allow: literal - idempotency-key prefix, not copy.
+      },
       body: {
         'reason': reason,
         'safetyCapReason': safetyCapReason,

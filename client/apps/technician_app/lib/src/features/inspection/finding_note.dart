@@ -31,11 +31,7 @@ const Set<String> _reportableResults = {
   'DEFECT_FOUND',
 };
 
-const List<String> _headOrder = [
-  'LOCATION',
-  'COMPONENT',
-  'ISSUE_TYPE',
-];
+const List<String> _headOrder = ['LOCATION', 'COMPONENT', 'ISSUE_TYPE'];
 
 const List<String> _tailFixedOrder = [
   'CONDITION',
@@ -44,26 +40,34 @@ const List<String> _tailFixedOrder = [
   'URGENCY',
 ];
 
-const List<String> _dtcOrder = [
+const List<String> _dtcOrder = ['DTC_COUNT', 'DTC_CODE'];
+
+const Set<String> _excludedFields = {'SEVERITY', 'MEASUREMENT'};
+
+// Standard segment codes whose labels come from the caller via
+// standardLabels (resolved through TechnicianKeys — see
+// _segmentLabels in item_report_line.dart). Multiword labels
+// (ISSUE_TYPE, DTC_COUNT, DTC_CODE) have no English defaults here.
+const Set<String> _standardSegmentCodes = {
+  'ISSUE_TYPE',
+  'LOCATION',
+  'COMPONENT',
+  'CONDITION',
+  'CAUSE',
+  'ACTION',
+  'URGENCY',
   'DTC_COUNT',
   'DTC_CODE',
-];
-
-const Set<String> _excludedFields = {
-  'SEVERITY',
-  'MEASUREMENT',
 };
 
+// Last-resort English fallbacks for the single-word standard labels.
 const Map<String, String> _defaultEnglishLabels = {
-  'ISSUE_TYPE': 'Issue type',
   'LOCATION': 'Location',
   'COMPONENT': 'Component',
   'CONDITION': 'Condition',
   'CAUSE': 'Cause',
   'ACTION': 'Action',
   'URGENCY': 'Urgency',
-  'DTC_COUNT': 'DTC count',
-  'DTC_CODE': 'DTC code',
 };
 
 const int _maxLength = 400;
@@ -135,13 +139,14 @@ List<String> _buildTail(
     _addTailField(values, code, standardLabels, segments, seenSegments);
   }
 
-  final custom = values
-      .where((v) => !_isKnownNonCustom(v.fieldCode))
-      .toList(growable: false)
-    ..sort((a, b) {
-      final cmp = a.sortOrder.compareTo(b.sortOrder);
-      return cmp != 0 ? cmp : a.fieldCode.compareTo(b.fieldCode);
-    });
+  final custom =
+      values
+          .where((v) => !_isKnownNonCustom(v.fieldCode))
+          .toList(growable: false)
+        ..sort((a, b) {
+          final cmp = a.sortOrder.compareTo(b.sortOrder);
+          return cmp != 0 ? cmp : a.fieldCode.compareTo(b.fieldCode);
+        });
 
   final customGroups = <String, List<FindingNoteValue>>{};
   for (final v in custom) {
@@ -216,7 +221,7 @@ String? _resolveLabel(
   String? customLabel,
   Map<String, String> standardLabels,
 ) {
-  if (_defaultEnglishLabels.containsKey(fieldCode)) {
+  if (_standardSegmentCodes.contains(fieldCode)) {
     final provided = _nonBlank(standardLabels[fieldCode]);
     if (provided != null) {
       return provided;

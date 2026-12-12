@@ -44,11 +44,7 @@ enum ItemEditStep {
 /// Master checklist item editor (`/checklist/items/:id/edit`) rebuilt in the
 /// Control Room language inside [PtShell].
 class ItemEditPage extends ConsumerStatefulWidget {
-  const ItemEditPage({
-    super.key,
-    required this.itemId,
-    this.stepSlug,
-  });
+  const ItemEditPage({super.key, required this.itemId, this.stepSlug});
 
   final String itemId;
   final String? stepSlug;
@@ -100,7 +96,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
     if (next == _step) return;
     setState(() => _step = next);
     try {
-      context.replace('/checklist/items/${widget.itemId}/edit?step=${next.slug}');
+      context.replace(
+        '/checklist/items/${widget.itemId}/edit?step=${next.slug}',
+      );
     } catch (_) {}
   }
 
@@ -152,8 +150,10 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
       ref.invalidate(itemDetailProvider(widget.itemId));
     } catch (error) {
       if (!mounted) return;
-      _showToast(itemCreateFailureMessage(ref.read(uiStringsProvider), error),
-          isError: true);
+      _showToast(
+        itemCreateFailureMessage(ref.read(uiStringsProvider), error),
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _creatingDraft = false);
     }
@@ -214,10 +214,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
         await showTranslationIssuesDialog(context, error);
         return;
       }
-      _showToast(
-        itemCreateFailureMessage(strings, error),
-        isError: true,
-      );
+      _showToast(itemCreateFailureMessage(strings, error), isError: true);
     } finally {
       if (mounted) setState(() => _publishing = false);
     }
@@ -272,23 +269,20 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
       _navigate('/checklist/items');
     } catch (error) {
       if (!mounted) return;
-      _showToast(
-        itemCreateFailureMessage(strings, error),
-        isError: true,
-      );
+      _showToast(itemCreateFailureMessage(strings, error), isError: true);
     } finally {
       if (mounted) setState(() => _retiring = false);
     }
   }
 
   String _stepLabel(UiStrings strings, ItemEditStep step) => switch (step) {
-        ItemEditStep.basics => strings(PlatformAdminKeys.stepItemBasics),
-        ItemEditStep.content => strings(PlatformAdminKeys.stepItemContent),
-        ItemEditStep.evidence => strings(PlatformAdminKeys.stepItemEvidence),
-        ItemEditStep.fields => strings(PlatformAdminKeys.stepItemIssueOptions),
-        ItemEditStep.bands => strings(PlatformAdminKeys.stepItemMeasurements),
-        ItemEditStep.review => strings(PlatformAdminKeys.stepItemReview),
-      };
+    ItemEditStep.basics => strings(PlatformAdminKeys.stepItemBasics),
+    ItemEditStep.content => strings(PlatformAdminKeys.stepItemContent),
+    ItemEditStep.evidence => strings(PlatformAdminKeys.stepItemEvidence),
+    ItemEditStep.fields => strings(PlatformAdminKeys.stepItemIssueOptions),
+    ItemEditStep.bands => strings(PlatformAdminKeys.stepItemMeasurements),
+    ItemEditStep.review => strings(PlatformAdminKeys.stepItemReview),
+  };
 
   bool _canPublishDraft(PlatformItemDetail detail, PlatformItemVersion? draft) {
     if (draft == null || draft.status != 'DRAFT') return false;
@@ -346,7 +340,8 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
       data: (detail) {
         final versions = detail.versions;
         final fallback = detail.draftVersion ?? detail.publishedVersion;
-        final selectedId = _selectedVersionId != null &&
+        final selectedId =
+            _selectedVersionId != null &&
                 versions.any((v) => v.id == _selectedVersionId)
             ? _selectedVersionId
             : fallback?.id;
@@ -363,7 +358,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             key: const Key('item-edit-primary'),
             label: strings(PlatformAdminKeys.buttonItemPublish),
             busy: _publishing,
-            onPressed: canPublish && !_publishing ? () => _publish(draft) : null,
+            onPressed: canPublish && !_publishing
+                ? () => _publish(draft)
+                : null,
           );
         } else if (editable && _step != ItemEditStep.review) {
           primaryAction = PtButton(
@@ -382,8 +379,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
               label: strings(PlatformAdminKeys.buttonItemPublish),
               icon: Icons.publish_rounded,
               loading: _publishing,
-              onPressed:
-                  canPublish && !_publishing ? () => _publish(draft) : null,
+              onPressed: canPublish && !_publishing
+                  ? () => _publish(draft)
+                  : null,
             );
           } else if (_step == ItemEditStep.fields && editable) {
             floatingAction = PtFloatingAction(
@@ -450,7 +448,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                       message: strings(PlatformAdminKeys.alertVersionImmutable),
                       action: detail.draftVersion == null
                           ? PtButton(
-                              key: const Key('item-edit-immutable-create-draft'),
+                              key: const Key(
+                                'item-edit-immutable-create-draft',
+                              ),
                               label: strings(CommonKeys.buttonCreateDraft),
                               variant: PtButtonVariant.tonal,
                               busy: _creatingDraft,
@@ -464,10 +464,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          width: 220,
-                          child: _buildStepRail(strings),
-                        ),
+                        SizedBox(width: 220, child: _buildStepRail(strings)),
                         const SizedBox(width: 20),
                         Expanded(
                           child: _buildStepBody(
@@ -634,7 +631,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Material(
-                color: step == _step ? PtPalette.accentSoft : Colors.transparent,
+                color: step == _step
+                    ? PtPalette.accentSoft
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(PtShape.control),
                 child: InkWell(
                   key: Key('item-edit-step-${step.slug}'),
@@ -648,10 +647,10 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                     child: Text(
                       _stepLabel(strings, step),
                       style: type.body.copyWith(
-                        color:
-                            step == _step ? PtPalette.accent : PtPalette.ink,
-                        fontWeight:
-                            step == _step ? FontWeight.w700 : FontWeight.w500,
+                        color: step == _step ? PtPalette.accent : PtPalette.ink,
+                        fontWeight: step == _step
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -948,9 +947,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                                       PlatformAdminKeys
                                           .checklistBuilderPublishBlockedTitle,
                                     )),
-                        tone: readyToPublish
-                            ? PtTone.success
-                            : PtTone.warning,
+                        tone: readyToPublish ? PtTone.success : PtTone.warning,
                       ),
                     ],
                   ),
@@ -1092,7 +1089,8 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
     final rawOrder = _sortOrder.text.trim();
     final parsedOrder = rawOrder.isEmpty ? 0 : int.tryParse(rawOrder);
 
-    final tyreError = (rawTyre.isNotEmpty && (parsedTyre == null || parsedTyre < 0))
+    final tyreError =
+        (rawTyre.isNotEmpty && (parsedTyre == null || parsedTyre < 0))
         ? strings(CommonKeys.validationRequired)
         : null;
     final orderError = (rawOrder.isNotEmpty && parsedOrder == null)
@@ -1181,9 +1179,9 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
             ),
           ),
           if (isLegacy) ...[
-            const PtPill(
-              key: Key('item-edit-legacy-standard-note'),
-              label: 'Legacy standard',
+            PtPill(
+              key: const Key('item-edit-legacy-standard-note'),
+              label: strings(PlatformAdminKeys.legacyStandard),
               tone: PtTone.warning,
               showDot: false,
             ),
@@ -1212,7 +1210,8 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
         ref.watch(categoriesProvider).asData?.value ??
         const <PlatformCategory>[];
     final languageCode = Localizations.localeOf(context).languageCode;
-    final categoryName = categories
+    final categoryName =
+        categories
             .where((c) => c.id == widget.item.categoryId)
             .firstOrNull
             ?.nameFor(languageCode) ??
@@ -1236,10 +1235,7 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
               Row(
                 key: const Key('item-edit-category'),
                 children: [
-                  Text(
-                    strings(CommonKeys.labelCategory),
-                    style: type.meta,
-                  ),
+                  Text(strings(CommonKeys.labelCategory), style: type.meta),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -1303,7 +1299,11 @@ class _BasicsSectionState extends ConsumerState<_BasicsSection> {
                   );
                   if (!twoCol) {
                     return Column(
-                      children: [tyreAge, const SizedBox(height: 16), sortOrder],
+                      children: [
+                        tyreAge,
+                        const SizedBox(height: 16),
+                        sortOrder,
+                      ],
                     );
                   }
                   return Row(

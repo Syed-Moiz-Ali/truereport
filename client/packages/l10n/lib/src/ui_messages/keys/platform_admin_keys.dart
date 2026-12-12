@@ -3858,4 +3858,12 @@ abstract final class PlatformAdminKeys {
   static const auditMetadata = UiMessageKey.platformAdmin('auditMetadata');
   static const auditDetailId = UiMessageKey.platformAdmin('auditDetailId');
   static const auditSort = UiMessageKey.platformAdmin('auditSort');
+  static const shortcutCtrlK = UiMessageKey.platformAdmin('shortcut.ctrlK');
+  static const legacyStandard = UiMessageKey.platformAdmin('legacyStandard');
+  static const legacyUnitPickFromList = UiMessageKey.platformAdmin(
+    'legacyUnitPickFromList',
+  );
+  static const legacyToolPickFromList = UiMessageKey.platformAdmin(
+    'legacyToolPickFromList',
+  );
 }
