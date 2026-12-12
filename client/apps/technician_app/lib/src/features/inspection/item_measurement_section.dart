@@ -65,10 +65,16 @@ class ItemMeasurementSection extends StatelessWidget {
   final TextEditingController scoreController;
   final FocusNode scoreFocusNode;
 
+  // Tone is client behaviour (colour meaning), not taxonomy: the chip
+  // label is the served measurement-band label (band.labelFor), and
+  // PASS/ADVISORY/FAIL are legacy aliases of the served result codes.
   TorqueStatusTone _bandTone(String resultCode) {
     return switch (resultCode) {
+      // gate-allow: behaviour - tone only; label is the served band label.
       'NO_ISSUE_OBSERVED' || 'PASS' => TorqueStatusTone.done,
+      // gate-allow: behaviour - tone only; label is the served band label.
       'ATTENTION_RECOMMENDED' || 'ADVISORY' => TorqueStatusTone.pending,
+      // gate-allow: behaviour - tone only; label is the served band label.
       'DEFECT_FOUND' || 'FAIL' => TorqueStatusTone.blocked,
       _ => TorqueStatusTone.neutral,
     };

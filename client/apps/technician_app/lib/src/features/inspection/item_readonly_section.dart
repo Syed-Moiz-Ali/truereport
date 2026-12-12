@@ -45,12 +45,18 @@ class ItemReadOnlySection extends StatelessWidget {
   final String language;
   final List<ReferenceRecord>? resultRecords;
 
+  // Tone fallback is client behaviour: the served tone (resultTone over
+  // enumsProvider('result') records) wins; this only colours results whose
+  // served tone is neutral. Labels always come from resultLabel(records).
   TorqueStatusTone _statusToneOf(StatusTone tone, String? result) {
     var effective = tone;
     if (effective == StatusTone.neutral && result != null) {
       effective = switch (result) {
+        // gate-allow: behaviour - tone fallback only; label served via resultLabel.
         'NO_ISSUE_OBSERVED' || 'PASS' => StatusTone.success,
+        // gate-allow: behaviour - tone fallback only; label served via resultLabel.
         'ATTENTION_RECOMMENDED' || 'ADVISORY' => StatusTone.warning,
+        // gate-allow: behaviour - tone fallback only; label served via resultLabel.
         'DEFECT_FOUND' || 'FAIL' => StatusTone.danger,
         _ => effective,
       };

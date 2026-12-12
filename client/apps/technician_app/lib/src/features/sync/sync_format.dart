@@ -75,19 +75,24 @@ IconData syncOperationIcon(String type) {
 }
 
 /// Human sync operation state label + tone. CONFLICT operations are
-/// surfaced by the conflicts section, never as queued rows.
+/// surfaced by the conflicts section, never as queued rows. These are
+/// client-local queue states (the server does not own them): labels
+/// resolve through TechnicianKeys, tones are client behaviour.
 (String, TorqueStatusTone) syncOperationState(UiStrings t, String state) {
   switch (state.toUpperCase()) {
+    // gate-allow: behaviour - local queue state; label via TechnicianKeys, tone is behaviour.
     case 'SYNCING':
       return (
         t(TechnicianKeys.technicianSyncStateSyncing),
         TorqueStatusTone.active,
       );
+    // gate-allow: behaviour - local queue state; label via TechnicianKeys, tone is behaviour.
     case 'FAILED':
       return (
         t(TechnicianKeys.technicianSyncStateFailed),
         TorqueStatusTone.blocked,
       );
+    // gate-allow: behaviour - local queue state; label via TechnicianKeys, tone is behaviour.
     case 'PENDING':
       return (
         t(TechnicianKeys.technicianSyncStateWaiting),

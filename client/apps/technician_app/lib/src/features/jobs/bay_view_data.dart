@@ -11,7 +11,8 @@ import 'queue/queue_model.dart';
 
 /// Status tone by meaning (DESIGN § Status system): emerald = in
 /// progress/done, amber = scheduled/needs you, rose = cancelled/rejected,
-/// neutral = assigned/idle.
+/// neutral = assigned/idle. Tone only — labels resolve through the served
+/// job statuses (statusesProvider('job') records in deriveBayViewData).
 TorqueStatusTone bayToneFor(JobSummary job) {
   if (isDoneJob(job)) {
     return (job.status == 'CANCELLED' || job.status == 'REJECTED')
@@ -19,7 +20,9 @@ TorqueStatusTone bayToneFor(JobSummary job) {
         : TorqueStatusTone.done;
   }
   return switch (job.status) {
+    // gate-allow: behaviour - tone only; label is the served job status.
     'IN_PROGRESS' => TorqueStatusTone.active,
+    // gate-allow: behaviour - tone only; label is the served job status.
     'SCHEDULED' => TorqueStatusTone.pending,
     _ => TorqueStatusTone.neutral,
   };
@@ -47,73 +50,71 @@ BayViewData deriveBayViewData({
   required bool statusesReady,
   required bool isDoneView,
 }) {
-final startedTime = focus == null ? null : bayStartedTime(focus);
-final liveData = focus == null
-    ? null
-    : BayLiveCarData(
-        id: focus.id,
-        statusLabel: focus.status == 'IN_PROGRESS'
-            ? t(TechnicianKeys.technicianBayLive)
-            : t(TechnicianKeys.technicianBayNext),
-        isLive: focus.status == 'IN_PROGRESS',
-        time: bayShortTime(focus),
-        vehicle: bayVehicleLabel(focus),
-        plate: focus.vehiclePlate ?? focus.reference,
-        customer: focus.customerName,
-        jobRef: focus.reference,
-        done: focus.completedItems,
-        total: focus.totalItems,
-        progressText: t(TechnicianKeys.technicianBayItemsOf, {
-          'done': '${focus.completedItems}',
-          'total': '${focus.totalItems}',
-        }),
-        actionLabel: verbFor(focus) == QueueVerb.start
-            ? t(TechnicianKeys.start)
-            : t(TechnicianKeys.technicianDeckContinueAction),
-        openJobLabel: t(TechnicianKeys.jobsOpenJob),
-        startedMeta: startedTime == null
-            ? null
-            : t(TechnicianKeys.technicianBayStartedAt, {
-                'time': startedTime,
-              }),
-      );
+  final startedTime = focus == null ? null : bayStartedTime(focus);
+  final liveData = focus == null
+      ? null
+      : BayLiveCarData(
+          id: focus.id,
+          statusLabel: focus.status == 'IN_PROGRESS'
+              ? t(TechnicianKeys.technicianBayLive)
+              : t(TechnicianKeys.technicianBayNext),
+          isLive: focus.status == 'IN_PROGRESS',
+          time: bayShortTime(focus),
+          vehicle: bayVehicleLabel(focus),
+          plate: focus.vehiclePlate ?? focus.reference,
+          customer: focus.customerName,
+          jobRef: focus.reference,
+          done: focus.completedItems,
+          total: focus.totalItems,
+          progressText: t(TechnicianKeys.technicianBayItemsOf, {
+            'done': '${focus.completedItems}',
+            'total': '${focus.totalItems}',
+          }),
+          actionLabel: verbFor(focus) == QueueVerb.start
+              ? t(TechnicianKeys.start)
+              : t(TechnicianKeys.technicianDeckContinueAction),
+          openJobLabel: t(TechnicianKeys.jobsOpenJob),
+          startedMeta: startedTime == null
+              ? null
+              : t(TechnicianKeys.technicianBayStartedAt, {'time': startedTime}),
+        );
 
-BayCompactCarData toCompact(JobSummary job) => BayCompactCarData(
-  id: job.id,
-  time: bayShortTime(job),
-  vehicle: bayVehicleLabel(job),
-  plate: job.vehiclePlate ?? job.reference,
-  customer: job.customerName,
-  statusLabel: statusesReady
-      ? referenceStatusCodeLabel(statuses, job.status, strings: t)
-      : '—',
-  statusTone: bayToneFor(job),
-  progressText: t(TechnicianKeys.technicianBayItemsOf, {
-    'done': '${job.completedItems}',
-    'total': '${job.totalItems}',
-  }),
-);
+  BayCompactCarData toCompact(JobSummary job) => BayCompactCarData(
+    id: job.id,
+    time: bayShortTime(job),
+    vehicle: bayVehicleLabel(job),
+    plate: job.vehiclePlate ?? job.reference,
+    customer: job.customerName,
+    statusLabel: statusesReady
+        ? referenceStatusCodeLabel(statuses, job.status, strings: t)
+        : '—',
+    statusTone: bayToneFor(job),
+    progressText: t(TechnicianKeys.technicianBayItemsOf, {
+      'done': '${job.completedItems}',
+      'total': '${job.totalItems}',
+    }),
+  );
 
-final compactCars = gridCars.map(toCompact).toList();
-final doneCars = buckets.doneToday.map(toCompact).toList();
-final nextUpCar = !isDoneView && compactCars.isNotEmpty
-    ? compactCars.first
-    : null;
-final laterCars = nextUpCar == null
-    ? (isDoneView ? const <BayCompactCarData>[] : compactCars)
-    : compactCars.skip(1).toList();
+  final compactCars = gridCars.map(toCompact).toList();
+  final doneCars = buckets.doneToday.map(toCompact).toList();
+  final nextUpCar = !isDoneView && compactCars.isNotEmpty
+      ? compactCars.first
+      : null;
+  final laterCars = nextUpCar == null
+      ? (isDoneView ? const <BayCompactCarData>[] : compactCars)
+      : compactCars.skip(1).toList();
 
-// KPI strip + footer derive from the same buckets the list renders:
-// JOBS = every visible job, DONE = doneToday, LEFT = actionable
-// remaining, OVERDUE = unfinished bucket (past/undated actionable).
-final kpiJobs = buckets.visible.length;
-final kpiDone = buckets.doneToday.length;
-final kpiLeft =
-    buckets.now.length +
-    buckets.today.length +
-    buckets.upcoming.length +
-    buckets.unfinished.length;
-final kpiOverdue = buckets.unfinished.length;
+  // KPI strip + footer derive from the same buckets the list renders:
+  // JOBS = every visible job, DONE = doneToday, LEFT = actionable
+  // remaining, OVERDUE = unfinished bucket (past/undated actionable).
+  final kpiJobs = buckets.visible.length;
+  final kpiDone = buckets.doneToday.length;
+  final kpiLeft =
+      buckets.now.length +
+      buckets.today.length +
+      buckets.upcoming.length +
+      buckets.unfinished.length;
+  final kpiOverdue = buckets.unfinished.length;
   return (
     liveData: liveData,
     nextUpCar: nextUpCar,
@@ -125,4 +126,3 @@ final kpiOverdue = buckets.unfinished.length;
     kpiOverdue: kpiOverdue,
   );
 }
-
