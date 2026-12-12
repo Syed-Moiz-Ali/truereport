@@ -105,3 +105,25 @@ tree (plain suite runs above also compare against committed
 goldens); CI now enforces `--update-goldens` + clean diff on
 every push. Release notes: `2026-12-ui-rebuild.md`; rollback:
 `2026-12-rollback.md`.
+
+### CI on merged `main` (environment parity, found post-merge)
+
+First CI runs were red for runner-environment reasons only —
+local gates above were all green throughout:
+
+- Goldens are rendered on Windows; Linux runners rasterized
+  differently (115 technician pixel diffs). Flutter job now runs
+  on `windows-latest` with SDK 3.47.9 installed via pwsh download
+  (bash setup actions need `unzip`, absent on the runner PATH).
+- Sync shots rendered `toLocal()` clock labels from UTC fixtures
+  (11:20 PKT dev vs 06:20 UTC CI) — fixtures are now local-time.
+- Server tests need MySQL at `localhost:3306`; CI now provides a
+  MySQL 8.4 service, grants SUPER / binlog trust (Flyway V6
+  triggers fail with error 1419 otherwise), boots the app once
+  under the dev profile to seed dev data (ApplicationRunners
+  never execute under `@SpringBootTest`), and installs `ffmpeg`
+  for evidence tests.
+
+Final CI run `48933635853` (at `0da2a5ef`): **Flutter analyze ✓
+(all suites + golden reproducibility), Java build ✓ (Maven test
+on a fresh seeded database), Secret scan ✓.**
