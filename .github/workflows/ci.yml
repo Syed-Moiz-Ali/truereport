@@ -143,6 +143,10 @@ jobs:
           boot_once || exit 1
           boot_once || exit 1
           echo "dev data seeded"
+      # Evidence tests shell out to ffmpeg (present on dev machines,
+      # not guaranteed on the runner image).
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Maven test
         working-directory: server
         run: mvn -B test
