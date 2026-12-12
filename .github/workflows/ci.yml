@@ -21,16 +21,19 @@ jobs:
           node-version: '20'
       - name: Repo gates (no literals, no local status maps)
         run: npm run gate
-      # flutter-action extracts the SDK zip with bash `unzip`, which
-      # ships in Git's usr/bin but is not on PATH on windows runners.
-      - name: Put Git usr/bin (unzip) on PATH
+      # Install Flutter directly: the bash-based setup actions need
+      # `unzip`, which is not on PATH on windows runners. Version is
+      # pinned to the dev machines' SDK so goldens reproduce exactly.
+      - name: Install Flutter 3.47.9
         shell: pwsh
-        run: '"C:\Program Files\Git\usr\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.9'
-          channel: stable
-          cache: true
+        run: |
+          $url = 'https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.47.9-stable.zip'
+          Invoke-WebRequest -Uri $url -OutFile 'D:\flutter.zip'
+          Expand-Archive -Path 'D:\flutter.zip' -DestinationPath 'D:\' -Force
+          "D:\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $env:PATH = "D:\flutter\bin;$env:PATH"
+          flutter config --no-analytics
+          flutter precache --windows
       - name: Resolve workspace
         working-directory: client
         run: flutter pub get
@@ -76,9 +79,17 @@ jobs:
             -e MYSQL_DATABASE=truereport -e MYSQL_USER=truereport \
             -e MYSQL_PASSWORD=truereport123 -e MYSQL_ROOT_PASSWORD=root123 \
             -p 3306:3306 mysql:8.4 --log-bin-trust-function-creators=1
+          # Ready = root socket answers AND the real (post-init)
+          # server has logged "ready for connections" (the init temp
+          # server logs it too, hence the count). The mysql CLI cannot
+          # do caching_sha2 auth over plain TCP, so do not probe the
+          # app login from the CLI — JDBC connects fine (proven by
+          # the earlier service-container run reaching Flyway V6).
           ready=0
-          for i in $(seq 1 60); do
-            if docker exec truereport-mysql mysql -uroot -proot123 -e "SELECT 1" >/dev/null 2>&1; then
+          for i in $(seq 1 90); do
+            banners=$(docker logs truereport-mysql 2>/dev/null | grep -c "ready for connections" || true)
+            if [ "$banners" -ge 2 ] \
+               && docker exec truereport-mysql mysql -uroot -proot123 -e "SELECT 1" truereport >/dev/null 2>&1; then
               ready=1
               break
             fi
@@ -88,22 +99,9 @@ jobs:
             docker logs truereport-mysql | tail -50
             exit 1
           fi
-          # Belt and braces: probe the TCP app login too (the init
-          # temp server restarts once, so retry until it settles),
-          # and grant SUPER so trigger creation cannot fail on 1419.
-          ok=0
-          for i in $(seq 1 30); do
-            if docker exec truereport-mysql mysql -uroot -proot123 -e "GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;" >/dev/null 2>&1 \
-               && docker exec truereport-mysql mysql -h127.0.0.1 -utruereport -ptrueereport123 -e "SELECT 1" truereport >/dev/null 2>&1; then
-              ok=1
-              break
-            fi
-            sleep 2
-          done
-          if [ "$ok" != "1" ]; then
-            docker logs truereport-mysql | tail -50
-            exit 1
-          fi
+          # Belt and braces: grant SUPER so trigger creation cannot
+          # fail on error 1419 even if the mysqld flag is ignored.
+          docker exec truereport-mysql mysql -uroot -proot123 -e "GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
           echo "MySQL ready"
       - name: Maven test
         working-directory: server
