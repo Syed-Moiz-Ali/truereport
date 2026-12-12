@@ -929,7 +929,7 @@ void main() {
     expect(defect.maxDurationSeconds, 30);
   });
 
-  testWidgets('issue field editor falls back when input-type enums are empty', (
+  testWidgets('issue field editor shows loading skeleton when input-type enums are empty', (
     tester,
   ) async {
     final api = _RecordingEditApi(config: w4eFieldsConfig);
@@ -941,15 +941,14 @@ void main() {
       emptyInputTypes: true,
     );
 
-    // GATE.1 B1 regression: with no served input-type records the editor
-    // must fall back to the loading codes instead of crashing on .first.
+    // TAIL.1: with no served input-type records yet, the editor renders a
+    // loading skeleton for the input-type field - never a hardcoded code
+    // list, and never a crash on an empty dropdown.
     await tester.tap(find.byKey(const Key('issue-fields-add')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
-    expect(find.byKey(const Key('issue-field-input-type')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('issue-field-input-type')));
-    await tester.pumpAndSettle();
-    expect(find.text('Select'), findsWidgets);
+    expect(find.byKey(const Key('issue-field-input-type-loading')), findsOneWidget);
+    expect(find.byKey(const Key('issue-field-input-type')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

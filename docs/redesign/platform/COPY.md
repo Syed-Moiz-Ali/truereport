@@ -179,7 +179,7 @@
 | `filter.audit.search` | `Search audit events` | `أنشطة مراجعة حسابات البحث` | `Buscar eventos de auditoría` | `Recherche d'événements d'audit` |
 | `filter.audit.entityType` | `Entity type` | `نوع الكيان` | `Tipo de entidad` | `Type d'entité` |
 | `filter.workshops.search` | `Search workshops by name, branch, or status` | `ورش البحث بالاسم أو الفرع أو المركز` | `Buscar talleres por nombre, rama o estado` | `Rechercher des ateliers par nom, branche ou statut` |
-| `page.audit.title` | `Audit log` | `سجل مراجعة الحسابات` | `Audit Log` | `Registre de vérification` |
+| `page.audit.title` | `Audit log` | `سجل مراجعة الحسابات` | `Registro de auditoría` | `Registre de vérification` |
 | `page.profile.account` | `Account` | `الحساب` | `Cuenta` | `Compte` |
 | `page.profile.administration` | `Administration` | `الإدارة` | `Administración` | `Administration` |
 | `page.profile.advanced` | `Advanced` | `السلف` | `Avanzado` | `Avancé` |
@@ -423,3 +423,4 @@
 | `legacyStandard` | `Legacy standard` | `المعيار القديم` | `Estándar heredado` | `Standard hérité` |
 | `legacyUnitPickFromList` | `Legacy unit — pick from the list` | `وحدة قديمة — اختر من القائمة` | `Unidad heredada — seleccione de la lista` | `Unité héritée — choisissez dans la liste` |
 | `legacyToolPickFromList` | `Legacy tool — pick from the list` | `أداة قديمة — اختر من القائمة` | `Herramienta heredada — seleccione de la lista` | `Outil hérité — choisissez dans la liste` |
+| `checklist.builder.publishBlockedTitle` | `Publish blocked` | `تم وقف النشر` | `Publicación bloqueada` | `Publier bloqué` |

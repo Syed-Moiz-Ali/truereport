@@ -732,19 +732,8 @@ class _IssueFieldEditorSheetState
       for (final r in inputTypeRecords ?? const <ReferenceRecord>[])
         if (r.selectable) r.code,
     ];
-    final List<String> inputTypeCodes;
-    if (servedInputTypes.isNotEmpty) {
-      inputTypeCodes = servedInputTypes;
-    } else {
-      // gate-allow: codes - loading fallback until served input-type records arrive; served codes win when present.
-      inputTypeCodes = const <String>[
-        'SELECT',
-        'MULTI_SELECT',
-        'BOOLEAN',
-        'NUMBER',
-        'TEXT',
-      ];
-    }
+    final inputTypeCodes = servedInputTypes;
+    final inputTypesLoading = servedInputTypes.isEmpty;
 
     final resultRecords = ref.watch(enumsProvider('result')).value;
     final resultCodes = widget.resultOptions.isNotEmpty
@@ -834,32 +823,39 @@ class _IssueFieldEditorSheetState
                       style: type.meta.copyWith(color: PtPalette.ink),
                     ),
                     const SizedBox(height: 6),
-                    DropdownButtonFormField<String>(
-                      key: const Key('issue-field-input-type'),
-                      initialValue: inputTypeCodes.contains(_inputType)
-                          ? _inputType
-                          : inputTypeCodes.first,
-                      isExpanded: true,
-                      style: type.body,
-                      decoration: _dropdownDecoration(hasError: false),
-                      items: [
-                        for (final code in inputTypeCodes)
-                          DropdownMenuItem<String>(
-                            value: code,
-                            child: Text(
-                              referenceCodeLabel(
-                                strings,
-                                inputTypeRecords,
-                                code,
+                    if (inputTypesLoading)
+                      const PtSkeleton(
+                        key: Key('issue-field-input-type-loading'),
+                        width: double.infinity,
+                        height: 56,
+                      )
+                    else
+                      DropdownButtonFormField<String>(
+                        key: const Key('issue-field-input-type'),
+                        initialValue: inputTypeCodes.contains(_inputType)
+                            ? _inputType
+                            : inputTypeCodes.first,
+                        isExpanded: true,
+                        style: type.body,
+                        decoration: _dropdownDecoration(hasError: false),
+                        items: [
+                          for (final code in inputTypeCodes)
+                            DropdownMenuItem<String>(
+                              value: code,
+                              child: Text(
+                                referenceCodeLabel(
+                                  strings,
+                                  inputTypeRecords,
+                                  code,
+                                ),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                      ],
-                      onChanged: (v) {
-                        if (v != null) setState(() => _inputType = v);
-                      },
-                    ),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) setState(() => _inputType = v);
+                        },
+                      ),
                     if (usesOptions) ...[
                       const SizedBox(height: 14),
                       Text(

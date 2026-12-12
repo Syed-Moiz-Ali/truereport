@@ -400,8 +400,10 @@ void main() {
           final value = bundles[code]![key];
           if (value == null) {
             violations.add('$key: missing from $code bundle');
-          } else if (value == english) {
-            violations.add('$key: $code value still identical to English');
+          } else if (value.toLowerCase() == english.toLowerCase()) {
+            violations.add(
+              '$key: $code value still identical to English (case-insensitive)',
+            );
           }
         }
       }
@@ -434,8 +436,13 @@ void main() {
       for (final code in const <String>['ar', 'es', 'fr']) {
         if (_identicalByDesignByLang[code]?.contains(key) ?? false) continue;
         final value = bundles[code]![key];
-        if (value != null && value == english) {
-          violations.add('$key: $code value identical to English');
+        // Case-insensitive on purpose: a value that only changes English's
+        // casing (e.g. EN "Audit log" shipped as ES "Audit Log") is still
+        // untranslated English and must fail here — TAIL.1.
+        if (value != null && value.toLowerCase() == english.toLowerCase()) {
+          violations.add(
+            '$key: $code value identical to English (case-insensitive)',
+          );
         }
       }
     }
@@ -501,7 +508,7 @@ void main() {
         if (value == null) {
           violations.add('$key: missing from common $code.json');
         } else if (isProse(englishText) &&
-            value == englishText &&
+            value.toLowerCase() == englishText.toLowerCase() &&
             !(_identicalByDesignByLang[code]?.contains(key) ?? false) &&
             !(_identicalByDesignCommonByLang[code]?.contains(key) ?? false)) {
           violations.add('$key: $code value identical to English');
