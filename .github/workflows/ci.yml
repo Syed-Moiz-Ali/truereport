@@ -21,7 +21,7 @@ jobs:
           node-version: '20'
       - name: Repo gates (no literals, no local status maps)
         run: npm run gate
-      - uses: subosito/flutter-action@v2
+      - uses: flutter-actions/setup-flutter@v4
         with:
           flutter-version: '3.47.9'
           channel: stable
@@ -53,21 +53,6 @@ jobs:
   java:
     name: Java build
     runs-on: ubuntu-latest
-    # Integration tests boot the full context against MySQL at
-    # localhost:3306 (truereport/truereport123) — mirror local dev.
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_DATABASE: truereport
-          MYSQL_USER: truereport
-          MYSQL_PASSWORD: truereport123
-          MYSQL_ROOT_PASSWORD: root123
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -proot123"
-          --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -75,6 +60,25 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      # Integration tests boot the full context against MySQL at
+      # localhost:3306 (truereport/truereport123) — mirror local dev.
+      # log_bin_trust_function_creators lets the non-SUPER test user
+      # create the triggers/functions in V6 (binlog is on by default
+      # in the mysql:8.4 image; local dev instances usually have it off).
+      - name: Start MySQL for tests
+        run: |
+          docker run -d --name truereport-mysql \
+            -e MYSQL_DATABASE=truereport -e MYSQL_USER=truereport \
+            -e MYSQL_PASSWORD=truereport123 -e MYSQL_ROOT_PASSWORD=root123 \
+            -p 3306:3306 mysql:8.4 --log-bin-trust-function-creators=1
+          for i in $(seq 1 90); do
+            if docker exec truereport-mysql mysql -h127.0.0.1 -utruereport -ptrueereport123 -e "SELECT 1" truereport >/dev/null 2>&1; then
+              echo "MySQL ready"
+              break
+            fi
+            sleep 2
+          done
+          docker exec truereport-mysql mysql -h127.0.0.1 -utruereport -ptrueereport123 -e "SELECT 1" truereport
       - name: Maven test
         working-directory: server
         run: mvn -B test
