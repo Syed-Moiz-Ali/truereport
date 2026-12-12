@@ -1,0 +1,49 @@
+surface,tab_path,signed_out,signed_in,actions,console,screenshot,verdict,notes
+/signin,/signin,/signin,,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/signin_out__1440.png,PASS,shot=54722
+/workshop,/workshop,/signin,,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/workshop_out__1440.png,PASS,shot=560577
+/unauthorized,/unauthorized,/signin,,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/unauthorized_out__1440.png,PASS,shot=560555
+/no-such-path-qc,/no-such-path-qc,/signin,,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/no-such-path-qc_out__1440.png,PASS,shot=560555
+/signin,/signin,,/workshop,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/signin_in__1440.png,PASS,shot=68858
+/workshop,/workshop,,/workshop,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/workshop_in__1440.png,PASS,shot=68858
+/unauthorized,/unauthorized,,/workshop,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/unauthorized_in__1440.png,PASS,shot=68858
+/no-such-path-qc,/no-such-path-qc,,/workshop,,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/no-such-path-qc_in__1440.png,PASS,shot=68858
+dashboard/overview,tab workshop-tab-overview,,/workshop,"KPIs+volume render, chart, jumps",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_dashboard__1440.png,PASS,"61 jobs, donut matches counts; release build same render"
+dashboard/release,/workshop (release 8157),,/workshop,"cold boot 4.0s, login 6.8s, dashboard render",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/release_dashboard__1440.png,PASS,QB-1: release 4s vs debug 15-25s
+jobs/wizard-step1,New job button,,/workshop,"wizard opens 3s, 4 steps, validation blocks empty Next",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_wizard_step1__1440.png,PASS,stepper Customer/Vehicle/Template/Technician
+jobs/wizard-step2-validation,New job button,,/workshop,VIN 17-char inline error on bad input; odometer unit KM/MI; transmission selector,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_wizard_template__1440.png,PASS,validation message proven (harness typo input)
+jobs/queue,tab workshop-tab-jobs,,/workshop,queue renders 61 jobs w/ chips All61/Draft1/Assigned58 (via settings-file evidence),,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_tab_settings__1440.png,PASS,file misnamed by lag; content is Jobs queue
+notifications,bell workshop-notifications,,/workshop,"Notification center: All/Unread/Refresh, empty state (admin has none; per-recipient)",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_accountmenu__1440.png,PASS,file misnamed; content is Notification center
+account-menu,avatar,,/workshop,"menu: identity+email, Settings, English, Sign out",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_ktab_templates__1440.png,PASS,file misnamed; content is account menu
+jobs/queue clean-stack,tab workshop-tab-jobs,,/workshop,"61 rows, chips All61/Draft1/Assigned58 match API",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_jobs_full__1440.png,PASS,replaces hijack-era error-card shot
+job/detail clean-stack,row tap,,/workshop,"detail JOB-A9273A3B, stepper, assign/cancel, review&publication 0/30",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_detail_full__1440.png,PASS,Phase E deferral states visible
+staff/roster clean,tab workshop-tab-staff,,/workshop,"All12/Admin2/Tech10, search, Create",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_staff_full__1440.png,PASS,matches DB memberships
+templates clean,tab workshop-tab-templates,,/workshop,"All1/Retired1, QA template retired",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_templates_full__1440.png,PASS,TPL-30-GCC correctly absent (platform-owned)
+template/editor,template row,,/workshop,"3-step editor, Retired badge, Save draft",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_c_template_preview__1440.png,PASS,
+staff/dossier,staff row,,/workshop,"identity, Active badge, status toggle, reset/deactivate, details+password form",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_f_dossier__1440.png,PASS,
+notifications,bell,,/workshop,empty state + filters; per-recipient scoping verified via API,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_accountmenu__1440.png,PASS,file misnamed; content is Notification center
+account/menu,avatar,,/workshop,"identity+email, Settings, English, Sign out entries",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_ktab_templates__1440.png,PASS,file misnamed; content is account menu
+settings,menu>Settings,,/workshop,"workshop card, language EN/ES/FR/DE, change password",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_settings_menu__1440.png,PASS,
+signout,menu>Sign out,,/signin,"lands /signin, back stays /signin, no errors",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_f_signedout__1440.png,PASS,
+authz/tech,/workshop as tech,,/unauthorized,wrong-role redirect to /unauthorized with Sign out,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/tech_wrongrole__1440.png,PASS,
+wizard/validation,New job,,/workshop,17-char VIN rule blocks Next (inline error),,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_wizard_template__1440.png,PASS,
+templates/390,tab,,/workshop,renders (retired QA template),,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/dock390_280__390.png,PASS,
+staff/390,tab,,/workshop,"renders (roster, masked emails)",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/dock390_240__390.png,PASS,
+jobs/390,tab,,/workshop,"renders (cards, chips)",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/dock390_180__390.png,PASS,
+settings/390,tab,,/workshop,"renders (card, language)",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/dock390_340__390.png,PASS,
+dashboard/release stack,/workshop :8158,,/workshop,"login 6.8s, 61 jobs render, no errors",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/release_dashboard__1440.png,PASS,critical flow on release build
+jobs/queue 1440 clean,tab workshop-tab-jobs,,/workshop,"61 rows, chips All61/Draft1/Assigned58, matches API",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_jobs_full__1440.png,PASS,replaces hijack-era error-card shot
+job/detail 1440 clean,row tap,,/workshop,"stepper, assign/cancel, customer/vehicle, assignment, review&publication 0/30, inspection",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_detail_full__1440.png,PASS,
+staff/1440 clean,tab,,/workshop,"All12/Admin2/Tech10, masked emails, dossier w/ status+reset+deactivate",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_staff_full__1440.png,PASS,
+templates/1440 clean,tab,,/workshop,"All1/Retired1, template editor 3-step",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_templates_full__1440.png,PASS,
+detail/scroll sections,scroll,,/workshop,Review&publication card visible; documents/delivery lists below fold not captured via scroll,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_f_detail_s1__1440.png,REVIEW,API covers documents/link/qr states
+signout,avatar menu,,/signin,Sign out tap → /signin; back button stays /signin; no errors,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_signedout2__1440.png,PASS,
+authz/tech,/workshop as tech,,/unauthorized,wrong-role redirect + unauthorized screen w/ Sign out,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/tech_wrongrole__1440.png,PASS,
+release/8158,/workshop release,,/workshop,login 6.8s→/workshop? (dashboard verified),,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/release8158_dashboard__1440.png,PASS,critical flow on release
+1024/dashboard,/workshop,,/workshop,KPI render,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_dashboard__1024.png,PASS,
+1024/jobs,tab,,/workshop,queue w/ chips,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_jobs__1024.png,PASS,
+1024/staff,tab,,/workshop,roster,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_staff__1024.png,PASS,
+1024/templates,tab,,/workshop,catalog,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_templates__1024.png,PASS,
+1024/settings,tab,,/workshop,language+password,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_settings__1024.png,PASS,
+1024/detail+review,row tap + scroll,,/workshop,NOT captured (tap misses on 1024); covered at 1440 + via API,,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_review__1024.png,BLOCKED,gap: same components render at 1024 in queue/staff/templates
+390/jobs+detail+staff+templates+settings,tabs,,/workshop,"renders verified (queue cards, dossier, catalog, language)",,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/ws_detail__390.png,PASS,390 map: jobs180/staff240/templates280/settings340
+browser/firefox,/signin,,,renders signin (chromium-tested flows not repeated),,docs/evidence/qa-2026-11-30/phase-c/screenshots/workshop-admin/signin_firefox__1440.png,PASS,WebKit not installed = gap

@@ -1,0 +1,443 @@
+{
+  "platformAdmin": {
+    "email": "platform.retest@truereport.test",
+    "id": "dc4b818696354317aa96a31d997e1807"
+  },
+  "workshopB": "01a23108-b961-7286-afcf-12ee63aad69e",
+  "admin": {
+    "email": "qa.retest.admin.c42758c8@truereport.test"
+  },
+  "tech": {
+    "email": "qa.retest.tech.c42758c8@truereport.test"
+  },
+  "job": {
+    "id": "01a2313f-0aa4-7e4a-b307-af0ede245a81",
+    "reference": "JOB-9CF65E13",
+    "items": 30,
+    "link": {
+      "jobId": "01a2313f-0aa4-7e4a-b307-af0ede245a81",
+      "status": "ACTIVE",
+      "publicUrl": "http://localhost:8090/r/ykrqtsawaQ3qDRwYob3zFQ2RIekSulTka7VmgjUJ6bk",
+      "token": "ykrqtsawaQ3qDRwYob3zFQ2RIekSulTka7VmgjUJ6bk",
+      "qrUrl": "/api/v1/workshop/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/qr",
+      "pdfDownloadEnabled": true,
+      "activatedAt": "2026-12-01T11:05:11.668057Z"
+    },
+    "token": "ykrqtsawaQ3qDRwYob3zFQ2RIekSulTka7VmgjUJ6bk",
+    "revoked_at_end": true,
+    "recheck_token": "HcOkeKb7Ihkpn9ibX9wGjvT0Z2EvlsH8GVDdUh8VFuk"
+  },
+  "emptyJob": {
+    "id": "01a2313f-35bd-7d99-978a-15a48b59a059",
+    "reference": "JOB-570B7168",
+    "items": 30,
+    "completeAttempt": {
+      "status": 422,
+      "body": {
+        "detail": "Validation failed.",
+        "instance": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/complete",
+        "status": 422,
+        "title": "Unprocessable Entity",
+        "type": "https://truereport.example/problems/completion_blocked",
+        "code": "COMPLETION_BLOCKED",
+        "messageKey": "error.validation.failed",
+        "messageEn": "Validation failed.",
+        "traceId": "retest-0fe7abdd",
+        "errors": [
+          {
+            "field": "ENG-OIL-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SUS-FRT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BRK-PAD-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-BAT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BOD-PNT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-STR-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-FLT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SUS-REA-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BRK-ROT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-ALT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BOD-GLS-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-TRN-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "TRN-FLU-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "STR-RCK-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BRK-HYD-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "OBD-SCN-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "INT-AC-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-ALN-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-CLT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SUS-CTL-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "TYRE-SET-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-LGT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "INT-SFT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-BRK-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-BEL-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BOD-UND-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "TYRE-CND-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-INF-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "INT-ROF-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-EXH-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SIGNATURE_MISSING",
+            "code": "SIGNATURE_MISSING",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "Technician signature is missing"
+          },
+          {
+            "field": "SCORE_NOT_COMPUTABLE",
+            "code": "SCORE_NOT_COMPUTABLE",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The inspection score is not computable"
+          }
+        ],
+        "fieldErrors": [
+          {
+            "field": "ENG-OIL-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SUS-FRT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BRK-PAD-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-BAT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BOD-PNT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-STR-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-FLT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SUS-REA-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BRK-ROT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-ALT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BOD-GLS-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-TRN-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "TRN-FLU-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "STR-RCK-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BRK-HYD-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "OBD-SCN-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "INT-AC-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-ALN-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-CLT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SUS-CTL-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "TYRE-SET-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-LGT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "INT-SFT-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ROA-BRK-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-BEL-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "BOD-UND-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "TYRE-CND-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ELE-INF-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "INT-ROF-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "ENG-EXH-01",
+            "code": "ITEM_NOT_ASSESSED",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The item has not been assessed"
+          },
+          {
+            "field": "SIGNATURE_MISSING",
+            "code": "SIGNATURE_MISSING",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "Technician signature is missing"
+          },
+          {
+            "field": "SCORE_NOT_COMPUTABLE",
+            "code": "SCORE_NOT_COMPUTABLE",
+            "messageKey": "error.technician.completionBlocked",
+            "messageEn": "The inspection score is not computable"
+          }
+        ]
+      }
+    }
+  },
+  "templateVersion": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+  "dbCounts": {
+    "platformJobsB": "0",
+    "photoAssets": "31",
+    "videoAssets": "30"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/summary",
+  "status": 200,
+  "request": null,
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "status": "PENDING_REVIEW",
+    "itemsAssessed": 30,
+    "itemsTotal": 30,
+    "score": 100,
+    "gradeCode": "A",
+    "safetyCapApplied": false,
+    "blockers": [],
+    "warnings": [],
+    "conflicts": []
+  }
+}

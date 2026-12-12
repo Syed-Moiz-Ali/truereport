@@ -5,6 +5,8 @@ import java.util.UUID;
 
 public record TemplateDetailDto(
         UUID id,
+        String code,
+        String scope,
         String name,
         String description,
         String serviceType,

@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/staff",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "userId": "01a22b6b-44f1-7a37-b9dd-8c58bea053d3",
+      "displayName": "QA Tech B",
+      "emailMasked": "q***@truereport.test",
+      "role": "TECHNICIAN",
+      "status": "ACTIVE"
+    },
+    {
+      "userId": "01a22b6b-4449-716b-8e70-7697d3e699cf",
+      "displayName": "QA Workshop Admin B",
+      "emailMasked": "q***@truereport.test",
+      "role": "WORKSHOP_ADMIN",
+      "status": "ACTIVE"
+    }
+  ]
+}

@@ -3,7 +3,9 @@ import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:l10n/l10n.dart';
+import 'package:l10n/ui_strings.dart';
+
+import 'signin/signin_keys.dart';
 
 class RoleHomeScaffold extends StatelessWidget {
   const RoleHomeScaffold({
@@ -21,24 +23,13 @@ class RoleHomeScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final t = UiStrings.of(context);
     return AppScaffold(
       appBar: AppBar(
-        title: Text(l10n.appTitle),
+        title: Text(t(SignInKeys.appTitle)),
         actions: [
-          AppButton(
-            label: locale.languageCode == 'ar'
-                ? l10n.languageEnglish
-                : l10n.languageArabic,
-            onPressed: () => onLanguageChanged(
-              locale.languageCode == 'ar'
-                  ? const Locale('en')
-                  : const Locale('ar'),
-            ),
-            variant: AppButtonVariant.text,
-          ),
           IconButton(
-            tooltip: l10n.signOut,
+            tooltip: t(SignInKeys.signOut),
             onPressed: onSignOut,
             icon: const Icon(Icons.logout),
           ),
@@ -61,18 +52,18 @@ class RoleHomeScaffold extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           StatusChip(
-                            label: _roleLabel(l10n, role),
+                            label: _roleLabel(t, role),
                             tone: StatusTone.info,
                             icon: Icons.badge_outlined,
                           ),
                           SizedBox(height: context.spacing.lg),
                           Text(
-                            l10n.homeTitle,
+                            t(SignInKeys.homeTitle),
                             style: context.texts.headlineMedium,
                           ),
                           SizedBox(height: context.spacing.sm),
                           Text(
-                            l10n.homeBody,
+                            t(SignInKeys.homeBody),
                             style: context.texts.bodyLarge?.copyWith(
                               color: context.colors.onSurfaceVariant,
                             ),
@@ -90,10 +81,10 @@ class RoleHomeScaffold extends StatelessWidget {
     );
   }
 
-  String _roleLabel(AppLocalizations l10n, Role role) => switch (role) {
-    Role.technician => l10n.roleTechnician,
-    Role.workshopAdmin => l10n.roleWorkshopAdmin,
-    Role.platformAdmin => l10n.rolePlatformAdmin,
+  String _roleLabel(UiStrings t, Role role) => switch (role) {
+    Role.technician => t(SignInKeys.roleTechnician),
+    Role.workshopAdmin => t(SignInKeys.roleWorkshopAdmin),
+    Role.platformAdmin => t(SignInKeys.rolePlatformAdmin),
   };
 }
 
@@ -104,11 +95,10 @@ class RoleHomeShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final locale = ref.watch(localeProvider);
     return RoleHomeScaffold(
       role: role,
-      locale: locale,
-      onLanguageChanged: ref.read(localeProvider.notifier).setLocale,
+      locale: Localizations.localeOf(context),
+      onLanguageChanged: (_) {},
       onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
     );
   }

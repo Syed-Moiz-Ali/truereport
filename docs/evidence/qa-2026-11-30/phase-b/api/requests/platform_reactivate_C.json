@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/None/reactivate",
+  "status": 400,
+  "request": null,
+  "response": {
+    "detail": "Failed to convert 'userId' with value: 'None'",
+    "instance": "/api/v1/platform/users/None/reactivate",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

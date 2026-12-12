@@ -1,0 +1,3 @@
+SELECT status, COUNT(*) FROM content_translation GROUP BY status
+-- result:
+(('PENDING_REVIEW', 18),)

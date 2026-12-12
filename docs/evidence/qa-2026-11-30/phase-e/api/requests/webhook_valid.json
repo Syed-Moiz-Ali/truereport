@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "webhook",
+  "status": 404,
+  "request": {
+    "eventId": "qa-e-evt-1"
+  },
+  "response": {
+    "detail": "Not found.",
+    "instance": "/api/v1/delivery/webhooks/fake",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/not_found",
+    "code": "NOT_FOUND",
+    "messageKey": "error.notFound",
+    "messageEn": "Not found.",
+    "traceId": "b567398d-8030-4851-a612-28b296061779"
+  }
+}

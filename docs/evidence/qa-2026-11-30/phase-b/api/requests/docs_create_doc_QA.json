@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/document-types",
+  "status": 409,
+  "request": {
+    "code": "QA-DOC-001",
+    "name": "QA Disposable Doc"
+  },
+  "response": {
+    "detail": "Document type code already exists.",
+    "instance": "/api/v1/platform/document-types",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/document_type_exists",
+    "code": "DOCUMENT_TYPE_EXISTS",
+    "messageKey": "error.documentType.code",
+    "traceId": "4f928710-dac1-4c71-959a-bed51ace7728"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "job": {
+    "jobId": "01a2304d-e464-7257-b8a9-54bc5e2d6625",
+    "reference": "JOB-8A4A6E3C"
+  },
+  "send": 201,
+  "list": [
+    200,
+    9
+  ],
+  "webhook_failed_first": 200,
+  "retry": 200,
+  "delivery_row": {
+    "id": "01a23054-0901-7813-9410-a854c8ef7f4f",
+    "retry_providerMessageId": "fake-ad8f2749-f26e-4891-9dee-c6b54487eef5"
+  },
+  "webhook_valid": 200,
+  "webhook_replay": 200,
+  "webhook_bad_sig": [
+    401,
+    "WEBHOOK_SIGNATURE_INVALID"
+  ],
+  "webhook_missing": 400,
+  "webhook_failed": 200,
+  "cleanup": 409
+}

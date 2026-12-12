@@ -1,0 +1,53 @@
+{
+  "method": "GET",
+  "path": "/api/v1/reference/enums/role",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "code": "PLATFORM_ADMIN",
+      "labelKey": "role.platformAdmin",
+      "tone": "info",
+      "icon": "circle",
+      "order": 1,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin"
+      ],
+      "allowedNext": [],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "WORKSHOP_ADMIN",
+      "labelKey": "role.workshopAdmin",
+      "tone": "info",
+      "icon": "circle",
+      "order": 2,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin"
+      ],
+      "allowedNext": [],
+      "version": 0,
+      "status": "PUBLISHED"
+    },
+    {
+      "code": "TECHNICIAN",
+      "labelKey": "role.technician",
+      "tone": "neutral",
+      "icon": "circle",
+      "order": 3,
+      "selectable": true,
+      "visibleFor": [
+        "platform_admin",
+        "workshop_admin",
+        "technician"
+      ],
+      "allowedNext": [],
+      "version": 0,
+      "status": "PUBLISHED"
+    }
+  ]
+}

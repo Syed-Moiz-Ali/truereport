@@ -1,0 +1,36 @@
+{
+  "label": "after",
+  "widths": {
+    "320": {
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "innerWidth": 320,
+      "docHeight": 16466,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "390": {
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "innerWidth": 390,
+      "docHeight": 15635,
+      "offenders": [],
+      "consoleErrors": 0
+    },
+    "1440": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "innerWidth": 1440,
+      "docHeight": 9525,
+      "offenders": [],
+      "consoleErrors": 0
+    }
+  },
+  "console": [],
+  "pageErrors": [],
+  "axe": [],
+  "dark": {
+    "bodyBackground": "rgb(10, 15, 13)",
+    "axe": []
+  }
+}

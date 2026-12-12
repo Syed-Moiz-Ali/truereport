@@ -1,0 +1,27 @@
+{
+  "timestamp": "20261130074618",
+  "platformAdmin": "platform@truereport.test",
+  "workshopA": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+  "adminA": {
+    "email": "qa.admin+20261130074618@truereport.test",
+    "id": "01a22b6b-42b2-7688-8aff-396581259baa"
+  },
+  "techA1": {
+    "email": "qa.tech+20261130074618a@truereport.test",
+    "id": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3"
+  },
+  "techA2": {
+    "email": "qa.tech+20261130074618b@truereport.test",
+    "id": "01a22b6b-43c7-7ea8-bd15-67d3f5259e4f"
+  },
+  "workshopB": "01a22b6b-43f3-7e5c-96c0-e178ec947097",
+  "adminB": {
+    "email": "qa.adminB+20261130074618@truereport.test"
+  },
+  "techB": {
+    "email": "qa.techB+20261130074618@truereport.test",
+    "id": "01a22b6b-44f1-7a37-b9dd-8c58bea053d3"
+  },
+  "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+  "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1"
+}

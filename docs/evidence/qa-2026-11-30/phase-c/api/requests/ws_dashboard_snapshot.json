@@ -1,0 +1,191 @@
+{
+  "counts": {
+    "draft": 1,
+    "scheduled": 0,
+    "assigned": 58,
+    "inProgress": 0,
+    "pendingReview": 0,
+    "approved": 0,
+    "published": 0,
+    "rejected": 0,
+    "cancelled": 2,
+    "total": 61
+  },
+  "dashboard": {
+    "days": 14,
+    "generatedAt": "2026-11-30T14:02:25.958623400",
+    "today": {
+      "date": "2026-11-30",
+      "created": 61,
+      "published": 0
+    },
+    "trend": [
+      {
+        "date": "2026-11-17",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-18",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-19",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-20",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-21",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-22",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-23",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-24",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-25",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-26",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-27",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-28",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-29",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-30",
+        "created": 61,
+        "published": 0
+      }
+    ],
+    "turnaround": {
+      "sampleSize": 0
+    },
+    "quality": {
+      "scoredJobs": 0
+    },
+    "staff": {
+      "technicians": 10,
+      "withOpenJobs": 7,
+      "top": [
+        {
+          "id": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+          "name": "QA Technician",
+          "openJobs": 11,
+          "completed": 0
+        },
+        {
+          "id": "01a22b6b-43c7-7ea8-bd15-67d3f5259e4f",
+          "name": "QA Technician Two",
+          "openJobs": 8,
+          "completed": 0
+        },
+        {
+          "id": "01a22be0-8f05-7c93-84da-e4c1621ec1f8",
+          "name": "QA Vol Tech 0",
+          "openJobs": 8,
+          "completed": 0
+        },
+        {
+          "id": "01a22be0-8f4a-70fc-842a-b3c8c9863c03",
+          "name": "QA Vol Tech 1",
+          "openJobs": 8,
+          "completed": 0
+        },
+        {
+          "id": "01a22be0-8fa1-73de-8513-7dadd2117220",
+          "name": "QA Vol Tech 2",
+          "openJobs": 8,
+          "completed": 0
+        }
+      ]
+    },
+    "customers": {
+      "served": 60,
+      "repeat": 1,
+      "top": [
+        {
+          "name": "QA Customer C",
+          "jobs": 2
+        },
+        {
+          "name": "QA Customer",
+          "jobs": 1
+        },
+        {
+          "name": "Idem Customer",
+          "jobs": 1
+        },
+        {
+          "name": "QA NoKey",
+          "jobs": 1
+        },
+        {
+          "name": "QA Consent",
+          "jobs": 1
+        }
+      ]
+    },
+    "reports": {
+      "versions": 0,
+      "published": 0,
+      "documents": 0,
+      "readyDocuments": 0,
+      "failedDocuments": 0,
+      "exportBytes": 0,
+      "activeLinks": 0,
+      "revokedLinks": 0
+    },
+    "activity": [
+      {
+        "jobId": "01a22be0-96b3-71b0-8803-1943bab8f9af",
+        "at": "2026-11-30T09:54:28.661079",
+        "actor": "QA Workshop Admin",
+        "toStatus": "ASSIGNED",
+        "reference": "JOB-A9273A3B"
+      },
+      {
+        "jobId": "01a22be0-9693-7050-b46e-ddbe71976ead",
+        "at": "2026-11-30T09:54:28.628410",
+        "actor": "QA Workshop Admin",
+        "toStatus": "ASSIGNED",
+        "reference": "JOB-BD33BDF8"
+      },
+      {
+        "jobId": "01a22be0-9674-7115-b359-e85dbd3621ad",
+        "at": "2026-11-30T09:54:28.597547",
+        "actor": "QA Workshop Admin",
+       

@@ -1,0 +1,81 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/publish-checklist",
+  "status": 200,
+  "request": null,
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "ready": false,
+    "items": [
+      {
+        "code": "ALL_ITEMS_ASSESSED",
+        "passed": false,
+        "messageEn": "All configured items are assessed"
+      },
+      {
+        "code": "EVIDENCE_RULES_MET",
+        "passed": true,
+        "messageEn": "Every finding meets the photo/video evidence rules"
+      },
+      {
+        "code": "SIGNATURE_PRESENT",
+        "passed": false,
+        "messageEn": "Technician signature is present"
+      },
+      {
+        "code": "SCORE_COMPUTED",
+        "passed": false,
+        "messageEn": "Score and grade are computed"
+      },
+      {
+        "code": "SAFETY_CAP_EXPLAINED",
+        "passed": true,
+        "messageEn": "Safety cap explanation is provided when required"
+      },
+      {
+        "code": "CONSENT_GRANTED",
+        "passed": true,
+        "messageEn": "Public-link consent is granted"
+      },
+      {
+        "code": "APPROVER_NOT_TECHNICIAN",
+        "passed": true,
+        "messageEn": "Approver is a Workshop Admin and not the technician"
+      },
+      {
+        "code": "DOCUMENTS_QUEUED",
+        "passed": true,
+        "messageEn": "EN and AR documents will be generated after publish"
+      }
+    ],
+    "itemsAssessed": 0,
+    "itemsTotal": 30,
+    "safetyCapApplied": false,
+    "consentGranted": true,
+    "signaturePresent": false,
+    "documentsReady": true,
+    "allowedActions": [
+      {
+        "code": "ASSIGN",
+        "labelKey": "jobsAssignTechnician",
+        "tone": "neutral",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CONSENT",
+        "labelKey": "consentPublicLink",
+        "tone": "info",
+        "dangerous": false,
+        "requiresConsent": false
+      },
+      {
+        "code": "CANCEL",
+        "labelKey": "cancelJob",
+        "tone": "danger",
+        "dangerous": true,
+        "requiresConsent": false
+      }
+    ]
+  }
+}

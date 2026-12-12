@@ -17,9 +17,9 @@ public interface DeliveryRequestRepository extends JpaRepository<DeliveryRequest
             UUID workshopId, byte[] idempotencyKeyHash);
 
     List<DeliveryRequestEntity> findByWorkshopIdAndJobIdOrderByCreatedAtDesc(
-            UUID workshopId, UUID jobId);
+            UUID workshopId, String jobId);
 
-    List<DeliveryRequestEntity> findByJobIdOrderByCreatedAtDesc(UUID jobId);
+    List<DeliveryRequestEntity> findByJobIdOrderByCreatedAtDesc(String jobId);
 
     long countByWorkshopIdAndRecipientHashAndCreatedAtAfter(
             UUID workshopId, byte[] recipientHash, LocalDateTime after);
@@ -28,11 +28,13 @@ public interface DeliveryRequestRepository extends JpaRepository<DeliveryRequest
     @Query("select r from DeliveryRequestEntity r where r.id = :id")
     Optional<DeliveryRequestEntity> findForUpdate(@Param("id") UUID id);
 
-    @Query("""
+    @Query(
+            """
             select r.id from DeliveryRequestEntity r
             where r.status in ('QUEUED', 'RETRY_PENDING')
               and (r.nextAttemptAt is null or r.nextAttemptAt <= :now)
             order by r.createdAt asc
             """)
-    List<UUID> findDueIds(@Param("now") LocalDateTime now);
+    List<UUID> findDueIds(
+            @Param("now") LocalDateTime now, org.springframework.data.domain.Pageable page);
 }

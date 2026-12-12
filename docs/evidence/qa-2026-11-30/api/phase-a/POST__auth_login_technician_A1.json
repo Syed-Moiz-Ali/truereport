@@ -1,0 +1,30 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "request": {
+    "email": "qa.tech+20261130074618a@truereport.test"
+  },
+  "response": {
+    "accessToken": "***REDACTED***",
+    "refreshToken": "***REDACTED***",
+    "tokenType": "***REDACTED***",
+    "expiresInSeconds": 604800,
+    "user": {
+      "id": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+      "email": "qa.tech+20261130074618a@truereport.test",
+      "displayName": "QA Technician",
+      "platformAdmin": false,
+      "totpEnabled": false
+    },
+    "memberships": [
+      {
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "workshopName": "QA Workshop",
+        "role": "TECHNICIAN"
+      }
+    ],
+    "requiresTwoFactor": false
+  },
+  "extra": null
+}

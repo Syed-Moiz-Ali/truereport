@@ -1,0 +1,35 @@
+{
+  "method": "POST",
+  "path": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/items/ENG-OIL-01/evidence/init",
+  "status": 201,
+  "request": {
+    "type": "PHOTO",
+    "mime": "image/jpeg",
+    "bytes": 23,
+    "sha256": "4479098cacf8a1e99f6b76b7e9b96ec4209806749fc39c8653f3f31a5b2726ab",
+    "capturedAt": "2026-11-30T10:00:00Z",
+    "captureSource": "CAMERA",
+    "width": 1280,
+    "height": 720,
+    "captionEn": "x"
+  },
+  "response": {
+    "id": "01a22cac-9211-7743-9570-e30ac80f3218",
+    "jobId": "01a22ca3-2800-7d37-9ba7-3198b6d04049",
+    "itemCode": "ENG-OIL-01",
+    "type": "PHOTO",
+    "status": "PENDING",
+    "mime": "image/jpeg",
+    "bytes": 23,
+    "sha256": "4479098cacf8a1e99f6b76b7e9b96ec4209806749fc39c8653f3f31a5b2726ab",
+    "capturedAt": "2026-11-30T14:00",
+    "captureSource": "CAMERA",
+    "width": 1280,
+    "height": 720,
+    "captionEn": "x",
+    "posterAvailable": false,
+    "qualityStatus": "PENDING",
+    "contentUrl": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/items/ENG-OIL-01/evidence/01a22cac-9211-7743-9570-e30ac80f3218/content",
+    "createdAt": "2026-11-30T13:37:16.818862"
+  }
+}

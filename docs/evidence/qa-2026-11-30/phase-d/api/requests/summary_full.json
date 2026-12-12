@@ -1,0 +1,23 @@
+{
+  "method": "GET",
+  "path": "summary",
+  "status": 200,
+  "request": null,
+  "response": {
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "status": "IN_PROGRESS",
+    "itemsAssessed": 30,
+    "itemsTotal": 30,
+    "score": 100,
+    "gradeCode": "A",
+    "safetyCapApplied": false,
+    "blockers": [
+      {
+        "code": "SIGNATURE_MISSING",
+        "messageEn": "Technician signature is missing"
+      }
+    ],
+    "warnings": [],
+    "conflicts": []
+  }
+}

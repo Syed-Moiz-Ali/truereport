@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/i18n/languages",
+  "status": 422,
+  "request": {
+    "code": "xx-invalid!",
+    "name": "QA Invalid"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/i18n/languages",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/language_invalid",
+    "code": "LANGUAGE_INVALID",
+    "messageKey": "error.validation.failed",
+    "traceId": "9c447611-bf87-42bf-99a9-402b128b60c1",
+    "errors": [
+      {
+        "field": "code",
+        "code": "LANGUAGE_INVALID",
+        "messageKey": "Language code must match ^[a-z]{2,3}(-[a-z0-9]{2,8})*$"
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "code",
+        "code": "LANGUAGE_INVALID",
+        "messageKey": "Language code must match ^[a-z]{2,3}(-[a-z0-9]{2,8})*$"
+      }
+    ]
+  }
+}

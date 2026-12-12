@@ -1,0 +1,171 @@
+import 'package:api_client/api_client.dart';
+import 'package:uuid/uuid.dart';
+
+import 'platform_models.dart';
+
+abstract class PlatformAdminApi {
+  Future<HierarchyResponse> hierarchy({String search = '', String status = ''});
+  Future<HierarchyWorkshop> workshopDetail(String workshopId);
+  Future<PlatformAccount> createUser({
+    required String email,
+    required String displayName,
+    required String temporaryPassword,
+    required String role,
+    required String workshopId,
+    String? bayAssignment,
+    String? certifications,
+  });
+  Future<HierarchyWorkshop> registerWorkshop({
+    required String name,
+    required String contactEmail,
+  });
+  Future<PlatformAccount> disableUser(String userId, String reason);
+  Future<PlatformAccount> reactivateUser(String userId, String reason);
+  Future<PlatformAccount> resetUserPassword(String userId, String newPassword);
+  Future<HierarchyWorkshop> updateWorkshop(
+    String id, {
+    String? name,
+    String? location,
+    String? contactEmail,
+  });
+  Future<HierarchyWorkshop> deactivateWorkshop(String id, String reason);
+  Future<HierarchyWorkshop> reactivateWorkshop(String id, String reason);
+}
+
+class HttpPlatformAdminApi implements PlatformAdminApi {
+  HttpPlatformAdminApi(this._api, this._endpoints);
+
+  final ApiClient _api;
+  final ApiEndpoints _endpoints;
+
+  @override
+  Future<HierarchyResponse> hierarchy({
+    String search = '',
+    String status = '',
+  }) async {
+    final data = await _api.getDynamic(
+      _endpoints.hierarchy,
+      query: {
+        if (search.trim().isNotEmpty) 'search': search.trim(),
+        if (status.trim().isNotEmpty) 'status': status.trim(),
+      },
+    );
+    return HierarchyResponse.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<HierarchyWorkshop> workshopDetail(String workshopId) async {
+    final data = await _api.getDynamic(
+      _endpoints.workshopHierarchy(workshopId),
+    );
+    return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> createUser({
+    required String email,
+    required String displayName,
+    required String temporaryPassword,
+    required String role,
+    required String workshopId,
+    String? bayAssignment,
+    String? certifications,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.platformUsers,
+      headers: {'Idempotency-Key': const Uuid().v7()},
+      body: {
+        'email': email,
+        'displayName': displayName,
+        'temporaryPassword': temporaryPassword,
+        'role': role,
+        'workshopId': workshopId,
+        'bayAssignment': ?bayAssignment,
+        'certifications': ?certifications,
+      },
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<HierarchyWorkshop> registerWorkshop({
+    required String name,
+    required String contactEmail,
+  }) async {
+    // Branch/location is no longer collected: a workshop is identified by its
+    // name and contact email, and the branch column stays null.
+    final data = await _api.postDynamic(
+      _endpoints.platformWorkshops,
+      headers: {'Idempotency-Key': const Uuid().v7()},
+      body: {'name': name, 'contactEmail': contactEmail},
+    );
+    return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> disableUser(String userId, String reason) async {
+    final data = await _api.postDynamic(
+      _endpoints.disableUser(userId),
+      body: {'reason': reason},
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> reactivateUser(String userId, String reason) async {
+    final data = await _api.postDynamic(
+      _endpoints.reactivateUser(userId),
+      body: {'reason': reason},
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<HierarchyWorkshop> updateWorkshop(
+    String id, {
+    String? name,
+    String? location,
+    String? contactEmail,
+  }) async {
+    final data = await _api.putDynamic(
+      _endpoints.platformWorkshop(id),
+      body: {
+        'name': ?name,
+        'location': ?location,
+        'contactEmail': ?contactEmail,
+      },
+    );
+    return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> resetUserPassword(
+    String userId,
+    String newPassword,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints.platformPasswordReset(userId),
+      headers: {'Idempotency-Key': const Uuid().v7()},
+      body: {'newPassword': newPassword},
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<HierarchyWorkshop> deactivateWorkshop(String id, String reason) async {
+    final data = await _api.postDynamic(
+      _endpoints.deactivatePlatformWorkshop(id),
+      body: {'reason': reason},
+    );
+    return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<HierarchyWorkshop> reactivateWorkshop(String id, String reason) async {
+    final data = await _api.postDynamic(
+      _endpoints.reactivatePlatformWorkshop(id),
+      body: {'reason': reason},
+    );
+    return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+}

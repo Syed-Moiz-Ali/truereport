@@ -1,0 +1,3220 @@
+[
+  {
+    "tag": "login:platform.retest@truereport.test",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "status": 200,
+    "body": {
+      "email": "platform.retest@truereport.test",
+      "password": "Truereport#Local123"
+    }
+  },
+  {
+    "tag": "list-workshops",
+    "method": "GET",
+    "path": "/api/v1/platform/workshops",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "create-admin",
+    "method": "POST",
+    "path": "/api/v1/platform/users",
+    "status": 200,
+    "body": {
+      "email": "qa.retest.admin.c42758c8@truereport.test",
+      "displayName": "Retest Workshop Admin",
+      "temporaryPassword": "Retest#Admin1234",
+      "role": "WORKSHOP_ADMIN",
+      "workshopId": "01a23108-b961-7286-afcf-12ee63aad69e"
+    }
+  },
+  {
+    "tag": "login:qa.retest.admin.c42758c8@truereport.test",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "status": 200,
+    "body": {
+      "email": "qa.retest.admin.c42758c8@truereport.test",
+      "password": "Retest#Admin1234"
+    }
+  },
+  {
+    "tag": "create-tech",
+    "method": "POST",
+    "path": "/api/v1/workshop/technicians",
+    "status": 200,
+    "body": {
+      "email": "qa.retest.tech.c42758c8@truereport.test",
+      "displayName": "Retest Technician",
+      "initialPassword": "Retest#Tech12345"
+    }
+  },
+  {
+    "tag": "login:qa.retest.tech.c42758c8@truereport.test",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "status": 200,
+    "body": {
+      "email": "qa.retest.tech.c42758c8@truereport.test",
+      "password": "Retest#Tech12345"
+    }
+  },
+  {
+    "tag": "templates",
+    "method": "GET",
+    "path": "/api/v1/workshop/template-versions/available",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "create-job",
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs",
+    "status": 201,
+    "body": {
+      "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "customerName": "Retest Owner",
+      "customerPhone": "+971500000095",
+      "customerEmail": "retest@truereport.test",
+      "vehicleVin": "2T1BURHE7C4271234",
+      "vehicleMake": "Toyota",
+      "vehicleModel": "Yaris",
+      "vehicleYear": 2022,
+      "vehiclePlate": "RT-C427",
+      "odometerValue": 10,
+      "odometerUnit": "KM",
+      "transmission": "AUTOMATIC",
+      "fuelType": "PETROL",
+      "preferredLanguage": "en",
+      "scheduledAt": null,
+      "assignedTechnicianId": "01a2313f-09e4-7123-b34c-b56677ee643e",
+      "consentGranted": true
+    }
+  },
+  {
+    "tag": "checklist",
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/checklist",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15065,
+      "sha256": "59f0a556546853addbb7648fe35835764c4ffeede122ecd002591d147c98587b",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ENG-OIL-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01/evidence/01a2313f-0cc8-768e-a20c-ffac63fe5bf5/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01/evidence/01a2313f-0cc8-768e-a20c-ffac63fe5bf5/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-OIL-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23430,
+      "sha256": "93c4c091ffcd973e4e8a6f1bce67fa5beb43a37b094873988a23a13da9f6ab40",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ENG-OIL-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01/evidence/01a2313f-0d7d-7d20-ab17-828fd899bcaa/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01/evidence/01a2313f-0d7d-7d20-ab17-828fd899bcaa/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-OIL-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-OIL-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15089,
+      "sha256": "7ba90bc16e5904fbd837603970e6655fcd852ebd844290721b3e46ec8cd1b8d3",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest SUS-FRT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01/evidence/01a2313f-0dd8-723d-a278-8747fd1c7301/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01/evidence/01a2313f-0dd8-723d-a278-8747fd1c7301/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest SUS-FRT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23398,
+      "sha256": "a38cd58c6894713ff2385732a121630d4459505110940f77fb8e75a9f7cb128e",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest SUS-FRT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01/evidence/01a2313f-0e81-7ba0-a3c0-7c40049c7a92/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01/evidence/01a2313f-0e81-7ba0-a3c0-7c40049c7a92/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest SUS-FRT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-FRT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15063,
+      "sha256": "a6014572d003be80a3f45f520911a50b5076249f17e650f714110555a729e40b",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BRK-PAD-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/01a2313f-0ebf-7146-ad6e-e987dbd66933/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/01a2313f-0ebf-7146-ad6e-e987dbd66933/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-PAD-01"
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15062,
+      "sha256": "7f7f55b8972db907cf1080db692e1f208a0197b23085c4b725bf7b5d09f905cd",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BRK-PAD-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/01a2313f-0efa-79eb-aa4d-c30bdad0178f/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/01a2313f-0efa-79eb-aa4d-c30bdad0178f/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-PAD-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23637,
+      "sha256": "57ae66f2cc8045c5e4dfc2b34ec9d1457124b31513e210aff53bcc34a7cf6876",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest BRK-PAD-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/01a2313f-0f8c-7bf0-a9be-c11c15dec31e/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01/evidence/01a2313f-0f8c-7bf0-a9be-c11c15dec31e/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-PAD-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-PAD-01",
+    "status": 200,
+    "body": {
+      "resultCode": "DEFECT_FOUND",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "FL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "FR"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "RL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "RR"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "ISSUE_TYPE",
+          "optionValueCode": "WORN"
+        },
+        {
+          "fieldCode": "LOCATION",
+          "optionValueCode": "FRONT_LEFT"
+        },
+        {
+          "fieldCode": "COMPONENT",
+          "optionValueCode": "PAD"
+        },
+        {
+          "fieldCode": "SEVERITY",
+          "optionValueCode": "MODERATE"
+        },
+        {
+          "fieldCode": "ACTION",
+          "optionValueCode": "REPLACE"
+        },
+        {
+          "fieldCode": "URGENCY",
+          "optionValueCode": "IMMEDIATE"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "FL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "FR"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "RL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 2.0,
+          "unitCode": "MM",
+          "valueIndex": "RR"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15093,
+      "sha256": "adeb0738a59b4190f8a2cb1e9a36848a43f88d8b68c986974df2b6b71f939b1d",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ELE-BAT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01/evidence/01a2313f-0fdb-7f32-8236-346a0d25003b/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01/evidence/01a2313f-0fdb-7f32-8236-346a0d25003b/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-BAT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23512,
+      "sha256": "04bd063f0d10a3a523670c19db0bafb1a566c0cb6ae47f841190b58b3969b082",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ELE-BAT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01/evidence/01a2313f-1080-7452-8215-70526e07c6af/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01/evidence/01a2313f-1080-7452-8215-70526e07c6af/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-BAT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-BAT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 92.5,
+          "unitCode": "PERCENT"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 92.5,
+          "unitCode": "PERCENT"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15063,
+      "sha256": "be5e8b2b26b01c832949b1bbc9492f0ccd11b00d6c028e28a83ca14e974dfd5b",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BOD-PNT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01/evidence/01a2313f-10e3-79f5-b8f9-2a8e08c14c86/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01/evidence/01a2313f-10e3-79f5-b8f9-2a8e08c14c86/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BOD-PNT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23414,
+      "sha256": "a4130d69329e80aac8eb5847faa5d91f860eaaa27181ff1a69ecba7f653daf5a",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest BOD-PNT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01/evidence/01a2313f-118e-75e8-ad4b-c346d81658fe/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01/evidence/01a2313f-118e-75e8-ad4b-c346d81658fe/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BOD-PNT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-PNT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 119.99,
+          "unitCode": "UM"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 119.99,
+          "unitCode": "UM"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15079,
+      "sha256": "b0853e6f9fe3eb5b5d47c016aa70f0e8adfcc7119bac18ec1d6487e8727786f5",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ROA-STR-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01/evidence/01a2313f-11ea-7e86-b6e0-254cfaa689e0/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01/evidence/01a2313f-11ea-7e86-b6e0-254cfaa689e0/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-STR-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23734,
+      "sha256": "8d3b352fa1b954e99707760e0c56ecd7d446552d5d10df244aed68e698859990",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ROA-STR-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01/evidence/01a2313f-12a4-72d6-bc4b-a93bf867165c/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01/evidence/01a2313f-12a4-72d6-bc4b-a93bf867165c/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-STR-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-STR-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 700.0,
+          "unitCode": "RPM"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 700.0,
+          "unitCode": "RPM"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15061,
+      "sha256": "0a302a62488228260dbdaed60c68238f080307191a36b03a66c818f10012e29b",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ENG-FLT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01/evidence/01a2313f-1301-79c2-be4d-dcbd894b0e21/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01/evidence/01a2313f-1301-79c2-be4d-dcbd894b0e21/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-FLT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23376,
+      "sha256": "6ef2c7bcebdc22fa24959c74bb42a6c0b0ac8e2bc01471f842605394af206597",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ENG-FLT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01/evidence/01a2313f-13a7-74d5-86d7-ca080f4e9da6/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01/evidence/01a2313f-13a7-74d5-86d7-ca080f4e9da6/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-FLT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-FLT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15087,
+      "sha256": "c33fcb85f4344555342b11e274235374202e849f93220a4485d433b0f88e5ca1",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest SUS-REA-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01/evidence/01a2313f-141c-7540-bdb1-83c781543ae8/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01/evidence/01a2313f-141c-7540-bdb1-83c781543ae8/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest SUS-REA-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23477,
+      "sha256": "d3c33fbceb8f59fbaea0b743e51befebb8b13754ec8e39b2caefd280ae58d632",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest SUS-REA-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01/evidence/01a2313f-14d5-7254-9913-1f97af98b583/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01/evidence/01a2313f-14d5-7254-9913-1f97af98b583/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest SUS-REA-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-REA-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15063,
+      "sha256": "1bad4c17e709068547dd6161cb3ffc8c4f4b1bb8f65592bd82b8c422ca208135",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BRK-ROT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01/evidence/01a2313f-1542-7026-8c94-c2fc66c2ecc2/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01/evidence/01a2313f-1542-7026-8c94-c2fc66c2ecc2/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-ROT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23398,
+      "sha256": "d7a684e259248d6a8481c769ccdfcc103c04b7fd2ad8d706e244dc16c542564c",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest BRK-ROT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01/evidence/01a2313f-1627-7d70-b887-35ea4aaa3aa1/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01/evidence/01a2313f-1627-7d70-b887-35ea4aaa3aa1/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-ROT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-ROT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 62.0,
+          "unitCode": "MM"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 62.0,
+          "unitCode": "MM"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15072,
+      "sha256": "33a763b6e89dc68984e08f8afa129a804ea50c4130b1b292cecc6758879babd5",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ELE-ALT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01/evidence/01a2313f-16a7-74f8-a06c-1cafc71c76bf/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01/evidence/01a2313f-16a7-74f8-a06c-1cafc71c76bf/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-ALT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 22861,
+      "sha256": "264f32d7e5254dacaa6f100600444b30f59243b899aaee0c3ebf7b91fa2cf167",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ELE-ALT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01/evidence/01a2313f-1771-7c1c-9bcc-ce1a0f3a22b0/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01/evidence/01a2313f-1771-7c1c-9bcc-ce1a0f3a22b0/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-ALT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-ALT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 14.5,
+          "unitCode": "V"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 14.5,
+          "unitCode": "V"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15078,
+      "sha256": "76800c5f684b5298c5594bcd96cc171089bf67d01519f9e7719c60efb2acfff8",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BOD-GLS-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01/evidence/01a2313f-1803-7753-b438-a25748121265/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01/evidence/01a2313f-1803-7753-b438-a25748121265/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BOD-GLS-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23558,
+      "sha256": "3d9912a9dfec884253c74618ba27f14d83bfc1e77ac21d563058ca40d9607443",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest BOD-GLS-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01/evidence/01a2313f-18ad-7d0d-90e6-9837949b4cbd/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01/evidence/01a2313f-18ad-7d0d-90e6-9837949b4cbd/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BOD-GLS-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-GLS-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15067,
+      "sha256": "f6337ec7979ffb402744519ed68f679f0bb322f8d7725d415e4d76d8929d0665",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ROA-TRN-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01/evidence/01a2313f-190f-7e53-86b6-00de1cfacced/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01/evidence/01a2313f-190f-7e53-86b6-00de1cfacced/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-TRN-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23468,
+      "sha256": "751ad9b81447df4d6439421ff45bf039c78fe46ee6378b51671ea46d0c76f3e1",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ROA-TRN-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01/evidence/01a2313f-19da-735e-8c6b-861be9cb8e9e/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01/evidence/01a2313f-19da-735e-8c6b-861be9cb8e9e/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-TRN-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-TRN-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15067,
+      "sha256": "785b66e56b0cc09000968964c33b7c0d102a8a35189ee83f7bc3c61015c88333",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest TRN-FLU-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01/evidence/01a2313f-1a51-7c9a-8f71-b03ef59f7e98/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01/evidence/01a2313f-1a51-7c9a-8f71-b03ef59f7e98/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest TRN-FLU-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23456,
+      "sha256": "38201d57e24c71b1acb04533aba399787cd5d13b71aa70f2734f7eec7217709d",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest TRN-FLU-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01/evidence/01a2313f-1ae2-7135-8b84-fec4546b45dd/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01/evidence/01a2313f-1ae2-7135-8b84-fec4546b45dd/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest TRN-FLU-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TRN-FLU-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15098,
+      "sha256": "e85426e2294f147772e2a6a92bddff70522a1281bc04e2d64d60fc1b760b9fbc",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest STR-RCK-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01/evidence/01a2313f-1b3c-73ee-aaf9-445b1056223a/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01/evidence/01a2313f-1b3c-73ee-aaf9-445b1056223a/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest STR-RCK-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23691,
+      "sha256": "23f66bdfdaba69d4cdbdb833c9ed261e5e153f92fa61313ac0bac81005a5e927",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest STR-RCK-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01/evidence/01a2313f-1bd5-7937-a733-49ab76b6c651/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01/evidence/01a2313f-1bd5-7937-a733-49ab76b6c651/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest STR-RCK-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/STR-RCK-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15066,
+      "sha256": "2121d1e3b6dda05b40d2d65c28e59e613c5757e7c16ea6ad9569533088985bc0",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BRK-HYD-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01/evidence/01a2313f-1c2b-79e0-969c-23b181110dac/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01/evidence/01a2313f-1c2b-79e0-969c-23b181110dac/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-HYD-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23324,
+      "sha256": "38398f2593fb55dba29fe074c591020ba5ff41f76481beb7ea5d7d5b8cd7bfd0",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest BRK-HYD-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01/evidence/01a2313f-1ce8-7bda-8e00-c1535b432dc2/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01/evidence/01a2313f-1ce8-7bda-8e00-c1535b432dc2/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BRK-HYD-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BRK-HYD-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 0.99,
+          "unitCode": "PERCENT"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 0.99,
+          "unitCode": "PERCENT"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15090,
+      "sha256": "d014741b7a38d419560638121530d90f4081eeb2cfbc0570760d5b524c271ad1",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest OBD-SCN-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01/evidence/01a2313f-1d32-7317-b049-9b3bbadefc86/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01/evidence/01a2313f-1d32-7317-b049-9b3bbadefc86/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest OBD-SCN-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23340,
+      "sha256": "302b192c50415da39236a58183ffea19d80fccd46172696bc5bdd1603cd50256",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest OBD-SCN-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01/evidence/01a2313f-1dc5-7931-8ff5-bf22d7e25913/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01/evidence/01a2313f-1dc5-7931-8ff5-bf22d7e25913/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest OBD-SCN-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/OBD-SCN-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15068,
+      "sha256": "c8b448d4f8d3104f5c8c62bba3ffb6ee0f22337a47d1f318c3ce5374dd9ef169",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest INT-AC-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01/evidence/01a2313f-1e17-71a2-a2e7-f92407781b9a/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01/evidence/01a2313f-1e17-71a2-a2e7-f92407781b9a/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest INT-AC-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23671,
+      "sha256": "ac3166fc59edf652a0c02db85a195a20efc9a9d3db1ebff5e086c30fa87dc9da",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest INT-AC-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01/evidence/01a2313f-1ea7-7b9d-8083-b7c77465b76c/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01/evidence/01a2313f-1ea7-7b9d-8083-b7c77465b76c/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest INT-AC-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-AC-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 3.5,
+          "unitCode": "DEG_C"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 3.5,
+          "unitCode": "DEG_C"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15077,
+      "sha256": "4227717e04155660eeb658ebb23336aaaedab4038ba3965b79930c143af57e28",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ROA-ALN-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01/evidence/01a2313f-1eed-7a5e-9201-523debf8bd5c/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01/evidence/01a2313f-1eed-7a5e-9201-523debf8bd5c/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-ALN-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23048,
+      "sha256": "8c2d8328f825721f955393f134c107eb5b5f179654d8cd90ab75af0bb7d85f4c",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ROA-ALN-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01/evidence/01a2313f-1f7f-73c2-a773-85e48e65e35c/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01/evidence/01a2313f-1f7f-73c2-a773-85e48e65e35c/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-ALN-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-ALN-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15057,
+      "sha256": "6e0bd3c4f2e9ef70d26e3f6ff37f77b6bf3c93c27e476f368bbcd18aab3d20ec",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ENG-CLT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01/evidence/01a2313f-1ffb-72de-9d29-cd8bc99204fc/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01/evidence/01a2313f-1ffb-72de-9d29-cd8bc99204fc/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-CLT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23233,
+      "sha256": "c10cffdee59258491dc82cfcfd800e0c509f24b12754acca8556dba03545084c",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ENG-CLT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01/evidence/01a2313f-20ab-7929-a2e0-e533921c725a/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01/evidence/01a2313f-20ab-7929-a2e0-e533921c725a/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-CLT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-CLT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15071,
+      "sha256": "d4f54dcc0e9589734aced722be20c2c3d58e40031099bba121b5a80c9b56bab8",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest SUS-CTL-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01/evidence/01a2313f-2115-7a82-897c-3617503c6193/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01/evidence/01a2313f-2115-7a82-897c-3617503c6193/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest SUS-CTL-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23204,
+      "sha256": "b37bd2a05a432875328c698f25c1f90ab8d16d6e41f94dc0d06f318eaa0a3571",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest SUS-CTL-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01/evidence/01a2313f-21ba-7d15-8d1b-ac7a3e36978a/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01/evidence/01a2313f-21ba-7d15-8d1b-ac7a3e36978a/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest SUS-CTL-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/SUS-CTL-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15082,
+      "sha256": "9778c28325a8bd2f11435686033c815efd2918ba5e3bd0aff11e07ee69e8ba3c",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest TYRE-SET-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01/evidence/01a2313f-2220-71dc-9a2e-5256f7002d65/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01/evidence/01a2313f-2220-71dc-9a2e-5256f7002d65/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest TYRE-SET-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23497,
+      "sha256": "932a47fe391caebf4ec0b3305ffd70e50b39370d948c8242a45e67df29755a7d",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest TYRE-SET-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01/evidence/01a2313f-22d9-7f30-aab5-ee84c2c8b028/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01/evidence/01a2313f-22d9-7f30-aab5-ee84c2c8b028/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest TYRE-SET-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-SET-01",
+    "status": 200,
+    "body": {
+      "resultCode": "ATTENTION_RECOMMENDED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "FL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "FR"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "RL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "RR"
+        }
+      ],
+      "issueValues": [
+        {
+          "fieldCode": "ISSUE_TYPE",
+          "optionValueCode": "WORN"
+        },
+        {
+          "fieldCode": "LOCATION",
+          "optionValueCode": "FRONT_LEFT"
+        },
+        {
+          "fieldCode": "COMPONENT",
+          "optionValueCode": "PAD"
+        },
+        {
+          "fieldCode": "SEVERITY",
+          "optionValueCode": "MODERATE"
+        },
+        {
+          "fieldCode": "ACTION",
+          "optionValueCode": "REPLACE"
+        },
+        {
+          "fieldCode": "URGENCY",
+          "optionValueCode": "IMMEDIATE"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "FL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "FR"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "RL"
+        },
+        {
+          "fieldCode": "MEASUREMENT",
+          "numericValue": 4.0,
+          "unitCode": "MM",
+          "valueIndex": "RR"
+        }
+      ]
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15079,
+      "sha256": "970e78f29abe694b5d1cfedbfffb8696a4d3b785dfd38bc580fe49939e5b8b9e",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ELE-LGT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01/evidence/01a2313f-2335-7046-b3a9-08f4c668e750/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01/evidence/01a2313f-2335-7046-b3a9-08f4c668e750/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-LGT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23092,
+      "sha256": "3d61641184870f08a2b55fb0fffc48e64d291416c1da80399d066c791e9f83f0",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ELE-LGT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01/evidence/01a2313f-23e8-7a69-ac32-e7a361f9019d/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01/evidence/01a2313f-23e8-7a69-ac32-e7a361f9019d/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-LGT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-LGT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15066,
+      "sha256": "4a6be660dd3e884f4b8c2e218f5f6619cf666237922ba1f42f1a4767bbf36960",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest INT-SFT-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01/evidence/01a2313f-2436-79eb-afd8-9d14d077eba5/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01/evidence/01a2313f-2436-79eb-afd8-9d14d077eba5/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest INT-SFT-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23403,
+      "sha256": "c99f40720f4580888f161f28ad08344be69395746af3bf95db262985e1c1ddc3",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest INT-SFT-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01/evidence/01a2313f-24c3-7c14-9c2d-d2b2e8475743/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01/evidence/01a2313f-24c3-7c14-9c2d-d2b2e8475743/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest INT-SFT-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-SFT-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15080,
+      "sha256": "6126404e50df13bc06eab616a030a433f52676c270bc88dcfd0c3abc85c14395",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ROA-BRK-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01/evidence/01a2313f-2528-7d10-9e37-1eb0398fe0a3/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01/evidence/01a2313f-2528-7d10-9e37-1eb0398fe0a3/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-BRK-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23769,
+      "sha256": "855a6dd0501ebbaacb98e09d31cce35eb5307c745fe4d9fb6266b6ea06c0b83c",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ROA-BRK-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01/evidence/01a2313f-25af-750f-b352-69ae6ee592d6/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01/evidence/01a2313f-25af-750f-b352-69ae6ee592d6/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ROA-BRK-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ROA-BRK-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15079,
+      "sha256": "939f8560b438996278b271ab49806ea16dc941596cdc4719489fa7d90bc36680",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ENG-BEL-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01/evidence/01a2313f-260d-78ab-b63c-57ca5cf8fa01/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01/evidence/01a2313f-260d-78ab-b63c-57ca5cf8fa01/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-BEL-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23602,
+      "sha256": "fb34a8b9de36296f9a47a2eccefdb1b42a22c001b351f1cb6713da28d2f64da0",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ENG-BEL-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01/evidence/01a2313f-26a3-770f-8a89-54389343daff/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01/evidence/01a2313f-26a3-770f-8a89-54389343daff/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-BEL-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-BEL-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15081,
+      "sha256": "835432b18a9015bd53e86e07839d0225c9c8c403cb236fc466945118c621cf77",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest BOD-UND-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01/evidence/01a2313f-26f8-74ca-8272-616d586b39cf/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01/evidence/01a2313f-26f8-74ca-8272-616d586b39cf/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BOD-UND-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23332,
+      "sha256": "1e7ad2c55d804c47072a7ee193cef26d91b83dc79d38f8b8017c1a85db2f0b51",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest BOD-UND-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01/evidence/01a2313f-278c-7b16-b9f6-99a603ceb3ff/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01/evidence/01a2313f-278c-7b16-b9f6-99a603ceb3ff/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest BOD-UND-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/BOD-UND-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15064,
+      "sha256": "afb88c98f00ef594bb9a8ea5223e42a9bb3beb2f8ffd3ac771ac085e9df57d42",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest TYRE-CND-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01/evidence/01a2313f-280d-78f2-88fa-ac81689a0d2f/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01/evidence/01a2313f-280d-78f2-88fa-ac81689a0d2f/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest TYRE-CND-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 22823,
+      "sha256": "7bb424a5893db7364daf6fb1995af3e366f53cc8f3987f733c109b0a21f821e6",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest TYRE-CND-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01/evidence/01a2313f-28b7-7de6-b874-61ea05277b37/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01/evidence/01a2313f-28b7-7de6-b874-61ea05277b37/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest TYRE-CND-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/TYRE-CND-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15099,
+      "sha256": "745701781d75646da8a77cccd85403fb7cc24ca67ef10ca2347f9cdaf35e79b7",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ELE-INF-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01/evidence/01a2313f-28fe-7681-809d-a5ce8928056b/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01/evidence/01a2313f-28fe-7681-809d-a5ce8928056b/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-INF-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23388,
+      "sha256": "a32614819b0da535a1465d6532811c33ed8bbcd52df945b6f70357878af649ee",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ELE-INF-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01/evidence/01a2313f-29cd-790a-9896-f67a51db822d/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01/evidence/01a2313f-29cd-790a-9896-f67a51db822d/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ELE-INF-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ELE-INF-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15092,
+      "sha256": "f38218705a283bced4a09f5254315369f3ea51df476b82ca33f1518f1210c715",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest INT-ROF-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01/evidence/01a2313f-2a45-7846-ad95-44ad4756201a/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01/evidence/01a2313f-2a45-7846-ad95-44ad4756201a/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest INT-ROF-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23330,
+      "sha256": "05c512e02c6e85e239decd3ac1cf8ba59eb8565659179ed61acd31e2c782cefb",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest INT-ROF-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01/evidence/01a2313f-2af3-79cf-84c1-d5215792d5f6/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01/evidence/01a2313f-2af3-79cf-84c1-d5215792d5f6/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest INT-ROF-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/INT-ROF-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "ev-init:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "PHOTO",
+      "mime": "image/jpeg",
+      "bytes": 15098,
+      "sha256": "1f9401ef52111be7b6929d680ec4f40552132cd70a398ecb8b010d198c4450b9",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 1280,
+      "height": 720,
+      "captionEn": "Retest ENG-EXH-01"
+    }
+  },
+  {
+    "tag": "ev-put:PHOTO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01/evidence/01a2313f-2b74-7295-90d5-acc201f38e05/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:PHOTO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01/evidence/01a2313f-2b74-7295-90d5-acc201f38e05/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-EXH-01"
+    }
+  },
+  {
+    "tag": "ev-init:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01/evidence/init",
+    "status": 201,
+    "body": {
+      "type": "VIDEO",
+      "mime": "video/mp4",
+      "bytes": 23318,
+      "sha256": "7c3c8ace9fdd372bc8c775ce7d9c6b00c1c4eb75213b8df3b77505ab6ac23caf",
+      "capturedAt": "2026-12-01T10:00:00Z",
+      "captureSource": "CAMERA",
+      "width": 320,
+      "height": 240,
+      "captionEn": "Retest ENG-EXH-01",
+      "durationMs": 6000
+    }
+  },
+  {
+    "tag": "ev-put:VIDEO",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01/evidence/01a2313f-2c04-7b00-af6a-e1ddb486a5b5/content",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "ev-done:VIDEO",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01/evidence/01a2313f-2c04-7b00-af6a-e1ddb486a5b5/complete",
+    "status": 200,
+    "body": {
+      "captionEn": "Retest ENG-EXH-01"
+    }
+  },
+  {
+    "tag": "assess",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/items/ENG-EXH-01",
+    "status": 200,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "measurements": [],
+      "issueValues": []
+    }
+  },
+  {
+    "tag": "sign",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/signature",
+    "status": 200,
+    "body": {
+      "signerName": "Retest Technician",
+      "deviceId": "RETEST",
+      "method": "DRAWN",
+      "signatureBase64": "iVBORw0KGgoAAAANSUhEUgAAAZAAAADICAIAAABJdyC1AAAGQUlEQVR4nO3d23LbOBAEUIGV//9lbq29lfWDLVPibXpwzmucGEIDTUBWOWNd1wdAguXuAQBspbCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYCguIobCAGAoLiKGwgBgKC4ihsIAYf+4eQENjjOdfsK7rVWPhMGKtQGEdv6B/7aPPr1RbEcRayrBtjpnH8fJMqq36xFqNwto9g/uOS2qrJrHWpLCuPlid+u9wCLGW5aeEbxofjmqZdV1/fU+Xa4i1Mg/2Qgci56x7nXQ9F+uBnLAKrT/nrNtjPSNZsR5IYdV6WlrctxBrCoVV7myvsy4m1iAKq+I7ETrrMmLNorCKvm+qsy6b54u/nR8H76GwNrnlQ1IW99lu6Q6x7qGwfnfjI9HiPs+NnzYQ69sUVvUP0VjcZxBrKIVVell/qjCGTurE6v2sVyms6sv6k5XdMtY6I0mhsDIWk6fxgTP5qMSj6CUKK2YZ6az9xJpOYVW/NXxVc1QpKsdasElrUlgxy/qTld0y1spjK0VhhS0dT+O35+1Rm0fRFgorb9HorFeJtY3S5+SLFb818B6xduKE9b+stoo4NVQg1k4UVur+dzHcQqzNuAR9zILLYEdi7ccJK+/WEH2CuJJY+1FY2XvexfAnYm1p9iuhW0NLYu1q9hNWj76OPk2cQawtjTGmLqw2+9zF8CuxNj41z3sldGuAOPOesPo1dZuTxR79JqHfK9ozCZMWVstF0K+CX9Xy1Oy+P77E2jDgmbXcsfDXjCeslserTzM/jXu/8N6vbvsLn+6B7AzSklgniXW6E9YMBT3h01isk8S6zLO4x4fHBKa6GIq1q2/X8MdnsbxT25FYWxpz7NafXua/V8JJXv9jMmJtaZ3g+PyklP/7g0lqezZipZllhtpu/NKeE2tXo++Sfv7S+h+snDJaEuucsS7ta7t9I/9KrC2NKXfr0vsG0ezlvEesLa1T7tbOV0K3hpbEOrNvPuneprYbd/EbxNrS6LJbN76Qpes+bxPkUXrcIBq8hGOtXWLdWDvff136qTt9/MC3lpa1ra1+Eh1r9OBPNZJn5qXBL/32fHR4Z8t9FDk1PzFPrM++OnGJJI4Z2GhpVtvaaou4WOMGfIuRNktvDHjptP/jArtL1qPIqXmjdYJYf/87KcslZZy8RKy89iuSU2pbW71KrC2NhN369iA3/U73+p1VfHg1ibWlNWG3vn286HCNcmtoSawtjX1v3bzwv+bUrG3Lev8EPkpq8Ci90Wga65J+1LSs909gwVgLDinL2jTWJXoWSg0mV8FYPYf2WzvGGrwyLOuWxNpyPsdBw3jnf36uUNtFYuhErC2tNbbJUcNYQo+aRWLoRKxdjbt364EDWBIX9+0BdCXWlta7d+uBx4slbhZcBk8l1pbWLrt1yZoFbXUBsba0ttitS9AsaKvLiLWlNX+3LimzoK0uJtaW1vDdukTMgra6hVhbWpN361J/FrTVjcTa0hq7Ww/+148d7uec+sjV7cTa0ji6XC44Wxz/DY4atINVKUc9PMTaNdbHJWeLUxpx/+gt65p25iLWmkZOrCd+p/dqyzWwOLG2NEJ26/l3zm0v6e9bgN6xiiDWlsbmArrrYHHRWe7XH0noqURibWls+AHiXRvWL2kBYhz2OSyAsyksIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgJiKCwghsICYigsIIbCAmIoLCCGwgIeKf4BpHOF192KNNIAAAAASUVORK5CYII=",
+      "mime": "image/png"
+    }
+  },
+  {
+    "tag": "complete",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/complete",
+    "status": 200,
+    "body": {}
+  },
+  {
+    "tag": "summary",
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/summary",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "approve",
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/approve",
+    "status": 200,
+    "body": {
+      "reason": "Retest approve",
+      "version": null,
+      "safetyCapReason": "Safety-critical brake defect explained; replacement required before handover"
+    }
+  },
+  {
+    "tag": "publish",
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/publish",
+    "status": 200,
+    "body": {
+      "pdfDownloadEnabled": true
+    }
+  },
+  {
+    "tag": "link",
+    "method": "GET",
+    "path": "/api/v1/workshop/jobs/01a2313f-0aa4-7e4a-b307-af0ede245a81/public-link",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "create-job",
+    "method": "POST",
+    "path": "/api/v1/workshop/jobs",
+    "status": 201,
+    "body": {
+      "templateVersionId": "01a2310d-dd9a-7293-bb0d-aabbab89eb52",
+      "customerName": "Retest Empty",
+      "customerPhone": "+971500000095",
+      "customerEmail": "retest@truereport.test",
+      "vehicleVin": "3FAHPH36X58C81234",
+      "vehicleMake": "Toyota",
+      "vehicleModel": "Yaris",
+      "vehicleYear": 2022,
+      "vehiclePlate": "RE-58C8",
+      "odometerValue": 10,
+      "odometerUnit": "KM",
+      "transmission": "AUTOMATIC",
+      "fuelType": "PETROL",
+      "preferredLanguage": "en",
+      "scheduledAt": null,
+      "assignedTechnicianId": "01a2313f-09e4-7123-b34c-b56677ee643e",
+      "consentGranted": true
+    }
+  },
+  {
+    "tag": "checklist",
+    "method": "GET",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/checklist",
+    "status": 200,
+    "body": "None"
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ENG-OIL-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 1,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/SUS-FRT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 2,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/BRK-PAD-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 3,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ELE-BAT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 4,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/BOD-PNT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 5,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ROA-STR-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 6,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ENG-FLT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 7,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/SUS-REA-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 8,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/BRK-ROT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 9,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ELE-ALT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 10,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/BOD-GLS-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 11,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ROA-TRN-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 12,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/TRN-FLU-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 13,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/STR-RCK-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 14,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/BRK-HYD-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 15,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/OBD-SCN-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 16,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/INT-AC-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 17,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ROA-ALN-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 18,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ENG-CLT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 19,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/SUS-CTL-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 20,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/TYRE-SET-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 21,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ELE-LGT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 22,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/INT-SFT-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 23,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ROA-BRK-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 24,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ENG-BEL-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 25,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/BOD-UND-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 26,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/TYRE-CND-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 27,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ELE-INF-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 28,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/INT-ROF-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 29,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "assess-empty",
+    "method": "PUT",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/items/ENG-EXH-01",
+    "status": 422,
+    "body": {
+      "resultCode": "NO_ISSUE_OBSERVED",
+      "baseVersion": 0,
+      "clientRevision": 30,
+      "notesEn": ""
+    }
+  },
+  {
+    "tag": "complete-empty",
+    "method": "POST",
+    "path": "/api/v1/technician/jobs/01a2313f-35bd-7d99-978a-15a48b59a059/complete",
+    "status": 422,
+    "body": {}
+  }
+]

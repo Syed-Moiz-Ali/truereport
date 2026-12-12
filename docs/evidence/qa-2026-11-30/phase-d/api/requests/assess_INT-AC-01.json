@@ -1,0 +1,57 @@
+{
+  "evidence_init": 201,
+  "upload": 200,
+  "complete": 200,
+  "assess": 422,
+  "assess_body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/INT-AC-01",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/item_validation_failed",
+    "code": "ITEM_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "d39b9e9b-b059-4504-a2cf-bf76a0d1e2af",
+    "errors": [
+      {
+        "field": "resultCode",
+        "code": "MEASUREMENT_BAND_MISMATCH",
+        "messageKey": "error.technician.measurementBandMismatch",
+        "messageEn": "The measurement maps to a different result."
+      },
+      {
+        "field": "MEASUREMENT",
+        "code": "UNIT_INVALID",
+        "messageKey": "error.technician.unitInvalid",
+        "messageEn": "The unit is not allowed."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "resultCode",
+        "code": "MEASUREMENT_BAND_MISMATCH",
+        "messageKey": "error.technician.measurementBandMismatch",
+        "messageEn": "The measurement maps to a different result."
+      },
+      {
+        "field": "MEASUREMENT",
+        "code": "UNIT_INVALID",
+        "messageKey": "error.technician.unitInvalid",
+        "messageEn": "The unit is not allowed."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ]
+  }
+}

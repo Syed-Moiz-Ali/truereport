@@ -1,0 +1,27 @@
+{
+  "qc3_create": 201,
+  "qc3_patch_partial": 200,
+  "qc3_patch_stale_version": 409,
+  "qc3_put_compat": 200,
+  "qd4_summary_status": 200,
+  "qd3_hasVehiclePhoto": false,
+  "qd4_conflicts_list": 200,
+  "qd4_conflict_missing": 404,
+  "qd3_photo_metadata": 404,
+  "qb3_create_value": 201,
+  "qb3_retire_by_code": 200,
+  "qb3_retire_by_id": 200,
+  "file_checks": {
+    "qb1_splash_technician_app": true,
+    "qb1_splash_workshop_admin_app": true,
+    "qb1_splash_platform_admin_app": true,
+    "qb6_errorBuilder_technician_app": true,
+    "qb6_errorBuilder_workshop_admin_app": true,
+    "qb6_errorBuilder_platform_admin_app": true,
+    "qb2_post_login_dashboard": true,
+    "qb8_keys_en": true,
+    "qb8_keys_es": true,
+    "qb8_keys_fr": true
+  },
+  "cleanup_cancel": 200
+}

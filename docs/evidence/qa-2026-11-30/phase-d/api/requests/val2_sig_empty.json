@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/signature",
+  "status": 422,
+  "request": {},
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/signature",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/signature_invalid",
+    "code": "SIGNATURE_INVALID",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "a42a35c5-9d30-4af4-b55c-3233234b3388",
+    "errors": [
+      {
+        "field": "signerName",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      },
+      {
+        "field": "deviceId",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      },
+      {
+        "field": "signatureBase64",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "signerName",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      },
+      {
+        "field": "deviceId",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      },
+      {
+        "field": "signatureBase64",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ]
+  }
+}

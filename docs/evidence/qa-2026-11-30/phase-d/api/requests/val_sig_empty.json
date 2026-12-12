@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature",
+  "status": 409,
+  "request": {},
+  "response": {
+    "detail": "The job cannot be changed in its current state.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_editable",
+    "code": "JOB_NOT_EDITABLE",
+    "messageKey": "error.job.statusInvalid",
+    "messageEn": "The job cannot be changed in its current state.",
+    "traceId": "882d2130-c594-4754-a2ca-8b3ae99e04d3"
+  }
+}

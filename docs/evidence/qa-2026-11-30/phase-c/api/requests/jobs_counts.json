@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/counts",
+  "status": 200,
+  "request": null,
+  "response": {
+    "draft": 1,
+    "scheduled": 0,
+    "assigned": 1,
+    "inProgress": 0,
+    "pendingReview": 0,
+    "approved": 0,
+    "published": 0,
+    "rejected": 0,
+    "cancelled": 0,
+    "total": 2
+  }
+}

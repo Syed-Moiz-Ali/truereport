@@ -1,0 +1,58 @@
+{
+  "method": "GET",
+  "path": "documents",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22d28-2367-74a2-8233-5570f76c6c24",
+      "documentTypeCode": "ELECTRICAL_DIAGNOSTICS",
+      "nameEn": "Electrical Diagnostics Report",
+      "language": "en",
+      "status": "READY",
+      "bytes": 999,
+      "generatedAt": "2026-11-30T15:52:14.958157",
+      "downloadUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/documents/01a22d28-2367-74a2-8233-5570f76c6c24/content"
+    },
+    {
+      "id": "01a22d28-236f-75d1-ad67-220c9e6e0d8c",
+      "documentTypeCode": "BATTERY_HEALTH",
+      "nameEn": "Battery Health & Conductance Test",
+      "language": "en",
+      "status": "READY",
+      "bytes": 1007,
+      "generatedAt": "2026-11-30T15:52:14.961157",
+      "downloadUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/documents/01a22d28-236f-75d1-ad67-220c9e6e0d8c/content"
+    },
+    {
+      "id": "01a22d28-2372-703f-a3ce-bf9db2038872",
+      "documentTypeCode": "PRE_TEST_DRIVE",
+      "nameEn": "Pre-Test Drive Inspection",
+      "language": "en",
+      "status": "READY",
+      "bytes": 991,
+      "generatedAt": "2026-11-30T15:52:14.964156",
+      "downloadUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/documents/01a22d28-2372-703f-a3ce-bf9db2038872/content"
+    },
+    {
+      "id": "01a22d28-2375-7b7b-88b9-f2127995bb48",
+      "documentTypeCode": "POST_ROAD_TEST",
+      "nameEn": "Post-Road Test Performance",
+      "language": "en",
+      "status": "READY",
+      "bytes": 993,
+      "generatedAt": "2026-11-30T15:52:14.967104",
+      "downloadUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/documents/01a22d28-2375-7b7b-88b9-f2127995bb48/content"
+    },
+    {
+      "id": "01a22d28-2378-70ee-a18c-71d35e1b0cb1",
+      "documentTypeCode": "TYRE_ALIGNMENT",
+      "nameEn": "Tyre Alignment & Laser Wear Analysis",
+      "language": "en",
+      "status": "READY",
+      "bytes": 1013,
+      "generatedAt": "2026-11-30T15:52:14.969110",
+      "downloadUrl": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/documents/01a22d28-2378-70ee-a18c-71d35e1b0cb1/content"
+    }
+  ]
+}

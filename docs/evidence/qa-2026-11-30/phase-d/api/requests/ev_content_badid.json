@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/00000000-0000-0000-0000-000000000000/content",
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "Evidence not found.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/00000000-0000-0000-0000-000000000000/content",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/evidence_not_found",
+    "code": "EVIDENCE_NOT_FOUND",
+    "messageKey": "error.technician.evidenceNotFound",
+    "messageEn": "Evidence not found.",
+    "traceId": "f936799e-699c-472d-97a7-875903aa8ca1"
+  }
+}

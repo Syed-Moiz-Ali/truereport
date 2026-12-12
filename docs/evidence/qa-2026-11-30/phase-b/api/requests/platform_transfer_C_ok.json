@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/transfer",
+  "status": 409,
+  "request": {
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "reason": "QA transfer test"
+  },
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/transfer",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/last_workshop_admin",
+    "code": "LAST_WORKSHOP_ADMIN",
+    "messageKey": "error.conflict",
+    "traceId": "cff77732-d1dc-4348-9798-39b162327dbe"
+  }
+}

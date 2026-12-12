@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/i18n/content/DOCUMENT_TYPE/01a22b74-12e1-7958-98ad-1fa04f9fb034/name/review",
+  "status": 400,
+  "request": {
+    "lang": "es",
+    "decision": "APPROVE"
+  },
+  "response": {
+    "detail": "Required parameter 'lang' is not present.",
+    "instance": "/api/v1/platform/i18n/content/DOCUMENT_TYPE/01a22b74-12e1-7958-98ad-1fa04f9fb034/name/review",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

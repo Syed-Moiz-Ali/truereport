@@ -1,0 +1,92 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/document-types",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22b74-12e1-7958-98ad-1fa04f9fb034",
+      "code": "QA-DOC-001",
+      "name": "QA Disposable Doc Renamed",
+      "status": "RETIRED",
+      "required": false,
+      "sortOrder": 0,
+      "translations": {
+        "name": {
+          "en": "QA Disposable Doc Renamed"
+        }
+      },
+      "nameEn": "QA Disposable Doc Renamed"
+    },
+    {
+      "id": "01a22b6b-4210-7dc4-bbdb-7975880fd3b0",
+      "code": "ELECTRICAL_DIAGNOSTICS",
+      "name": "Electrical Diagnostics Report",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 1,
+      "translations": {
+        "name": {
+          "en": "Electrical Diagnostics Report"
+        }
+      },
+      "nameEn": "Electrical Diagnostics Report"
+    },
+    {
+      "id": "01a22b6b-4211-74b7-b6c2-fe23734d6d78",
+      "code": "BATTERY_HEALTH",
+      "name": "Battery Health & Conductance Test",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 2,
+      "translations": {
+        "name": {
+          "en": "Battery Health & Conductance Test"
+        }
+      },
+      "nameEn": "Battery Health & Conductance Test"
+    },
+    {
+      "id": "01a22b6b-4211-737d-bee4-b9732ca4bbca",
+      "code": "PRE_TEST_DRIVE",
+      "name": "Pre-Test Drive Inspection",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 3,
+      "translations": {
+        "name": {
+          "en": "Pre-Test Drive Inspection"
+        }
+      },
+      "nameEn": "Pre-Test Drive Inspection"
+    },
+    {
+      "id": "01a22b6b-4211-7803-980a-91035ba61e1d",
+      "code": "POST_ROAD_TEST",
+      "name": "Post-Road Test Performance",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 4,
+      "translations": {
+        "name": {
+          "en": "Post-Road Test Performance"
+        }
+      },
+      "nameEn": "Post-Road Test Performance"
+    },
+    {
+      "id": "01a22b6b-4211-77e3-95a6-09534398e5ef",
+      "code": "TYRE_ALIGNMENT",
+      "name": "Tyre Alignment & Laser Wear Analysis",
+      "status": "ACTIVE",
+      "required": true,
+      "sortOrder": 5,
+      "translations": {
+        "name": {
+          "en": "Tyre Alignment & Laser Wear Analysis"
+        }
+      },
+      "nameEn": "Tyre Alignment & Laser Wear Analysis"
+    }
+  ]
+}

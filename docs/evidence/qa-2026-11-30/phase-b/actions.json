@@ -1,0 +1,27 @@
+[
+  {
+    "action": "ui_login",
+    "ok": true,
+    "detail": "http://127.0.0.1:8147/workshops"
+  },
+  {
+    "action": "dashboard_semantics",
+    "ok": false,
+    "detail": "0 labels"
+  },
+  {
+    "action": "workshops_search_field",
+    "ok": true,
+    "detail": "count=1"
+  },
+  {
+    "action": "workshops_search_filter",
+    "ok": false,
+    "detail": "0 labels"
+  },
+  {
+    "action": "audit_log_renders",
+    "ok": false,
+    "detail": "1 labels"
+  }
+]

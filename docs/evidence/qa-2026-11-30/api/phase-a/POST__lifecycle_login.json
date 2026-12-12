@@ -1,0 +1,29 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "request": {
+    "email": "qa.lifecycle+20261130074618@truereport.test"
+  },
+  "response": {
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJxYS5saWZlY3ljbGUrMjAyNjExMzAwNzQ2MThAdHJ1ZXJlcG9ydC50ZXN0IiwiYXVkIjoidHJ1ZXJlcG9ydC1hcGkiLCJ1aWQiOiIwMWEyMmI2Yy1hNzA1LTc5MWYtOThkZi1lZDEwNTI0NzA0NDMiLCJyb2xlIjoiVEVDSE5JQ0lBTiIsIndpZCI6IjAxYTIyYjZiLTQyMmUtN2NiYy1iODFiLTZiZjJjN2IwYzMyYSIsInB1cnBvc2UiOiJhY2Nlc3MiLCJpc3MiOiJ0cnVlcmVwb3J0IiwiZXhwIjoxNzk2NjI5NzEyLCJpYXQiOjE3OTYwMjQ5MTIsInNpZCI6IjAxYTIyYjZkLTQ5MDctNzczMS05MGM1LWM5YjE5MTMyZjRlMCJ9.8n7mXMtBSXqZh_McFIv0eNTlOLxmA5Ppr2we2PcCiw0",
+    "refreshToken": "rP0J2rQg2QLwcdA6GAizlcvzGANCiPAGrtLA7V9Gxo8",
+    "tokenType": "Bearer",
+    "expiresInSeconds": 604800,
+    "user": {
+      "id": "01a22b6c-a705-791f-98df-ed1052470443",
+      "email": "qa.lifecycle+20261130074618@truereport.test",
+      "displayName": "Lifecycle Tech",
+      "platformAdmin": false,
+      "totpEnabled": false
+    },
+    "memberships": [
+      {
+        "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "workshopName": "QA Workshop",
+        "role": "TECHNICIAN"
+      }
+    ],
+    "requiresTwoFactor": false
+  }
+}

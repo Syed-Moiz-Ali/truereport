@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/delivery-channels",
+  "status": 200,
+  "request": null,
+  "response": {
+    "channels": [
+      {
+        "channel": "EMAIL",
+        "available": true
+      },
+      {
+        "channel": "SMS",
+        "available": false
+      },
+      {
+        "channel": "WHATSAPP",
+        "available": false
+      }
+    ]
+  }
+}

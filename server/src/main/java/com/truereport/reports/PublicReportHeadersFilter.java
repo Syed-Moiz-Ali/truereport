@@ -17,7 +17,8 @@ public class PublicReportHeadersFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/r/");
+        String uri = request.getRequestURI();
+        return !uri.startsWith("/r/") && !uri.startsWith("/report/");
     }
 
     @Override
@@ -29,7 +30,7 @@ public class PublicReportHeadersFilter extends OncePerRequestFilter {
         response.setHeader("X-Frame-Options", "DENY");
         response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         response.setHeader("Content-Security-Policy",
-                "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; "
+                "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data: blob:; font-src 'self'; "
                         + "base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
         response.setHeader("Cache-Control", "no-store");
         response.setHeader("Pragma", "no-cache");

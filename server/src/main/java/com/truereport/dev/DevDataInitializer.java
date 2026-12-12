@@ -53,26 +53,48 @@ public class DevDataInitializer implements ApplicationRunner {
             log.warn("DEV_SEED_ENABLED is true but DEV_SEED_PASSWORD is empty; no development users were created.");
             return;
         }
-        if (users.findByEmailNormalized("admin.a@truereport.test").isPresent()) {
+        if (users.findByEmailNormalized("admin.a@truereport.test").isPresent()
+                && users.findByEmailNormalized("tech.a@truereport.test").isPresent()
+                && users.findByEmailNormalized("admin.b@truereport.test").isPresent()
+                && users.findByEmailNormalized("platform@truereport.test").isPresent()) {
             return;
         }
 
-        Workshop workshopA = workshops.save(new Workshop("Workshop A"));
-        Workshop workshopB = workshops.save(new Workshop("Workshop B"));
+        Workshop workshopA = findOrCreateWorkshop("Workshop A");
+        Workshop workshopB = findOrCreateWorkshop("Workshop B");
 
-        User adminA = createUser("admin.a@truereport.test", "Workshop Admin A");
-        User techA = createUser("tech.a@truereport.test", "Technician A");
-        User adminB = createUser("admin.b@truereport.test", "Workshop Admin B");
-        User platform = createUser("platform@truereport.test", "Platform Admin");
-        platform.setPlatformAdmin(true);
-        users.save(platform);
+        User adminA = findOrCreateUser("admin.a@truereport.test", "Workshop Admin A");
+        User techA = findOrCreateUser("tech.a@truereport.test", "Technician A");
+        User adminB = findOrCreateUser("admin.b@truereport.test", "Workshop Admin B");
+        User platform = findOrCreateUser("platform@truereport.test", "Platform Admin");
+        if (!platform.isPlatformAdmin()) {
+            platform.setPlatformAdmin(true);
+            users.save(platform);
+        }
 
-        memberships.save(new WorkshopMembership(workshopA.getId(), adminA.getId(), WorkshopRole.WORKSHOP_ADMIN, true));
-        memberships.save(new WorkshopMembership(workshopA.getId(), techA.getId(), WorkshopRole.TECHNICIAN, true));
-        memberships.save(new WorkshopMembership(workshopB.getId(), adminB.getId(), WorkshopRole.WORKSHOP_ADMIN, true));
+        assign(workshopA.getId(), adminA.getId(), WorkshopRole.WORKSHOP_ADMIN);
+        assign(workshopA.getId(), techA.getId(), WorkshopRole.TECHNICIAN);
+        assign(workshopB.getId(), adminB.getId(), WorkshopRole.WORKSHOP_ADMIN);
 
-        log.info("Development seed created: admin.a@truereport.test, tech.a@truereport.test, admin.b@truereport.test, platform@truereport.test");
+        log.info("Development seed ensured: admin.a@truereport.test, tech.a@truereport.test, admin.b@truereport.test, platform@truereport.test");
         log.info("Development seed password was read from DEV_SEED_PASSWORD and is not logged.");
+    }
+
+    private Workshop findOrCreateWorkshop(String name) {
+        return workshops.findAllByOrderByNameAsc().stream()
+                .filter(w -> name.equals(w.getName()))
+                .findFirst()
+                .orElseGet(() -> workshops.save(new Workshop(name)));
+    }
+
+    private User findOrCreateUser(String email, String displayName) {
+        return users.findByEmailNormalized(email).orElseGet(() -> createUser(email, displayName));
+    }
+
+    private void assign(java.util.UUID workshopId, java.util.UUID userId, WorkshopRole role) {
+        if (memberships.findByWorkshopIdAndUserId(workshopId, userId).isEmpty()) {
+            memberships.save(new WorkshopMembership(workshopId, userId, role, true));
+        }
     }
 
     private User createUser(String email, String displayName) {

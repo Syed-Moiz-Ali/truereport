@@ -1,0 +1,9 @@
+{
+  "live_v142_history": "version\tdescription\tsuccess\texecution_time\n142\tscheduled at utc backfill\t1\t11\nmysql: [Warning] Using a password on the command line interface can be insecure.",
+  "live_scheduled_at_audit": "COUNT(*)\tCOUNT(scheduled_at)\tMIN(scheduled_at)\tMAX(scheduled_at)\n78\t5\t2026-12-15 10:00:00.000000\t2026-12-20 10:00:00.000000\nmysql: [Warning] Using a password on the command line interface can be insecure.",
+  "live_non_null_rows": "reference\tstatus\tscheduled_at\nJOB-47E7DB54\tCANCELLED\t2026-12-15 10:00:00.000000\nJOB-D0E4512E\tASSIGNED\t2026-12-15 10:00:00.000000\nJOB-F75FD6E4\tASSIGNED\t2026-12-15 10:00:00.000000\nJOB-F48D7FDA\tCANCELLED\t2026-12-20 10:00:00.000000\nJOB-212C3A1F\tCANCELLED\t2026-12-20 10:00:00.000000\nmysql: [Warning] Using a password on the command line interface can be insecure.",
+  "scratch_pre": "reference\tscheduled_at\nJOB-47E7DB54\t2026-12-15 14:00:00.000000\nJOB-D0E4512E\t2026-12-15 14:00:00.000000\nJOB-F75FD6E4\t2026-12-15 14:00:00.000000\nJOB-F48D7FDA\t2026-12-20 14:00:00.000000\nJOB-212C3A1F\t2026-12-20 14:00:00.000000\nmysql: [Warning] Using a password on the command line interface can be insecure.",
+  "scratch_post_forward": "reference\tscheduled_at\nJOB-47E7DB54\t2026-12-15 10:00:00.000000\nJOB-D0E4512E\t2026-12-15 10:00:00.000000\nJOB-F75FD6E4\t2026-12-15 10:00:00.000000\nJOB-F48D7FDA\t2026-12-20 10:00:00.000000\nJOB-212C3A1F\t2026-12-20 10:00:00.000000\nmysql: [Warning] Using a password on the command line interface can be insecure.",
+  "rows_changed_by_forward": 5,
+  "scratch_post_rollback": "reference\tscheduled_at\nJOB-47E7DB54\t2026-12-15 14:00:00.000000\nJOB-D0E4512E\t2026-12-15 14:00:00.000000\nJOB-F75FD6E4\t2026-12-15 14:00:00.000000\nJOB-F48D7FDA\t2026-12-20 14:00:00.000000\nJOB-212C3A1F\t2026-12-20 14:00:00.000000\nmysql: [Warning] Using a password on the command line interface can be insecure."
+}

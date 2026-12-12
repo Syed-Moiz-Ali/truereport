@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/releases/01a22b7a-cfb4-76ef-afd9-f0074bd53652/submit",
+  "status": 200,
+  "request": {},
+  "response": {
+    "id": "01a22b7a-cfb4-76ef-afd9-f0074bd53652",
+    "entityType": "TEMPLATE",
+    "entityId": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+    "versionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "status": "REVIEW",
+    "notes": "QA disposable release",
+    "createdBy": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+    "createdAt": "2026-11-30T13:33:18"
+  }
+}

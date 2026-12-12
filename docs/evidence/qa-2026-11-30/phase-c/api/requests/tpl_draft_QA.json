@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/templates/01a22bdf-0985-7e90-9035-aa324988514f/draft",
+  "status": 409,
+  "request": {},
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/workshop/templates/01a22bdf-0985-7e90-9035-aa324988514f/draft",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/template_draft_exists",
+    "code": "TEMPLATE_DRAFT_EXISTS",
+    "messageKey": "error.conflict",
+    "messageEn": "The request conflicts with the current state.",
+    "traceId": "127cc5d3-3620-4fe3-b719-5dadc2b79575"
+  }
+}

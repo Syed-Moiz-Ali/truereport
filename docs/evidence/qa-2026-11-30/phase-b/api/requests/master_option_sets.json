@@ -1,0 +1,3485 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/option-sets",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a22b6b-407a-7a01-90e7-5534c895f12f",
+      "code": "ISSUE_TYPE",
+      "name": "Issue Type",
+      "status": "ACTIVE",
+      "sortOrder": 1,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 17,
+      "values": [
+        {
+          "id": "01a22b75-2502-7c29-b3ea-297a810f1294",
+          "code": "QA-V-001",
+          "label": "QA Value 1",
+          "status": "ACTIVE",
+          "sortOrder": 0,
+          "translations": {
+            "label": {
+              "en": "QA Value 1"
+            }
+          },
+          "labelEn": "QA Value 1",
+          "labelKey": "option.issueType.qaV001"
+        },
+        {
+          "id": "01a22b6b-407b-71c7-a22e-c231066b2793",
+          "code": "WORN",
+          "label": "Worn",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Worn"
+            }
+          },
+          "labelEn": "Worn",
+          "labelKey": "option.issueType.worn"
+        },
+        {
+          "id": "01a22b6b-407d-7920-aa58-a58883bc9f5a",
+          "code": "CRACKED",
+          "label": "Cracked",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Cracked"
+            }
+          },
+          "labelEn": "Cracked",
+          "labelKey": "option.issueType.cracked"
+        },
+        {
+          "id": "01a22b6b-407e-700c-9216-25a7465e5bad",
+          "code": "LEAKING",
+          "label": "Leaking",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Leaking"
+            }
+          },
+          "labelEn": "Leaking",
+          "labelKey": "option.issueType.leaking"
+        },
+        {
+          "id": "01a22b6b-407f-770c-8741-9f5be2b50b70",
+          "code": "BENT",
+          "label": "Bent",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Bent"
+            }
+          },
+          "labelEn": "Bent",
+          "labelKey": "option.issueType.bent"
+        },
+        {
+          "id": "01a22b6b-4080-7bae-9db1-c5bb036a78cd",
+          "code": "LOOSE",
+          "label": "Loose",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "translations": {
+            "label": {
+              "en": "Loose"
+            }
+          },
+          "labelEn": "Loose",
+          "labelKey": "option.issueType.loose"
+        },
+        {
+          "id": "01a22b6b-4081-7f30-a3f6-77cd69b98d0a",
+          "code": "CORRODED",
+          "label": "Corroded",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "translations": {
+            "label": {
+              "en": "Corroded"
+            }
+          },
+          "labelEn": "Corroded",
+          "labelKey": "option.issueType.corroded"
+        },
+        {
+          "id": "01a22b6b-4081-7fc5-8a3b-ab6a0913bc29",
+          "code": "MISSING",
+          "label": "Missing",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "translations": {
+            "label": {
+              "en": "Missing"
+            }
+          },
+          "labelEn": "Missing",
+          "labelKey": "option.issueType.missing"
+        },
+        {
+          "id": "01a22b6b-4082-7ab6-870e-6b8657a2432b",
+          "code": "NOISY",
+          "label": "Noisy",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "translations": {
+            "label": {
+              "en": "Noisy"
+            }
+          },
+          "labelEn": "Noisy",
+          "labelKey": "option.issueType.noisy"
+        },
+        {
+          "id": "01a22b6b-4082-7f73-b6b8-550fb1f8eff8",
+          "code": "CONTAMINATED",
+          "label": "Contaminated",
+          "status": "ACTIVE",
+          "sortOrder": 9,
+          "translations": {
+            "label": {
+              "en": "Contaminated"
+            }
+          },
+          "labelEn": "Contaminated",
+          "labelKey": "option.issueType.contaminated"
+        },
+        {
+          "id": "01a22b6b-4083-736c-8bda-94a10c9dd841",
+          "code": "DAMAGED",
+          "label": "Damaged",
+          "status": "ACTIVE",
+          "sortOrder": 10,
+          "translations": {
+            "label": {
+              "en": "Damaged"
+            }
+          },
+          "labelEn": "Damaged",
+          "labelKey": "option.issueType.damaged"
+        },
+        {
+          "id": "01a22b6b-4084-7d0c-9558-429830c2c1ad",
+          "code": "SEIZED",
+          "label": "Seized",
+          "status": "ACTIVE",
+          "sortOrder": 11,
+          "translations": {
+            "label": {
+              "en": "Seized"
+            }
+          },
+          "labelEn": "Seized",
+          "labelKey": "option.issueType.seized"
+        },
+        {
+          "id": "01a22b6b-4085-71b9-ab4b-dd6c3f1e8c7f",
+          "code": "MISALIGNED",
+          "label": "Misaligned",
+          "status": "ACTIVE",
+          "sortOrder": 12,
+          "translations": {
+            "label": {
+              "en": "Misaligned"
+            }
+          },
+          "labelEn": "Misaligned",
+          "labelKey": "option.issueType.misaligned"
+        },
+        {
+          "id": "01a22b6b-4085-7b06-9475-6db4bbd12cb4",
+          "code": "WORN_OUT",
+          "label": "Worn out",
+          "status": "ACTIVE",
+          "sortOrder": 13,
+          "translations": {
+            "label": {
+              "en": "Worn out"
+            }
+          },
+          "labelEn": "Worn out",
+          "labelKey": "option.issueType.wornOut"
+        },
+        {
+          "id": "01a22b6b-4086-7fe5-847e-2b3746cc035a",
+          "code": "ACTIVE_DTC",
+          "label": "Active DTC",
+          "status": "ACTIVE",
+          "sortOrder": 14,
+          "translations": {
+            "label": {
+              "en": "Active DTC"
+            }
+          },
+          "labelEn": "Active DTC",
+          "labelKey": "option.issueType.activeDtc"
+        },
+        {
+          "id": "01a22b6b-4086-7412-b344-ae989acba5db",
+          "code": "HISTORICAL_DTC",
+          "label": "Historical DTC",
+          "status": "ACTIVE",
+          "sortOrder": 15,
+          "translations": {
+            "label": {
+              "en": "Historical DTC"
+            }
+          },
+          "labelEn": "Historical DTC",
+          "labelKey": "option.issueType.historicalDtc"
+        },
+        {
+          "id": "01a22b6b-4086-7173-99aa-d6dd5c1128da",
+          "code": "NO_FAULT",
+          "label": "No fault",
+          "status": "ACTIVE",
+          "sortOrder": 16,
+          "translations": {
+            "label": {
+              "en": "No fault"
+            }
+          },
+          "labelEn": "No fault",
+          "labelKey": "option.issueType.noFault"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Issue Type"
+        }
+      },
+      "nameEn": "Issue Type"
+    },
+    {
+      "id": "01a22b6b-4087-7fe8-b09e-baea67662632",
+      "code": "LOCATION",
+      "name": "Location",
+      "status": "ACTIVE",
+      "sortOrder": 2,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 13,
+      "values": [
+        {
+          "id": "01a22b6b-4087-799c-9746-635289d7b7a0",
+          "code": "FRONT_LEFT",
+          "label": "Front Left",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Front Left"
+            }
+          },
+          "labelEn": "Front Left",
+          "labelKey": "option.location.frontLeft"
+        },
+        {
+          "id": "01a22b6b-4088-744d-ab1a-050909541352",
+          "code": "FRONT_RIGHT",
+          "label": "Front Right",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Front Right"
+            }
+          },
+          "labelEn": "Front Right",
+          "labelKey": "option.location.frontRight"
+        },
+        {
+          "id": "01a22b6b-4088-7471-9225-f60e060a816c",
+          "code": "REAR_LEFT",
+          "label": "Rear Left",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Rear Left"
+            }
+          },
+          "labelEn": "Rear Left",
+          "labelKey": "option.location.rearLeft"
+        },
+        {
+          "id": "01a22b6b-4089-7dc5-bf82-a90e0e552d64",
+          "code": "REAR_RIGHT",
+          "label": "Rear Right",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Rear Right"
+            }
+          },
+          "labelEn": "Rear Right",
+          "labelKey": "option.location.rearRight"
+        },
+        {
+          "id": "01a22b6b-408a-7446-ace4-599c2e1adba1",
+          "code": "FRONT",
+          "label": "Front",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "translations": {
+            "label": {
+              "en": "Front"
+            }
+          },
+          "labelEn": "Front",
+          "labelKey": "option.location.front"
+        },
+        {
+          "id": "01a22b6b-408b-704c-9f73-669c83e59109",
+          "code": "REAR",
+          "label": "Rear",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "translations": {
+            "label": {
+              "en": "Rear"
+            }
+          },
+          "labelEn": "Rear",
+          "labelKey": "option.location.rear"
+        },
+        {
+          "id": "01a22b6b-408b-7e2b-aba1-d89ea703625b",
+          "code": "LEFT",
+          "label": "Left",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "translations": {
+            "label": {
+              "en": "Left"
+            }
+          },
+          "labelEn": "Left",
+          "labelKey": "option.location.left"
+        },
+        {
+          "id": "01a22b6b-408d-747d-835c-03feddb2f7e5",
+          "code": "RIGHT",
+          "label": "Right",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "translations": {
+            "label": {
+              "en": "Right"
+            }
+          },
+          "labelEn": "Right",
+          "labelKey": "option.location.right"
+        },
+        {
+          "id": "01a22b6b-408d-7186-996d-7b8f720fc1be",
+          "code": "UNDERBODY",
+          "label": "Underbody",
+          "status": "ACTIVE",
+          "sortOrder": 9,
+          "translations": {
+            "label": {
+              "en": "Underbody"
+            }
+          },
+          "labelEn": "Underbody",
+          "labelKey": "option.location.underbody"
+        },
+        {
+          "id": "01a22b6b-408e-7e0d-999d-00b7af0ce150",
+          "code": "ENGINE_BAY",
+          "label": "Engine Bay",
+          "status": "ACTIVE",
+          "sortOrder": 10,
+          "translations": {
+            "label": {
+              "en": "Engine Bay"
+            }
+          },
+          "labelEn": "Engine Bay",
+          "labelKey": "option.location.engineBay"
+        },
+        {
+          "id": "01a22b6b-408e-78d6-bac6-912c1c337f8b",
+          "code": "CABIN",
+          "label": "Cabin",
+          "status": "ACTIVE",
+          "sortOrder": 11,
+          "translations": {
+            "label": {
+              "en": "Cabin"
+            }
+          },
+          "labelEn": "Cabin",
+          "labelKey": "option.location.cabin"
+        },
+        {
+          "id": "01a22b6b-408f-7813-b704-0411f2a902e4",
+          "code": "EXTERIOR",
+          "label": "Exterior",
+          "status": "ACTIVE",
+          "sortOrder": 12,
+          "translations": {
+            "label": {
+              "en": "Exterior"
+            }
+          },
+          "labelEn": "Exterior",
+          "labelKey": "option.location.exterior"
+        },
+        {
+          "id": "01a22b6b-4090-728d-8be5-9699c9b3532e",
+          "code": "WHEEL_ARCH",
+          "label": "Wheel Arch",
+          "status": "ACTIVE",
+          "sortOrder": 13,
+          "translations": {
+            "label": {
+              "en": "Wheel Arch"
+            }
+          },
+          "labelEn": "Wheel Arch",
+          "labelKey": "option.location.wheelArch"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Location"
+        }
+      },
+      "nameEn": "Location"
+    },
+    {
+      "id": "01a22b6b-4091-7e81-bf8c-f4f55a5ba203",
+      "code": "COMPONENT",
+      "name": "Component",
+      "status": "ACTIVE",
+      "sortOrder": 3,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 18,
+      "values": [
+        {
+          "id": "01a22b6b-4091-7b75-bbb0-e87a1aec93b4",
+          "code": "PAD",
+          "label": "Brake Pad",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Brake Pad"
+            }
+          },
+          "labelEn": "Brake Pad",
+          "labelKey": "option.component.pad"
+        },
+        {
+          "id": "01a22b6b-4092-7743-bd62-81703f9bfef4",
+          "code": "ROTOR",
+          "label": "Rotor",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Rotor"
+            }
+          },
+          "labelEn": "Rotor",
+          "labelKey": "option.component.rotor"
+        },
+        {
+          "id": "01a22b6b-4092-7846-bfa6-17c8b547cfc1",
+          "code": "CALIPER",
+          "label": "Caliper",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Caliper"
+            }
+          },
+          "labelEn": "Caliper",
+          "labelKey": "option.component.caliper"
+        },
+        {
+          "id": "01a22b6b-4093-7cac-a00a-f29621a846d3",
+          "code": "HOSE",
+          "label": "Hose",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Hose"
+            }
+          },
+          "labelEn": "Hose",
+          "labelKey": "option.component.hose"
+        },
+        {
+          "id": "01a22b6b-4093-7e7e-8649-aeb395c387c9",
+          "code": "FLUID",
+          "label": "Fluid",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "translations": {
+            "label": {
+              "en": "Fluid"
+            }
+          },
+          "labelEn": "Fluid",
+          "labelKey": "option.component.fluid"
+        },
+        {
+          "id": "01a22b6b-4093-70e3-ad5b-7625c72678b1",
+          "code": "BUSHING",
+          "label": "Bushing",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "translations": {
+            "label": {
+              "en": "Bushing"
+            }
+          },
+          "labelEn": "Bushing",
+          "labelKey": "option.component.bushing"
+        },
+        {
+          "id": "01a22b6b-4094-7ec8-b92c-886c77874899",
+          "code": "BALL_JOINT",
+          "label": "Ball Joint",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "translations": {
+            "label": {
+              "en": "Ball Joint"
+            }
+          },
+          "labelEn": "Ball Joint",
+          "labelKey": "option.component.ballJoint"
+        },
+        {
+          "id": "01a22b6b-4094-7d34-89fb-af94ea3fdc62",
+          "code": "STRUT",
+          "label": "Strut",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "translations": {
+            "label": {
+              "en": "Strut"
+            }
+          },
+          "labelEn": "Strut",
+          "labelKey": "option.component.strut"
+        },
+        {
+          "id": "01a22b6b-4094-7648-b970-467bddb7f04f",
+          "code": "SPRING",
+          "label": "Spring",
+          "status": "ACTIVE",
+          "sortOrder": 9,
+          "translations": {
+            "label": {
+              "en": "Spring"
+            }
+          },
+          "labelEn": "Spring",
+          "labelKey": "option.component.spring"
+        },
+        {
+          "id": "01a22b6b-4095-7041-a9f2-f9226e823821",
+          "code": "BELT",
+          "label": "Belt",
+          "status": "ACTIVE",
+          "sortOrder": 10,
+          "translations": {
+            "label": {
+              "en": "Belt"
+            }
+          },
+          "labelEn": "Belt",
+          "labelKey": "option.component.belt"
+        },
+        {
+          "id": "01a22b6b-4096-7332-af87-2cc77c27c808",
+          "code": "PULLEY",
+          "label": "Pulley",
+          "status": "ACTIVE",
+          "sortOrder": 11,
+          "translations": {
+            "label": {
+              "en": "Pulley"
+            }
+          },
+          "labelEn": "Pulley",
+          "labelKey": "option.component.pulley"
+        },
+        {
+          "id": "01a22b6b-4097-7c55-9102-bfd11a63e6de",
+          "code": "BATTERY",
+          "label": "Battery",
+          "status": "ACTIVE",
+          "sortOrder": 12,
+          "translations": {
+            "label": {
+              "en": "Battery"
+            }
+          },
+          "labelEn": "Battery",
+          "labelKey": "option.component.battery"
+        },
+        {
+          "id": "01a22b6b-4097-7f96-8105-a6898f559ebc",
+          "code": "ALTERNATOR",
+          "label": "Alternator",
+          "status": "ACTIVE",
+          "sortOrder": 13,
+          "translations": {
+            "label": {
+              "en": "Alternator"
+            }
+          },
+          "labelEn": "Alternator",
+          "labelKey": "option.component.alternator"
+        },
+        {
+          "id": "01a22b6b-4098-77cb-8cec-a173a11db293",
+          "code": "SENSOR",
+          "label": "Sensor",
+          "status": "ACTIVE",
+          "sortOrder": 14,
+          "translations": {
+            "label": {
+              "en": "Sensor"
+            }
+          },
+          "labelEn": "Sensor",
+          "labelKey": "option.component.sensor"
+        },
+        {
+          "id": "01a22b6b-4098-79eb-a1e5-c83186016f3f",
+          "code": "LAMP",
+          "label": "Lamp",
+          "status": "ACTIVE",
+          "sortOrder": 15,
+          "translations": {
+            "label": {
+              "en": "Lamp"
+            }
+          },
+          "labelEn": "Lamp",
+          "labelKey": "option.component.lamp"
+        },
+        {
+          "id": "01a22b6b-4099-7515-b1d6-9bf824cbf284",
+          "code": "FILTER",
+          "label": "Filter",
+          "status": "ACTIVE",
+          "sortOrder": 16,
+          "translations": {
+            "label": {
+              "en": "Filter"
+            }
+          },
+          "labelEn": "Filter",
+          "labelKey": "option.component.filter"
+        },
+        {
+          "id": "01a22b6b-4099-76b9-91a6-0fe783fef42e",
+          "code": "GLASS",
+          "label": "Glass",
+          "status": "ACTIVE",
+          "sortOrder": 17,
+          "translations": {
+            "label": {
+              "en": "Glass"
+            }
+          },
+          "labelEn": "Glass",
+          "labelKey": "option.component.glass"
+        },
+        {
+          "id": "01a22b6b-409a-79a8-a022-9384da82e1f1",
+          "code": "SEAL",
+          "label": "Seal",
+          "status": "ACTIVE",
+          "sortOrder": 18,
+          "translations": {
+            "label": {
+              "en": "Seal"
+            }
+          },
+          "labelEn": "Seal",
+          "labelKey": "option.component.seal"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Component"
+        }
+      },
+      "nameEn": "Component"
+    },
+    {
+      "id": "01a22b6b-409a-7b73-8b29-756f86ab6bf5",
+      "code": "CONDITION",
+      "name": "Condition",
+      "status": "ACTIVE",
+      "sortOrder": 4,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 8,
+      "values": [
+        {
+          "id": "01a22b6b-409b-761c-9caf-a10e01a55785",
+          "code": "INNER",
+          "label": "Inner",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Inner"
+            }
+          },
+          "labelEn": "Inner",
+          "labelKey": "option.condition.inner"
+        },
+        {
+          "id": "01a22b6b-409c-7b7c-bf8e-6bd039be6713",
+          "code": "OUTER",
+          "label": "Outer",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Outer"
+            }
+          },
+          "labelEn": "Outer",
+          "labelKey": "option.condition.outer"
+        },
+        {
+          "id": "01a22b6b-409d-71b3-b67d-adac4118aad5",
+          "code": "UPPER",
+          "label": "Upper",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Upper"
+            }
+          },
+          "labelEn": "Upper",
+          "labelKey": "option.condition.upper"
+        },
+        {
+          "id": "01a22b6b-409d-7bc0-acd6-b19454a15121",
+          "code": "LOWER",
+          "label": "Lower",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Lower"
+            }
+          },
+          "labelEn": "Lower",
+          "labelKey": "option.condition.lower"
+        },
+        {
+          "id": "01a22b6b-409e-7a7a-bc8f-2f6faf891d11",
+          "code": "SURFACE",
+          "label": "Surface",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "translations": {
+            "label": {
+              "en": "Surface"
+            }
+          },
+          "labelEn": "Surface",
+          "labelKey": "option.condition.surface"
+        },
+        {
+          "id": "01a22b6b-409e-79f9-b0b0-a4e74c47633a",
+          "code": "STRUCTURAL",
+          "label": "Structural",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "translations": {
+            "label": {
+              "en": "Structural"
+            }
+          },
+          "labelEn": "Structural",
+          "labelKey": "option.condition.structural"
+        },
+        {
+          "id": "01a22b6b-409f-752d-bf51-660f0efb6755",
+          "code": "ELECTRICAL",
+          "label": "Electrical",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "translations": {
+            "label": {
+              "en": "Electrical"
+            }
+          },
+          "labelEn": "Electrical",
+          "labelKey": "option.condition.electrical"
+        },
+        {
+          "id": "01a22b6b-409f-71d8-906b-b74624493733",
+          "code": "MECHANICAL",
+          "label": "Mechanical",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "translations": {
+            "label": {
+              "en": "Mechanical"
+            }
+          },
+          "labelEn": "Mechanical",
+          "labelKey": "option.condition.mechanical"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Condition"
+        }
+      },
+      "nameEn": "Condition"
+    },
+    {
+      "id": "10eb0983-4b66-4bd0-8a4a-702459329895",
+      "code": "SEVERITY",
+      "name": "Severity",
+      "status": "ACTIVE",
+      "sortOrder": 5,
+      "setKind": "CHECKLIST",
+      "domainKey": "severity",
+      "codeLocked": true,
+      "valuesCount": 4,
+      "values": [
+        {
+          "id": "01a22b62-8f43-777c-88ae-045c6e18a4d1",
+          "code": "MINOR",
+          "label": "Minor",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"severity\"}",
+          "translations": {
+            "label": {
+              "en": "Minor"
+            }
+          },
+          "labelEn": "Minor",
+          "labelKey": "minor"
+        },
+        {
+          "id": "01a22b62-8f45-7191-900d-befd1a1d07d0",
+          "code": "MODERATE",
+          "label": "Moderate",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"severity\"}",
+          "translations": {
+            "label": {
+              "en": "Moderate"
+            }
+          },
+          "labelEn": "Moderate",
+          "labelKey": "moderate"
+        },
+        {
+          "id": "01a22b62-8f47-7ea7-ae32-068b5f55c4dd",
+          "code": "MAJOR",
+          "label": "Major",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"severity\"}",
+          "translations": {
+            "label": {
+              "en": "Major"
+            }
+          },
+          "labelEn": "Major",
+          "labelKey": "major"
+        },
+        {
+          "id": "01a22b62-8f49-71b2-90df-4c95d2ea43e3",
+          "code": "SAFETY_CRITICAL",
+          "label": "Safety critical",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"severity\"}",
+          "translations": {
+            "label": {
+              "en": "Safety critical"
+            }
+          },
+          "labelEn": "Safety critical",
+          "labelKey": "safetyCritical"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Severity"
+        }
+      },
+      "nameEn": "Severity"
+    },
+    {
+      "id": "01a22b6b-40a0-79ae-ac3d-d754769696bb",
+      "code": "ACTION",
+      "name": "Recommended Action",
+      "status": "ACTIVE",
+      "sortOrder": 6,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 9,
+      "values": [
+        {
+          "id": "01a22b6b-40a1-7d45-aea0-3878c01fefd7",
+          "code": "REPLACE",
+          "label": "Replace",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Replace"
+            }
+          },
+          "labelEn": "Replace",
+          "labelKey": "option.action.replace"
+        },
+        {
+          "id": "01a22b6b-40a2-7880-ae1a-d1df088882b5",
+          "code": "REPAIR",
+          "label": "Repair",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Repair"
+            }
+          },
+          "labelEn": "Repair",
+          "labelKey": "option.action.repair"
+        },
+        {
+          "id": "01a22b6b-40a2-78ad-8fa8-d544e75270aa",
+          "code": "MONITOR",
+          "label": "Monitor",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Monitor"
+            }
+          },
+          "labelEn": "Monitor",
+          "labelKey": "option.action.monitor"
+        },
+        {
+          "id": "01a22b6b-40a3-7629-9a54-6cc250d94297",
+          "code": "ADJUST",
+          "label": "Adjust",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Adjust"
+            }
+          },
+          "labelEn": "Adjust",
+          "labelKey": "option.action.adjust"
+        },
+        {
+          "id": "01a22b6b-40a3-753a-9d04-24ba955cbf9a",
+          "code": "CLEAN",
+          "label": "Clean",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "translations": {
+            "label": {
+              "en": "Clean"
+            }
+          },
+          "labelEn": "Clean",
+          "labelKey": "option.action.clean"
+        },
+        {
+          "id": "01a22b6b-40a4-794f-ba3e-d28ec8fd76e4",
+          "code": "FLUSH",
+          "label": "Flush",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "translations": {
+            "label": {
+              "en": "Flush"
+            }
+          },
+          "labelEn": "Flush",
+          "labelKey": "option.action.flush"
+        },
+        {
+          "id": "01a22b6b-40a4-73cd-be6f-6850aaa7d9ee",
+          "code": "RECHARGE",
+          "label": "Recharge",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "translations": {
+            "label": {
+              "en": "Recharge"
+            }
+          },
+          "labelEn": "Recharge",
+          "labelKey": "option.action.recharge"
+        },
+        {
+          "id": "01a22b6b-40a5-7a34-9744-35b39a3e79d8",
+          "code": "ALIGN",
+          "label": "Align",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "translations": {
+            "label": {
+              "en": "Align"
+            }
+          },
+          "labelEn": "Align",
+          "labelKey": "option.action.align"
+        },
+        {
+          "id": "01a22b6b-40a6-7c5d-bde0-d6f3d53e5b19",
+          "code": "CALIBRATE",
+          "label": "Calibrate",
+          "status": "ACTIVE",
+          "sortOrder": 9,
+          "translations": {
+            "label": {
+              "en": "Calibrate"
+            }
+          },
+          "labelEn": "Calibrate",
+          "labelKey": "option.action.calibrate"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Recommended Action"
+        }
+      },
+      "nameEn": "Recommended Action"
+    },
+    {
+      "id": "01a22b6b-40a6-7b45-921f-03a960a4c7cf",
+      "code": "URGENCY",
+      "name": "Urgency",
+      "status": "ACTIVE",
+      "sortOrder": 7,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 4,
+      "values": [
+        {
+          "id": "01a22b6b-40a7-7a59-9578-acf18867808e",
+          "code": "IMMEDIATE",
+          "label": "Immediate",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Immediate"
+            }
+          },
+          "labelEn": "Immediate",
+          "labelKey": "option.urgency.immediate"
+        },
+        {
+          "id": "01a22b6b-40a8-7e06-923b-ac6639e29225",
+          "code": "WITHIN_7_DAYS",
+          "label": "Within 7 days",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Within 7 days"
+            }
+          },
+          "labelEn": "Within 7 days",
+          "labelKey": "option.urgency.within7Days"
+        },
+        {
+          "id": "01a22b6b-40a9-73b2-9e54-924b52095bc2",
+          "code": "NEXT_SERVICE",
+          "label": "Next service",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Next service"
+            }
+          },
+          "labelEn": "Next service",
+          "labelKey": "option.urgency.nextService"
+        },
+        {
+          "id": "01a22b6b-40aa-79b1-94ce-22dc2bd36f4b",
+          "code": "MONITOR",
+          "label": "Monitor",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Monitor"
+            }
+          },
+          "labelEn": "Monitor",
+          "labelKey": "option.urgency.monitor"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Urgency"
+        }
+      },
+      "nameEn": "Urgency"
+    },
+    {
+      "id": "01a22b6b-40ab-7d62-939e-5258afae0781",
+      "code": "CAUSE",
+      "name": "Likely Cause",
+      "status": "ACTIVE",
+      "sortOrder": 8,
+      "setKind": "CHECKLIST",
+      "codeLocked": false,
+      "valuesCount": 8,
+      "values": [
+        {
+          "id": "01a22b6b-40ac-7d4a-adfc-8fc76434a3df",
+          "code": "WEAR",
+          "label": "Wear",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Wear"
+            }
+          },
+          "labelEn": "Wear",
+          "labelKey": "option.cause.wear"
+        },
+        {
+          "id": "01a22b6b-40ac-7cf8-9d62-8beab990fb4f",
+          "code": "IMPACT",
+          "label": "Impact",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "Impact"
+            }
+          },
+          "labelEn": "Impact",
+          "labelKey": "option.cause.impact"
+        },
+        {
+          "id": "01a22b6b-40ac-71ee-b5c0-5f3e8b7d06c2",
+          "code": "CORROSION",
+          "label": "Corrosion",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "translations": {
+            "label": {
+              "en": "Corrosion"
+            }
+          },
+          "labelEn": "Corrosion",
+          "labelKey": "option.cause.corrosion"
+        },
+        {
+          "id": "01a22b6b-40ad-722f-a654-5dc808aca850",
+          "code": "LEAK",
+          "label": "Leak",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "translations": {
+            "label": {
+              "en": "Leak"
+            }
+          },
+          "labelEn": "Leak",
+          "labelKey": "option.cause.leak"
+        },
+        {
+          "id": "01a22b6b-40ae-7d5f-a964-ac1308c8f3c0",
+          "code": "ELECTRICAL_FAULT",
+          "label": "Electrical fault",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "translations": {
+            "label": {
+              "en": "Electrical fault"
+            }
+          },
+          "labelEn": "Electrical fault",
+          "labelKey": "option.cause.electricalFault"
+        },
+        {
+          "id": "01a22b6b-40af-7e53-89e4-942887341cb1",
+          "code": "IMPROPER_REPAIR",
+          "label": "Improper repair",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "translations": {
+            "label": {
+              "en": "Improper repair"
+            }
+          },
+          "labelEn": "Improper repair",
+          "labelKey": "option.cause.improperRepair"
+        },
+        {
+          "id": "01a22b6b-40af-7edc-b175-75d60478e574",
+          "code": "AGE",
+          "label": "Age",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "translations": {
+            "label": {
+              "en": "Age"
+            }
+          },
+          "labelEn": "Age",
+          "labelKey": "option.cause.age"
+        },
+        {
+          "id": "01a22b6b-40b0-7332-b8d9-757e55d99aca",
+          "code": "CONTAMINATION",
+          "label": "Contamination",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "translations": {
+            "label": {
+              "en": "Contamination"
+            }
+          },
+          "labelEn": "Contamination",
+          "labelKey": "option.cause.contamination"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Likely Cause"
+        }
+      },
+      "nameEn": "Likely Cause"
+    },
+    {
+      "id": "2e8d06fb-705a-4a64-976c-3f52d83b5b2f",
+      "code": "UNIT",
+      "name": "Unit",
+      "status": "ACTIVE",
+      "sortOrder": 9,
+      "setKind": "CHECKLIST",
+      "domainKey": "measurement-unit",
+      "codeLocked": true,
+      "valuesCount": 12,
+      "values": [
+        {
+          "id": "01a22b62-8f5f-7fd5-8a30-b291ceae41ce",
+          "code": "MM",
+          "label": "mm",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "mm"
+            }
+          },
+          "labelEn": "mm",
+          "labelKey": "unitMM"
+        },
+        {
+          "id": "01a22b62-8f6c-7449-b17a-bcec9f20db89",
+          "code": "UM",
+          "label": "um",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "um"
+            }
+          },
+          "labelEn": "um",
+          "labelKey": "unitUM"
+        },
+        {
+          "id": "01a22b62-8f6e-7bc3-80c0-f672f6772986",
+          "code": "V",
+          "label": "V",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "V"
+            }
+          },
+          "labelEn": "V",
+          "labelKey": "unitV"
+        },
+        {
+          "id": "01a22b62-8f70-7f52-8655-806be84e2845",
+          "code": "PSI",
+          "label": "psi",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "psi"
+            }
+          },
+          "labelEn": "psi",
+          "labelKey": "unitPSI"
+        },
+        {
+          "id": "01a22b62-8f72-7eef-80cd-8f5525d0bcd3",
+          "code": "DEG_C",
+          "label": "C",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "C"
+            }
+          },
+          "labelEn": "C",
+          "labelKey": "unitDegC"
+        },
+        {
+          "id": "01a22b62-8f74-7388-9f31-076441937239",
+          "code": "PERCENT",
+          "label": "%",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "%"
+            }
+          },
+          "labelEn": "%",
+          "labelKey": "unitPERCENT"
+        },
+        {
+          "id": "01a22b62-8f76-700e-98ef-1b6155b74bfe",
+          "code": "A",
+          "label": "A",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "A"
+            }
+          },
+          "labelEn": "A",
+          "labelKey": "unitA"
+        },
+        {
+          "id": "01a22b62-8f77-7446-aa12-c8ea0acb9c4b",
+          "code": "CCA",
+          "label": "CCA",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "CCA"
+            }
+          },
+          "labelEn": "CCA",
+          "labelKey": "unitCCA"
+        },
+        {
+          "id": "01a22b62-8f79-7b3d-a6c8-543832c0743f",
+          "code": "RPM",
+          "label": "rpm",
+          "status": "ACTIVE",
+          "sortOrder": 9,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "rpm"
+            }
+          },
+          "labelEn": "rpm",
+          "labelKey": "unitRPM"
+        },
+        {
+          "id": "01a22b62-8f7c-7b4d-9c95-7fa42e2c5d17",
+          "code": "NM",
+          "label": "Nm",
+          "status": "ACTIVE",
+          "sortOrder": 10,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "Nm"
+            }
+          },
+          "labelEn": "Nm",
+          "labelKey": "unitNM"
+        },
+        {
+          "id": "01a22b62-8f7d-7b61-8f08-6dff31c33866",
+          "code": "BAR",
+          "label": "bar",
+          "status": "ACTIVE",
+          "sortOrder": 11,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "bar"
+            }
+          },
+          "labelEn": "bar",
+          "labelKey": "unitBAR"
+        },
+        {
+          "id": "01a22b62-8f7f-7fe0-8256-4eef8a9a05ee",
+          "code": "KM",
+          "label": "km",
+          "status": "ACTIVE",
+          "sortOrder": 12,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-unit\"}",
+          "translations": {
+            "label": {
+              "en": "km"
+            }
+          },
+          "labelEn": "km",
+          "labelKey": "unitKM"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Unit"
+        }
+      },
+      "nameEn": "Unit"
+    },
+    {
+      "id": "5e5e3377-c609-4cad-92c4-0ce8930b9f38",
+      "code": "YES_NO",
+      "name": "Yes / No",
+      "status": "ACTIVE",
+      "sortOrder": 10,
+      "setKind": "CHECKLIST",
+      "domainKey": "yes-no",
+      "codeLocked": true,
+      "valuesCount": 2,
+      "values": [
+        {
+          "id": "01a22b6b-40b3-7caa-89b1-cffbd46e45f4",
+          "code": "YES",
+          "label": "Yes",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "translations": {
+            "label": {
+              "en": "Yes"
+            }
+          },
+          "labelEn": "Yes",
+          "labelKey": "option.yesNo.yes"
+        },
+        {
+          "id": "01a22b6b-40b4-7f36-920d-8859fc78213c",
+          "code": "NO",
+          "label": "No",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "translations": {
+            "label": {
+              "en": "No"
+            }
+          },
+          "labelEn": "No",
+          "labelKey": "option.yesNo.no"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Yes / No"
+        }
+      },
+      "nameEn": "Yes / No"
+    },
+    {
+      "id": "bbf03bd4-852a-468d-beb8-bdcca52cbcc8",
+      "code": "JOB_STATUS",
+      "name": "Job Status",
+      "status": "ACTIVE",
+      "sortOrder": 101,
+      "setKind": "STATUS",
+      "domainKey": "job-status",
+      "codeLocked": true,
+      "valuesCount": 9,
+      "values": [
+        {
+          "id": "01a22b62-8e1f-7290-ac89-cee060252682",
+          "code": "DRAFT",
+          "label": "Draft",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"SCHEDULED\",\"CANCELLED\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Draft"
+            }
+          },
+          "labelEn": "Draft",
+          "labelKey": "status.draft"
+        },
+        {
+          "id": "01a22b62-8e3b-777b-b96f-303776ef2399",
+          "code": "SCHEDULED",
+          "label": "Scheduled",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"ASSIGNED\",\"CANCELLED\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Scheduled"
+            }
+          },
+          "labelEn": "Scheduled",
+          "labelKey": "statusScheduled"
+        },
+        {
+          "id": "01a22b62-8e47-7f31-b4d5-0a4a1587a097",
+          "code": "ASSIGNED",
+          "label": "Assigned",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"IN_PROGRESS\",\"CANCELLED\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Assigned"
+            }
+          },
+          "labelEn": "Assigned",
+          "labelKey": "statusAssigned"
+        },
+        {
+          "id": "01a22b62-8e4a-7367-905d-23a6dff26e33",
+          "code": "IN_PROGRESS",
+          "label": "In progress",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"PENDING_REVIEW\",\"CANCELLED\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "In progress"
+            }
+          },
+          "labelEn": "In progress",
+          "labelKey": "statusInProgress"
+        },
+        {
+          "id": "01a22b62-8e4d-7e35-8784-73ea265137be",
+          "code": "PENDING_REVIEW",
+          "label": "Pending review",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"APPROVED\",\"REJECTED\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending review"
+            }
+          },
+          "labelEn": "Pending review",
+          "labelKey": "jobsStatusPendingReview"
+        },
+        {
+          "id": "01a22b62-8e5c-723d-b2e9-c3cc5e467449",
+          "code": "APPROVED",
+          "label": "Approved",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"PUBLISHED\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Approved"
+            }
+          },
+          "labelEn": "Approved",
+          "labelKey": "jobsStatusApproved"
+        },
+        {
+          "id": "01a22b62-8e5f-7d23-96ff-88416f938ac1",
+          "code": "PUBLISHED",
+          "label": "Published",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Published"
+            }
+          },
+          "labelEn": "Published",
+          "labelKey": "jobsStatusPublished"
+        },
+        {
+          "id": "01a22b62-8e62-761c-9c76-63a60b0ff3a4",
+          "code": "REJECTED",
+          "label": "Rejected",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"IN_PROGRESS\"],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Rejected"
+            }
+          },
+          "labelEn": "Rejected",
+          "labelKey": "jobsStatusRejected"
+        },
+        {
+          "id": "01a22b62-8e64-753f-a4dd-1d0a5376df9a",
+          "code": "CANCELLED",
+          "label": "Cancelled",
+          "status": "ACTIVE",
+          "sortOrder": 9,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"job-status\"}",
+          "translations": {
+            "label": {
+              "en": "Cancelled"
+            }
+          },
+          "labelEn": "Cancelled",
+          "labelKey": "statusCancelled"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Job Status"
+        }
+      },
+      "nameEn": "Job Status"
+    },
+    {
+      "id": "16f3ce87-e4a3-4804-aa87-c27b17155e13",
+      "code": "REVIEW_STATUS",
+      "name": "Review Status",
+      "status": "ACTIVE",
+      "sortOrder": 102,
+      "setKind": "STATUS",
+      "domainKey": "review-status",
+      "codeLocked": true,
+      "valuesCount": 4,
+      "values": [
+        {
+          "id": "01a22b62-8e67-7259-8f39-02fd9ad50ce3",
+          "code": "NOT_SUBMITTED",
+          "label": "Not submitted",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"PENDING_REVIEW\"],\"legacyDomain\":\"review-status\"}",
+          "translations": {
+            "label": {
+              "en": "Not submitted"
+            }
+          },
+          "labelEn": "Not submitted",
+          "labelKey": "statusNotSubmitted"
+        },
+        {
+          "id": "01a22b62-8e6a-7e85-9626-50d26888d844",
+          "code": "PENDING_REVIEW",
+          "label": "Pending review",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"APPROVED\",\"REJECTED\"],\"legacyDomain\":\"review-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending review"
+            }
+          },
+          "labelEn": "Pending review",
+          "labelKey": "jobsStatusPendingReview"
+        },
+        {
+          "id": "01a22b62-8e6c-7e22-a8e4-3acfe0ce32b1",
+          "code": "APPROVED",
+          "label": "Approved",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"review-status\"}",
+          "translations": {
+            "label": {
+              "en": "Approved"
+            }
+          },
+          "labelEn": "Approved",
+          "labelKey": "jobsStatusApproved"
+        },
+        {
+          "id": "01a22b62-8e6f-7c58-ad44-45d5590e0f5b",
+          "code": "REJECTED",
+          "label": "Rejected",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"PENDING_REVIEW\"],\"legacyDomain\":\"review-status\"}",
+          "translations": {
+            "label": {
+              "en": "Rejected"
+            }
+          },
+          "labelEn": "Rejected",
+          "labelKey": "jobsStatusRejected"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Review Status"
+        }
+      },
+      "nameEn": "Review Status"
+    },
+    {
+      "id": "af8d366f-2163-439c-88f5-4c051a92d32b",
+      "code": "PUBLICATION_STATUS",
+      "name": "Publication Status",
+      "status": "ACTIVE",
+      "sortOrder": 103,
+      "setKind": "STATUS",
+      "domainKey": "publication-status",
+      "codeLocked": true,
+      "valuesCount": 5,
+      "values": [
+        {
+          "id": "01a22b62-8e72-7f87-aa0e-aa01683f0cbc",
+          "code": "UNPUBLISHED",
+          "label": "Not published",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"PUBLISHED\"],\"legacyDomain\":\"publication-status\"}",
+          "translations": {
+            "label": {
+              "en": "Not published"
+            }
+          },
+          "labelEn": "Not published",
+          "labelKey": "notPublished"
+        },
+        {
+          "id": "01a22b62-8e73-76f4-91ff-eb3747c10f70",
+          "code": "PUBLISHED",
+          "label": "Published",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[\"UNPUBLISHED\",\"REVOKED\"],\"legacyDomain\":\"publication-status\"}",
+          "translations": {
+            "label": {
+              "en": "Published"
+            }
+          },
+          "labelEn": "Published",
+          "labelKey": "published"
+        },
+        {
+          "id": "01a22b62-8e77-7812-ae24-a5acf6c145ab",
+          "code": "REVOKED",
+          "label": "Revoked",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"publication-status\"}",
+          "translations": {
+            "label": {
+              "en": "Revoked"
+            }
+          },
+          "labelEn": "Revoked",
+          "labelKey": "linkRevoked"
+        },
+        {
+          "id": "01a22b62-8e79-76c1-a6b8-8f2499b34ae5",
+          "code": "PENDING_CONSENT",
+          "label": "Pending consent",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"publication-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending consent"
+            }
+          },
+          "labelEn": "Pending consent",
+          "labelKey": "linkPendingConsent"
+        },
+        {
+          "id": "01a22b62-8e7c-7a82-b9c5-00c62d54f2ea",
+          "code": "ACTIVE",
+          "label": "Active",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"publication-status\"}",
+          "translations": {
+            "label": {
+              "en": "Active"
+            }
+          },
+          "labelEn": "Active",
+          "labelKey": "active"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Publication Status"
+        }
+      },
+      "nameEn": "Publication Status"
+    },
+    {
+      "id": "497a0824-5549-4c7f-a3fe-910bde10c1fa",
+      "code": "DOCUMENT_STATUS",
+      "name": "Document Status",
+      "status": "ACTIVE",
+      "sortOrder": 104,
+      "setKind": "STATUS",
+      "domainKey": "document-status",
+      "codeLocked": true,
+      "valuesCount": 3,
+      "values": [
+        {
+          "id": "01a22b62-8e7f-7ec9-90d7-b67561772901",
+          "code": "PENDING",
+          "label": "Pending",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"document-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending"
+            }
+          },
+          "labelEn": "Pending",
+          "labelKey": "documentStatusPending"
+        },
+        {
+          "id": "01a22b62-8e83-7f1c-9e52-d66ed3073c45",
+          "code": "READY",
+          "label": "Ready",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"document-status\"}",
+          "translations": {
+            "label": {
+              "en": "Ready"
+            }
+          },
+          "labelEn": "Ready",
+          "labelKey": "documentStatusReady"
+        },
+        {
+          "id": "01a22b62-8e85-7133-8d44-a5cd290a4d78",
+          "code": "FAILED",
+          "label": "Failed",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"document-status\"}",
+          "translations": {
+            "label": {
+              "en": "Failed"
+            }
+          },
+          "labelEn": "Failed",
+          "labelKey": "documentStatusFailed"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Document Status"
+        }
+      },
+      "nameEn": "Document Status"
+    },
+    {
+      "id": "7983ebac-995e-4889-9c97-8d2c2b66bccb",
+      "code": "SYNC_STATUS",
+      "name": "Sync Status",
+      "status": "ACTIVE",
+      "sortOrder": 105,
+      "setKind": "STATUS",
+      "domainKey": "sync-status",
+      "codeLocked": true,
+      "valuesCount": 6,
+      "values": [
+        {
+          "id": "01a22b62-8e8a-768e-bbe3-67af259d2eb7",
+          "code": "ONLINE",
+          "label": "Online",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"sync-status\"}",
+          "translations": {
+            "label": {
+              "en": "Online"
+            }
+          },
+          "labelEn": "Online",
+          "labelKey": "technicianSyncOnline"
+        },
+        {
+          "id": "01a22b62-8e8d-71d0-bf55-a83176cfd3b6",
+          "code": "OFFLINE",
+          "label": "Offline",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"sync-status\"}",
+          "translations": {
+            "label": {
+              "en": "Offline"
+            }
+          },
+          "labelEn": "Offline",
+          "labelKey": "technicianSyncOffline"
+        },
+        {
+          "id": "01a22b62-8e9c-752d-a33e-15bc61b4e769",
+          "code": "PENDING",
+          "label": "Pending sync",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"sync-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending sync"
+            }
+          },
+          "labelEn": "Pending sync",
+          "labelKey": "technicianSyncPending"
+        },
+        {
+          "id": "01a22b62-8e9f-71c2-be46-54aec9fdcd12",
+          "code": "SYNCING",
+          "label": "Syncing",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"sync-status\"}",
+          "translations": {
+            "label": {
+              "en": "Syncing"
+            }
+          },
+          "labelEn": "Syncing",
+          "labelKey": "technicianSyncStateSyncing"
+        },
+        {
+          "id": "01a22b62-8ea2-79bf-83cc-15e346602e8c",
+          "code": "CONFLICT",
+          "label": "Conflict",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"sync-status\"}",
+          "translations": {
+            "label": {
+              "en": "Conflict"
+            }
+          },
+          "labelEn": "Conflict",
+          "labelKey": "technicianSyncStateConflict"
+        },
+        {
+          "id": "01a22b62-8ea4-78f8-8979-0f2be83801eb",
+          "code": "FAILED",
+          "label": "Failed",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"sync-status\"}",
+          "translations": {
+            "label": {
+              "en": "Failed"
+            }
+          },
+          "labelEn": "Failed",
+          "labelKey": "technicianSyncStateFailed"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Sync Status"
+        }
+      },
+      "nameEn": "Sync Status"
+    },
+    {
+      "id": "ee02ef03-00d8-436c-9bb2-84a83f4d5bc0",
+      "code": "EVIDENCE_STATUS",
+      "name": "Evidence Status",
+      "status": "ACTIVE",
+      "sortOrder": 106,
+      "setKind": "STATUS",
+      "domainKey": "evidence-status",
+      "codeLocked": true,
+      "valuesCount": 4,
+      "values": [
+        {
+          "id": "01a22b62-8ea6-723b-b782-de42d61c3e2e",
+          "code": "PENDING",
+          "label": "Pending",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending"
+            }
+          },
+          "labelEn": "Pending",
+          "labelKey": "evidenceStatusPending"
+        },
+        {
+          "id": "01a22b62-8ea9-75ed-89ca-b4f895d841f9",
+          "code": "UPLOADED",
+          "label": "Uploaded",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-status\"}",
+          "translations": {
+            "label": {
+              "en": "Uploaded"
+            }
+          },
+          "labelEn": "Uploaded",
+          "labelKey": "evidenceStatusUploaded"
+        },
+        {
+          "id": "01a22b62-8eab-7741-aad6-3f4fdc2838fe",
+          "code": "VERIFIED",
+          "label": "Verified",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-status\"}",
+          "translations": {
+            "label": {
+              "en": "Verified"
+            }
+          },
+          "labelEn": "Verified",
+          "labelKey": "evidenceStatusVerified"
+        },
+        {
+          "id": "01a22b62-8ead-741c-94dc-34d6797d5d33",
+          "code": "DELETED",
+          "label": "Deleted",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-status\"}",
+          "translations": {
+            "label": {
+              "en": "Deleted"
+            }
+          },
+          "labelEn": "Deleted",
+          "labelKey": "evidenceStatusDeleted"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Evidence Status"
+        }
+      },
+      "nameEn": "Evidence Status"
+    },
+    {
+      "id": "f5fc4e83-8db4-4e2e-9693-d8f3d632d421",
+      "code": "TEMPLATE_STATUS",
+      "name": "Template Status",
+      "status": "ACTIVE",
+      "sortOrder": 107,
+      "setKind": "STATUS",
+      "domainKey": "template-status",
+      "codeLocked": true,
+      "valuesCount": 4,
+      "values": [
+        {
+          "id": "01a22b62-8eaf-75c9-a263-f467be46d1bb",
+          "code": "DRAFT",
+          "label": "Draft",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\"],\"allowedNext\":[],\"legacyDomain\":\"template-status\"}",
+          "translations": {
+            "label": {
+              "en": "Draft"
+            }
+          },
+          "labelEn": "Draft",
+          "labelKey": "status.draft"
+        },
+        {
+          "id": "01a22b62-8eb1-7679-9897-9b64f89c3838",
+          "code": "PENDING_APPROVAL",
+          "label": "Pending approval",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\"],\"allowedNext\":[],\"legacyDomain\":\"template-status\"}",
+          "translations": {
+            "label": {
+              "en": "Pending approval"
+            }
+          },
+          "labelEn": "Pending approval",
+          "labelKey": "status.pendingApproval"
+        },
+        {
+          "id": "01a22b62-8eb4-7743-8f53-733cdf98e1f2",
+          "code": "PUBLISHED",
+          "label": "Published",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\"],\"allowedNext\":[],\"legacyDomain\":\"template-status\"}",
+          "translations": {
+            "label": {
+              "en": "Published"
+            }
+          },
+          "labelEn": "Published",
+          "labelKey": "published"
+        },
+        {
+          "id": "01a22b62-8eb5-7a74-a50e-912eefa8617a",
+          "code": "RETIRED",
+          "label": "Retired",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\"],\"allowedNext\":[],\"legacyDomain\":\"template-status\"}",
+          "translations": {
+            "label": {
+              "en": "Retired"
+            }
+          },
+          "labelEn": "Retired",
+          "labelKey": "retired"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Template Status"
+        }
+      },
+      "nameEn": "Template Status"
+    },
+    {
+      "id": "918db48e-4e4c-4aba-9006-cc1717b9aa52",
+      "code": "WORKSHOP_STATUS",
+      "name": "Workshop Status",
+      "status": "ACTIVE",
+      "sortOrder": 108,
+      "setKind": "STATUS",
+      "domainKey": "workshop-status",
+      "codeLocked": true,
+      "valuesCount": 8,
+      "values": [
+        {
+          "id": "01a22b62-8eb8-706b-ba1a-aef5a62825e6",
+          "code": "ACTIVE",
+          "label": "Active",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Active"
+            }
+          },
+          "labelEn": "Active",
+          "labelKey": "status.workshop.active"
+        },
+        {
+          "id": "01a22b62-8ec4-7211-b631-9766dd4d3fa5",
+          "code": "INACTIVE",
+          "label": "Inactive",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Inactive"
+            }
+          },
+          "labelEn": "Inactive",
+          "labelKey": "status.workshop.inactive"
+        },
+        {
+          "id": "01a22b62-8ec6-78ef-9a0c-1667e4c29f76",
+          "code": "STANDBY",
+          "label": "Standby",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Standby"
+            }
+          },
+          "labelEn": "Standby",
+          "labelKey": "status.workshop.standby"
+        },
+        {
+          "id": "01a22b62-8ed5-7f95-ba91-1c325321e9c6",
+          "code": "RETIRED",
+          "label": "Retired",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Retired"
+            }
+          },
+          "labelEn": "Retired",
+          "labelKey": "status.workshop.retired"
+        },
+        {
+          "id": "01a22b62-8ed8-7d6b-ab71-f7a4e64998e1",
+          "code": "DEPOT_HUB",
+          "label": "Depot hub",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Depot hub"
+            }
+          },
+          "labelEn": "Depot hub",
+          "labelKey": "status.workshop.depotHub"
+        },
+        {
+          "id": "01a22b62-8ed9-7d60-8bc4-67c74983a75f",
+          "code": "DISABLED",
+          "label": "Disabled",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Disabled"
+            }
+          },
+          "labelEn": "Disabled",
+          "labelKey": "status.disabled"
+        },
+        {
+          "id": "01a22b62-8edb-7308-819b-35222927bdfd",
+          "code": "DRAFT",
+          "label": "Draft",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Draft"
+            }
+          },
+          "labelEn": "Draft",
+          "labelKey": "status.draft"
+        },
+        {
+          "id": "01a22b62-8ede-7e37-a2c6-7f68163a43ed",
+          "code": "PUBLISHED",
+          "label": "Published",
+          "status": "ACTIVE",
+          "sortOrder": 8,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"workshop-status\"}",
+          "translations": {
+            "label": {
+              "en": "Published"
+            }
+          },
+          "labelEn": "Published",
+          "labelKey": "status.published"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Workshop Status"
+        }
+      },
+      "nameEn": "Workshop Status"
+    },
+    {
+      "id": "c8ae1585-7b48-44dd-aad7-fe2720e86dd2",
+      "code": "CHECKLIST_STATUS",
+      "name": "Checklist Status",
+      "status": "ACTIVE",
+      "sortOrder": 109,
+      "setKind": "STATUS",
+      "domainKey": "checklist-status",
+      "codeLocked": true,
+      "valuesCount": 7,
+      "values": [
+        {
+          "id": "01a22b62-8ee0-7028-84b7-8024357751c8",
+          "code": "ACTIVE",
+          "label": "Active",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "Active"
+            }
+          },
+          "labelEn": "Active",
+          "labelKey": "checklist.status.active"
+        },
+        {
+          "id": "01a22b62-8ee3-77dd-8ba0-1ecdbd6756d7",
+          "code": "DRAFT",
+          "label": "Draft",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "Draft"
+            }
+          },
+          "labelEn": "Draft",
+          "labelKey": "checklist.status.draft"
+        },
+        {
+          "id": "01a22b62-8ee5-7121-abc6-8f2bff684fe2",
+          "code": "PUBLISHED",
+          "label": "Published",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "Published"
+            }
+          },
+          "labelEn": "Published",
+          "labelKey": "checklist.status.published"
+        },
+        {
+          "id": "01a22b62-8ee8-7882-8215-bbfb0758dade",
+          "code": "RETIRED",
+          "label": "Retired",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "Retired"
+            }
+          },
+          "labelEn": "Retired",
+          "labelKey": "checklist.status.retired"
+        },
+        {
+          "id": "01a22b62-8eea-7f11-aee6-b7a2cd068424",
+          "code": "REVIEW",
+          "label": "In review",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "In review"
+            }
+          },
+          "labelEn": "In review",
+          "labelKey": "checklist.status.review"
+        },
+        {
+          "id": "01a22b62-8eee-76ce-9504-a547ef90e9ec",
+          "code": "IN_REVIEW",
+          "label": "In review",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "In review"
+            }
+          },
+          "labelEn": "In review",
+          "labelKey": "checklist.status.review"
+        },
+        {
+          "id": "01a22b62-8ef2-7f5e-9c80-8ba9d8074047",
+          "code": "PENDING",
+          "label": "In review",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"checklist-status\"}",
+          "translations": {
+            "label": {
+              "en": "In review"
+            }
+          },
+          "labelEn": "In review",
+          "labelKey": "checklist.status.review"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Checklist Status"
+        }
+      },
+      "nameEn": "Checklist Status"
+    },
+    {
+      "id": "647f1ee3-4565-4bd6-8705-c3c5f6dd5c5d",
+      "code": "HEALTH_STATUS",
+      "name": "Health Status",
+      "status": "ACTIVE",
+      "sortOrder": 110,
+      "setKind": "STATUS",
+      "domainKey": "health-status",
+      "codeLocked": true,
+      "valuesCount": 5,
+      "values": [
+        {
+          "id": "01a22b62-8f01-7591-847e-915893937d58",
+          "code": "HEALTHY",
+          "label": "Healthy",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"health-status\"}",
+          "translations": {
+            "label": {
+              "en": "Healthy"
+            }
+          },
+          "labelEn": "Healthy",
+          "labelKey": "checklist.health.severityBadgeHealthy"
+        },
+        {
+          "id": "01a22b62-8f03-7b17-8534-48cf3a8cf481",
+          "code": "WARNING",
+          "label": "Warning",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"health-status\"}",
+          "translations": {
+            "label": {
+              "en": "Warning"
+            }
+          },
+          "labelEn": "Warning",
+          "labelKey": "checklist.health.severityBadgeWarning"
+        },
+        {
+          "id": "01a22b62-8f05-793c-9495-ffef4ef96492",
+          "code": "ERROR",
+          "label": "Error",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"health-status\"}",
+          "translations": {
+            "label": {
+              "en": "Error"
+            }
+          },
+          "labelEn": "Error",
+          "labelKey": "checklist.health.severityBadgeError"
+        },
+        {
+          "id": "01a22b62-8f07-7399-b0d2-fdc9c273e3e0",
+          "code": "OK",
+          "label": "Healthy",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"health-status\"}",
+          "translations": {
+            "label": {
+              "en": "Healthy"
+            }
+          },
+          "labelEn": "Healthy",
+          "labelKey": "checklist.health.severityBadgeHealthy"
+        },
+        {
+          "id": "01a22b62-8f09-7ab1-a2ed-c78cf3770975",
+          "code": "UNHEALTHY",
+          "label": "Error",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"health-status\"}",
+          "translations": {
+            "label": {
+              "en": "Error"
+            }
+          },
+          "labelEn": "Error",
+          "labelKey": "checklist.health.severityBadgeError"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Health Status"
+        }
+      },
+      "nameEn": "Health Status"
+    },
+    {
+      "id": "d488f918-d05a-4604-a94e-7d0b40983f9d",
+      "code": "PLATFORM_CHIP_STATUS",
+      "name": "Platform Chip Status",
+      "status": "ACTIVE",
+      "sortOrder": 111,
+      "setKind": "STATUS",
+      "domainKey": "platform-chip-status",
+      "codeLocked": true,
+      "valuesCount": 1,
+      "values": [
+        {
+          "id": "01a22b62-8f0b-794b-adaa-71f3b5b6b128",
+          "code": "DISABLED",
+          "label": "Disabled",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"platform-chip-status\"}",
+          "translations": {
+            "label": {
+              "en": "Disabled"
+            }
+          },
+          "labelEn": "Disabled",
+          "labelKey": "status.disabled"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Platform Chip Status"
+        }
+      },
+      "nameEn": "Platform Chip Status"
+    },
+    {
+      "id": "d4afdf21-7895-4952-a789-db03aa2d0cdf",
+      "code": "DELIVERY_STATUS",
+      "name": "Delivery Status",
+      "status": "ACTIVE",
+      "sortOrder": 112,
+      "setKind": "STATUS",
+      "domainKey": "delivery-status",
+      "codeLocked": true,
+      "valuesCount": 6,
+      "values": [
+        {
+          "id": "01a22b62-8f0d-7ee3-ab47-b6fd355ac1d0",
+          "code": "QUEUED",
+          "label": "Queued",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"delivery-status\"}",
+          "translations": {
+            "label": {
+              "en": "Queued"
+            }
+          },
+          "labelEn": "Queued",
+          "labelKey": "deliveryStatusQueued"
+        },
+        {
+          "id": "01a22b62-8f0f-79c9-a8cb-c06492816ee7",
+          "code": "SENT",
+          "label": "Sent",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"delivery-status\"}",
+          "translations": {
+            "label": {
+              "en": "Sent"
+            }
+          },
+          "labelEn": "Sent",
+          "labelKey": "deliveryStatusSent"
+        },
+        {
+          "id": "01a22b62-8f11-73e0-a170-27c68d4ed752",
+          "code": "DELIVERED",
+          "label": "Delivered",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"delivery-status\"}",
+          "translations": {
+            "label": {
+              "en": "Delivered"
+            }
+          },
+          "labelEn": "Delivered",
+          "labelKey": "deliveryStatusDelivered"
+        },
+        {
+          "id": "01a22b62-8f13-7555-83c5-d1c0cec9664f",
+          "code": "FAILED",
+          "label": "Failed",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"delivery-status\"}",
+          "translations": {
+            "label": {
+              "en": "Failed"
+            }
+          },
+          "labelEn": "Failed",
+          "labelKey": "deliveryStatusFailed"
+        },
+        {
+          "id": "01a22b62-8f16-7a2f-9e13-98e7b395130f",
+          "code": "RETRY_PENDING",
+          "label": "Retry pending",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"delivery-status\"}",
+          "translations": {
+            "label": {
+              "en": "Retry pending"
+            }
+          },
+          "labelEn": "Retry pending",
+          "labelKey": "deliveryStatusRetryPending"
+        },
+        {
+          "id": "01a22b62-8f18-7cdb-a60c-4dd29521b4dd",
+          "code": "DEAD_LETTER",
+          "label": "Dead letter",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"delivery-status\"}",
+          "translations": {
+            "label": {
+              "en": "Dead letter"
+            }
+          },
+          "labelEn": "Dead letter",
+          "labelKey": "deliveryStatusDeadLetter"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Delivery Status"
+        }
+      },
+      "nameEn": "Delivery Status"
+    },
+    {
+      "id": "a61c4de1-2c24-4909-a5f9-8a469cc964ae",
+      "code": "CONSENT_STATUS",
+      "name": "Consent Status",
+      "status": "ACTIVE",
+      "sortOrder": 113,
+      "setKind": "STATUS",
+      "domainKey": "consent-status",
+      "codeLocked": true,
+      "valuesCount": 2,
+      "values": [
+        {
+          "id": "01a22b62-8f19-72a4-8f76-6354548e0ad5",
+          "code": "GRANTED",
+          "label": "Granted",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"consent-status\"}",
+          "translations": {
+            "label": {
+              "en": "Granted"
+            }
+          },
+          "labelEn": "Granted",
+          "labelKey": "consentGranted"
+        },
+        {
+          "id": "01a22b62-8f1c-7660-b7f0-a8553ad423e0",
+          "code": "NOT_GRANTED",
+          "label": "Public-link consent is not recorded.",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"consent-status\"}",
+          "translations": {
+            "label": {
+              "en": "Public-link consent is not recorded."
+            }
+          },
+          "labelEn": "Public-link consent is not recorded.",
+          "labelKey": "consentNotGranted"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Consent Status"
+        }
+      },
+      "nameEn": "Consent Status"
+    },
+    {
+      "id": "dac318ef-deb8-44be-9d16-432c75c124ad",
+      "code": "TRANSLATION_STATUS",
+      "name": "Translation Status",
+      "status": "ACTIVE",
+      "sortOrder": 114,
+      "setKind": "STATUS",
+      "domainKey": "translation-status",
+      "codeLocked": true,
+      "valuesCount": 5,
+      "values": [
+        {
+          "id": "01a22b62-8f1e-7a28-94e9-afe077475b67",
+          "code": "DRAFT",
+          "label": "Draft",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"translation-status\"}",
+          "translations": {
+            "label": {
+              "en": "Draft"
+            }
+          },
+          "labelEn": "Draft",
+          "labelKey": "status.language.draft"
+        },
+        {
+          "id": "01a22b62-8f20-7f2d-8626-ad6dfa8fbad1",
+          "code": "TRANSLATING",
+          "label": "Translating",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"translation-status\"}",
+          "translations": {
+            "label": {
+              "en": "Translating"
+            }
+          },
+          "labelEn": "Translating",
+          "labelKey": "status.language.translating"
+        },
+        {
+          "id": "01a22b62-8f23-7fcb-a787-e4d2aed6b5da",
+          "code": "REVIEW",
+          "label": "In review",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"translation-status\"}",
+          "translations": {
+            "label": {
+              "en": "In review"
+            }
+          },
+          "labelEn": "In review",
+          "labelKey": "status.language.review"
+        },
+        {
+          "id": "01a22b62-8f25-754a-95d0-17e090d2592a",
+          "code": "LIVE",
+          "label": "Live",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"translation-status\"}",
+          "translations": {
+            "label": {
+              "en": "Live"
+            }
+          },
+          "labelEn": "Live",
+          "labelKey": "status.language.live"
+        },
+        {
+          "id": "01a22b62-8f28-75c4-8a14-080f40b0e49c",
+          "code": "RETIRED",
+          "label": "Retired",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"translation-status\"}",
+          "translations": {
+            "label": {
+              "en": "Retired"
+            }
+          },
+          "labelEn": "Retired",
+          "labelKey": "status.language.retired"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Translation Status"
+        }
+      },
+      "nameEn": "Translation Status"
+    },
+    {
+      "id": "cfc58232-6d60-4009-9293-d7a464f931a7",
+      "code": "DOCUMENT_TYPE_STATUS",
+      "name": "Document Type Status",
+      "status": "ACTIVE",
+      "sortOrder": 115,
+      "setKind": "STATUS",
+      "domainKey": "document-type-status",
+      "codeLocked": true,
+      "valuesCount": 3,
+      "values": [
+        {
+          "id": "01a22b62-8f29-777f-bf93-39a30d9c4d38",
+          "code": "ACTIVE",
+          "label": "Active",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"document-type-status\"}",
+          "translations": {
+            "label": {
+              "en": "Active"
+            }
+          },
+          "labelEn": "Active",
+          "labelKey": "status.content.active"
+        },
+        {
+          "id": "01a22b62-8f2c-779e-9075-7597f00260f6",
+          "code": "DRAFT",
+          "label": "Draft",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"document-type-status\"}",
+          "translations": {
+            "label": {
+              "en": "Draft"
+            }
+          },
+          "labelEn": "Draft",
+          "labelKey": "status.content.draft"
+        },
+        {
+          "id": "01a22b62-8f39-7a4e-a5a1-4441465f21d9",
+          "code": "RETIRED",
+          "label": "Retired",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"document-type-status\"}",
+          "translations": {
+            "label": {
+              "en": "Retired"
+            }
+          },
+          "labelEn": "Retired",
+          "labelKey": "status.language.retired"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Document Type Status"
+        }
+      },
+      "nameEn": "Document Type Status"
+    },
+    {
+      "id": "5e9e6abc-453f-44e8-86ae-aaf9130890f7",
+      "code": "ROLE",
+      "name": "Role",
+      "status": "ACTIVE",
+      "sortOrder": 201,
+      "setKind": "ENUM",
+      "domainKey": "role",
+      "codeLocked": true,
+      "valuesCount": 3,
+      "values": [
+        {
+          "id": "01a22b62-8f3c-72be-b681-b89ec9d02461",
+          "code": "PLATFORM_ADMIN",
+          "label": "Platform Admin",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"role\"}",
+          "translations": {
+            "label": {
+              "en": "Platform Admin"
+            }
+          },
+          "labelEn": "Platform Admin",
+          "labelKey": "role.platformAdmin"
+        },
+        {
+          "id": "01a22b62-8f3e-7306-8632-83952f4422cb",
+          "code": "WORKSHOP_ADMIN",
+          "label": "Workshop Admin",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\"],\"allowedNext\":[],\"legacyDomain\":\"role\"}",
+          "translations": {
+            "label": {
+              "en": "Workshop Admin"
+            }
+          },
+          "labelEn": "Workshop Admin",
+          "labelKey": "role.workshopAdmin"
+        },
+        {
+          "id": "01a22b62-8f40-7c70-9cd9-240cef53bb06",
+          "code": "TECHNICIAN",
+          "label": "Technician",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"role\"}",
+          "translations": {
+            "label": {
+              "en": "Technician"
+            }
+          },
+          "labelEn": "Technician",
+          "labelKey": "role.technician"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Role"
+        }
+      },
+      "nameEn": "Role"
+    },
+    {
+      "id": "787d8e93-a34c-44fe-a069-a356338bf8aa",
+      "code": "RESULT",
+      "name": "Result",
+      "status": "ACTIVE",
+      "sortOrder": 202,
+      "setKind": "ENUM",
+      "domainKey": "result",
+      "codeLocked": true,
+      "valuesCount": 6,
+      "values": [
+        {
+          "id": "01a22b62-8f4b-7abf-9036-d8e66947edc0",
+          "code": "NO_ISSUE_OBSERVED",
+          "label": "No issue observed",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"result\"}",
+          "translations": {
+            "label": {
+              "en": "No issue observed"
+            }
+          },
+          "labelEn": "No issue observed",
+          "labelKey": "noIssueObserved"
+        },
+        {
+          "id": "01a22b62-8f4d-76f9-972f-858781aa574f",
+          "code": "ATTENTION_RECOMMENDED",
+          "label": "Attention recommended",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"result\"}",
+          "translations": {
+            "label": {
+              "en": "Attention recommended"
+            }
+          },
+          "labelEn": "Attention recommended",
+          "labelKey": "attentionRecommended"
+        },
+        {
+          "id": "01a22b62-8f4e-7f37-95d6-7319a75f37d7",
+          "code": "DEFECT_FOUND",
+          "label": "Defect found",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"result\"}",
+          "translations": {
+            "label": {
+              "en": "Defect found"
+            }
+          },
+          "labelEn": "Defect found",
+          "labelKey": "defectFound"
+        },
+        {
+          "id": "01a22b62-8f51-7b5f-8ebe-9748d62461ee",
+          "code": "NOT_CHECKED",
+          "label": "Not checked",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":false,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"result\"}",
+          "translations": {
+            "label": {
+              "en": "Not checked"
+            }
+          },
+          "labelEn": "Not checked",
+          "labelKey": "notChecked"
+        },
+        {
+          "id": "01a22b62-8f53-74b8-a0e8-ec4e4e92ebfd",
+          "code": "NOT_APPLICABLE",
+          "label": "Not applicable",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":false,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"result\"}",
+          "translations": {
+            "label": {
+              "en": "Not applicable"
+            }
+          },
+          "labelEn": "Not applicable",
+          "labelKey": "notApplicable"
+        },
+        {
+          "id": "01a22b62-8f55-7b31-b3ac-1c766b613aa5",
+          "code": "COULD_NOT_VERIFY",
+          "label": "Could not verify",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":false,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"result\"}",
+          "translations": {
+            "label": {
+              "en": "Could not verify"
+            }
+          },
+          "labelEn": "Could not verify",
+          "labelKey": "couldNotVerify"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Result"
+        }
+      },
+      "nameEn": "Result"
+    },
+    {
+      "id": "c92b8fdd-3f8e-4754-b7e2-78787909e969",
+      "code": "GRADE",
+      "name": "Grade",
+      "status": "ACTIVE",
+      "sortOrder": 203,
+      "setKind": "ENUM",
+      "domainKey": "grade",
+      "codeLocked": true,
+      "valuesCount": 4,
+      "values": [
+        {
+          "id": "01a22b62-8f56-74f0-8bda-26a834170ca0",
+          "code": "A",
+          "label": "A",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"success\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"grade\"}",
+          "translations": {
+            "label": {
+              "en": "A"
+            }
+          },
+          "labelEn": "A",
+          "labelKey": "gradeA"
+        },
+        {
+          "id": "01a22b62-8f58-79fe-9899-a6c50bfc5d3d",
+          "code": "B",
+          "label": "B",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"grade\"}",
+          "translations": {
+            "label": {
+              "en": "B"
+            }
+          },
+          "labelEn": "B",
+          "labelKey": "gradeB"
+        },
+        {
+          "id": "01a22b62-8f5a-76ad-9198-886eac8fcd34",
+          "code": "C",
+          "label": "C",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"warning\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"grade\"}",
+          "translations": {
+            "label": {
+              "en": "C"
+            }
+          },
+          "labelEn": "C",
+          "labelKey": "gradeC"
+        },
+        {
+          "id": "01a22b62-8f5c-78bf-b8c2-7f245ff65a42",
+          "code": "D",
+          "label": "D",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"danger\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"grade\"}",
+          "translations": {
+            "label": {
+              "en": "D"
+            }
+          },
+          "labelEn": "D",
+          "labelKey": "gradeD"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Grade"
+        }
+      },
+      "nameEn": "Grade"
+    },
+    {
+      "id": "8e9d8aaf-039c-42b1-900f-c3ce655d7d2d",
+      "code": "INPUT_TYPE",
+      "name": "Input Type",
+      "status": "ACTIVE",
+      "sortOrder": 204,
+      "setKind": "ENUM",
+      "domainKey": "input-type",
+      "codeLocked": true,
+      "valuesCount": 5,
+      "values": [
+        {
+          "id": "01a22b62-8fa2-7738-a69f-60e37ff19d3a",
+          "code": "SELECT",
+          "label": "Select",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"input-type\"}",
+          "translations": {
+            "label": {
+              "en": "Select"
+            }
+          },
+          "labelEn": "Select",
+          "labelKey": "label.inputType.select"
+        },
+        {
+          "id": "01a22b62-8fa5-7303-adff-b39e9a138124",
+          "code": "MULTI_SELECT",
+          "label": "Multi-select",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"input-type\"}",
+          "translations": {
+            "label": {
+              "en": "Multi-select"
+            }
+          },
+          "labelEn": "Multi-select",
+          "labelKey": "label.inputType.multiSelect"
+        },
+        {
+          "id": "01a22b62-8fa7-75ac-9e95-894330ce2ece",
+          "code": "NUMBER",
+          "label": "Number",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"input-type\"}",
+          "translations": {
+            "label": {
+              "en": "Number"
+            }
+          },
+          "labelEn": "Number",
+          "labelKey": "label.inputType.number"
+        },
+        {
+          "id": "01a22b62-8fa8-7602-b13b-9abeeb55700b",
+          "code": "BOOLEAN",
+          "label": "Boolean",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"input-type\"}",
+          "translations": {
+            "label": {
+              "en": "Boolean"
+            }
+          },
+          "labelEn": "Boolean",
+          "labelKey": "label.inputType.boolean"
+        },
+        {
+          "id": "01a22b62-8fab-7aa6-b1db-391c9a8ed3b9",
+          "code": "TEXT",
+          "label": "Text",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"input-type\"}",
+          "translations": {
+            "label": {
+              "en": "Text"
+            }
+          },
+          "labelEn": "Text",
+          "labelKey": "label.inputType.text"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Input Type"
+        }
+      },
+      "nameEn": "Input Type"
+    },
+    {
+      "id": "8398aefa-913c-4ecf-8204-584e02c295e6",
+      "code": "EVIDENCE_TYPE",
+      "name": "Evidence Type",
+      "status": "ACTIVE",
+      "sortOrder": 205,
+      "setKind": "ENUM",
+      "domainKey": "evidence-type",
+      "codeLocked": true,
+      "valuesCount": 3,
+      "values": [
+        {
+          "id": "01a22b62-8f82-7f42-a5d3-9002bc0ccc2c",
+          "code": "PHOTO",
+          "label": "Photos",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-type\"}",
+          "translations": {
+            "label": {
+              "en": "Photos"
+            }
+          },
+          "labelEn": "Photos",
+          "labelKey": "attachments"
+        },
+        {
+          "id": "01a22b62-8f83-7217-99f2-b95dba8189d8",
+          "code": "VIDEO",
+          "label": "Video",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-type\"}",
+          "translations": {
+            "label": {
+              "en": "Video"
+            }
+          },
+          "labelEn": "Video",
+          "labelKey": "technicianVideo"
+        },
+        {
+          "id": "01a22b62-8f85-72ad-8e75-e9c88b986441",
+          "code": "DOCUMENT",
+          "label": "Document",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"info\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\",\"workshop_admin\",\"technician\"],\"allowedNext\":[],\"legacyDomain\":\"evidence-type\"}",
+          "translations": {
+            "label": {
+              "en": "Document"
+            }
+          },
+          "labelEn": "Document",
+          "labelKey": "technicianDocument"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Evidence Type"
+        }
+      },
+      "nameEn": "Evidence Type"
+    },
+    {
+      "id": "f32276d7-febd-4088-a373-e1417cd3973d",
+      "code": "CONTENT_TYPE",
+      "name": "Content Type",
+      "status": "ACTIVE",
+      "sortOrder": 206,
+      "setKind": "ENUM",
+      "domainKey": "content-type",
+      "codeLocked": true,
+      "valuesCount": 7,
+      "values": [
+        {
+          "id": "01a22b62-8f87-73a2-8f65-a123e548a68b",
+          "code": "CATEGORY",
+          "label": "Category",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Category"
+            }
+          },
+          "labelEn": "Category",
+          "labelKey": "label.entityType.category"
+        },
+        {
+          "id": "01a22b62-8f89-799a-ae29-abcfa4e488d2",
+          "code": "ITEM",
+          "label": "Item",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Item"
+            }
+          },
+          "labelEn": "Item",
+          "labelKey": "label.entityType.item"
+        },
+        {
+          "id": "01a22b62-8f8c-7412-ba10-51bfae453c36",
+          "code": "OPTION_SET",
+          "label": "Option set",
+          "status": "ACTIVE",
+          "sortOrder": 3,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Option set"
+            }
+          },
+          "labelEn": "Option set",
+          "labelKey": "activity.entity.optionSet"
+        },
+        {
+          "id": "01a22b62-8f9a-7632-9a33-b560d5f53c74",
+          "code": "OPTION_VALUE",
+          "label": "Option value",
+          "status": "ACTIVE",
+          "sortOrder": 4,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Option value"
+            }
+          },
+          "labelEn": "Option value",
+          "labelKey": "activity.entity.optionValue"
+        },
+        {
+          "id": "01a22b62-8f9c-7f80-addb-8a346c6add03",
+          "code": "TEMPLATE",
+          "label": "Template",
+          "status": "ACTIVE",
+          "sortOrder": 5,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Template"
+            }
+          },
+          "labelEn": "Template",
+          "labelKey": "label.entityType.template"
+        },
+        {
+          "id": "01a22b62-8f9f-7315-8516-7f80a194d0dd",
+          "code": "DOCUMENT_TYPE",
+          "label": "Document type",
+          "status": "ACTIVE",
+          "sortOrder": 6,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Document type"
+            }
+          },
+          "labelEn": "Document type",
+          "labelKey": "activity.entity.documentType"
+        },
+        {
+          "id": "01a22b62-8fa1-7d7d-a6ff-819eab8d2321",
+          "code": "ISSUE_FIELD",
+          "label": "Issue fields",
+          "status": "ACTIVE",
+          "sortOrder": 7,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"content-type\"}",
+          "translations": {
+            "label": {
+              "en": "Issue fields"
+            }
+          },
+          "labelEn": "Issue fields",
+          "labelKey": "section.item.issueFields"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Content Type"
+        }
+      },
+      "nameEn": "Content Type"
+    },
+    {
+      "id": "e19e9075-6424-4562-ac11-7a9fc4a14831",
+      "code": "MEASUREMENT_DIRECTION",
+      "name": "Measurement Direction",
+      "status": "ACTIVE",
+      "sortOrder": 207,
+      "setKind": "ENUM",
+      "domainKey": "measurement-direction",
+      "codeLocked": true,
+      "valuesCount": 2,
+      "values": [
+        {
+          "id": "01a22b62-8fad-7c48-97a3-098663d89536",
+          "code": "HIGHER_IS_BETTER",
+          "label": "Higher is better",
+          "status": "ACTIVE",
+          "sortOrder": 1,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-direction\"}",
+          "translations": {
+            "label": {
+              "en": "Higher is better"
+            }
+          },
+          "labelEn": "Higher is better",
+          "labelKey": "label.measureDirection.higherIsBetter"
+        },
+        {
+          "id": "01a22b62-8fae-7523-9741-bcf6f611a5e0",
+          "code": "LOWER_IS_BETTER",
+          "label": "Lower is better",
+          "status": "ACTIVE",
+          "sortOrder": 2,
+          "metadataJson": "{\"tone\":\"neutral\",\"icon\":\"circle\",\"selectable\":true,\"visibleFor\":[\"platform_admin\"],\"allowedNext\":[],\"legacyDomain\":\"measurement-direction\"}",
+          "translations": {
+            "label": {
+              "en": "Lower is better"
+            }
+          },
+          "labelEn": "Lower is better",
+          "labelKey": "label.measureDirection.lowerIsBetter"
+        }
+      ],
+      "translations": {
+        "name": {
+          "en": "Measurement Direction"
+        }
+      },
+      "nameEn": "Measurement Direction"
+    }
+  ]
+}

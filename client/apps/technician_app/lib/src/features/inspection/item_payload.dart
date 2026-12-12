@@ -1,0 +1,301 @@
+import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
+import 'package:technician_app/src/inspection_models.dart';
+
+/// Payload construction for item assessments (T4): the exact
+/// `AssessmentRequest` the legacy sheet built, factored out of the
+/// controller so both stay under the 400-line cap. Pure functions over
+/// served models — no widgets, no context.
+
+/// Whether a field collects multiple values (ported verbatim).
+bool isMultiField(IssueField field) =>
+    field.inputType == 'MULTI_SELECT' ||
+    field.allowMultiple ||
+    field.options.length > 1 && field.inputType == 'MULTI_SELECT';
+
+String _formatNumber(double value) =>
+    value == value.roundToDouble() ? value.toInt().toString() : '$value';
+
+/// Resolves a saved severity code to a served option code (verbatim
+/// port of the legacy resolver: exact, normalized, then token match).
+String? resolveSeverityOptionCode(IssueField field, String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty) {
+    return null;
+  }
+  for (final option in field.options) {
+    if (option.code == trimmed) {
+      return option.code;
+    }
+  }
+  String normalize(String value) => value.trim().toLowerCase().replaceAll(
+    RegExp(r'[^a-z0-9\u0600-\u06FF]+'),
+    '_',
+  );
+  final target = normalize(trimmed);
+  for (final option in field.options) {
+    if (normalize(option.code) == target ||
+        normalize(option.labelEn) == target ||
+        normalize(option.labelAr) == target) {
+      return option.code;
+    }
+  }
+  final tokens = target.split('_').where((t) => t.isNotEmpty).toSet();
+  for (final option in field.options) {
+    if (tokens.contains(normalize(option.code))) {
+      return option.code;
+    }
+  }
+  return null;
+}
+
+/// Top-level severity code from current selections (verbatim port).
+String? severityCodeOf({
+  required ChecklistItem item,
+  required Map<String, Map<String?, String>> optionValues,
+  required Map<String, Map<String?, Set<String>>> multiValues,
+}) {
+  final field = item.field('SEVERITY');
+  if (field == null) {
+    return null;
+  }
+  if (isMultiField(field)) {
+    for (final values
+        in multiValues[field.fieldCode]?.values ?? const <Set<String>>[]) {
+      if (values.isNotEmpty) {
+        return values.first;
+      }
+    }
+  }
+  for (final value
+      in optionValues[field.fieldCode]?.values ?? const <String>[]) {
+    if (value.isNotEmpty) {
+      return value;
+    }
+  }
+  return null;
+}
+
+double? parseNumericText(String? text) {
+  final trimmed = (text ?? '').trim();
+  if (trimmed.isEmpty) {
+    return null;
+  }
+  return double.tryParse(trimmed.replaceAll(',', '.'));
+}
+
+/// Issue values payload (verbatim port of the legacy builder, reading
+/// text values instead of text controllers).
+List<IssueValue> buildIssueValues({
+  required ChecklistItem item,
+  required Map<String, Map<String?, String>> optionValues,
+  required Map<String, Map<String?, Set<String>>> multiValues,
+  required Map<String, Map<String?, String>> textValues,
+  required bool Function(IssueField field, String? index) dependencySatisfied,
+  required List<String?> Function(IssueField field) indexesFor,
+}) {
+  final values = <IssueValue>[];
+  for (final field in item.issueFields) {
+    if (field.fieldCode == 'MEASUREMENT') {
+      continue;
+    }
+    if (field.inputType == 'TEXT' && !field.allowFreeText) {
+      continue;
+    }
+    for (final index in indexesFor(field)) {
+      if (!dependencySatisfied(field, index)) {
+        continue;
+      }
+      if (isMultiField(field)) {
+        for (final code in multiValues[field.fieldCode]?[index] ?? const {}) {
+          values.add(
+            IssueValue(
+              fieldCode: field.fieldCode,
+              valueIndex: index,
+              optionValueCode: code,
+              numericValue: null,
+              unitCode: null,
+              textValue: null,
+            ),
+          );
+        }
+        continue;
+      }
+      final text = textValues[field.fieldCode]?[index] ?? '';
+      switch (field.inputType) {
+        case 'NUMBER':
+          final number = parseNumericText(text);
+          if (number != null) {
+            values.add(
+              IssueValue(
+                fieldCode: field.fieldCode,
+                valueIndex: index,
+                optionValueCode: null,
+                numericValue: number,
+                unitCode: field.unitSetCode,
+                textValue: null,
+              ),
+            );
+          }
+        case 'TEXT':
+          final trimmed = text.trim();
+          if (trimmed.isNotEmpty) {
+            values.add(
+              IssueValue(
+                fieldCode: field.fieldCode,
+                valueIndex: index,
+                optionValueCode: null,
+                numericValue: null,
+                unitCode: null,
+                textValue: trimmed,
+              ),
+            );
+          }
+        default:
+          final code = optionValues[field.fieldCode]?[index] ?? '';
+          if (code.isNotEmpty) {
+            values.add(
+              IssueValue(
+                fieldCode: field.fieldCode,
+                valueIndex: index,
+                optionValueCode: code,
+                numericValue: null,
+                unitCode: null,
+                textValue: null,
+              ),
+            );
+          }
+      }
+    }
+  }
+  return values;
+}
+
+/// Measurements payload (verbatim port; unit is the raw served
+/// `measurementUnit`, not the display fallback).
+List<Measurement> buildMeasurementsPayload({
+  required ChecklistItem item,
+  required Map<String?, double> measurements,
+  required List<String?> indexes,
+}) {
+  final values = <Measurement>[];
+  for (final index in indexes) {
+    final value = measurements[index];
+    if (value != null) {
+      values.add(
+        Measurement(
+          fieldCode: 'MEASUREMENT',
+          valueIndex: index,
+          numericValue: value,
+          unitCode: item.measurementUnit,
+        ),
+      );
+    }
+  }
+  return values;
+}
+
+/// Assembles the save request exactly as the legacy sheet did.
+AssessmentRequest buildAssessmentRequest({
+  required ChecklistItem item,
+  required String resultCode,
+  required int? score,
+  required String? severityCode,
+  required String? notesEn,
+  required String? notesAr,
+  required int clientRevision,
+  required List<IssueValue> issueValues,
+  required List<Measurement> measurements,
+}) {
+  return AssessmentRequest(
+    baseVersion: item.assessment?.version ?? 0,
+    clientRevision: clientRevision,
+    resultCode: resultCode,
+    score: score,
+    severityCode: severityCode,
+    notesEn: notesEn,
+    notesAr: notesAr,
+    issueValues: issueValues,
+    measurements: measurements,
+  );
+}
+
+/// Formats a measurement/number for pre-fill text (verbatim port).
+String formatItemNumber(double value) => _formatNumber(value);
+
+/// Seeds an [ItemAssessmentController] from a saved assessment exactly
+/// like the legacy sheet's initState: saved result/score/measurements/
+/// issue values (with severity resolution), never auto-selects a
+/// result, then computes the band suggestion.
+ItemAssessmentController seedItemAssessmentController({
+  required ChecklistItem item,
+  required bool readOnly,
+  AssessmentSaver? saver,
+  OfflineAssessmentQueuer? queuer,
+  int Function()? nowMillis,
+  String Function()? idempotencyKeyFactory,
+}) {
+  final c = ItemAssessmentController(
+    item: item,
+    readOnly: readOnly,
+    saver: saver,
+    queuer: queuer,
+    nowMillis: nowMillis,
+    idempotencyKeyFactory: idempotencyKeyFactory,
+  );
+  final saved = item.assessment;
+  c.selectedResultCode = saved?.resultCode;
+  c.score = saved?.score;
+  c.notesEn = saved?.notesEn;
+  c.notesAr = saved?.notesAr;
+  for (final measurement in saved?.measurements ?? const <Measurement>[]) {
+    if (measurement.fieldCode == 'MEASUREMENT' &&
+        measurement.numericValue != null) {
+      c.measurements[measurement.valueIndex] = measurement.numericValue!;
+    }
+  }
+  for (final value in saved?.issueValues ?? const <IssueValue>[]) {
+    final field = item.field(value.fieldCode);
+    if (field == null || value.fieldCode == 'MEASUREMENT') {
+      continue;
+    }
+    if (value.optionValueCode != null) {
+      if (isMultiField(field)) {
+        c.multiValues
+            .putIfAbsent(field.fieldCode, () => {})
+            .putIfAbsent(value.valueIndex, () => <String>{})
+            .add(value.optionValueCode!);
+      } else {
+        final resolved = field.fieldCode == 'SEVERITY'
+            ? resolveSeverityOptionCode(field, value.optionValueCode!)
+            : value.optionValueCode;
+        if (resolved != null) {
+          c.optionValues.putIfAbsent(
+            field.fieldCode,
+            () => {},
+          )[value.valueIndex] = resolved;
+        }
+      }
+    }
+    if (value.numericValue != null || value.textValue != null) {
+      c.textValues.putIfAbsent(
+        field.fieldCode,
+        () => {},
+      )[value.valueIndex] = value.numericValue != null
+          ? formatItemNumber(value.numericValue!)
+          : value.textValue ?? '';
+    }
+  }
+  final savedSeverity = saved?.severityCode;
+  final severityField = item.field('SEVERITY');
+  if (savedSeverity != null &&
+      savedSeverity.isNotEmpty &&
+      c.severityCode == null &&
+      severityField != null) {
+    final resolved = resolveSeverityOptionCode(severityField, savedSeverity);
+    if (resolved != null) {
+      c.optionValues.putIfAbsent('SEVERITY', () => {})[null] = resolved;
+    }
+  }
+  c.recomputeSuggestion();
+  return c;
+}

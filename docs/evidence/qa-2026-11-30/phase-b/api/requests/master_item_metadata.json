@@ -1,0 +1,21 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/items/01a22b6b-40b8-7580-ada9-0699cd1b289f/metadata",
+  "status": 200,
+  "request": null,
+  "response": {
+    "itemId": "01a22b6b-40b8-7580-ada9-0699cd1b289f",
+    "sensorTool": "Optical Refractometer / Dipstick",
+    "standardSpec": "Oil level between MIN/MAX; amber/brown colour; normal viscosity.",
+    "safetyCritical": false,
+    "multiPoint": false,
+    "allowFreeTextNote": false,
+    "sortOrder": 1,
+    "translations": {
+      "standardSpec": {
+        "en": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+      }
+    },
+    "standardSpecEn": "Oil level between MIN/MAX; amber/brown colour; normal viscosity."
+  }
+}

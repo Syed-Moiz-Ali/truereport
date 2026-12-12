@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/master/option-sets/01a22b6b-407a-7a01-90e7-5534c895f12f/values",
+  "status": 201,
+  "request": {
+    "code": "QA-V-001",
+    "label": "QA Value 1"
+  },
+  "response": {
+    "id": "01a22b75-2502-7c29-b3ea-297a810f1294",
+    "code": "QA-V-001",
+    "label": "QA Value 1",
+    "status": "ACTIVE",
+    "sortOrder": 0,
+    "translations": {
+      "label": {
+        "en": "QA Value 1"
+      }
+    },
+    "labelEn": "QA Value 1",
+    "labelKey": "option.issueType.qaV001"
+  }
+}

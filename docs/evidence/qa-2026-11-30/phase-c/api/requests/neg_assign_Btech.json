@@ -1,0 +1,14 @@
+{
+  "status": 422,
+  "response": {
+    "detail": "The technician is not active in this workshop.",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/assign",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/technician_not_found",
+    "code": "TECHNICIAN_NOT_FOUND",
+    "messageKey": "error.job.technicianNotActive",
+    "messageEn": "The technician is not active in this workshop.",
+    "traceId": "414d0a21-ec73-41c4-875b-be0c2e6b3d75"
+  }
+}

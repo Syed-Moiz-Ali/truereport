@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/delivery/webhooks/test",
+  "status": 401,
+  "request": {
+    "eventId": "evt-qa-1"
+  },
+  "response": {
+    "detail": "Webhook signature is invalid",
+    "instance": "/api/v1/delivery/webhooks/test",
+    "status": 401,
+    "title": "Unauthorized",
+    "type": "https://truereport.example/problems/webhook_signature_invalid",
+    "code": "WEBHOOK_SIGNATURE_INVALID",
+    "messageKey": "error.webhook.signature",
+    "messageEn": "Webhook signature is invalid",
+    "traceId": "f8dd76da-1516-485c-ad07-a92bdc74b561"
+  }
+}

@@ -1,0 +1,244 @@
+import 'package:auth/auth.dart';
+import 'package:core/core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
+import 'package:workshop_admin_app/src/ui/ws_theme.dart';
+
+import '../support/overrides.dart';
+
+const Map<String, String> _en = <String, String>{
+  'settings': 'Settings',
+  'settingsSubtitle': 'Account, language, and session',
+  'settingsWorkshop': 'Workshop',
+  'settingsAccount': 'Account',
+  'settingsLanguage': 'Language',
+  'settingsSession': 'Session',
+  'settingsSignOutBody': 'Sign out of this device.',
+  'settingsSignOutConfirm': 'Sign out of your account?',
+  'signOut': 'Sign out',
+  'cancel': 'Cancel',
+  'save': 'Save',
+  'roleWorkshopAdmin': 'Workshop Admin',
+  'workshopAdminTitle': 'Workshop Admin',
+  'changePassword': 'Change password',
+  'changePasswordSubtitle': 'Other sessions are revoked after updating.',
+  'currentPassword': 'Current password',
+  'newPassword': 'New password',
+  'confirmPasswordLabel': 'Confirm password',
+  'confirmPasswordHint': 'Re-enter new password',
+  'showPassword': 'Show password',
+  'hidePassword': 'Hide password',
+  'requiredField': 'Required',
+  'passwordPolicy': 'Use 12+ chars with upper, lower, digit, and symbol',
+  'staffPasswordTooShort': 'At least 12 characters',
+  'staffPasswordTooLong': 'Too long',
+  'staffPasswordNeedUpper': 'Needs uppercase',
+  'staffPasswordNeedLower': 'Needs lowercase',
+  'staffPasswordNeedDigit': 'Needs digit',
+  'staffPasswordNeedSymbol': 'Needs symbol',
+  'staffPasswordMismatch': 'Passwords do not match',
+  'passwordMismatch': 'Passwords do not match',
+  'staffPasswordStrengthWeak': 'Weak',
+  'staffPasswordStrengthFair': 'Fair',
+  'staffPasswordStrengthStrong': 'Strong',
+  'passwordCurrentInvalid': 'Current password is incorrect',
+  'passwordUnchanged': 'New password must differ from current',
+  'passwordUpdated': 'Password updated',
+  'actionFailed': 'Action failed',
+};
+
+class _TrackingAuthController extends TestAuthController {
+  _TrackingAuthController({this.changeError}) : super(fixtureSession);
+
+  Object? changeError;
+  int changeCalls = 0;
+  int signOutCalls = 0;
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    changeCalls++;
+    if (changeError != null) throw changeError!;
+  }
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+    await super.signOut();
+  }
+}
+
+class _TrackingLanguageController extends TestLanguageController {
+  _TrackingLanguageController()
+    : super(
+        const UiMessageState(
+          activeLanguage: 'en',
+          ready: true,
+          manifest: UiMessageManifest(
+            defaultLanguage: 'en',
+            languages: <UiMessageLanguage>[
+              UiMessageLanguage(
+                code: 'en',
+                nativeName: 'English',
+                direction: 'ltr',
+              ),
+              UiMessageLanguage(
+                code: 'ar',
+                nativeName: 'العربية',
+                direction: 'rtl',
+              ),
+            ],
+            namespaceVersions: <String, int>{},
+          ),
+        ),
+      );
+
+  final List<String> selectedHistory = <String>[];
+
+  @override
+  Future<bool> useLanguage(String languageCode) async {
+    selectedHistory.add(languageCode);
+    return super.useLanguage(languageCode);
+  }
+}
+
+Future<void> _pumpSettings(
+  WidgetTester tester, {
+  required _TrackingAuthController auth,
+  required _TrackingLanguageController lang,
+  Size size = const Size(1280, 900),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+  final overrides = <Override>[
+    ...workshopOverrides(),
+  ];
+  // Replace auth + language overrides via nested ProviderScope so workshopOverrides stays intact.
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: ProviderScope(
+        overrides: [
+          authControllerProvider.overrideWith(() => auth),
+          languageSelectionProvider(adminUiMessageClient)
+              .overrideWith(() => lang),
+        ],
+        child: UiStringsScope(
+          strings: UiStrings.fromMessages(_en),
+          child: MaterialApp(
+            theme: wsTheme(),
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            home: const Scaffold(body: WorkshopSettingsPage()),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('record plate displays session and language switches locale', (
+    tester,
+  ) async {
+    final auth = _TrackingAuthController();
+    final lang = _TrackingLanguageController();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    expect(find.text('Al Rashid Motors — Dubai'), findsOneWidget);
+    expect(find.text('Nora Al Mansoor'), findsOneWidget);
+    expect(find.textContaining('nora.almansoor@alrashidmotors.ae'), findsOneWidget);
+    expect(find.text('Workshop Admin'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-language-ar')));
+    await tester.pumpAndSettle();
+    expect(lang.selectedHistory, ['ar']);
+  });
+
+  testWidgets('password validation, mismatch, server error, and success', (
+    tester,
+  ) async {
+    final auth = _TrackingAuthController(
+      changeError: const AppFailure(
+        code: 'PASSWORD_CURRENT_INVALID',
+        messageKey: 'passwordCurrentInvalid',
+        statusCode: 400,
+      ),
+    );
+    final lang = _TrackingLanguageController();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    // Empty submit shows Required.
+    await tester.ensureVisible(find.byKey(const Key('settings-password-save')));
+    await tester.tap(find.byKey(const Key('settings-password-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsNWidgets(3));
+    expect(auth.changeCalls, 0);
+
+    // Mismatch prevents submit.
+    await tester.enterText(
+      find.byKey(const Key('change-password-current')),
+      'OldPass!1234',
+    );
+    await tester.enterText(
+      find.byKey(const Key('change-password-new')),
+      'NewStrong!1234',
+    );
+    await tester.enterText(
+      find.byKey(const Key('change-password-confirm')),
+      'Different!1234',
+    );
+    await tester.tap(find.byKey(const Key('settings-password-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+    expect(auth.changeCalls, 0);
+
+    // Server error shows inline error banner.
+    await tester.enterText(
+      find.byKey(const Key('change-password-confirm')),
+      'NewStrong!1234',
+    );
+    await tester.tap(find.byKey(const Key('settings-password-save')));
+    await tester.pumpAndSettle();
+    expect(auth.changeCalls, 1);
+    expect(find.text('Current password is incorrect'), findsOneWidget);
+
+    // Success clears fields and shows success banner.
+    auth.changeError = null;
+    await tester.tap(find.byKey(const Key('settings-password-save')));
+    await tester.pumpAndSettle();
+    expect(auth.changeCalls, 2);
+    expect(find.text('Password updated'), findsOneWidget);
+  });
+
+  testWidgets('sign out opens confirm sheet and calls signOut', (tester) async {
+    final auth = _TrackingAuthController();
+    final lang = _TrackingLanguageController();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    await tester.ensureVisible(find.byKey(const Key('settings-sign-out')));
+    await tester.tap(find.byKey(const Key('settings-sign-out')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out of your account?'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-sign-out-confirm')));
+    await tester.pumpAndSettle();
+    expect(auth.signOutCalls, 1);
+  });
+}

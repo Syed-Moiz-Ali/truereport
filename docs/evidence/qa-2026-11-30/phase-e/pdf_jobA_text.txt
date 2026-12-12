@@ -1,0 +1,156 @@
+TrueReport JOB-752364E6 Version 1 · 30 Nov 2026, 13:25 GST
+TrueReport
+Vehicle inspection report
+REPORT NUMBER
+JOB-752364E6
+Toyota Land Cruiser
+2024 Official inspection
+ AUTOMATIC
+✓APPROVED
+30
+PASSED
+0
+ATTENTION
+0
+DEFECTS
+A
+100%
+PASS RATE
+CUSTOMER
+QA C***
+INSPECTED ON
+30 Nov 2026, 13:25 GST
+WORKSHOP
+QA Workshop
+VERSION
+Version 1 TRUEREPORT™ Vehicle & Customer Details JOB-752364E6
+OVERALL PASS RATE
+100%
+30 / 30 checks completed
+30
+PASSED
+0
+ATTENTION
+0
+DEFECTS
+VEHICLE SPECIFICATIONS
+Make & Model Toyota Land Cruiser
+Year 2024
+VIN ****9186
+Odometer 12,000 KM
+Gearbox AUTOMATIC
+Fuel Type PETROL
+CUSTOMER & INSPECTION INFO
+Customer QA C***
+Inspected On 30 Nov 2026, 13:25 GST
+Inspection scope Inspection
+Template version v1
+Total Checks 30 evaluated
+🏢  WORKSHOP & TECHNICIAN
+Workshop QA Workshop
+Branch QA Bay
+Technician QA Technician
+Version 1
+Inspected On 30 Nov 2026, 13:25 GST
+Key Findings & Defects
+✓
+No Critical Defects Found
+No safety-critical or defect findings were recorded in this inspection.
+TrueReport JOB-752364E6 Version 1 · 30 Nov 2026, 13:25 GST TRUEREPORT™ Inspection Category Overview JOB-752364E6
+Score by Category
+Inspection Coverage Summary
+30
+completed
+30
+Passed
+0
+Attention
+0
+Defects
+Coverage is not a condition score.
+Full Inspection Checklist
+Powertrain & Mechanical
+100% 6 ✓
+Pass  6 checks
+Suspension, Steering & Underbody
+100% 5 ✓
+Pass  5 checks
+Braking Systems & Tyres
+100% 5 ✓
+Pass  5 checks
+Electrical, Battery & Diagnostics
+100% 5 ✓
+Pass  5 checks
+Body, Glass & Interior
+100% 5 ✓
+Pass  5 checks
+Road Test & Dynamic Performance
+100% 4 ✓
+Pass  4 checks
+TrueReport JOB-752364E6 Version 1 · 30 Nov 2026, 13:25 GST Powertrain & Mechanical 100% Pass
+CHECK ITEM STATUS SCORE MEASURED VALUE TECHNICIAN NOTE
+Engine Oil Condition & Level ✓
+PASS
+100/100 —
+Engine Air Filter & Intake System ✓
+PASS
+100/100 —
+Transmission Fluid & Drivetrain Health ✓
+PASS
+100/100 —
+Cooling System, Radiator & Hoses ✓
+PASS
+100/100 —
+Drive Belts, Pulleys & Tensioners ✓
+PASS
+100/100 —
+Exhaust System, Catalytic Converter &
+Emissions
+✓
+PASS
+100/100 —
+TrueReport JOB-752364E6 Version 1 · 30 Nov 2026, 13:25 GST TRUEREPORT™ Inspection Checklist - Continued JOB-752364E6
+Suspension, Steering & Underbody 100% Pass
+CHECK ITEM STATUS SCORE MEASURED VALUE TECHNICIAN NOTE
+Front Shocks, Struts & Springs ✓
+PASS
+100/100 —
+Rear Dampers & Linkages ✓
+PASS
+100/100 —
+Steering Rack, Tie Rods & Boots ✓
+PASS
+100/100 —
+Control Arms & Ball Joints ✓
+PASS
+100/100 —
+Chassis Rails, Subframe & Floor Pan ✓
+PASS
+100/100 —
+Braking Systems & Tyres 100% Pass
+CHECK ITEM STATUS SCORE MEASURED VALUE TECHNICIAN NOTE
+Brake Pad Thickness (All 4 Corners) ✓
+PASS
+100/100 FL: 8.000 MM â·¢ FR:
+8.000 MM â·¢ RL:
+8.000 MM â·¢ RR:
+8.000 MM
+—
+Brake Disc Rotors & Runout ✓
+PASS
+100/100 MEASUREMENT:
+30.000 MM
+—
+Brake Fluid Moisture & Hydraulic Lines ✓
+PASS
+100/100 MEASUREMENT:
+1.000 PERCENT
+—
+Tyre Tread Depth (FL, FR, RL, RR) ✓
+PASS
+100/100 FL: 7.000 MM â·¢ FR:
+7.000 MM â·¢ RL:
+7.000 MM â·¢ RR:
+7.000 MM
+—
+Tyre Age (DOT), Sidewall & Str

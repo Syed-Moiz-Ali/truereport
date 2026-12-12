@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/deliveries",
+  "status": 200,
+  "request": null,
+  "response": []
+}

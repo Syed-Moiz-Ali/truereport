@@ -1,0 +1,8 @@
+{
+  "login_requiresTwoFactor": false,
+  "challengeToken": null,
+  "enroll": 409,
+  "confirm": 409,
+  "recovery_codes": 409,
+  "note": "TOTP_DISABLED by product decision D5; UI code field hidden (login_no_2fa tests x2 + signin_audit)"
+}

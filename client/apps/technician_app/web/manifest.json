@@ -1,11 +1,11 @@
 {
-    "name": "technician_app",
-    "short_name": "technician_app",
+    "name": "TrueReport Technician",
+    "short_name": "Technician",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#f4f1ea",
+    "theme_color": "#0c6b4f",
+    "description": "TrueReport technician inspection app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

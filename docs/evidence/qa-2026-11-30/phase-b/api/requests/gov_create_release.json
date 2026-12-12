@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/releases",
+  "status": 422,
+  "request": {
+    "title": "QA Release",
+    "notes": "QA disposable"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/releases",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/release_invalid",
+    "code": "RELEASE_INVALID",
+    "messageKey": "error.validation.failed",
+    "traceId": "7a32df9b-09f0-4091-9c1e-59d3a0357ecb"
+  }
+}

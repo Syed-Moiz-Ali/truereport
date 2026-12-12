@@ -1,0 +1,14 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/workshop/templates/01a22bdf-0985-7e90-9035-aa324988514f/draft",
+  "status": 400,
+  "request": {
+    "name": "QA Disposable Template v2"
+  },
+  "response": {
+    "detail": "Invalid request content.",
+    "instance": "/api/v1/workshop/templates/01a22bdf-0985-7e90-9035-aa324988514f/draft",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

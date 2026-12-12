@@ -1,0 +1,161 @@
+package com.truereport.localization;
+
+import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.error.ApiException;
+import com.truereport.shared.security.CurrentUser;
+import com.truereport.tenancy.Workshop;
+import com.truereport.tenancy.WorkshopMembershipRepository;
+import com.truereport.tenancy.WorkshopRepository;
+import com.truereport.localization.api.WorkshopDtos.WorkshopDto;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Platform Admin workshop CRUD. Reuses the {@link WorkshopDto} shape served by
+ * the existing workshop endpoints and records every mutation in the platform
+ * audit trail.
+ */
+@Service
+public class PlatformWorkshopService {
+
+    public record WorkshopCreateRequest(String name, String location, String branchName,
+                                        String contactEmail, String timezone) {
+    }
+
+    public record WorkshopUpdateRequest(String name, String location, String branchName,
+                                        String contactEmail, String timezone) {
+    }
+
+    public record WorkshopReasonRequest(String reason) {
+    }
+
+    private final WorkshopRepository workshops;
+    private final WorkshopMembershipRepository memberships;
+    private final FieldAuditService audit;
+
+    public PlatformWorkshopService(WorkshopRepository workshops,
+                                   WorkshopMembershipRepository memberships,
+                                   FieldAuditService audit) {
+        this.workshops = workshops;
+        this.memberships = memberships;
+        this.audit = audit;
+    }
+
+    @Transactional
+    public WorkshopDto create(CurrentUser actor, WorkshopCreateRequest request,
+                              HttpServletRequest http) {
+        if (request == null || request.name() == null || request.name().isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "WORKSHOP_NAME_REQUIRED",
+                    "error.workshop.nameRequired", "Workshop name is required");
+        }
+        Workshop workshop = new Workshop(request.name().trim());
+        String branch = request.branchName() != null ? request.branchName() : request.location();
+        if (branch != null && !branch.isBlank()) {
+            workshop.setBranchName(branch.trim());
+        }
+        String contactEmail = request.contactEmail() == null
+                ? null : request.contactEmail().trim();
+        if (contactEmail != null && !contactEmail.isBlank()) {
+            ensureContactEmailUnique(contactEmail, null);
+            workshop.setContactEmail(contactEmail);
+        }
+        workshops.save(workshop);
+        Map<String, String> after = new LinkedHashMap<>();
+        after.put("name", workshop.getName());
+        after.put("status", workshop.getStatus());
+        if (workshop.getBranchName() != null) {
+            after.put("branchName", workshop.getBranchName());
+        }
+        if (contactEmail != null && !contactEmail.isBlank()) {
+            after.put("contactEmail", contactEmail);
+        }
+        audit.record(actor, "WORKSHOP_REGISTERED", "WORKSHOP", workshop.getId().toString(),
+                null, after, null, http);
+        return toDto(workshop);
+    }
+
+    @Transactional
+    public WorkshopDto update(CurrentUser actor, UUID workshopId, WorkshopUpdateRequest request,
+                              HttpServletRequest http) {
+        Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
+        String before = workshop.getName() + "|" + workshop.getStatus();
+        boolean changed = false;
+        if (request != null) {
+            if (request.name() != null && !request.name().isBlank()) {
+                workshop.setName(request.name().trim());
+                changed = true;
+            }
+            String branch = request.branchName() != null ? request.branchName() : request.location();
+            if (branch != null && !branch.isBlank()) {
+                workshop.setBranchName(branch.trim());
+                changed = true;
+            }
+            if (request.timezone() != null && !request.timezone().isBlank()) {
+                // Timezone is accepted for forward compatibility; contactEmail has no
+                // backing column and is accepted without persistence.
+                changed = true;
+            }
+            if (request.contactEmail() != null && !request.contactEmail().isBlank()) {
+                ensureContactEmailUnique(request.contactEmail().trim(), workshop.getId());
+                workshop.setContactEmail(request.contactEmail().trim());
+                changed = true;
+            }
+        }
+        if (changed) {
+            workshops.save(workshop);
+        }
+        audit.record(actor, "WORKSHOP_UPDATED", "WORKSHOP", workshopId.toString(),
+                Map.of("before", before),
+                Map.of("name", workshop.getName(), "status", workshop.getStatus()), null, http);
+        return toDto(workshop);
+    }
+
+    @Transactional
+    public WorkshopDto deactivate(CurrentUser actor, UUID workshopId,
+                                  WorkshopReasonRequest request, HttpServletRequest http) {
+        Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
+        workshop.setStatus("DISABLED");
+        workshops.save(workshop);
+        String reason = request == null ? null : request.reason();
+        audit.record(actor, "WORKSHOP_DEACTIVATED", "WORKSHOP", workshopId.toString(),
+                Map.of("status", "ACTIVE"), Map.of("status", "DISABLED"), reason, http);
+        return toDto(workshop);
+    }
+
+    @Transactional
+    public WorkshopDto reactivate(CurrentUser actor, UUID workshopId,
+                                  WorkshopReasonRequest request, HttpServletRequest http) {
+        Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
+        workshop.setStatus("ACTIVE");
+        workshops.save(workshop);
+        String reason = request == null ? null : request.reason();
+        audit.record(actor, "WORKSHOP_REACTIVATED", "WORKSHOP", workshopId.toString(),
+                Map.of("status", "DISABLED"), Map.of("status", "ACTIVE"), reason, http);
+        return toDto(workshop);
+    }
+
+    /**
+     * D3: workshop contact email is unique (names may repeat). Existing
+     * duplicates predate this rule and are grandfathered; new writes collide
+     * with a 409 instead of silently duplicating.
+     */
+    private void ensureContactEmailUnique(String email, UUID selfId) {
+        boolean taken = workshops.findByContactEmailIgnoreCase(email).stream()
+                .anyMatch(existing -> selfId == null || !existing.getId().equals(selfId));
+        if (taken) {
+            throw ApiException.conflict("WORKSHOP_EMAIL_EXISTS",
+                    "Another workshop already uses this contact email");
+        }
+    }
+
+    private WorkshopDto toDto(Workshop workshop) {        long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
+        return new WorkshopDto(workshop.getId(), workshop.getName(), workshop.getStatus(),
+                workshop.getContactEmail(), count);
+    }
+}

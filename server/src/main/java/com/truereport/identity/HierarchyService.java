@@ -5,14 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.audit.AuditEvent;
 import com.truereport.audit.AuditEventRepository;
 import com.truereport.audit.AuditService;
-import com.truereport.identity.RefreshToken;
-import com.truereport.identity.RefreshTokenRepository;
-import com.truereport.identity.User;
-import com.truereport.identity.UserRepository;
-import com.truereport.identity.UserStatus;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
-import com.truereport.shared.uuid.UuidV7;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -24,6 +18,7 @@ import com.truereport.identity.api.HierarchyWorkshopDto;
 import com.truereport.identity.api.PlatformAccountDto;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,16 +50,21 @@ public class HierarchyService {
     private final AuditService auditService;
     private final PasswordEncoder passwordEncoder;
     private final ObjectMapper objectMapper;
+    private final JdbcTemplate jdbc;
+    private final com.truereport.jobs.WorkshopJobAdminService workshopJobs;
 
-    public HierarchyService(WorkshopRepository workshops,
-                            WorkshopMembershipRepository memberships,
-                            UserRepository users,
-                            RefreshTokenRepository refreshTokens,
-                            AccountIdempotencyKeyRepository idempotencyKeys,
-                            AuditEventRepository auditEvents,
-                            AuditService auditService,
-                            PasswordEncoder passwordEncoder,
-                            ObjectMapper objectMapper) {
+    public HierarchyService(
+            WorkshopRepository workshops,
+            WorkshopMembershipRepository memberships,
+            UserRepository users,
+            RefreshTokenRepository refreshTokens,
+            AccountIdempotencyKeyRepository idempotencyKeys,
+            AuditEventRepository auditEvents,
+            AuditService auditService,
+            PasswordEncoder passwordEncoder,
+            ObjectMapper objectMapper,
+            JdbcTemplate jdbc,
+            com.truereport.jobs.WorkshopJobAdminService workshopJobs) {
         this.workshops = workshops;
         this.memberships = memberships;
         this.users = users;
@@ -74,6 +74,8 @@ public class HierarchyService {
         this.auditService = auditService;
         this.passwordEncoder = passwordEncoder;
         this.objectMapper = objectMapper;
+        this.jdbc = jdbc;
+        this.workshopJobs = workshopJobs;
     }
 
     @Transactional(readOnly = true)
@@ -249,6 +251,7 @@ public class HierarchyService {
 
     @Transactional
     public PlatformAccountDto disableUser(CurrentUser actor, UUID userId, String reason) {
+        if (!actor.isPlatformAdmin()) throw ApiException.forbidden();
         User user = requireUser(userId);
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw ApiException.conflict("ACCOUNT_NOT_ACTIVE", "Account is not active");
@@ -265,10 +268,22 @@ public class HierarchyService {
         }
         user.setStatus(UserStatus.DISABLED);
         users.save(user);
-        memberships.findByUserIdAndStatus(userId, "ACTIVE").forEach(membership -> {
-            membership.setStatus("DISABLED");
-            memberships.save(membership);
-        });
+        memberships
+                .findByUserIdAndStatus(userId, "ACTIVE")
+                .forEach(membership -> {
+                    var locked =
+                            memberships
+                                    .lockForScheduling(membership.getWorkshopId(), userId)
+                                    .orElseThrow(ApiException::notFound);
+                    locked.setStatus("DISABLED");
+                    memberships.saveAndFlush(locked);
+                    if (locked.getRole() == WorkshopRole.TECHNICIAN)
+                        workshopJobs.releaseDisabledAssignments(
+                                actor,
+                                locked.getWorkshopId().toString(),
+                                userId.toString(),
+                                reason == null ? "Account disabled" : reason);
+                });
         revokeSessions(userId);
         audit(actor, primary == null ? null : primary.getWorkshopId(), userId,
                 "ACCOUNT_DISABLED", reason, Map.of("userId", userId.toString()));
@@ -328,10 +343,34 @@ public class HierarchyService {
     @Transactional(readOnly = true)
     public List<AuditEventDto> auditEvents(int limit) {
         int bounded = Math.max(1, Math.min(limit, 200));
-        return auditEvents.findTop100ByOrderByOccurredAtDesc().stream()
+        List<AuditEventDto> merged = new ArrayList<>();
+        auditEvents.findTop100ByOrderByOccurredAtDesc().stream()
                 .limit(bounded)
                 .map(this::toAuditDto)
-                .toList();
+                .forEach(merged::add);
+        merged.addAll(platformAuditEvents(bounded));
+        merged.sort((left, right) -> right.occurredAt().compareTo(left.occurredAt()));
+        return merged.stream().limit(bounded).toList();
+    }
+
+    private List<AuditEventDto> platformAuditEvents(int limit) {
+        return jdbc.query("""
+                SELECT id, actor_user_id, actor_role, action_code, entity_type, entity_id,
+                       occurred_at, reason, after_json
+                FROM platform_audit_events ORDER BY occurred_at DESC
+                """, (rs, i) -> new AuditEventDto(
+                UUID.fromString(rs.getString("id")),
+                null,
+                rs.getString("actor_user_id") == null
+                        ? null : UUID.fromString(rs.getString("actor_user_id")),
+                rs.getString("actor_role"),
+                rs.getString("action_code"),
+                rs.getString("entity_type"),
+                rs.getString("entity_id") == null
+                        ? null : UUID.fromString(rs.getString("entity_id")),
+                rs.getObject("occurred_at", LocalDateTime.class).toString(),
+                rs.getString("reason"),
+                rs.getString("after_json")));
     }
 
     private HierarchyWorkshopDto buildWorkshop(Workshop workshop, String filter) {
@@ -355,11 +394,11 @@ public class HierarchyService {
         }
         long memberCount = members.stream().filter(m -> m.getStatus().equals("ACTIVE")).count();
         return new HierarchyWorkshopDto(workshop.getId(), workshop.getName(), workshop.getBranchName(),
-                workshop.getStatus(), memberCount, admins, technicians);
+                workshop.getStatus(), workshop.getContactEmail(), memberCount, admins, technicians);
     }
 
     private PlatformAccountDto account(User user, WorkshopMembership membership) {
-        return new PlatformAccountDto(user.getId(), user.getDisplayName(),
+        return new PlatformAccountDto(user.getId(), user.getDisplayName(), user.getEmail(),
                 maskEmail(user.getEmail()),
                 membership == null ? "UNKNOWN" : membership.getRole().name(),
                 membership == null ? user.getStatus().name() : membership.getStatus(),

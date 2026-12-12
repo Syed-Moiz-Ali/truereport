@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/approve",
+  "status": 409,
+  "request": {},
+  "response": {
+    "detail": "The job cannot be changed in its current state.",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/approve",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_pending_review",
+    "code": "JOB_NOT_PENDING_REVIEW",
+    "messageKey": "error.job.statusInvalid",
+    "messageEn": "The job cannot be changed in its current state.",
+    "traceId": "fe356226-506a-4d6b-b04f-e4027304fecf"
+  }
+}

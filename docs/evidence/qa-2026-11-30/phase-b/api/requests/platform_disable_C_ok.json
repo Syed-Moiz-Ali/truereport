@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/disable",
+  "status": 409,
+  "request": {
+    "reason": "QA disposable disable test"
+  },
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/disable",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/last_workshop_admin",
+    "code": "LAST_WORKSHOP_ADMIN",
+    "messageKey": "error.conflict",
+    "traceId": "876e031b-63d6-4f40-8ea5-0e348a934d27"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/workshops/01a22b79-dcd1-7e4f-bf24-36641a600a8c/deactivate",
+  "status": 200,
+  "request": null,
+  "response": {
+    "id": "01a22b79-dcd1-7e4f-bf24-36641a600a8c",
+    "name": "QA Workshop C Renamed",
+    "status": "DISABLED",
+    "contactEmail": "qa.workshopC@truereport.test",
+    "memberCount": 0
+  }
+}

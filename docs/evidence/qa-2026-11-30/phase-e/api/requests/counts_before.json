@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "path": "counts",
+  "status": 200,
+  "request": null,
+  "response": {
+    "draft": 1,
+    "scheduled": 0,
+    "assigned": 58,
+    "inProgress": 1,
+    "pendingReview": 2,
+    "approved": 0,
+    "published": 0,
+    "rejected": 0,
+    "cancelled": 2,
+    "total": 64
+  }
+}

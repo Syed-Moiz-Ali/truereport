@@ -1,0 +1,35 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/templates",
+  "status": 201,
+  "request": {
+    "name": "QA Disposable Template",
+    "description": "QA",
+    "serviceType": "INSPECTION",
+    "vehicleType": "SUV"
+  },
+  "response": {
+    "id": "01a22bdf-0985-7e90-9035-aa324988514f",
+    "name": "QA Disposable Template",
+    "description": "QA",
+    "serviceType": "INSPECTION",
+    "vehicleType": "SUV",
+    "status": "DRAFT",
+    "versions": [
+      {
+        "id": "01a22bdf-0986-77bf-8d50-28420d38e814",
+        "versionNo": 1,
+        "status": "DRAFT",
+        "publishedAt": "",
+        "itemCount": 0
+      }
+    ],
+    "draft": {
+      "id": "01a22bdf-0986-77bf-8d50-28420d38e814",
+      "versionNo": 1,
+      "status": "DRAFT",
+      "publishedAt": "",
+      "items": []
+    }
+  }
+}

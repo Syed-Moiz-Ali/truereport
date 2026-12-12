@@ -1,0 +1,3 @@
+SELECT code, status FROM platform_languages
+-- result:
+(('de', 'LIVE'), ('en', 'LIVE'), ('es', 'LIVE'), ('fr', 'LIVE'))

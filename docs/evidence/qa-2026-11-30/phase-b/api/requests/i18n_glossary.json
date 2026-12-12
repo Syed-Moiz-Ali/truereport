@@ -1,0 +1,161 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/i18n/glossary",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000006",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "brake disc",
+      "translation": "disco de freno",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000001",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "brake pad",
+      "translation": "pastilla de freno",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000005",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "chassis",
+      "translation": "chasis",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000003",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "component",
+      "translation": "componente",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000005",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "coolant",
+      "translation": "refrigerante",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000007",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "floor pan",
+      "translation": "piso",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000009",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "hose",
+      "translation": "manguera",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000004",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "inspection",
+      "translation": "inspecci\u00f3n",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000007",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "oil filter",
+      "translation": "filtro de aceite",
+      "caseSensitive": false,
+      "locked": false
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000008",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "rail",
+      "translation": "riel",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000004",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "rim",
+      "translation": "llanta",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000002",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "severity",
+      "translation": "severidad",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000006",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "subframe",
+      "translation": "subchasis",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000003",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "tyre",
+      "translation": "neum\u00e1tico",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000001",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "urgency",
+      "translation": "urgencia",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1ce00-0000-7000-8000-000000000002",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "worn",
+      "translation": "desgastado",
+      "caseSensitive": false,
+      "locked": true
+    },
+    {
+      "id": "01a1cf00-0000-7000-8000-000000000010",
+      "sourceLang": "en",
+      "targetLang": "es",
+      "term": "worn out",
+      "translation": "desgastado por completo",
+      "caseSensitive": false,
+      "locked": true
+    }
+  ]
+}

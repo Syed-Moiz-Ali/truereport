@@ -1,0 +1,41 @@
+{
+  "method": "GET",
+  "path": "/api/v1/technician/jobs",
+  "status": 200,
+  "request": null,
+  "response": {
+    "items": [
+      {
+        "id": "01a22bdf-65b6-7b35-ad9b-0c23f0655d56",
+        "reference": "JOB-9234F57E",
+        "status": "CANCELLED",
+        "reviewStatus": "NOT_SUBMITTED",
+        "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+        "templateNameEn": "Comprehensive 30-Point GCC Standard",
+        "templateVersionNo": 1,
+        "assignedTechnicianId": "01a22b6b-44f1-7a37-b9dd-8c58bea053d3",
+        "customerName": "QA B Job",
+        "customerPhone": "+971500000012",
+        "customerEmail": "qa.b@truereport.test",
+        "vehicleVin": "1HGBH41JXMN109186",
+        "vehicleMake": "Toyota",
+        "vehicleModel": "LC",
+        "vehicleYear": 2024,
+        "vehiclePlate": "QA-B100",
+        "odometerValue": 8000,
+        "odometerUnit": "KM",
+        "transmission": "AUTOMATIC",
+        "fuelType": "PETROL",
+        "preferredLanguage": "en",
+        "assessmentState": "NOT_STARTED",
+        "completedItems": 0,
+        "totalItems": 30,
+        "version": 1
+      }
+    ],
+    "page": 0,
+    "size": 20,
+    "total": 1,
+    "totalPages": 1
+  }
+}

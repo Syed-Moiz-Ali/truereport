@@ -1,0 +1,5 @@
+job.createdAt (API)      = 2026-11-30T07:46:36.833180
+job.updatedAt (API)        = 2026-11-30T07:46:36.833180
+dashboard.generatedAt (API)= 2026-11-30T12:01:36.905956800
+platform_jobs.created_at (DB UTC?) see job_created_db.txt
+Zone designator present in API strings: False (no Z/offset)

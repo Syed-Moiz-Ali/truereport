@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/technicians/01a22bde-787a-7c7a-87fd-100e7fad95c5/password-reset",
+  "status": 400,
+  "request": null,
+  "response": {
+    "detail": "Failed to read request",
+    "instance": "/api/v1/workshop/technicians/01a22bde-787a-7c7a-87fd-100e7fad95c5/password-reset",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

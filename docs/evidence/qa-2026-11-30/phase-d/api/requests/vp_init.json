@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "path": "vehicle-photo",
+  "status": 201,
+  "request": {
+    "mime": "image/jpeg"
+  },
+  "response": {
+    "id": "01a22ca4-9ccd-77cc-a8c8-dcf77a5a2839",
+    "status": "PENDING_UPLOAD",
+    "mime": "image/jpeg",
+    "bytes": 15029
+  }
+}

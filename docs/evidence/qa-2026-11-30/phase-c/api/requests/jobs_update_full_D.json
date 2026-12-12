@@ -1,0 +1,35 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/workshop/jobs/01a22bdf-0a85-7e49-8a17-ca664c1e2383",
+  "status": 409,
+  "request": {
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "customerName": "QA Consent Renamed",
+    "customerPhone": "+971500000012",
+    "customerEmail": "qa.b@truereport.test",
+    "vehicleVin": "1HGBH41JXMN109186",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "LC",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-B100",
+    "odometerValue": 8000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "scheduledAt": null,
+    "assignedTechnicianId": "01a22b6b-44f1-7a37-b9dd-8c58bea053d3",
+    "consentGranted": true
+  },
+  "response": {
+    "detail": "The job cannot be changed in its current state.",
+    "instance": "/api/v1/workshop/jobs/01a22bdf-0a85-7e49-8a17-ca664c1e2383",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_editable",
+    "code": "JOB_NOT_EDITABLE",
+    "messageKey": "error.job.statusInvalid",
+    "messageEn": "The job cannot be changed in its current state.",
+    "traceId": "4015040c-dab1-4c94-a17b-27e9de4bf866"
+  }
+}

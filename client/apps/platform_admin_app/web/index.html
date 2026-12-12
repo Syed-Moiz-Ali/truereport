@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="TrueReport Platform Admin">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="platform_admin_app">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>TrueReport Platform Admin</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <style>
+    #app-splash { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      background: #f4f1ea; color: #1d2b26; font-family: system-ui, -apple-system, sans-serif;
+      z-index: 9999; transition: opacity .3s ease; }
+    #app-splash.hide { opacity: 0; pointer-events: none; }
+    #app-splash .mark { width: 56px; height: 56px; border-radius: 16px; background: #0c6b4f;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 22px; letter-spacing: .02em; }
+    #app-splash .name { font-weight: 700; font-size: 17px; }
+    #app-splash .sub { font-size: 12px; color: #5c6f68; }
+    #app-splash .bar { width: 148px; height: 3px; border-radius: 2px; background: #d8d2c4;
+      overflow: hidden; }
+    #app-splash .bar > i { display: block; height: 100%; width: 38%; border-radius: 2px;
+      background: #0c6b4f; animation: splash-slide 1.1s ease-in-out infinite; }
+    @keyframes splash-slide { 0% { transform: translateX(-110%); }
+      100% { transform: translateX(400%); } }
+  </style>
+
+  <div id="app-splash" aria-label="Platform console loading">
+    <div class="mark">TR</div>
+    <div class="name">TrueReport Platform Admin</div>
+    <div class="sub">Platform console loading</div>
+    <div class="bar"><i></i></div>
+  </div>
+  <script>
+    function __hideSplash() {
+      var splash = document.getElementById('app-splash');
+      if (splash) { splash.classList.add('hide');
+        setTimeout(function () { splash.remove(); }, 400); }
+    }
+    window.addEventListener('flutter-first-frame', __hideSplash);
+    setTimeout(__hideSplash, 10000);
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

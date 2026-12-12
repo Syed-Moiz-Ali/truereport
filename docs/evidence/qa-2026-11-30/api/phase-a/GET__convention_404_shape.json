@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/jobs/zero-uuid",
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "Job not found.",
+    "instance": "/api/v1/workshop/jobs/00000000-0000-0000-0000-000000000000",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/job_not_found",
+    "code": "JOB_NOT_FOUND",
+    "messageKey": "error.job.notFound",
+    "messageEn": "Job not found.",
+    "traceId": "2c37353f-64c1-4ef0-899c-75a591436c42"
+  }
+}

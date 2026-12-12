@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/workshops",
+  "status": 400,
+  "request": {},
+  "response": {
+    "detail": "Workshop name is required",
+    "instance": "/api/v1/platform/workshops",
+    "status": 400,
+    "title": "Bad Request",
+    "type": "https://truereport.example/problems/workshop_name_required",
+    "code": "WORKSHOP_NAME_REQUIRED",
+    "messageKey": "error.workshop.nameRequired",
+    "traceId": "76dbe31d-ae37-4701-8e0f-a5607243883e"
+  }
+}

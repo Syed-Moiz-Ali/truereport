@@ -1,0 +1,33 @@
+{
+  "evidence_init": 201,
+  "upload": 200,
+  "complete": 200,
+  "assess": 422,
+  "assess_body": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/BOD-PNT-01",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/evidence_rule_not_met",
+    "code": "EVIDENCE_RULE_NOT_MET",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "47f79259-17af-4bcb-b74e-6d0402e10e27",
+    "errors": [
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      }
+    ]
+  }
+}

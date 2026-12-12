@@ -82,13 +82,19 @@ public class SecurityConfig {
                         .authenticationEntryPoint(problemWriter)
                         .accessDeniedHandler(problemWriter))
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/2fa/verify",
                                 "/api/v1/auth/password/**", "/api/v1/delivery/webhooks/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/actuator/prometheus", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/r/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/r/**", "/report/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/manifest").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/bundle").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/*/bundle").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/*/manifest").permitAll()
                         .requestMatchers("/api/v1/platform/**").hasRole("PLATFORM_ADMIN")
                         .requestMatchers("/api/v1/workshop/**").hasRole("WORKSHOP_ADMIN")
                         .requestMatchers("/api/v1/technician/**").hasRole("TECHNICIAN")
@@ -108,7 +114,7 @@ public class SecurityConfig {
                 .map(String::trim).filter(value -> !value.isBlank()).toList();
         configuration.setAllowedOriginPatterns(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language", "X-Request-Id", "Idempotency-Key", "If-Match"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language", "X-Request-Id", "X-Client", "Idempotency-Key", "If-Match"));
         configuration.setExposedHeaders(List.of("X-Request-Id", "ETag", "Location"));
         configuration.setAllowCredentials(false);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

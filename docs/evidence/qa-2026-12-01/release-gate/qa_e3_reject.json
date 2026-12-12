@@ -1,0 +1,26 @@
+{
+  "headless": false,
+  "engine": "chromium",
+  "after_login": "http://127.0.0.1:8146/workshop",
+  "detail_opened": true,
+  "approve_page": true,
+  "empty_reason": {
+    "validation_shown": true,
+    "reject_posts_fired": 0
+  },
+  "reason_filled": true,
+  "typed_values": [
+    "Gate E2E rejection probe",
+    "",
+    ""
+  ],
+  "full_reason": {
+    "reject_posts_fired": 1,
+    "reject_status": 200,
+    "reject_url": "http://127.0.0.1:8090/api/v1/workshop/jobs/01a2308d-8d9d-7667-88a8-83d449450a9d/reject"
+  },
+  "final_status": "REJECTED",
+  "audit_entries": 1,
+  "console_errors": [],
+  "failed_requests": []
+}

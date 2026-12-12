@@ -1,0 +1,53 @@
+{
+  "token": "tYUC_NLDLU2SUDntC3gD0ZiaONuFNyJcxIwwbjfN8hY",
+  "job": "01a2313f-0aa4-7e4a-b307-af0ede245a81",
+  "grade": "A",
+  "grade_band_check": {
+    "total": 30,
+    "passed": 28,
+    "rate": 93,
+    "g": "A"
+  },
+  "categories": 6,
+  "items": 30,
+  "key_findings": 2,
+  "finding_categories": [
+    "Braking Systems & Tyres",
+    "Braking Systems & Tyres"
+  ],
+  "multiphoto_cards": [
+    2,
+    2,
+    2
+  ],
+  "dialog_thumbs": 2,
+  "lightbox_matches_thumb": true,
+  "map_parts": 25,
+  "map_linked": 4,
+  "damage_zones": 2,
+  "map_click_selects_zone": 1,
+  "tyre_cards": 4,
+  "gallery_cards": 31,
+  "gallery_broken": 0,
+  "filter_all": "31",
+  "video_cards": 30,
+  "video_state": {
+    "ready": 4,
+    "err": 0
+  },
+  "hash_len": 64,
+  "overflow_1440": -15,
+  "keyboard_dialog": true,
+  "imgs_missing_alt": 0,
+  "load_ms_1440": 414,
+  "overflow_390": -15,
+  "pdf_status": 200,
+  "pdf_bytes": 660505,
+  "platformJobsB": "2",
+  "photoAssets": "31",
+  "videoAssets": "30",
+  "publicLinks": "1",
+  "reportVersions": "1",
+  "flywayVersion": "143",
+  "derivativeRows": "n/a (clean path derives at read time from VERIFIED assets; assets are source of truth)"
+}

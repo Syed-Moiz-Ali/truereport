@@ -1,6 +1,10 @@
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json,text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/xml
+    min-response-size: 1024
   error:
     include-message: never
     include-stacktrace: never
@@ -14,6 +18,9 @@ spring:
     properties:
       mail.smtp.auth: ${SMTP_AUTH:false}
       mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: ${SMTP_CONNECTION_TIMEOUT_MS:10000}
+      mail.smtp.timeout: ${SMTP_READ_TIMEOUT_MS:30000}
+      mail.smtp.writetimeout: ${SMTP_WRITE_TIMEOUT_MS:30000}
   application:
     name: truereport-server
   datasource:
@@ -34,6 +41,7 @@ spring:
     enabled: true
     locations: classpath:db/migration,classpath:db/migration-mysql
     validate-on-migrate: true
+    ignore-migration-patterns: "*:missing"
   jackson:
     default-property-inclusion: non_null
     time-zone: UTC
@@ -60,13 +68,29 @@ springdoc:
     enabled: true
 
 truereport:
+  i18n:
+    ui-messages-dir: ${UI_MESSAGES_DIR:src/main/resources/i18n}
+    translation:
+      provider: ${I18N_TRANSLATION_PROVIDER:fake}
+      worker-enabled: ${I18N_WORKER_ENABLED:true}
+      batch-size: 25
+      max-attempts: 3
+      backoff-seconds: 30
+      stale-timeout-seconds: 300
+      fixed-delay-ms: 15000
+      libretranslate:
+        url: ${LIBRETRANSLATE_URL:http://localhost:5000}
+        timeout: ${LIBRETRANSLATE_TIMEOUT:30s}
+        api-key: ${LIBRETRANSLATE_API_KEY:}
+        batch-size: 20
+        format: text
   jwt:
     issuer: truereport
     audience: truereport-api
     secret: ${JWT_SECRET}
-    access-ttl: PT15M
-    refresh-ttl: P30D
-    challenge-ttl: PT5M
+    access-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh-ttl: ${JWT_REFRESH_TTL:P30D}
+    challenge-ttl: ${JWT_CHALLENGE_TTL:PT5M}
   encryption:
     key: ${APP_ENCRYPTION_KEY}
   auth:
@@ -89,6 +113,8 @@ truereport:
     ttl: PT72H
   security:
     cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  evidence:
+    allow-file-source: ${EVIDENCE_ALLOW_FILE_SOURCE:true}
   pii:
     keys: ${APP_PII_KEYS:}
     active-key-id: ${APP_PII_ACTIVE_KEY_ID:v1}
@@ -100,6 +126,7 @@ truereport:
     delete-soft-deleted-evidence: ${RETENTION_DELETE_SOFT_DELETED_EVIDENCE:false}
     cron: ${RETENTION_CRON:0 30 2 * * *}
   delivery:
+    worker-enabled: ${DELIVERY_WORKER_ENABLED:true}
     real-recipients-enabled: ${DELIVERY_REAL_RECIPIENTS_ENABLED:false}
     allowed-phone-recipients: ${DELIVERY_ALLOWED_PHONE_RECIPIENTS:}
     allowed-email-recipients: ${DELIVERY_ALLOWED_EMAIL_RECIPIENTS:}
@@ -113,7 +140,10 @@ truereport:
     email-max-attachment-bytes: ${DELIVERY_EMAIL_MAX_ATTACHMENT_BYTES:10485760}
     worker-delay-ms: ${DELIVERY_WORKER_DELAY_MS:2000}
   report:
-    public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+    # Required. Public host customers open links/QR/PDFs on. No localhost default:
+    # the app fails fast at startup when blank (QA-E1). Local dev: http://localhost:8090.
+    # Deploy: the public HTTPS origin (e.g. https://reports.example.com).
+    public-base-url: ${PUBLIC_BASE_URL:}
     chrome-path: ${CHROME_PATH:}
     worker-delay-ms: ${REPORT_WORKER_DELAY_MS:2000}
   dev:

@@ -1,0 +1,2 @@
+# LibreTranslate detached start (survives shell timeouts).
+Start-Process E:\syed_moiz_ali\bitlogix\truereport\tools\.libretranslate-venv\Scripts\libretranslate.exe -ArgumentList '--host','127.0.0.1','--port','5000','--load-only','en,es,fr' -WindowStyle Hidden -WorkingDirectory E:\syed_moiz_ali\bitlogix\truereport -RedirectStandardOutput E:\syed_moiz_ali\bitlogix\truereport\tools\qa\libre.log -RedirectStandardError E:\syed_moiz_ali\bitlogix\truereport\tools\qa\libre.err.log

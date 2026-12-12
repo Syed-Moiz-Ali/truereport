@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
-import 'package:technician_app/src/models.dart';
+import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:uuid/uuid.dart';
@@ -52,169 +52,138 @@ class OfflineStore {
       'bytes BLOB NOT NULL, '
       'PRIMARY KEY (job_id, item_id))',
     );
+    await _ensureColumns('evidence_blobs', {
+      'type': "TEXT NOT NULL DEFAULT 'PHOTO'",
+      'caption_en': 'TEXT',
+      'caption_ar': 'TEXT',
+      'poster_base64': 'TEXT',
+      'duration_ms': 'INTEGER',
+      'capture_source': 'TEXT',
+      'device_id': 'TEXT',
+      'width': 'INTEGER',
+      'height': 'INTEGER',
+    });
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS dynamic_assessments ('
+      'job_id TEXT NOT NULL, '
+      'item_code TEXT NOT NULL, '
+      'result_code TEXT, '
+      'score INTEGER, '
+      'issue_values_json TEXT, '
+      'measurements_json TEXT, '
+      'notes_en TEXT, '
+      'notes_ar TEXT, '
+      'client_revision INTEGER NOT NULL, '
+      'base_version INTEGER NOT NULL, '
+      'state TEXT NOT NULL, '
+      'data_json TEXT, '
+      'evidence_json TEXT, '
+      'updated_at INTEGER NOT NULL, '
+      'PRIMARY KEY (job_id, item_code))',
+    );
+    await db.customStatement(
+      'CREATE TABLE IF NOT EXISTS sync_conflicts ('
+      'id TEXT PRIMARY KEY NOT NULL, '
+      'job_id TEXT NOT NULL, '
+      'item_code TEXT NOT NULL, '
+      'client_revision INTEGER NOT NULL, '
+      'server_revision INTEGER NOT NULL, '
+      'server_payload_json TEXT, '
+      'client_payload_json TEXT, '
+      'state TEXT NOT NULL, '
+      'created_at INTEGER NOT NULL, '
+      'updated_at INTEGER NOT NULL)',
+    );
+    // Phase 6: the legacy routes are gone, so their queued work can never be
+    // replayed. Drop those entries and any orphaned legacy capture.
+    await db.customStatement(
+      "DELETE FROM sync_operations WHERE operation_type IN "
+      "('assessment','evidence','customer','vehicle','consent')",
+    );
+    await db.customStatement(
+      "DELETE FROM evidence_blobs WHERE state != 'RECEIVED' AND NOT EXISTS ("
+      "SELECT 1 FROM sync_operations WHERE sync_operations.id = "
+      "'evidence-' || evidence_blobs.evidence_id)",
+    );
+  }
+
+  Future<void> _ensureColumns(String table, Map<String, String> columns) async {
+    final rows = await db.customSelect('PRAGMA table_info($table)').get();
+    final existing = rows
+        .map((row) => row.data['name']?.toString())
+        .whereType<String>()
+        .toSet();
+    for (final entry in columns.entries) {
+      if (!existing.contains(entry.key)) {
+        await db.customStatement(
+          'ALTER TABLE $table ADD COLUMN ${entry.key} ${entry.value}',
+        );
+      }
+    }
   }
 
   Future<void> close() => db.close();
 
-  Future<void> saveJobs(List<TechnicianJob> jobs) async {
-    await _put('jobs', jsonEncode(jobs.map((job) => job.toJson()).toList()));
+  // ------------------------------------------------------- clean API cache
+  //
+  // Caching the clean payload JSON is what lets a technician open a job and
+  // keep capturing with no connectivity.
+
+  Future<void> saveCleanChecklist(Checklist checklist) async {
+    await _put('clean_checklist:${checklist.job.id}', jsonEncode(checklist));
   }
 
-  Future<List<TechnicianJob>?> loadJobs() async {
-    final raw = await _get('jobs');
+  Future<Checklist?> loadCleanChecklist(String jobId) async {
+    final raw = await _get('clean_checklist:$jobId');
+    return raw == null
+        ? null
+        : Checklist.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  Future<void> saveCleanJobsPage(String key, JobSummaryPage page) async {
+    await _put('clean_jobs:$key', jsonEncode(page));
+  }
+
+  Future<JobSummaryPage?> loadCleanJobsPage(String key) async {
+    final raw = await _get('clean_jobs:$key');
+    return raw == null
+        ? null
+        : JobSummaryPage.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+  }
+
+  Future<void> saveCleanEvidence(
+    String jobId,
+    String itemCode,
+    List<Evidence> evidence,
+  ) async {
+    await _put(
+      'clean_evidence:$jobId:$itemCode',
+      jsonEncode(evidence.map((value) => value.toJson()).toList()),
+    );
+  }
+
+  Future<List<Evidence>?> loadCleanEvidence(
+    String jobId,
+    String itemCode,
+  ) async {
+    final raw = await _get('clean_evidence:$jobId:$itemCode');
     if (raw == null) {
       return null;
     }
     final decoded = jsonDecode(raw) as List<dynamic>;
     return decoded
-        .map((item) => TechnicianJob.fromJson(item as Map<String, dynamic>))
+        .map((value) => Evidence.fromJson(value as Map<String, dynamic>))
         .toList(growable: false);
   }
 
-  Future<void> saveJob(TechnicianJob job) async {
-    await _put('job:${job.id}', jsonEncode(job.toJson()));
-  }
-
-  Future<TechnicianJob?> loadJob(String jobId) async {
-    final raw = await _get('job:$jobId');
-    return raw == null
-        ? null
-        : TechnicianJob.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-  }
-
-  Future<void> saveChecklist(InspectionChecklist checklist) async {
-    await _put(
-      'checklist:${checklist.job.id}',
-      jsonEncode(checklist.toJson()),
-    );
-    await saveJob(checklist.job);
-  }
-
-  Future<InspectionChecklist?> loadChecklist(String jobId) async {
-    final raw = await _get('checklist:$jobId');
-    return raw == null
-        ? null
-        : InspectionChecklist.fromJson(
-            jsonDecode(raw) as Map<String, dynamic>,
-          );
-  }
-
-  Future<void> cacheGuideImage(
-    String jobId,
-    String itemId,
-    String contentType,
-    Uint8List bytes,
-  ) async {
+  /// Removes evidence that never reached the server.
+  Future<void> deleteLocalEvidence(String evidenceId) async {
     await _ensure();
     await db.customStatement(
-      'INSERT OR REPLACE INTO guide_blobs '
-      '(job_id, item_id, content_type, bytes) VALUES (?, ?, ?, ?)',
-      [jobId, itemId, contentType, bytes],
+      'DELETE FROM evidence_blobs WHERE evidence_id = ?',
+      [evidenceId],
     );
-  }
-
-  Future<({String contentType, Uint8List bytes})?> loadGuideImage(
-    String jobId,
-    String itemId,
-  ) async {
-    await _ensure();
-    final rows = await db.customSelect(
-      'SELECT content_type, bytes FROM guide_blobs '
-      'WHERE job_id = ? AND item_id = ?',
-      variables: [Variable.withString(jobId), Variable.withString(itemId)],
-    ).get();
-    if (rows.isEmpty) {
-      return null;
-    }
-    return (
-      contentType: rows.first.data['content_type'] as String,
-      bytes: _blob(rows.first.data['bytes']),
-    );
-  }
-
-  Future<void> saveAssessmentLocally({
-    required String jobId,
-    required String itemId,
-    required Map<String, dynamic> body,
-    required Map<String, dynamic> assessment,
-  }) async {
-    await _updateCachedItem(
-      jobId,
-      itemId,
-      assessment: assessment,
-      syncState: 'LOCAL_ONLY',
-    );
-    await _queue(
-      id: 'assessment-$jobId-$itemId',
-      jobId: jobId,
-      type: 'assessment',
-      payload: {'jobId': jobId, 'itemId': itemId, 'body': body},
-    );
-  }
-
-  Future<void> markAssessmentReceived({
-    required String jobId,
-    required String itemId,
-    required Map<String, dynamic> assessment,
-  }) async {
-    await _updateCachedItem(
-      jobId,
-      itemId,
-      assessment: assessment,
-      syncState: 'RECEIVED',
-    );
-    await removeOperation('assessment-$jobId-$itemId');
-  }
-
-  Future<void> markAssessmentConflict(String jobId, String itemId) async {
-    await _updateCachedItem(
-      jobId,
-      itemId,
-      assessment: null,
-      syncState: 'CONFLICT',
-    );
-  }
-
-  Future<void> saveCustomerLocally({
-    required String jobId,
-    required Map<String, dynamic> body,
-  }) async {
-    await _updateCachedJob(jobId, {
-      'customerName': body['customerName'],
-      'customerPhone': body['customerPhone'],
-      'customerEmail': body['customerEmail'],
-    });
-    await _queue(
-      id: 'customer-$jobId',
-      jobId: jobId,
-      type: 'customer',
-      payload: {'jobId': jobId, 'body': body},
-    );
-  }
-
-  Future<void> saveVehicleLocally({
-    required String jobId,
-    required Map<String, dynamic> body,
-  }) async {
-    await _updateCachedJob(jobId, body);
-    await _queue(
-      id: 'vehicle-$jobId',
-      jobId: jobId,
-      type: 'vehicle',
-      payload: {'jobId': jobId, 'body': body},
-    );
-  }
-
-  Future<void> saveConsentLocally({
-    required String jobId,
-    required Map<String, dynamic> body,
-  }) async {
-    await _queue(
-      id: 'consent-$jobId-${DateTime.now().microsecondsSinceEpoch}',
-      jobId: jobId,
-      type: 'consent',
-      payload: {'jobId': jobId, 'body': body},
-    );
+    await removeOperation('evidence-$evidenceId');
   }
 
   Future<LocalEvidence> queueEvidence({
@@ -223,14 +192,27 @@ class OfflineStore {
     required Uint8List bytes,
     required String mimeType,
     required String sha256,
+    String type = 'PHOTO',
+    String? captionEn,
+    String? captionAr,
+    String? posterBase64,
+    int? durationMs,
+    String? captureSource,
+    String? deviceId,
+    int? width,
+    int? height,
+    String? capturedAt,
+    bool clean = false,
   }) async {
     await _ensure();
     final id = const Uuid().v7();
     final now = DateTime.now();
     await db.customStatement(
       'INSERT INTO evidence_blobs '
-      '(evidence_id, job_id, item_id, mime_type, sha256, bytes, state, created_at) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      '(evidence_id, job_id, item_id, mime_type, sha256, bytes, state, created_at, '
+      'type, caption_en, caption_ar, poster_base64, duration_ms, capture_source, '
+      'device_id, width, height) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         id,
         jobId,
@@ -240,19 +222,38 @@ class OfflineStore {
         bytes,
         'PENDING',
         now.millisecondsSinceEpoch,
+        type,
+        captionEn,
+        captionAr,
+        posterBase64,
+        durationMs,
+        captureSource,
+        deviceId,
+        width,
+        height,
       ],
     );
     await _queue(
       id: 'evidence-$id',
       jobId: jobId,
-      type: 'evidence',
+      type: clean ? 'evidence_clean' : 'evidence',
       payload: {
         'evidenceId': id,
         'jobId': jobId,
         'itemId': itemId,
+        'itemCode': itemId,
         'mime': mimeType,
         'sha256': sha256,
-        'createdAt': now.toUtc().toIso8601String(),
+        'type': type,
+        'captionEn': captionEn,
+        'captionAr': captionAr,
+        'posterBase64': posterBase64,
+        'durationMs': durationMs,
+        'captureSource': captureSource,
+        'deviceId': deviceId,
+        'width': width,
+        'height': height,
+        'createdAt': capturedAt ?? now.toUtc().toIso8601String(),
       },
     );
     return LocalEvidence(
@@ -264,6 +265,15 @@ class OfflineStore {
       bytes: bytes,
       state: 'PENDING',
       createdAt: now,
+      type: type,
+      captionEn: captionEn,
+      captionAr: captionAr,
+      posterBase64: posterBase64,
+      durationMs: durationMs,
+      captureSource: captureSource,
+      deviceId: deviceId,
+      width: width,
+      height: height,
     );
   }
 
@@ -272,12 +282,16 @@ class OfflineStore {
     String itemId,
   ) async {
     await _ensure();
-    final rows = await db.customSelect(
-      'SELECT evidence_id, job_id, item_id, mime_type, sha256, bytes, state, created_at '
-      'FROM evidence_blobs WHERE job_id = ? AND item_id = ? '
-      'ORDER BY created_at ASC',
-      variables: [Variable.withString(jobId), Variable.withString(itemId)],
-    ).get();
+    final rows = await db
+        .customSelect(
+          'SELECT evidence_id, job_id, item_id, mime_type, sha256, bytes, state, '
+          'created_at, type, caption_en, caption_ar, poster_base64, duration_ms, '
+          'capture_source, device_id, width, height '
+          'FROM evidence_blobs WHERE job_id = ? AND item_id = ? '
+          'ORDER BY created_at ASC',
+          variables: [Variable.withString(jobId), Variable.withString(itemId)],
+        )
+        .get();
     return rows
         .map(
           (row) => LocalEvidence(
@@ -291,6 +305,15 @@ class OfflineStore {
             createdAt: DateTime.fromMillisecondsSinceEpoch(
               row.data['created_at'] as int,
             ),
+            type: row.data['type'] as String? ?? 'PHOTO',
+            captionEn: row.data['caption_en'] as String?,
+            captionAr: row.data['caption_ar'] as String?,
+            posterBase64: row.data['poster_base64'] as String?,
+            durationMs: row.data['duration_ms'] as int?,
+            captureSource: row.data['capture_source'] as String?,
+            deviceId: row.data['device_id'] as String?,
+            width: row.data['width'] as int?,
+            height: row.data['height'] as int?,
           ),
         )
         .toList(growable: false);
@@ -305,34 +328,380 @@ class OfflineStore {
     await removeOperation('evidence-$evidenceId');
   }
 
-  Future<void> markEvidenceConflict(String evidenceId) async {
+  Future<void> saveCleanAssessmentLocally({
+    required String jobId,
+    required String itemCode,
+    required AssessmentRequest request,
+    required Map<String, dynamic> assessment,
+    String? idempotencyKey,
+  }) async {
+    await _ensure();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.customStatement(
+      'INSERT OR REPLACE INTO dynamic_assessments '
+      '(job_id, item_code, result_code, score, issue_values_json, '
+      'measurements_json, notes_en, notes_ar, client_revision, base_version, '
+      'state, data_json, evidence_json, updated_at) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        jobId,
+        itemCode,
+        request.resultCode,
+        request.score,
+        jsonEncode(
+          request.issueValues
+              .map((value) => value.toJson())
+              .toList(growable: false),
+        ),
+        jsonEncode(
+          request.measurements
+              .map((value) => value.toJson())
+              .toList(growable: false),
+        ),
+        request.notesEn,
+        request.notesAr,
+        request.clientRevision,
+        request.baseVersion,
+        'LOCAL_ONLY',
+        jsonEncode(assessment),
+        jsonEncode(assessment['evidence'] ?? const <dynamic>[]),
+        now,
+      ],
+    );
+    final key = idempotencyKey ?? const Uuid().v7();
+    final mutation = SyncMutation.fromRequest(
+      idempotencyKey: key,
+      itemCode: itemCode,
+      request: request,
+    );
+    await _queue(
+      id: 'assessment-clean-$jobId-$itemCode',
+      jobId: jobId,
+      type: 'assessment_clean',
+      payload: {
+        'jobId': jobId,
+        'itemCode': itemCode,
+        'clientRevision': request.clientRevision,
+        'baseVersion': request.baseVersion,
+        'mutation': mutation.toJson(),
+      },
+    );
+    await _updateCachedChecklistItem(
+      jobId,
+      itemCode,
+      assessment: assessment,
+      syncState: 'LOCAL_ONLY',
+    );
+  }
+
+  Future<void> markCleanAssessmentReceived({
+    required String jobId,
+    required String itemCode,
+    Map<String, dynamic>? assessment,
+  }) async {
+    await _ensure();
+    if (assessment != null) {
+      await db.customStatement(
+        'UPDATE dynamic_assessments SET state = ?, data_json = ?, updated_at = ? '
+        'WHERE job_id = ? AND item_code = ?',
+        [
+          'RECEIVED',
+          jsonEncode(assessment),
+          DateTime.now().millisecondsSinceEpoch,
+          jobId,
+          itemCode,
+        ],
+      );
+      await _updateCachedChecklistItem(
+        jobId,
+        itemCode,
+        assessment: assessment,
+        syncState: 'RECEIVED',
+      );
+    } else {
+      await db.customStatement(
+        'UPDATE dynamic_assessments SET state = ?, updated_at = ? '
+        'WHERE job_id = ? AND item_code = ?',
+        ['RECEIVED', DateTime.now().millisecondsSinceEpoch, jobId, itemCode],
+      );
+      await _updateCachedChecklistItem(
+        jobId,
+        itemCode,
+        assessment: null,
+        syncState: 'RECEIVED',
+      );
+    }
+    await removeOperation('assessment-clean-$jobId-$itemCode');
+  }
+
+  Future<void> markCleanAssessmentConflict({
+    required String jobId,
+    required String itemCode,
+  }) async {
     await _ensure();
     await db.customStatement(
-      'UPDATE evidence_blobs SET state = ? WHERE evidence_id = ?',
-      ['CONFLICT', evidenceId],
+      'UPDATE dynamic_assessments SET state = ?, updated_at = ? '
+      'WHERE job_id = ? AND item_code = ?',
+      ['CONFLICT', DateTime.now().millisecondsSinceEpoch, jobId, itemCode],
+    );
+    await _updateCachedChecklistItem(
+      jobId,
+      itemCode,
+      assessment: null,
+      syncState: 'CONFLICT',
+    );
+  }
+
+  Future<void> recordSyncConflict({
+    required String jobId,
+    required Conflict conflict,
+  }) async {
+    await _ensure();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db.customStatement(
+      'INSERT OR REPLACE INTO sync_conflicts '
+      '(id, job_id, item_code, client_revision, server_revision, '
+      'server_payload_json, client_payload_json, state, created_at, updated_at) '
+      "VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?)",
+      [
+        'conflict-$jobId-${conflict.itemCode}-${conflict.clientRevision}',
+        jobId,
+        conflict.itemCode,
+        conflict.clientRevision,
+        conflict.serverRevision,
+        conflict.serverPayloadJson,
+        conflict.clientPayloadJson,
+        now,
+        now,
+      ],
+    );
+  }
+
+  Future<List<SyncConflictRecord>> openConflicts({String? jobId}) async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT id, job_id, item_code, client_revision, server_revision, '
+          'server_payload_json, client_payload_json, state, created_at '
+          'FROM sync_conflicts '
+          "WHERE state = 'OPEN' ${jobId == null ? '' : 'AND job_id = ? '}"
+          'ORDER BY created_at ASC',
+          variables: jobId == null ? const [] : [Variable.withString(jobId)],
+        )
+        .get();
+    return rows
+        .map(
+          (row) => SyncConflictRecord(
+            id: row.data['id'] as String,
+            jobId: row.data['job_id'] as String,
+            itemCode: row.data['item_code'] as String,
+            clientRevision: row.data['client_revision'] as int,
+            serverRevision: row.data['server_revision'] as int,
+            serverPayloadJson: row.data['server_payload_json'] as String?,
+            clientPayloadJson: row.data['client_payload_json'] as String?,
+            state: row.data['state'] as String,
+            createdAt: DateTime.fromMillisecondsSinceEpoch(
+              row.data['created_at'] as int,
+            ),
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  Future<void> resolveConflict(String id) async {
+    await _ensure();
+    await db.customStatement(
+      'UPDATE sync_conflicts SET state = ?, updated_at = ? WHERE id = ?',
+      ['RESOLVED', DateTime.now().millisecondsSinceEpoch, id],
+    );
+  }
+
+  /// "Use server" (T6, additive): adopt the served assessment payload
+  /// as the local truth (dynamic row + cached checklist item), drop
+  /// the queued local operation, and resolve the conflict. A null
+  /// server payload means the server has no assessment — the cached
+  /// item becomes unanswered. Idempotent: an unknown or
+  /// already-resolved id is a no-op.
+  Future<void> resolveConflictUseServer(String conflictId) async {
+    final conflict = await _openConflictById(conflictId);
+    if (conflict == null) {
+      return;
+    }
+    await markCleanAssessmentReceived(
+      jobId: conflict.jobId,
+      itemCode: conflict.itemCode,
+      assessment: _decodePayloadMap(conflict.serverPayloadJson),
+    );
+    await resolveConflict(conflict.id);
+  }
+
+  /// "Keep mine" (T6, additive): re-queue the local payload with the
+  /// server assessment's version as the new base version (mirrors the
+  /// server's own KEEP_LOCAL re-apply), restoring the cached item to
+  /// the local value as queued, then resolve the conflict.
+  /// Idempotent: an unknown or already-resolved id is a no-op, and
+  /// the re-queued mutation carries a deterministic idempotency key.
+  /// Throws [StateError] when the conflict carries no local payload.
+  Future<void> resolveConflictKeepMine(String conflictId) async {
+    final conflict = await _openConflictById(conflictId);
+    if (conflict == null) {
+      return;
+    }
+    final clientMap = _decodePayloadMap(conflict.clientPayloadJson);
+    final resultCode = (clientMap?['resultCode'] as String?)?.trim() ?? '';
+    if (clientMap == null || resultCode.isEmpty) {
+      throw StateError('conflict ${conflict.id} has no local payload');
+    }
+    final serverMap = _decodePayloadMap(conflict.serverPayloadJson);
+    // Server insert sets version=0/server_revision=1 and updates
+    // increment both, so version == serverRevision - 1 whenever no
+    // payload is available (payload present => its version wins).
+    final baseVersion =
+        (serverMap?['version'] as num?)?.toInt() ??
+        (conflict.serverRevision <= 0 ? 0 : conflict.serverRevision - 1);
+    final request = AssessmentRequest(
+      baseVersion: baseVersion,
+      clientRevision: DateTime.now().millisecondsSinceEpoch,
+      resultCode: resultCode,
+      score: (clientMap['score'] as num?)?.toInt(),
+      severityCode: clientMap['severityCode'] as String?,
+      notesEn: clientMap['notesEn'] as String?,
+      notesAr: clientMap['notesAr'] as String?,
+      reasonCode: clientMap['reasonCode'] as String?,
+      issueValues: _issueValuesOf(clientMap['issueValues']),
+      measurements: _measurementsOf(clientMap['measurements']),
+    );
+    final localAssessment =
+        await _localAssessmentMap(conflict.jobId, conflict.itemCode) ??
+        _assessmentMapFromRequest(conflict.itemCode, request);
+    await saveCleanAssessmentLocally(
+      jobId: conflict.jobId,
+      itemCode: conflict.itemCode,
+      request: request,
+      assessment: localAssessment,
+      idempotencyKey: 'resolve-keep-${conflict.id}',
+    );
+    await resolveConflict(conflict.id);
+  }
+
+  Future<SyncConflictRecord?> _openConflictById(String id) async {
+    for (final conflict in await openConflicts()) {
+      if (conflict.id == id) {
+        return conflict;
+      }
+    }
+    return null;
+  }
+
+  Map<String, dynamic>? _decodePayloadMap(String? raw) {
+    final text = raw?.trim() ?? '';
+    if (text.isEmpty) {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(text);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> _localAssessmentMap(
+    String jobId,
+    String itemCode,
+  ) async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT data_json FROM dynamic_assessments '
+          'WHERE job_id = ? AND item_code = ?',
+          variables: [
+            Variable.withString(jobId),
+            Variable.withString(itemCode),
+          ],
+        )
+        .get();
+    if (rows.isEmpty) {
+      return null;
+    }
+    return _decodePayloadMap(rows.first.data['data_json'] as String?);
+  }
+
+  List<IssueValue> _issueValuesOf(Object? raw) => raw is List
+      ? raw
+            .whereType<Map>()
+            .map((m) => IssueValue.fromJson(Map<String, dynamic>.from(m)))
+            .toList(growable: false)
+      : const <IssueValue>[];
+
+  List<Measurement> _measurementsOf(Object? raw) => raw is List
+      ? raw
+            .whereType<Map>()
+            .map((m) => Measurement.fromJson(Map<String, dynamic>.from(m)))
+            .toList(growable: false)
+      : const <Measurement>[];
+
+  /// Fallback assessment map when no local row survives (defensive;
+  /// Assessment.fromJson tolerates the missing optional fields).
+  Map<String, dynamic> _assessmentMapFromRequest(
+    String itemCode,
+    AssessmentRequest request,
+  ) => <String, dynamic>{
+    'itemCode': itemCode,
+    'resultCode': request.resultCode,
+    'severityCode': request.severityCode,
+    'score': request.score,
+    'notesEn': request.notesEn,
+    'notesAr': request.notesAr,
+    'reasonCode': request.reasonCode,
+    'issueValues': request.issueValues
+        .map((value) => value.toJson())
+        .toList(growable: false),
+    'measurements': request.measurements
+        .map((value) => value.toJson())
+        .toList(growable: false),
+    'evidence': const <dynamic>[],
+  };
+
+  Future<SyncQueueStatus> syncQueueStatus() async {
+    await _ensure();
+    final operations = await db
+        .customSelect(
+          'SELECT '
+          "SUM(CASE WHEN state IN ('PENDING', 'SYNCING') THEN 1 ELSE 0 END) AS pending, "
+          "SUM(CASE WHEN state = 'FAILED' THEN 1 ELSE 0 END) AS failed, "
+          "SUM(CASE WHEN state = 'CONFLICT' THEN 1 ELSE 0 END) AS conflicts "
+          'FROM sync_operations',
+        )
+        .get();
+    final data = operations.first.data;
+    return SyncQueueStatus(
+      pending: (data['pending'] as int?) ?? 0,
+      failed: (data['failed'] as int?) ?? 0,
+      conflicts: (data['conflicts'] as int?) ?? 0,
     );
   }
 
   Future<List<SyncOperation>> pendingOperations({String? jobId}) async {
     await _ensure();
-    final rows = await db.customSelect(
-      'SELECT id, job_id, operation_type, payload, state, attempts, last_error, created_at '
-      'FROM sync_operations '
-      '${jobId == null ? '' : 'WHERE job_id = ? '}'
-      'ORDER BY created_at ASC',
-      variables: jobId == null
-          ? const []
-          : [Variable.withString(jobId)],
-    ).get();
+    final rows = await db
+        .customSelect(
+          'SELECT id, job_id, operation_type, payload, state, attempts, last_error, created_at '
+          'FROM sync_operations '
+          '${jobId == null ? '' : 'WHERE job_id = ? '}'
+          'ORDER BY created_at ASC',
+          variables: jobId == null ? const [] : [Variable.withString(jobId)],
+        )
+        .get();
     return rows
         .map(
           (row) => SyncOperation(
             id: row.data['id'] as String,
             jobId: row.data['job_id'] as String,
             type: row.data['operation_type'] as String,
-            payload:
-                jsonDecode(row.data['payload'] as String)
-                    as Map<String, dynamic>,
+            payload: jsonDecode(
+              row.data['payload'] as String,
+            ) as Map<String, dynamic>,
             state: row.data['state'] as String,
             attempts: row.data['attempts'] as int,
             lastError: row.data['last_error'] as String?,
@@ -346,10 +715,12 @@ class OfflineStore {
 
   Future<int> pendingCount() async {
     await _ensure();
-    final rows = await db.customSelect(
-      'SELECT COUNT(*) AS total FROM sync_operations '
-      "WHERE state IN ('PENDING', 'FAILED', 'SYNCING', 'CONFLICT')",
-    ).get();
+    final rows = await db
+        .customSelect(
+          'SELECT COUNT(*) AS total FROM sync_operations '
+          "WHERE state IN ('PENDING', 'FAILED', 'SYNCING', 'CONFLICT')",
+        )
+        .get();
     return rows.first.data['total'] as int;
   }
 
@@ -369,10 +740,7 @@ class OfflineStore {
 
   Future<void> removeOperation(String id) async {
     await _ensure();
-    await db.customStatement(
-      'DELETE FROM sync_operations WHERE id = ?',
-      [id],
-    );
+    await db.customStatement('DELETE FROM sync_operations WHERE id = ?', [id]);
   }
 
   Future<void> _queue({
@@ -391,26 +759,13 @@ class OfflineStore {
     );
   }
 
-  Future<void> _updateCachedJob(
+  Future<void> _updateCachedChecklistItem(
     String jobId,
-    Map<String, dynamic> values,
-  ) async {
-    final raw = await _get('job:$jobId');
-    if (raw == null) {
-      return;
-    }
-    final job = jsonDecode(raw) as Map<String, dynamic>;
-    job.addAll(values);
-    await _put('job:$jobId', jsonEncode(job));
-  }
-
-  Future<void> _updateCachedItem(
-    String jobId,
-    String itemId, {
+    String itemCode, {
     required Map<String, dynamic>? assessment,
     required String syncState,
   }) async {
-    final raw = await _get('checklist:$jobId');
+    final raw = await _get('clean_checklist:$jobId');
     if (raw == null) {
       return;
     }
@@ -418,13 +773,14 @@ class OfflineStore {
     final items = checklist['items'] as List<dynamic>? ?? <dynamic>[];
     for (final value in items) {
       final item = value as Map<String, dynamic>;
-      if (item['inspectionItemId'] == itemId) {
+      if (item['itemCode'] == itemCode ||
+          item['inspectionItemId'] == itemCode) {
         item['assessment'] = assessment;
         item['syncState'] = syncState;
         break;
       }
     }
-    await _put('checklist:$jobId', jsonEncode(checklist));
+    await _put('clean_checklist:$jobId', jsonEncode(checklist));
   }
 
   Future<void> _put(String key, String value) async {
@@ -438,10 +794,12 @@ class OfflineStore {
 
   Future<String?> _get(String key) async {
     await _ensure();
-    final rows = await db.customSelect(
-      'SELECT value FROM local_store WHERE key = ?',
-      variables: [Variable.withString(key)],
-    ).get();
+    final rows = await db
+        .customSelect(
+          'SELECT value FROM local_store WHERE key = ?',
+          variables: [Variable.withString(key)],
+        )
+        .get();
     return rows.isEmpty ? null : rows.first.data['value'] as String;
   }
 

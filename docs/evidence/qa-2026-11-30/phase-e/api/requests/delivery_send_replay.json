@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "deliveries-replay",
+  "status": 403,
+  "request": {
+    "idem": "qa-e-deliv-1"
+  },
+  "response": {
+    "detail": "Real recipients are disabled; only configured test recipients are allowed",
+    "instance": "/api/v1/workshop/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/deliveries",
+    "status": 403,
+    "title": "Forbidden",
+    "type": "https://truereport.example/problems/recipient_not_allowed",
+    "code": "RECIPIENT_NOT_ALLOWED",
+    "messageKey": "error.delivery.recipientNotAllowed",
+    "messageEn": "Real recipients are disabled; only configured test recipients are allowed",
+    "traceId": "b7ba8514-547f-4369-b193-84057a0a2b47"
+  }
+}

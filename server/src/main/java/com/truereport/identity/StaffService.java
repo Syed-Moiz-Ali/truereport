@@ -15,10 +15,18 @@ public class StaffService {
 
     private final WorkshopMembershipRepository memberships;
     private final UserRepository users;
+    private final com.truereport.jobs.WorkshopJobAdminService jobs;
+    private final com.truereport.audit.AuditService audit;
 
-    public StaffService(WorkshopMembershipRepository memberships, UserRepository users) {
+    public StaffService(
+            WorkshopMembershipRepository memberships,
+            UserRepository users,
+            com.truereport.jobs.WorkshopJobAdminService jobs,
+            com.truereport.audit.AuditService audit) {
         this.memberships = memberships;
         this.users = users;
+        this.jobs = jobs;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -26,17 +34,74 @@ public class StaffService {
         if (!caller.isWorkshopAdmin() || caller.workshopId() == null) {
             throw ApiException.forbidden();
         }
-        return memberships.findByWorkshopIdAndStatusOrderByRoleAsc(caller.workshopId(), "ACTIVE").stream()
+        var staffMemberships = memberships.findByWorkshopIdOrderByRoleAsc(caller.workshopId());
+        var staffUsers =
+                users
+                        .findAllById(
+                                staffMemberships.stream()
+                                        .map(com.truereport.tenancy.WorkshopMembership::getUserId)
+                                        .toList())
+                        .stream()
+                        .collect(
+                                java.util.stream.Collectors.toMap(
+                                        User::getId, java.util.function.Function.identity()));
+        return staffMemberships.stream()
                 .map(membership -> {
-                    User user = users.findById(membership.getUserId()).orElse(null);
+                    User user = staffUsers.get(membership.getUserId());
                     if (user == null) {
                         return null;
                     }
-                    return new StaffDto(user.getId(), user.getDisplayName(), maskEmail(user.getEmail()),
-                            membership.getRole().name(), membership.getStatus());
+                    return new StaffDto(
+                            user.getId(),
+                            user.getDisplayName(),
+                            maskEmail(user.getEmail()),
+                            membership.getRole().name(),
+                            membership.getStatus());
                 })
                 .filter(Objects::nonNull)
                 .toList();
+    }
+
+    @Transactional
+    public StaffDto setTechnicianEnabled(
+            CurrentUser caller, java.util.UUID technicianId, boolean enabled, String reason) {
+        if (!caller.isWorkshopAdmin() || caller.workshopId() == null)
+            throw ApiException.forbidden();
+        if (reason == null || reason.isBlank() || reason.trim().length() > 255)
+            throw ApiException.unprocessable(
+                    "REASON_REQUIRED", "Provide a reason of at most 255 characters");
+        var membership =
+                memberships
+                        .lockForScheduling(caller.workshopId(), technicianId)
+                        .filter(value ->
+                                value.getRole() == com.truereport.tenancy.WorkshopRole.TECHNICIAN)
+                        .orElseThrow(ApiException::notFound);
+        User user = users.findById(technicianId).orElseThrow(ApiException::notFound);
+        if (enabled && user.getStatus() != UserStatus.ACTIVE)
+            throw ApiException.conflict(
+                    "ACCOUNT_DISABLED",
+                    "A platform administrator must reactivate the account first");
+        String previous = membership.getStatus();
+        membership.setStatus(enabled ? "ACTIVE" : "DISABLED");
+        memberships.saveAndFlush(membership);
+        if (!enabled)
+            jobs.releaseDisabledAssignments(
+                    caller, caller.workshopId().toString(), technicianId.toString(), reason.trim());
+        audit.record(
+                caller.workshopId(),
+                caller.userId(),
+                caller.role(),
+                enabled ? "TECHNICIAN_REACTIVATED" : "TECHNICIAN_DEACTIVATED",
+                "USER",
+                technicianId,
+                reason.trim(),
+                "{\"previousStatus\":\"" + previous + "\"}");
+        return new StaffDto(
+                user.getId(),
+                user.getDisplayName(),
+                maskEmail(user.getEmail()),
+                membership.getRole().name(),
+                membership.getStatus());
     }
 
     static String maskEmail(String email) {

@@ -1,0 +1,52 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/jobs",
+  "status": 422,
+  "request": {
+    "templateVersionId": "01a22b6b-4212-761f-9cab-d4e9ebadde0a",
+    "customerName": "QA Customer",
+    "customerPhone": "+971500000001",
+    "customerEmail": "qa.customer@truereport.test",
+    "vehicleVin": "QATEST00000000001",
+    "vehicleMake": "Toyota",
+    "vehicleModel": "Land Cruiser",
+    "vehicleYear": 2024,
+    "vehiclePlate": "QA-1001",
+    "odometerValue": 12000,
+    "odometerUnit": "KM",
+    "transmission": "AUTOMATIC",
+    "fuelType": "PETROL",
+    "preferredLanguage": "en",
+    "scheduledAt": null,
+    "assignedTechnicianId": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+    "consentGranted": true
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/workshop/jobs",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/job_validation_failed",
+    "code": "JOB_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "c94bd923-1d37-45dd-be01-a8bcd2f73a7f",
+    "errors": [
+      {
+        "field": "vehicleVin",
+        "code": "VIN_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "vehicleVin",
+        "code": "VIN_INVALID",
+        "messageKey": "error.field.invalid",
+        "messageEn": "The value is invalid."
+      }
+    ]
+  },
+  "extra": null
+}

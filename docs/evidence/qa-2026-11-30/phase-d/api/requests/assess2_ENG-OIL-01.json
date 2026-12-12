@@ -1,0 +1,43 @@
+{
+  "assess": 200,
+  "body": {
+    "id": "01a22c95-12e7-7c87-b67e-645f9ccb54d7",
+    "itemCode": "ENG-OIL-01",
+    "itemVersionId": "01a22b6b-40b8-71dd-a008-156a23c22ccc",
+    "resultCode": "NO_ISSUE_OBSERVED",
+    "score": 100,
+    "suggestedResultCode": "NO_ISSUE_OBSERVED",
+    "suggestedScore": 100,
+    "bandResultCode": "NO_ISSUE_OBSERVED",
+    "state": "COMPLETE",
+    "clientRevision": 1,
+    "serverRevision": 1,
+    "version": 0,
+    "issueValues": [],
+    "measurements": [],
+    "evidence": [
+      {
+        "id": "01a22c95-1101-7020-8d93-a3ce05815f47",
+        "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "itemCode": "ENG-OIL-01",
+        "type": "PHOTO",
+        "status": "VERIFIED",
+        "mime": "image/jpeg",
+        "bytes": 15049,
+        "sha256": "43ce6cdee6032ae708bc6b044cface43913d8aa4c00262c2ee811c5aa9bea21d",
+        "capturedAt": "2026-11-30T14:00",
+        "captureSource": "CAMERA",
+        "width": 1280,
+        "height": 720,
+        "captionEn": "QA ENG-OIL-01 PHOTO",
+        "posterAvailable": false,
+        "qualityStatus": "PASS",
+        "contentUrl": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/01a22c95-1101-7020-8d93-a3ce05815f47/content",
+        "createdAt": "2026-11-30T13:11:36.450069"
+      },
+      {
+        "id": "01a22c95-129a-770e-a0bb-cb10cccdecfa",
+        "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "itemCode": "ENG-OIL-01",
+        "type": "VIDEO",
+        "status": "

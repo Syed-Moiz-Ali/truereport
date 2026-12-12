@@ -56,6 +56,7 @@ abstract final class FigmaType {
         TrFonts.arabicAlternative,
         TrFonts.cyrillicFallback,
         TrFonts.cjkFallback,
+        TrFonts.teluguFallback,
       ],
       fontSize: size,
       height: lineHeight / size,
@@ -153,12 +154,7 @@ abstract final class FigmaGeometry {
   static const double planeSelectorTop = 12;
 }
 
-enum FigmaPrimaryButtonOption {
-  figmaExact,
-  pressedGreen,
-  inkLabel,
-  deepGreen,
-}
+enum FigmaPrimaryButtonOption { figmaExact, pressedGreen, inkLabel, deepGreen }
 
 @immutable
 class FigmaPrimaryButtonSpec {

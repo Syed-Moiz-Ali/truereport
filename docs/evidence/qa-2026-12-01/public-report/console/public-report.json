@@ -1,0 +1,8 @@
+{
+  "headless": false,
+  "engine": "chromium",
+  "errors": [],
+  "failed": [],
+  "no_documents_section": true,
+  "banned_absent": []
+}

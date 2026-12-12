@@ -8,6 +8,7 @@ public record TemplateVersionViewDto(
         int versionNo,
         String status,
         String publishedAt,
+        List<TemplateCategoryViewDto> categories,
         List<TemplateItemViewDto> items
 ) {
 }

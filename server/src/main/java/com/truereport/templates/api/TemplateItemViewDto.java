@@ -5,14 +5,12 @@ import java.util.UUID;
 
 public record TemplateItemViewDto(
         UUID masterItemVersionId,
+        UUID categoryId,
         int sortOrder,
         String stableCode,
-        String categoryLabelEn,
-        String categoryLabelAr,
-        String labelEn,
-        String labelAr,
-        String instructionEn,
-        String instructionAr,
+        String categoryLabel,
+        String label,
+        String instruction,
         int versionNo,
         List<String> resultOptions,
         String severityPolicy,

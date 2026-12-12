@@ -1,0 +1,24 @@
+{
+ "QA-A2": {
+  "?page=-1&size=20": 400,
+  "?page=0&size=0": 400,
+  "?page=0&size=99999": 400,
+  "?page=0&size=100": 200,
+  "?page=0&size=20": 200,
+  "tech?page=-1&size=20": 400,
+  "tech?page=0&size=99999": 400,
+  "audit?page=-1&size=20": 400,
+  "audit?page=0&size=101": 400
+ },
+ "QB-5": {
+  "first": 409,
+  "dupe": 409,
+  "code": "WORKSHOP_EMAIL_EXISTS"
+ },
+ "QC-2": {
+  "first": 201,
+  "firstWarnings": [],
+  "second": 201,
+  "secondWarnings": []
+ }
+}

@@ -1,0 +1,81 @@
+{
+  "status": 422,
+  "request": {
+    "idempotencyKey": "qa-sync-103",
+    "itemCode": "ENG-OIL-01",
+    "baseVersion": 0,
+    "clientRevision": 203,
+    "resultCode": "DEFECT_FOUND"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22cac-91d9-7df0-9118-b5acedcec2c0/sync",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/item_validation_failed",
+    "code": "ITEM_VALIDATION_FAILED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "eb77ab7d-c773-40ec-a296-1d17c66c41bb",
+    "errors": [
+      {
+        "field": "ISSUE_TYPE",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "LOCATION",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "COMPONENT",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "SEVERITY",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "ACTION",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "URGENCY",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "evidence",
+        "code": "EVIDENCE_RULE_NOT_MET",
+        "messageKey": "error.technician.evidenceRuleNotMet",
+        "messageEn": "The photo/video/document evidence rules are not met."
+      },
+      {
+        "field": "notes",
+        "code": "NOTES_MIN_LENGTH",
+        "messageKey": "error.technician.notesMinLength",
+        "messageEn": "The note is shorter than the configured minimum."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "ISSUE_TYPE",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This field is required."
+      },
+      {
+        "field": "LOCATION",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.requiredField",
+        "messageEn": "This fiel

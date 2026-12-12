@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/technicians",
+  "status": 409,
+  "request": {
+    "email": "qa.staffC+20261130074618@truereport.test",
+    "displayName": "Dup",
+    "initialPassword": "QaTest#2026!"
+  },
+  "response": {
+    "detail": "The request conflicts with the current state.",
+    "instance": "/api/v1/workshop/technicians",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/email_exists",
+    "code": "EMAIL_EXISTS",
+    "messageKey": "error.conflict",
+    "messageEn": "The request conflicts with the current state.",
+    "traceId": "c01eed98-add5-45a3-affa-3572a6d15245"
+  }
+}

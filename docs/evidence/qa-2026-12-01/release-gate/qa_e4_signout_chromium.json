@@ -1,0 +1,17 @@
+{
+  "headless": false,
+  "engine": "chromium",
+  "after_login": "http://127.0.0.1:8146/workshop",
+  "stored_keys": [
+    "FlutterSecureStorage.truereport.session"
+  ],
+  "signed_out_url": "http://127.0.0.1:8146/signin",
+  "signed_out": true,
+  "logout_posts": [
+    204
+  ],
+  "refresh_reuse": 401,
+  "console_errors": [],
+  "failed_requests": [],
+  "verdict": "PASS"
+}

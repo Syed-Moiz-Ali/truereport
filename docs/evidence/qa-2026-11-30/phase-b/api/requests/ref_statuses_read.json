@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/api/v1/reference/statuses/JOB",
+  "status": 404,
+  "request": null,
+  "response": {
+    "detail": "Not found.",
+    "instance": "/api/v1/reference/statuses/JOB",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/not_found",
+    "code": "NOT_FOUND",
+    "messageKey": "error.notFound",
+    "messageEn": "Not found.",
+    "traceId": "8c03538a-fea0-4beb-b7f3-661cb679d2d8"
+  }
+}

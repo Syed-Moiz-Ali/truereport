@@ -1,0 +1,55 @@
+method,path,scenario,status,result,notes
+POST,/api/v1/auth/login,adminA login,200,PASS,requiresTwoFactor=false
+POST,/api/v1/auth/login,techA1 login,200,PASS,requiresTwoFactor=false
+POST,/api/v1/auth/login,platform login,200,PASS,requiresTwoFactor=false
+GET,/workshop/jobs/{id}/review,jobA review data,200,PASS,30/30 scorePreview 100 grade A cap none 30 findings
+GET,/workshop/jobs/counts,counts before,200,PASS,assigned 58 pending 2 approved 0 published 0
+POST,/workshop/jobs/{jobA}/approve,approve with note,200,PASS,APPROVED; idempotency replay 200 no dup
+POST,/workshop/jobs/{jobA}/publish,publish pdf enabled,200,PASS,ACTIVE but publicUrl host :8080 QA-E1 S2
+GET,/workshop/jobs/{jobA}/public-link,link state,200,PASS,ACTIVE then REVOKED after revoke
+GET,/workshop/jobs/{jobA}/qr,qr png,200,PASS,13765B image/png no-store; decodes exactly to publicUrl
+GET,/workshop/jobs/{jobA}/qr,qr wrong Accept,406,REVIEW,Accept:application/json → 406; image/png works
+GET,/workshop/jobs/{jobA}/report,report admin,200,PASS,v1 READY pdfReady snapshotHash matches DB
+GET,/workshop/jobs/{jobA}/report/pdf,admin pdf,200,PASS,544721B attachment no-store; 12 pages; metadata clean
+GET,/workshop/jobs/{jobA}/documents,documents,200,PASS,5 docs READY ~1KB each
+POST,/workshop/jobs/{jobA}/rotate-token,rotate,200,PASS,old token 404 new 200 on public
+POST,/workshop/jobs/{jobA}/revoke,revoke + verify dead,200,PASS,both tokens 404; link REVOKED; qrUrl retained
+POST,/workshop/jobs/{jobB}/reject,reject wrong version,409,PASS,VERSION_CONFLICT on stale version
+POST,/workshop/jobs/{jobB}/reject,reject live version,200,PASS,REJECTED; tech sees REJECTED; audit JOB_REJECTED
+GET,/technician/jobs/{jobB},tech-visible rejected,200,PASS,status REJECTED
+GET,/platform/audit-events,audit list,200,PASS,JOB_REJECTED/ROTATED/REVOKED/APPROVED/PUBLISHED present
+GET,/workshop/jobs/{jobA},anon,401,PASS,
+GET,/workshop/jobs/{jobA},techA1,403,PASS,
+GET,/workshop/jobs/{jobA},platform,403,PASS,
+GET,/workshop/jobs/{jobA},workshopB,404,PASS,neutral cross-tenant
+GET,/workshop/jobs/{jobA}/public-link,workshopB,404,PASS,neutral
+GET,/workshop/delivery-channels,channels,200,PASS,EMAIL available SMS/WHATSAPP unavailable
+POST,/workshop/jobs/{jobA}/deliveries,send EMAIL,403,BLOCKED,no allowlisted test recipient configured; policy correct
+POST,/workshop/jobs/{jobA}/deliveries,send replay,403,BLOCKED,same policy block
+GET,/workshop/jobs/{jobA}/deliveries,list,200,PASS,empty (nothing sent)
+GET,/platform/deliveries,platform list,200,PASS,empty
+POST,/delivery/webhooks/fake,valid signature no attempt,404,BLOCKED,attempt lookup 404 (no delivery exists)
+POST,/delivery/webhooks/fake,replay,404,BLOCKED,same
+POST,/delivery/webhooks/fake,bad signature,401,PASS,WEBHOOK_SIGNATURE_INVALID
+POST,/delivery/webhooks/fake,malformed json,400,PASS,WEBHOOK_INVALID (signature valid)
+GET,/r/{token},public page,200,PASS,179KB html; 100/A/signature; masked PII; 185 refs
+GET,/report/{token},alias,200,PASS,
+GET,/r/unavailable,unavailable,200,PASS,neutral page
+GET,/r/random,random token,404,PASS,neutral 563B no enumeration
+GET,/r/{token}/photo/{id},public photo,200,PASS,image/jpeg no-store 15KB (transcode)
+GET,/r/{token}/video/{id},public video,200,PASS,video/mp4 no-store 61KB
+GET,/r/{token}/pdf,public pdf,200,PASS,byte-identical to admin pdf
+GET,/r/{token}/vehicle-photo,no photo,404,PASS,correct empty state
+GET,/r/{token}/photo/random-uuid,IDOR probe,404,PASS,no cross-derivative access
+GET,/r/badtoken/photo/{id},bad token,404,PASS,token scope enforced
+GET,/platform/overview,overview,200,PASS,healthy:false issues:5 (QB-7 carried)
+GET,/platform/dashboard,dashboard,200,PASS,created 66 published 1
+GET,/platform/document-types,doc types,200,PASS,list renders
+POST,/technician/.../evidence/init,spoof html as jpeg,201,REVIEW,QD-1 stored (SUS-FRT-01); ENG-OIL-01 422 variance
+GET,/technician/.../evidence/{id}/content,spoof serve,200,REVIEW,image/jpeg inline nosniff bytes exact; no exec (S3)
+POST,/technician/.../signature,empty/invalid/method,422,PASS,QD-2 rejections
+POST,/technician/.../signature,wrong mime/1-char/3MB,200,REVIEW,QD-2 accepted (S3)
+PUT,/technician/.../vehicle-photo UI,chooser upload,200,PASS,headless chooser + JPEG bytes served
+POST,/api/v1/auth/logout,logout,204,PASS,refresh reuse after logout 401 (session revoked)
+POST,/workshop/jobs/{jobA}/report/pdf-download,pdf-download toggle off/on,200,PASS,toggle round-trip 200/200
+GET,/r/{100 random tokens},enumeration sweep,404,PASS,100/100 neutral 404

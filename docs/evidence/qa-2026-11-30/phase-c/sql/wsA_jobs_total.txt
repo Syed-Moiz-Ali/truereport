@@ -1,0 +1,3 @@
+SELECT COUNT(*) FROM platform_jobs WHERE workshop_id='01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a'
+-- result:
+((61,),)

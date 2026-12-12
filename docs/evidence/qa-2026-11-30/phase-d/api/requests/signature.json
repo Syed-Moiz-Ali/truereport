@@ -1,0 +1,35 @@
+{
+  "method": "POST",
+  "path": "signature",
+  "status": 422,
+  "request": {
+    "signerName": "QA Technician"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/signature",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/signature_invalid",
+    "code": "SIGNATURE_INVALID",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "e4b0d077-dbaa-4ad9-a970-aa7173087f85",
+    "errors": [
+      {
+        "field": "deviceId",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ],
+    "fieldErrors": [
+      {
+        "field": "deviceId",
+        "code": "REQUIRED",
+        "messageKey": "error.technician.signatureInvalid",
+        "messageEn": "The signature is invalid."
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+ "QD-1-html-as-jpeg": {
+  "init": 201,
+  "upload": 422,
+  "code": "EVIDENCE_CONTENT_REJECTED"
+ },
+ "QD-1-svg-as-jpeg": {
+  "init": 201,
+  "upload": 422,
+  "code": "EVIDENCE_CONTENT_REJECTED"
+ },
+ "QD-1-png-as-jpeg": {
+  "init": 201,
+  "upload": 422,
+  "code": "EVIDENCE_CONTENT_REJECTED"
+ },
+ "QD-1-valid-jpeg": {
+  "init": 409
+ },
+ "QD-2-empty": {
+  "status": 422,
+  "code": "SIGNATURE_INVALID",
+  "detail": ""
+ },
+ "QD-2-one-char": {
+  "status": 422,
+  "code": "SIGNATURE_INVALID",
+  "detail": ""
+ },
+ "QD-2-wrong-mime": {
+  "status": 422,
+  "code": "SIGNATURE_INVALID",
+  "detail": ""
+ },
+ "QD-2-oversize": {
+  "status": 422,
+  "code": "SIGNATURE_INVALID",
+  "detail": ""
+ },
+ "QD-2-garbage-png": {
+  "status": 422,
+  "code": "SIGNATURE_INVALID",
+  "detail": ""
+ },
+ "QD-2-valid": {
+  "status": 200,
+  "code": null,
+  "detail": ""
+ }
+}

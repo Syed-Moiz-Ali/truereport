@@ -1,0 +1,92 @@
+{
+  "method": "GET",
+  "path": "/api/v1/reference/transitions/job",
+  "status": 200,
+  "request": null,
+  "response": [
+    {
+      "fromCode": "APPROVED",
+      "toCode": "PUBLISHED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "ASSIGNED",
+      "toCode": "CANCELLED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "ASSIGNED",
+      "toCode": "IN_PROGRESS",
+      "role": "TECHNICIAN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "DRAFT",
+      "toCode": "CANCELLED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "DRAFT",
+      "toCode": "SCHEDULED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "IN_PROGRESS",
+      "toCode": "CANCELLED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "IN_PROGRESS",
+      "toCode": "PENDING_REVIEW",
+      "role": "TECHNICIAN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "PENDING_REVIEW",
+      "toCode": "APPROVED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "PENDING_REVIEW",
+      "toCode": "REJECTED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "REJECTED",
+      "toCode": "IN_PROGRESS",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "SCHEDULED",
+      "toCode": "ASSIGNED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    },
+    {
+      "fromCode": "SCHEDULED",
+      "toCode": "CANCELLED",
+      "role": "WORKSHOP_ADMIN",
+      "guard": {},
+      "version": 0
+    }
+  ]
+}

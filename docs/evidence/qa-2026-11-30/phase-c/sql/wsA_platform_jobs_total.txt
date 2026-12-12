@@ -1,0 +1,3 @@
+SELECT COUNT(*) FROM platform_jobs WHERE workshop_id=UNHEX(REPLACE(%s,'-',''))
+-- result:
+((0,),)

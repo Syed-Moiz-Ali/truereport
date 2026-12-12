@@ -1,0 +1,33 @@
+{
+  "status": 201,
+  "request": {
+    "type": "PHOTO",
+    "mime": "image/jpeg",
+    "bytes": 15028,
+    "sha256": "***",
+    "capturedAt": "2026-11-30T10:00:00Z",
+    "captureSource": "CAMERA",
+    "width": 1280,
+    "height": 720,
+    "captionEn": "QA engine oil photo"
+  },
+  "response": {
+    "id": "01a22c75-e8b6-7f57-8c79-c215229f9930",
+    "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+    "itemCode": "ENG-OIL-01",
+    "type": "PHOTO",
+    "status": "PENDING",
+    "mime": "image/jpeg",
+    "bytes": 15028,
+    "sha256": "a8d9a5fa61518b4521b6606772541c2938455d5e54aa9c157673e2727ec635ae",
+    "capturedAt": "2026-11-30T14:00",
+    "captureSource": "CAMERA",
+    "width": 1280,
+    "height": 720,
+    "captionEn": "QA engine oil photo",
+    "posterAvailable": false,
+    "qualityStatus": "PENDING",
+    "contentUrl": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/01a22c75-e8b6-7f57-8c79-c215229f9930/content",
+    "createdAt": "2026-11-30T12:37:34.521955"
+  }
+}

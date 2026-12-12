@@ -1,0 +1,161 @@
+{
+  "checks": [
+    {
+      "name": "skip link is first focus",
+      "passed": true,
+      "detail": "skip-link"
+    },
+    {
+      "name": "skip link targets main",
+      "passed": true,
+      "detail": "#main"
+    },
+    {
+      "name": "Enter opens part dialog",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "focus moves into dialog",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dialog shows the part title",
+      "passed": true,
+      "detail": "BRAKES & SAFETY\nFront brake pads\n✕ FAIL\nDefect found\nHealth "
+    },
+    {
+      "name": "Esc closes part dialog",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "focus returns to finding",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Enter opens lightbox",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "arrow key browses lightbox",
+      "passed": true,
+      "detail": "1 -> 2"
+    },
+    {
+      "name": "Esc closes lightbox",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scoring dialog opens",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "Esc closes scoring dialog",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "defect filter shows only defects",
+      "passed": true,
+      "detail": "[\"DEFECT_FOUND\"]"
+    },
+    {
+      "name": "filter result announced",
+      "passed": true,
+      "detail": "Failed & Defects · 1"
+    },
+    {
+      "name": "all filter restores every row",
+      "passed": true,
+      "detail": "13/13"
+    },
+    {
+      "name": "exterior gallery filter",
+      "passed": true,
+      "detail": "[\"exterior\",\"exterior\",\"exterior\"]"
+    },
+    {
+      "name": "zone button switches the panel",
+      "passed": true,
+      "detail": "BRK-DSC-FR vs BRK-DSC-FR"
+    },
+    {
+      "name": "zone button exposes aria-pressed",
+      "passed": true,
+      "detail": "true"
+    },
+    {
+      "name": "copy button writes the VIN",
+      "passed": true,
+      "detail": "W1N***KDE1 vs W1N***KDE1"
+    },
+    {
+      "name": "copy shows a live toast",
+      "passed": true,
+      "detail": "Details copied"
+    },
+    {
+      "name": "share copies the report URL",
+      "passed": true,
+      "detail": "http://127.0.0.1:8099/#main"
+    },
+    {
+      "name": "share shows a live toast",
+      "passed": true,
+      "detail": "Report link copied"
+    },
+    {
+      "name": "OS dark does not override the light default",
+      "passed": true,
+      "detail": "{\"theme\":\"light\",\"bg\":\"rgb(243, 246, 245)\"}"
+    },
+    {
+      "name": "light theme is the default",
+      "passed": true,
+      "detail": "light rgb(243, 246, 245)"
+    },
+    {
+      "name": "theme toggle switches to dark",
+      "passed": true,
+      "detail": "{\"theme\":\"dark\",\"pressed\":\"true\",\"bg\":\"rgb(10, 15, 13)\",\"stored\":\"dark\"}"
+    },
+    {
+      "name": "dark theme is persisted",
+      "passed": true,
+      "detail": "dark"
+    },
+    {
+      "name": "dark mode has no axe violations",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dark theme survives reload",
+      "passed": true,
+      "detail": "dark"
+    },
+    {
+      "name": "theme toggle returns to light",
+      "passed": true,
+      "detail": "{\"theme\":\"light\",\"stored\":\"light\"}"
+    },
+    {
+      "name": "320 px has no horizontal scroll",
+      "passed": true,
+      "detail": "{\"scroll\":320,\"client\":320}"
+    },
+    {
+      "name": "no console errors",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "consoleErrors": []
+}

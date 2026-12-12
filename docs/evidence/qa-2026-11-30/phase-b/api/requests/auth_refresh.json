@@ -1,0 +1,23 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/refresh",
+  "status": 200,
+  "request": {
+    "refreshToken": "MmruULbjzsCC67G8J_4T3ZQe2tKTAeK4_ed7MX93NTE"
+  },
+  "response": {
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwbGF0Zm9ybUB0cnVlcmVwb3J0LnRlc3QiLCJhdWQiOiJ0cnVlcmVwb3J0LWFwaSIsInVpZCI6IjAxYTFjYTY3LWE0ZTEtNzRlZS1hNzVmLTVlODg3NDJkMjkxNCIsInJvbGUiOiJQTEFURk9STV9BRE1JTiIsInB1cnBvc2UiOiJhY2Nlc3MiLCJpc3MiOiJ0cnVlcmVwb3J0IiwiZXhwIjoxNzk2NjMwNTM2LCJpYXQiOjE3OTYwMjU3MzYsInNpZCI6IjAxYTIyYjc5LWRjNmItNzQ2My1iOTc0LTg5N2IwYTY0MTQzYyJ9.ZOXPz6xpNMl-Ye3iTbnGZD5b3qeT1s6pYC7UW5L1M80",
+    "refreshToken": "ilepri_N2Z6Tb3VY7sIb7BIqR1KJv3bdC3sqtv-SX5E",
+    "tokenType": "Bearer",
+    "expiresInSeconds": 604800,
+    "user": {
+      "id": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "email": "platform@truereport.test",
+      "displayName": "Platform Admin",
+      "platformAdmin": true,
+      "totpEnabled": false
+    },
+    "memberships": [],
+    "requiresTwoFactor": false
+  }
+}

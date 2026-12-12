@@ -1,0 +1,16 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/platform/workshops/01a22b79-dcd1-7e4f-bf24-36641a600a8c",
+  "status": 200,
+  "request": {
+    "name": "QA Workshop C Renamed",
+    "contactEmail": "qa.workshopC@truereport.test"
+  },
+  "response": {
+    "id": "01a22b79-dcd1-7e4f-bf24-36641a600a8c",
+    "name": "QA Workshop C Renamed",
+    "status": "ACTIVE",
+    "contactEmail": "qa.workshopC@truereport.test",
+    "memberCount": 0
+  }
+}

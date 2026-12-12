@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/master/option-sets",
+  "status": 422,
+  "request": {
+    "code": "QA-OPT-001",
+    "name": "QA Disposable Set",
+    "values": [
+      {
+        "code": "QA-V1",
+        "label": "QA Value 1"
+      }
+    ]
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/platform/master/option-sets",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/option_set_backend_defined",
+    "code": "OPTION_SET_BACKEND_DEFINED",
+    "messageKey": "error.validation.failed",
+    "traceId": "73bffc65-e4a3-4e8b-bddc-42ba93239a14"
+  }
+}

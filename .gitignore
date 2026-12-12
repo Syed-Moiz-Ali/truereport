@@ -2,6 +2,9 @@
 .env
 .env.*
 !.env.example
+# Shared backend url is not a secret: one app.env for every app lives in auth.
+# (Named app.env — not .env — so static web hosts deploy it: dotfiles 404.)
+!client/packages/auth/app.env
 *.pem
 *.key
 
@@ -9,6 +12,7 @@
 server/target/
 *.class
 *.log
+*.log.err
 
 # Flutter / Dart
 client/.dart_tool/
@@ -16,11 +20,17 @@ client/.flutter-plugins
 client/.flutter-plugins-dependencies
 client/build/
 client/apps/*/build/
+client/apps/*/coverage/
 client/apps/*/.dart_tool/
+client/apps/*/.flutter-plugins
+client/apps/*/.flutter-plugins-dependencies
 client/packages/*/.dart_tool/
 client/packages/*/build/
+client/packages/*/coverage/
 client/packages/*/test/failures/
+client/apps/*/test/failures/
 client/apps/*/android/.gradle/
+client/apps/*/android/.kotlin/
 client/apps/*/ios/Pods/
 client/apps/*/ios/.symlinks/
 client/apps/*/ios/Flutter/ephemeral/
@@ -39,8 +49,19 @@ client/apps/*/linux/flutter/ephemeral/
 .DS_Store
 Thumbs.db
 
+# Junk / temporary files
+*.err
+*.bak
+*.old
+*.tmp
+*.orig
+.ruff_cache/
+
 # Spike outputs are kept, but generated caches are not
 spikes/**/node_modules/
+node_modules/
+test-results/
+playwright-report/
 spikes/**/target/
 spikes/**/.dart_tool/
 spikes/**/build/
@@ -50,3 +71,19 @@ spikes/**/build/
 infra/prod.env
 infra/nginx/tls/
 infra/backups*
+
+# Local development credentials (never commit real values)
+TEST_LOGIN_CREDENTIALS.txt
+
+# Local LibreTranslate runtime (installed on demand by tools/run-libretranslate.ps1)
+tools/.libretranslate-venv/
+
+# Playwright MCP page dumps and local evidence storage
+.playwright-mcp/
+server/.truereport-storage/
+
+# Redesign audit trail: baseline evidence logs are committed on purpose
+!docs/redesign/v2/baseline/logs/*.log
+
+# Golden failure artifacts are local, never committed
+client/**/test/**/failures/

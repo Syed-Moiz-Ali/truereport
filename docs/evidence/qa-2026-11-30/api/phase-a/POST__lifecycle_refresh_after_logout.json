@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/refresh",
+  "status": 401,
+  "request": {
+    "refreshToken": "***"
+  },
+  "response": {
+    "detail": "Authentication is required.",
+    "instance": "/api/v1/auth/refresh",
+    "status": 401,
+    "title": "Unauthorized",
+    "type": "https://truereport.example/problems/auth_refresh_reused",
+    "code": "AUTH_REFRESH_REUSED",
+    "messageKey": "error.unauthorized",
+    "messageEn": "Authentication is required.",
+    "traceId": "ccaab633-984a-4046-87a5-14e642ae2c55"
+  }
+}

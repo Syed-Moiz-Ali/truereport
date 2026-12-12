@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "path": "/api/v1/delivery/webhooks/test",
+  "status": 400,
+  "request": {
+    "eventId": "evt-qa-1"
+  },
+  "response": {
+    "detail": "Required header 'X-Delivery-Signature' is not present.",
+    "instance": "/api/v1/delivery/webhooks/test",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

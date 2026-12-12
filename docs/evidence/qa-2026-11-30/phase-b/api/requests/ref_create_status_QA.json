@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/api/v1/reference/statuses/job",
+  "status": 422,
+  "request": {
+    "code": "QA-STATUS-1",
+    "label": "QA Status 1"
+  },
+  "response": {
+    "detail": "Validation failed.",
+    "instance": "/api/v1/reference/statuses/job",
+    "status": 422,
+    "title": "Unprocessable Entity",
+    "type": "https://truereport.example/problems/reference_codes_backend_defined",
+    "code": "REFERENCE_CODES_BACKEND_DEFINED",
+    "messageKey": "error.validation.failed",
+    "messageEn": "Validation failed.",
+    "traceId": "5731cd83-95ce-401b-a1cb-c8f5752d3f23"
+  }
+}

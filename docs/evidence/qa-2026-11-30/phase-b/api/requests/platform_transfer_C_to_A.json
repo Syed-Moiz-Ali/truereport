@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/None/transfer",
+  "status": 400,
+  "request": {
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a"
+  },
+  "response": {
+    "detail": "Failed to convert 'userId' with value: 'None'",
+    "instance": "/api/v1/platform/users/None/transfer",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

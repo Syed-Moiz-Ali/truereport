@@ -1,0 +1,145 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/dashboard",
+  "status": 200,
+  "request": null,
+  "response": {
+    "days": 14,
+    "generatedAt": "2026-11-30T13:52:10.274181300",
+    "today": {
+      "date": "2026-11-30",
+      "created": 2,
+      "published": 0
+    },
+    "trend": [
+      {
+        "date": "2026-11-17",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-18",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-19",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-20",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-21",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-22",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-23",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-24",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-25",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-26",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-27",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-28",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-29",
+        "created": 0,
+        "published": 0
+      },
+      {
+        "date": "2026-11-30",
+        "created": 2,
+        "published": 0
+      }
+    ],
+    "turnaround": {
+      "sampleSize": 0
+    },
+    "quality": {
+      "scoredJobs": 0
+    },
+    "staff": {
+      "technicians": 5,
+      "withOpenJobs": 1,
+      "top": [
+        {
+          "id": "01a22b6b-437c-7f41-a11c-fd5e5f4f57a3",
+          "name": "QA Technician",
+          "openJobs": 1,
+          "completed": 0
+        }
+      ]
+    },
+    "customers": {
+      "served": 2,
+      "repeat": 0,
+      "top": [
+        {
+          "name": "QA Customer",
+          "jobs": 1
+        },
+        {
+          "name": "Idem Customer",
+          "jobs": 1
+        }
+      ]
+    },
+    "reports": {
+      "versions": 0,
+      "published": 0,
+      "documents": 0,
+      "readyDocuments": 0,
+      "failedDocuments": 0,
+      "exportBytes": 0,
+      "activeLinks": 0,
+      "revokedLinks": 0
+    },
+    "activity": [
+      {
+        "jobId": "01a22b6d-4896-7ccb-aee5-59ab252582c7",
+        "at": "2026-11-30T07:48:32.023495",
+        "actor": "QA Workshop Admin",
+        "toStatus": "DRAFT",
+        "reference": "JOB-D9EA178B"
+      },
+      {
+        "jobId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "at": "2026-11-30T07:46:36.838179",
+        "actor": "QA Workshop Admin",
+        "toStatus": "ASSIGNED",
+        "reference": "JOB-752364E6"
+      }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+SELECT status, review_status, score, grade_code FROM platform_jobs WHERE id=%s
+-- result:
+(('PENDING_REVIEW', 'PENDING_REVIEW', 100, 'A'),)

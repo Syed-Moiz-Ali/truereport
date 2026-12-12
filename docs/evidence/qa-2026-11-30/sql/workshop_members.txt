@@ -1,0 +1,3 @@
+SELECT workshop_id, COUNT(*) FROM workshop_memberships GROUP BY workshop_id
+-- result:
+((b'\x01\xa2+kB.|\xbc\xb8\x1bk\xf2\xc7\xb0\xc3*', 5), (b'\x01\xa2+kC\xf3~\\\x96\xc0\xe1x\xec\x94p\x97', 2))

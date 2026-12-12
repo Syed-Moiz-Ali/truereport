@@ -1,0 +1,9 @@
+{
+  "public_pdf_bytes": 630523,
+  "public_pdf_matches_admin": true,
+  "public_pdf_raw_equal": false,
+  "revoke": 200,
+  "public_dead_after_revoke": true,
+  "public_pdf_dead_after_revoke": true,
+  "revoked_fetch_dead": true
+}

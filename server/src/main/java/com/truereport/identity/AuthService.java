@@ -46,6 +46,8 @@ public class AuthService {
     private final TotpService totpService;
     private final SecretCipher secretCipher;
     private final AuditService auditService;
+    private final RefreshTokenRevoker refreshTokenRevoker;
+    private final LoginFailureRecorder failureRecorder;
     private final boolean adminTotpRequired;
     private final SecureRandom random = new SecureRandom();
 
@@ -60,6 +62,8 @@ public class AuthService {
                        TotpService totpService,
                        SecretCipher secretCipher,
                        AuditService auditService,
+                       RefreshTokenRevoker refreshTokenRevoker,
+                       LoginFailureRecorder failureRecorder,
                        @org.springframework.beans.factory.annotation.Value(
                                "${truereport.auth.admin-totp.required:false}")
                        boolean adminTotpRequired) {
@@ -74,6 +78,8 @@ public class AuthService {
         this.totpService = totpService;
         this.secretCipher = secretCipher;
         this.auditService = auditService;
+        this.refreshTokenRevoker = refreshTokenRevoker;
+        this.failureRecorder = failureRecorder;
         this.adminTotpRequired = adminTotpRequired;
     }
 
@@ -87,8 +93,7 @@ public class AuthService {
             throw ApiException.unauthorized("AUTH_INVALID_CREDENTIALS", "Invalid credentials");
         }
         if (user.getStatus() != UserStatus.ACTIVE || !passwordEncoder.matches(password, user.getPasswordHash())) {
-            user.recordLoginFailure(now);
-            users.save(user);
+            failureRecorder.recordPasswordFailure(user.getId(), now);
             auditService.recordAuth(user.getId(), "LOGIN_FAILED", "INVALID_CREDENTIALS");
             throw ApiException.unauthorized("AUTH_INVALID_CREDENTIALS", "Invalid credentials");
         }
@@ -140,8 +145,7 @@ public class AuthService {
             auditService.recordAuth(user.getId(), "TOTP_RECOVERY_SUCCEEDED", null);
             return completeLogin(user);
         }
-        user.recordTotpFailure(now);
-        users.save(user);
+        failureRecorder.recordTotpFailure(user.getId(), now);
         auditService.recordAuth(user.getId(), "TOTP_FAILED", "INVALID_CODE");
         throw ApiException.unauthorized("AUTH_2FA_INVALID", "Invalid authentication code");
     }
@@ -152,8 +156,7 @@ public class AuthService {
         RefreshToken stored = refreshTokens.findByTokenHash(hash)
                 .orElseThrow(() -> ApiException.unauthorized("AUTH_TOKEN_INVALID", "Invalid refresh token"));
         if (stored.getRevokedAt() != null) {
-            revokeFamily(stored.getFamilyId());
-            auditService.recordAuth(stored.getUserId(), "REFRESH_REUSE_DETECTED", "ROTATED_TOKEN_REUSED");
+            refreshTokenRevoker.revokeFamilyAndAudit(stored.getFamilyId(), stored.getUserId());
             throw ApiException.unauthorized("AUTH_REFRESH_REUSED", "Refresh token reuse detected");
         }
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
@@ -195,6 +198,38 @@ public class AuthService {
                     refreshTokens.save(token);
                 });
         auditService.recordAuth(userId, "LOGOUT_ALL", null);
+    }
+
+    /**
+     * Self-service password change for any signed-in admin. The current
+     * password is re-checked so a borrowed session cannot silently take over
+     * the account; every other session is revoked after the change.
+     */
+    @Transactional
+    public void changePassword(UUID userId, UUID keepSessionId, String currentPassword,
+                               String newPassword) {
+        User user = users.findById(userId).orElseThrow(ApiException::notFound);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            auditService.recordAuth(userId, "PASSWORD_CHANGE_REJECTED", "CURRENT_PASSWORD_INVALID");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "PASSWORD_CURRENT_INVALID",
+                    "error.password.currentInvalid", "Current password is incorrect");
+        }
+        if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.CONFLICT, "PASSWORD_UNCHANGED",
+                    "error.password.unchanged", "Choose a password different from the current one");
+        }
+        PasswordPolicy.requireValid(newPassword);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        users.save(user);
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        for (RefreshToken token : refreshTokens.findByUserIdAndRevokedAtIsNull(userId)) {
+            if (keepSessionId != null && keepSessionId.equals(token.getId())) {
+                continue;
+            }
+            token.revoke(now, null);
+            refreshTokens.save(token);
+        }
+        auditService.recordAuth(userId, "PASSWORD_CHANGED", null);
     }
 
     @Transactional(readOnly = true)
@@ -342,16 +377,6 @@ public class AuthService {
     private boolean hasRole(UUID userId, String role) {
         return memberships.findByUserIdAndStatus(userId, "ACTIVE").stream()
                 .anyMatch(m -> m.getRole().name().equals(role));
-    }
-
-    private void revokeFamily(UUID familyId) {
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
-        refreshTokens.findByFamilyId(familyId).stream()
-                .filter(token -> token.getRevokedAt() == null)
-                .forEach(token -> {
-                    token.revoke(now, null);
-                    refreshTokens.save(token);
-                });
     }
 
     private void requireActive(User user) {

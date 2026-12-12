@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/users/01a22b74-1024-79ae-a037-5884771f58ff/transfer",
+  "status": 200,
+  "request": {
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "reason": "QA transfer test"
+  },
+  "response": {
+    "userId": "01a22b74-1024-79ae-a037-5884771f58ff",
+    "displayName": "QA Admin C",
+    "email": "qa.adminC+20261130074618@truereport.test",
+    "emailMasked": "q***@truereport.test",
+    "role": "WORKSHOP_ADMIN",
+    "status": "ACTIVE",
+    "workshopId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+    "primary": true
+  }
+}

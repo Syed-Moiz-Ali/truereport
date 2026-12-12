@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/workshops",
+  "status": 201,
+  "request": {
+    "name": "QA Workshop B"
+  },
+  "response": {
+    "id": "01a22b6b-43f3-7e5c-96c0-e178ec947097",
+    "name": "QA Workshop B",
+    "status": "ACTIVE",
+    "contactEmail": "qa.workshopB@truereport.test",
+    "memberCount": 0
+  },
+  "extra": null
+}

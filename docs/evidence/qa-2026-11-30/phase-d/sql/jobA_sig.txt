@@ -1,0 +1,3 @@
+SELECT signer_name, method, signed_at FROM platform_job_signatures WHERE job_id=%s
+-- result:
+(('QA Technician', 'DRAWN', datetime.datetime(2026, 11, 30, 13, 25, 26, 933484)),)

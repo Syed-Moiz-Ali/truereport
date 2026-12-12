@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "path": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/signature",
+  "status": 200,
+  "request": {
+    "signerName": "T",
+    "deviceId": "D",
+    "method": "DRAWN",
+    "signatureBase64": "YWJj",
+    "mime": "text/plain"
+  },
+  "response": {
+    "jobId": "01a22ca3-2800-7d37-9ba7-3198b6d04049",
+    "signerName": "T",
+    "signedAt": "2026-11-30T13:37:16.879379",
+    "deviceId": "D",
+    "method": "DRAWN",
+    "signatureHash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  }
+}

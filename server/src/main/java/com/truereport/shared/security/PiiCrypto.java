@@ -143,6 +143,46 @@ public final class PiiCrypto {
         return keys.containsKey(keyId) || keyId.matches("v[0-9]{1,3}");
     }
 
+    /** Equality tokens are separated by purpose, tenant and field. Old ring keys remain searchable. */
+    public java.util.List<String> searchTokens(String workshopId, String field, String value) {
+        if (value == null || value.isBlank()) return java.util.List.of();
+        return keys.values().stream()
+                .map(key -> searchToken(key, workshopId, field, value))
+                .toList();
+    }
+
+    public String searchToken(String workshopId, String field, String value) {
+        if (value == null || value.isBlank()) return null;
+        return searchToken(keys.get(activeKeyId), workshopId, field, value);
+    }
+
+    private String searchToken(SecretKeySpec key, String workshopId, String field, String value) {
+        if (!java.util.Set.of("vin", "plate", "name", "phone", "email").contains(field)) {
+            throw new IllegalArgumentException("Unsupported private search field");
+        }
+        String normalized =
+                java.text.Normalizer.normalize(value.trim(), java.text.Normalizer.Form.NFC)
+                        .toLowerCase(java.util.Locale.ROOT)
+                        .replaceAll("\\s+", " ");
+        if (field.equals("vin") || field.equals("plate"))
+            normalized = normalized.replaceAll("[\\s-]", "");
+        if (field.equals("phone")) normalized = normalized.replaceAll("[^0-9]", "");
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(key.getEncoded(), "HmacSHA256"));
+            byte[] purposeKey =
+                    mac.doFinal("truereport/private-search/v1".getBytes(StandardCharsets.UTF_8));
+            mac.init(new SecretKeySpec(purposeKey, "HmacSHA256"));
+            return java.util.HexFormat.of()
+                    .formatHex(
+                            mac.doFinal(
+                                    (workshopId + "\0" + field + "\0" + normalized)
+                                            .getBytes(StandardCharsets.UTF_8)));
+        } catch (GeneralSecurityException exception) {
+            throw new IllegalStateException("Unable to index private search field", exception);
+        }
+    }
+
     public String activeKeyId() {
         return activeKeyId;
     }

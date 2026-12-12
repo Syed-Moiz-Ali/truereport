@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "path": "/api/v1/i18n/me",
+  "status": 200,
+  "request": null,
+  "response": {
+    "language": "en",
+    "direction": "ltr",
+    "fallback": "en"
+  }
+}

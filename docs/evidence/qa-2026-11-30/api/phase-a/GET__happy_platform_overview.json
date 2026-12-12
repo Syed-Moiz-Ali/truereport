@@ -1,0 +1,143 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/overview",
+  "status": 200,
+  "request": null,
+  "response": {
+    "workshops": {
+      "total": 2,
+      "active": 2
+    },
+    "staff": {
+      "technicians": 4,
+      "admins": 2
+    },
+    "jobs": {
+      "active": 1,
+      "pendingReview": 0
+    },
+    "reports": {
+      "published": 0
+    },
+    "checklist": {
+      "categories": 6,
+      "items": 30,
+      "templates": 1,
+      "healthy": false,
+      "issues": 5
+    },
+    "languages": {
+      "live": 4,
+      "translating": 0
+    },
+    "recentActivity": [
+      {
+        "id": "01a22b6b-86ab-7485-ac8f-5b0bcdf3861e",
+        "action": "JOB_CREATED",
+        "entityType": "JOB",
+        "entityId": "01a22b6b-869c-766f-9b6a-b62b271ba2d1",
+        "actor": "01a22b6b-42b2-7688-8aff-396581259baa",
+        "occurredAt": "2026-11-30T13:16:36"
+      },
+      {
+        "id": "01a22b6b-4230-7d1b-98e5-740d2e714ff2",
+        "action": "WORKSHOP_REGISTERED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b6b-422e-7cbc-b81b-6bf2c7b0c32a",
+        "actor": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "occurredAt": "2026-11-30T13:16:19"
+      },
+      {
+        "id": "01a22b6b-43f3-7bb1-8e95-e8e2f33c4925",
+        "action": "WORKSHOP_REGISTERED",
+        "entityType": "WORKSHOP",
+        "entityId": "01a22b6b-43f3-7e5c-96c0-e178ec947097",
+        "actor": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+        "occurredAt": "2026-11-30T13:16:19"
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "warning",
+        "title": "Checklist configuration needs attention",
+        "body": "One or more configuration health checks are failing. Review the checklist health console.",
+        "route": "/checklist/health",
+        "titleKey": "dashboard.alert.checklist.title",
+        "bodyKey": "dashboard.alert.checklist.body",
+        "args": {}
+      }
+    ],
+    "metricCards": [
+      {
+        "code": "activeWorkshops",
+        "labelKey": "dashActiveWorkshops",
+        "value": "2",
+        "captionKey": "dashActiveWorkshopsCaption",
+        "tone": "neutral",
+        "order": 10
+      },
+      {
+        "code": "technicians",
+        "labelKey": "dashTechnicians",
+        "value": "4",
+        "captionKey": "dashTechniciansCaption",
+        "tone": "info",
+        "order": 20
+      },
+      {
+        "code": "activeJobs",
+        "labelKey": "dashActiveJobs",
+        "value": "1",
+        "captionKey": "dashActiveJobsCaption",
+        "tone": "info",
+        "order": 30
+      },
+      {
+        "code": "pendingReviews",
+        "labelKey": "dashPendingReviews",
+        "value": "0",
+        "captionKey": "dashPendingReviewsCaption",
+        "tone": "warning",
+        "order": 40
+      },
+      {
+        "code": "publishedReports",
+        "labelKey": "dashPublishedReports",
+        "value": "0",
+        "captionKey": "dashPublishedReportsCaption",
+        "tone": "success",
+        "order": 50
+      },
+      {
+        "code": "checklistHealth",
+        "labelKey": "dashChecklistHealth",
+        "value": "5",
+        "captionKey": "dashChecklistHealthCaption",
+        "tone": "warning",
+        "order": 60
+      },
+      {
+        "code": "languagesLive",
+        "labelKey": "dashLanguagesLive",
+        "value": "4",
+        "captionKey": "dashLanguagesLiveCaption",
+        "tone": "info",
+        "order": 70
+      }
+    ],
+    "localizedAlerts": [
+      {
+        "code": "checklistIncomplete",
+        "severity": "warning",
+        "order": 10,
+        "titleKey": "dashboard.alert.checklist.title",
+        "bodyKey": "dashboard.alert.checklist.body",
+        "args": {},
+        "action": {
+          "labelKey": "dashboard.alert.checklist.action",
+          "route": "/checklist/health"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "method": "GET",
+  "path": "/api/v1/platform/master/TEMPLATE/01a22b6b-4212-7bb2-afd2-dcd6a7885c95/impact",
+  "status": 200,
+  "request": null,
+  "response": {
+    "entityType": "TEMPLATE",
+    "entityId": "01a22b6b-4212-7bb2-afd2-dcd6a7885c95",
+    "blocked": false,
+    "affectedTemplates": 1,
+    "affectedItems": 30,
+    "affectedJobs": 0,
+    "templateCodes": [
+      "TPL-30-GCC"
+    ],
+    "itemCodes": [],
+    "messageEn": "Template has 1 version(s)"
+  }
+}

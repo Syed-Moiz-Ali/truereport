@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/01a22c95-1101-7020-8d93-a3ce05815f47/content",
+  "status": 200,
+  "request": null,
+  "response": "<image/jpeg 15049b>"
+}

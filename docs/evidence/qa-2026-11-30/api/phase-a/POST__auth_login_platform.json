@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 200,
+  "request": {
+    "email": "platform@truereport.test"
+  },
+  "response": {
+    "accessToken": "***REDACTED***",
+    "refreshToken": "***REDACTED***",
+    "tokenType": "***REDACTED***",
+    "expiresInSeconds": 604800,
+    "user": {
+      "id": "01a1ca67-a4e1-74ee-a75f-5e88742d2914",
+      "email": "platform@truereport.test",
+      "displayName": "Platform Admin",
+      "platformAdmin": true,
+      "totpEnabled": false
+    },
+    "memberships": [],
+    "requiresTwoFactor": false
+  },
+  "extra": null
+}

@@ -1,0 +1,3 @@
+SELECT document_type_code, language, status, bytes FROM platform_report_documents WHERE report_version_id=(SELECT id FROM platform_report_versions WHERE job_id=%s ORDER BY version_no DESC LIMIT 1)
+-- result:
+(('BATTERY_HEALTH', 'en', 'READY', 1007), ('ELECTRICAL_DIAGNOSTICS', 'en', 'READY', 999), ('POST_ROAD_TEST', 'en', 'READY', 993), ('PRE_TEST_DRIVE', 'en', 'READY', 991), ('TYRE_ALIGNMENT', 'en', 'READY', 1013))

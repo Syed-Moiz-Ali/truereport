@@ -1,6 +1,7 @@
 package com.truereport.reports.api;
 
 import com.truereport.reports.PublicReportService;
+import com.truereport.reports.ReportLanguageCatalog;
 import com.truereport.reports.ReportMessages;
 import jakarta.annotation.security.PermitAll;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,32 +25,47 @@ import java.util.UUID;
 public class PublicReportController {
 
     private final PublicReportService service;
+    private final ReportLanguageCatalog languages;
 
-    public PublicReportController(PublicReportService service) {
+    public PublicReportController(PublicReportService service, ReportLanguageCatalog languages) {
         this.service = service;
+        this.languages = languages;
     }
 
-    @GetMapping("/r/unavailable")
-    public ModelAndView unavailable(@RequestParam(defaultValue = "en") String lang) {
-        String language = "ar".equals(lang) ? "ar" : "en";
+    @GetMapping({"/r/unavailable", "/report/unavailable"})
+    public ModelAndView unavailable(@RequestParam(required = false) String lang) {
+        String requested = languages.resolve(lang);
+        String language = requested == null ? languages.defaultLanguage() : requested;
         Map<String, Object> model = new LinkedHashMap<>();
         model.put("labels", ReportMessages.labels(language));
         model.put("lang", language);
-        model.put("dir", language.equals("ar") ? "rtl" : "ltr");
+        model.put("dir", direction(language));
         return new ModelAndView("report/unavailable", model);
     }
 
-    @GetMapping("/r/{token}")
+    @GetMapping({"/r/{token}", "/report/{token}"})
     public ModelAndView page(@PathVariable String token,
-                             @RequestParam(defaultValue = "en") String lang,
+                             @RequestParam(required = false) String lang,
                              HttpServletResponse response) {
-        String language = "ar".equals(lang) ? "ar" : "en";
-        PublicReportService.Resolution resolution = service.resolve(token, language);
+        // A published snapshot keeps its frozen content language. ?lang= only
+        // switches the page chrome (labels, dates, layout direction).
+        String requested = languages.resolve(lang);
+        PublicReportService.Resolution resolution = service.resolve(token, requested);
         response.setStatus(PublicReportService.statusFor(resolution.status()).value());
+        response.setCharacterEncoding(java.nio.charset.StandardCharsets.UTF_8.name());
+        String language = requested == null ? languages.defaultLanguage() : requested;
+        if (resolution.status() == PublicReportService.Status.ACTIVE) {
+            Object resolvedLanguage = resolution.resolved().page().get("lang");
+            if (resolvedLanguage != null && !resolvedLanguage.toString().isBlank()) {
+                language = resolvedLanguage.toString();
+            }
+        }
         Map<String, Object> model = new LinkedHashMap<>();
         model.put("labels", ReportMessages.labels(language));
         model.put("lang", language);
-        model.put("dir", language.equals("ar") ? "rtl" : "ltr");
+        model.put("dir", direction(language));
+        model.put("languages", languages.options());
+        model.put("activeLanguage", language);
         if (resolution.status() == PublicReportService.Status.ACTIVE) {
             model.put("r", resolution.resolved().page());
             model.put("token", token);
@@ -61,7 +77,7 @@ public class PublicReportController {
         return new ModelAndView("report/unavailable", model);
     }
 
-    @GetMapping("/r/{token}/photo/{derivativeId}")
+    @GetMapping({"/r/{token}/photo/{derivativeId}", "/report/{token}/photo/{derivativeId}"})
     public ResponseEntity<byte[]> photo(@PathVariable String token, @PathVariable UUID derivativeId) {
         return service.photo(token, derivativeId)
                 .map(photo -> ResponseEntity.ok()
@@ -71,16 +87,46 @@ public class PublicReportController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    @GetMapping("/r/{token}/pdf")
-    public ResponseEntity<byte[]> pdf(@PathVariable String token) {
-        return service.pdf(token)
+    @GetMapping({"/r/{token}/video/{derivativeId}", "/report/{token}/video/{derivativeId}"})
+    public ResponseEntity<byte[]> video(@PathVariable String token, @PathVariable UUID derivativeId) {
+        return service.video(token, derivativeId)
+                .map(video -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(video.mime()))
+                        .cacheControl(CacheControl.noStore())
+                        .body(video.bytes()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping({"/r/{token}/pdf", "/report/{token}/pdf"})
+    public ResponseEntity<byte[]> pdf(@PathVariable String token,
+                                      @RequestParam(required = false) String lang) {
+        String requested = languages.resolve(lang);
+        String fileName = requested == null
+                ? "inspection-report.pdf"
+                : "inspection-report-" + requested + ".pdf";
+        return service.pdf(token, requested)
                 .map(bytes -> ResponseEntity.ok()
                         .contentType(MediaType.APPLICATION_PDF)
                         .cacheControl(CacheControl.noStore())
                         .header(HttpHeaders.CONTENT_DISPOSITION,
                                 ContentDisposition.attachment()
-                                        .filename("inspection-report.pdf").build().toString())
+                                        .filename(fileName).build().toString())
                         .body(bytes))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping({"/r/{token}/vehicle-photo", "/report/{token}/vehicle-photo"})
+    public ResponseEntity<byte[]> vehiclePhoto(@PathVariable String token) {
+        return service.vehiclePhoto(token)
+                .map(photo -> ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(photo.mime()))
+                        .cacheControl(CacheControl.noStore())
+                        .body(photo.bytes()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private static String direction(String language) {
+        return language != null && (language.equals("ar") || language.startsWith("ar-"))
+                ? "rtl" : "ltr";
     }
 }

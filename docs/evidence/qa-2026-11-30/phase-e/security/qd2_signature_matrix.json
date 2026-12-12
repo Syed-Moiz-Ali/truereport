@@ -1,0 +1,167 @@
+{
+  "empty_base64": {
+    "status": 422,
+    "request": {
+      "signerName": "QA",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureBase64": "<0chars>",
+      "mime": "image/png"
+    },
+    "response": {
+      "detail": "Validation failed.",
+      "instance": "/api/v1/technician/jobs/01a22d29-3286-7a1e-aeb8-bb678e1eb2d2/signature",
+      "status": 422,
+      "title": "Unprocessable Entity",
+      "type": "https://truereport.example/problems/signature_invalid",
+      "code": "SIGNATURE_INVALID",
+      "messageKey": "error.validation.failed",
+      "messageEn": "Validation failed.",
+      "traceId": "f91f207d-0fd8-40e4-87aa-d239c2ef0d6e",
+      "errors": [
+        {
+          "field": "signatureBase64",
+          "code": "REQUIRED",
+          "messageKey": "error.technician.signatureInvalid",
+          "messageEn": "The signature is invalid."
+        }
+      ],
+      "fieldErrors": [
+        {
+          "field": "signatureBase64",
+          "code": "REQUIRED",
+          "messageKey": "error.technician.signatureInvalid",
+          "messageEn": "The signature is invalid."
+        }
+      ]
+    }
+  },
+  "invalid_base64": {
+    "status": 422,
+    "request": {
+      "signerName": "QA",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureBase64": "<15chars>",
+      "mime": "image/png"
+    },
+    "response": {
+      "detail": "Validation failed.",
+      "instance": "/api/v1/technician/jobs/01a22d29-3286-7a1e-aeb8-bb678e1eb2d2/signature",
+      "status": 422,
+      "title": "Unprocessable Entity",
+      "type": "https://truereport.example/problems/signature_invalid",
+      "code": "SIGNATURE_INVALID",
+      "messageKey": "error.validation.failed",
+      "messageEn": "Validation failed.",
+      "traceId": "88cf3f5d-bae6-44d7-a5f1-5b3a3f318d6c",
+      "errors": [
+        {
+          "field": "signatureBase64",
+          "code": "BASE64_INVALID",
+          "messageKey": "error.technician.signatureInvalid",
+          "messageEn": "The signature is invalid."
+        }
+      ],
+      "fieldErrors": [
+        {
+          "field": "signatureBase64",
+          "code": "BASE64_INVALID",
+          "messageKey": "error.technician.signatureInvalid",
+          "messageEn": "The signature is invalid."
+        }
+      ]
+    }
+  },
+  "wrong_mime": {
+    "status": 200,
+    "request": {
+      "signerName": "QA",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureBase64": "<4chars>",
+      "mime": "text/plain"
+    },
+    "response": {
+      "jobId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+      "signerName": "QA",
+      "signedAt": "2026-11-30T15:53:25.249008300",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureHash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    }
+  },
+  "one_char_name": {
+    "status": 200,
+    "request": {
+      "signerName": "X",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureBase64": "<32chars>",
+      "mime": "image/png"
+    },
+    "response": {
+      "jobId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+      "signerName": "X",
+      "signedAt": "2026-11-30T15:53:25.276612400",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureHash": "1929b467a647c59838013658d0d2adc18fda022863e109fd9af27f05154f8fa0"
+    }
+  },
+  "bad_method": {
+    "status": 422,
+    "request": {
+      "signerName": "QA",
+      "deviceId": "D1",
+      "method": "FINGERPRINT",
+      "signatureBase64": "<4chars>",
+      "mime": "image/png"
+    },
+    "response": {
+      "detail": "Validation failed.",
+      "instance": "/api/v1/technician/jobs/01a22d29-3286-7a1e-aeb8-bb678e1eb2d2/signature",
+      "status": 422,
+      "title": "Unprocessable Entity",
+      "type": "https://truereport.example/problems/signature_invalid",
+      "code": "SIGNATURE_INVALID",
+      "messageKey": "error.validation.failed",
+      "messageEn": "Validation failed.",
+      "traceId": "321cd8b0-884f-4fbd-9df9-fdc8a46dd774",
+      "errors": [
+        {
+          "field": "method",
+          "code": "METHOD_INVALID",
+          "messageKey": "error.technician.signatureInvalid",
+          "messageEn": "The signature is invalid."
+        }
+      ],
+      "fieldErrors": [
+        {
+          "field": "method",
+          "code": "METHOD_INVALID",
+          "messageKey": "error.technician.signatureInvalid",
+          "messageEn": "The signature is invalid."
+        }
+      ]
+    }
+  },
+  "oversize": {
+    "status": 200,
+    "request": {
+      "signerName": "QA Oversize",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureBase64": "<4000000chars>",
+      "mime": "image/png"
+    },
+    "response": {
+      "jobId": "01a22d29-3286-7a1e-aeb8-bb678e1eb2d2",
+      "signerName": "QA Oversize",
+      "signedAt": "2026-11-30T15:53:25.364417600",
+      "deviceId": "D1",
+      "method": "DRAWN",
+      "signatureHash": "d82a6eb095e5dd1b31965bf577c42601d8c771ee27160327d29ac98478901098"
+    }
+  }
+}

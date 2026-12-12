@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/api/v1/workshop/legacy/jobs",
+  "status": 200,
+  "request": null,
+  "response": []
+}

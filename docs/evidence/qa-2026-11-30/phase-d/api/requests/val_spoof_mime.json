@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/init",
+  "status": 409,
+  "request": {
+    "type": "PHOTO",
+    "mime": "image/jpeg",
+    "bytes": 12,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "capturedAt": "2026-11-30T10:00:00Z",
+    "captureSource": "CAMERA",
+    "width": 1280,
+    "height": 720,
+    "captionEn": "x"
+  },
+  "response": {
+    "detail": "The job cannot be changed in its current state.",
+    "instance": "/api/v1/technician/jobs/01a22b6b-869c-766f-9b6a-b62b271ba2d1/items/ENG-OIL-01/evidence/init",
+    "status": 409,
+    "title": "Conflict",
+    "type": "https://truereport.example/problems/job_not_editable",
+    "code": "JOB_NOT_EDITABLE",
+    "messageKey": "error.job.statusInvalid",
+    "messageEn": "The job cannot be changed in its current state.",
+    "traceId": "0fc089f0-6463-475c-9446-35d96d64f071"
+  }
+}

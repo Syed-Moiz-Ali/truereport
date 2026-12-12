@@ -1,0 +1,3 @@
+SELECT type, status, COUNT(*) FROM platform_evidence_assets WHERE job_id=%s GROUP BY type, status
+-- result:
+(('PHOTO', 'DELETED', 121), ('PHOTO', 'VERIFIED', 30), ('VIDEO', 'VERIFIED', 30), ('VIDEO', 'DELETED', 3))

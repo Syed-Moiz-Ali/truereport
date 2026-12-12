@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "response": {
+    "id": "01a22bce-9156-783c-8bac-b9359f95c9c4",
+    "name": "QA Workshop E",
+    "status": "DISABLED",
+    "contactEmail": "qa.workshopE@truereport.test",
+    "memberCount": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/v1/auth/login",
+  "status": 401,
+  "request": {
+    "email": "qa.2fa+20261130074618@truereport.test"
+  },
+  "response": {
+    "detail": "Authentication is required.",
+    "instance": "/api/v1/auth/login",
+    "status": 401,
+    "title": "Unauthorized",
+    "type": "https://truereport.example/problems/auth_invalid_credentials",
+    "code": "AUTH_INVALID_CREDENTIALS",
+    "messageKey": "error.unauthorized",
+    "messageEn": "Authentication is required.",
+    "traceId": "df3765e0-c566-40e2-bc1b-89043375d7f2"
+  }
+}

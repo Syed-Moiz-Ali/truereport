@@ -12,8 +12,9 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 
 /**
- * Conservative retention worker. It never touches finalized inspections, final
- * snapshots, reports or report versions. Periods are placeholders pending C2.
+ * Opt-in maintenance for legacy operational records. Zero days means retain
+ * indefinitely. Current job evidence, reports, submission history and customer
+ * PII are retained; this worker does not authorize their permanent removal.
  */
 @Service
 public class RetentionService {
@@ -35,6 +36,9 @@ public class RetentionService {
                             int softDeletedEvidenceDays,
                             @Value("${truereport.retention.delete-soft-deleted-evidence:false}")
                             boolean deleteSoftDeletedEvidence) {
+        if (revokedLinkDays < 0 || deliveryDays < 0 || softDeletedEvidenceDays < 0) {
+            throw new IllegalArgumentException("Retention periods must be zero or positive days");
+        }
         this.jdbc = jdbc;
         this.enabled = enabled;
         this.revokedLinkDays = revokedLinkDays;

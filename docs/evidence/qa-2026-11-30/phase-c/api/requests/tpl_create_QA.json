@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/api/v1/workshop/templates",
+  "status": 400,
+  "request": {
+    "name": "QA Disposable Template",
+    "description": "QA"
+  },
+  "response": {
+    "detail": "Invalid request content.",
+    "instance": "/api/v1/workshop/templates",
+    "status": 400,
+    "title": "Bad Request"
+  }
+}

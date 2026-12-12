@@ -1,0 +1,5 @@
+{
+  "logout": "204",
+  "refresh_after": 401,
+  "body": "{\"detail\":\"Authentication is required.\",\"instance\":\"/api/v1/auth/refresh\",\"status\":401,\"title\":\"Unauthorized\",\"type\":\"https://truereport.example/problems/auth_refresh_reused\",\"code\":\"AUTH_REFRESH_REUS"
+}

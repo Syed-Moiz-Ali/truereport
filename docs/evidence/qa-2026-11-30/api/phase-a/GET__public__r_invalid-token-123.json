@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/r/invalid-token-123",
+  "status": 404,
+  "request": null,
+  "response": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"robots\" content=\"noindex, nofollow, noarchive\">\n  <meta name=\"referrer\" content=\"no-referrer\">\n  <title>Vehicle inspection report</title>\n  <link rel=\"stylesheet\" href=\"/r/assets/report.css\">\n</head>\n<body>\n<main class=\"container\">\n  <section class=\"card unavailable\">\n    <h1>This link is unavailable</h1>\n    <p>This report cannot be displayed from this link.</p>\n  </section>\n</main>\n</body>\n</html>\n"
+}

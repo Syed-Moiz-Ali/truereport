@@ -1,0 +1,20 @@
+{
+  "method": "PUT",
+  "path": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/items/NOPE-01",
+  "status": 404,
+  "request": {
+    "resultCode": "NO_ISSUE_OBSERVED",
+    "baseVersion": 0
+  },
+  "response": {
+    "detail": "The inspection item was not found.",
+    "instance": "/api/v1/technician/jobs/01a22ca3-2800-7d37-9ba7-3198b6d04049/items/NOPE-01",
+    "status": 404,
+    "title": "Not Found",
+    "type": "https://truereport.example/problems/item_not_found",
+    "code": "ITEM_NOT_FOUND",
+    "messageKey": "error.technician.itemNotFound",
+    "messageEn": "The inspection item was not found.",
+    "traceId": "b402f697-e228-41f9-93f6-95aa36b4a68c"
+  }
+}

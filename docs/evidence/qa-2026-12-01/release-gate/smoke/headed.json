@@ -1,0 +1,15 @@
+{
+  "headless": false,
+  "engine": "chromium",
+  "shots": [
+    "workshop_home_1440",
+    "platform_dashboard_1440",
+    "tech_jobs_1440",
+    "workshop_home_390",
+    "platform_dashboard_390",
+    "tech_jobs_390"
+  ],
+  "errors": [],
+  "failed": [],
+  "public_shot": "skip: <HTTPError 409: ''>"
+}

@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/api/v1/platform/seed/default-checklist",
+  "status": 200,
+  "request": {},
+  "response": {
+    "created": 0,
+    "skipped": 52,
+    "errors": []
+  }
+}
