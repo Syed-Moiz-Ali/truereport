@@ -92,12 +92,53 @@ jobs:
           cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
           echo "mysql service container: $cid"
           docker exec "$cid" mysql -uroot -proot123 -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
-      - name: Maven test
-        working-directory: server
-        run: mvn -B test
       - name: Maven package
         working-directory: server
         run: mvn -B -DskipTests package
+      # Integration tests assume the dev-seeded state local runs have:
+      # the dev-profile ApplicationRunners (DevDataInitializer,
+      # DemoDataSeeder) only execute under a real SpringApplication
+      # boot, never under @SpringBootTest. Boot twice (runner order
+      # is not guaranteed on a fresh DB), then kill and test.
+      - name: Boot app to seed dev data
+        working-directory: server
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+          DB_USER: truereport
+          DB_PASSWORD: truereport123
+          JWT_SECRET: IIKCjRAxRM0EzKjMi1rPIHZLLvo27SEw/TMYaGAqs7g=
+          APP_ENCRYPTION_KEY: FkT7VyjXoZ+0Wv7lyjPBM8QYjiYFE2ZraqpAqyoSZsQ=
+          PUBLIC_BASE_URL: http://localhost:8090
+        run: |
+          boot_once() {
+            nohup java -jar target/truereport-server-*.jar > app-boot.log 2>&1 &
+            pid=$!
+            for i in $(seq 1 90); do
+              if grep -q "Started TrueReportApplication" app-boot.log; then
+                sleep 5
+                kill $pid 2>/dev/null || true
+                wait $pid 2>/dev/null || true
+                return 0
+              fi
+              if ! kill -0 $pid 2>/dev/null; then
+                echo "app exited early:"
+                tail -80 app-boot.log
+                return 1
+              fi
+              sleep 2
+            done
+            echo "app did not start in time:"
+            tail -80 app-boot.log
+            kill $pid 2>/dev/null || true
+            return 1
+          }
+          boot_once || exit 1
+          boot_once || exit 1
+          echo "dev data seeded"
+      - name: Maven test
+        working-directory: server
+        run: mvn -B test
 
   secret-scan:
     name: Secret scan
