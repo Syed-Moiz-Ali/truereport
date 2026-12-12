@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual golden regeneration (see the golden-regen job below);
+  # the push/pull_request jobs above are unaffected.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -162,3 +165,48 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Manual only (Actions tab -> CI -> Run workflow). Regenerates every
+  # app's shots goldens on windows-latest — the platform goldens are
+  # rendered on — and uploads the changed PNGs as artifacts for review.
+  # It never commits or pushes; a human reviews the artifact and lands
+  # the change deliberately. See "Golden rendering platform" in each
+  # app's HANDOVER/HANDOFF.
+  golden-regen:
+    name: Regenerate goldens (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Flutter 3.47.9
+        shell: pwsh
+        run: |
+          $url = 'https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.47.9-stable.zip'
+          Invoke-WebRequest -Uri $url -OutFile 'D:\flutter.zip'
+          Expand-Archive -Path 'D:\flutter.zip' -DestinationPath 'D:\' -Force
+          "D:\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $env:PATH = "D:\flutter\bin;$env:PATH"
+          flutter config --no-analytics
+          flutter precache --windows
+      - name: Resolve workspace
+        working-directory: client
+        run: flutter pub get
+      - name: Regenerate shots goldens (all apps)
+        shell: bash
+        run: |
+          set -e
+          for app in technician_app workshop_admin_app platform_admin_app; do
+            (cd client/apps/$app && flutter test --update-goldens $(find test -name '*_shots_test.dart' | sort))
+          done
+          mkdir -p regen-out
+          git status --porcelain | sed -n 's/^...\(.*\.png\)$/\1/p' | while read -r f; do
+            mkdir -p "regen-out/$(dirname "$f")"
+            cp "$f" "regen-out/$f"
+            echo "changed: $f"
+          done
+      - name: Upload regenerated goldens
+        uses: actions/upload-artifact@v4
+        with:
+          name: goldens-regen-${{ github.run_number }}
+          path: regen-out
+          if-no-files-found: warn

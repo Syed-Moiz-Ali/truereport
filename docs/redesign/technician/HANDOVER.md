@@ -144,6 +144,17 @@ produces **zero diffs** on re-run (reproducibility check, run at
 T8). Delete any `test/**/failures/` directories a failing run
 leaves behind — they are gitignored and never committed.
 
+**Golden rendering platform.** These goldens are rendered on Windows at
+DPR 1.0 with real fonts; CI renders and compares them on `windows-latest`
+(Flutter 3.47.9). macOS/Linux contributors will see pixel diffs that are
+not regressions — font rasterization and text layout differ by OS (and
+`toLocal()` clock labels are timezone-sensitive, so fixtures must never
+depend on the machine timezone). Regenerate goldens via the manual CI
+workflow (`Regenerate goldens` job, `workflow_dispatch` in
+`.github/workflows/ci.yml`, which uploads changed PNGs as artifacts and
+never commits), never locally on another OS, and never accept a diff you
+did not inspect.
+
 ## 6. Known gaps (deliberate, tracked)
 
 - **No vehicle photo field is served for list tiles.** Bay/job
