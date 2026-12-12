@@ -83,3 +83,25 @@ Gate green. Proceeded to: CI-gap commit (all-three-apps suites,
 `pre-ui-rebuild-merge` → `--no-ff` merge → post-merge re-verify →
 push + CI watch. Post-merge verification numbers are appended by
 the merge report; the gate doc above stands as the pre-merge record.
+
+## Post-merge verification (merged `main` @ `4032c067`)
+
+Merge was clean (`ort`, no conflicts; the only hiccup was a
+Windows-locked readonly file during the branch switch, resolved
+before merging — no content impact). Re-run on merged `main`:
+
+| Check | Result |
+| --- | --- |
+| A2 `npm run gate` | PASS — ratchet green, 0 new |
+| A4 `flutter analyze --fatal-infos` | PASS — no issues |
+| A5 technician | **447/447** |
+| A5 workshop | **281/281** |
+| A5 platform | **351/351** |
+| A7 server `mvn -B test` | **129 run, 0 failures, 4 skipped — BUILD SUCCESS** |
+| A8 bundles | PASS — 16/16 i18n JSON files parse |
+
+A6 golden reproducibility was proven pre-merge on the identical
+tree (plain suite runs above also compare against committed
+goldens); CI now enforces `--update-goldens` + clean diff on
+every push. Release notes: `2026-12-ui-rebuild.md`; rollback:
+`2026-12-rollback.md`.
