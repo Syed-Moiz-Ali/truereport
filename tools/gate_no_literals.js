@@ -255,7 +255,19 @@ for (const root of scanRoots) {
   }
 }
 
-if (hits.length === 0) {
+if (process.argv.includes('--json')) {
+  console.log(
+    JSON.stringify(
+      hits.map((hit) => ({
+        gate: 'literals',
+        file: hit.file,
+        line: hit.line,
+        text: hit.text,
+      })),
+    ),
+  );
+  process.exitCode = 0;
+} else if (hits.length === 0) {
   process.exitCode = 0;
 } else {
   for (const hit of hits) {

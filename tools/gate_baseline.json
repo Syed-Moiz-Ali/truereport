@@ -1,0 +1,246 @@
+{
+  "_comment": "Shrink-only gate baseline (RELEASE.1). Key = gate + file + sha256(normalized text)[0:16]; line numbers excluded. Regenerate ONLY by deliberately accepting current findings: node tools/gate_all.js --update-baseline. Fixing a finding shrinks this file; never add entries to silence new debt.",
+  "version": 1,
+  "findings": [
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/platform_admin_app/lib/src/features/master_library/item_evidence_section.dart",
+      "hash": "161f274caa410a4c",
+      "key": "code-arrays|client/apps/platform_admin_app/lib/src/features/master_library/item_evidence_section.dart|161f274caa410a4c"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/platform_admin_app/lib/src/features/master_library/item_fields_section.dart",
+      "hash": "19361cab78c9e7fd",
+      "key": "code-arrays|client/apps/platform_admin_app/lib/src/features/master_library/item_fields_section.dart|19361cab78c9e7fd"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/platform_admin_app/lib/src/features/master_library/item_fields_section.dart",
+      "hash": "7b3f07fc7f181979",
+      "key": "code-arrays|client/apps/platform_admin_app/lib/src/features/master_library/item_fields_section.dart|7b3f07fc7f181979"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/technician_app/lib/src/features/inspection/finding_note.dart",
+      "hash": "0691278bebc1f277",
+      "key": "code-arrays|client/apps/technician_app/lib/src/features/inspection/finding_note.dart|0691278bebc1f277"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/technician_app/lib/src/features/inspection/finding_note.dart",
+      "hash": "8e97ea1c3cdcb176",
+      "key": "code-arrays|client/apps/technician_app/lib/src/features/inspection/finding_note.dart|8e97ea1c3cdcb176"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/technician_app/lib/src/features/inspection/finding_note.dart",
+      "hash": "b2033d85ae82b84e",
+      "key": "code-arrays|client/apps/technician_app/lib/src/features/inspection/finding_note.dart|b2033d85ae82b84e"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_sheet_body.dart",
+      "hash": "a14907294a236011",
+      "key": "code-arrays|client/apps/technician_app/lib/src/features/inspection/item_sheet_body.dart|a14907294a236011"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/workshop_admin_app/lib/src/features/jobs/record/job_record_page.dart",
+      "hash": "a0b5a8830e7096ce",
+      "key": "code-arrays|client/apps/workshop_admin_app/lib/src/features/jobs/record/job_record_page.dart|a0b5a8830e7096ce"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/workshop_admin_app/lib/src/features/jobs/record/job_record_page.dart",
+      "hash": "eea060d6448ba8fb",
+      "key": "code-arrays|client/apps/workshop_admin_app/lib/src/features/jobs/record/job_record_page.dart|eea060d6448ba8fb"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/apps/workshop_admin_app/lib/src/features/jobs/review/job_review_page.dart",
+      "hash": "1e396fce2a8ec69f",
+      "key": "code-arrays|client/apps/workshop_admin_app/lib/src/features/jobs/review/job_review_page.dart|1e396fce2a8ec69f"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/packages/domain/lib/src/template_contracts.dart",
+      "hash": "3d1959acdd0c85fd",
+      "key": "code-arrays|client/packages/domain/lib/src/template_contracts.dart|3d1959acdd0c85fd"
+    },
+    {
+      "gate": "code-arrays",
+      "file": "client/packages/domain/lib/src/template_contracts.dart",
+      "hash": "a03f9c35b8f5f0f7",
+      "key": "code-arrays|client/packages/domain/lib/src/template_contracts.dart|a03f9c35b8f5f0f7"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/platform_admin_app/lib/src/components/shell/platform_identity_strip.dart",
+      "hash": "854f7b248f9dad31",
+      "key": "literals|client/apps/platform_admin_app/lib/src/components/shell/platform_identity_strip.dart|854f7b248f9dad31"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/platform_admin_app/lib/src/features/master_library/item_edit_page.dart",
+      "hash": "940bc4f1f9cd99dc",
+      "key": "literals|client/apps/platform_admin_app/lib/src/features/master_library/item_edit_page.dart|940bc4f1f9cd99dc"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/platform_admin_app/lib/src/features/master_library/item_parameter_pickers.dart",
+      "hash": "3c4e145cb14d18d5",
+      "key": "literals|client/apps/platform_admin_app/lib/src/features/master_library/item_parameter_pickers.dart|3c4e145cb14d18d5"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/platform_admin_app/lib/src/features/master_library/item_parameter_pickers.dart",
+      "hash": "ff0214e9b17eca01",
+      "key": "literals|client/apps/platform_admin_app/lib/src/features/master_library/item_parameter_pickers.dart|ff0214e9b17eca01"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/technician_app/lib/src/features/inspection/finding_note.dart",
+      "hash": "0e6b5077e77ddd98",
+      "key": "literals|client/apps/technician_app/lib/src/features/inspection/finding_note.dart|0e6b5077e77ddd98"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/technician_app/lib/src/features/inspection/finding_note.dart",
+      "hash": "7efaf83a1b51655d",
+      "key": "literals|client/apps/technician_app/lib/src/features/inspection/finding_note.dart|7efaf83a1b51655d"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/technician_app/lib/src/features/inspection/finding_note.dart",
+      "hash": "8a1ee6f9c8567793",
+      "key": "literals|client/apps/technician_app/lib/src/features/inspection/finding_note.dart|8a1ee6f9c8567793"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/workshop_admin_app/lib/src/admin_api.dart",
+      "hash": "885c35d0bf5c7f33",
+      "key": "literals|client/apps/workshop_admin_app/lib/src/admin_api.dart|885c35d0bf5c7f33"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/workshop_admin_app/lib/src/report_pdf_saver_stub.dart",
+      "hash": "e2bf418bdb548efa",
+      "key": "literals|client/apps/workshop_admin_app/lib/src/report_pdf_saver_stub.dart|e2bf418bdb548efa"
+    },
+    {
+      "gate": "literals",
+      "file": "client/apps/workshop_admin_app/lib/src/report_pdf_saver_web.dart",
+      "hash": "866699b0fbac4712",
+      "key": "literals|client/apps/workshop_admin_app/lib/src/report_pdf_saver_web.dart|866699b0fbac4712"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "081b3af2fcbbce16",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|081b3af2fcbbce16"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "1156987aa2dccabf",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|1156987aa2dccabf"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "3619f92aac0ea6e8",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|3619f92aac0ea6e8"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "3b563a809d91d57e",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|3b563a809d91d57e"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "4a56c940dc2cedc6",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|4a56c940dc2cedc6"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "a0ab4fc3fd26037b",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|a0ab4fc3fd26037b"
+    },
+    {
+      "gate": "literals",
+      "file": "client/packages/api_client/lib/src/api_client.dart",
+      "hash": "d1b80451f5353149",
+      "key": "literals|client/packages/api_client/lib/src/api_client.dart|d1b80451f5353149"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_measurement_section.dart",
+      "hash": "a17a141f0ef4a881",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/inspection/item_measurement_section.dart|a17a141f0ef4a881"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_measurement_section.dart",
+      "hash": "a94c9414ba72e7da",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/inspection/item_measurement_section.dart|a94c9414ba72e7da"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_measurement_section.dart",
+      "hash": "d1249a0cf525d62b",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/inspection/item_measurement_section.dart|d1249a0cf525d62b"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_readonly_section.dart",
+      "hash": "a17a141f0ef4a881",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/inspection/item_readonly_section.dart|a17a141f0ef4a881"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_readonly_section.dart",
+      "hash": "a94c9414ba72e7da",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/inspection/item_readonly_section.dart|a94c9414ba72e7da"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/inspection/item_readonly_section.dart",
+      "hash": "d1249a0cf525d62b",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/inspection/item_readonly_section.dart|d1249a0cf525d62b"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/jobs/bay_view_data.dart",
+      "hash": "0f44260481026c3a",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/jobs/bay_view_data.dart|0f44260481026c3a"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/jobs/bay_view_data.dart",
+      "hash": "89b960f8fd7c563a",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/jobs/bay_view_data.dart|89b960f8fd7c563a"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/sync/sync_format.dart",
+      "hash": "17a4b3376057cc34",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/sync/sync_format.dart|17a4b3376057cc34"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/sync/sync_format.dart",
+      "hash": "419840234d7f24b2",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/sync/sync_format.dart|419840234d7f24b2"
+    },
+    {
+      "gate": "status-switch",
+      "file": "client/apps/technician_app/lib/src/features/sync/sync_format.dart",
+      "hash": "d88f51e033c9dbbc",
+      "key": "status-switch|client/apps/technician_app/lib/src/features/sync/sync_format.dart|d88f51e033c9dbbc"
+    }
+  ]
+}

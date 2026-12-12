@@ -125,7 +125,19 @@ for (const root of scanRoots) {
   }
 }
 
-if (hits.length === 0) {
+if (process.argv.includes('--json')) {
+  console.log(
+    JSON.stringify(
+      hits.map((hit) => ({
+        gate: 'status-switch',
+        file: hit.file,
+        line: hit.line,
+        text: `case '${hit.code}' -> ${hit.kind}`,
+      })),
+    ),
+  );
+  process.exitCode = 0;
+} else if (hits.length === 0) {
   process.exitCode = 0;
 } else {
   for (const hit of hits) {
