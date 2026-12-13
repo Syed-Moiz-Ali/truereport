@@ -6,7 +6,7 @@ Preconditions attempt (2026-12-13):
 
 ```
 mysql.exe --host=127.0.0.1 --user=root -e "SELECT 1"        -> ERROR 1045 (28000) Access denied for user 'root'@'localhost' (using password: NO)
-mysql.exe --host=127.0.0.1 --user=root --password=root123 -e "SELECT 1"
+mysql.exe --host=127.0.0.1 --user=root --password=<redacted> -e "SELECT 1"
                                                             -> ERROR 1045 (28000) Access denied ... (using password: YES)
 CREATE SCHEMA truereport_audit2_tmp  (as truereport app user, via pymysql)
                                                             -> ERROR 1044 (42000) Access denied for user 'truereport'@'localhost' to database 'truereport_audit2_tmp'

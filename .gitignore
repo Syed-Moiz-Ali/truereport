@@ -91,3 +91,4 @@ client/**/test/**/failures/
 tools/qa/.tokens.json
 
 __pycache__/
+*.pyc
