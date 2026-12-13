@@ -430,8 +430,57 @@ class MasterContentCoverageTest {
                 plat, null));
     }
 
+    // Fresh CI databases seed only 'en' as LIVE; the translation gates
+    // behave differently with es/fr/ar LIVE. Pin them for this class and
+    // restore the prior state afterwards so local and CI runs agree.
+    private final java.util.Map<String, String> priorLanguageState = new java.util.LinkedHashMap<>();
+    private final java.util.Set<String> absentLanguages = new java.util.HashSet<>();
+
+    @org.junit.jupiter.api.BeforeEach
+    void ensureLiveLanguages() {
+        for (String code : List.of("es", "fr", "ar")) {
+            var rows = jdbc.queryForList(
+                    "SELECT status, active FROM platform_languages WHERE code = ?", code);
+            if (rows.isEmpty()) {
+                absentLanguages.add(code);
+                jdbc.update("""
+                        INSERT INTO platform_languages
+                            (code, name_en, name_ar, native_name, direction, active,
+                             is_default, sort_order, status, created_at, updated_at, version)
+                        VALUES (?, ?, ?, ?, 'ltr', TRUE, FALSE, 1, 'LIVE',
+                                UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                        """, code, code, code, code);
+            } else {
+                priorLanguageState.put(code,
+                        rows.get(0).get("status") + ":" + rows.get(0).get("active"));
+                jdbc.update("UPDATE platform_languages SET status = 'LIVE', active = TRUE "
+                        + "WHERE code = ?", code);
+            }
+        }
+    }
+
+    private void restoreLanguages() {
+        for (String code : absentLanguages) {
+            try {
+                jdbc.update("DELETE FROM platform_languages WHERE code = ?", code);
+            } catch (RuntimeException ignored) {
+            }
+        }
+        absentLanguages.clear();
+        priorLanguageState.forEach((code, state) -> {
+            String[] parts = state.split(":");
+            try {
+                jdbc.update("UPDATE platform_languages SET status = ?, active = ? WHERE code = ?",
+                        parts[0], Boolean.parseBoolean(parts[1].toString()), code);
+            } catch (RuntimeException ignored) {
+            }
+        });
+        priorLanguageState.clear();
+    }
+
     @AfterEach
     void cleanup() {
+        restoreLanguages();
         try {
             jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
             try {

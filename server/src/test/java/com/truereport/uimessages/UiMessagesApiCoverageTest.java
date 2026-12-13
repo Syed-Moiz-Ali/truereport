@@ -10,6 +10,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
@@ -45,6 +46,8 @@ class UiMessagesApiCoverageTest {
     private ObjectMapper objectMapper;
     @Autowired
     private UiMessageService uiMessageService;
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @LocalServerPort
     private int port;
@@ -92,6 +95,54 @@ class UiMessagesApiCoverageTest {
             codes.add(language.path("code").asText());
         }
         return codes;
+    }
+
+    // Fresh CI databases seed only 'en' as LIVE; the manifest lists LIVE
+    // languages from the DB. Pin es/fr/ar LIVE for this class and restore.
+    private final java.util.Map<String, String> priorLanguageState = new java.util.LinkedHashMap<>();
+    private final java.util.Set<String> absentLanguages = new java.util.HashSet<>();
+
+    @org.junit.jupiter.api.BeforeEach
+    void ensureLiveLanguages() {
+        for (String code : List.of("es", "fr", "ar")) {
+            var rows = jdbc.queryForList(
+                    "SELECT status, active FROM platform_languages WHERE code = ?", code);
+            if (rows.isEmpty()) {
+                absentLanguages.add(code);
+                jdbc.update("""
+                        INSERT INTO platform_languages
+                            (code, name_en, name_ar, native_name, direction, active,
+                             is_default, sort_order, status, created_at, updated_at, version)
+                        VALUES (?, ?, ?, ?, 'ltr', TRUE, FALSE, 1, 'LIVE',
+                                UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                        """, code, code, code, code);
+            } else {
+                priorLanguageState.put(code,
+                        rows.get(0).get("status") + ":" + rows.get(0).get("active"));
+                jdbc.update("UPDATE platform_languages SET status = 'LIVE', active = TRUE "
+                        + "WHERE code = ?", code);
+            }
+        }
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void restoreLanguages() {
+        for (String code : absentLanguages) {
+            try {
+                jdbc.update("DELETE FROM platform_languages WHERE code = ?", code);
+            } catch (RuntimeException ignored) {
+            }
+        }
+        absentLanguages.clear();
+        priorLanguageState.forEach((code, state) -> {
+            String[] parts = state.split(":");
+            try {
+                jdbc.update("UPDATE platform_languages SET status = ?, active = ? WHERE code = ?",
+                        parts[0], Boolean.parseBoolean(parts[1].toString()), code);
+            } catch (RuntimeException ignored) {
+            }
+        });
+        priorLanguageState.clear();
     }
 
     @Test

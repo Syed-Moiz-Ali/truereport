@@ -182,6 +182,8 @@ class PlatformReadModelsCoverageTest {
     @Test
     void dashboardWindowsAggregatesAndSeededQuality() {
         String plat = tokenOf("platform@truereport.test");
+        // Fresh CI databases may have no platform_jobs rows at all yet.
+        seedScoredJob();
 
         JsonNode dash = json("GET", "/api/v1/platform/dashboard", plat, null);
         assertEquals(14, dash.path("days").asInt());
@@ -199,8 +201,7 @@ class PlatformReadModelsCoverageTest {
         assertEquals(90, clampedHigh.path("days").asInt());
         assertEquals(90, clampedHigh.path("trend").size());
 
-        // Seeded scored job drives turnaround + quality + template usage.
-        seedScoredJob();
+        // Seeded scored job (above) drives turnaround + quality + template usage.
         seedAuditRows();
         JsonNode seeded = json("GET", "/api/v1/platform/dashboard?days=7", plat, null);
         assertTrue(seeded.path("quality").path("scoredJobs").asInt() >= 1,

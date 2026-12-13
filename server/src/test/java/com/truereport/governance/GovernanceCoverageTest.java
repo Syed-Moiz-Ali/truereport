@@ -126,7 +126,9 @@ class GovernanceCoverageTest {
         String categoryId = jdbc.queryForObject(
                 "SELECT CAST(id AS CHAR) FROM platform_categories LIMIT 1", String.class);
         String itemVersionId = jdbc.queryForObject(
-                "SELECT CAST(id AS CHAR) FROM platform_items LIMIT 1", String.class);
+                "SELECT CAST(i.id AS CHAR) FROM platform_items i "
+                        + "JOIN platform_categories c ON c.id = i.category_id "
+                        + "ORDER BY i.created_at ASC LIMIT 1", String.class);
         String templateId = jdbc.queryForObject(
                 "SELECT id FROM platform_templates LIMIT 1", String.class);
 
