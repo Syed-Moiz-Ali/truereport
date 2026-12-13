@@ -164,7 +164,7 @@ jobs:
           export JWT_SECRET="$(openssl rand -base64 48)"
           export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
           export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
-          mvn -B -Pmutation test-compile pitest:mutation
+          mvn -B -Pmutation test-compile pitest:mutationCoverage
       - name: Upload PIT report
         if: always()
         uses: actions/upload-artifact@v4

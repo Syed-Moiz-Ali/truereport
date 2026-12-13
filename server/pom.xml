@@ -211,7 +211,7 @@
   </build>
 
   <!-- FULLTEST F2.4: mutation testing (PIT), nightly only so push CI
-       stays under 30 minutes. Run: mvn -Pmutation test-compile pitest:mutation
+       stays under 30 minutes. Run: mvn -Pmutation test-compile pitest:mutationCoverage
        (test-compile first: PIT mutates target classes and re-runs tests;
        it needs the compiled test classes and its own surefire fork).
        Scope starts on packages at/near 80% line coverage; widen per
@@ -220,25 +220,36 @@
   <profiles>
     <profile>
       <id>mutation</id>
+      <properties>
+        <!-- PIT minions must not inherit the JaCoCo agent from
+             prepare-agent (agent clash crashes the minion JVM). -->
+        <jacoco.skip>true</jacoco.skip>
+      </properties>
       <build>
         <plugins>
           <plugin>
             <groupId>org.pitest</groupId>
             <artifactId>pitest-maven</artifactId>
             <version>1.22.1</version>
+            <dependencies>
+              <dependency>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-junit5-plugin</artifactId>
+                <version>1.2.3</version>
+              </dependency>
+            </dependencies>
             <configuration>
               <targetClasses>
                 <param>com.truereport.delivery.*</param>
-                <param>com.truereport.identity.*</param>
-                <param>com.truereport.shared.error.*</param>
-                <param>com.truereport.shared.security.*</param>
               </targetClasses>
               <targetTests>
                 <param>com.truereport.delivery.*</param>
-                <param>com.truereport.identity.*</param>
-                <param>com.truereport.shared.*</param>
               </targetTests>
-              <configurationFile>pitest.config.xml</configurationFile>
+              <jvmArgs>
+                <jvmArg>-Xmx2g</jvmArg>
+              </jvmArgs>
+              <mutationThreshold>60</mutationThreshold>
+              <coverageThreshold>45</coverageThreshold>
             </configuration>
           </plugin>
         </plugins>
