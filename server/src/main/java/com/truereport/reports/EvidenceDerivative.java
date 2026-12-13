@@ -48,6 +48,12 @@ public class EvidenceDerivative extends BaseEntity {
     @Column(name = "height")
     private Integer height;
 
+    // V7 made exif_stripped NOT NULL; derivatives are re-encoded JPEGs, so
+    // EXIF is stripped by construction. The column was missing from this
+    // entity, which made every derivative insert fail constraint checks.
+    @Column(name = "exif_stripped", nullable = false)
+    private boolean exifStripped = true;
+
     protected EvidenceDerivative() {
     }
 
@@ -124,5 +130,9 @@ public class EvidenceDerivative extends BaseEntity {
 
     public Integer getHeight() {
         return height;
+    }
+
+    public boolean isExifStripped() {
+        return exifStripped;
     }
 }
