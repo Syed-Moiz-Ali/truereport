@@ -78,20 +78,22 @@ public class LanguageRepository {
     }
 
     public int insert(String code, String nativeName, String direction, int sortOrder) {
+        // FIX.1/A2-NEW-03: new languages start in SETUP (inactive), never LIVE.
+        // Go-live runs the readiness gate in LocalizationService.goLive.
         return jdbc.update("""
                 INSERT INTO platform_languages
                     (code, native_name, direction, active, is_default, sort_order,
                      status, created_at, updated_at, version)
-                VALUES (?, ?, ?, TRUE, FALSE, ?, 'LIVE',
+                VALUES (?, ?, ?, FALSE, FALSE, ?, 'SETUP',
                         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, code, nativeName, direction, sortOrder);
     }
 
-    /** Reactivates a retired row in place, preserving every translation row. */
+    /** Reactivates a retired row into SETUP in place, preserving every translation row. */
     public int reactivate(String code, String nativeName, String direction, int sortOrder) {
         return jdbc.update("""
                 UPDATE platform_languages
-                SET native_name = ?, direction = ?, active = TRUE, status = 'LIVE',
+                SET native_name = ?, direction = ?, active = FALSE, status = 'SETUP',
                     sort_order = ?, updated_at = CURRENT_TIMESTAMP, version = version + 1
                 WHERE code = ?
                 """, nativeName, direction, sortOrder, code);

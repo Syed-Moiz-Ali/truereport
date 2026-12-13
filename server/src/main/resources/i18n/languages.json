@@ -16,11 +16,6 @@
     "nativeName" : "Français",
     "direction" : "ltr"
   }, {
-    "code" : "de",
-    "name" : "German",
-    "nativeName" : "Deutsch",
-    "direction" : "ltr"
-  }, {
     "code" : "ar",
     "name" : "Arabic",
     "nativeName" : "العربية",

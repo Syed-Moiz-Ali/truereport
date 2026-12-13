@@ -74,9 +74,13 @@ public class LocalizationService {
     }
 
     /**
-     * Creates a LIVE language or reactivates a retired row with the supplied
-     * metadata. The code is registered in the runtime catalog immediately, so
-     * content units/authoring accept it without a restart.
+     * Creates a language in SETUP (or reactivates a retired row into SETUP)
+     * with the supplied metadata. The code is registered in the runtime
+     * catalog immediately so content authoring accepts it, but it is NOT
+     * offered in live pickers and NOT written to the UI registry until
+     * {@link #goLive(String)} passes the readiness gate (FIX.1/A2-NEW-03:
+     * previously every created language went straight to LIVE, which is how
+     * German shipped LIVE with ~99.8% English-identical bundles).
      */
     @Transactional
     public LanguageCreationResult createLanguage(String code, String nativeName,
@@ -112,12 +116,9 @@ public class LocalizationService {
             languages.reactivate(target, resolvedName, resolvedDirection, sortOrder);
         }
         languageCatalog.register(target);
-        // The manifest, the language switcher and the per-app catalogs all read
-        // languages.json, so a new language must be written there too.
-        String englishName = knownLanguages.find(target)
-                .map(WellKnownLanguages.KnownLanguage::name)
-                .orElse(resolvedName);
-        registryWriter.register(target, englishName, resolvedName, resolvedDirection);
+        // Deliberately NOT written to the UI registry (languages.json) here:
+        // SETUP languages must stay out of the live pickers/manifest until
+        // goLive() passes the readiness gate and registers them there.
         return new LanguageCreationResult(
                 languages.find(target).orElseThrow(ApiException::notFound), existing == null);
     }
