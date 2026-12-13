@@ -931,7 +931,10 @@ public class TechnicianInspectionService {
                         List.of(issue("posterBase64", "BASE64_INVALID",
                                 "error.technician.evidenceInvalid")));
             }
-            posterKey = "platform-evidence/" + jobId + "/" + evidenceId + "/poster";
+            // Sibling of the evidence file, not a child: the evidence object
+            // itself lives at platform-evidence/{job}/{evidence}, so nesting
+            // the poster beneath it collides with that file on local storage.
+            posterKey = "platform-evidence/" + jobId + "/" + evidenceId + "-poster.png";
             storage.put(posterKey, poster, "image/png");
             store.insertDerivative(evidenceId, "POSTER", posterKey, "image/png",
                     poster.length, sha256(poster));
