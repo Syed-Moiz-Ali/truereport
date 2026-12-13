@@ -367,3 +367,11 @@ Priority: P0 = before release, P1 = next sprint, P2 = backlog. Effort S/M/L.
 - **Today:** UI dialog hides code generation (dash placeholder) and lands new types in DRAFT with no next-step guidance (OBS-12); API-direct requires explicit code (A2-NEW-02).
 - **Improvement:** Live slug preview under Label; server slugifies when code omitted; success toast offers “Activate now”.
 - **Enterprise look/use:** Stripe-style creation: name → code preview → save → “Draft created · Activate to include in new reports [Activate]”.
+
+### FIX.1 outcomes (2026-12-13)
+- **IMP-35 (secrets): DONE** — rotated to gitignored `server/.env.local`, fail-loud loaders, key-ring decrypt; commits `1956a20d`. Residual: old values in git history (revoked/dead; filter-repo needs approval), CI ephemeral service creds + TestCredentials seed password remain by design.
+- **IMP-41 (clean-install CI): PARTIAL** — still boot-twice in CI (no dedicated flyway-migrate job added); local replay unblocked for root-capable environments (`admin` root exists locally but was already in tracked scripts pre-FIX.1 — moved to env file; scratch-DB replay now possible for an operator with root, not re-run in FIX.1).
+- **IMP-14 (backfill composer): PARTIAL** — empty-scope 400 guard done (`d25bbf9f`); per-item/per-entity generate endpoint still missing (GAP-A3 open).
+- **IMP-01 (deactivate consequences): DONE** — reason required + audit + disabled sign-in 403 + existing-token 401 (`eaf6ebec`). Consequence-count sheet in UI still future work.
+- **IMP-43 (i18n go-live gate): DONE (gate half)** — DE demoted to SETUP (V159 `0a5cb1bd`), create→SETUP, go-live readiness-gated. Translating DE to actually pass the gate remains content work.
+- Also closed: **A2-NEW-01** lost update (`d8fa5165`, insert-at-version-1 + unique-constraint conflict recording) — beyond the original IMP list, see audit2/CONCURRENCY.md.

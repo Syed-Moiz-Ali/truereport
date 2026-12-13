@@ -1,5 +1,18 @@
 # FINDINGS — AUDIT.2 new defects only (S0–S3)
 
+## FIX.1 status (2026-12-13)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| A-FF-10 secrets | **FIXED** | `1956a20d` | FIX1-VERIFY.md V-SECRETS-*; git grep old JWT/ENC/DB literals = 0 (CI ephemeral service creds excepted, documented) |
+| A2-NEW-01 lost update | **FIXED** | `d8fa5165` | TechnicianAssessmentCreateRaceTest + TechnicianConflictResolveTest; V-RACE-01 |
+| A-FF-03 backfill mass-enqueue | **FIXED** (empty-scope guard; per-item generate remains GAP-A3) | `d25bbf9f` | ContentBackfillGuardTest; V-BACKFILL-01/02 |
+| A-FF-05 deactivate reason | **FIXED** | `eaf6ebec` | WorkshopDisabledAccessTest; V-DEACT-01/02 |
+| D-FF-01 disabled sign-in | **FIXED** | `eaf6ebec` | V-DEACT-03 (existing token 401) / V-DEACT-04 (sign-in 403 WORKSHOP_DISABLED) |
+| A2-NEW-03 German LIVE | **FIXED** (demoted + gate; translation completion remains content work) | `0a5cb1bd` | LanguageGoLiveGateTest; V-DE-01/02/03 |
+
+Remaining open (FIX.2 candidates): D-FF-02 second platform admin, A-FF-02 OpenAPI error docs, D-FF-11 offline drain (conflict machinery now works post-first-update; offline queue drain itself untouched), GAP-U3 error/retry surfaces, guide-images 500 envelope (A-FF-04).
+
 Known AUDIT.1/FULLFLOW defects are tracked in GAPS.md (OPEN/FIXED), not re-reported. Evidence in evidence/audit2/.
 
 ### A2-NEW-01 [S2] concurrency — create-vs-create lost update on first assessment save

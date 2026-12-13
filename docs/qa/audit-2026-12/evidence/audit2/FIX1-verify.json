@@ -1,0 +1,100 @@
+[
+  {
+    "id": "V-SECRETS-01",
+    "desc": "backend boots on rotated secrets; PII decrypts",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "camry customerName present=True"
+  },
+  {
+    "id": "V-SECRETS-02",
+    "desc": "legacy public-link token decrypts via ring (old-key row)",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "status=ACTIVE urlPresent=True"
+  },
+  {
+    "id": "V-SECRETS-03",
+    "desc": "legacy public page renders after rotation",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "redacted url not stored"
+  },
+  {
+    "id": "V-BACKFILL-01",
+    "desc": "empty backfill {} rejected",
+    "status": 400,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"The value is invalid.\", \"instance\": \"/api/v1/platform/i18n/content/backfill\", \"status\": 400, \"title\": \"Bad Request\", \"type\": \"https://truereport.example/problems/backfill_scope_required\", \"code\": \"BACKFILL_SC"
+  },
+  {
+    "id": "V-BACKFILL-02",
+    "desc": "scoped dry-run returns projection",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "{\"enqueued\": 4, \"skipped\": 107, \"languages\": [\"es\"], \"entityTypes\": [\"ITEM\"]}"
+  },
+  {
+    "id": "V-DEACT-01",
+    "desc": "deactivate {} rejected 400 + unchanged",
+    "status": 400,
+    "verdict": "PASS",
+    "note": "DB=[{'status': 'ACTIVE'}]"
+  },
+  {
+    "id": "V-DEACT-02",
+    "desc": "deactivate with reason + audit row",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "DB=[{'status': 'DISABLED'}] audit=[{'n': 1}]"
+  },
+  {
+    "id": "V-DEACT-03",
+    "desc": "existing token after deactivate -> 401",
+    "status": 401,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"Authentication is required.\", \"instance\": \"/api/v1/workshop/jobs\", \"status\": 401, \"title\": \"Unauthorized\", \"type\": \"https://true"
+  },
+  {
+    "id": "V-DEACT-04",
+    "desc": "fresh sign-in disabled workshop -> 403 WORKSHOP_DISABLED",
+    "status": 403,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"Your workshop has been disabled. Contact platform support.\", \"instance\": \"/api/v1/auth/login\", \"status\": 403, \"title\": \"Forbidden\", \"type\": \"https://truereport.example/problems/workshop_di"
+  },
+  {
+    "id": "V-DEACT-05",
+    "desc": "reactivate restores sign-in",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "{\"id\": \"01a26d51-272c-73d7-9b55-2e933fd0cbc8\", \"name\": \"FVWS 58921703\", \"status\": \"ACTIVE\", \"contactEmail\": \"fvws.589217"
+  },
+  {
+    "id": "V-DE-01",
+    "desc": "live picker excludes de, includes ar/en",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "codes=['en', 'es', 'fr', 'ar']"
+  },
+  {
+    "id": "V-DE-02",
+    "desc": "DB de row SETUP/inactive",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "DB=[{'code': 'de', 'status': 'SETUP', 'active': 0}]"
+  },
+  {
+    "id": "V-DE-03",
+    "desc": "go-live de blocked by readiness gate",
+    "status": 409,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"Safety-critical translations must be reviewed before publishing\", \"instance\": \"/api/v1/platform/i18n/languages/de/go-live\", \"status\": 409, \"title\": \"Conflict\", \"type\": \"https://truereport."
+  },
+  {
+    "id": "V-RACE-01",
+    "desc": "unique constraint uq_platform_assessment_item present+unique",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "[{'INDEX_NAME': 'uq_platform_assessment_item', 'NON_UNIQUE': 0}, {'INDEX_NAME': 'uq_platform_assessment_item', 'NON_UNIQUE': 0}] (race behaviour pinned by TechnicianAssessmentCreateRaceTest)"
+  }
+]

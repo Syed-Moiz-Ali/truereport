@@ -10,13 +10,13 @@ PublicReportController (`/r/{token}`, `/pdf`, `/photo/*`, `/video/*`, `/vehicle-
 ### A-FF-02 [S2] api-docs — Zero error responses documented (all 252 ops declare only 200/204)
 Q1/Q2: declared non-2xx codes across all operations = {}. Clients cannot know 401/403/404/409/422 envelopes from the contract (also no per-op security; global bearerAuth only, permitAll endpoints indistinguishable). Evidence: evidence/Q1/flags.json, API-MATRIX.md. Fix: add shared error responses + per-op security. Effort M.
 
-### A-FF-03 [S2] translations — Empty-body backfill enqueues 11,551 jobs
+### A-FF-03 [S2] translations - Empty-body backfill enqueues 11,551 jobs — **FIXED in FIX.1 (`d25bbf9f`, empty scope → 400; see audit2/FIX1-VERIFY.md)**
 `POST /platform/i18n/content/backfill {}` (run 1) -> `{enqueued:11551, skipped:9197, languages:[es,fr,de,ar], entityTypes:[all]}`. Defaults are maximally broad; a malformed/empty request triggers mass job creation. Evidence: evidence/Q2/cases.jsonl (run1 superseded by rerun with SKIPPED guard). Fix: require explicit languages/entityTypes (400 on empty). Effort S.
 
 ### A-FF-04 [S2] error-envelope — guide-images malformed body returns 500 with non-standard envelope
 `POST /platform/master/guide-images {}` -> 500 `{timestamp,status,error,path}` (Spring default) while the rest of the API uses the RFC7807-style envelope `{type,title,status,detail,code,messageKey}`. Evidence: evidence/Q2/cases.jsonl malformed guide-images. Fix: validate + map to standard envelope. Effort S.
 
-### A-FF-05 [S2] workshops — Deactivate accepts empty reason
+### A-FF-05 [S2] workshops - Deactivate accepts empty reason — **FIXED in FIX.1 (`eaf6ebec`, reason required + disabled sign-in 403; see audit2/FIX1-VERIFY.md)**
 Driver malformed case `POST /platform/workshops/{WorkshopA}/deactivate {}` -> 200 DISABLED (then reactivated by paired case). Reason is optional in schema; UI collects a reason but API does not enforce. Same pattern risk on staff disable (reason optional). Evidence: evidence/Q2/cases.jsonl. Fix: require non-blank reason (min length) for deactivate/disable. Effort S.
 
 ### A-FF-06 [S3] consistency — Unknown-id handling differs by endpoint family
@@ -31,7 +31,7 @@ Visible at 1440 and 390 (evidence/Q3/platform_items_390.png). Fix: dedupe status
 ### A-FF-09 [S3] responsive — 390px clipping (range control, items tabs, workshop job chips)
 Dashboard range “30D” clipped to “3…”; Items tabs cut (“Inspection Te…”); workshop jobs status row clips “Approved”. Evidence: evidence/Q3/platform_dashboard_390.png, platform_items_390.png, workshop_jobs_390.png. Fix: horizontal scroll/wrap. Effort S.
 
-### A-FF-10 [S1] security hygiene — Live dev secrets committed in run-backend.ps1 (lines 4–8)
+### A-FF-10 [S1] security hygiene - Live dev secrets committed in run-backend.ps1 (lines 4-8) — **FIXED in FIX.1 (`1956a20d`, rotated to gitignored server/.env.local with key-ring decrypt; old values revoked, still in git history — filter-repo purge needs explicit approval; see audit2/FIX1-VERIFY.md)**
 DB password, JWT signing secret, app encryption key and seed password are plaintext assignments in a tracked file (values not reproduced here). Anyone with the repo can forge dev JWTs / decrypt dev data; risk if values are reused anywhere shared. Fix: move to untracked env file, rotate JWT/encryption keys. Effort S (rotate = M with redeploy).
 
 ### A-FF-11 [S3] performance/noise — i18n bundle fetched 5× per desktop page load

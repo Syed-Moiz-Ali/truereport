@@ -2,7 +2,7 @@
 
 Preconditions: tree resolved by REVERTING runtime-generated i18n mods (common/es, platform_admin/es, languages) to HEAD and deleting tools/qa/audit/__pycache__ (committing would have shipped degraded ES strings). Stack UP (8080/5000/8143/8144/8145/3306). Tokens: tools/qa/.tokens.json created + gitignored (.gitignore line added); drivers keep tokens in memory, never commit. AUDIT.1 EXECUTIVE/FINDINGS/API-MATRIX/IMPROVEMENTS re-read; known defects D-FF-01..13, D-C1, D-C2, D-A3, D-B3 carried as still-open unless re-verified fixed.
 
-RESUME HERE -> run complete. See EXECUTIVE.md (CERTIFIED WITH CAVEATS) / FINDINGS.md (A2-NEW-01..06) / OBSERVATIONS.md (OBS-01..60) / GAPS.md.
+RESUME HERE -> FIX.1 complete (5 commits + verify docs). Remaining opens are FIX.2 scope: D-FF-02 second admin, A-FF-02 OpenAPI errors, D-FF-11 offline drain, GAP-U3 retry surfaces.
 
 ## Log
 [2026-12-13] PRE PASS evidence/audit2/ "git status clean after revert+rm pycache; stack UP all ports; tokens gitignored (git check-ignore verified)"
@@ -14,3 +14,9 @@ RESUME HERE -> run complete. See EXECUTIVE.md (CERTIFIED WITH CAVEATS) / FINDING
 [2026-12-13] WAVE-E BLOCKED MIGRATION.md "Scratch schema denied: app user CREATE SCHEMA 1044, root empty/root123 1045, docker absent - exact commands/errors recorded. Mitigation: CI fresh-container boot-twice (92 migrations) + local Flyway validate 92/v158 + seed idempotency (created0/skipped66 local, find-or-create in seeders)"
 [2026-12-13] WAVE-F PASS OBSERVATIONS.md "OBS-01..46 screens + OBS-47..60 API groups, each with PASS/PARTIAL/BLOCKED + >=1 specific observation + suggestion + product view"
 [2026-12-13] WAVE-G PASS FINDINGS.md GAPS.md EXECUTIVE.md "New findings A2-NEW-01..06 only; GAPS merged OPEN (none fixed - tester-only); IMP-41..49 appended to AUDIT.1 IMPROVEMENTS (no renumber); EXECUTIVE CERTIFIED WITH CAVEATS"
+[2026-12-13] FIX1-1 PASS 1956a20d "A-FF-10 secrets rotated to gitignored server/.env.local (all launchers load+fail-loud); SecretCipher previous-key ring + PiiCipher identity-on-previous; DB pw rotated in MySQL (old rejected); test literals -> env placeholders; SecretCipherTest PASS; boot on new secrets: PII + legacy Camry link decrypt OK"
+[2026-12-13] FIX1-2 PASS d8fa5165 "A2-NEW-01: insertAssessment version 0->1 + DataIntegrityViolation -> recorded SYNC_CONFLICT 409; TechnicianAssessmentCreateRaceTest PASS (one 200/one 409/one DB row/winner preserved; stale sync conflict row); TechnicianConflictResolveTest expectations updated + PASS"
+[2026-12-13] FIX1-3 PASS d25bbf9f "A-FF-03: empty backfill scope -> 400 BACKFILL_SCOPE_REQUIRED; ContentBackfillGuardTest PASS; desk UI already explicit-scope+dry-run (no client change)"
+[2026-12-13] FIX1-4 PASS eaf6ebec "A-FF-05+D-FF-01: deactivate requires reason (400 REASON_REQUIRED, DB unchanged); resolveRole filters disabled workshops -> 403 WORKSHOP_DISABLED; existing tokens already 401 via CurrentUserService (pinned); WorkshopDisabledAccessTest PASS"
+[2026-12-13] FIX1-5 PASS 0a5cb1bd "A2-NEW-03: V159 de->SETUP + registry entry removed; createLanguage/reactivate -> SETUP unregistered; go-live readiness gate blocks de/he; LanguageGoLiveGateTest PASS"
+[2026-12-13] FIX1-VERIFY PASS audit2/FIX1-VERIFY.md "Stack relaunched on rotated secrets (health UP, apps 200); live re-runs V-SECRETS/V-BACKFILL/V-DEACT/V-DE all PASS with DB asserts; mvn -B test 142 run 0 failures; flutter 447/281/352 PASS; npm gate PASS 0. FINDINGS/IMPROVEMENTS statuses updated"
