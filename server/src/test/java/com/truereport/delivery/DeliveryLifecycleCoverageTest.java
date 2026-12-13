@@ -386,6 +386,12 @@ class DeliveryLifecycleCoverageTest {
         assertEquals("QUEUED", replayed.path("status").asText());
 
         fakeProvider.clear();
+        // Force due by 6h so the past instant survives TIMESTAMP read
+        // conversion on non-UTC dev boxes (CI runs UTC).
+        jdbc.update("UPDATE delivery_requests SET next_attempt_at = "
+                        + "DATE_SUB(UTC_TIMESTAMP(), INTERVAL 6 HOUR) "
+                        + "WHERE id = UNHEX(REPLACE(?, '-', ''))",
+                requestId);
         deliveryService.deliver(UUID.fromString(requestId));
         JsonNode afterSecond = json("GET", sendPath(jobId), wsA, null).get(0);
         assertEquals("SENT", afterSecond.path("status").asText(), afterSecond.toString());
