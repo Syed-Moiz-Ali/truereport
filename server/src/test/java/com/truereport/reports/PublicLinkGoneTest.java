@@ -103,14 +103,25 @@ class PublicLinkGoneTest {
         return jobs.latestReportVersion(job).orElseThrow().id();
     }
 
+    // Minimal renderable snapshot (CI fresh DBs have no seeded report versions).
+    private static final String MINIMAL_SNAPSHOT = """
+            {"reportNumber":"FX3-1","reportVersion":1,"language":"en",
+             "finalizedAt":"2026-01-01T00:00:00Z","publishedAt":"2026-01-01T00:00:00Z",
+             "vehicle":{"make":"Toyota","model":"Yaris","year":2022,"vinMasked":"****3456",
+                        "odometerValue":100,"odometerUnit":"KM","vehicleType":"CAR",
+                        "transmission":"AUTOMATIC","fuelType":"PETROL"},
+             "inspection":{"scope":"FULL","templateVersionNo":1,"dateTime":"2026-01-01T00:00:00Z"},
+             "workshop":{"name":"FX3 Workshop","branch":null},
+             "technician":{"displayName":"FX3 Technician"},
+             "coverage":{"total":0,"applicable":0,"completed":0,"notApplicable":0,
+                         "notChecked":0,"couldNotVerify":0},
+             "summary":{"findingsCount":0,"safetyCriticalCount":0,"passedCount":0,"coveragePercent":100.0},
+             "keyFindings":[],"categories":[],"notChecked":[],"limitations":[]}
+            """;
+
     @Test
     void unknownIs404RevokedAndExpiredAre410NewTokenRenders() {
-        String snapshot = jdbc.query(
-                "SELECT snapshot_json FROM platform_report_versions "
-                        + "WHERE snapshot_json IS NOT NULL ORDER BY created_at DESC LIMIT 1",
-                (rs, i) -> rs.getString(1)).stream().findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                        "seeded report snapshot required for this test"));
+        String snapshot = MINIMAL_SNAPSHOT;
         jobId = insertPublishedJob(snapshot);
         String versionId = latestReportVersionId(jobId);
 

@@ -181,6 +181,18 @@ class TranslationPublishAggregationTest {
         fieldId = fields.get(0).get("id").asText();
         assertNotNull(fieldId);
 
+        // Deterministic gate state on fresh DBs: es becomes an "extended"
+        // language (the gate only requires overlays for LIVE languages that
+        // already have reviewed rows somewhere). One REVIEWED row suffices;
+        // every other field/language stays missing/pending and must be
+        // reported in the same aggregated response.
+        jdbc.update("""
+                INSERT INTO content_translation
+                    (id, entity_type, entity_id, field_name, lang, body, origin, status, source_lang, created_at, updated_at)
+                VALUES (?, 'ITEM', ?, 'label', 'es', 'Etiqueta FX3', 'AUTHORED', 'REVIEWED', 'en', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                ON DUPLICATE KEY UPDATE status = 'REVIEWED', body = 'Etiqueta FX3', updated_at = CURRENT_TIMESTAMP
+                """, UUID.randomUUID().toString(), versionId);
+
         try {
             postRaw("/api/v1/platform/master/items/" + itemId
                     + "/versions/" + versionId + "/publish", tok, null);
