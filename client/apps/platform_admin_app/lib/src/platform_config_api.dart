@@ -326,6 +326,23 @@ class PlatformConfigApi {
     return ManualTranslationUnit.fromJson(_map(data));
   }
 
+  /// FIX.4/IMP-03: machine-translates exactly one string server-side and
+  /// returns the stored PENDING_REVIEW row (never auto-approved). A
+  /// `REVIEWED` row answers 409 `TRANSLATION_ALREADY_REVIEWED`; a down or
+  /// unconfigured provider answers 503 `TRANSLATION_PROVIDER_UNAVAILABLE`.
+  Future<ManualTranslationUnit> generateContentTranslation({
+    required String entityType,
+    required String entityId,
+    required String field,
+    required String lang,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.contentGenerate(entityType, entityId, field, lang),
+      body: <String, dynamic>{},
+    );
+    return ManualTranslationUnit.fromJson(_map(data));
+  }
+
   // ------------------------------------------------------------- categories
 
   Future<List<PlatformCategory>> categories() async {

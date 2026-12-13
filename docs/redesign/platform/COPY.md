@@ -446,3 +446,10 @@
 | `approvals.removed` | `Removed` | `تمت الإزالة` | `Eliminado` | `Supprimé` |
 | `approvals.renamed` | `Renamed` | `أعيدت التسمية` | `Renombrado` | `Renommé` |
 | `approvals.reordered` | `Reordered` | `أعيد الترتيب` | `Reordenado` | `Réordonné` |
+| `page.translationReview.blocked.generate` | `Generate` | `توليد` | `Generar` | `Générer` |
+| `page.translationReview.blocked.write` | `Write` | `كتابة` | `Escribir` | `Écrire` |
+| `page.translationReview.blocked.writeLabel` | `Translation` | `الترجمة` | `Traducción` | `Traduction` |
+| `page.translationReview.blocked.generatedPending` | `Generated — pending review` | `تم التوليد — بانتظار المراجعة` | `Generado — pendiente de revisión` | `Généré — en attente d'examen` |
+| `page.translationReview.blocked.written` | `Written and approved` | `كُتب واعتُمد` | `Escrito y aprobado` | `Écrit et approuvé` |
+| `page.translationReview.blocked.providerDown` | `Translation service unavailable. Try again later, or write the translation manually.` | `خدمة الترجمة غير متاحة. حاول لاحقًا أو اكتب الترجمة يدويًا.` | `Servicio de traducción no disponible. Inténtelo más tarde o escriba la traducción manualmente.` | `Service de traduction indisponible. Réessayez plus tard ou écrivez la traduction manuellement.` |
+| `page.translationReview.blocked.alreadyApproved` | `Already approved — nothing to generate.` | `معتمد مسبقًا — لا شيء لتوليده.` | `Ya aprobado — nada que generar.` | `Déjà approuvé — rien à générer.` |

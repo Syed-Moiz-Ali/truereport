@@ -234,6 +234,12 @@ class ApiEndpoints {
   String get contentFailedJobs => '$_root/platform/i18n/content/jobs/failed';
   String get contentRetryFailed => '$_root/platform/i18n/content/jobs/retry';
   String get contentBackfill => '$_root/platform/i18n/content/backfill';
+  String contentGenerate(
+    String entityType,
+    String entityId,
+    String field,
+    String lang,
+  ) => '$_root/platform/i18n/content/$entityType/$entityId/$field/$lang/generate';
   String contentReviewAction(
     String entityType,
     String entityId,

@@ -2464,14 +2464,35 @@ abstract final class PlatformAdminKeys {
       UiMessageKey.platformAdmin('page.translationReview.approveSelectedTitle');
   static const pageTranslationReviewApproveSelectedToast =
       UiMessageKey.platformAdmin('page.translationReview.approveSelectedToast');
+  static const pageTranslationReviewBlockedAlreadyApproved = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.alreadyApproved',
+  );
   static const pageTranslationReviewBlockedBody = UiMessageKey.platformAdmin(
     'page.translationReview.blocked.body',
+  );
+  static const pageTranslationReviewBlockedGenerate = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.generate',
+  );
+  static const pageTranslationReviewBlockedGeneratedPending = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.generatedPending',
   );
   static const pageTranslationReviewBlockedOpen = UiMessageKey.platformAdmin(
     'page.translationReview.blocked.open',
   );
+  static const pageTranslationReviewBlockedProviderDown = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.providerDown',
+  );
   static const pageTranslationReviewBlockedTitle = UiMessageKey.platformAdmin(
     'page.translationReview.blocked.title',
+  );
+  static const pageTranslationReviewBlockedWrite = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.write',
+  );
+  static const pageTranslationReviewBlockedWriteLabel = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.writeLabel',
+  );
+  static const pageTranslationReviewBlockedWritten = UiMessageKey.platformAdmin(
+    'page.translationReview.blocked.written',
   );
   static const pageTranslationReviewBulkApprove = UiMessageKey.platformAdmin(
     'page.translationReview.bulkApprove',

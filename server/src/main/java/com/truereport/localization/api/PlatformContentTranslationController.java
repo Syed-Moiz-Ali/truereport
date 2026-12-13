@@ -71,19 +71,40 @@ public class PlatformContentTranslationController {
     private final com.truereport.shared.i18n.ContentBackfillService backfillService;
     private final ContentLanguageService contentLanguages;
     private final com.truereport.localization.ContentUnitsService unitsService;
+    private final com.truereport.shared.i18n.ContentTranslationGenerator generator;
 
     public PlatformContentTranslationController(ContentTranslationService service,
                                                 CurrentUserService currentUserService,
                                                 com.truereport.shared.i18n.ContentReviewService reviewService,
                                                 com.truereport.shared.i18n.ContentBackfillService backfillService,
                                                 ContentLanguageService contentLanguages,
-                                                com.truereport.localization.ContentUnitsService unitsService) {
+                                                com.truereport.localization.ContentUnitsService unitsService,
+                                                com.truereport.shared.i18n.ContentTranslationGenerator generator) {
         this.service = service;
         this.currentUserService = currentUserService;
         this.reviewService = reviewService;
         this.backfillService = backfillService;
         this.contentLanguages = contentLanguages;
         this.unitsService = unitsService;
+        this.generator = generator;
+    }
+
+    /**
+     * FIX.4 / IMP-03: machine-translates exactly one string into
+     * {@code PENDING_REVIEW} (never auto-approved). Idempotent for a current
+     * machine row; 409 {@code TRANSLATION_ALREADY_REVIEWED} for an approved
+     * row; 503 {@code TRANSLATION_PROVIDER_UNAVAILABLE} when the provider is
+     * down or unconfigured.
+     */
+    @PostMapping("/{entityType}/{entityId}/{field}/{lang}/generate")
+    public TranslationDto generate(JwtAuthenticationToken authentication,
+                                   @PathVariable String entityType,
+                                   @PathVariable String entityId,
+                                   @PathVariable String field,
+                                   @PathVariable String lang,
+                                   jakarta.servlet.http.HttpServletRequest request) {
+        return toDto(generator.generate(entityType, entityId, field, lang,
+                currentUserService.require(authentication), request));
     }
 
     /**
