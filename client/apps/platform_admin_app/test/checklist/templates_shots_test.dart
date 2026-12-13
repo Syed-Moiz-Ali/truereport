@@ -33,6 +33,7 @@ Map<String, String> _loadBundle(String code) {
 void main() {
   List<Override> overrides({
     List<PlatformTemplateSummary>? templates,
+    List<PlatformTemplateSummary>? pendingTemplates,
     PlatformTemplateSummary? detail,
     PlatformTemplateVersion? version,
     Object? error,
@@ -48,6 +49,9 @@ void main() {
         if (error != null) return Future.error(error);
         return Future.value(templates ?? w5TemplatesFixture);
       }),
+      masterTemplatesByStatusProvider.overrideWith(
+        (_, status) async => pendingTemplates ?? const <PlatformTemplateSummary>[],
+      ),
       masterTemplateDetailProvider.overrideWith(
         (_, id) async => detail ?? w5TemplatesFixture.first,
       ),
@@ -71,6 +75,18 @@ void main() {
       ),
     ],
   );
+
+  testWidgets('templates_pending_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(pendingTemplates: [w5PendingSummaryFixture]),
+      messages: templatesTestMessages,
+      child: const TemplatesPage(initialStatus: 'PENDING_APPROVAL'),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/templates_pending_1440.png');
+  });
 
   testWidgets('templates_390', (tester) async {
     await pumpShot(

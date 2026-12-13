@@ -506,10 +506,14 @@ class PlatformConfigApi {
 
   Future<List<PlatformTemplateSummary>> masterTemplates({
     bool publishedOnly = false,
+    String? status,
   }) async {
     final data = await _api.getDynamic(
       _endpoints.masterTemplates,
-      query: {if (publishedOnly) 'publishedOnly': 'true'},
+      query: {
+        if (publishedOnly) 'publishedOnly': 'true',
+        if (status != null && status.isNotEmpty) 'status': status,
+      },
     );
     return _list(data)
         .map(

@@ -1,3 +1,4 @@
+import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -15,6 +16,7 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_issue_dialog.dart';
+import 'template_diff.dart';
 
 /// Template builder at `/checklist/templates/:id`.
 class TemplateBuilderPage extends ConsumerStatefulWidget {
@@ -615,10 +617,22 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             loadedVersion != null &&
             loadedVersion.isDraft &&
             !template.isRetired;
+        final currentUserId = ref
+            .watch(authControllerProvider)
+            .asData
+            ?.value
+            ?.user
+            .id;
+        final selfSubmitted =
+            loadedVersion != null &&
+            loadedVersion.isPendingApproval &&
+            template.submittedById != null &&
+            template.submittedById == currentUserId;
         final canApprove =
             loadedVersion != null &&
             loadedVersion.isPendingApproval &&
-            !template.isRetired;
+            !template.isRetired &&
+            !selfSubmitted;
         final canReject = canApprove;
         final canRetire = !template.isRetired;
 
@@ -752,6 +766,22 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                         message: strings(
                           PlatformAdminKeys.alertVersionImmutable,
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (loadedVersion != null &&
+                        loadedVersion.isPendingApproval) ...[
+                      TemplateDiffSection(
+                        template: template,
+                        pendingVersion: loadedVersion,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (selfSubmitted) ...[
+                      PtBanner(
+                        key: const Key('template-builder-self-approval'),
+                        tone: PtTone.warning,
+                        message: strings(PlatformAdminKeys.approvalsSelfSubmitted),
                       ),
                       const SizedBox(height: 16),
                     ],

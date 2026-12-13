@@ -2024,6 +2024,9 @@ class PlatformTemplateSummary {
     required this.versions,
     required this.categories,
     this.translations = const <String, Map<String, String>>{},
+    this.submittedById,
+    this.submittedBy,
+    this.submittedAt,
   });
 
   final String id;
@@ -2037,6 +2040,9 @@ class PlatformTemplateSummary {
   final List<PlatformTemplateVersionSummary> versions;
   final List<PlatformTemplateCategory> categories;
   final Map<String, Map<String, String>> translations;
+  final String? submittedById;
+  final String? submittedBy;
+  final String? submittedAt;
 
   PlatformTemplateVersionSummary? get latestVersion =>
       versions.isEmpty ? null : versions.first;
@@ -2069,6 +2075,9 @@ class PlatformTemplateSummary {
         ),
         versionCount: _int(json['versionCount']),
         currentVersionNo: _nullableInt(json['currentVersionNo']),
+        submittedById: _strOrNull(json['submittedById']),
+        submittedBy: _strOrNull(json['submittedBy']),
+        submittedAt: _strOrNull(json['submittedAt']),
         versions: (json['versions'] as List<dynamic>? ?? const <dynamic>[])
             .map(
               (item) => PlatformTemplateVersionSummary.fromJson(

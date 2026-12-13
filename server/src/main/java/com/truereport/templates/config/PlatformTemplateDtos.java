@@ -19,7 +19,12 @@ public final class PlatformTemplateDtos {
             Integer currentVersionNo,
             List<TemplateVersionSummaryDto> versions,
             List<TemplateCategoryDto> categories,
-            Map<String, Map<String, String>> translations
+            Map<String, Map<String, String>> translations,
+            // FIX.4/IMP-09: pending-approval submitter (null unless a version
+            // is PENDING_APPROVAL). submittedBy is a display name/email.
+            String submittedById,
+            String submittedBy,
+            String submittedAt
     ) {
     }
 

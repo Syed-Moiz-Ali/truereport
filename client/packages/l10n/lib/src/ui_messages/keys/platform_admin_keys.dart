@@ -439,6 +439,48 @@ abstract final class PlatformAdminKeys {
     'button.optionValue.edit',
   );
   static const buttonPublish = UiMessageKey.platformAdmin('button.publish');
+  static const approvalsAdded = UiMessageKey.platformAdmin(
+    'approvals.added',
+  );
+  static const approvalsDiffFirst = UiMessageKey.platformAdmin(
+    'approvals.diffFirst',
+  );
+  static const approvalsDiffSummary = UiMessageKey.platformAdmin(
+    'approvals.diffSummary',
+  );
+  static const approvalsDiffTitle = UiMessageKey.platformAdmin(
+    'approvals.diffTitle',
+  );
+  static const approvalsEmptyBody = UiMessageKey.platformAdmin(
+    'approvals.emptyBody',
+  );
+  static const approvalsEmptyTitle = UiMessageKey.platformAdmin(
+    'approvals.emptyTitle',
+  );
+  static const approvalsPending = UiMessageKey.platformAdmin(
+    'approvals.pending',
+  );
+  static const approvalsPendingCount = UiMessageKey.platformAdmin(
+    'approvals.pendingCount',
+  );
+  static const approvalsRemoved = UiMessageKey.platformAdmin(
+    'approvals.removed',
+  );
+  static const approvalsRenamed = UiMessageKey.platformAdmin(
+    'approvals.renamed',
+  );
+  static const approvalsReordered = UiMessageKey.platformAdmin(
+    'approvals.reordered',
+  );
+  static const approvalsSelfSubmitted = UiMessageKey.platformAdmin(
+    'approvals.selfSubmitted',
+  );
+  static const approvalsSubmittedBy = UiMessageKey.platformAdmin(
+    'approvals.submittedBy',
+  );
+  static const approvalsTitle = UiMessageKey.platformAdmin(
+    'approvals.title',
+  );
   static const buttonQueueApproveSelected = UiMessageKey.platformAdmin(
     'button.queue.approveSelected',
   );

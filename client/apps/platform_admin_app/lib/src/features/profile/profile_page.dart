@@ -716,6 +716,9 @@ class _AdministrationCard extends ConsumerWidget {
     final languages = ref.watch(platformLanguagesProvider);
     final audit = ref.watch(auditEventsProvider);
     final health = ref.watch(configHealthProvider);
+    final pendingApprovals = ref.watch(
+      masterTemplatesByStatusProvider('PENDING_APPROVAL'),
+    );
     final localeName = Localizations.localeOf(context).toString();
     final isPlatformAdmin = ref
         .watch(authControllerProvider)
@@ -733,6 +736,24 @@ class _AdministrationCard extends ConsumerWidget {
             title: strings(PlatformAdminKeys.pageProfilePlatformAdmins),
             route: '/profile/admins',
             onNavigate: onNavigate,
+          ),
+          _hairline,
+          _NavRow(
+            navKey: const Key('profile-nav-approvals'),
+            icon: Icons.fact_check_outlined,
+            title: strings(PlatformAdminKeys.approvalsTitle),
+            route: '/checklist/templates?status=PENDING_APPROVAL',
+            onNavigate: onNavigate,
+            chipLabel: pendingApprovals.maybeWhen(
+              data: (list) => list.isEmpty
+                  ? null
+                  : strings(
+                      PlatformAdminKeys.approvalsPendingCount,
+                      <String, Object?>{'count': '${list.length}'},
+                    ),
+              orElse: () => null,
+            ),
+            chipTone: PtTone.warning,
           ),
           _hairline,
         ],

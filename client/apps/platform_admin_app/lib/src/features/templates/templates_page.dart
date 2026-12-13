@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
@@ -13,6 +14,7 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
+import 'template_diff.dart';
 
 /// Auto-slugs an authored template name into an uppercase `A-Z0-9_` code.
 String slugTemplateCode(String raw) {
@@ -141,7 +143,9 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
     final needle = _query.trim().toLowerCase();
     return all
         .where((t) {
-          if (_status.isNotEmpty && t.status.toUpperCase() != _status) {
+          if (_status.isNotEmpty &&
+              _status != 'PENDING_APPROVAL' &&
+              t.status.toUpperCase() != _status) {
             return false;
           }
           if (needle.isNotEmpty) {
@@ -157,7 +161,14 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
-    final templatesAsync = ref.watch(masterTemplatesProvider);
+    final isPendingMode = _status == 'PENDING_APPROVAL';
+    final pendingAsync = ref.watch(
+      masterTemplatesByStatusProvider('PENDING_APPROVAL'),
+    );
+    final pendingCount = pendingAsync.asData?.value.length ?? 0;
+    final templatesAsync = isPendingMode
+        ? pendingAsync
+        : ref.watch(masterTemplatesProvider);
     final checklistRecords = ref.watch(statusesProvider('checklist')).value;
     final width = MediaQuery.sizeOf(context).width;
     final isDesktop = width >= PtBreakpoints.tablet;
@@ -263,6 +274,18 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
                               _replaceUrl(status: next);
                             },
                           ),
+                        _StatusChip(
+                          key: const Key('templates-status-PENDING_APPROVAL'),
+                          label: strings(
+                            PlatformAdminKeys.approvalsPending,
+                            <String, Object?>{'count': '$pendingCount'},
+                          ),
+                          selected: isPendingMode,
+                          onTap: () {
+                            setState(() => _status = 'PENDING_APPROVAL');
+                            _replaceUrl(status: 'PENDING_APPROVAL');
+                          },
+                        ),
                       ],
                     ),
                     Row(
@@ -303,6 +326,14 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
                     onRetry: () => ref.invalidate(masterTemplatesProvider),
                   ),
                   data: (all) {
+                    if (isPendingMode && all.isEmpty) {
+                      return PtEmpty(
+                        key: const Key('templates-pending-empty'),
+                        icon: Icons.fact_check_outlined,
+                        title: strings(PlatformAdminKeys.approvalsEmptyTitle),
+                        message: strings(PlatformAdminKeys.approvalsEmptyBody),
+                      );
+                    }
                     if (all.isEmpty) {
                       return PtEmpty(
                         key: const Key('templates-empty'),
@@ -346,7 +377,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
                         ),
                       );
                     }
-                    if (_view == TemplatesViewMode.grid) {
+                    if (_view == TemplatesViewMode.grid && !isPendingMode) {
                       return _TemplatesGrid(
                         templates: filtered,
                         checklistRecords: checklistRecords,
@@ -409,6 +440,20 @@ class _StatusChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _submittedLine(UiStrings strings, PlatformTemplateSummary template) {
+  final by = strings(
+    PlatformAdminKeys.approvalsSubmittedBy,
+    <String, Object?>{'name': template.submittedBy ?? ''},
+  );
+  final at = template.submittedAt;
+  if (at == null || at.isEmpty) return by;
+  try {
+    return '$by · ${DateFormat('yyyy-MM-dd HH:mm').format(DateTime.parse(at))}';
+  } catch (_) {
+    return '$by · $at';
   }
 }
 
@@ -486,6 +531,15 @@ class _TemplatesList extends ConsumerWidget {
                             style: type.micro.copyWith(color: PtPalette.muted),
                           ),
                         ),
+                        if (template.pendingApprovalVersion != null) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            _submittedLine(strings, template),
+                            style: type.micro.copyWith(color: PtPalette.muted),
+                          ),
+                          const SizedBox(height: 4),
+                          PendingDiffSummary(template: template),
+                        ],
                       ],
                     ),
                   ),

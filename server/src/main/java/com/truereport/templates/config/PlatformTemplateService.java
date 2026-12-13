@@ -63,6 +63,17 @@ public class PlatformTemplateService {
     }
 
     @Transactional(readOnly = true)
+    public List<TemplateSummaryDto> list(boolean publishedOnly, String status) {
+        String normalized = status == null || status.isBlank()
+                ? null : status.trim().toUpperCase(java.util.Locale.ROOT);
+        if (normalized != null && !"PENDING_APPROVAL".equals(normalized)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_STATUS_FILTER",
+                    "error.filter.invalid", "Invalid status filter");
+        }
+        return templates.findAll(publishedOnly, normalized);
+    }
+
+    @Transactional(readOnly = true)
     public TemplateSummaryDto detail(String id) {
         return templates.findById(id).orElseThrow(PlatformTemplateService::notFound);
     }

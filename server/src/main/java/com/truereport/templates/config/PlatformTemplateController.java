@@ -41,8 +41,11 @@ public class PlatformTemplateController {
     public List<TemplateSummaryDto> list(
             @org.springframework.web.bind.annotation.RequestParam(
                     value = "publishedOnly", required = false, defaultValue = "false")
-            boolean publishedOnly) {
-        return service.list(publishedOnly);
+            boolean publishedOnly,
+            @org.springframework.web.bind.annotation.RequestParam(
+                    value = "status", required = false)
+            String status) {
+        return service.list(publishedOnly, status);
     }
 
     @GetMapping("/{id}")

@@ -432,3 +432,17 @@
 | `platformAdmins.disabledToast` | `Platform admin disabled.` | `تم تعطيل مدير المنصة.` | `Administrador de la plataforma desactivado.` | `Administrateur de la plateforme désactivé.` |
 | `platformAdmins.emptyTitle` | `No platform admins yet` | `لا يوجد مديرو منصة بعد` | `Aún no hay administradores de la plataforma` | `Aucun administrateur de plateforme pour le moment` |
 | `platformAdmins.emptyBody` | `Invite a second admin so template approvals can use four eyes.` | `ادعُ مديرًا ثانيًا حتى يمكن اعتماد القوالب بنظام أربعة أعين.` | `Invita a un segundo administrador para que las aprobaciones usen cuatro ojos.` | `Invitez un deuxième administrateur pour que les approbations utilisent le principe des quatre yeux.` |
+| `approvals.title` | `Approvals` | `الاعتمادات` | `Aprobaciones` | `Approbations` |
+| `approvals.pending` | `Pending approval ({count})` | `بانتظار الاعتماد ({count})` | `Pendiente de aprobación ({count})` | `En attente d'approbation ({count})` |
+| `approvals.pendingCount` | `{count} pending` | `{count} بانتظار الاعتماد` | `{count} pendientes` | `{count} en attente` |
+| `approvals.submittedBy` | `Submitted by {name}` | `أرسله {name}` | `Enviado por {name}` | `Soumis par {name}` |
+| `approvals.selfSubmitted` | `You submitted this version. Another platform admin must approve it.` | `لقد أرسلت هذا الإصدار. يجب على مدير منصة آخر اعتماده.` | `Enviaste esta versión. Otro administrador de la plataforma debe aprobarla.` | `Vous avez soumis cette version. Un autre administrateur de la plateforme doit l'approuver.` |
+| `approvals.emptyTitle` | `Nothing waiting for approval` | `لا شيء بانتظار الاعتماد` | `Nada esperando aprobación` | `Rien en attente d'approbation` |
+| `approvals.emptyBody` | `When a platform admin submits a template version for publishing, it appears here for a second admin to review.` | `عندما يرسل مدير منصة إصدار قالب للنشر، يظهر هنا ليراجعه مدير ثانٍ.` | `Cuando un administrador de la plataforma envía una versión de plantilla para publicar, aparece aquí para que la revise otro administrador.` | `Lorsqu'un administrateur de la plateforme soumet une version de modèle à publier, elle apparaît ici pour relecture par un second administrateur.` |
+| `approvals.diffTitle` | `Changes vs published version` | `التغييرات مقارنة بالإصدار المنشور` | `Cambios frente a la versión publicada` | `Modifications par rapport à la version publiée` |
+| `approvals.diffFirst` | `First published version — everything below is new.` | `هذا هو الإصدار الأول المنشور — كل ما يلي جديد.` | `Primera versión publicada: todo lo siguiente es nuevo.` | `Première version publiée — tout ce qui suit est nouveau.` |
+| `approvals.diffSummary` | `{added} added · {removed} removed · {renamed} renamed · {reordered} reordered` | `تمت إضافة {added} · تمت إزالة {removed} · أعيدت تسمية {renamed} · أعيد ترتيب {reordered}` | `{added} añadidos · {removed} eliminados · {renamed} renombrados · {reordered} reordenados` | `{added} ajoutés · {removed} supprimés · {renamed} renommés · {reordered} réordonnés` |
+| `approvals.added` | `Added` | `تمت الإضافة` | `Añadido` | `Ajouté` |
+| `approvals.removed` | `Removed` | `تمت الإزالة` | `Eliminado` | `Supprimé` |
+| `approvals.renamed` | `Renamed` | `أعيدت التسمية` | `Renombrado` | `Renommé` |
+| `approvals.reordered` | `Reordered` | `أعيد الترتيب` | `Reordenado` | `Réordonné` |

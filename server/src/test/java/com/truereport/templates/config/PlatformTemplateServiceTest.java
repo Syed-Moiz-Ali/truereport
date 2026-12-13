@@ -57,7 +57,7 @@ class PlatformTemplateServiceTest {
         return new TemplateSummaryDto(
                 id, "TPL-" + id, "Full Inspection", "Desc", status,
                 publishedVersionId, 1, 1, List.of(), List.of(),
-                Map.of());
+                Map.of(), null, null, null);
     }
 
     @Test

@@ -131,6 +131,35 @@ final List<PlatformTemplateSummary> w5TemplatesFixture = <PlatformTemplateSummar
   }),
 ];
 
+final PlatformTemplateSummary w5PendingSummaryFixture =
+    PlatformTemplateSummary.fromJson(const <String, dynamic>{
+      'id': 'tpl-1',
+      'code': 'PRE_PURCHASE_120',
+      'name': '120-Point Pre-Purchase',
+      'description': 'Full vehicle inspection template',
+      'status': 'ACTIVE',
+      'currentPublishedVersionId': 'tv-1',
+      'versionCount': 2,
+      'currentVersionNo': 2,
+      'submittedById': 'platform-admin-1',
+      'submittedBy': 'Amina Al Mansoor',
+      'submittedAt': '2026-12-13T10:30:00',
+      'versions': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'tv-2',
+          'versionNo': 2,
+          'status': 'PENDING_APPROVAL',
+        },
+        <String, dynamic>{
+          'id': 'tv-1',
+          'versionNo': 1,
+          'status': 'PUBLISHED',
+          'publishedAt': '2026-11-20T10:00:00Z',
+        },
+      ],
+      'categories': <Map<String, dynamic>>[],
+    });
+
 final PlatformTemplateVersion w5DraftVersionFixture =
     PlatformTemplateVersion.fromJson(const <String, dynamic>{
       'id': 'tv-2',
@@ -241,8 +270,14 @@ class _RecordingTemplatesApi implements PlatformConfigApi {
   @override
   Future<List<PlatformTemplateSummary>> masterTemplates({
     bool publishedOnly = false,
+    String? status,
   }) async {
     if (templatesError != null) throw templatesError!;
+    if (status == 'PENDING_APPROVAL') {
+      return templates
+          .where((t) => t.pendingApprovalVersion != null)
+          .toList(growable: false);
+    }
     return templates;
   }
 
@@ -582,6 +617,77 @@ void main() {
     await tester.tap(find.byKey(const Key('template-publish-confirm')));
     await tester.pumpAndSettle();
     expect(api.publishCalls, ['tv-2']);
+  });
+
+  testWidgets('pending approval mode lists submitter and diff summary', (
+    tester,
+  ) async {
+    final api = _RecordingTemplatesApi(
+      templates: <PlatformTemplateSummary>[
+        w5PendingSummaryFixture,
+        w5TemplatesFixture[1],
+      ],
+      detail: w5PendingSummaryFixture,
+      version: w5PendingVersionFixture,
+    );
+    await _pumpTemplatesRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/templates?status=PENDING_APPROVAL',
+    );
+
+    expect(
+      find.byKey(const Key('templates-status-PENDING_APPROVAL')),
+      findsOneWidget,
+    );
+    expect(find.text('120-Point Pre-Purchase'), findsOneWidget);
+    expect(find.text('Annual Safety Check'), findsNothing);
+    expect(find.textContaining('Amina Al Mansoor'), findsWidgets);
+    expect(
+      find.byKey(const Key('template-pending-diff-summary')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('pending approval empty state explains the reviewer queue', (
+    tester,
+  ) async {
+    await _pumpTemplatesRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: _RecordingTemplatesApi(templates: const []),
+      initialLocation: '/checklist/templates?status=PENDING_APPROVAL',
+    );
+
+    expect(
+      find.byKey(const Key('templates-pending-empty')),
+      findsOneWidget,
+    );
+    expect(find.text('Nothing waiting for approval'), findsOneWidget);
+  });
+
+  testWidgets('self-submitted pending version disables approve with explanation', (
+    tester,
+  ) async {
+    final pendingApi = _RecordingTemplatesApi(
+      detail: w5PendingSummaryFixture,
+      version: w5PendingVersionFixture,
+    );
+    await _pumpTemplatesRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: pendingApi,
+      initialLocation: '/checklist/templates/tpl-1?versionId=tv-2',
+    );
+
+    expect(
+      find.byKey(const Key('template-builder-self-approval')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('template-diff-section')), findsOneWidget);
+    expect(find.byKey(const Key('template-builder-primary')), findsNothing);
+    expect(pendingApi.approveCalls, isEmpty);
   });
 
   testWidgets('builder shows translation dialog, read-only banner, and pending approve/reject', (

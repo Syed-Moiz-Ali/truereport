@@ -247,6 +247,29 @@ class PlatformAdminApprovalTest {
         assertEquals("PENDING_APPROVAL", jdbc.queryForObject(
                 "SELECT status FROM platform_template_versions WHERE id = ?", String.class, versionId));
 
+        // FIX.4/IMP-09 inbox filter: only pending templates, with submitter info.
+        JsonNode pending = get("/api/v1/platform/master/templates?status=PENDING_APPROVAL", tokenA);
+        JsonNode pendingEntry = null;
+        for (JsonNode entry : pending) {
+            if (templateId.equals(entry.get("id").asText())) {
+                pendingEntry = entry;
+            }
+        }
+        assertNotNull(pendingEntry, "pending filter must return the submitted template");
+        assertEquals(adminAId, pendingEntry.get("submittedById").asText());
+        assertEquals(loginA.get("user").get("displayName").asText(),
+                pendingEntry.get("submittedBy").asText());
+        assertNotNull(pendingEntry.get("submittedAt"));
+        assertFalse(pendingEntry.get("submittedAt").asText().isBlank());
+        try {
+            get("/api/v1/platform/master/templates?status=BOGUS", tokenA);
+            fail("unsupported status filter must be rejected");
+        } catch (HttpClientErrorException e) {
+            assertEquals(400, e.getStatusCode().value());
+            assertTrue(e.getResponseBodyAsString().contains("INVALID_STATUS_FILTER"),
+                    e.getResponseBodyAsString());
+        }
+
         try {
             postRaw("/api/v1/platform/master/templates/" + templateId + "/versions/" + versionId + "/approve",
                     tokenA, null, null);

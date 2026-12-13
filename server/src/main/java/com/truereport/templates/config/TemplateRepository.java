@@ -46,6 +46,16 @@ public class TemplateRepository {
     }
 
     public List<TemplateSummaryDto> findAll(boolean publishedOnly) {
+        return findAll(publishedOnly, null);
+    }
+
+    /**
+     * FIX.4/IMP-09: with {@code status = "PENDING_APPROVAL"}, only templates
+     * having a version in that state are returned, richest-first by
+     * submission time, with submitter identity populated.
+     */
+    public List<TemplateSummaryDto> findAll(boolean publishedOnly, String status) {
+        boolean pendingOnly = "PENDING_APPROVAL".equals(status);
         List<TemplateRow> rows = jdbc.query("""
                 SELECT id, code, name, description, status,
                        current_published_version_id
@@ -53,18 +63,75 @@ public class TemplateRepository {
                 WHERE scope = 'PLATFORM'
                   AND (? = FALSE OR (status = 'ACTIVE'
                        AND current_published_version_id IS NOT NULL))
+                  AND (? = FALSE OR EXISTS (
+                       SELECT 1 FROM platform_template_versions v
+                       WHERE v.template_id = platform_templates.id
+                         AND v.status = 'PENDING_APPROVAL'))
                 ORDER BY code
-                """, templateRowMapper(), publishedOnly);
+                """, templateRowMapper(), publishedOnly, pendingOnly);
         if (rows.isEmpty()) {
             return List.of();
         }
         Map<String, List<TemplateVersionSummaryDto>> versionsByTemplate =
                 versionsByTemplateIds(rows.stream().map(TemplateRow::id).toList());
+        Map<String, PendingInfo> pendingByVersion = pendingInfo(versionsByTemplate.values().stream()
+                .flatMap(List::stream)
+                .filter(v -> "PENDING_APPROVAL".equals(v.status()))
+                .map(TemplateVersionSummaryDto::id)
+                .toList());
         List<TemplateSummaryDto> result = new ArrayList<>(rows.size());
         for (TemplateRow row : rows) {
-            result.add(toSummary(row, versionsByTemplate.getOrDefault(row.id(), List.of())));
+            result.add(toSummary(row, versionsByTemplate.getOrDefault(row.id(), List.of()),
+                    pendingByVersion));
+        }
+        if (pendingOnly) {
+            result.sort((a, b) -> {
+                String left = a.submittedAt() == null ? "" : a.submittedAt();
+                String right = b.submittedAt() == null ? "" : b.submittedAt();
+                return right.compareTo(left);
+            });
         }
         return result;
+    }
+
+    private record PendingInfo(String submittedById, String submittedBy, String submittedAt) {
+    }
+
+    private Map<String, PendingInfo> pendingInfo(List<String> pendingVersionIds) {
+        if (pendingVersionIds.isEmpty()) {
+            return Map.of();
+        }
+        String placeholders = String.join(",",
+                java.util.Collections.nCopies(pendingVersionIds.size(), "?"));
+        Map<String, PendingInfo> byVersion = new LinkedHashMap<>();
+        Map<String, String> nameByUserId = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT entity_id, proposed_by, proposed_at
+                FROM platform_change_requests
+                WHERE entity_type = 'TEMPLATE_VERSION' AND action_code = 'PUBLISH'
+                  AND status = 'PENDING' AND entity_id IN (%s)
+                ORDER BY proposed_at DESC
+                """.formatted(placeholders), rs -> {
+            String versionId = rs.getString("entity_id");
+            String proposedBy = rs.getString("proposed_by");
+            String submittedAt = timestampString(rs, "proposed_at");
+            String display = nameByUserId.computeIfAbsent(proposedBy, this::userDisplayName);
+            byVersion.putIfAbsent(versionId, new PendingInfo(proposedBy, display, submittedAt));
+        }, pendingVersionIds.toArray());
+        return byVersion;
+    }
+
+    private String userDisplayName(String userId) {
+        if (userId == null || userId.isBlank()) {
+            return null;
+        }
+        return jdbc.query("""
+                SELECT display_name, email FROM users
+                WHERE HEX(id) = REPLACE(UPPER(?), '-', '')
+                """, (rs, i) -> {
+            String name = rs.getString(1);
+            return name != null && !name.isBlank() ? name : rs.getString(2);
+        }, userId).stream().findFirst().orElse(null);
     }
 
     public Optional<TemplateSummaryDto> findById(String id) {
@@ -77,7 +144,11 @@ public class TemplateRepository {
         if (rows.isEmpty()) {
             return Optional.empty();
         }
-        TemplateSummaryDto base = toSummary(rows.get(0), versions(id));
+        Map<String, PendingInfo> pending = pendingInfo(versions(id).stream()
+                .filter(v -> "PENDING_APPROVAL".equals(v.status()))
+                .map(TemplateVersionSummaryDto::id)
+                .toList());
+        TemplateSummaryDto base = toSummary(rows.get(0), versions(id), pending);
         String versionId = base.currentPublishedVersionId();
         if (versionId == null && !base.versions().isEmpty()) {
             versionId = base.versions().get(0).id();
@@ -88,7 +159,7 @@ public class TemplateRepository {
         return Optional.of(new TemplateSummaryDto(base.id(), base.code(), base.name(),
                 base.description(), base.status(), base.currentPublishedVersionId(),
                 base.versionCount(), base.currentVersionNo(), base.versions(), grouped,
-                base.translations()));
+                base.translations(), base.submittedById(), base.submittedBy(), base.submittedAt()));
     }
 
     public boolean codeExists(String code) {
@@ -551,6 +622,11 @@ public class TemplateRepository {
     }
 
     private TemplateSummaryDto toSummary(TemplateRow row, List<TemplateVersionSummaryDto> versions) {
+        return toSummary(row, versions, Map.of());
+    }
+
+    private TemplateSummaryDto toSummary(TemplateRow row, List<TemplateVersionSummaryDto> versions,
+                                         Map<String, PendingInfo> pendingByVersion) {
         Integer currentVersionNo = null;
         if (row.currentPublishedVersionId() != null) {
             for (TemplateVersionSummaryDto version : versions) {
@@ -563,10 +639,22 @@ public class TemplateRepository {
         if (currentVersionNo == null && !versions.isEmpty()) {
             currentVersionNo = versions.get(0).versionNo();
         }
+        PendingInfo pending = null;
+        for (TemplateVersionSummaryDto version : versions) {
+            if ("PENDING_APPROVAL".equals(version.status())) {
+                pending = pendingByVersion.get(version.id());
+                if (pending != null) {
+                    break;
+                }
+            }
+        }
         return new TemplateSummaryDto(row.id(), row.code(), row.name(),
                 row.description(), row.status(), row.currentPublishedVersionId(),
                 versions.size(), currentVersionNo, versions, List.of(),
-                templateTranslations(row));
+                templateTranslations(row),
+                pending == null ? null : pending.submittedById(),
+                pending == null ? null : pending.submittedBy(),
+                pending == null ? null : pending.submittedAt());
     }
 
     private Map<String, Map<String, String>> templateTranslations(TemplateRow row) {

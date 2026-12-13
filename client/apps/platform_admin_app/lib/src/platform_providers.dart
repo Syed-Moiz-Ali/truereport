@@ -274,6 +274,14 @@ final masterTemplatesProvider =
       (ref) => ref.watch(platformConfigApiProvider).masterTemplates(),
     );
 
+/// Templates filtered server-side by version status (FIX.4/IMP-09 inbox:
+/// `masterTemplatesByStatusProvider('PENDING_APPROVAL')`).
+final masterTemplatesByStatusProvider = FutureProvider.autoDispose
+    .family<List<PlatformTemplateSummary>, String>(
+      (ref, status) =>
+          ref.watch(platformConfigApiProvider).masterTemplates(status: status),
+    );
+
 final masterTemplateDetailProvider = FutureProvider.autoDispose
     .family<PlatformTemplateSummary, String>(
       (ref, id) => ref.watch(platformConfigApiProvider).masterTemplate(id),
