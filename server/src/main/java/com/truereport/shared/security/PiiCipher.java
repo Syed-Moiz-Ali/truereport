@@ -11,12 +11,18 @@ public class PiiCipher {
 
     public PiiCipher(@Value("${truereport.pii.keys:}") String keys,
                      @Value("${truereport.pii.active-key-id:v1}") String activeKeyId,
-                     @Value("${truereport.encryption.key:}") String fallbackKey) {
+                     @Value("${truereport.encryption.key:}") String fallbackKey,
+                     @Value("${truereport.encryption.previous-key:}") String previousKey) {
         this.crypto = PiiCrypto.fromStrings(keys, fallbackKey, activeKeyId);
         if (this.crypto == null) {
             throw new IllegalStateException("APP_PII_KEYS or APP_ENCRYPTION_KEY is required");
         }
-        this.customerIdentityCrypto = PiiCrypto.fromStrings(null, fallbackKey, "identity");
+        // Customer-identity HMACs are computed with the previous root key when
+        // one is configured so existing identity tokens/search values stay
+        // stable across APP_ENCRYPTION_KEY rotation (FIX.1/A-FF-10). Rotating
+        // the identity root itself requires a reindex of stored tokens.
+        String identityKey = previousKey != null && !previousKey.isBlank() ? previousKey : fallbackKey;
+        this.customerIdentityCrypto = PiiCrypto.fromStrings(null, identityKey, "identity");
         if (this.customerIdentityCrypto == null)
             throw new IllegalStateException(
                     "APP_ENCRYPTION_KEY is required for stable private customer grouping");

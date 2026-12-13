@@ -57,7 +57,7 @@ def live_languages() -> list[str]:
         return list(FALLBACK)
     host, port, db = parsed
     user = os.environ.get("DB_USER", "truereport")
-    password = os.environ.get("DB_PASSWORD", "truereport123")
+    password = os.environ["DB_PASSWORD"]
     try:
         conn = pymysql.connect(
             host=host,

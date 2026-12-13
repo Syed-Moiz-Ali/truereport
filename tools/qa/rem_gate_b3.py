@@ -1,3 +1,4 @@
+import os
 """GATE B3 — V142 dry run on a scratch DB (production data untouched).
 1. Dump current flyway history + scheduled_at rows (evidence of live state).
 2. Create scratch DB truereport_v142, restore the platform_jobs table shape.
@@ -15,7 +16,7 @@ URL = "jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetriev
 DB = {
     "host": "127.0.0.1",
     "user": "truereport",
-    "password": "truereport123",
+    "password": os.environ["DB_PASSWORD"],
     "db": "truereport",
 }
 out = {}

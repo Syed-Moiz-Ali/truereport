@@ -1,3 +1,4 @@
+import os
 """Batch 1 cleanup: delete lock probe users, cancel TZ jobs."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -39,7 +40,7 @@ t = json.loads(
     .decode()
 ).get("accessToken")
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 for em in ["qa.lockb1@truereport.test", "qa.lock+3421@truereport.test"]:

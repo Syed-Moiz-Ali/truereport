@@ -161,7 +161,15 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Maven test
         working-directory: server
-        run: mvn -B test
+        env:
+          # Ephemeral CI service credential (matches the mysql service
+          # container above; throwaway per run, not a dev secret).
+          DB_PASSWORD: truereport123
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          mvn -B test
       - name: Upload JaCoCo report (AUDIT.2 Wave A)
         uses: actions/upload-artifact@v4
         with:

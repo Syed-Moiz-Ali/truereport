@@ -11,7 +11,7 @@ CLIENTS = ["platform_admin", "workshop_admin", "technician"]
 LANGS = ["en", "es", "fr", "de"]
 
 SECRET_PAT = re.compile(
-    r"(sk-live|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|\"password\"\s*:|truereport123)",
+    r"(sk-live|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|\"password\"\s*:|DB_PASSWORD=)",
     re.I,
 )
 

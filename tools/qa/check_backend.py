@@ -1,3 +1,4 @@
+import os
 """Verify DB + API state after external backend restart."""
 
 import json, urllib.request, urllib.error
@@ -36,7 +37,7 @@ print(
 import pymysql
 
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute("SELECT COUNT(*) FROM users")

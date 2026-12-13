@@ -1,3 +1,4 @@
+import os
 """Phase D gate 0: verify 8090 = TrueReport, fixtures intact."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -38,7 +39,7 @@ for label, em, pw in [
     ok = ok and bool(tok) and r2f is False
 print("--- counts ---")
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 exp = {"platform_jobs": 62, "workshops": 5, "users": 17}

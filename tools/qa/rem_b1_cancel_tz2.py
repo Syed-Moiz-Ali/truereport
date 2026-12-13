@@ -1,3 +1,4 @@
+import os
 """Cancel the two QA-A1 TZ jobs (PII is encrypted; match by schedule+time)."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -36,7 +37,7 @@ t = json.loads(
     .decode()
 ).get("accessToken")
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute(

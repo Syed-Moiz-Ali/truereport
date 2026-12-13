@@ -23,9 +23,12 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestPropertySource(
         properties = {
             "DB_USER=truereport",
-            "DB_PASSWORD=truereport123",
-            "JWT_SECRET=IIKCjRAxRM0EzKjMi1rPIHZLLvo27SEw/TMYaGAqs7g=",
-            "APP_ENCRYPTION_KEY=FkT7VyjXoZ+0Wv7lyjPBM8QYjiYFE2ZraqpAqyoSZsQ=",
+            "DB_PASSWORD=${DB_PASSWORD}",
+            "JWT_SECRET=${JWT_SECRET}",
+            "APP_ENCRYPTION_KEY=${APP_ENCRYPTION_KEY}",
+        "APP_ENCRYPTION_KEY_PREVIOUS=${APP_ENCRYPTION_KEY_PREVIOUS:}",
+        "APP_PII_KEYS=${APP_PII_KEYS:}",
+        "APP_PII_ACTIVE_KEY_ID=${APP_PII_ACTIVE_KEY_ID:v1}",
             "PUBLIC_BASE_URL=http://localhost:8090",
             "SPRING_PROFILES_ACTIVE=dev",
             "SMTP_PORT=1026",

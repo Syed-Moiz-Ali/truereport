@@ -1,10 +1,11 @@
+import os
 """QA-A1 jobC: scheduledAt API vs DB."""
 
 import pymysql, json
 
 fix = json.load(open("docs/evidence/qa-2026-11-30/fixtures.json"))
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute(

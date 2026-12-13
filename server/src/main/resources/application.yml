@@ -93,6 +93,7 @@ truereport:
     challenge-ttl: ${JWT_CHALLENGE_TTL:PT5M}
   encryption:
     key: ${APP_ENCRYPTION_KEY}
+    previous-key: ${APP_ENCRYPTION_KEY_PREVIOUS:}
   auth:
     admin-totp:
       required: ${ADMIN_TOTP_REQUIRED:false}

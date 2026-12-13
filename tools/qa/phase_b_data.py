@@ -1,3 +1,4 @@
+import os
 """Phase B §5: data integrity SQL + API cross-checks. Read-only except QA-V-001 retire."""
 
 import json, os, urllib.request, urllib.error, pymysql
@@ -42,7 +43,7 @@ def login(e, p):
 
 plat = login("platform@truereport.test", "Truereport#Local123")
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 

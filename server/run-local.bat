@@ -17,15 +17,26 @@ REM Login: platform@truereport.test / <local DEV_SEED_PASSWORD>
 REM App: http://localhost:8080  Swagger: http://localhost:8080/swagger-ui.html
 REM =====================================================================
 
-REM ---- EDIT THIS LINE ONLY (your MySQL root password) ----
-set MYSQL_ROOT_PASSWORD=admin
 
-REM ---- testing-only values, already filled, do not touch ----
+REM ---- secrets from gitignored server\.env.local (FIX.1/A-FF-10) ----
 set DB_USER=truereport
-set DB_PASSWORD=truereport123
-set DEV_SEED_PASSWORD=Truereport#Local123
-set JWT_SECRET=IIKCjRAxRM0EzKjMi1rPIHZLLvo27SEw/TMYaGAqs7g=
-set APP_ENCRYPTION_KEY=FkT7VyjXoZ+0Wv7lyjPBM8QYjiYFE2ZraqpAqyoSZsQ=
+if not exist "%~dp0.env.local" (
+  echo Missing server\.env.local ^(gitignored secrets^). See server\.env.example.
+  goto end
+)
+for /f "usebackq tokens=1,* delims==" %%a in ("%~dp0.env.local") do (
+  if "%%a"=="DB_PASSWORD" set DB_PASSWORD=%%b
+  if "%%a"=="JWT_SECRET" set JWT_SECRET=%%b
+  if "%%a"=="APP_ENCRYPTION_KEY" set APP_ENCRYPTION_KEY=%%b
+  if "%%a"=="APP_ENCRYPTION_KEY_PREVIOUS" set APP_ENCRYPTION_KEY_PREVIOUS=%%b
+  if "%%a"=="APP_PII_KEYS" set APP_PII_KEYS=%%b
+  if "%%a"=="APP_PII_ACTIVE_KEY_ID" set APP_PII_ACTIVE_KEY_ID=%%b
+  if "%%a"=="DEV_SEED_PASSWORD" set DEV_SEED_PASSWORD=%%b
+  if "%%a"=="MYSQL_ROOT_PASSWORD" set MYSQL_ROOT_PASSWORD=%%b
+)
+if "%DB_PASSWORD%"=="" ( echo Missing DB_PASSWORD in server\.env.local & goto end )
+if "%JWT_SECRET%"=="" ( echo Missing JWT_SECRET in server\.env.local & goto end )
+if "%APP_ENCRYPTION_KEY%"=="" ( echo Missing APP_ENCRYPTION_KEY in server\.env.local & goto end )
 set JAVA_HOME=C:\Users\sanja\jdk-25.0.5+8
 set MYSQL_CLIENT="C:\Program Files\MySQL\MySQL Workbench 8.0 CE\mysql.exe"
 

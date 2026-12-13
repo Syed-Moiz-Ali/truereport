@@ -1,9 +1,10 @@
+import os
 """QA-A1: scheduledAt/createdAt API vs DB."""
 
 import pymysql
 
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute(

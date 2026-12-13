@@ -1,3 +1,4 @@
+import os
 """Look up where a 'duplicate' video sha lives in the DB."""
 
 import hashlib, glob, json, os, subprocess
@@ -17,7 +18,7 @@ r = subprocess.run(
         BIN,
         "-h127.0.0.1",
         "-utruereport",
-        "-ptruereport123",
+        "-p" + os.environ["DB_PASSWORD"],
         "truereport",
         "--batch",
         "--raw",

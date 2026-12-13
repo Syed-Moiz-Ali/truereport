@@ -1,3 +1,4 @@
+import os
 """Phase C §6 fix: string UUID scope for platform_jobs."""
 
 import json, pymysql
@@ -6,7 +7,7 @@ EV = "docs/evidence/qa-2026-11-30/phase-c"
 fix = json.load(open("docs/evidence/qa-2026-11-30/fixtures.json"))
 WSA = fix["workshopA"]
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 

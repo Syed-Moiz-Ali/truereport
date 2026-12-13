@@ -1,3 +1,4 @@
+import os
 """Phase D data integrity + perf (API)."""
 
 import json, urllib.request, urllib.error, pymysql, time, statistics
@@ -38,7 +39,7 @@ fix = json.load(open("docs/evidence/qa-2026-11-30/fixtures.json"))
 techT = login(fix["techA1"]["email"], "QaTest#2026!")
 job = fix["jobId"]
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 

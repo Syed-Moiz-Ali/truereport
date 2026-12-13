@@ -32,7 +32,7 @@ for p in paths:
                 re.search(r"[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}", blob)
             )
             flags["has_jwt_like"] = bool(re.search(r"eyj[a-z0-9_-]{10,}\.", blob))
-            flags["has_mysql"] = ("jdbc:" in blob) or ("truereport123" in blob)
+            flags["has_mysql"] = ("jdbc:" in blob) or ("DB_PASSWORD=" in blob)
             out[p]["flags"] = flags
             print(p, x.status, len(body), flags, flush=True)
     except urllib.error.HTTPError as e:

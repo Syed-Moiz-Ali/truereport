@@ -1,3 +1,4 @@
+import os
 """Cancel QC-2 demo jobs by reference."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -36,7 +37,7 @@ t = json.loads(
     .decode()
 ).get("accessToken")
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 for ref in ["JOB-2817BC3D", "JOB-66D9416B", "JOB-532F36DD"]:

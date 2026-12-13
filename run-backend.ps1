@@ -1,14 +1,32 @@
 ﻿$env:JAVA_HOME='C:\Users\sanja\jdk-25.0.5+8'
 $env:DB_URL='jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8'
 $env:DB_USER='truereport'
-$env:DB_PASSWORD='truereport123'
-$env:JWT_SECRET='IIKCjRAxRM0EzKjMi1rPIHZLLvo27SEw/TMYaGAqs7g='
-$env:APP_ENCRYPTION_KEY='FkT7VyjXoZ+0Wv7lyjPBM8QYjiYFE2ZraqpAqyoSZsQ='
 $env:DEV_SEED_ENABLED='true'
-$env:DEV_SEED_PASSWORD='Truereport#Local123'
 $env:SPRING_PROFILES_ACTIVE='dev'
 $env:MANAGEMENT_HEALTH_MAIL_ENABLED='false'
 if (-not $env:PUBLIC_BASE_URL) { $env:PUBLIC_BASE_URL = 'http://localhost:8080' }
+
+# Secrets come from the gitignored server/.env.local (FIX.1 / A-FF-10).
+# Required keys: DB_PASSWORD, JWT_SECRET, APP_ENCRYPTION_KEY, DEV_SEED_PASSWORD.
+# Optional: APP_ENCRYPTION_KEY_PREVIOUS, APP_PII_KEYS, APP_PII_ACTIVE_KEY_ID,
+# JWT_ACCESS_TTL, JWT_REFRESH_TTL.
+$envFile = Join-Path $PSScriptRoot 'server\.env.local'
+if (-not (Test-Path $envFile)) {
+    throw "Missing $envFile. Create it (gitignored) with DB_PASSWORD, JWT_SECRET, APP_ENCRYPTION_KEY, DEV_SEED_PASSWORD. See server/.env.example."
+}
+foreach ($line in Get-Content $envFile) {
+    $trimmed = $line.Trim()
+    if ($trimmed -eq '' -or $trimmed.StartsWith('#')) { continue }
+    if ($trimmed -notmatch '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+        throw "Invalid line in $envFile : $line"
+    }
+    Set-Item -Path "Env:$($Matches[1])" -Value $Matches[2].Trim().Trim('"').Trim("'")
+}
+foreach ($required in @('DB_PASSWORD', 'JWT_SECRET', 'APP_ENCRYPTION_KEY', 'DEV_SEED_PASSWORD')) {
+    if ([string]::IsNullOrWhiteSpace((Get-Item -Path "Env:$required" -ErrorAction SilentlyContinue).Value)) {
+        throw "Required secret $required is missing or empty in $envFile. Refusing to start with defaults."
+    }
+}
 
 # Content translation requires LibreTranslate. Start/reuse it before the API so
 # the worker never falls back to the fake provider.

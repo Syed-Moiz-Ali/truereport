@@ -1,3 +1,4 @@
+import os
 """Inspect evidence rows for the B6 smoke job's failing item."""
 
 import json, subprocess
@@ -12,7 +13,7 @@ def q(sql):
             BIN,
             "-h127.0.0.1",
             "-utruereport",
-            "-ptruereport123",
+            "-p" + os.environ["DB_PASSWORD"],
             "truereport",
             "--batch",
             "--raw",

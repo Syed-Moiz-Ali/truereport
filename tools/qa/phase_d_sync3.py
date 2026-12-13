@@ -1,3 +1,4 @@
+import os
 """Verify no-duplicate + genuine stale-baseVersion conflict."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -35,7 +36,7 @@ fix = json.load(open("docs/evidence/qa-2026-11-30/fixtures.json"))
 tok = login(fix["techA1"]["email"], "QaTest#2026!")
 off = json.load(open("docs/evidence/qa-2026-11-30/phase-d/offline_job2.json"))["id"]
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute(

@@ -1,3 +1,4 @@
+import os
 """Resolve with correct baseVersion=1."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -52,7 +53,7 @@ open("docs/evidence/qa-2026-11-30/phase-d/api/requests/sync_resolve2.json", "w")
     json.dumps({"status": s, "request": m, "response": b}, indent=2, default=str)[:2000]
 )
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute(

@@ -1,3 +1,4 @@
+import os
 """True conflict: baseVersion 5 vs server 0 -> conflict row; then resolve."""
 
 import json, urllib.request, urllib.error
@@ -66,7 +67,7 @@ print("summary:", s, json.dumps(b, default=str)[:400])
 import pymysql
 
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 cur.execute(

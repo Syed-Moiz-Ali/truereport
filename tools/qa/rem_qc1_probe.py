@@ -1,3 +1,4 @@
+import os
 """QC-1 diagnosis: disposable tech, bad logins, DB state after each."""
 
 import json, urllib.request, urllib.error, pymysql, time
@@ -65,7 +66,7 @@ if s != 201:
     except u.HTTPError as e:
         print("create tech2:", e.code, e.read().decode()[:200])
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 

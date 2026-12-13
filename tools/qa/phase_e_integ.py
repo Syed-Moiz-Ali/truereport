@@ -1,3 +1,4 @@
+import os
 """Phase E data integrity + perf."""
 
 import json, urllib.request, urllib.error, pymysql, time, statistics
@@ -54,7 +55,7 @@ platT = login("platform@truereport.test", "Truereport#Local123")
 jobA = fix["jobId"]
 jobB = json.load(open(EV + "/second_job.json"))["id"]
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 

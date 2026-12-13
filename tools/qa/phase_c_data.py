@@ -1,3 +1,4 @@
+import os
 """Phase C §6: workshop-A scoped KPI cross-checks."""
 
 import json, urllib.request, urllib.error, pymysql
@@ -35,7 +36,7 @@ def login(e, pw):
 fix = json.load(open("docs/evidence/qa-2026-11-30/fixtures.json"))
 admA = login(fix["adminA"]["email"], "QaTest#2026!")
 c = pymysql.connect(
-    host="localhost", user="truereport", password="truereport123", db="truereport"
+    host="localhost", user="truereport", password=os.environ["DB_PASSWORD"], db="truereport"
 )
 cur = c.cursor()
 WSA = fix["workshopA"]
