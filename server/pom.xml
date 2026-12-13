@@ -154,6 +154,19 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- Bound live test contexts + their Hikari pools: dozens of distinct
+           @SpringBootTest contexts otherwise exhaust MySQL max_connections
+           (151) mid-suite. Test infrastructure only. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <spring.test.context.cache.maxSize>16</spring.test.context.cache.maxSize>
+            <spring.datasource.hikari.maximum-pool-size>4</spring.datasource.hikari.maximum-pool-size>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
       <!-- Test coverage (AUDIT.2 Wave A). Test infrastructure only:
            prepare-agent instruments tests; report writes
            target/site/jacoco (xml+html) after the test phase. -->
