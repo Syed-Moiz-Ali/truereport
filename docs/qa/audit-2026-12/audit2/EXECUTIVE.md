@@ -1,8 +1,12 @@
 # EXECUTIVE — AUDIT.2 certification verdict
 
-## Verdict: CERTIFIED WITH CAVEATS
+## Verdict: CERTIFIED (CERT.1, 2026-12-13 — tag `v0.4.0-certified`)
 
-The product's transactional core certifies: 92 DB-asserted mutating cases pass (auth→workshops→staff→master data→templates→jobs→assessments/evidence→signature→approve/publish→public links→sync conflicts), tenant isolation and role boundaries hold everywhere tested, idempotency and post-first-update optimistic locking behave correctly, invariants are clean, and performance holds at 5k rows. Caveats that block a clean certificate: platform template approval remains unreachable single-admin (D-FF-02), the first-save concurrency window can silently lose an assessment (A2-NEW-01), German is LIVE but untranslated (A2-NEW-03), and the API contract still documents no errors (A-FF-02). Clean-install replay is proven by CI's fresh-container boot-twice, not locally (privilege-blocked, documented).
+The AUDIT.2 caveats are closed: platform template approval is completable (second-admin path, FIX.2 `2c949c2c`), the first-save lost-update window is shut (FIX.1 `d8fa5165`), German is demoted behind the go-live gate (FIX.1 `0a5cb1bd`), the API contract documents the full error envelope on every operation plus the public `/r/*` surface including 410 semantics (FIX.2 `0873c487`, FIX.3 `20087e51`), offline evidence drains transactionally with conflict recording (FIX.3 `ac89da76`), published evidence minimums are honored exactly (FIX.3 `c70dbc26`), multipart failures use the one standard envelope (FIX.3 `b48e24cd`), and publish blockers aggregate (FIX.3 `4834862e`). Evidence: `FIX1-VERIFY.md` + `evidence/audit2/FIX1-verify.json`, `FIX2-VERIFY.md` + `evidence/fix2/FIX2-verify.json`, `FIX3-VERIFY.md` + `evidence/fix3/FIX3-verify.json` (all live re-runs PASS with DB asserts).
+
+CERT.1 gate numbers on HEAD `d9b97cb6` (pre-certification code): `mvn -B test` 154 run / 0 failures (4 skipped); Flutter technician 450, workshop 281, platform 360 — all passed; `npm run gate` PASS (0 findings); platform bundle parity 8/8 PASS. CI run `49088077136` green on the same HEAD.
+
+Residual backlog is UX/deferred only (no correctness blockers): approvals inbox + diff viewer (IMP-09 residual), delivery allowlist surfacing (IMP-47), readiness drawer with per-string generate (IMP-03 residual), offline conflict field-diff polish (IMP-25 residual) — plus the deferred register in GAPS.md (unknown-id/pagination consistency, chips/responsive polish, bundle caching, health fix-its). Clean-install replay remains proven by CI fresh-container boot-twice, not locally.
 
 ## The numbers
 
@@ -18,7 +22,7 @@ The product's transactional core certifies: 92 DB-asserted mutating cases pass (
 | A11Y | Static scan (152 IconButtons, 30% tooltip-adjacent; 199 Semantics), computed contrast (1 FAIL pair at 4.48), focus-ring verified; SR pass NOT RUN | A11Y.md |
 | Large data | 5,000 jobs: list p50 104ms, search 103ms, workshop dashboard 233ms, platform dashboard 97ms; 5,000 audit rows: limit=100 p50 122ms; seeds cleaned (0 remaining) | evidence/audit2/D-large2.json |
 
-## Top 10 risks
+## Top 10 risks (AUDIT.2-time record — all ten resolved by FIX.1–FIX.3; see FINDINGS.md status tables)
 
 1. **A2-NEW-01 [S2]** Create-vs-create lost update (both sync + direct PUT) — silent assessment loss in the exact race offline fieldwork creates.
 2. **D-FF-02 [S1]** Platform template approval unreachable single-admin.
@@ -46,4 +50,4 @@ Mutating happy paths wave-wide (previously negative-only), DB assertions per mut
 - Clean-install replay on a scratch DB (no CREATE SCHEMA privilege, no Docker, no root creds) — CI boot-twice substitutes.
 - Screen-reader pass (no SR tooling; canvas-rendered Flutter web).
 - Signature undo/clear + draw-markup **as UI gestures** (API paths proven; canvas coordinate interaction not executed).
-- Per-item machine generate (no such endpoint — GAP-A3), delivery success path (recipient allowlist blocks dev config), platform template **approve** happy path (D-FF-02 by design), SQL query-count/N+1 live profiling (needs restart with logging; mitigated by constant-query test evidence + 5k timings).
+- Per-item machine generate (no such endpoint — GAP-A3, still open/deferred), delivery success path (recipient allowlist blocks dev config — IMP-47), SQL query-count/N+1 live profiling (needs restart with logging; mitigated by constant-query test evidence + 5k timings). Platform template **approve** happy path is no longer unprovable: proven end-to-end in FIX.2 (V-TPL-05…07).

@@ -144,3 +144,27 @@ Merge commit `4032c067`, pre-merge tag `pre-ui-rebuild-merge`,
 release tag `v0.3.0`. Final CI run on the merged release:
 `48934618298` (Flutter analyze, Java build and Secret scan all
 green; see `2026-12-pre-merge-gate.md`).
+
+
+## Certification addendum (CERT.1) — tag `v0.4.0-certified`
+
+The 2026-12 audit (AUDIT.1 + AUDIT.2 under `docs/qa/audit-2026-12/`) is formally closed at tag `v0.4.0-certified`. Verdict: **CERTIFIED** (see `docs/qa/audit-2026-12/audit2/EXECUTIVE.md`).
+
+Closed by audit fix waves (each pinned by tests and live DB-asserted re-runs — `FIX1-VERIFY.md`, `FIX2-VERIFY.md`, `FIX3-VERIFY.md` under `docs/qa/audit-2026-12/audit2/`):
+
+- FIX.1: secrets rotation to gitignored env with key-ring decrypt (`1956a20d`); first-save lost-update shut via unique constraint + conflict recording (`d8fa5165`); backfill empty-scope 400 (`d25bbf9f`); deactivation reason + disabled sign-in/token guards (`eaf6ebec`); German demoted to SETUP behind go-live gate (`0a5cb1bd`).
+- FIX.2: second platform admin + completable maker-checker approval (`2c949c2c`); global OpenAPI error contract + public `/r/*` surface (`0873c487`); error/retry surfaces (`4c991155`); pycache untracked + per-run CI service credentials (`9c085ffe`, `e9ccd4ce`).
+- FIX.3: offline evidence drain (415 root cause + transactional/resumable drain) (`ac89da76`); evidence rules honor published minimums (`c70dbc26`); one multipart error envelope (`b48e24cd`); aggregated publish blockers + persisted create-time translations (`4834862e`); 410 for revoked public links (`20087e51`).
+
+Certification gates on pre-certification HEAD `d9b97cb6`: `mvn -B test` 154 run / 0 failures (4 skipped); Flutter technician 450, workshop 281, platform 360 — all passed; `npm run gate` PASS (0 findings); bundle parity 8/8 PASS. CI run `49088077136` green on the same HEAD.
+
+### Known UX backlog
+
+The only remaining items are UX/deferred (tracked live in `docs/qa/audit-2026-12/audit2/GAPS.md`):
+
+| Item | IMP | State |
+|---|---|---|
+| Approvals inbox with ageing + template diff viewer | IMP-09 (residual) | Second-admin path done (FIX.2); inbox/diff UI not built |
+| Delivery allowlist + channel readiness in settings/send sheet | IMP-47 | Open (A2-NEW-04); send still 403s in dev config by design |
+| Readiness drawer with per-string Generate/Write | IMP-03 (residual) | Aggregated blockers + per-group desk links done (FIX.3); in-dialog generation not built |
+| Offline conflict field-diff polish | IMP-25 (residual) | Drain + conflict recording done (FIX.3); side-by-side diff UX remains |
