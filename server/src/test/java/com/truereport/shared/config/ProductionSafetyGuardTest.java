@@ -1,7 +1,8 @@
 package com.truereport.shared.config;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,8 +19,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ProductionSafetyGuardTest {
 
-    @TempDir
     private Path temp;
+
+    @BeforeEach
+    void createRoot() throws Exception {
+        // Under target/ (not java.io.tmpdir): Linux CI temp dirs live in
+        // /tmp, which the guard rightly rejects as ephemeral tmpfs.
+        temp = Files.createDirectories(
+                Path.of("target", "fx4-guard-" + java.util.UUID.randomUUID()));
+    }
+
+    @AfterEach
+    void deleteRoot() throws Exception {
+        if (temp != null && Files.exists(temp)) {
+            try (var walk = Files.walk(temp)) {
+                walk.sorted(java.util.Comparator.reverseOrder())
+                        .forEach(path -> {
+                            try {
+                                Files.deleteIfExists(path);
+                            } catch (Exception ignored) {
+                            }
+                        });
+            }
+        }
+    }
 
     private ProductionSafetyGuard guard(String profiles, String provider, String root,
                                         boolean persistent, String webRoot, long minFree,
@@ -57,7 +80,8 @@ class ProductionSafetyGuardTest {
     }
 
     @Test
-    void prodStorageRootPlacementRules(@TempDir Path base) throws Exception {
+    void prodStorageRootPlacementRules() throws Exception {
+        Path base = temp;
         IllegalStateException missing = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", " ", true, "", 0,
                         false, "smtp", true, false, false, false));
