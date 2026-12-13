@@ -2,7 +2,7 @@
 
 Preconditions: tree resolved by REVERTING runtime-generated i18n mods (common/es, platform_admin/es, languages) to HEAD and deleting tools/qa/audit/__pycache__ (committing would have shipped degraded ES strings). Stack UP (8080/5000/8143/8144/8145/3306). Tokens: tools/qa/.tokens.json created + gitignored (.gitignore line added); drivers keep tokens in memory, never commit. AUDIT.1 EXECUTIVE/FINDINGS/API-MATRIX/IMPROVEMENTS re-read; known defects D-FF-01..13, D-C1, D-C2, D-A3, D-B3 carried as still-open unless re-verified fixed.
 
-RESUME HERE -> FIX.1 complete (5 commits + verify docs). Remaining opens are FIX.2 scope: D-FF-02 second admin, A-FF-02 OpenAPI errors, D-FF-11 offline drain, GAP-U3 retry surfaces.
+RESUME HERE -> FIX.2 complete (4 area commits + goldens + verify docs). Remaining opens are FIX.3 scope: D-FF-11/D-C2 offline drain, A-FF-04 guide-images envelope, D-FF-03 minVideos, D-FF-04/05 translation authoring.
 
 ## Log
 [2026-12-13] PRE PASS evidence/audit2/ "git status clean after revert+rm pycache; stack UP all ports; tokens gitignored (git check-ignore verified)"
@@ -20,3 +20,9 @@ RESUME HERE -> FIX.1 complete (5 commits + verify docs). Remaining opens are FIX
 [2026-12-13] FIX1-4 PASS eaf6ebec "A-FF-05+D-FF-01: deactivate requires reason (400 REASON_REQUIRED, DB unchanged); resolveRole filters disabled workshops -> 403 WORKSHOP_DISABLED; existing tokens already 401 via CurrentUserService (pinned); WorkshopDisabledAccessTest PASS"
 [2026-12-13] FIX1-5 PASS 0a5cb1bd "A2-NEW-03: V159 de->SETUP + registry entry removed; createLanguage/reactivate -> SETUP unregistered; go-live readiness gate blocks de/he; LanguageGoLiveGateTest PASS"
 [2026-12-13] FIX1-VERIFY PASS audit2/FIX1-VERIFY.md "Stack relaunched on rotated secrets (health UP, apps 200); live re-runs V-SECRETS/V-BACKFILL/V-DEACT/V-DE all PASS with DB asserts; mvn -B test 142 run 0 failures; flutter 447/281/352 PASS; npm gate PASS 0. FINDINGS/IMPROVEMENTS statuses updated"
+[2026-12-13] FIX2-1 PASS 2c949c2c "D-FF-02: POST/GET /platform/admins + PATCH disable (LAST_PLATFORM_ADMIN), PLATFORM_ADMIN_CREATED audit, seeded platform.b, Profile>Administration>Platform admins UI; PlatformAdminApprovalTest + Flutter admins/profile tests PASS"
+[2026-12-13] FIX2-2 PASS 0873c487 "A-FF-01/02: OpenApiCustomizer injects 400/401/403/404/409/422/500 ProblemDetail on all 255 API ops; /r/*+report/* explicit (Public reports, 404/503 semantics, no 410); OpenApiContractTest PASS"
+[2026-12-13] FIX2-3 PASS 4c991155 "GAP-U3: sweep of 27 .when sites; add-language catalog + failed-jobs sheets now PtError+retry; 6 raw error.toString() messages normalized; retry widget tests PASS (Workshops pre-existing)"
+[2026-12-13] FIX2-4 PASS 9c085ffe "chore(qa): tracked .pyc deleted + *.pyc gitignored; CI MySQL service credentials generated per-run from run_id (git grep truereport123/root123 = 0)"
+[2026-12-13] FIX2-GOLDENS PASS goldens regen "9 platform goldens regenerated (profile admins row; mapped error messages) and visually verified; platform suite 359 PASS"
+[2026-12-13] FIX2-VERIFY PASS audit2/FIX2-VERIFY.md "Stack relaunched (health UP, apps 200); live V-ADMIN/V-TPL/V-OPENAPI all PASS with DB asserts (evidence/fix2/FIX2-verify.json); mvn -B test 147 run 0 failures; flutter 447/281/359 PASS; npm gate PASS 0; bundle parity 8/8 PASS. FINDINGS/GAPS/IMPROVEMENTS statuses updated"

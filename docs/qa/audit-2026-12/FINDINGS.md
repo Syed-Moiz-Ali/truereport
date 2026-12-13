@@ -4,10 +4,10 @@ Severity: S0 data-loss/security, S1 broken core flow, S2 wrong data/broken flow 
 
 ## New findings
 
-### A-FF-01 [S3] api-docs — Public `/r/*` report endpoints missing from OpenAPI
+### A-FF-01 [S3] api-docs — Public `/r/*` report endpoints missing from OpenAPI — **FIXED in FIX.2 (`0873c487`; see audit2/FIX2-VERIFY.md)**
 PublicReportController (`/r/{token}`, `/pdf`, `/photo/*`, `/video/*`, `/vehicle-photo`, `/r/unavailable`) has no operations in /v3/api-docs (252 documented vs 259 code routes incl. these 7). Any API consumer generating clients from the spec cannot discover the customer-facing surface. Fix: document or explicitly exclude with rationale. Effort S.
 
-### A-FF-02 [S2] api-docs — Zero error responses documented (all 252 ops declare only 200/204)
+### A-FF-02 [S2] api-docs — Zero error responses documented (all 252 ops declare only 200/204) — **FIXED in FIX.2 (`0873c487`; see audit2/FIX2-VERIFY.md)**
 Q1/Q2: declared non-2xx codes across all operations = {}. Clients cannot know 401/403/404/409/422 envelopes from the contract (also no per-op security; global bearerAuth only, permitAll endpoints indistinguishable). Evidence: evidence/Q1/flags.json, API-MATRIX.md. Fix: add shared error responses + per-op security. Effort M.
 
 ### A-FF-03 [S2] translations - Empty-body backfill enqueues 11,551 jobs — **FIXED in FIX.1 (`d25bbf9f`, empty scope → 400; see audit2/FIX1-VERIFY.md)**

@@ -11,7 +11,16 @@
 | D-FF-01 disabled sign-in | **FIXED** | `eaf6ebec` | V-DEACT-03 (existing token 401) / V-DEACT-04 (sign-in 403 WORKSHOP_DISABLED) |
 | A2-NEW-03 German LIVE | **FIXED** (demoted + gate; translation completion remains content work) | `0a5cb1bd` | LanguageGoLiveGateTest; V-DE-01/02/03 |
 
-Remaining open (FIX.2 candidates): D-FF-02 second platform admin, A-FF-02 OpenAPI error docs, D-FF-11 offline drain (conflict machinery now works post-first-update; offline queue drain itself untouched), GAP-U3 error/retry surfaces, guide-images 500 envelope (A-FF-04).
+## FIX.2 status (2026-12-13)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| D-FF-02 second platform admin | **FIXED** | `2c949c2c` | PlatformAdminApprovalTest; FIX2-VERIFY.md V-ADMIN-01…06/V-TPL-01…07 (evidence/fix2/FIX2-verify.json) |
+| A-FF-02 OpenAPI error contract | **FIXED** | `0873c487` | OpenApiContractTest; V-OPENAPI-01/02/04 (255 API ops, 0 missing error docs) |
+| A-FF-01 `/r/*` surface | **FIXED** | `0873c487` | OpenApiContractTest public-paths test; V-OPENAPI-03 (12 paths, Public reports tag, 404/503 semantics) |
+| GAP-U3 error/retry surfaces | **FIXED** | `4c991155` | New catalog/failed-jobs retry widget tests + pre-existing Workshops retry test; sweep notes in FIX2-VERIFY.md |
+
+Remaining open (FIX.3 candidates): D-FF-11/D-C2 offline transport drain (conflict machinery works; offline queue drain itself untouched), guide-images 500 envelope (A-FF-04), minVideos hardcode (D-FF-03), translation authoring gaps (D-FF-04/05), approvals inbox/diff viewer (IMP-09 residual).
 
 Known AUDIT.1/FULLFLOW defects are tracked in GAPS.md (OPEN/FIXED), not re-reported. Evidence in evidence/audit2/.
 

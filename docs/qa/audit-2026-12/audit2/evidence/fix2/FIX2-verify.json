@@ -1,0 +1,128 @@
+[
+  {
+    "id": "V-ADMIN-01",
+    "desc": "create second platform admin (201, role/status, no password echoed, DB flag, audit row)",
+    "status": 201,
+    "verdict": "PASS",
+    "note": "db=[{'platform_admin': 1, 'status': 'ACTIVE'}] audit=[{'n': 1}] pwEchoed=False"
+  },
+  {
+    "id": "V-ADMIN-02",
+    "desc": "duplicate admin email -> 409 EMAIL_EXISTS",
+    "status": 409,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"The request conflicts with the current state.\", \"instance\": \"/api/v1/platform/admins\", \"status\": 409, \"title\": \"Conflict\", \"type\": \"https://truerepo"
+  },
+  {
+    "id": "V-ADMIN-03",
+    "desc": "weak temporary password -> 422 PASSWORD_POLICY_VIOLATION, no user",
+    "status": 422,
+    "verdict": "PASS",
+    "note": "dbCount=[{'n': 0}]"
+  },
+  {
+    "id": "V-ADMIN-04",
+    "desc": "workshop admin create/list admins -> 403",
+    "status": "403/403",
+    "verdict": "PASS",
+    "note": "{\"type\": \"https://truereport.example/problems/forbidden\", \"title\": \"Forbidden\", \"status\": 403, \"detail\": \"Request denied"
+  },
+  {
+    "id": "V-ADMIN-05",
+    "desc": "B signs in as PLATFORM_ADMIN; list contains B + seeded platform.b",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "platformAdmin=True adminsSeen=4 seededB=True"
+  },
+  {
+    "id": "V-TPL-01",
+    "desc": "seeded published item/category available",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "item=[{'ih': '30316132333130642D646339622D373931322D613566382D303664376531663962393565', 'ch': '30316132333130642D646334662D373063322D623538352D396161383735373132323533'}]"
+  },
+  {
+    "id": "V-TPL-02",
+    "desc": "admin A creates template + draft version",
+    "status": 201,
+    "verdict": "PASS",
+    "note": "{\"id\": \"01a26e42-75e2-717f-a4bd-f2195c61b4b9\", \"code\": \"F2LIVE-23BBE580\", \"name\": \"FIX2 Live Template 23bbe580\", \"description\": \"FIX.2 live maker-checker proof\""
+  },
+  {
+    "id": "V-TPL-03",
+    "desc": "set template categories",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "{\"id\": \"01a26e42-75ea-70ff-b93e-7da12466b4c5\", \"templateId\": \"01a26e42-75e2-717f-a4bd-f2195c61b4b9\", \"versionNo\": 1, \"status\": \"DRAFT\", \"cat"
+  },
+  {
+    "id": "V-TPL-04",
+    "desc": "set template items",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "{\"id\": \"01a26e42-75ea-70ff-b93e-7da12466b4c5\", \"templateId\": \"01a26e42-75e2-717f-a4bd-f2195c61b4b9\", \"versionNo\": 1, \"status\": \"DRAFT\", \"cat"
+  },
+  {
+    "id": "V-TPL-05",
+    "desc": "A publishes (maker) -> PENDING_APPROVAL in DB",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "DB=[{'status': 'PENDING_APPROVAL'}] {\"id\": \"01a26e42-75e2-717f-a4bd-f2195c61b4b9\", \"code\": \"F2LIVE-23BBE580\", \"name\": \"FIX2 Live Template 23bbe580\", \"descri"
+  },
+  {
+    "id": "V-TPL-06",
+    "desc": "A self-approve -> 409 MAKER_CHECKER_SELF_APPROVAL",
+    "status": 409,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"You cannot approve your own change.\", \"instance\": \"/api/v1/platform/master/templates/01a26e42-75e2-717f-a4bd-f2195c61b4b9/versions/01a26e42-75ea-70f"
+  },
+  {
+    "id": "V-TPL-07",
+    "desc": "B approve -> 200 ACTIVE/PUBLISHED",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "DB=[{'status': 'PUBLISHED'}] {\"id\": \"01a26e42-75e2-717f-a4bd-f2195c61b4b9\", \"code\": \"F2LIVE-23BBE580\", \"name\": \"FIX2 Live Template 23bbe580\", \"description\": \"FIX.2 live maker-checker proof\""
+  },
+  {
+    "id": "V-ADMIN-06",
+    "desc": "disable last active platform admin -> 409 LAST_PLATFORM_ADMIN, A still ACTIVE",
+    "status": 409,
+    "verdict": "PASS",
+    "note": "DB=[{'status': 'ACTIVE'}] {\"detail\": \"The request conflicts with the current state.\", \"instance\": \"/api/v1/platform/admins/01a1ca67-a4e1-74ee-a75f-5e88742d2914/disabl"
+  },
+  {
+    "id": "V-OPENAPI-01",
+    "desc": "every /api operation documents 400/401/403/404/409/422/500 + ProblemDetail ref",
+    "status": 255,
+    "verdict": "PASS",
+    "note": "ops=255 missing=0 first=[]"
+  },
+  {
+    "id": "V-OPENAPI-02",
+    "desc": "ProblemDetail schema carries code/messageKey/traceId",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "props=['code', 'detail', 'errors', 'fieldErrors', 'instance', 'messageEn', 'messageKey', 'status', 'title', 'traceId', 'type']"
+  },
+  {
+    "id": "V-OPENAPI-03",
+    "desc": "/r/* + /report/* present, Public reports tag, 404/503 semantics",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "problems=[]"
+  },
+  {
+    "id": "V-OPENAPI-04",
+    "desc": "domain codes documented in spec",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "absent=[]"
+  },
+  {
+    "id": "V-OPENAPI-SUMMARY",
+    "desc": "spec summary counts",
+    "status": 200,
+    "verdict": "INFO",
+    "note": "{\"paths\": 230, \"apiOperations\": 255, \"missingErrorDocs\": 0, \"problemDetailProps\": [\"code\", \"detail\", \"errors\", \"fieldErrors\", \"instance\", \"messageEn\", \"messageKey\", \"status\", \"title\", \"traceId\", \"type\"], \"publicReportPaths\": [\"/r/unavailable\", \"/r/{token}\", \"/r/{token}/photo/{derivativeId}\", \"/r/{token}/video/{derivativeId}\", \"/r/{token}/pdf\", \"/r/{token}/vehicle-photo\", \"/report/unavailable\", \"/report/{token}\", \"/report/{token}/photo/{derivativeId}\", \"/report/{token}/video/{derivativeId}\", \"/report/{token}/pdf\", \"/report/{token}/vehicle-photo\"]}"
+  }
+]
