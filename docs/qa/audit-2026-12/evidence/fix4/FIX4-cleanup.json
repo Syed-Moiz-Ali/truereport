@@ -1,0 +1,9 @@
+[
+  {
+    "id": "C1-CLEAN",
+    "desc": "second admin approves after screenshot",
+    "status": 409,
+    "verdict": "{'detail': 'Safety-critical translations must be reviewed before publishing', 'instance': '/api/v1/platform/master/templates/01a26f66-5b49-7f2a-bbdc-0c749a00530",
+    "note": "approve as platform.b"
+  }
+]

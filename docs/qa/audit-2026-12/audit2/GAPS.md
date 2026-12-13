@@ -1,6 +1,6 @@
 # GAPS — merged register (AUDIT.1 §9 + AUDIT.2), OPEN/FIXED
 
-Source: AUDIT.1 IMPROVEMENTS.md §9 (GAP-A1…A18, GAP-U1…U13) merged with AUDIT.2 findings. Status at end of AUDIT.2: **no gap closed** (tester-only run; fixes are product work). Refinements noted where AUDIT.2 changed the picture. Register kept live through CERT.1 (2026-12-13): statuses below reflect FIX.1–FIX.3 outcomes; open rows are the deferred backlog.
+Source: AUDIT.1 IMPROVEMENTS.md §9 (GAP-A1…A18, GAP-U1…U13) merged with AUDIT.2 findings. Status at end of AUDIT.2: **no gap closed** (tester-only run; fixes are product work). Refinements noted where AUDIT.2 changed the picture. Register kept live through CERT.1 (2026-12-13): statuses below reflect FIX.1–FIX.4 outcomes; open rows are the deferred backlog.
 
 ## API gaps
 
@@ -8,7 +8,7 @@ Source: AUDIT.1 IMPROVEMENTS.md §9 (GAP-A1…A18, GAP-U1…U13) merged with AUD
 |---|---|---|---|
 | GAP-A1 | /r/* undocumented | **FIXED (FIX.2 `0873c487`)** | 12 public paths documented in /v3/api-docs (Public reports tag); V-OPENAPI-03 |
 | GAP-A2 | No error docs/per-op security | **FIXED (FIX.2 `0873c487`)** | All 255 API ops document 400/401/403/404/409/422/500 + ProblemDetail; /r ops carry explicit empty security |
-| GAP-A3 | No per-item generate; backfill defaults maximal | PARTIAL (empty-scope guard FIXED FIX.1 `d25bbf9f`; per-item generate OPEN deferred, IMP-14 residual) | Dry-run counts now 27 enqueued for ITEM scope; {} rejected 400 since FIX.1 |
+| GAP-A3 | No per-item generate; backfill defaults maximal | **FIXED (FIX.4 `6013473c`)** | `POST /platform/i18n/content/{entity}/{id}/{field}/{lang}/generate`: one string → MACHINE/PENDING_REVIEW, audited, idempotent, 409 reviewed, 503 provider-down; live LibreTranslate proof C3-01. Empty-scope guard FIXED FIX.1 `d25bbf9f` |
 | GAP-A4 | Create-time translations dropped | **FIXED (FIX.3 `4834862e`)** | saveOverlays persists PENDING_REVIEW rows (map + legacy *Ar merged); desk queue verified V-TRANS-01…03 |
 | GAP-A5 | No second platform admin | **FIXED (FIX.2 `2c949c2c`)** | POST/GET/PATCH /platform/admins + seeded platform.b; maker-checker end-to-end V-TPL-05…07 |
 | GAP-A6 | Deactivate empty reason; disabled sign-in | **FIXED (FIX.1 `eaf6ebec`)** | Reason required (400), disabled-workshop sign-in 403, existing tokens 401 (V-DEACT-01…05) |

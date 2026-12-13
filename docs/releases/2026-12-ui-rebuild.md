@@ -158,13 +158,21 @@ Closed by audit fix waves (each pinned by tests and live DB-asserted re-runs —
 
 Certification gates on pre-certification HEAD `d9b97cb6`: `mvn -B test` 154 run / 0 failures (4 skipped); Flutter technician 450, workshop 281, platform 360 — all passed; `npm run gate` PASS (0 findings); bundle parity 8/8 PASS. CI run `49088077136` green on the same HEAD.
 
+## FIX.4 addendum (2026-12-13)
+
+Post-certification UX residuals closed (each pinned by tests and live DB-asserted re-runs — `audit2/FIX4-VERIFY.md`):
+
+- Approvals inbox + template diff (`0ff186c0`); delivery readiness + allowlist surfacing (`c9abd248`); per-string translation generation in the readiness dialog (`6013473c`); technician field-level conflict diff (`9af036a9`); full-suite test determinism (`23215901`).
+
+FIX.4 gates on HEAD `23215901`: `mvn -B test` 157 run / 0 failures (4 skipped); Flutter technician 455, workshop 286, platform 373 — all passed; `npm run gate` PASS (0 findings); bundle parity 8/8 PASS.
+
 ### Known UX backlog
 
 The only remaining items are UX/deferred (tracked live in `docs/qa/audit-2026-12/audit2/GAPS.md`):
 
 | Item | IMP | State |
 |---|---|---|
-| Approvals inbox with ageing + template diff viewer | IMP-09 (residual) | Second-admin path done (FIX.2); inbox/diff UI not built |
-| Delivery allowlist + channel readiness in settings/send sheet | IMP-47 | Open (A2-NEW-04); send still 403s in dev config by design |
-| Readiness drawer with per-string Generate/Write | IMP-03 (residual) | Aggregated blockers + per-group desk links done (FIX.3); in-dialog generation not built |
-| Offline conflict field-diff polish | IMP-25 (residual) | Drain + conflict recording done (FIX.3); side-by-side diff UX remains |
+| Approvals inbox with ageing + template diff viewer | IMP-09 (residual) | **Done (FIX.4 `0ff186c0`)** — filter, submitter info, version diff, self-approval disabled in UI |
+| Delivery allowlist + channel readiness in settings/send sheet | IMP-47 | **Done (FIX.4 `c9abd248`)** — readiness endpoint (counts only), Settings card, send-sheet blocking banner; sends still 403 in dev config by design |
+| Readiness drawer with per-string Generate/Write | IMP-03 (residual) | **Done (FIX.4 `6013473c`)** — per-string generate endpoint (pending-review only, audited, idempotent) + dialog Generate/Write rows |
+| Offline conflict field-diff polish | IMP-25 (residual) | **Done (FIX.4 `9af036a9`)** — labelled field diff with band verdicts, per-language notes, humanized unknowns, header count |

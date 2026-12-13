@@ -389,6 +389,13 @@ Priority: P0 = before release, P1 = next sprint, P2 = backlog. Effort S/M/L.
 - **IMP-33 (one envelope): DONE for multipart** — malformed/missing/oversized multipart → standard ProblemDetail (400 BAD_MULTIPART / 413 UPLOAD_TOO_LARGE) (`b48e24cd`). Guide-image mime/size field validation (422) was pre-existing service behavior, unchanged.
 - **IMP-03 (publish gate all-at-once): DONE (aggregation + links)** — one 409 lists every blocker (ITEM+ISSUE_FIELD, TEMPLATE+items) with state; platform dialog renders all rows each with its own desk deep link (`4834862e`). Residual: readiness drawer with per-string Generate/Write actions.
 - **IMP-04 (persist create-time translations): DONE** — translations map + legacy *Ar fields persist as PENDING_REVIEW rows visible in the desk (`4834862e`).
-- **IMP-47 (delivery allowlist): UNCHANGED** — not in FIX.3 scope; remains open for FIX.4 (A2-NEW-04).
+- **IMP-47 (delivery allowlist): DONE (FIX.4)** — see FIX.4 outcomes below.
 - **A-FF-01 follow-up:** known-but-revoked/rotated/expired public links now answer branded **410** (unknown stays 404; binaries bodyless 410) (`20087e51`).
 - Evidence: `audit2/FIX3-VERIFY.md`, `audit2/evidence/fix3/FIX3-verify.json`.
+
+### FIX.4 outcomes (2026-12-13)
+- **IMP-09 (approvals inbox): DONE** — `?status=PENDING_APPROVAL` filter (400 `INVALID_STATUS_FILTER` otherwise) + additive submitter fields on `TemplateSummaryDto`; templates index pending chip/rows with diff counts; builder version diff (categories by id, items by itemVersionId); self-submitted actions disabled in UI (server 409 unchanged) (`0ff186c0`).
+- **IMP-47 (delivery allowlist surfacing): DONE** — `GET /api/v1/workshop/delivery/readiness` (channels, enforced flag, counts only, last outcome, optional per-job verdicts); Settings Delivery card; send-sheet blocked banner with served reason + disabled submit (`c9abd248`).
+- **IMP-03 (readiness drawer generate): DONE** — per-string `POST .../{lang}/generate` (MACHINE/PENDING_REVIEW only, audited, idempotent, 409 `TRANSLATION_ALREADY_REVIEWED`, 503 `TRANSLATION_PROVIDER_UNAVAILABLE`/`..._OUTPUT_INVALID`); blocker-dialog rows gain tonal Generate+Write with busy/result/error states, footer primary kept sole (`6013473c`). GAP-A3 closed.
+- **IMP-25 (conflict diff polish): DONE** — labelled rows (result/severity/score/band result, per-index measurements with unit+band verdict, per-value issue fields, notes EN/AR, reason), unknown fields humanized, header changed-count, highlight-only-differing at 390px/RTL/200% (`9af036a9`).
+- Evidence: `audit2/FIX4-VERIFY.md`, `audit2/evidence/fix4/FIX4-verify.json` (all live re-runs PASS; full-suite determinism fix `23215901`).
