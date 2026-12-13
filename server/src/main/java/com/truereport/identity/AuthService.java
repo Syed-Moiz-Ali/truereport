@@ -366,12 +366,27 @@ public class AuthService {
         if (user.isPlatformAdmin()) {
             return new TokenRole("PLATFORM_ADMIN", null);
         }
-        WorkshopMembership membership = memberships
-                .findFirstByUserIdAndStatusAndPrimaryTrue(user.getId(), "ACTIVE")
-                .or(() -> memberships.findByUserIdAndStatus(user.getId(), "ACTIVE").stream().findFirst())
-                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "NO_WORKSHOP_MEMBERSHIP",
-                        "error.noMembership", "No active workshop membership"));
-        return new TokenRole(membership.getRole().name(), membership.getWorkshopId());
+        java.util.List<WorkshopMembership> active = new java.util.ArrayList<>(
+                memberships.findByUserIdAndStatus(user.getId(), "ACTIVE"));
+        if (active.isEmpty()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "NO_WORKSHOP_MEMBERSHIP",
+                    "error.noMembership", "No active workshop membership");
+        }
+        // Primary membership first (previous behaviour), then any membership
+        // whose workshop is still ACTIVE. FIX.1/D-FF-01: users of a DISABLED
+        // workshop must not sign in (403 WORKSHOP_DISABLED), while users with
+        // another active workshop keep working through that one.
+        active.sort(java.util.Comparator.comparing((WorkshopMembership m) -> !m.isPrimary()));
+        for (WorkshopMembership membership : active) {
+            boolean workshopActive = workshops.findById(membership.getWorkshopId())
+                    .map(workshop -> "ACTIVE".equals(workshop.getStatus()))
+                    .orElse(false);
+            if (workshopActive) {
+                return new TokenRole(membership.getRole().name(), membership.getWorkshopId());
+            }
+        }
+        throw new ApiException(HttpStatus.FORBIDDEN, "WORKSHOP_DISABLED",
+                "error.workshopDisabled", "Your workshop has been disabled. Contact platform support.");
     }
 
     private boolean hasRole(UUID userId, String role) {

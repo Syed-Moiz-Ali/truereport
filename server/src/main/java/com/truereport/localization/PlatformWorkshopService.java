@@ -2,6 +2,7 @@ package com.truereport.localization;
 
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
+import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -119,10 +120,17 @@ public class PlatformWorkshopService {
     @Transactional
     public WorkshopDto deactivate(CurrentUser actor, UUID workshopId,
                                   WorkshopReasonRequest request, HttpServletRequest http) {
+        // FIX.1/A-FF-05: deactivation is destructive for every user in the
+        // workshop; an empty body must never silently disable it.
+        String reason = request == null ? null : request.reason();
+        if (reason == null || reason.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "REASON_REQUIRED",
+                    "error.field.invalid", "A reason is required to deactivate a workshop",
+                    java.util.List.of(FieldIssue.of("reason", "REQUIRED", "error.field.invalid")));
+        }
         Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
         workshop.setStatus("DISABLED");
         workshops.save(workshop);
-        String reason = request == null ? null : request.reason();
         audit.record(actor, "WORKSHOP_DEACTIVATED", "WORKSHOP", workshopId.toString(),
                 Map.of("status", "ACTIVE"), Map.of("status", "DISABLED"), reason, http);
         return toDto(workshop);
