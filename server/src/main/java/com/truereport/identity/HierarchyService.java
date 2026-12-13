@@ -432,16 +432,25 @@ public class HierarchyService {
                 """, (rs, i) -> new AuditEventDto(
                 UUID.fromString(rs.getString("id")),
                 null,
-                rs.getString("actor_user_id") == null
-                        ? null : UUID.fromString(rs.getString("actor_user_id")),
+                parseUuidOrNull(rs.getString("actor_user_id")),
                 rs.getString("actor_role"),
                 rs.getString("action_code"),
                 rs.getString("entity_type"),
-                rs.getString("entity_id") == null
-                        ? null : UUID.fromString(rs.getString("entity_id")),
+                parseUuidOrNull(rs.getString("entity_id")),
                 rs.getObject("occurred_at", LocalDateTime.class).toString(),
                 rs.getString("reason"),
                 rs.getString("after_json")));
+    }
+
+    private static UUID parseUuidOrNull(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException error) {
+            return null;
+        }
     }
 
     private HierarchyWorkshopDto buildWorkshop(Workshop workshop, String filter) {
