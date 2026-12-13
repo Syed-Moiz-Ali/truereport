@@ -598,7 +598,7 @@ public class TechnicianStore {
                      suggested_result_code, suggested_score, score, notes_en, notes_ar,
                      reason_code, state, client_revision, server_revision, conflict_state,
                      assessed_by, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETE', ?, 1, 'NONE', ?, ?, ?, 0)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'COMPLETE', ?, 1, 'NONE', ?, ?, ?, 1)
                 """, id, jobId, itemVersionId, itemCode, resultCode, severityCode,
                 suggestedResultCode, suggestedScore, score, notesEn, notesAr, reasonCode,
                 clientRevision, assessedBy, now(), now());

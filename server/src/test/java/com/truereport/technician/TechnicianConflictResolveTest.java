@@ -39,12 +39,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestPropertySource(properties = {
         "DB_URL=jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8",
         "DB_USER=truereport",
-        "DB_PASSWORD=${DB_PASSWORD}",
-        "JWT_SECRET=${JWT_SECRET}",
-        "APP_ENCRYPTION_KEY=${APP_ENCRYPTION_KEY}",
-        "APP_ENCRYPTION_KEY_PREVIOUS=${APP_ENCRYPTION_KEY_PREVIOUS:}",
-        "APP_PII_KEYS=${APP_PII_KEYS:}",
-        "APP_PII_ACTIVE_KEY_ID=${APP_PII_ACTIVE_KEY_ID:v1}",
         "PUBLIC_BASE_URL=http://localhost:8090",
         "SPRING_PROFILES_ACTIVE=dev",
 })
@@ -251,12 +245,14 @@ class TechnicianConflictResolveTest {
         final String res1 = r1;
         final String res2 = r2;
 
-        // 1. Initial save -> version 0, serverRevision 1.
+        // 1. Initial save -> version 1, serverRevision 1 (FIX.1/A2-NEW-01:
+        // inserts start at version 1 so a second writer still presenting
+        // baseVersion 0 loses instead of silently overwriting).
         JsonNode first = put(itemPath, techTok, Map.of(
                 "baseVersion", 0,
                 "clientRevision", 100L,
                 "resultCode", res1), "j11a-1-" + RUN);
-        assertEquals(0, first.get("version").asInt());
+        assertEquals(1, first.get("version").asInt());
         assertEquals(1L, first.get("serverRevision").asLong());
 
         final List<Map<String, Object>> issueVals = List.of(
@@ -285,11 +281,11 @@ class TechnicianConflictResolveTest {
         JsonNode kept = post(resolvePath, techTok, Map.of("resolution", "KEEP_LOCAL"), null);
         assertNotNull(kept);
         assertEquals(res2, kept.get("resultCode").asText());
-        assertEquals(1, kept.get("version").asInt());
+        assertEquals(2, kept.get("version").asInt());
         JsonNode conflictsAfterKeep = get("/api/v1/technician/jobs/" + jobId + "/sync/conflicts", techTok);
         assertEquals(0, conflictsAfterKeep.size());
 
-        // 5. Second stale save (baseVersion 0 != 1) -> 409 SYNC_CONFLICT again.
+        // 5. Second stale save (baseVersion 0 != 2) -> 409 SYNC_CONFLICT again.
         assertThrows(HttpClientErrorException.Conflict.class, () ->
                 put(itemPath, techTok, Map.of(
                         "baseVersion", 0,
@@ -297,9 +293,9 @@ class TechnicianConflictResolveTest {
                         "resultCode", res1), "j11a-3-" + RUN));
         assertEquals(1, get("/api/v1/technician/jobs/" + jobId + "/sync/conflicts", techTok).size());
 
-        // 6. Re-applying directly with latest baseVersion (1) succeeds and clears conflict.
+        // 6. Re-applying directly with latest baseVersion (2) succeeds and clears conflict.
         JsonNode reapplied = put(itemPath, techTok, Map.of(
-                "baseVersion", 1,
+                "baseVersion", 2,
                 "clientRevision", 400L,
                 "resultCode", res1), "j11a-4-" + RUN);
         assertEquals(res1, reapplied.get("resultCode").asText());

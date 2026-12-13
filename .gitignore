@@ -89,3 +89,5 @@ server/.truereport-storage/
 client/**/test/**/failures/
 
 tools/qa/.tokens.json
+
+__pycache__/

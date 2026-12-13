@@ -64,6 +64,7 @@ import com.truereport.technician.api.TechnicianDtos.SyncMutation;
 import com.truereport.technician.api.TechnicianDtos.SyncRequest;
 import com.truereport.technician.api.TechnicianDtos.SyncResult;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -269,12 +270,31 @@ public class TechnicianInspectionService {
         store.startJob(jobId);
         String assessmentId;
         if (existing == null) {
-            assessmentId = store.insertAssessment(jobId, item.itemVersionId(), itemCode,
-                    validation.resultCode(), request.severityCode(),
-                    validation.suggestedResultCode(), validation.suggestedScore(),
-                    validation.score(), trimToNull(request.notesEn()),
-                    trimToNull(request.notesAr()), trimToNull(request.reasonCode()),
-                    request.clientRevision(), caller.userId().toString());
+            try {
+                assessmentId = store.insertAssessment(jobId, item.itemVersionId(), itemCode,
+                        validation.resultCode(), request.severityCode(),
+                        validation.suggestedResultCode(), validation.suggestedScore(),
+                        validation.score(), trimToNull(request.notesEn()),
+                        trimToNull(request.notesAr()), trimToNull(request.reasonCode()),
+                        request.clientRevision(), caller.userId().toString());
+            } catch (DataIntegrityViolationException duplicate) {
+                // FIX.1/A2-NEW-01: the uq_platform_assessment_item unique
+                // constraint caught a create-vs-create race that the
+                // application-level version check could not see (both writers
+                // read existing==null). Surface it as a recorded sync
+                // conflict instead of silently overwriting the winner.
+                AssessmentRow winner = store.assessment(jobId, itemCode).orElse(null);
+                try {
+                    store.insertConflict(jobId, itemCode, request.clientRevision(),
+                            winner == null ? 0L : winner.serverRevision(),
+                            winner == null ? null : json(assessmentDto(job, winner, config)),
+                            json(request));
+                } catch (RuntimeException conflictRecordingFailed) {
+                    // The 409 below is the contract; conflict-row recording is
+                    // best-effort if the transaction can no longer write.
+                }
+                throw conflict(itemCode, winner);
+            }
         } else {
             assessmentId = existing.id();
             store.updateAssessment(assessmentId, validation.resultCode(), request.severityCode(),
