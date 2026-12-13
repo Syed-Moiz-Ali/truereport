@@ -207,12 +207,7 @@ public class PlatformTemplateService {
                     "error.template.nameRequired",
                     "A template must have a source-language name before it can be published");
         }
-        translationGate.requireOverlaysApproved("TEMPLATE", templateId,
-                java.util.List.of("name", "description"));
-        reviewGate.assertTemplatePublish(templates.items(versionId).stream()
-                .map(com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto::itemVersionId)
-                .filter(id -> id != null && !id.isBlank())
-                .toList());
+        requireTemplateAndItemTranslations(templateId, versionId);
         if (templates.findPendingChangeRequest("TEMPLATE_VERSION", versionId).isPresent()) {
             throw new ApiException(HttpStatus.CONFLICT, "CHANGE_REQUEST_EXISTS",
                     "error.template.changeRequestExists",
@@ -244,12 +239,7 @@ public class PlatformTemplateService {
                     "error.makerChecker.selfApproval",
                     "The proposer of a change cannot approve it");
         }
-        translationGate.requireOverlaysApproved("TEMPLATE", templateId,
-                java.util.List.of("name", "description"));
-        reviewGate.assertTemplatePublish(templates.items(versionId).stream()
-                .map(com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto::itemVersionId)
-                .filter(id -> id != null && !id.isBlank())
-                .toList());
+        requireTemplateAndItemTranslations(templateId, versionId);
         templates.updateVersionStatus(versionId, "PUBLISHED", actorId);
         templates.retirePriorPublishedVersions(templateId, versionId);
         templates.setCurrentPublishedVersion(templateId, versionId);
@@ -286,6 +276,24 @@ public class PlatformTemplateService {
         audit.record(actor, "TEMPLATE_RETIRED", "TEMPLATE", templateId,
                 Map.of("status", before.status()), Map.of("status", "RETIRED"), null, null);
         return detail(templateId);
+    }
+
+    /**
+     * FIX.3/D-FF-04: TEMPLATE overlay blockers and item canonical-source
+     * blockers are reported in ONE 409 response (all groups at once)
+     * instead of failing on the first gate per attempt.
+     */
+    private void requireTemplateAndItemTranslations(String templateId, String versionId) {
+        java.util.List<com.truereport.shared.i18n.TranslationReviewRequiredException.Issue> issues =
+                new java.util.ArrayList<>(translationGate.overlayIssues("TEMPLATE", templateId,
+                        java.util.List.of("name", "description")));
+        issues.addAll(reviewGate.canonicalIssues("ITEM", templates.items(versionId).stream()
+                .map(com.truereport.templates.config.PlatformTemplateDtos.TemplateItemDto::itemVersionId)
+                .filter(id -> id != null && !id.isBlank())
+                .toList()));
+        if (!issues.isEmpty()) {
+            throw new com.truereport.shared.i18n.TranslationReviewRequiredException(issues);
+        }
     }
 
     private ChangeRequestDto requirePendingPublishRequest(String versionId) {

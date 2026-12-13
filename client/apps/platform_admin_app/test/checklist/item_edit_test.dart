@@ -1,3 +1,4 @@
+import 'package:api_client/api_client.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -751,6 +752,81 @@ void main() {
     expect(find.text('Translations need review'), findsOneWidget);
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('publish gate dialog lists every blocker with its own review link', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(
+      publishError: const ApiFailure(
+        statusCode: 409,
+        code: 'TRANSLATION_REVIEW_REQUIRED',
+        messageKey: 'page.translationReview.blocked.body',
+        errors: <Map<String, dynamic>>[
+          <String, dynamic>{
+            'entityType': 'ITEM',
+            'entityId': 'iv-1',
+            'field': 'label',
+            'lang': 'ar',
+            'reason': 'MISSING',
+            'state': 'MISSING',
+          },
+          <String, dynamic>{
+            'entityType': 'ITEM',
+            'entityId': 'iv-1',
+            'field': 'instruction',
+            'lang': 'es',
+            'reason': 'PENDING_REVIEW',
+            'state': 'PENDING_REVIEW',
+          },
+          <String, dynamic>{
+            'entityType': 'ISSUE_FIELD',
+            'entityId': 'field-9',
+            'field': 'label',
+            'lang': 'fr',
+            'reason': 'STALE',
+            'state': 'STALE',
+          },
+        ],
+      ),
+    );
+    final router = await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=review',
+    );
+
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-edit-publish-confirm')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Translations need review'), findsOneWidget);
+    expect(find.text('ITEM · iv-1 · label · ar'), findsOneWidget);
+    expect(find.text('ITEM · iv-1 · instruction · es'), findsOneWidget);
+    expect(find.text('ISSUE_FIELD · field-9 · label · fr'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      expect(
+        find.byKey(ValueKey<String>('translation-issue-open-$i')),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.byKey(const Key('translation-issues-open-review')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('translation-issue-open-1')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('TRANSLATION_REVIEW'), findsOneWidget);
+    final params = router.routeInformationProvider.value.uri.queryParameters;
+    expect(params['lang'], 'es');
+    expect(params['entity'], 'ITEM');
+    expect(params['state'], 'PENDING_REVIEW');
   });
 
   testWidgets('retire confirm calls retireItem and routes back to items', (

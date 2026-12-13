@@ -43,7 +43,7 @@ class TranslationIssue {
       entityId: _text(json['entityId']),
       field: field,
       lang: _text(json['lang']),
-      reason: _text(json['reason']),
+      reason: _text(json['reason'] ?? json['state']),
     );
   }
 

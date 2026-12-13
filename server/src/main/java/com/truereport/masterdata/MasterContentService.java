@@ -142,8 +142,11 @@ public class MasterContentService {
             status = request.status();
         }
         boolean wantsActive = "ACTIVE".equals(status);
-        Map<String, Map<String, String>> categoryTranslations =
-                providedTranslations(request.translations());
+        // FIX.3/D-FF-05: fold legacy nameAr/labelAr into the translations map
+        // so create-time authored text persists as reviewable rows.
+        Map<String, Map<String, String>> categoryTranslations = translations.mergeLegacy(
+                providedTranslations(request.translations()),
+                Map.of("name", firstNonBlank(request.nameAr(), request.labelAr())));
         boolean allLiveProvided = translationGate.translationProvidedForLive(
                 categoryTranslations, "name");
         CategoryDto created = content.createCategory(code, name.trim(), categoryTranslations,
@@ -173,7 +176,8 @@ public class MasterContentService {
                 ? firstNonBlank(request.name(), resolveLabelEn(request))
                 : source(request.translations(), "name", firstNonBlank(request.name(), resolveLabelEn(request)));
         CategoryDto updated = content.updateCategory(id.toString(), name,
-                providedTranslations(request.translations()),
+                translations.mergeLegacy(providedTranslations(request.translations()),
+                        Map.of("name", firstNonBlank(request.nameAr(), request.labelAr()))),
                 request.sortOrder(), status);
         authoring.publish("CATEGORY", id.toString(), Map.of("name", name));
         audit(actor, "MASTER_CATEGORY_UPDATED", "CATEGORY", id,
@@ -282,11 +286,25 @@ public class MasterContentService {
         String standardSpec = firstNonBlank(request.standardSpec(), request.standardSpecEn());
         translations.requireEnglishSource("label", label);
         translations.requireEnglishSource("instruction", instruction);
+        // FIX.3/D-FF-05: fold legacy *Ar fields into the translations map so
+        // create-time authored text persists as reviewable rows.
+        Map<String, String> legacyAr = new LinkedHashMap<>();
+        if (notBlank(request.labelAr())) {
+            legacyAr.put("label", request.labelAr().trim());
+        }
+        if (notBlank(request.instructionAr())) {
+            legacyAr.put("instruction", request.instructionAr().trim());
+        }
+        if (notBlank(request.standardSpecAr())) {
+            legacyAr.put("standardSpec", request.standardSpecAr().trim());
+        }
+        Map<String, Map<String, String>> itemTranslations =
+                translations.mergeLegacy(providedTranslations(request.translations()), legacyAr);
         ItemDetailDto detail = content.createItem(request.categoryId(),
                 request.stableCode().trim(), request.sampleData(),
                 request.sortOrder() == null ? 0 : request.sortOrder(),
                 label, instruction, standardSpec,
-                providedTranslations(request.translations()),
+                itemTranslations,
                 request.measurementUnit(), request.sensorTool(),
                 Boolean.TRUE.equals(request.safetyCritical()),
                 Boolean.TRUE.equals(request.multiPoint()), request.maxTyreAgeYears(),
@@ -363,12 +381,19 @@ public class MasterContentService {
         if (notBlank(version.standardSpec())) {
             requiredFields.add("standardSpec");
         }
-        translationGate.requireOverlaysApproved("ITEM", versionId.toString(), requiredFields);
+        // FIX.3/D-FF-04: aggregate ITEM + every ISSUE_FIELD blocker into one
+        // 409 response instead of failing on the first group per attempt.
+        java.util.List<com.truereport.shared.i18n.TranslationReviewRequiredException.Issue> issues =
+                new java.util.ArrayList<>(
+                        translationGate.overlayIssues("ITEM", versionId.toString(), requiredFields));
         for (IssueFieldDto field : itemConfig.issueFields(versionId.toString())) {
             if (field.id() != null && !field.id().isBlank()) {
-                translationGate.requireOverlaysApproved("ISSUE_FIELD", field.id(),
-                        TranslationFieldRegistry.fieldsFor("ISSUE_FIELD"));
+                issues.addAll(translationGate.overlayIssues("ISSUE_FIELD", field.id(),
+                        TranslationFieldRegistry.fieldsFor("ISSUE_FIELD")));
             }
+        }
+        if (!issues.isEmpty()) {
+            throw new com.truereport.shared.i18n.TranslationReviewRequiredException(issues);
         }
         if (version.resultOptionsJson() == null || version.resultOptionsJson().isBlank()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "RESULT_OPTIONS_REQUIRED",

@@ -62,6 +62,9 @@ public class ApiExceptionHandler {
             mapped.put("field", issue.field());
             mapped.put("lang", issue.lang());
             mapped.put("reason", issue.reason());
+            // FIX.3/D-FF-04: aggregate blockers carry their state explicitly
+            // (MISSING / PENDING_REVIEW / STALE) alongside the legacy reason.
+            mapped.put("state", issue.reason());
             issues.add(mapped);
         }
         detail.setProperty("translationIssues", issues);

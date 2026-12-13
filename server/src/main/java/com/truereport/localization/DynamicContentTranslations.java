@@ -2,21 +2,26 @@ package com.truereport.localization;
 
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
+import com.truereport.shared.i18n.ContentSourceCatalog;
+import com.truereport.shared.i18n.ContentTranslationStore;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Reads and writes the dynamic content translation overlay.
  *
  * <p>English (the default language) is the single source column. Every other
- * language is stored as one {@code platform_translations} row per
+ * language is stored as one {@code content_translation} row per
  * entity/field/language. Nothing here is hardcoded to Arabic.</p>
  */
 @Service
@@ -24,15 +29,18 @@ public class DynamicContentTranslations {
 
     public static final Map<String, List<String>> FIELDS = TranslationFieldRegistry.FIELDS;
 
-    private static final Set<String> STATUSES =
-            Set.of("DRAFT", "TRANSLATING", "REVIEWED", "APPROVED");
-
     private final JdbcTemplate jdbc;
     private final LanguageRepository languages;
+    private final ContentTranslationStore contentStore;
+    private final ContentSourceCatalog sources;
 
-    public DynamicContentTranslations(JdbcTemplate jdbc, LanguageRepository languages) {
+    public DynamicContentTranslations(JdbcTemplate jdbc, LanguageRepository languages,
+                                      ContentTranslationStore contentStore,
+                                      ContentSourceCatalog sources) {
         this.jdbc = jdbc;
         this.languages = languages;
+        this.contentStore = contentStore;
+        this.sources = sources;
     }
 
     /**
@@ -128,8 +136,16 @@ public class DynamicContentTranslations {
     }
 
     /**
-     * Stores non-source translations. Blank target text deletes the overlay row
-     * so the field is reported as missing rather than saved empty.
+     * Stores non-source translations provided at create/update time.
+     *
+     * <p>FIX.3/D-FF-05: provided translations are persisted as reviewable
+     * {@code content_translation} rows ({@code PENDING_REVIEW}, origin
+     * {@code AUTHORED}) so the review desk can approve them — previously
+     * every non-English overlay was silently skipped here and the text was
+     * lost. The legacy {@code status} argument is ignored: create-time
+     * authored text is never auto-approved. Blank target text deletes the
+     * overlay row so the field reports as missing rather than saved empty;
+     * unregistered languages are ignored.</p>
      */
     public void saveOverlays(String entityType, String entityId,
                              Map<String, Map<String, String>> translations, String status) {
@@ -141,36 +157,45 @@ public class DynamicContentTranslations {
             return;
         }
         String defaultCode = defaultCode();
-        String normalizedStatus = normalizeStatus(status);
         for (Map.Entry<String, Map<String, String>> fieldEntry : translations.entrySet()) {
             String field = fieldEntry.getKey();
             if (!fields.contains(field) || fieldEntry.getValue() == null) {
                 continue;
             }
             for (Map.Entry<String, String> languageEntry : fieldEntry.getValue().entrySet()) {
-                // English-only product: ignore non-English overlays before the
-                // language registry lookup (Arabic is no longer registered).
-                if (!"en".equalsIgnoreCase(languageEntry.getKey())) {
+                String language = normalize(languageEntry.getKey());
+                if (language.isBlank() || language.equals(defaultCode)) {
                     continue;
                 }
-                String language = requireLanguage(languageEntry.getKey());
-                if (language.equals(defaultCode)) {
+                if (languages.find(language).isEmpty()) {
                     continue;
                 }
                 String text = languageEntry.getValue();
                 if (text == null || text.isBlank()) {
-                    jdbc.update("""
-                            DELETE FROM platform_translations
-                            WHERE entity_type = ? AND entity_id = ? AND field_name = ? AND lang = ?
-                            """, entityType, entityId, field, language);
+                    contentStore.delete(entityType, entityId, field, language);
                     continue;
                 }
-                upsert(entityType, entityId, field, language, text.trim(), normalizedStatus);
+                String sourceText = sources.source(entityType, entityId, field, defaultCode);
+                contentStore.upsert(entityType, entityId, field, language, text.trim(),
+                        "AUTHORED", "PENDING_REVIEW", defaultCode,
+                        hash(sourceText == null ? "" : sourceText), null, null);
             }
         }
     }
 
+    /** SHA-256 hex of the source text; must match {@code ContentTranslationService.hash}. */
+    private static String hash(String value) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(
+                    digest.digest((value == null ? "" : value).getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     public void deleteAll(String entityType, String entityId) {
+        contentStore.deleteAll(entityType, entityId);
         jdbc.update("DELETE FROM platform_translations WHERE entity_type = ? AND entity_id = ?",
                 entityType, entityId);
     }
@@ -269,17 +294,6 @@ public class DynamicContentTranslations {
 
     private String normalize(String code) {
         return code == null ? "" : code.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private String normalizeStatus(String status) {
-        String value = status == null || status.isBlank()
-                ? "DRAFT" : status.trim().toUpperCase(Locale.ROOT);
-        if (!STATUSES.contains(value)) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "TRANSLATION_STATUS_INVALID", "error.validation.failed",
-                    "Unknown translation status");
-        }
-        return value;
     }
 
     private static String string(Object value) {

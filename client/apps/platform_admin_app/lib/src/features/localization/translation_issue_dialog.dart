@@ -10,7 +10,10 @@ import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
 
-/// Shows the 409 publish-gate issue list with a link to the review queue.
+/// Shows the aggregated 409 publish-gate issue list (FIX.3/D-FF-04): every
+/// blocker group renders its own row with its own action into the review
+/// queue (filtered by that issue's language/entity/state), while the
+/// footer keeps the single primary action for the first blocker.
 ///
 /// Returns true when the operator opened the queue.
 Future<bool> showTranslationIssuesDialog(
@@ -22,8 +25,7 @@ Future<bool> showTranslationIssuesDialog(
     context,
     listen: false,
   ).read(uiStringsProvider);
-  final lang = issues.isEmpty ? '' : issues.first.lang;
-  final opened = await showPtModal<bool>(
+  final selected = await showPtModal<TranslationIssue>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -39,7 +41,7 @@ Future<bool> showTranslationIssuesDialog(
           trailing: PtIconButton(
             icon: Icons.close_rounded,
             semanticLabel: strings(CommonKeys.buttonClose),
-            onPressed: () => Navigator.of(sheetContext).pop(false),
+            onPressed: () => Navigator.of(sheetContext).pop(),
           ),
           child: Flexible(
             child: Column(
@@ -59,18 +61,18 @@ Future<bool> showTranslationIssuesDialog(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        for (final issue in issues.take(8)) ...[
-                          TranslationIssueRow(issue: issue, strings: strings),
+                        for (var i = 0; i < issues.length; i++) ...[
+                          TranslationIssueRow(
+                            issue: issues[i],
+                            strings: strings,
+                            openKey: ValueKey<String>(
+                              'translation-issue-open-$i',
+                            ),
+                            onOpen: () =>
+                                Navigator.of(sheetContext).pop(issues[i]),
+                          ),
                           const SizedBox(height: 8),
                         ],
-                        if (issues.length > 8)
-                          Text(
-                            strings(
-                              PlatformAdminKeys.pageTranslationReviewIssueMore,
-                              {'count': issues.length - 8},
-                            ),
-                            style: sheetContext.ptType.meta,
-                          ),
                       ],
                     ),
                   ),
@@ -84,14 +86,16 @@ Future<bool> showTranslationIssuesDialog(
                     PtButton(
                       label: strings(CommonKeys.buttonClose),
                       variant: PtButtonVariant.ghost,
-                      onPressed: () => Navigator.of(sheetContext).pop(false),
+                      onPressed: () => Navigator.of(sheetContext).pop(),
                     ),
                     PtButton(
                       key: const Key('translation-issues-open-review'),
                       label: strings(
                         PlatformAdminKeys.pageTranslationReviewBlockedOpen,
                       ),
-                      onPressed: () => Navigator.of(sheetContext).pop(true),
+                      onPressed: issues.isEmpty
+                          ? null
+                          : () => Navigator.of(sheetContext).pop(issues.first),
                     ),
                   ],
                 ),
@@ -102,22 +106,41 @@ Future<bool> showTranslationIssuesDialog(
       ),
     ),
   );
-  if (opened != true || !context.mounted) return false;
-  final query = lang.isEmpty ? '' : '?lang=$lang';
-  context.go('/configuration/translations$query');
+  if (selected == null || !context.mounted) return false;
+  context.go(_reviewRoute(selected));
   return true;
 }
 
-/// One issue line: entity, field, language and reason.
+/// Deep link into the review desk filtered to one blocker group.
+String _reviewRoute(TranslationIssue issue) {
+  final params = <String, String>{
+    if (issue.lang.isNotEmpty) 'lang': issue.lang,
+    if (issue.entityType.isNotEmpty) 'entity': issue.entityType,
+    if (issue.reason == 'STALE') 'state': 'STALE',
+    if (issue.reason == 'PENDING_REVIEW') 'state': 'PENDING_REVIEW',
+  };
+  final uri = Uri(
+    path: '/configuration/translations',
+    queryParameters: params.isEmpty ? null : params,
+  );
+  return uri.toString();
+}
+
+/// One issue line: entity, field, language and reason, with its own
+/// action into the review queue (FIX.3/D-FF-04 one action per group).
 class TranslationIssueRow extends StatelessWidget {
   const TranslationIssueRow({
     required this.issue,
     required this.strings,
+    this.onOpen,
+    this.openKey,
     super.key,
   });
 
   final TranslationIssue issue;
   final UiStrings strings;
+  final VoidCallback? onOpen;
+  final Key? openKey;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +162,20 @@ class TranslationIssueRow extends StatelessWidget {
           if (issue.reason.isNotEmpty) ...[
             const SizedBox(height: 2),
             Text(issue.reason, style: context.ptType.body),
+          ],
+          if (onOpen != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: PtButton(
+                key: openKey,
+                label: strings(
+                  PlatformAdminKeys.pageTranslationReviewBlockedOpen,
+                ),
+                variant: PtButtonVariant.tonal,
+                onPressed: onOpen,
+              ),
+            ),
           ],
         ],
       ),

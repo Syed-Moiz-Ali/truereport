@@ -1,5 +1,6 @@
 package com.truereport.masterdata.api;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -31,6 +32,7 @@ public record ItemCreateRequest(
         Integer maxTyreAgeYears,
         Boolean allowFreeTextNote,
         Integer sortOrder,
+        @Schema(description = "Field -> language -> text authored at create time; non-English entries (and legacy *Ar fields) persist as PENDING_REVIEW rows for the review desk.")
         Map<String, Map<String, String>> translations,
         String labelEn,
         String labelAr,

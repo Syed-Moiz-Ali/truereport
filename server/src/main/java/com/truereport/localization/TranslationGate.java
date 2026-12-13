@@ -105,11 +105,24 @@ public class TranslationGate {
      * Content review desk instead of showing a generic error.
      */
     public void requireOverlaysApproved(String entityType, String entityId, List<String> fields) {
-        List<String> extended = liveExtendedLanguages();
-        if (extended.isEmpty()) {
-            return;
+        List<Issue> missing = overlayIssues(entityType, entityId, fields);
+        if (!missing.isEmpty()) {
+            throw new TranslationReviewRequiredException(missing);
         }
+    }
+
+    /**
+     * FIX.3/D-FF-04: every missing/pending overlay issue for one entity,
+     * without throwing — publish paths aggregate these across entities
+     * (template + items, item + issue fields) into a single 409 response
+     * listing all blockers at once.
+     */
+    public List<Issue> overlayIssues(String entityType, String entityId, List<String> fields) {
+        List<String> extended = liveExtendedLanguages();
         List<Issue> missing = new ArrayList<>();
+        if (extended.isEmpty() || fields == null) {
+            return missing;
+        }
         for (String language : extended) {
             for (String field : fields) {
                 String status = reviewedStatus(entityType, entityId, field, language);
@@ -119,9 +132,7 @@ public class TranslationGate {
                 }
             }
         }
-        if (!missing.isEmpty()) {
-            throw new TranslationReviewRequiredException(missing);
-        }
+        return missing;
     }
 
     public void requireOverlaysApproved(String entityType, String entityId) {
