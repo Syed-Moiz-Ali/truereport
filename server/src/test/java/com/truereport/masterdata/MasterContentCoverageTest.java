@@ -435,6 +435,7 @@ class MasterContentCoverageTest {
     // restore the prior state afterwards so local and CI runs agree.
     private final java.util.Map<String, String> priorLanguageState = new java.util.LinkedHashMap<>();
     private final java.util.Set<String> absentLanguages = new java.util.HashSet<>();
+    private final String probeEntityId = java.util.UUID.randomUUID().toString();
 
     @org.junit.jupiter.api.BeforeEach
     void ensureLiveLanguages() {
@@ -456,10 +457,23 @@ class MasterContentCoverageTest {
                 jdbc.update("UPDATE platform_languages SET status = 'LIVE', active = TRUE "
                         + "WHERE code = ?", code);
             }
+            // The gate only counts a LIVE language once it has a reviewed
+            // translation somewhere; seed one probe row per language.
+            jdbc.update("""
+                    INSERT INTO content_translation
+                        (id, entity_type, entity_id, field_name, lang, body, origin, status,
+                         source_lang, created_at, updated_at)
+                    VALUES (?, 'CATEGORY', ?, 'name', ?, 'probe', 'AUTHORED', 'REVIEWED', 'en',
+                            CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                    """, java.util.UUID.randomUUID().toString(), probeEntityId, code);
         }
     }
 
     private void restoreLanguages() {
+        try {
+            jdbc.update("DELETE FROM content_translation WHERE entity_id = ?", probeEntityId);
+        } catch (RuntimeException ignored) {
+        }
         for (String code : absentLanguages) {
             try {
                 jdbc.update("DELETE FROM platform_languages WHERE code = ?", code);
