@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- FULLTEST S2: mutation gate (nightly). 60% mutation score target;
+     coverage threshold tracks the JaCoCo ratchet in pom.xml. -->
+<configuration xmlns="http://pitest.org/schema/configuration">
+  <mutationThreshold>60</mutationThreshold>
+  <coverageThreshold>45</coverageThreshold>
+</configuration>

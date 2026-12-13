@@ -1,0 +1,75 @@
+# FULLTEST — coverage baseline and ratchet log
+
+Measured 2026-12-14 (local full suites; CI numbers are the enforced gates).
+
+## Server (JaCoCo, `mvn -B test` → `target/site/jacoco/jacoco.xml`)
+
+| Metric | Baseline (F1) | Gate floor (F1) | S1 target |
+|---|---|---|---|
+| Bundle line | **47.0%** (9257 / 19676) | 45% | 80% |
+| Bundle branch | **32.1%** (2781 / 8668) | 30% | 65% |
+
+Gate: `jacoco:check` bound to the `test` phase in `server/pom.xml` (fails `mvn test` on any drop). Floors raise per wave; never lower.
+
+### Packages below 50% line (F1 baseline, lowest first)
+
+| Package | Line | Branch | Missed lines |
+|---|---|---|---|
+| com.truereport.inspections | 3.1% | 0.0% | 222 |
+| com.truereport.seed *(denominator note, PLAN.md)* | 3.8% | 2.2% | 404 |
+| db.migration *(denominator note, PLAN.md)* | 5.4% | 0.7% | 722 |
+| com.truereport.governance | 6.1% | 0.0% | 201 |
+| com.truereport.reference.api | 8.5% | 0.0% | 54 |
+| com.truereport.documents | 12.4% | 0.0% | 127 |
+| com.truereport.shared.storage | 13.1% | 5.0% | 279 |
+| com.truereport.media.api | 17.4% | 100% | 19 |
+| com.truereport.masterdata.config | 25.6% | 10.7% | 857 |
+| com.truereport.localization | 26.4% | 19.8% | 888 |
+| com.truereport.media | 28.9% | 26.8% | 170 |
+| com.truereport.masterdata | 29.4% | 28.1% | 426 |
+| com.truereport.jobs.api | 31.3% | 0.0% | 90 |
+| com.truereport.uimessages | 32.6% | 24.0% | 390 |
+| com.truereport.identity | 33.4% | 19.0% | 675 |
+| com.truereport.identity.api | 33.6% | 0.0% | 81 |
+| com.truereport.localization.api | 35.3% | 13.3% | 139 |
+| com.truereport.shared.retention | 39.4% | 43.8% | 20 |
+| com.truereport.reference | 42.0% | 6.2% | 415 |
+| com.truereport.shared.i18n | 43.4% | 28.4% | 1114 |
+| com.truereport.delivery | 44.5% | 31.1% | 322 |
+
+### Top uncovered classes (F2 worklist)
+
+| Class | Line % | Missed |
+|---|---|---|
+| jobs.WorkshopJobAdminService | 67.3% | 527 |
+| seed.DefaultChecklistSeeder *(denominator note)* | 2.9% | 396 |
+| technician.TechnicianInspectionService | 76.0% | 291 |
+| reports.ReportService | 9.1% | 281 |
+| reference.ReferenceService | 3.7% | 258 |
+| localization.TranslationBacklogService | 4.2% | 249 |
+| identity.HierarchyService | 34.2% | 235 |
+| masterdata.config.ContentLocalizer | 3.8% | 229 |
+| masterdata.MasterContentService | 38.7% | 220 |
+| governance.GovernanceService | 4.7% | 182 |
+| shared.storage.FileSystemObjectStorage | 0.0% | 162 |
+| identity.AuthService | 31.2% | 159 |
+| localization.PlatformDashboardService | 2.6% | 147 |
+| reports.ReportSnapshotBuilder | 2.7% | 145 |
+| shared.i18n.ContentTranslationWorker | 43.9% | 128 |
+| identity.PlatformAuditService | 3.8% | 127 |
+| delivery.DeliveryService | 52.7% | 121 |
+| media.VehiclePhotoService | 7.2% | 116 |
+
+## Flutter (lib/ line coverage, `flutter test --coverage`)
+
+| App | Baseline (F1) | Gate floor (F1) | S4 target |
+|---|---|---|---|
+| technician_app | **81.7%** | 79% | 85% |
+| workshop_admin_app | **77.7%** | 76% | 85% |
+| platform_admin_app | **82.3%** | 80% | 85% |
+
+Gate: `tools/ci/flutter_coverage_gate.py` in the CI flutter job (windows-latest, after tests). Floors raise per wave.
+
+## Wave log
+
+- **F1 (2026-12-14):** baselines above; JaCoCo `check` + Flutter gate wired into CI; nightly workflow added (mutation + 20× flake). No behaviour tests yet — floors are set just below measured values so CI starts green and can only ratchet up.

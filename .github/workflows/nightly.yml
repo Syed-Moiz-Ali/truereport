@@ -1,0 +1,174 @@
+name: Nightly (FULLTEST)
+
+# FULLTEST F7.1/F2.4: flake hunt (20 consecutive full server-suite runs)
+# and mutation testing. Push CI stays < 30 min; these run nightly and
+# on manual dispatch only. Every gate fails the job:
+#  - flake: loop stops at the first failing run (no retries, no continue-on-error)
+#  - mutation: pitest.config.xml thresholds (60% mutation / 45% coverage
+#    on the scoped packages) fail the build via pitest exit code.
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flake:
+    name: Flake hunt (server suite x20)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: truereport
+          MYSQL_USER: truereport
+          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_PASSWORD: ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Grant SUPER + binlog trust to test user
+        run: |
+          cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
+          docker exec "$cid" mysql -uroot -p"ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
+      - name: Seed dev data (boot twice, mirrors push CI)
+        working-directory: server
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+          DB_USER: truereport
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PUBLIC_BASE_URL: http://localhost:8090
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 32)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          mvn -B -DskipTests package
+          boot_once() {
+            nohup java -jar target/truereport-server-*.jar > app-boot.log 2>&1 &
+            pid=$!
+            for i in $(seq 1 90); do
+              if grep -q "Started TrueReportApplication" app-boot.log; then
+                sleep 5
+                kill $pid 2>/dev/null || true
+                wait $pid 2>/dev/null || true
+                return 0
+              fi
+              if ! kill -0 $pid 2>/dev/null; then
+                echo "app exited early:"; tail -80 app-boot.log; return 1
+              fi
+              sleep 2
+            done
+            echo "app did not start in time:"; tail -80 app-boot.log
+            kill $pid 2>/dev/null || true
+            return 1
+          }
+          boot_once || exit 1
+          boot_once || exit 1
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Run server suite 20 times (F7.1, no retries)
+        working-directory: server
+        env:
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          for i in $(seq 1 20); do
+            echo "=== flake run $i/20 ==="
+            mvn -B test || { echo "FLAKE/FAILURE on run $i - see surefire reports"; exit 1; }
+          done
+          echo "20/20 consecutive green runs"
+
+  mutation:
+    name: Mutation (PIT, scoped packages)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: truereport
+          MYSQL_USER: truereport
+          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_PASSWORD: ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Grant SUPER + binlog trust to test user
+        run: |
+          cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
+          docker exec "$cid" mysql -uroot -p"ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
+      - name: Seed dev data (boot twice, mirrors push CI)
+        working-directory: server
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+          DB_USER: truereport
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PUBLIC_BASE_URL: http://localhost:8090
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 32)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          mvn -B -DskipTests package
+          boot_once() {
+            nohup java -jar target/truereport-server-*.jar > app-boot.log 2>&1 &
+            pid=$!
+            for i in $(seq 1 90); do
+              if grep -q "Started TrueReportApplication" app-boot.log; then
+                sleep 5
+                kill $pid 2>/dev/null || true
+                wait $pid 2>/dev/null || true
+                return 0
+              fi
+              if ! kill -0 $pid 2>/dev/null; then
+                echo "app exited early:"; tail -80 app-boot.log; return 1
+              fi
+              sleep 2
+            done
+            echo "app did not start in time:"; tail -80 app-boot.log
+            kill $pid 2>/dev/null || true
+            return 1
+          }
+          boot_once || exit 1
+          boot_once || exit 1
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: PIT mutation run (threshold in pitest.config.xml)
+        working-directory: server
+        env:
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          mvn -B -Pmutation test-compile pitest:mutation
+      - name: Upload PIT report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pit-report-${{ github.run_number }}
+          path: server/target/pit-reports
+          if-no-files-found: warn
