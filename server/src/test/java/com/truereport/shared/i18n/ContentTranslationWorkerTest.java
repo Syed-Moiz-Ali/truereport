@@ -34,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "PUBLIC_BASE_URL=http://localhost:8090",
         "SPRING_PROFILES_ACTIVE=dev",
         "truereport.i18n.translation.worker-enabled=false",
+        "truereport.i18n.translation.provider=fake",
 })
 class ContentTranslationWorkerTest {
 
@@ -107,7 +108,10 @@ class ContentTranslationWorkerTest {
                 .post().uri("/api/v1/platform/master/categories")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(Map.of("code", "FX4W" + RUN, "name", "Brake pedal inspection sleeve"))
+                // Glossary-free nonsense text: a freshly seeded DB carries
+                // glossary entries (e.g. inspection -> inspección) whose
+                // post-edit would mutate real words and break CI parity.
+                .body(Map.of("code", "FX4W" + RUN, "name", "Qorvax ulmiv trellop fennel"))
                 .retrieve().body(String.class));
         categoryId = created.get("id").asText();
         return categoryId;
@@ -125,7 +129,7 @@ class ContentTranslationWorkerTest {
                 "SELECT body, origin, status, provider FROM content_translation "
                         + "WHERE entity_type = 'CATEGORY' AND entity_id = ? AND field_name = 'name' AND lang = 'es'",
                 cat);
-        assertEquals("[[es]] Brake pedal inspection sleeve", row.get("body"));
+        assertEquals("[[es]] Qorvax ulmiv trellop fennel", row.get("body"));
         assertEquals("MACHINE", row.get("origin"));
         assertEquals("PENDING_REVIEW", row.get("status"), "machine output is never auto-approved");
         assertEquals("fake", row.get("provider"));

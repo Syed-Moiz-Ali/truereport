@@ -42,6 +42,7 @@ import static org.mockito.ArgumentMatchers.eq;
         "PUBLIC_BASE_URL=http://localhost:8090",
         "SPRING_PROFILES_ACTIVE=dev",
         "truereport.i18n.translation.worker-enabled=false",
+        "truereport.i18n.translation.provider=fake",
 })
 class ContentTranslationWorkerGuardTest {
 
@@ -76,7 +77,8 @@ class ContentTranslationWorkerGuardTest {
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("code", "FX4G" + suffix + RUN,
-                        "name", "Brake pedal inspection sleeve"))
+                        // Glossary-free text (see ContentTranslationWorkerTest).
+                        "name", "Qorvax ulmiv trellop fennel"))
                 .retrieve().body(String.class));
         categoryId = created.get("id").asText();
         jobs.enqueue("CATEGORY", categoryId, "name", "es", TranslationJobStore.FROM_CANONICAL);
