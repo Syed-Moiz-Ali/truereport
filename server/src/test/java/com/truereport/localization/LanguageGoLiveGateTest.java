@@ -102,11 +102,14 @@ class LanguageGoLiveGateTest {
     void germanIsSetupHiddenAndNewLanguagesStartInSetup() {
         String platTok = login("platform@truereport.test", TestCredentials.devSeedPassword());
 
-        // V159 demoted de: registry row is SETUP, live picker hides it.
+        // V159 demoted de: registry row is SETUP (existing DBs) or absent
+        // (fresh DBs, since languages.json no longer declares de), never LIVE;
+        // the live picker hides it either way.
         // (The platform list endpoint serves findLive() only, hence DB check.)
-        String deStatus = jdbc.queryForObject(
+        List<String> deStatuses = jdbc.queryForList(
                 "SELECT status FROM platform_languages WHERE code = 'de'", String.class);
-        assertEquals("SETUP", deStatus, "de must be demoted to SETUP by V159");
+        assertTrue(deStatuses.stream().allMatch("SETUP"::equals),
+                "de must be SETUP or absent after V159, was: " + deStatuses);
         List<String> liveCodes = codes(get("/api/v1/i18n/languages", null));
         assertFalse(liveCodes.contains("de"), "de must not be offered in live pickers: " + liveCodes);
         assertTrue(liveCodes.contains("ar") && liveCodes.contains("en"), liveCodes.toString());
