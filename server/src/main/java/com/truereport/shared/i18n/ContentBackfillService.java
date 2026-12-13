@@ -6,6 +6,7 @@ import com.truereport.shared.i18n.ContentTranslationStore.RegistryField;
 import com.truereport.shared.i18n.ContentTranslationStore.TranslationRow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +57,17 @@ public class ContentBackfillService {
     @Transactional
     public Result backfill(List<String> requestedLanguages, List<String> requestedEntityTypes,
                            boolean dryRun) {
+        // FIX.1/A-FF-03: an empty body must not fan out to every language x
+        // every entity type (that enqueued 11,551 jobs in AUDIT.1). At least
+        // one scope dimension must be explicit; the desk UI always sends its
+        // language (and dry-runs first), so this only blocks scopeless calls.
+        if (isEffectivelyEmpty(requestedLanguages) && isEffectivelyEmpty(requestedEntityTypes)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "BACKFILL_SCOPE_REQUIRED",
+                    "error.field.invalid",
+                    "Specify languages and/or entityTypes to backfill; an empty scope would enqueue translations for every language and entity type",
+                    List.of(FieldIssue.of("languages", "REQUIRED", "error.field.invalid"),
+                            FieldIssue.of("entityTypes", "REQUIRED", "error.field.invalid")));
+        }
         List<String> targets = resolveLanguages(requestedLanguages);
         List<String> entityTypes = resolveEntityTypes(requestedEntityTypes);
         int enqueued = 0;
@@ -144,6 +156,10 @@ public class ContentBackfillService {
             return true;
         }
         return !sourceHash.equals(row.sourceHash());
+    }
+
+    private static boolean isEffectivelyEmpty(List<String> values) {
+        return values == null || values.stream().allMatch(v -> v == null || v.isBlank());
     }
 
     private List<String> resolveLanguages(List<String> requested) {
