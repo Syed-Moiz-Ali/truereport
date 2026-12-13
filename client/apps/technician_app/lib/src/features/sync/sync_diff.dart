@@ -53,14 +53,17 @@ String? _scalarText(Map<String, dynamic> map, List<String> keys) {
   return null;
 }
 
-String _pickNote(Map<String, dynamic> map, String language) {
-  final en = _scalarText(map, const ['notesEn']);
-  final ar = _scalarText(map, const ['notesAr']);
-  final legacy = _scalarText(map, const ['notes']);
-  if (language == 'ar') {
-    return ar ?? en ?? legacy ?? _emptyValue;
+/// One language's note cell. The legacy single `notes` field reads as the
+/// English row so older queued payloads still diff instead of vanishing.
+String _noteFor(Map<String, dynamic> map, String key) {
+  final value = _scalarText(map, [key]);
+  if (value != null) {
+    return value;
   }
-  return en ?? ar ?? legacy ?? _emptyValue;
+  if (key == 'notesEn') {
+    return _scalarText(map, const ['notes']) ?? _emptyValue;
+  }
+  return _emptyValue;
 }
 
 /// Builds field-by-field diff rows from the client (AssessmentRequest)
@@ -164,7 +167,29 @@ List<ConflictFieldDiff> buildConflictDiff({
         _scalarText(entry, const ['numericValue', 'measurementValue']) ??
         _emptyValue;
     final unit = _scalarText(entry, const ['unitCode', 'measurementUnit']);
-    return unit == null ? val : '$val $unit';
+    var text = unit == null ? val : '$val $unit';
+    // Band verdict: the served band this value falls in (labelled by the
+    // band's own name when served, else its result label).
+    final parsed = double.tryParse(val);
+    if (parsed != null && item != null) {
+      final fieldCode = '${entry['fieldCode'] ?? ''}';
+      for (final band in item.measurementBands) {
+        if (fieldCode.isNotEmpty && band.fieldCode != fieldCode) {
+          continue;
+        }
+        if (!band.contains(parsed)) {
+          continue;
+        }
+        final verdict = band.labelFor(language).trim().isNotEmpty
+            ? band.labelFor(language).trim()
+            : resultLabel(band.resultCode);
+        if (verdict.trim().isNotEmpty && verdict != _emptyValue) {
+          text = '$text · $verdict';
+        }
+        break;
+      }
+    }
+    return text;
   }
 
   String issueValueText(Map<String, dynamic> entry) {
@@ -221,6 +246,11 @@ List<ConflictFieldDiff> buildConflictDiff({
     _scalarText(client, const ['score']) ?? _emptyValue,
     ltr: true,
   );
+  addRow(
+    humanizeServedWords('bandResultCode'),
+    resultLabel(_scalarText(server, const ['bandResultCode'])),
+    resultLabel(_scalarText(client, const ['bandResultCode'])),
+  );
 
   void addListRows({
     required String listKey,
@@ -270,9 +300,14 @@ List<ConflictFieldDiff> buildConflictDiff({
   addListRows(listKey: 'issueValues', valueOf: issueValueText);
 
   addRow(
-    t(TechnicianKeys.technicianNotes),
-    _pickNote(server, language),
-    _pickNote(client, language),
+    '${t(TechnicianKeys.technicianNotes)} · EN',
+    _noteFor(server, 'notesEn'),
+    _noteFor(client, 'notesEn'),
+  );
+  addRow(
+    '${t(TechnicianKeys.technicianNotes)} · AR',
+    _noteFor(server, 'notesAr'),
+    _noteFor(client, 'notesAr'),
   );
   final reasonCode =
       _scalarText(client, const ['reasonCode']) ??
@@ -289,34 +324,11 @@ List<ConflictFieldDiff> buildConflictDiff({
 
   // Any remaining scalar field renders humanized — never a raw key.
   const knownKeys = <String>{
-    'id',
-    'jobId',
-    'itemCode',
-    'itemVersionId',
-    'baseVersion',
-    'clientRevision',
-    'serverRevision',
-    'version',
-    'state',
-    'suggestedResultCode',
-    'suggestedScore',
-    'bandResultCode',
-    'evidence',
-    'issueValues',
-    'measurements',
-    'resultCode',
-    'result',
-    'severityCode',
-    'severity',
-    'score',
-    'notesEn',
-    'notesAr',
-    'notes',
-    'reasonCode',
-    'measurementValue',
-    'measurement',
-    'measurementUnit',
-    'mutation',
+    'id', 'jobId', 'itemCode', 'itemVersionId', 'baseVersion', 'clientRevision',
+    'serverRevision', 'version', 'state', 'suggestedResultCode', 'suggestedScore',
+    'bandResultCode', 'evidence', 'issueValues', 'measurements', 'resultCode',
+    'result', 'severityCode', 'severity', 'score', 'notesEn', 'notesAr', 'notes',
+    'reasonCode', 'measurementValue', 'measurement', 'measurementUnit', 'mutation',
     'reportLine',
   };
   final extraKeys = <String>{

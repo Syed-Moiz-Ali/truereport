@@ -1003,6 +1003,7 @@
   "technicianSyncLastError" : "Último error",
   "technicianConflictPhone" : "En este teléfono",
   "technicianConflictServer": "Servidor",
+  "technicianConflictChangedCount": "{count} cambiados",
   "technicianConflictUseServer": "Usar la versión del servidor",
   "technicianConflictPhoneHint" : "Recargar la versión del servidor descarta el cambio hecho en este teléfono.",
   "technicianConflictRevalidate" : "Después de recargar, revalidate este artículo.",

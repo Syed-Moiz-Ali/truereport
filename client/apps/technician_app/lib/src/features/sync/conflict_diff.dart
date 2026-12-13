@@ -12,12 +12,16 @@ class ConflictDiffCard extends StatelessWidget {
     required this.fields,
     required this.serverTitle,
     required this.yoursTitle,
+    this.changedLabel,
     super.key,
   });
 
   final List<ConflictFieldDiff> fields;
   final String serverTitle;
   final String yoursTitle;
+
+  /// FIX.4: "N changed" header count over the highlighted rows.
+  final String? changedLabel;
 
   Widget _value(BuildContext context, ConflictFieldDiff field, String value) {
     final type = context.torque.type;
@@ -48,23 +52,38 @@ class ConflictDiffCard extends StatelessWidget {
               TorqueTokens.s16,
               TorqueTokens.s12,
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    serverTitle.toUpperCase(),
-                    style: type.eyebrow,
-                    maxLines: 2,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        serverTitle.toUpperCase(),
+                        style: type.eyebrow,
+                        maxLines: 2,
+                      ),
+                    ),
+                    const SizedBox(width: TorqueTokens.s12),
+                    Expanded(
+                      child: Text(
+                        yoursTitle.toUpperCase(),
+                        style: type.eyebrow,
+                        maxLines: 2,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: TorqueTokens.s12),
-                Expanded(
-                  child: Text(
-                    yoursTitle.toUpperCase(),
-                    style: type.eyebrow,
-                    maxLines: 2,
+                if (changedLabel != null) ...[
+                  const SizedBox(height: TorqueTokens.s4),
+                  Text(
+                    changedLabel!,
+                    key: const Key('conflict-diff-changed-count'),
+                    style: type.eyebrow.copyWith(
+                      color: TorquePalette.warning,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),

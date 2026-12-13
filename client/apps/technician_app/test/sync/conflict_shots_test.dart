@@ -25,6 +25,7 @@ const Map<String, String> _enBundle = <String, String>{
   'technicianConflictServer': 'Server',
   'technicianConflictYours': 'Your version',
   'technicianConflictChanged': 'Changed',
+  'technicianConflictChangedCount': '{count} changed',
   'technicianConflictUseServer': 'Use server version',
   'technicianConflictKeepMine': 'Keep my version',
   'technicianConflictAlreadyResolved':
@@ -63,6 +64,7 @@ const Map<String, String> _arBundle = <String, String>{
   'technicianConflictServer': 'الخادم',
   'technicianConflictYours': 'نسختك',
   'technicianConflictChanged': 'تغيّر',
+  'technicianConflictChangedCount': '{count} تغيّر',
   'technicianConflictUseServer': 'استخدام نسخة الخادم',
   'technicianConflictKeepMine': 'الاحتفاظ بنسختي',
   'technicianConflictAlreadyResolved': 'تم حل هذا التعارض بالفعل.',

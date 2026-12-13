@@ -262,6 +262,13 @@ class _TechnicianConflictPageState
                       fields: fields,
                       serverTitle: t(TechnicianKeys.technicianConflictServer),
                       yoursTitle: t(TechnicianKeys.technicianConflictYours),
+                      changedLabel: t(
+                        TechnicianKeys.technicianConflictChangedCount,
+                        <String, Object?>{
+                          'count':
+                              '${fields.where((f) => f.changed).length}',
+                        },
+                      ),
                     ),
                     const SizedBox(height: TorqueTokens.s12),
                     Text(

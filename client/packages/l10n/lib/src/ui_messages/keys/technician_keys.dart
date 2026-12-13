@@ -3298,6 +3298,9 @@ abstract final class TechnicianKeys {
   static const technicianConflictChanged = UiMessageKey.technician(
     'technicianConflictChanged',
   );
+  static const technicianConflictChangedCount = UiMessageKey.technician(
+    'technicianConflictChangedCount',
+  );
   static const technicianConflictUseWorkshop = UiMessageKey.technician(
     'technicianConflictUseWorkshop',
   );

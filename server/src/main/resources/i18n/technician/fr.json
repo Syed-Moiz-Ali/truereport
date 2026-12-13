@@ -958,6 +958,7 @@
   "technicianConflictRevalidate" : "Après le rechargement, validez cet article.",
   "technicianConflicts" : "Conflits",
   "technicianConflictServer": "Serveur",
+  "technicianConflictChangedCount": "{count} modifiés",
   "technicianConflictServerRev" : "Serveur rev",
   "technicianConflictUnavailable" : "Ce conflit n'est plus ouvert.",
   "technicianConflictUseServer": "Utiliser la version du serveur",

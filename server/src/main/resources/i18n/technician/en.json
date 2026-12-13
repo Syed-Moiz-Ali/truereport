@@ -1655,6 +1655,7 @@
   "technicianConflictWorkshop": "Workshop's version",
   "technicianConflictYours": "Your version",
   "technicianConflictChanged": "Changed",
+  "technicianConflictChangedCount": "{count} changed",
   "technicianConflictUseWorkshop": "Use the workshop's version",
   "technicianConflictKeepMine": "Keep my version",
   "technicianConflictLater": "Decide later",

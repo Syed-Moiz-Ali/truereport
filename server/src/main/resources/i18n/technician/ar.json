@@ -1641,6 +1641,7 @@
   "technicianConflictWorkshop" : "نسخة الورشة",
   "technicianConflictYours" : "نسختك",
   "technicianConflictChanged" : "تغيّر",
+  "technicianConflictChangedCount" : "{count} تغيّر",
   "technicianConflictUseWorkshop" : "استخدام نسخة الورشة",
   "technicianConflictKeepMine" : "الاحتفاظ بنسختي",
   "technicianConflictLater" : "البت لاحقًا",
