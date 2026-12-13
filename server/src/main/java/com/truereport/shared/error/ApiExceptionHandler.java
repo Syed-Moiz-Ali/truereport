@@ -11,6 +11,9 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
@@ -21,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 
 @RestControllerAdvice
+@org.springframework.core.annotation.Order(org.springframework.core.Ordered.HIGHEST_PRECEDENCE)
 public class ApiExceptionHandler {
 
     private static final Locale ENGLISH = Locale.ENGLISH;
@@ -152,6 +156,42 @@ public class ApiExceptionHandler {
                 platformAdmin ? messageEn : resolve("error.dataIntegrity", requested, messageEn),
                 messageEn, request);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(detail);
+    }
+
+    /**
+     * FIX.3/A-FF-04: multipart failures (malformed body, wrong content type,
+     * missing parts) must use the standard ProblemDetail envelope — never
+     * Spring's default 500 shape. Oversized uploads map to 413.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ProblemDetail> handleUploadTooLarge(
+            MaxUploadSizeExceededException exception,
+            HttpServletRequest request) {
+        return multipartProblem(HttpStatus.PAYLOAD_TOO_LARGE, "UPLOAD_TOO_LARGE",
+                "error.multipart.tooLarge", "The upload is too large.", request);
+    }
+
+    @ExceptionHandler({MultipartException.class, MissingServletRequestPartException.class})
+    public ResponseEntity<ProblemDetail> handleBadMultipart(
+            Exception exception,
+            HttpServletRequest request) {
+        return multipartProblem(HttpStatus.BAD_REQUEST, "BAD_MULTIPART",
+                "error.multipart.badRequest",
+                "The upload could not be read. Send it again as multipart form data.",
+                request);
+    }
+
+    private ResponseEntity<ProblemDetail> multipartProblem(HttpStatus status, String code,
+                                                           String messageKey, String fallback,
+                                                           HttpServletRequest request) {
+        Locale requested = resolveLocale(request);
+        boolean platformAdmin = isPlatformAdmin(request);
+        String messageEn = resolve(messageKey, ENGLISH, fallback);
+        ProblemDetail detail = problem(status, code, messageKey,
+                platformAdmin ? messageEn
+                        : resolve(messageKey, requested, messageEn),
+                messageEn, request);
+        return ResponseEntity.status(status).body(detail);
     }
 
     private Map<String, String> fieldError(FieldError error, String messageEn,
