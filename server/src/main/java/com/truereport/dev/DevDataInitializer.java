@@ -56,7 +56,8 @@ public class DevDataInitializer implements ApplicationRunner {
         if (users.findByEmailNormalized("admin.a@truereport.test").isPresent()
                 && users.findByEmailNormalized("tech.a@truereport.test").isPresent()
                 && users.findByEmailNormalized("admin.b@truereport.test").isPresent()
-                && users.findByEmailNormalized("platform@truereport.test").isPresent()) {
+                && users.findByEmailNormalized("platform@truereport.test").isPresent()
+                && users.findByEmailNormalized("platform.b@truereport.test").isPresent()) {
             return;
         }
 
@@ -71,12 +72,20 @@ public class DevDataInitializer implements ApplicationRunner {
             platform.setPlatformAdmin(true);
             users.save(platform);
         }
+        // Second platform admin (FIX.2/D-FF-02): maker-checker template
+        // approval needs a distinct approver; this makes it demonstrable
+        // locally without first using the invite UI.
+        User platformB = findOrCreateUser("platform.b@truereport.test", "Platform Admin B");
+        if (!platformB.isPlatformAdmin()) {
+            platformB.setPlatformAdmin(true);
+            users.save(platformB);
+        }
 
         assign(workshopA.getId(), adminA.getId(), WorkshopRole.WORKSHOP_ADMIN);
         assign(workshopA.getId(), techA.getId(), WorkshopRole.TECHNICIAN);
         assign(workshopB.getId(), adminB.getId(), WorkshopRole.WORKSHOP_ADMIN);
 
-        log.info("Development seed ensured: admin.a@truereport.test, tech.a@truereport.test, admin.b@truereport.test, platform@truereport.test");
+        log.info("Development seed ensured: admin.a@truereport.test, tech.a@truereport.test, admin.b@truereport.test, platform@truereport.test, platform.b@truereport.test");
         log.info("Development seed password was read from DEV_SEED_PASSWORD and is not logged.");
     }
 

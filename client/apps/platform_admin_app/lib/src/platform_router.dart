@@ -16,6 +16,7 @@ import 'features/master_library/master_library_screen.dart';
 import 'features/master_library/categories_screen.dart';
 import 'features/master_library/option_sets_page.dart';
 import 'features/governance/config_health_page.dart';
+import 'features/profile/platform_admins_page.dart';
 import 'features/profile/profile_page.dart';
 import 'features/templates/template_builder_page.dart';
 import 'features/templates/templates_page.dart';
@@ -190,6 +191,10 @@ List<RouteBase> _buildRoutes() {
     GoRoute(
       path: '/profile/languages',
       builder: (context, state) => const LanguagesPage(),
+    ),
+    GoRoute(
+      path: '/profile/admins',
+      builder: (context, state) => const PlatformAdminsPage(),
     ),
     // The screen lives at /profile now; keep the old settings URLs working so
     // bookmarks and shared links do not 404.

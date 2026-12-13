@@ -16,6 +16,7 @@ import com.truereport.identity.api.AuditEventDto;
 import com.truereport.identity.api.HierarchyResponse;
 import com.truereport.identity.api.HierarchyWorkshopDto;
 import com.truereport.identity.api.PlatformAccountDto;
+import com.truereport.identity.api.PlatformAdminDto;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -37,6 +38,7 @@ import java.util.UUID;
 public class HierarchyService {
 
     static final String IDEMPOTENCY_CREATE_WORKSHOP_ADMIN = "CREATE_WORKSHOP_ADMIN";
+    static final String IDEMPOTENCY_CREATE_PLATFORM_ADMIN = "CREATE_PLATFORM_ADMIN";
     static final String IDEMPOTENCY_CREATE_TECHNICIAN = "CREATE_TECHNICIAN";
     static final String IDEMPOTENCY_RESET_PLATFORM = "RESET_PASSWORD_PLATFORM";
     static final String IDEMPOTENCY_RESET_WORKSHOP = "RESET_PASSWORD_WORKSHOP";
@@ -147,6 +149,75 @@ public class HierarchyService {
                 Map.of("role", WorkshopRole.WORKSHOP_ADMIN.name(), "workshopId", workshop.getId().toString()));
         rememberIdempotency(key, actor.userId(), IDEMPOTENCY_CREATE_WORKSHOP_ADMIN, canonical, user.getId());
         return account(user, membership);
+    }
+
+    /**
+     * Platform Admin creates another Platform Admin (FIX.2/D-FF-02). A second
+     * admin is what makes the maker-checker template approval reachable: the
+     * proposer can never approve their own submission, so approval needs a
+     * distinct account. The temporary password is only hashed; it is never
+     * returned or audited.
+     */
+    @Transactional
+    public PlatformAdminDto createPlatformAdmin(CurrentUser actor, String email, String displayName,
+                                                String temporaryPassword, String idempotencyKey) {
+        requirePlatformAdmin(actor);
+        PasswordPolicy.requireValid(temporaryPassword);
+        String normalized = User.normalizeEmail(email);
+        String canonical = "CREATE|PLATFORM_ADMIN|" + normalized + "|" + displayName;
+        String key = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
+        if (key != null) {
+            UUID replayed = checkIdempotency(key, actor.userId(), IDEMPOTENCY_CREATE_PLATFORM_ADMIN, canonical);
+            if (replayed != null) {
+                return platformAdmin(requireUser(replayed));
+            }
+        }
+        if (users.findByEmailNormalized(normalized).isPresent()) {
+            throw ApiException.conflict("EMAIL_EXISTS", "Unable to create account with this email address");
+        }
+        User user = new User(email, passwordEncoder.encode(temporaryPassword), displayName);
+        user.setPlatformAdmin(true);
+        user.setStatus(UserStatus.ACTIVE);
+        try {
+            user = users.save(user);
+        } catch (DataIntegrityViolationException e) {
+            throw ApiException.conflict("EMAIL_EXISTS", "Unable to create account with this email address");
+        }
+        audit(actor, null, user.getId(), "PLATFORM_ADMIN_CREATED", null,
+                Map.of("role", "PLATFORM_ADMIN"));
+        if (key != null) {
+            rememberIdempotency(key, actor.userId(), IDEMPOTENCY_CREATE_PLATFORM_ADMIN, canonical, user.getId());
+        }
+        return platformAdmin(user);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PlatformAdminDto> platformAdmins(CurrentUser actor) {
+        requirePlatformAdmin(actor);
+        return users.findByPlatformAdminTrueOrderByDisplayNameAscEmailAsc().stream()
+                .map(this::platformAdmin)
+                .toList();
+    }
+
+    /**
+     * Disables a Platform Admin. Delegates to {@link #disableUser}, which owns
+     * the LAST_PLATFORM_ADMIN guard, session revocation and audit trail; a
+     * non-platform-admin target is a 404 on this surface.
+     */
+    @Transactional
+    public PlatformAdminDto disablePlatformAdmin(CurrentUser actor, UUID userId, String reason) {
+        requirePlatformAdmin(actor);
+        User user = requireUser(userId);
+        if (!user.isPlatformAdmin()) {
+            throw ApiException.notFound();
+        }
+        PlatformAccountDto disabled = disableUser(actor, userId, reason);
+        return platformAdmin(requireUser(disabled.userId()));
+    }
+
+    private PlatformAdminDto platformAdmin(User user) {
+        return new PlatformAdminDto(user.getId(), user.getDisplayName(), user.getEmail(),
+                maskEmail(user.getEmail()), "PLATFORM_ADMIN", user.getStatus().name());
     }
 
     /**

@@ -15,6 +15,13 @@ abstract class PlatformAdminApi {
     String? bayAssignment,
     String? certifications,
   });
+  Future<List<PlatformAccount>> platformAdmins();
+  Future<PlatformAccount> createPlatformAdmin({
+    required String email,
+    required String displayName,
+    required String temporaryPassword,
+  });
+  Future<PlatformAccount> disablePlatformAdmin(String userId, String reason);
   Future<HierarchyWorkshop> registerWorkshop({
     required String name,
     required String contactEmail,
@@ -83,6 +90,44 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
         'bayAssignment': ?bayAssignment,
         'certifications': ?certifications,
       },
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<PlatformAccount>> platformAdmins() async {
+    final data = await _api.getDynamic(_endpoints.platformAdmins);
+    return (data as List<dynamic>? ?? <dynamic>[])
+        .map((item) => PlatformAccount.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  @override
+  Future<PlatformAccount> createPlatformAdmin({
+    required String email,
+    required String displayName,
+    required String temporaryPassword,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.platformAdmins,
+      headers: {'Idempotency-Key': const Uuid().v7()},
+      body: {
+        'email': email,
+        'displayName': displayName,
+        'temporaryPassword': temporaryPassword,
+      },
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> disablePlatformAdmin(
+    String userId,
+    String reason,
+  ) async {
+    final data = await _api.patchDynamic(
+      _endpoints.disablePlatformAdmin(userId),
+      body: {'reason': reason},
     );
     return PlatformAccount.fromJson(data as Map<String, dynamic>);
   }

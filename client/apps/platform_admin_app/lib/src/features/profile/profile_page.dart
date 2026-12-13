@@ -717,9 +717,25 @@ class _AdministrationCard extends ConsumerWidget {
     final audit = ref.watch(auditEventsProvider);
     final health = ref.watch(configHealthProvider);
     final localeName = Localizations.localeOf(context).toString();
+    final isPlatformAdmin = ref
+        .watch(authControllerProvider)
+        .maybeWhen(
+          data: (session) => session?.user.platformAdmin == true,
+          orElse: () => false,
+        );
 
     return _ProfileCard(
       children: [
+        if (isPlatformAdmin) ...[
+          _NavRow(
+            navKey: const Key('profile-nav-platform-admins'),
+            icon: Icons.admin_panel_settings_outlined,
+            title: strings(PlatformAdminKeys.pageProfilePlatformAdmins),
+            route: '/profile/admins',
+            onNavigate: onNavigate,
+          ),
+          _hairline,
+        ],
         _NavRow(
           navKey: const Key('profile-nav-languages'),
           icon: Icons.translate_rounded,

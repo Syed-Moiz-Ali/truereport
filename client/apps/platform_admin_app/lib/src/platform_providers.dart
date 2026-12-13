@@ -101,6 +101,11 @@ final hierarchyStateProvider = FutureProvider.autoDispose<HierarchyResponse>(
   (ref) => ref.watch(platformApiProvider).hierarchy(),
 );
 
+final platformAdminsProvider =
+    FutureProvider.autoDispose<List<PlatformAccount>>(
+      (ref) => ref.watch(platformApiProvider).platformAdmins(),
+    );
+
 // --------------------------------------------------------------------------
 // Platform configuration providers
 // --------------------------------------------------------------------------

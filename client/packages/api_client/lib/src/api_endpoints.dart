@@ -20,6 +20,9 @@ class ApiEndpoints {
   String workshopHierarchy(String workshopId) =>
       '$_root/platform/workshops/$workshopId/hierarchy';
   String get platformUsers => '$_root/platform/users';
+  String get platformAdmins => '$_root/platform/admins';
+  String disablePlatformAdmin(String userId) =>
+      '$_root/platform/admins/$userId/disable';
   String platformPasswordReset(String userId) =>
       '$_root/platform/users/$userId/password-reset';
   String get platformInvitations => '$_root/platform/invitations';

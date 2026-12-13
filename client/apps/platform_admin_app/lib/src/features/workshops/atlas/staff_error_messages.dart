@@ -12,6 +12,8 @@ String staffErrorMessage(UiStrings strings, Object error) {
         return strings(PlatformAdminKeys.errorEmailExists);
       case 'ROLE_NOT_PERMITTED':
         return strings(PlatformAdminKeys.errorRoleNotPermitted);
+      case 'LAST_PLATFORM_ADMIN':
+        return strings(PlatformAdminKeys.errorLastPlatformAdmin);
       case 'PASSWORD_POLICY_VIOLATION':
         return strings(PlatformAdminKeys.validationPasswordPolicy);
     }

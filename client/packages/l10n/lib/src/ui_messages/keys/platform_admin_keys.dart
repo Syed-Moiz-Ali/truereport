@@ -1062,6 +1062,9 @@ abstract final class PlatformAdminKeys {
   static const errorEmailExists = UiMessageKey.platformAdmin(
     'error.emailExists',
   );
+  static const errorLastPlatformAdmin = UiMessageKey.platformAdmin(
+    'error.lastPlatformAdmin',
+  );
   static const errorItemCodeExists = UiMessageKey.platformAdmin(
     'error.itemCodeExists',
   );
@@ -2253,6 +2256,9 @@ abstract final class PlatformAdminKeys {
   static const pageProfileAdministration = UiMessageKey.platformAdmin(
     'page.profile.administration',
   );
+  static const pageProfilePlatformAdmins = UiMessageKey.platformAdmin(
+    'page.profile.platformAdmins',
+  );
   static const pageProfileAdvanced = UiMessageKey.platformAdmin(
     'page.profile.advanced',
   );
@@ -2705,6 +2711,39 @@ abstract final class PlatformAdminKeys {
   static const pluralItemsTwo = UiMessageKey.platformAdmin('plural.items.two');
   static const pluralItemsZero = UiMessageKey.platformAdmin(
     'plural.items.zero',
+  );
+  static const platformAdminsDisableBody = UiMessageKey.platformAdmin(
+    'platformAdmins.disableBody',
+  );
+  static const platformAdminsDisableTitle = UiMessageKey.platformAdmin(
+    'platformAdmins.disableTitle',
+  );
+  static const platformAdminsDisabledToast = UiMessageKey.platformAdmin(
+    'platformAdmins.disabledToast',
+  );
+  static const platformAdminsEmptyBody = UiMessageKey.platformAdmin(
+    'platformAdmins.emptyBody',
+  );
+  static const platformAdminsEmptyTitle = UiMessageKey.platformAdmin(
+    'platformAdmins.emptyTitle',
+  );
+  static const platformAdminsHelper = UiMessageKey.platformAdmin(
+    'platformAdmins.helper',
+  );
+  static const platformAdminsInvite = UiMessageKey.platformAdmin(
+    'platformAdmins.invite',
+  );
+  static const platformAdminsInviteTitle = UiMessageKey.platformAdmin(
+    'platformAdmins.inviteTitle',
+  );
+  static const platformAdminsInvitedToast = UiMessageKey.platformAdmin(
+    'platformAdmins.invitedToast',
+  );
+  static const platformAdminsSubtitle = UiMessageKey.platformAdmin(
+    'platformAdmins.subtitle',
+  );
+  static const platformAdminsTitle = UiMessageKey.platformAdmin(
+    'platformAdmins.title',
   );
   static const previewItemEmpty = UiMessageKey.platformAdmin(
     'preview.item.empty',

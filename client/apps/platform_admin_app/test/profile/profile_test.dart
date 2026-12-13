@@ -220,6 +220,49 @@ void main() {
     expect(primaries, isEmpty);
   });
 
+  testWidgets('platform admins row is visible to platform admins', (
+    tester,
+  ) async {
+    await _pumpProfile(tester);
+
+    expect(
+      find.byKey(const Key('profile-nav-platform-admins')),
+      findsOneWidget,
+    );
+    expect(find.text('Platform admins'), findsOneWidget);
+  });
+
+  testWidgets('platform admins row is hidden for non-platform roles', (
+    tester,
+  ) async {
+    const session = Session(
+      accessToken: 'test-token',
+      refreshToken: 'test-refresh',
+      user: User(
+        id: 'workshop-admin-1',
+        email: 'workshop.admin@truereport.test',
+        displayName: 'Workshop Admin',
+        platformAdmin: false,
+        totpEnabled: false,
+      ),
+      memberships: <Membership>[
+        Membership(
+          workshopId: 'ws-1',
+          workshopName: 'Workshop A',
+          role: Role.workshopAdmin,
+        ),
+      ],
+    );
+    await _pumpProfile(
+      tester,
+      session: session,
+      authController: TestPlatformAuthController(session),
+    );
+
+    expect(find.byKey(const Key('profile-nav-platform-admins')), findsNothing);
+    expect(find.text('Platform admins'), findsNothing);
+  });
+
   testWidgets('empty email renders an em dash placeholder', (tester) async {
     await _pumpProfile(
       tester,
