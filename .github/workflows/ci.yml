@@ -73,11 +73,6 @@ jobs:
   java:
     name: Java build
     runs-on: ubuntu-latest
-    env:
-      # Ephemeral per-run MySQL service credentials — generated from the
-      # run id, so no credential literal exists anywhere in the repo.
-      CI_MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
-      CI_MYSQL_ROOT_PASSWORD: ci-root-${{ github.run_id }}-${{ github.run_attempt }}
     # Integration tests boot the full context against MySQL at
     # localhost:3306 — mirror local dev.
     services:
@@ -86,12 +81,14 @@ jobs:
         env:
           MYSQL_DATABASE: truereport
           MYSQL_USER: truereport
-          MYSQL_PASSWORD: ${{ env.CI_MYSQL_PASSWORD }}
-          MYSQL_ROOT_PASSWORD: ${{ env.CI_MYSQL_ROOT_PASSWORD }}
+          # Ephemeral per-run credentials generated from the run id —
+          # no credential literal exists anywhere in the repo.
+          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_PASSWORD: ci-root-${{ github.run_id }}-${{ github.run_attempt }}
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -p${{ env.CI_MYSQL_ROOT_PASSWORD }}"
+          --health-cmd="mysqladmin ping -h localhost -u root -pci-root-${{ github.run_id }}-${{ github.run_attempt }}"
           --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
       - uses: actions/checkout@v4
@@ -108,7 +105,7 @@ jobs:
         run: |
           cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
           echo "mysql service container: $cid"
-          docker exec "$cid" mysql -uroot -p"${{ env.CI_MYSQL_ROOT_PASSWORD }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
+          docker exec "$cid" mysql -uroot -p"ci-root-${{ github.run_id }}-${{ github.run_attempt }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
       - name: Maven package
         working-directory: server
         run: mvn -B -DskipTests package
@@ -123,7 +120,7 @@ jobs:
           SPRING_PROFILES_ACTIVE: dev
           DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
           DB_USER: truereport
-          DB_PASSWORD: ${{ env.CI_MYSQL_PASSWORD }}
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
           PUBLIC_BASE_URL: http://localhost:8090
         run: |
           # Ephemeral per-run secrets (never committed literals);
@@ -169,7 +166,7 @@ jobs:
         env:
           # Ephemeral per-run service credential (matches the mysql
           # service container above; generated from the run id).
-          DB_PASSWORD: ${{ env.CI_MYSQL_PASSWORD }}
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           export JWT_SECRET="$(openssl rand -base64 48)"
           export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
