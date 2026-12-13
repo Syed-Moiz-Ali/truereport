@@ -495,8 +495,10 @@ void main() {
           documents: 0,
           minDocuments: 0,
         );
-        // Server defaults still require 1 photo + 1 video for the result.
-        expect(find.text('0 of 2 required'), findsOneWidget);
+        // FIX.3/D-FF-03: an explicit all-zero rule is honored exactly —
+        // nothing is required, so the count hides entirely.
+        expect(find.text('0 of 2 required'), findsNothing);
+        expect(find.textContaining('of 0 required'), findsNothing);
         expect(
           find.byKey(const Key('item-evidence-add-document')),
           findsNothing,

@@ -343,10 +343,12 @@ ChecklistItem _richItem({
     allowFreeTextNote: allowFreeTextNote,
     noteRequirement: minNotes > 0 ? 'REQUIRED' : 'OPTIONAL',
     evidenceRules: [
+      // Published DEFECT rule (enforced exactly, FIX.3/D-FF-03): seeded-style
+      // 2 photos / 1 video unless a caller overrides the photo minimum.
       EvidenceRule(
         resultCode: 'DEFECT_FOUND',
-        minPhotos: minPhotos,
-        minVideos: 0,
+        minPhotos: minPhotos == 0 ? 2 : minPhotos,
+        minVideos: 1,
         minNotesChars: minNotes,
         requiredEvidenceType: requiredEvidenceType,
       ),

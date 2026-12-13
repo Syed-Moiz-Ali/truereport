@@ -1590,9 +1590,13 @@ public class TechnicianInspectionService {
         int photos = store.evidenceCount(job.id(), item.itemCode(), "PHOTO");
         int videos = store.evidenceCount(job.id(), item.itemCode(), "VIDEO");
         int documents = store.evidenceCount(job.id(), item.itemCode(), "DOCUMENT");
-        if (photos < requirements.photos() || videos < requirements.videos()) {
-            issues.add(issue("evidence", "EVIDENCE_RULE_NOT_MET",
-                    "error.technician.evidenceRuleNotMet"));
+        if (photos < requirements.photos()) {
+            issues.add(issue("photos", "EVIDENCE_RULE_NOT_MET",
+                    "error.technician.evidencePhotosRequired"));
+        }
+        if (videos < requirements.videos()) {
+            issues.add(issue("videos", "EVIDENCE_RULE_NOT_MET",
+                    "error.technician.evidenceVideosRequired"));
         }
         if (requirements.requiredType() != null
                 && countByType(requirements.requiredType(), photos, videos, documents) == 0) {
@@ -1754,9 +1758,13 @@ public class TechnicianInspectionService {
         int photos = store.evidenceCount(job.id(), item.itemCode(), "PHOTO");
         int videos = store.evidenceCount(job.id(), item.itemCode(), "VIDEO");
         int documents = store.evidenceCount(job.id(), item.itemCode(), "DOCUMENT");
-        if (photos < requirements.photos() || videos < requirements.videos()) {
+        if (photos < requirements.photos()) {
             blockers.add(new BlockerDto("EVIDENCE_RULE_NOT_MET", item.itemCode(),
-                    "Photo/video evidence is incomplete"));
+                    "More photo evidence is required"));
+        }
+        if (videos < requirements.videos()) {
+            blockers.add(new BlockerDto("EVIDENCE_RULE_NOT_MET", item.itemCode(),
+                    "More video evidence is required"));
         }
         if (requirements.requiredType() != null
                 && countByType(requirements.requiredType(), photos, videos, documents) == 0) {
@@ -1772,17 +1780,29 @@ public class TechnicianInspectionService {
     }
 
     private Requirements requirements(ItemConfig config, String result) {
-        int photos = "DEFECT_FOUND".equals(result) ? 2 : 1;
-        int videos = 1;
+        int photos = 0;
+        int videos = 0;
         int notes = 0;
         String requiredType = null;
+        boolean explicit = false;
         for (EvidenceRuleRow rule : config.evidenceRules()) {
             if (rule.resultCode().equals(result)) {
+                // FIX.3/D-FF-03: a published rule is enforced exactly as
+                // written — including zero minimums. (Previously a floor of
+                // 1 video / 1-2 photos was max'ed in, so minVideos=0 still
+                // demanded a video.)
+                explicit = true;
                 photos = Math.max(photos, rule.minPhotos());
                 videos = Math.max(videos, rule.minVideos());
                 notes = rule.minNotesChars();
                 requiredType = rule.requiredEvidenceType();
             }
+        }
+        if (!explicit) {
+            // Default rule, applied only when no rule is published for this
+            // result: DEFECT_FOUND needs two photos, every other result one
+            // photo, and no video is ever demanded by default.
+            photos = "DEFECT_FOUND".equals(result) ? 2 : 1;
         }
         return new Requirements(photos, videos, notes, requiredType);
     }

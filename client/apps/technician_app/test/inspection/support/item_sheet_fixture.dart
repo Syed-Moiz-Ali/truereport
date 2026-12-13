@@ -21,18 +21,8 @@ const IssueField itemSheetSeverityField = IssueField(
   allowFreeText: false,
   sortOrder: 1,
   options: [
-    IssueOption(
-      code: 'MINOR',
-      labelEn: 'Minor',
-      labelAr: 'طفيف',
-      sortOrder: 1,
-    ),
-    IssueOption(
-      code: 'MAJOR',
-      labelEn: 'Major',
-      labelAr: 'كبير',
-      sortOrder: 2,
-    ),
+    IssueOption(code: 'MINOR', labelEn: 'Minor', labelAr: 'طفيف', sortOrder: 1),
+    IssueOption(code: 'MAJOR', labelEn: 'Major', labelAr: 'كبير', sortOrder: 2),
     IssueOption(
       code: 'SAFETY_CRITICAL',
       labelEn: 'Safety critical',
@@ -150,10 +140,12 @@ Checklist itemSheetChecklist({
     allowFreeTextNote: false,
     noteRequirement: 'OPTIONAL',
     evidenceRules: [
+      // Published DEFECT rule (enforced exactly, FIX.3/D-FF-03): the
+      // seeded-style 2 photos / 1 video unless a caller overrides photos.
       EvidenceRule(
         resultCode: 'DEFECT_FOUND',
-        minPhotos: minPhotos,
-        minVideos: 0,
+        minPhotos: minPhotos == 0 ? 2 : minPhotos,
+        minVideos: 1,
         minNotesChars: 0,
         requiredEvidenceType: null,
       ),

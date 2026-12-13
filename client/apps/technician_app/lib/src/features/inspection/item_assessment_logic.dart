@@ -5,9 +5,11 @@ import 'item_assessment_controller.dart';
 import 'item_payload.dart';
 
 /// Evidence minimums per result (mirrors server `requirements()`:
-/// default 1 photo (2 for DEFECT_FOUND) and 1 video, raised — never
-/// lowered — by matching rules. Moved from clean_shared (T4) so the
-/// controller chain stays widget-free; clean_shared re-exports it.
+/// a published rule is enforced exactly as written, including zero
+/// minimums; only when no rule exists for the result does the default
+/// apply — 2 photos for DEFECT_FOUND, 1 otherwise, never a video.
+/// Moved from clean_shared (T4) so the controller chain stays
+/// widget-free; clean_shared re-exports it.
 class EvidenceRequirement {
   const EvidenceRequirement({
     required this.minPhotos,
@@ -23,17 +25,21 @@ class EvidenceRequirement {
 
   bool get requiresDocument => requiredEvidenceType == 'DOCUMENT';
 
-  /// Mirrors the server `requirements()` exactly: a default of 1 photo and
-  /// 1 video, raised by every matching rule, never lowered by one.
+  /// Mirrors the server `requirements()` exactly (FIX.3/D-FF-03): matching
+  /// published rules are enforced as written (zero minimums included);
+  /// the default (2 photos for DEFECT_FOUND, else 1, never a video) only
+  /// applies when no rule exists for the result.
   static EvidenceRequirement forResult(ChecklistItem item, String? resultCode) {
-    var photos = resultCode == 'DEFECT_FOUND' ? 2 : 1;
-    var videos = 1;
+    var photos = 0;
+    var videos = 0;
     var notes = 0;
     String? requiredType;
+    var explicit = false;
     for (final rule in item.evidenceRules) {
       if (rule.resultCode != resultCode) {
         continue;
       }
+      explicit = true;
       if (rule.minPhotos > photos) {
         photos = rule.minPhotos;
       }
@@ -42,6 +48,9 @@ class EvidenceRequirement {
       }
       notes = rule.minNotesChars;
       requiredType = rule.requiredEvidenceType;
+    }
+    if (!explicit) {
+      photos = resultCode == 'DEFECT_FOUND' ? 2 : 1;
     }
     return EvidenceRequirement(
       minPhotos: photos,
