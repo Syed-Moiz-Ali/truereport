@@ -64,18 +64,18 @@ ChecklistItem _bandedItem() => const ChecklistItem(
   sensorTool: 'caliper',
   safetyCritical: true,
   multiPoint: true,
-  multiPointIndexes: const <String>['LEFT', 'RIGHT'],
+  multiPointIndexes: <String>['LEFT', 'RIGHT'],
   allowFreeTextNote: false,
   noteRequirement: 'required',
-  resultOptions: const <String>[
+  resultOptions: <String>[
     'NO_ISSUE_OBSERVED',
     'ATTENTION_RECOMMENDED',
     'DEFECT_FOUND',
   ],
-  scoreBands: const <ScoreBand>[],
-  evidenceRules: const <EvidenceRule>[],
-  issueFields: const <IssueField>[],
-  measurementBands: const <MeasurementBand>[
+  scoreBands: <ScoreBand>[],
+  evidenceRules: <EvidenceRule>[],
+  issueFields: <IssueField>[],
+  measurementBands: <MeasurementBand>[
     MeasurementBand(
       fieldCode: 'MEASUREMENT',
       unitCode: 'mm',
