@@ -382,3 +382,13 @@ Priority: P0 = before release, P1 = next sprint, P2 = backlog. Effort S/M/L.
 - **GAP-U3 (skeleton-forever): DONE** (`4c991155`) — full `.when` sweep; add-language catalog + translation failed-jobs sheets gained retryable `PtError`; six raw `error.toString()` messages normalized to the localized message. Technician/workshop apps untouched (no GAP-U3 entries).
 - **Housekeeping:** tracked `.pyc` removed + `*.pyc` gitignored; CI MySQL service credentials generated per run (no literals in repo) (`9c085ffe`). Evidence: `audit2/FIX2-VERIFY.md`, `audit2/evidence/fix2/FIX2-verify.json`.
 - **Left for FIX.3:** offline transport drain (D-FF-11/D-C2), guide-images 500 envelope (A-FF-04/IMP-33), minVideos rules (D-FF-03), translation authoring (D-FF-04/05), approvals inbox/diff (IMP-09b/10).
+
+### FIX.3 outcomes (2026-12-13)
+- **IMP-25 (offline-first): DONE (drain core)** — 415 root cause fixed at the drain call site (octet-stream contract), assessments-before-evidence ordering with conflict-skipped evidence, sha-resume idempotency, conflict recording (`ac89da76`). Residual: field-level conflict diff UX polish beyond existing resolve flows.
+- **IMP-26 (evidence rules): DONE** — published minimums enforced exactly incl. zeroes, per-result rules, field-specific photo/video messages; client requirement mirrors server (`c70dbc26`). Requirement chips already existed client-side and now reflect true rules.
+- **IMP-33 (one envelope): DONE for multipart** — malformed/missing/oversized multipart → standard ProblemDetail (400 BAD_MULTIPART / 413 UPLOAD_TOO_LARGE) (`b48e24cd`). Guide-image mime/size field validation (422) was pre-existing service behavior, unchanged.
+- **IMP-03 (publish gate all-at-once): DONE (aggregation + links)** — one 409 lists every blocker (ITEM+ISSUE_FIELD, TEMPLATE+items) with state; platform dialog renders all rows each with its own desk deep link (`4834862e`). Residual: readiness drawer with per-string Generate/Write actions.
+- **IMP-04 (persist create-time translations): DONE** — translations map + legacy *Ar fields persist as PENDING_REVIEW rows visible in the desk (`4834862e`).
+- **IMP-47 (delivery allowlist): UNCHANGED** — not in FIX.3 scope; remains open for FIX.4 (A2-NEW-04).
+- **A-FF-01 follow-up:** known-but-revoked/rotated/expired public links now answer branded **410** (unknown stays 404; binaries bodyless 410) (`20087e51`).
+- Evidence: `audit2/FIX3-VERIFY.md`, `audit2/evidence/fix3/FIX3-verify.json`.

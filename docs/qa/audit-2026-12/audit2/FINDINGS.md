@@ -20,7 +20,18 @@
 | A-FF-01 `/r/*` surface | **FIXED** | `0873c487` | OpenApiContractTest public-paths test; V-OPENAPI-03 (12 paths, Public reports tag, 404/503 semantics) |
 | GAP-U3 error/retry surfaces | **FIXED** | `4c991155` | New catalog/failed-jobs retry widget tests + pre-existing Workshops retry test; sweep notes in FIX2-VERIFY.md |
 
-Remaining open (FIX.3 candidates): D-FF-11/D-C2 offline transport drain (conflict machinery works; offline queue drain itself untouched), guide-images 500 envelope (A-FF-04), minVideos hardcode (D-FF-03), translation authoring gaps (D-FF-04/05), approvals inbox/diff viewer (IMP-09 residual).
+## FIX.3 status (2026-12-13)
+
+| ID | Status | Commit | Evidence |
+|---|---|---|---|
+| D-C2/D-FF-11 offline drain | **FIXED** | `ac89da76` | sync_service_drain_test (clean/conflict/interrupt); FIX3-VERIFY.md V-DRAIN-01 |
+| D-FF-03 minVideos hardcode | **FIXED** | `c70dbc26` | EvidenceRuleMinimumsTest; V-MINVID-01…03 |
+| A-FF-04 guide-images 500 envelope | **FIXED** | `b48e24cd` | MultipartErrorContractTest; V-MULTI-01…04 |
+| D-FF-04 publish-gate loop | **FIXED** | `4834862e` | TranslationPublishAggregationTest V-AGG-01 (one 409, ITEM+ISSUE_FIELD, state per issue); dialog 3-link widget test |
+| D-FF-05 create-time translations dropped | **FIXED** | `4834862e` | V-TRANS-01…03 (PENDING_REVIEW rows + desk queue) |
+| A-FF-01 /r/* 410 follow-up | **IMPLEMENTED** | `20087e51` | PublicLinkGoneTest; V-LINK-01…05 (unknown 404; revoked/rotated/expired 410) |
+
+Remaining open (FIX.4 candidates): approvals inbox/diff viewer (IMP-09 residual), delivery allowlist surfacing (IMP-47/A2-NEW-04), readiness drawer with per-string generate (IMP-03 residual), offline transport edge cases beyond the drain (IMP-25 residual).
 
 Known AUDIT.1/FULLFLOW defects are tracked in GAPS.md (OPEN/FIXED), not re-reported. Evidence in evidence/audit2/.
 

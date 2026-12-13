@@ -1,0 +1,121 @@
+[
+  {
+    "id": "V-MULTI-01",
+    "desc": "malformed multipart (no boundary) -> 400 BAD_MULTIPART",
+    "status": 400,
+    "verdict": "PASS",
+    "note": "{\"detail\":\"The upload could not be read. Send it again as multipart form data.\",\"instance\":\"/api/v1/platform/master/guide-images\",\"status\":400,\"title\":\"Bad Request\",\"type\":\"https:/"
+  },
+  {
+    "id": "V-MULTI-02",
+    "desc": "JSON {} to guide-images -> 400 BAD_MULTIPART",
+    "status": 400,
+    "verdict": "PASS",
+    "note": "{\"detail\":\"The upload could not be read. Send it again as multipart form data.\",\"instance\":\"/api/v1/platform/master/guide-images\",\"status\":400,\"title\":\"Bad Request\",\"type\":\"https:/"
+  },
+  {
+    "id": "V-MULTI-03",
+    "desc": "missing file part -> 400 BAD_MULTIPART",
+    "status": 400,
+    "verdict": "PASS",
+    "note": "{\"detail\":\"The upload could not be read. Send it again as multipart form data.\",\"instance\":\"/api/v1/platform/master/guide-images\",\"status\":400,\"title\":\"Bad Request\",\"type\":\"https:/"
+  },
+  {
+    "id": "V-MULTI-04",
+    "desc": "oversized upload -> 413 UPLOAD_TOO_LARGE envelope",
+    "status": 413,
+    "verdict": "PASS",
+    "note": "{\"detail\":\"The upload is too large.\",\"instance\":\"/api/v1/platform/master/guide-images\",\"status\":413,\"title\":\"Payload Too Large\",\"type\":\"https://truereport.example/problems/upload_t"
+  },
+  {
+    "id": "V-TRANS-01",
+    "desc": "category create-time ar/es/fr rows persist PENDING_REVIEW",
+    "status": 201,
+    "verdict": "PASS",
+    "note": "rows={'ar': 'PENDING_REVIEW', 'es': 'PENDING_REVIEW', 'fr': 'PENDING_REVIEW'}"
+  },
+  {
+    "id": "V-TRANS-02",
+    "desc": "desk queue shows create-time ar row",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "queueType=list"
+  },
+  {
+    "id": "V-TRANS-03",
+    "desc": "item create-time rows persist (label ar/es, instruction ar, standardSpec ar)",
+    "status": 201,
+    "verdict": "PASS",
+    "note": "rows={('instruction', 'ar'): 'PENDING_REVIEW', ('label', 'ar'): 'PENDING_REVIEW', ('label', 'es'): 'PENDING_REVIEW', ('standardSpec', 'ar'): 'PENDING_REVIEW'}"
+  },
+  {
+    "id": "V-AGG-01",
+    "desc": "item publish -> one 409 aggregating ITEM+ISSUE_FIELD with state",
+    "status": 409,
+    "verdict": "PASS",
+    "note": "issues=12 types={'ITEM', 'ISSUE_FIELD'} sample=[{\"entityType\": \"ITEM\", \"entityId\": \"01a26e7b-d4eb-79a8-9e6a-fe2163332a67\", \"field\": \"label\", \"lang\": \"es\", \"reason\": \"PENDING_REVIEW\", \"state\": \"PENDING_REVIEW\"}, {\"entityType\": \"ITEM\", \"entityId\": \"01a26e7b-d4eb-79a8-9"
+  },
+  {
+    "id": "V-DRAIN-01",
+    "desc": "drain uploads (octet-stream) + DEFECT assess with minVideos=0 accepted",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "verifiedEvidence=[{'n': 2}] resp={\"id\": \"01a26e7b-dc8d-77fb-9750-f1ac135db3ef\", \"itemCode\": \"BRK-PAD-01\", \"itemVersionId\": \"01a2310d-dcdc-7d01-af44-d0846a54c5dc\", \"resultCod"
+  },
+  {
+    "id": "V-MINVID-01",
+    "desc": "all-zero rule accepts assessment with no evidence",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "{\"id\": \"01a26e7b-dcd0-73d1-9e93-75b38f49638a\", \"itemCode\": \"TYRE-SET-01\", \"itemVersionId\": \"01a2310d-dd04-7f81-9eef-9708db405c7e\", \"resultCo"
+  },
+  {
+    "id": "V-MINVID-02",
+    "desc": "minVideos=1 without video -> 422 videos-field issue",
+    "status": 422,
+    "verdict": "PASS",
+    "note": "{\"detail\": \"Validation failed.\", \"instance\": \"/api/v1/technician/jobs/01a26e7b-d7bc-7f34-845f-7b5cd028ba5e/items/ENG-OIL-01\", \"status\": 422, \"title\": \"Unprocessable Entity\", \"type\": \"https://truereport.example/problems/e"
+  },
+  {
+    "id": "V-MINVID-03",
+    "desc": "adding the video satisfies the published rule",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "{\"id\": \"01a26e7b-dee0-75ea-978a-5babd600852e\", \"itemCode\": \"ENG-OIL-01\", \"itemVersionId\": \"01a2310d-dc55-7c71-9786-d6d9116ea6af\", \"resultCod"
+  },
+  {
+    "id": "V-LINK-01",
+    "desc": "active link page+pdf -> 200",
+    "status": "200/200",
+    "verdict": "PASS",
+    "note": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <link rel=\"icon\" href=\"d"
+  },
+  {
+    "id": "V-LINK-02",
+    "desc": "unknown token -> 404 unavailable page",
+    "status": 404,
+    "verdict": "PASS",
+    "note": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"color-scheme\" content=\"light dar"
+  },
+  {
+    "id": "V-LINK-03",
+    "desc": "revoked token -> 410 gone page, pdf bodyless 410",
+    "status": "410/410",
+    "verdict": "PASS",
+    "note": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"color-scheme\" content=\"light dark\">\n  <meta name=\"vi"
+  },
+  {
+    "id": "V-LINK-04",
+    "desc": "rotated/new token -> 200",
+    "status": 200,
+    "verdict": "PASS",
+    "note": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <lin"
+  },
+  {
+    "id": "V-LINK-05",
+    "desc": "expired token -> 410",
+    "status": 410,
+    "verdict": "PASS",
+    "note": "<!doctype html>\n<html lang=\"en\" dir=\"ltr\" data-theme=\"light\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"color-scheme"
+  }
+]

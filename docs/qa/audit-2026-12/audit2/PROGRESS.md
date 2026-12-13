@@ -2,7 +2,7 @@
 
 Preconditions: tree resolved by REVERTING runtime-generated i18n mods (common/es, platform_admin/es, languages) to HEAD and deleting tools/qa/audit/__pycache__ (committing would have shipped degraded ES strings). Stack UP (8080/5000/8143/8144/8145/3306). Tokens: tools/qa/.tokens.json created + gitignored (.gitignore line added); drivers keep tokens in memory, never commit. AUDIT.1 EXECUTIVE/FINDINGS/API-MATRIX/IMPROVEMENTS re-read; known defects D-FF-01..13, D-C1, D-C2, D-A3, D-B3 carried as still-open unless re-verified fixed.
 
-RESUME HERE -> FIX.2 complete (4 area commits + goldens + verify docs). Remaining opens are FIX.3 scope: D-FF-11/D-C2 offline drain, A-FF-04 guide-images envelope, D-FF-03 minVideos, D-FF-04/05 translation authoring.
+RESUME HERE -> FIX.3 complete (5 commits + verify docs). Remaining opens are FIX.4 scope: approvals inbox (IMP-09 residual), delivery allowlist (IMP-47/A2-NEW-04), readiness drawer (IMP-03 residual), offline edge cases (IMP-25 residual).
 
 ## Log
 [2026-12-13] PRE PASS evidence/audit2/ "git status clean after revert+rm pycache; stack UP all ports; tokens gitignored (git check-ignore verified)"
@@ -26,3 +26,9 @@ RESUME HERE -> FIX.2 complete (4 area commits + goldens + verify docs). Remainin
 [2026-12-13] FIX2-4 PASS 9c085ffe "chore(qa): tracked .pyc deleted + *.pyc gitignored; CI MySQL service credentials generated per-run from run_id (git grep truereport123/root123 = 0)"
 [2026-12-13] FIX2-GOLDENS PASS goldens regen "9 platform goldens regenerated (profile admins row; mapped error messages) and visually verified; platform suite 359 PASS"
 [2026-12-13] FIX2-VERIFY PASS audit2/FIX2-VERIFY.md "Stack relaunched (health UP, apps 200); live V-ADMIN/V-TPL/V-OPENAPI all PASS with DB asserts (evidence/fix2/FIX2-verify.json); mvn -B test 147 run 0 failures; flutter 447/281/359 PASS; npm gate PASS 0; bundle parity 8/8 PASS. FINDINGS/GAPS/IMPROVEMENTS statuses updated"
+[2026-12-13] FIX3-1 PASS ac89da76 "D-C2/D-FF-11: drain 415 root cause = evidence mime vs octet-stream contract; assessments-before-evidence ordering, conflict-skipped evidence, sha-resume (PENDING/UPLOADED) idempotency, thrown-409 conflict recording; sync_service_drain_test 3 PASS"
+[2026-12-13] FIX3-2 PASS c70dbc26 "D-FF-03: published evidence rules enforced exactly (zeroes honored, default only when no explicit rule), split photo/video issues+blockers, client mirror; EvidenceRuleMinimumsTest PASS"
+[2026-12-13] FIX3-3 PASS b48e24cd "A-FF-04: BAD_MULTIPART 400 / UPLOAD_TOO_LARGE 413 standard envelope via highest-precedence advice; MultipartErrorContractTest 4 PASS"
+[2026-12-13] FIX3-4 PASS 4834862e "D-FF-04/05: aggregated 409 blockers (ITEM+ISSUE_FIELD, TEMPLATE+items, state per issue) + per-row desk links in dialog; create-time translations persist PENDING_REVIEW (saveOverlays fix + legacy *Ar merges); TranslationPublishAggregationTest + dialog widget test PASS"
+[2026-12-13] FIX3-5 PASS 20087e51 "A-FF-01 follow-up: known revoked/rotated/expired links -> branded 410 (bodyless for pdf/media), unknown stays 404; PublicLinkGoneTest + OpenApiContractTest 410 assertions PASS"
+[2026-12-13] FIX3-VERIFY PASS audit2/FIX3-VERIFY.md "Stack relaunched (health UP, apps 200); live V-MULTI/V-TRANS/V-AGG/V-DRAIN/V-MINVID/V-LINK all PASS with DB asserts (evidence/fix3/FIX3-verify.json); mvn -B test 154 run 0 failures; flutter 450/281/360 PASS; npm gate PASS 0; bundle parity 8/8 PASS. FINDINGS/GAPS/IMPROVEMENTS statuses updated (IMP-47 unchanged, FIX.4)"

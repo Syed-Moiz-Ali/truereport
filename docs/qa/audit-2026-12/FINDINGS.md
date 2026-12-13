@@ -13,7 +13,7 @@ Q1/Q2: declared non-2xx codes across all operations = {}. Clients cannot know 40
 ### A-FF-03 [S2] translations - Empty-body backfill enqueues 11,551 jobs — **FIXED in FIX.1 (`d25bbf9f`, empty scope → 400; see audit2/FIX1-VERIFY.md)**
 `POST /platform/i18n/content/backfill {}` (run 1) -> `{enqueued:11551, skipped:9197, languages:[es,fr,de,ar], entityTypes:[all]}`. Defaults are maximally broad; a malformed/empty request triggers mass job creation. Evidence: evidence/Q2/cases.jsonl (run1 superseded by rerun with SKIPPED guard). Fix: require explicit languages/entityTypes (400 on empty). Effort S.
 
-### A-FF-04 [S2] error-envelope — guide-images malformed body returns 500 with non-standard envelope
+### A-FF-04 [S2] error-envelope - guide-images malformed body returns 500 with non-standard envelope — **FIXED in FIX.3 (`b48e24cd`; see audit2/FIX3-VERIFY.md)**
 `POST /platform/master/guide-images {}` -> 500 `{timestamp,status,error,path}` (Spring default) while the rest of the API uses the RFC7807-style envelope `{type,title,status,detail,code,messageKey}`. Evidence: evidence/Q2/cases.jsonl malformed guide-images. Fix: validate + map to standard envelope. Effort S.
 
 ### A-FF-05 [S2] workshops - Deactivate accepts empty reason — **FIXED in FIX.1 (`eaf6ebec`, reason required + disabled sign-in 403; see audit2/FIX1-VERIFY.md)**

@@ -9,7 +9,7 @@ Source: AUDIT.1 IMPROVEMENTS.md §9 (GAP-A1…A18, GAP-U1…U13) merged with AUD
 | GAP-A1 | /r/* undocumented | **FIXED (FIX.2 `0873c487`)** | 12 public paths documented in /v3/api-docs (Public reports tag); V-OPENAPI-03 |
 | GAP-A2 | No error docs/per-op security | **FIXED (FIX.2 `0873c487`)** | All 255 API ops document 400/401/403/404/409/422/500 + ProblemDetail; /r ops carry explicit empty security |
 | GAP-A3 | No per-item generate; backfill defaults maximal | OPEN (refined) | Dry-run counts now 27 enqueued for ITEM scope; empty-body {} still maximal (not re-executed) |
-| GAP-A4 | Create-time translations dropped | OPEN | de rows auto-created PENDING_REVIEW after authored writes (worker), es/fr/ar authored REVIEWED |
+| GAP-A4 | Create-time translations dropped | **FIXED (FIX.3 `4834862e`)** | saveOverlays persists PENDING_REVIEW rows (map + legacy *Ar merged); desk queue verified V-TRANS-01…03 |
 | GAP-A5 | No second platform admin | **FIXED (FIX.2 `2c949c2c`)** | POST/GET/PATCH /platform/admins + seeded platform.b; maker-checker end-to-end V-TPL-05…07 |
 | GAP-A6 | Deactivate empty reason; disabled sign-in | OPEN | B-WS-04 {} deactivate 200 reproduced |
 | GAP-A7 | No job delete/bulk actions | OPEN | Jobs accumulate; cancel is the only terminal tool |
@@ -19,9 +19,9 @@ Source: AUDIT.1 IMPROVEMENTS.md §9 (GAP-A1…A18, GAP-U1…U13) merged with AUD
 | GAP-A11 | Idempotency uneven (12/~139 mutating) | OPEN (improving) | Delivery enforces key (400 without); job/tech creates verified |
 | GAP-A12 | Health misses dangling refs | OPEN | Q3 health page: only translations error |
 | GAP-A13 | Audit search by reference incomplete | OPEN | E18 sweep stands |
-| GAP-A14 | minVideos hardcode | OPEN | B-TEC-03B reproduced blocked-at-1-photo pattern |
+| GAP-A14 | minVideos hardcode | **FIXED (FIX.3 `c70dbc26`)** | Published rules enforced exactly (zeroes honored); EvidenceRuleMinimumsTest + V-MINVID-01…03 |
 | GAP-A15 | Sync lost-update window | OPEN (refined A2-NEW-01) | Conflict machinery works post-first-update; create-vs-create still loses |
-| GAP-A16 | guide-images 500 envelope | OPEN | B-GUIDE-01 reproduced 500 default shape |
+| GAP-A16 | guide-images 500 envelope | **FIXED (FIX.3 `b48e24cd`)** | BAD_MULTIPART 400 / UPLOAD_TOO_LARGE 413 in standard envelope; V-MULTI-01…04 |
 | GAP-A17 | Doc auto-code (API) | OPEN (refined A2-NEW-02) | UI generates code client-side; API-direct still 422 |
 | GAP-A18 | Category undeletable | OPEN | B-CLEAN-CAT2 still 409 after item retire |
 
@@ -37,7 +37,7 @@ Source: AUDIT.1 IMPROVEMENTS.md §9 (GAP-A1…A18, GAP-U1…U13) merged with AUD
 | GAP-U6 | Completed-item tap no-op | OPEN | Not retested; summary path verified |
 | GAP-U7 | FR partial strings; sign-in toggle | OPEN (extended) | + DE essentially untranslated (A2-NEW-03) |
 | GAP-U8 | No live evidence/band guidance | OPEN | Server validation strong; in-sheet guidance absent |
-| GAP-U9 | Offline drain/conflicts | OPEN (refined) | Conflict resolve works; offline drain still D-C2 |
+| GAP-U9 | Offline drain/conflicts | **FIXED (FIX.3 `ac89da76`)** | 415 root cause fixed (octet-stream), ordered+resumable drain, conflict recording; drain tests + V-DRAIN-01 |
 | GAP-U10 | Pre-submission counts 0 | OPEN | B-TEC-06B reproduced (itemsAssessed=0, notes present) |
 | GAP-U11 | Bundle ×5 fetch | OPEN | Traced again? (AUDIT.1 trace stands; not re-traced in AUDIT.2) |
 | GAP-U12 | Notifications parity/settings scope | OPEN (partial) | Tech mark-all UI verified working; workshop still per-id |
