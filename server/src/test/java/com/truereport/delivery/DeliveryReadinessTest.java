@@ -49,6 +49,12 @@ import static org.junit.jupiter.api.Assertions.fail;
 })
 class DeliveryReadinessTest {
 
+    // Per-run idempotency keys: a leftover delivery row from an earlier run
+    // on this DB must never collide with this run's sends (full-suite
+    // determinism, same rule as the FIX.3 CI fix).
+    private static final String RUN =
+            UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+
     @Autowired
     private JdbcTemplate jdbc;
     @Autowired
@@ -188,7 +194,7 @@ class DeliveryReadinessTest {
         // Blocked recipient: served reason, no delivery created.
         try {
             postRaw("/api/v1/workshop/jobs/" + strangerJob + "/deliveries", admTok,
-                    Map.of("channel", "EMAIL", "language", "en"), "rdy-blocked-1");
+                    Map.of("channel", "EMAIL", "language", "en"), "rdy-blocked-" + RUN);
             fail("non-allowlisted recipient must be blocked");
         } catch (HttpClientErrorException e) {
             assertEquals(403, e.getStatusCode().value(), e.getResponseBodyAsString());
@@ -199,7 +205,7 @@ class DeliveryReadinessTest {
         // Allowed recipient proceeds (queued 201).
         ResponseEntity<String> sent = postRaw(
                 "/api/v1/workshop/jobs/" + allowedJob + "/deliveries", admTok,
-                Map.of("channel", "EMAIL", "language", "en"), "rdy-allowed-1");
+                Map.of("channel", "EMAIL", "language", "en"), "rdy-allowed-" + RUN);
         assertEquals(201, sent.getStatusCode().value(), sent.getBody());
     }
 

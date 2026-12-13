@@ -3,8 +3,12 @@ package com.truereport.localization;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.truereport.support.TestCredentials;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.shared.i18n.TranslationProvider;
+import com.truereport.shared.i18n.TranslationProviderException;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -12,9 +16,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestClient;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -22,11 +28,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 
 /**
- * FIX.4 / IMP-03: with the LibreTranslate provider pointing at a dead port,
- * per-string generation answers a readable 503
- * {@code TRANSLATION_PROVIDER_UNAVAILABLE} and writes no row.
+ * FIX.4 / IMP-03: with the translation provider DOWN, per-string generation
+ * answers a readable 503 {@code TRANSLATION_PROVIDER_UNAVAILABLE} and
+ * writes no row.
+ *
+ * <p>The provider is a mock bean (not a dead URL): a URL-based setup
+ * depended on context-cache luck in the full suite — another class's
+ * cached context could serve the fake provider or the live local
+ * LibreTranslate, making the test pass or fail by ordering. The mock makes
+ * "provider down" deterministic in every suite composition.</p>
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
@@ -34,9 +48,6 @@ import static org.junit.jupiter.api.Assertions.fail;
         "DB_USER=truereport",
         "PUBLIC_BASE_URL=http://localhost:8090",
         "SPRING_PROFILES_ACTIVE=dev",
-        "truereport.i18n.translation.provider=libretranslate",
-        "truereport.i18n.translation.libretranslate.url=http://127.0.0.1:9",
-        "truereport.i18n.translation.libretranslate.timeout=2s",
         "truereport.i18n.translation.worker-enabled=false",
 })
 class ContentTranslationGenerateUnavailableTest {
@@ -48,10 +59,21 @@ class ContentTranslationGenerateUnavailableTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @MockitoBean
+    private TranslationProvider provider;
+
     @LocalServerPort
     private int port;
 
     private String categoryId;
+
+    @BeforeEach
+    void providerIsDown() {
+        Mockito.when(provider.id()).thenReturn("libretranslate");
+        Mockito.when(provider.translate(any(), any(), any()))
+                .thenThrow(new TranslationProviderException(
+                        "LibreTranslate request failed: Connection refused", true));
+    }
 
     private RestClient client() {
         return RestClient.builder().baseUrl("http://localhost:" + port).build();
@@ -100,6 +122,11 @@ class ContentTranslationGenerateUnavailableTest {
             assertEquals("TRANSLATION_PROVIDER_UNAVAILABLE", body.get("code").asText(),
                     body.toString());
         }
+
+        // The provider really was consulted (not an idempotent shortcut).
+        // Category create may also consult it, hence at-least-once.
+        Mockito.verify(provider, Mockito.atLeastOnce())
+                .translate(any(List.class), eq("en"), eq("es"));
 
         Integer rows = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM content_translation WHERE entity_type = 'CATEGORY' "
