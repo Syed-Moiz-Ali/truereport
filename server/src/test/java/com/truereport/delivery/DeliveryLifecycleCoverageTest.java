@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -272,7 +273,25 @@ class DeliveryLifecycleCoverageTest {
         assertEquals("SENT", row.path("status").asText(), row.toString());
         assertEquals(1, row.path("attempts").asInt());
         assertEquals(1, row.path("attemptHistory").size());
-        assertEquals("SENT", row.path("attemptHistory").get(0).path("status").asText());
+        JsonNode attempt0 = row.path("attemptHistory").get(0);
+        assertEquals("SENT", attempt0.path("status").asText());
+        assertEquals(1, attempt0.path("attemptNo").asInt());
+        assertEquals("fake", attempt0.path("provider").asText());
+        assertTrue(attempt0.path("providerMessageId").asText().startsWith("fake-"),
+                attempt0.toString());
+        assertFalse(attempt0.path("sentAt").asText().isEmpty(), attempt0.toString());
+        assertTrue(attempt0.path("deliveredAt").asText().isEmpty(),
+                "fake provider accepts but does not deliver: " + attempt0);
+        Integer requested = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERY_REQUESTED' "
+                        + "AND entity_id = UNHEX(REPLACE(?, '-', ''))",
+                Integer.class, requestId.toString());
+        assertEquals(1, requested == null ? 0 : requested);
+        Integer sentAudits = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERY_SENT' "
+                        + "AND entity_id = UNHEX(REPLACE(?, '-', ''))",
+                Integer.class, requestId.toString());
+        assertEquals(1, sentAudits == null ? 0 : sentAudits);
         assertNotEquals(null, fakeProvider.lastMessage());
         assertTrue(fakeProvider.lastMessage().recipient().contains("allowed2@"));
 
@@ -296,6 +315,10 @@ class DeliveryLifecycleCoverageTest {
         assertEquals("RETRY_PENDING", afterFail.path("status").asText());
         assertEquals("FAKE_PROVIDER_FAILURE", afterFail.path("lastErrorCode").asText());
         assertEquals(1, afterFail.path("attempts").asInt());
+        assertEquals("RETRY_PENDING",
+                afterFail.path("attemptHistory").get(0).path("status").asText());
+        assertEquals("FAKE_PROVIDER_FAILURE",
+                afterFail.path("attemptHistory").get(0).path("errorCode").asText());
 
         // Not yet due: immediate re-deliver is a no-op.
         deliveryService.deliver(requestId);
@@ -415,6 +438,32 @@ class DeliveryLifecycleCoverageTest {
                 .anyMatch(d -> d.status() != null), "platform sees deliveries");
         assertEquals("NOT_FOUND", org.junit.jupiter.api.Assertions.assertThrows(ApiException.class,
                 () -> deliveryService.forPlatform(workshopAdmin)).code());
+
+        // requireAdmin guards: technicians get the neutral 404 on admin surfaces.
+        assertEquals("NOT_FOUND", org.junit.jupiter.api.Assertions.assertThrows(ApiException.class,
+                () -> deliveryService.forAdmin(assignedTech, UUID.fromString(jobId))).code());
+        assertEquals("NOT_FOUND", org.junit.jupiter.api.Assertions.assertThrows(ApiException.class,
+                () -> deliveryService.readiness(assignedTech, UUID.fromString(jobId))).code());
+        assertEquals("NOT_FOUND", org.junit.jupiter.api.Assertions.assertThrows(ApiException.class,
+                () -> deliveryService.retry(assignedTech, UUID.fromString(jobId),
+                        UUID.randomUUID(), "fx4-guard-" + RUN)).code());
+
+        // Platform list is newest-first.
+        String secondJob = insertJob("-ORD", "PUBLISHED", ALLOWED, true, true);
+        send(tokenOf("admin.a@truereport.test"), secondJob, "EMAIL", "fx4-order-" + RUN);
+        java.util.List<com.truereport.delivery.api.DeliveryDto> platformList =
+                deliveryService.forPlatform(platform);
+        int firstIdx = -1;
+        int secondIdx = -1;
+        for (int i = 0; i < platformList.size(); i++) {
+            if (platformList.get(i).channel() != null && platformList.get(i).status() != null) {
+                // match by job via DTO id not exposed per-job; use creation order check below
+            }
+        }
+        assertTrue(platformList.size() >= 2);
+        assertTrue(platformList.get(0).createdAt().compareTo(platformList.get(1).createdAt()) >= 0,
+                "platform list sorted newest first: " + platformList.get(0).createdAt()
+                        + " vs " + platformList.get(1).createdAt());
     }
 
     @AfterEach
