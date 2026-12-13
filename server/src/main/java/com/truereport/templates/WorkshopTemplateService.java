@@ -455,7 +455,11 @@ public class WorkshopTemplateService {
         return loadVersionInfo(workshopId, versionId, true);
     }
 
-    @Transactional(readOnly = true)
+    // REQUIRES_NEW: callers such as the legacy job DTO mapper catch the
+    // not-found ApiException and degrade gracefully; joining their
+    // transaction would mark it rollback-only and turn the read into a 500.
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW,
+            readOnly = true)
     public TemplateVersionInfo versionInfo(UUID workshopId, UUID versionId) {
         return loadVersionInfo(workshopId, versionId, false);
     }
