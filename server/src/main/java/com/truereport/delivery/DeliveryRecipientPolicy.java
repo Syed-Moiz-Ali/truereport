@@ -72,4 +72,17 @@ public class DeliveryRecipientPolicy {
     public boolean isRealRecipientsEnabled() {
         return realRecipientsEnabled;
     }
+
+    /** FIX.4/IMP-47: counts only — allowlist values are never exposed. */
+    public boolean isAllowlistEnforced() {
+        return !realRecipientsEnabled;
+    }
+
+    public int emailAllowlistSize() {
+        return emailAllowlist.size();
+    }
+
+    public int phoneAllowlistSize() {
+        return phoneAllowlist.size();
+    }
 }

@@ -1062,6 +1062,68 @@ class DeliveryChannelOption {
   }
 }
 
+/// FIX.4/IMP-47 readiness snapshot (`GET /workshop/delivery/readiness`).
+/// Counts only — allowlist values and recipient addresses are never exposed.
+class DeliveryReadiness {
+  const DeliveryReadiness({
+    required this.emailEnabled,
+    required this.smsEnabled,
+    required this.whatsappEnabled,
+    required this.allowlistEnforced,
+    required this.emailRecipientCount,
+    required this.phoneRecipientCount,
+    this.lastOutcome,
+    this.emailRecipientAllowed,
+    this.phoneRecipientAllowed,
+  });
+
+  final bool emailEnabled;
+  final bool smsEnabled;
+  final bool whatsappEnabled;
+  final bool allowlistEnforced;
+  final int emailRecipientCount;
+  final int phoneRecipientCount;
+  final DeliveryLastOutcome? lastOutcome;
+  final bool? emailRecipientAllowed;
+  final bool? phoneRecipientAllowed;
+
+  factory DeliveryReadiness.fromJson(Map<String, dynamic> json) =>
+      DeliveryReadiness(
+        emailEnabled: json['emailEnabled'] as bool? ?? false,
+        smsEnabled: json['smsEnabled'] as bool? ?? false,
+        whatsappEnabled: json['whatsappEnabled'] as bool? ?? false,
+        allowlistEnforced: json['allowlistEnforced'] as bool? ?? false,
+        emailRecipientCount: (json['emailRecipientCount'] as num?)?.toInt() ?? 0,
+        phoneRecipientCount: (json['phoneRecipientCount'] as num?)?.toInt() ?? 0,
+        lastOutcome: json['lastOutcome'] is Map<String, dynamic>
+            ? DeliveryLastOutcome.fromJson(
+                json['lastOutcome'] as Map<String, dynamic>,
+              )
+            : null,
+        emailRecipientAllowed: json['emailRecipientAllowed'] as bool?,
+        phoneRecipientAllowed: json['phoneRecipientAllowed'] as bool?,
+      );
+}
+
+class DeliveryLastOutcome {
+  const DeliveryLastOutcome({
+    required this.status,
+    required this.channel,
+    this.createdAt,
+  });
+
+  final String status;
+  final String channel;
+  final String? createdAt;
+
+  factory DeliveryLastOutcome.fromJson(Map<String, dynamic> json) =>
+      DeliveryLastOutcome(
+        status: json['status'] as String? ?? '',
+        channel: json['channel'] as String? ?? '',
+        createdAt: json['createdAt'] as String?,
+      );
+}
+
 /// One entry of the live language registry (`GET /i18n/languages`).
 ///
 /// Delivery language is the customer's content language, so it follows this

@@ -19,6 +19,8 @@ public interface DeliveryRequestRepository extends JpaRepository<DeliveryRequest
     List<DeliveryRequestEntity> findByWorkshopIdAndJobIdOrderByCreatedAtDesc(
             UUID workshopId, String jobId);
 
+    Optional<DeliveryRequestEntity> findFirstByWorkshopIdOrderByCreatedAtDesc(UUID workshopId);
+
     List<DeliveryRequestEntity> findByJobIdOrderByCreatedAtDesc(String jobId);
 
     long countByWorkshopIdAndRecipientHashAndCreatedAtAfter(

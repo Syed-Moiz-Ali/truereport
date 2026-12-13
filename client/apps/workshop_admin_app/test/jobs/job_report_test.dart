@@ -250,6 +250,9 @@ const Map<String, String> _messages = <String, String>{
   'deliveryConsentHint': 'Delivery uses the customer contact on file.',
   'deliveryPdfAttached': 'PDF attached',
   'deliveryQueued': 'Delivery queued.',
+  'deliveryRestricted': 'Restricted to {count} approved recipients',
+  'deliveryRecipientBlocked':
+      'This recipient is not on the approved list. Add them in server configuration before sending.',
   'retryDelivery': 'Retry delivery',
   'dashAgoMinutes': '{count} min ago',
   'dashAgoHours': '{count} h ago',
@@ -266,6 +269,7 @@ List<Override> _reportOverrides({
   List<ReportDelivery>? deliveries,
   Future<List<ReportDelivery>> Function()? deliveriesBuilder,
   AdminApi? api,
+  DeliveryReadiness? readiness,
 }) {
   final target =
       job ?? fixturePendingJobs.items.first.copyWith(status: 'PUBLISHED');
@@ -292,6 +296,10 @@ List<Override> _reportOverrides({
         DeliveryChannelOption(channel: 'SMS', available: false),
       ],
     ),
+    if (readiness != null)
+      deliveryJobReadinessProvider.overrideWith(
+        (ref, jobId) async => readiness,
+      ),
     workshopLanguagesProvider.overrideWith(
       (ref) async => const <WorkshopLanguage>[
         WorkshopLanguage(
@@ -459,6 +467,60 @@ void main() {
       expect(api.lastSendLanguage, 'ar');
     },
   );
+
+  testWidgets('send sheet blocks non-allowlisted recipient, allows listed channel', (
+    tester,
+  ) async {
+    final api = _RecordingReportApi();
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(
+        api: api,
+        readiness: const DeliveryReadiness(
+          emailEnabled: true,
+          smsEnabled: false,
+          whatsappEnabled: true,
+          allowlistEnforced: true,
+          emailRecipientCount: 1,
+          phoneRecipientCount: 2,
+          emailRecipientAllowed: false,
+          phoneRecipientAllowed: true,
+        ),
+      ),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('report-send-button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-send-button')));
+    await tester.pumpAndSettle();
+
+    // EMAIL is the default channel and its recipient is not allowlisted:
+    // the served reason shows inline and submit is disabled.
+    expect(
+      find.byKey(const Key('report-send-recipient-blocked')),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('report-send-submit')));
+    await tester.pumpAndSettle();
+    expect(api.sendCalls, 0);
+    expect(find.byKey(const Key('report-send-sheet')), findsOneWidget);
+
+    // WhatsApp recipient is allowlisted: banner clears and send proceeds.
+    await tester.tap(find.byKey(const Key('report-delivery-channel-whatsapp')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('report-send-recipient-blocked')),
+      findsNothing,
+    );
+    expect(find.text('Restricted to 2 approved recipients'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('report-send-submit')));
+    await tester.pumpAndSettle();
+    expect(api.sendCalls, 1);
+    expect(api.lastSendChannel, 'WHATSAPP');
+  });
 
   testWidgets('states: generating, no report yet, deliveries empty, deliveries error', (
     tester,

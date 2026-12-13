@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
+import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
+import 'package:workshop_admin_app/src/models.dart';
 
 import '../support/overrides.dart';
 import '../support/shot.dart';
@@ -20,6 +22,23 @@ const Map<String, String> _en = <String, String>{
   'settingsAccount': 'Account',
   'settingsLanguage': 'Language',
   'settingsSession': 'Session',
+  'delivery': 'Delivery',
+  'channelEmail': 'Email',
+  'channelSms': 'SMS',
+  'channelWhatsapp': 'WhatsApp',
+  'deliveryEnabled': 'Enabled',
+  'deliveryDisabled': 'Not configured',
+  'deliveryRestricted': 'Restricted to {count} approved recipients',
+  'deliveryLastOutcome': 'Last delivery: {status} · {channel} · {time}',
+  'deliveryStatusQueued': 'Queued',
+  'deliveryStatusSent': 'Sent',
+  'deliveryStatusDelivered': 'Delivered',
+  'deliveryStatusFailed': 'Failed',
+  'deliveryStatusRetryPending': 'Retry pending',
+  'deliveryStatusDeadLetter': 'Dead letter',
+  'dashAgoMinutes': '{count} min ago',
+  'dashAgoHours': '{count} h ago',
+  'dashAgoDays': '{count} d ago',
   'settingsSignOutBody': 'Sign out of this device.',
   'settingsSignOutConfirm': 'Sign out of your account?',
   'cancel': 'Cancel',
@@ -88,12 +107,46 @@ const Map<String, String> _ar = <String, String>{
   'staffPasswordStrengthStrong': 'قوية',
 };
 
+/// Now-relative fixture time (1d12h ago sits mid-bucket, so the rendered
+/// "{count}d ago" is stable on any run date — see the RELEASE.1 guard).
+String _isoAgo(Duration ago) =>
+    DateTime.now().toUtc().subtract(ago).toIso8601String();
+
 Widget _shell(Widget child) => WorkshopAdminShell(
   location: '/workshop/settings',
   child: child,
 );
 
 void main() {
+  testWidgets('settings_delivery_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: workshopOverrides(
+        deliveryReadinessOverride: deliveryReadinessProvider.overrideWith(
+          (_) async => DeliveryReadiness(
+            emailEnabled: true,
+            smsEnabled: false,
+            whatsappEnabled: true,
+            allowlistEnforced: true,
+            emailRecipientCount: 2,
+            phoneRecipientCount: 1,
+            lastOutcome: DeliveryLastOutcome(
+              status: 'SENT',
+              channel: 'EMAIL',
+              createdAt: _isoAgo(const Duration(days: 1, hours: 12)),
+            ),
+          ),
+        ),
+      ),
+      messages: _en,
+      child: _shell(const WorkshopSettingsPage()),
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+    await tester.pumpAndSettle();
+    await expectShot(tester, 'goldens/settings_delivery_1440.png');
+  });
+
   testWidgets('settings_390', (tester) async {
     await pumpShot(
       tester,

@@ -73,6 +73,9 @@ const Map<String, String> _enMessages = <String, String>{
   'sendReportTitle': 'Send report',
   'deliveryChannel': 'Channel',
   'deliveryLanguage': 'Language',
+  'deliveryRestricted': 'Restricted to {count} approved recipients',
+  'deliveryRecipientBlocked':
+      'This recipient is not on the approved list. Add them in server configuration before sending.',
   'channelEmail': 'Email',
   'channelSms': 'SMS',
   'channelWhatsapp': 'WhatsApp',
@@ -324,6 +327,7 @@ const ReportDelivery _failedDelivery = ReportDelivery(
 List<Override> _shotOverrides({
   ReportAdmin report = _readyReport,
   List<ReportDelivery> deliveries = const <ReportDelivery>[_sentDelivery],
+  DeliveryReadiness? readiness,
 }) {
   return <Override>[
     ...workshopOverrides(),
@@ -340,6 +344,10 @@ List<Override> _shotOverrides({
         DeliveryChannelOption(channel: 'SMS', available: false),
       ],
     ),
+    if (readiness != null)
+      deliveryJobReadinessProvider.overrideWith(
+        (ref, jobId) async => readiness,
+      ),
     workshopLanguagesProvider.overrideWith(
       (ref) async => const <WorkshopLanguage>[
         WorkshopLanguage(
@@ -591,6 +599,36 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/report_send_sheet.png'),
+    );
+  });
+
+  testWidgets('report_send_blocked_390', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      overrides: _shotOverrides(
+        readiness: const DeliveryReadiness(
+          emailEnabled: true,
+          smsEnabled: false,
+          whatsappEnabled: true,
+          allowlistEnforced: true,
+          emailRecipientCount: 1,
+          phoneRecipientCount: 2,
+          emailRecipientAllowed: false,
+          phoneRecipientAllowed: true,
+        ),
+      ),
+      messages: _enMessages,
+      child: _shellHost(),
+    );
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -2400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-send-button')));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/report_send_blocked_390.png'),
     );
   });
 

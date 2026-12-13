@@ -47,6 +47,7 @@ class WorkshopSettingsPage extends ConsumerWidget {
         const _SettingsLanguageCard(),
         const SizedBox(height: 16),
         const _SettingsPasswordCard(),
+        const _SettingsDeliveryCard(),
         const SizedBox(height: 16),
         _SettingsSessionCard(
           onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
@@ -246,7 +247,9 @@ class _SettingsLanguageCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final selection = ref.watch(languageSelectionProvider(adminUiMessageClient));
+    final selection = ref.watch(
+      languageSelectionProvider(adminUiMessageClient),
+    );
     final languages =
         selection.manifest?.languages ?? const <UiMessageLanguage>[];
 
@@ -271,7 +274,9 @@ class _SettingsLanguageCard extends ConsumerWidget {
               key: Key('settings-language-${languages[i].code}'),
               showDivider: i > 0,
               onTap: () => ref
-                  .read(languageSelectionProvider(adminUiMessageClient).notifier)
+                  .read(
+                    languageSelectionProvider(adminUiMessageClient).notifier,
+                  )
                   .useLanguage(languages[i].code),
               title: Text(languages[i].displayName),
               trailing: Row(
@@ -593,4 +598,166 @@ String _initials(String name) {
   if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
   return '${parts.first.substring(0, 1)}${parts.last.substring(0, 1)}'
       .toUpperCase();
+}
+
+/// FIX.4/IMP-47: delivery channels + allowlist counts + last outcome.
+/// Hidden while loading, on error, and when nothing is configured.
+class _SettingsDeliveryCard extends ConsumerWidget {
+  const _SettingsDeliveryCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = UiStrings.of(context);
+    final type = context.wsType;
+    final readiness = ref.watch(deliveryReadinessProvider).asData?.value;
+    if (readiness == null) return const SizedBox.shrink();
+    final anyEnabled =
+        readiness.emailEnabled ||
+        readiness.smsEnabled ||
+        readiness.whatsappEnabled;
+    if (!anyEnabled &&
+        !readiness.allowlistEnforced &&
+        readiness.lastOutcome == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 16),
+      child: WsSurface(
+        key: const Key('settings-delivery-card'),
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
+            child: WsSectionHeader(title: t(WorkshopAdminKeys.delivery)),
+          ),
+          const Divider(height: 1, color: WsPalette.border),
+          _DeliveryChannelRow(
+            label: t(WorkshopAdminKeys.channelEmail),
+            enabled: readiness.emailEnabled,
+            restrictedCount: readiness.allowlistEnforced
+                ? readiness.emailRecipientCount
+                : null,
+          ),
+          _DeliveryChannelRow(
+            label: t(WorkshopAdminKeys.channelSms),
+            enabled: readiness.smsEnabled,
+            restrictedCount: readiness.allowlistEnforced
+                ? readiness.phoneRecipientCount
+                : null,
+          ),
+          _DeliveryChannelRow(
+            label: t(WorkshopAdminKeys.channelWhatsapp),
+            enabled: readiness.whatsappEnabled,
+            restrictedCount: readiness.allowlistEnforced
+                ? readiness.phoneRecipientCount
+                : null,
+          ),
+          if (readiness.lastOutcome != null) ...[
+            const Divider(height: 1, color: WsPalette.border),
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
+              child: Text(
+                t(WorkshopAdminKeys.deliveryLastOutcome, <String, Object?>{
+                  'status': _deliveryStatusLabel(
+                    t,
+                    readiness.lastOutcome!.status,
+                  ),
+                  'channel': _deliveryChannelLabel(
+                    t,
+                    readiness.lastOutcome!.channel,
+                  ),
+                  'time': wsRelativeTime(
+                    DateTime.tryParse(readiness.lastOutcome!.createdAt ?? ''),
+                    minutes: t(WorkshopAdminKeys.dashAgoMinutes),
+                    hours: t(WorkshopAdminKeys.dashAgoHours),
+                    days: t(WorkshopAdminKeys.dashAgoDays),
+                  ),
+                }),
+                key: const Key('settings-delivery-last-outcome'),
+                style: type.meta.copyWith(color: WsPalette.muted),
+              ),
+            ),
+          ],
+        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DeliveryChannelRow extends StatelessWidget {
+  const _DeliveryChannelRow({
+    required this.label,
+    required this.enabled,
+    required this.restrictedCount,
+  });
+
+  final String label;
+  final bool enabled;
+  final int? restrictedCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final type = context.wsType;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: type.body.copyWith(color: WsPalette.ink)),
+                if (restrictedCount != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    t(WorkshopAdminKeys.deliveryRestricted, <String, Object?>{
+                      'count': '$restrictedCount',
+                    }),
+                    style: type.meta.copyWith(color: WsPalette.muted),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          WsPill(
+            label: t(
+              enabled
+                  ? WorkshopAdminKeys.deliveryEnabled
+                  : WorkshopAdminKeys.deliveryDisabled,
+            ),
+            tone: enabled ? WsTone.success : WsTone.neutral,
+            showDot: false,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _deliveryStatusLabel(UiStrings t, String code) {
+  return switch (code.trim().toUpperCase()) {
+    'QUEUED' => t(WorkshopAdminKeys.deliveryStatusQueued),
+    'SENT' => t(WorkshopAdminKeys.deliveryStatusSent),
+    'DELIVERED' => t(WorkshopAdminKeys.deliveryStatusDelivered),
+    'FAILED' => t(WorkshopAdminKeys.deliveryStatusFailed),
+    'RETRY_PENDING' => t(WorkshopAdminKeys.deliveryStatusRetryPending),
+    'DEAD_LETTER' => t(WorkshopAdminKeys.deliveryStatusDeadLetter),
+    _ => code,
+  };
+}
+
+String _deliveryChannelLabel(UiStrings t, String code) {
+  return switch (code.trim().toUpperCase()) {
+    'EMAIL' => t(WorkshopAdminKeys.channelEmail),
+    'SMS' => t(WorkshopAdminKeys.channelSms),
+    'WHATSAPP' => t(WorkshopAdminKeys.channelWhatsapp),
+    _ => code,
+  };
 }

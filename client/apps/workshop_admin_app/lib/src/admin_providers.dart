@@ -167,6 +167,17 @@ final deliveryChannelsProvider = FutureProvider<List<DeliveryChannelOption>>((
   return ref.watch(adminApiProvider).deliveryChannels();
 });
 
+/// FIX.4/IMP-47 readiness for Settings (no job verdicts).
+final deliveryReadinessProvider = FutureProvider<DeliveryReadiness>((ref) {
+  return ref.watch(adminApiProvider).deliveryReadiness();
+});
+
+/// FIX.4/IMP-47 readiness scoped to one job's recorded recipients.
+final deliveryJobReadinessProvider = FutureProvider.autoDispose
+    .family<DeliveryReadiness, String>((ref, jobId) {
+      return ref.watch(adminApiProvider).deliveryReadiness(jobId: jobId);
+    });
+
 /// LIVE content languages from the registry, used for customer delivery.
 ///
 /// The UI-message manifest only lists languages with a static catalog file;

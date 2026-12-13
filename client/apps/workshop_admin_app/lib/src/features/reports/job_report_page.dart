@@ -158,6 +158,15 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
       preferred: preferred,
     );
 
+    DeliveryReadiness? readiness;
+    try {
+      readiness = await ref
+          .read(deliveryJobReadinessProvider(widget.jobId).future);
+    } on Object {
+      readiness = null;
+    }
+    if (!mounted) return;
+
     final selection = await showModalBottomSheet<({String channel, String language})>(
       context: context,
       isScrollControlled: true,
@@ -167,6 +176,11 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
         languages: languageOptions,
         initialChannel: channelCodes.first,
         initialLanguage: initialLang,
+        allowlistEnforced: readiness?.allowlistEnforced ?? false,
+        emailRecipientAllowed: readiness?.emailRecipientAllowed,
+        phoneRecipientAllowed: readiness?.phoneRecipientAllowed,
+        emailRecipientCount: readiness?.emailRecipientCount ?? 0,
+        phoneRecipientCount: readiness?.phoneRecipientCount ?? 0,
       ),
     );
     if (selection == null || !mounted) return;
@@ -961,12 +975,22 @@ class _SendDeliverySheet extends StatefulWidget {
     required this.languages,
     required this.initialChannel,
     required this.initialLanguage,
+    this.allowlistEnforced = false,
+    this.emailRecipientAllowed,
+    this.phoneRecipientAllowed,
+    this.emailRecipientCount = 0,
+    this.phoneRecipientCount = 0,
   });
 
   final List<String> channels;
   final List<ReportLanguageOption> languages;
   final String initialChannel;
   final String initialLanguage;
+  final bool allowlistEnforced;
+  final bool? emailRecipientAllowed;
+  final bool? phoneRecipientAllowed;
+  final int emailRecipientCount;
+  final int phoneRecipientCount;
 
   @override
   State<_SendDeliverySheet> createState() => _SendDeliverySheetState();
@@ -987,6 +1011,13 @@ class _SendDeliverySheetState extends State<_SendDeliverySheet> {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final type = context.wsType;
+    final allowedForChannel = _channel == 'EMAIL'
+        ? widget.emailRecipientAllowed
+        : widget.phoneRecipientAllowed;
+    final blocked = widget.allowlistEnforced && allowedForChannel == false;
+    final restrictedCount = _channel == 'EMAIL'
+        ? widget.emailRecipientCount
+        : widget.phoneRecipientCount;
 
     return WsSheet(
       key: const Key('report-send-sheet'),
@@ -1015,6 +1046,22 @@ class _SendDeliverySheetState extends State<_SendDeliverySheet> {
                 ),
             ],
           ),
+          if (widget.allowlistEnforced) ...[
+            const SizedBox(height: 12),
+            if (blocked)
+              WsBanner(
+                key: const Key('report-send-recipient-blocked'),
+                tone: WsTone.danger,
+                message: t(WorkshopAdminKeys.deliveryRecipientBlocked),
+              )
+            else
+              Text(
+                t(WorkshopAdminKeys.deliveryRestricted, <String, Object?>{
+                  'count': '$restrictedCount',
+                }),
+                style: type.meta.copyWith(color: WsPalette.muted),
+              ),
+          ],
           const SizedBox(height: 16),
           Text(
             t(WorkshopAdminKeys.deliveryLanguage),
@@ -1053,9 +1100,11 @@ class _SendDeliverySheetState extends State<_SendDeliverySheet> {
               key: const Key('report-send-submit'),
               label: t(WorkshopAdminKeys.jobsReportSend),
               variant: WsButtonVariant.primary,
-              onPressed: () => Navigator.of(context).pop(
-                (channel: _channel, language: _language),
-              ),
+              onPressed: blocked
+                  ? null
+                  : () => Navigator.of(context).pop(
+                      (channel: _channel, language: _language),
+                    ),
             ),
           ),
         ],

@@ -474,6 +474,21 @@ abstract final class WorkshopAdminKeys {
   static const deliveryStatusFailed = UiMessageKey.workshopAdmin(
     'deliveryStatusFailed',
   );
+  static const deliveryDisabled = UiMessageKey.workshopAdmin(
+    'deliveryDisabled',
+  );
+  static const deliveryEnabled = UiMessageKey.workshopAdmin(
+    'deliveryEnabled',
+  );
+  static const deliveryLastOutcome = UiMessageKey.workshopAdmin(
+    'deliveryLastOutcome',
+  );
+  static const deliveryRecipientBlocked = UiMessageKey.workshopAdmin(
+    'deliveryRecipientBlocked',
+  );
+  static const deliveryRestricted = UiMessageKey.workshopAdmin(
+    'deliveryRestricted',
+  );
   static const deliveryStatusQueued = UiMessageKey.workshopAdmin(
     'deliveryStatusQueued',
   );

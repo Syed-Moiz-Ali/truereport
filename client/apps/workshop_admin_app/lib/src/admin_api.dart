@@ -190,6 +190,9 @@ abstract class AdminApi {
   /// Server capability for customer delivery channels.
   Future<List<DeliveryChannelOption>> deliveryChannels();
 
+  /// FIX.4/IMP-47 readiness (counts only; optional per-job verdicts).
+  Future<DeliveryReadiness> deliveryReadiness({String? jobId});
+
   /// Live language registry for customer delivery language.
   Future<List<WorkshopLanguage>> i18nLanguages();
 
@@ -1037,6 +1040,15 @@ class HttpAdminApi implements AdminApi {
         .whereType<Map<String, dynamic>>()
         .map(DeliveryChannelOption.fromJson)
         .toList(growable: false);
+  }
+
+  @override
+  Future<DeliveryReadiness> deliveryReadiness({String? jobId}) async {
+    final data = await _api.getDynamic(
+      _endpoints.absolute('/api/v1/workshop/delivery/readiness'),
+      query: {if (jobId != null && jobId.isNotEmpty) 'jobId': jobId},
+    );
+    return DeliveryReadiness.fromJson(data as Map<String, dynamic>);
   }
 
   @override

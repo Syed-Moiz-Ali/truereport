@@ -154,3 +154,8 @@ New keys added to `WorkshopAdminKeys` (`client/packages/l10n/lib/src/ui_messages
 | `notifJobUpdated` | `Job updated` | `تم تحديث المهمة` | `Trabajo actualizado` | `Travail mis à jour` |
 | `notifJobVehiclePhoto` | `Vehicle photo updated` | `تم تحديث صورة المركبة` | `Foto del vehículo actualizada` | `Photo du véhicule mise à jour` |
 | `notifJobEvidenceDeleted` | `Evidence removed` | `تمت إزالة الدليل` | `Evidencia eliminada` | `Preuve supprimée` |
+| `deliveryEnabled` | `Enabled` | `مفعّل` | `Activado` | `Activé` |
+| `deliveryDisabled` | `Not configured` | `غير مهيأ` | `Sin configurar` | `Non configuré` |
+| `deliveryRestricted` | `Restricted to {count} approved recipients` | `مقتصر على {count} من المستلمين المعتمدين` | `Restringido a {count} destinatarios aprobados` | `Restreint à {count} destinataires approuvés` |
+| `deliveryRecipientBlocked` | `This recipient is not on the approved list. Add them in server configuration before sending.` | `هذا المستلم غير مدرج في قائمة المعتمدين. أضفه في إعدادات الخادم قبل الإرسال.` | `Este destinatario no está en la lista aprobada. Añádalo en la configuración del servidor antes de enviar.` | `Ce destinataire ne figure pas sur la liste approuvée. Ajoutez-le dans la configuration du serveur avant l'envoi.` |
+| `deliveryLastOutcome` | `Last delivery: {status} · {channel} · {time}` | `آخر تسليم: {status} · {channel} · {time}` | `Última entrega: {status} · {channel} · {time}` | `Dernière livraison : {status} · {channel} · {time}` |

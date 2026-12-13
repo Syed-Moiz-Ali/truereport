@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
 import 'package:workshop_admin_app/src/ui/ws_theme.dart';
 
@@ -50,6 +51,23 @@ const Map<String, String> _en = <String, String>{
   'passwordCurrentInvalid': 'Current password is incorrect',
   'passwordUnchanged': 'New password must differ from current',
   'passwordUpdated': 'Password updated',
+  'delivery': 'Delivery',
+  'channelEmail': 'Email',
+  'channelSms': 'SMS',
+  'channelWhatsapp': 'WhatsApp',
+  'deliveryEnabled': 'Enabled',
+  'deliveryDisabled': 'Not configured',
+  'deliveryRestricted': 'Restricted to {count} approved recipients',
+  'deliveryLastOutcome': 'Last delivery: {status} · {channel} · {time}',
+  'deliveryStatusQueued': 'Queued',
+  'deliveryStatusSent': 'Sent',
+  'deliveryStatusDelivered': 'Delivered',
+  'deliveryStatusFailed': 'Failed',
+  'deliveryStatusRetryPending': 'Retry pending',
+  'deliveryStatusDeadLetter': 'Dead letter',
+  'dashAgoMinutes': '{count} min ago',
+  'dashAgoHours': '{count} h ago',
+  'dashAgoDays': '{count} d ago',
   'actionFailed': 'Action failed',
 };
 
@@ -115,6 +133,7 @@ Future<void> _pumpSettings(
   required _TrackingAuthController auth,
   required _TrackingLanguageController lang,
   Size size = const Size(1280, 900),
+  DeliveryReadiness? readiness,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -123,7 +142,11 @@ Future<void> _pumpSettings(
     tester.view.resetDevicePixelRatio();
   });
   final overrides = <Override>[
-    ...workshopOverrides(),
+    ...workshopOverrides(
+      deliveryReadinessOverride: readiness == null
+          ? null
+          : deliveryReadinessProvider.overrideWith((_) async => readiness),
+    ),
   ];
   // Replace auth + language overrides via nested ProviderScope so workshopOverrides stays intact.
   await tester.pumpWidget(
@@ -169,6 +192,62 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-language-ar')));
     await tester.pumpAndSettle();
     expect(lang.selectedHistory, ['ar']);
+  });
+
+  testWidgets('delivery card shows channels, restriction counts, last outcome; hides when unconfigured', (
+    tester,
+  ) async {
+    final auth = _TrackingAuthController();
+    final lang = _TrackingLanguageController();
+    await _pumpSettings(
+      tester,
+      auth: auth,
+      lang: lang,
+      readiness: const DeliveryReadiness(
+        emailEnabled: true,
+        smsEnabled: false,
+        whatsappEnabled: true,
+        allowlistEnforced: true,
+        emailRecipientCount: 2,
+        phoneRecipientCount: 1,
+        lastOutcome: DeliveryLastOutcome(
+          status: 'SENT',
+          channel: 'EMAIL',
+          createdAt: '2026-12-13T10:00:00Z',
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('settings-delivery-card')), findsOneWidget);
+    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('SMS'), findsOneWidget);
+    expect(find.text('WhatsApp'), findsOneWidget);
+    expect(find.text('Enabled'), findsNWidgets(2));
+    expect(find.text('Not configured'), findsOneWidget);
+    expect(find.text('Restricted to 2 approved recipients'), findsOneWidget);
+    expect(find.text('Restricted to 1 approved recipients'), findsNWidgets(2));
+    expect(
+      find.byKey(const Key('settings-delivery-last-outcome')),
+      findsOneWidget,
+    );
+    // Counts only: no allowlist values exist in the payload to leak.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('settings-delivery-card')),
+        matching: find.textContaining('@'),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('delivery card hides when readiness is unavailable', (
+    tester,
+  ) async {
+    final auth = _TrackingAuthController();
+    final lang = _TrackingLanguageController();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    expect(find.byKey(const Key('settings-delivery-card')), findsNothing);
   });
 
   testWidgets('password validation, mismatch, server error, and success', (

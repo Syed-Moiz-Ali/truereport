@@ -364,6 +364,7 @@ List<Override> workshopOverrides({
   Override? jobsOverride,
   Override? notificationsAllOverride,
   Override? notificationsUnreadOverride,
+  Override? deliveryReadinessOverride,
   String activeLanguage = 'en',
 }) {
   final effectiveCounts = counts ?? fixtureCounts;
@@ -402,6 +403,10 @@ List<Override> workshopOverrides({
         notificationsProvider(
           true,
         ).overrideWith((ref) async => const <WorkshopNotification>[]),
+    deliveryReadinessOverride ??
+        deliveryReadinessProvider.overrideWith(
+          (ref) async => throw StateError('delivery readiness not configured'),
+        ),
     languageSelectionProvider(adminUiMessageClient).overrideWith(
       () => TestLanguageController(
         UiMessageState(

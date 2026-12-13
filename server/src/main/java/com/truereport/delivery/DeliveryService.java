@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.audit.AuditService;
 import com.truereport.delivery.api.DeliveryAttemptDto;
 import com.truereport.delivery.api.DeliveryDto;
+import com.truereport.delivery.api.DeliveryReadinessDto;
 import com.truereport.delivery.api.SendDeliveryRequest;
 import com.truereport.jobs.PlatformJobStore;
 import com.truereport.jobs.PlatformJobStore.JobRow;
@@ -180,6 +181,46 @@ public class DeliveryService {
                 .orElseThrow(ApiException::notFound);
         return requests.findByWorkshopIdAndJobIdOrderByCreatedAtDesc(
                         caller.workshopId(), jobId.toString()).stream().map(this::dto).toList();
+    }
+
+    /**
+     * FIX.4/IMP-47: channel + allowlist readiness for the workshop UI.
+     * Counts only — allowlist values and recipient addresses are never
+     * exposed. With a jobId, also reports whether that job's recorded
+     * recipients are currently allowed (boolean verdicts only).
+     */
+    @Transactional(readOnly = true)
+    public DeliveryReadinessDto readiness(CurrentUser caller, UUID jobId) {
+        requireAdmin(caller);
+        Boolean emailRecipientAllowed = null;
+        Boolean phoneRecipientAllowed = null;
+        if (jobId != null) {
+            JobRow job = jobs.findJob(caller.workshopId().toString(), jobId.toString())
+                    .orElseThrow(ApiException::notFound);
+            if (job.customerEmail() != null && !job.customerEmail().isBlank()) {
+                emailRecipientAllowed = recipientPolicy.allowed("EMAIL", job.customerEmail());
+            }
+            if (job.customerPhone() != null && !job.customerPhone().isBlank()) {
+                phoneRecipientAllowed = recipientPolicy.allowed("SMS", job.customerPhone());
+            }
+        }
+        DeliveryReadinessDto.LastOutcomeDto lastOutcome = requests
+                .findFirstByWorkshopIdOrderByCreatedAtDesc(caller.workshopId())
+                .map(request -> new DeliveryReadinessDto.LastOutcomeDto(
+                        request.getStatus(), request.getChannel(),
+                        request.getCreatedAt() == null ? null
+                                : com.truereport.shared.time.InstantTimes.formatUtc(request.getCreatedAt())))
+                .orElse(null);
+        return new DeliveryReadinessDto(
+                providers.isConfigured("EMAIL"),
+                providers.isConfigured("SMS"),
+                providers.isConfigured("WHATSAPP"),
+                recipientPolicy.isAllowlistEnforced(),
+                recipientPolicy.emailAllowlistSize(),
+                recipientPolicy.phoneAllowlistSize(),
+                lastOutcome,
+                emailRecipientAllowed,
+                phoneRecipientAllowed);
     }
 
     @Transactional(readOnly = true)
