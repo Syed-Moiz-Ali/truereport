@@ -21,7 +21,7 @@ public class PublicReportService {
     private static final Logger log = LoggerFactory.getLogger(PublicReportService.class);
 
     public enum Status {
-        ACTIVE, TEMPORARY, UNAVAILABLE
+        ACTIVE, TEMPORARY, UNAVAILABLE, GONE
     }
 
     public record Resolution(Status status, Resolved resolved) {
@@ -31,6 +31,11 @@ public class PublicReportService {
 
         static Resolution temporary() {
             return new Resolution(Status.TEMPORARY, null);
+        }
+
+        /** Known link (revoked/rotated/expired) — distinct from unknown (404). */
+        static Resolution gone() {
+            return new Resolution(Status.GONE, null);
         }
     }
 
@@ -86,7 +91,12 @@ public class PublicReportService {
             return Resolution.unavailable();
         }
         Optional<PublicShareLink> link = links.findByTokenHash(tokenService.hash(token));
-        if (link.isEmpty() || !link.get().getStatus().equals("ACTIVE")) {
+        if (link.isPresent() && !link.get().getStatus().equals("ACTIVE")) {
+            // FIX.3/A-FF-01 follow-up: a known but revoked/rotated legacy link
+            // is GONE (410), not indistinguishable from an unknown token.
+            return Resolution.gone();
+        }
+        if (link.isEmpty()) {
             return resolveClean(token, language);
         }
         PublicShareLink active = link.get();
@@ -131,7 +141,11 @@ public class PublicReportService {
         }
         CleanPublicReportReader.Row row = found.get();
         if (!"ACTIVE".equals(row.status())) {
-            return "PENDING".equals(row.status()) ? Resolution.temporary() : Resolution.unavailable();
+            // Known clean link, no longer live (revoked/rotated/expired or the
+            // job stopped being published/approved) -> GONE (410); a merely
+            // pending generation stays TEMPORARY (503). Unknown tokens never
+            // reach here (found.isEmpty above) and stay 404.
+            return "PENDING".equals(row.status()) ? Resolution.temporary() : Resolution.gone();
         }
         try {
             UUID workshopId;
@@ -302,6 +316,7 @@ public class PublicReportService {
             case ACTIVE -> HttpStatus.OK;
             case TEMPORARY -> HttpStatus.SERVICE_UNAVAILABLE;
             case UNAVAILABLE -> HttpStatus.NOT_FOUND;
+            case GONE -> HttpStatus.GONE;
         };
     }
 }

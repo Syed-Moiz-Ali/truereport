@@ -165,6 +165,11 @@ class OpenApiContractTest {
         JsonNode pageResponses = paths.path("/r/{token}").path("get").path("responses");
         assertTrue(pageResponses.has("503"),
                 "public report page must document 503 (temporarily unavailable) semantics");
+        assertTrue(pageResponses.has("410"),
+                "public report page must document 410 (known but revoked/rotated/expired) semantics");
+        JsonNode pdfResponses = paths.path("/r/{token}/pdf").path("get").path("responses");
+        assertTrue(pdfResponses.has("410"),
+                "report pdf must document 410 for revoked links (empty body, no HTML)");
     }
 
     @Test

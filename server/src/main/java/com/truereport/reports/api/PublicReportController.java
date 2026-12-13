@@ -74,6 +74,9 @@ public class PublicReportController {
         if (resolution.status() == PublicReportService.Status.TEMPORARY) {
             return new ModelAndView("report/temporarily-unavailable", model);
         }
+        if (resolution.status() == PublicReportService.Status.GONE) {
+            return new ModelAndView("report/gone", model);
+        }
         return new ModelAndView("report/unavailable", model);
     }
 
@@ -84,7 +87,7 @@ public class PublicReportController {
                         .contentType(MediaType.parseMediaType(photo.mime()))
                         .cacheControl(CacheControl.noStore())
                         .body(photo.bytes()))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> emptyFor(token));
     }
 
     @GetMapping({"/r/{token}/video/{derivativeId}", "/report/{token}/video/{derivativeId}"})
@@ -94,7 +97,7 @@ public class PublicReportController {
                         .contentType(MediaType.parseMediaType(video.mime()))
                         .cacheControl(CacheControl.noStore())
                         .body(video.bytes()))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> emptyFor(token));
     }
 
     @GetMapping({"/r/{token}/pdf", "/report/{token}/pdf"})
@@ -112,7 +115,7 @@ public class PublicReportController {
                                 ContentDisposition.attachment()
                                         .filename(fileName).build().toString())
                         .body(bytes))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> emptyFor(token));
     }
 
     @GetMapping({"/r/{token}/vehicle-photo", "/report/{token}/vehicle-photo"})
@@ -122,7 +125,18 @@ public class PublicReportController {
                         .contentType(MediaType.parseMediaType(photo.mime()))
                         .cacheControl(CacheControl.noStore())
                         .body(photo.bytes()))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+                .orElseGet(() -> emptyFor(token));
+    }
+
+    /**
+     * Binary/PDF misses stay bodyless: 410 when the token identifies a known
+     * but revoked/rotated/expired link, 404 otherwise (unknown token or a
+     * missing derivative on a live link).
+     */
+    private ResponseEntity<byte[]> emptyFor(String token) {
+        return service.resolve(token, null).status() == PublicReportService.Status.GONE
+                ? ResponseEntity.status(org.springframework.http.HttpStatus.GONE).build()
+                : ResponseEntity.notFound().build();
     }
 
     private static String direction(String language) {

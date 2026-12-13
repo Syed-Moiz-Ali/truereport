@@ -237,27 +237,29 @@ public class OpenApiConfig {
     // Public report surface (/r/*): HTML/binary, permitAll. springdoc does
     // not scan PublicReportController, so the paths are added explicitly
     // with their real status semantics: the page answers 200 (active),
-    // 503 (generation pending) or 404 (unknown/revoked/expired token —
-    // this surface deliberately does not use 410); media/PDF answer 200
-    // or an empty 404.
+    // 503 (generation pending), 404 (unknown token) or 410 (known but
+    // revoked/rotated/expired token, FIX.3); media/PDF answer 200 or an
+    // empty 404/410.
     // ----------------------------------------------------------------------
 
     private static void ensurePublicReportPaths(OpenAPI openApi) {
         for (String prefix : List.of("/r", "/report")) {
             putIfAbsent(openApi, prefix + "/unavailable",
                     publicPath(publicOperation("Report unavailable page",
-                            "Static unavailable page shown for unknown, revoked or expired report links.",
+                            "Static unavailable page shown for unknown report links.",
                             responses("200", htmlResponse("Unavailable page (HTML).")))));
             ApiResponses pageResponses = responses("200", htmlResponse("Report page (HTML)."));
             pageResponses.addApiResponse("404",
-                    htmlResponse("Unknown, revoked or expired token — unavailable page (HTML, HTTP 404)."));
+                    htmlResponse("Unknown token — unavailable page (HTML, HTTP 404)."));
+            pageResponses.addApiResponse("410",
+                    htmlResponse("Known but revoked, rotated or expired token — gone page (HTML, HTTP 410)."));
             pageResponses.addApiResponse("503",
                     htmlResponse("Report still generating — temporarily unavailable page (HTML, HTTP 503)."));
             putIfAbsent(openApi, prefix + "/{token}",
                     publicPath(publicOperation("Public inspection report",
-                                    "Customer-facing report page. Unknown, revoked or expired tokens render the "
-                                            + "unavailable page with HTTP 404 (this surface does not use 410); "
-                                            + "a still-generating report renders HTTP 503.",
+                                    "Customer-facing report page. Unknown tokens render the unavailable page "
+                                            + "with HTTP 404; known-but-revoked/rotated/expired tokens render the gone "
+                                            + "page with HTTP 410; a still-generating report renders HTTP 503.",
                                     pageResponses)
                             .addParametersItem(pathParameter("token", "Public link token."))));
             putIfAbsent(openApi, prefix + "/{token}/photo/{derivativeId}",
@@ -295,7 +297,9 @@ public class OpenApiConfig {
     private static ApiResponses binaryResponses(String mediaType, String description) {
         ApiResponses responses = responses("200", binaryResponse(mediaType, description));
         responses.addApiResponse("404", new ApiResponse()
-                .description("Token inactive, or derivative not found (empty body)."));
+                .description("Unknown token, or derivative not found (empty body)."));
+        responses.addApiResponse("410", new ApiResponse()
+                .description("Token identifies a known but revoked, rotated or expired link (empty body)."));
         return responses;
     }
 

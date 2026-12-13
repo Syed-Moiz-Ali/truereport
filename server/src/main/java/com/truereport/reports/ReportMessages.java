@@ -75,6 +75,8 @@ public final class ReportMessages {
                     "unavailableBody",
                     "temporaryTitle",
                     "temporaryBody",
+                    "goneTitle",
+                    "goneBody",
                     "revocationNotice",
                     "vin",
                     "check",
