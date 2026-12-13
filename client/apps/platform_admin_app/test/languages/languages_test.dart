@@ -219,6 +219,18 @@ class RecordingLanguagesApi implements PlatformConfigApi {
   final List<({String code, String nativeName, String direction})> createCalls =
       [];
   final List<String> retireCalls = [];
+  int catalogCalls = 0;
+  int catalogFailuresRemaining = 0;
+
+  @override
+  Future<List<LanguageCatalogEntry>> languageCatalog() async {
+    catalogCalls++;
+    if (catalogFailuresRemaining > 0) {
+      catalogFailuresRemaining--;
+      throw StateError('offline');
+    }
+    return w7aCatalogFixture;
+  }
 
   @override
   Future<PlatformLanguage> createLanguage({
@@ -273,7 +285,7 @@ List<Override> w7aOverrides({
         (ref) async => languages ?? w7aLanguagesFixture,
       ),
       languageCatalogProvider.overrideWith(
-        (ref) async => catalog ?? w7aCatalogFixture,
+        (ref) async => catalog ?? effectiveApi.languageCatalog(),
       ),
       translationCoverageProvider.overrideWith(
         (ref) async => fixtureTranslationCoverage,
@@ -585,6 +597,28 @@ void main() {
       expect(find.text('Add Français'), findsOneWidget);
     },
   );
+
+  testWidgets('add language catalog failure shows PtError and retry reloads', (
+    tester,
+  ) async {
+    final api = RecordingLanguagesApi()..catalogFailuresRemaining = 1;
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7aTestMessages,
+      overrides: w7aOverrides(api: api),
+      child: const LanguagesPage(),
+    );
+
+    await tester.tap(find.byKey(const Key('btn-add-language')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('add-language-catalog-error')), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(api.catalogCalls, 2);
+    expect(find.byKey(const Key('add-language-option-fr')), findsOneWidget);
+  });
 
   testWidgets(
     'app coverage sheet displays namespace rows and empty/error states work',

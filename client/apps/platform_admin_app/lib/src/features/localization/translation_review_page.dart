@@ -3510,8 +3510,20 @@ class _FailedJobsSheetContentState
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                 ),
-                error: (error, _) =>
-                    Center(child: Text(strings(CommonKeys.stateError))),
+                error: (_, _) => Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: PtError(
+                    key: const Key('translation-review-failed-jobs-error'),
+                    message: strings(CommonKeys.stateError),
+                    retryLabel: strings(CommonKeys.buttonRetry),
+                    onRetry: () => ref.invalidate(
+                      failedTranslationJobsProvider((
+                        lang: widget.lang,
+                        entityType: widget.entityType,
+                      )),
+                    ),
+                  ),
+                ),
                 data: (items) {
                   if (items.isEmpty) {
                     return Center(

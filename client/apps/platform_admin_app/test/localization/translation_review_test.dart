@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:platform_admin_app/main.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_models.dart';
+import 'package:platform_admin_app/src/features/localization/translation_review_providers.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_page.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
@@ -1064,6 +1065,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.retryCalls.length, 1);
     expect(find.text('3 strings requeued'), findsOneWidget);
+  });
+
+  testWidgets('failed jobs list failure shows PtError and retry reloads', (
+    tester,
+  ) async {
+    final api = RecordingTranslationReviewApi()..failedOnlyVariant = true;
+    var calls = 0;
+    await _pumpDesk(
+      tester,
+      api: api,
+      extra: <Override>[
+        failedTranslationJobsProvider.overrideWith((ref, key) async {
+          calls++;
+          if (calls == 1) throw StateError('offline');
+          return fixtureFailedTranslationJobs;
+        }),
+      ],
+    );
+
+    await tester.tap(find.byKey(const Key('translation-review-failed')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('translation-review-failed-jobs-error')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.text('Mirror adjustment check'), findsOneWidget);
   });
 
   testWidgets('failed retry error keeps the sheet open and selection intact', (

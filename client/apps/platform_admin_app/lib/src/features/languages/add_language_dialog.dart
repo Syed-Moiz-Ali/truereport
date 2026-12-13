@@ -147,11 +147,12 @@ class _AddLanguageSheetState extends ConsumerState<AddLanguageSheet> {
                       ),
                     ),
                     error: (error, _) => Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Text(
-                        languageCreateErrorText(strings, error),
-                        style: type.meta.copyWith(color: PtPalette.danger),
-                        textAlign: TextAlign.center,
+                      padding: const EdgeInsets.all(16),
+                      child: PtError(
+                        key: const Key('add-language-catalog-error'),
+                        message: languageCreateErrorText(strings, error),
+                        retryLabel: strings(CommonKeys.buttonRetry),
+                        onRetry: () => ref.invalidate(languageCatalogProvider),
                       ),
                     ),
                     data: (entries) {

@@ -650,9 +650,9 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
                 const SizedBox(height: 16),
                 setsAsync.when(
                   loading: () => _buildLoading(isDesktop),
-                  error: (error, _) => PtError(
+                  error: (_, _) => PtError(
                     key: const Key('option-sets-error'),
-                    message: error.toString(),
+                    message: strings(CommonKeys.stateError),
                     retryLabel: strings(CommonKeys.buttonRetry),
                     onRetry: () => ref.invalidate(optionSetsProvider),
                   ),
@@ -1031,8 +1031,8 @@ class _ValuesPane extends ConsumerWidget {
                 .watch(optionSetValuesProvider(set.id))
                 .when(
                   loading: () => const PtSkeleton(height: 180),
-                  error: (error, _) => PtError(
-                    message: error.toString(),
+                  error: (_, _) => PtError(
+                    message: strings(CommonKeys.stateError),
                     retryLabel: strings(CommonKeys.buttonRetry),
                     onRetry: () =>
                         ref.invalidate(optionSetValuesProvider(set.id)),

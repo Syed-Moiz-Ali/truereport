@@ -573,7 +573,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
           ),
         ),
       ),
-      error: (error, _) => PtShell(
+      error: (_, _) => PtShell(
         currentRoute: '/checklist/templates',
         onNavigate: _navigate,
         child: Padding(
@@ -582,7 +582,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
           ),
           child: PtError(
             key: const Key('template-builder-error'),
-            message: error.toString(),
+            message: strings(CommonKeys.stateError),
             retryLabel: strings(CommonKeys.buttonRetry),
             onRetry: () => ref.invalidate(
               masterTemplateDetailProvider(widget.templateId),
@@ -782,8 +782,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                     if (versionAsync != null)
                       versionAsync.when(
                         loading: () => const PtSkeleton(height: 280),
-                        error: (error, _) => PtError(
-                          message: error.toString(),
+                        error: (_, _) => PtError(
+                          message: strings(CommonKeys.stateError),
                           retryLabel: strings(CommonKeys.buttonRetry),
                           onRetry: () => ref.invalidate(
                             masterTemplateVersionProvider((

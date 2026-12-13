@@ -269,9 +269,9 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
                     key: Key('document-types-loading'),
                     height: 280,
                   ),
-                  error: (error, _) => PtError(
+                  error: (_, _) => PtError(
                     key: const Key('document-types-error'),
-                    message: error.toString(),
+                    message: strings(CommonKeys.stateError),
                     retryLabel: strings(CommonKeys.buttonRetry),
                     onRetry: () => ref.invalidate(documentTypesProvider),
                   ),

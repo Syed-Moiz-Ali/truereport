@@ -296,9 +296,9 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
                     key: Key('templates-loading'),
                     height: 280,
                   ),
-                  error: (error, _) => PtError(
+                  error: (_, _) => PtError(
                     key: const Key('templates-error'),
-                    message: error.toString(),
+                    message: strings(CommonKeys.stateError),
                     retryLabel: strings(CommonKeys.buttonRetry),
                     onRetry: () => ref.invalidate(masterTemplatesProvider),
                   ),

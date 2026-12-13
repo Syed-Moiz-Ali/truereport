@@ -131,9 +131,9 @@ class _ConfigHealthPageState extends ConsumerState<ConfigHealthPage> {
                     key: Key('config-health-loading'),
                     height: 280,
                   ),
-                  error: (error, _) => PtError(
+                  error: (_, _) => PtError(
                     key: const Key('config-health-error'),
-                    message: error.toString(),
+                    message: strings(CommonKeys.stateError),
                     retryLabel: strings(CommonKeys.buttonRetry),
                     onRetry: () => ref.invalidate(configHealthProvider),
                   ),
