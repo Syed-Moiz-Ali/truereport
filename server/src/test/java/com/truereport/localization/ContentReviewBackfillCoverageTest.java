@@ -240,14 +240,18 @@ class ContentReviewBackfillCoverageTest {
     void failedJobsListingAndRetry() {
         String plat = tokenOf("platform@truereport.test");
         String categoryId = createCategory(plat);
-        // Authoring already enqueued the es job; flip it to FAILED.
-        int flipped = jdbc.update("""
-                UPDATE content_translation_job
-                SET state = 'FAILED', attempts = 3, error = 'provider boom',
-                    next_attempt_at = DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 6 HOUR)
-                WHERE entity_id = ? AND lang = 'es' AND field_name = 'name'
-                """, categoryId);
-        assertEquals(1, flipped, "authoring enqueued the es job to flip");
+        // Authoring may or may not have enqueued the es job depending on
+        // DB history; normalize to exactly one FAILED row.
+        jdbc.update("DELETE FROM content_translation_job WHERE entity_id = ? AND lang = 'es'",
+                categoryId);
+        jdbc.update("""
+                INSERT INTO content_translation_job
+                    (id, entity_type, entity_id, field_name, lang, direction, state,
+                     attempts, error, next_attempt_at, created_at, updated_at)
+                VALUES (?, 'CATEGORY', ?, 'name', 'es', 'FROM_CANONICAL', 'FAILED',
+                        3, 'provider boom', DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 6 HOUR),
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                """, UUID.randomUUID().toString(), categoryId);
 
         JsonNode failed = json("GET", BASE + "/jobs/failed?lang=es&entityType=CATEGORY",
                 plat, null);

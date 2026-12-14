@@ -36,6 +36,11 @@ class WorkshopEmailUniquenessTest {
     private com.truereport.tenancy.WorkshopRepository workshopRepository;
 
     private final List<UUID> created = new ArrayList<>();
+    private static final String RUN = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+
+    private String uniqueEmail(String local) {
+        return local + "." + RUN + "@truereport.test";
+    }
 
     private CurrentUser platformAdmin() {
         return new CurrentUser(UUID.randomUUID(), "owner@test", "PLATFORM_ADMIN", null, null);
@@ -53,13 +58,13 @@ class WorkshopEmailUniquenessTest {
     void duplicateContactEmailIsRejected() {
         PlatformWorkshopService.WorkshopCreateRequest first =
                 new PlatformWorkshopService.WorkshopCreateRequest(
-                        "B5 Alpha", null, "B5 Branch", "qb5.dup@truereport.test", "Asia/Dubai");
+                        "B5 Alpha", null, "B5 Branch", uniqueEmail("qb5.dup"), "Asia/Dubai");
         WorkshopDtos.WorkshopDto createdWorkshop = workshops.create(platformAdmin(), first, null);
         created.add(createdWorkshop.id());
 
         PlatformWorkshopService.WorkshopCreateRequest clash =
                 new PlatformWorkshopService.WorkshopCreateRequest(
-                        "B5 Beta", null, "Other Branch", "QB5.DUP@truereport.test", "Asia/Dubai");
+                        "B5 Beta", null, "Other Branch", uniqueEmail("qb5.dup").toUpperCase(), "Asia/Dubai");
         ApiException thrown = assertThrows(ApiException.class,
                 () -> workshops.create(platformAdmin(), clash, null));
         assertEquals(HttpStatus.CONFLICT, thrown.status());
@@ -70,12 +75,12 @@ class WorkshopEmailUniquenessTest {
     void repeatedNameWithDifferentEmailIsAllowed() {
         PlatformWorkshopService.WorkshopCreateRequest first =
                 new PlatformWorkshopService.WorkshopCreateRequest(
-                        "B5 Shared Name", null, "Branch One", "qb5.one@truereport.test", "Asia/Dubai");
+                        "B5 Shared Name", null, "Branch One", uniqueEmail("qb5.one"), "Asia/Dubai");
         created.add(workshops.create(platformAdmin(), first, null).id());
 
         PlatformWorkshopService.WorkshopCreateRequest second =
                 new PlatformWorkshopService.WorkshopCreateRequest(
-                        "B5 Shared Name", null, "Branch Two", "qb5.two@truereport.test", "Asia/Dubai");
+                        "B5 Shared Name", null, "Branch Two", uniqueEmail("qb5.two"), "Asia/Dubai");
         created.add(workshops.create(platformAdmin(), second, null).id());
     }
 
@@ -83,17 +88,17 @@ class WorkshopEmailUniquenessTest {
     void updateToTakenEmailIsRejected() {
         PlatformWorkshopService.WorkshopCreateRequest first =
                 new PlatformWorkshopService.WorkshopCreateRequest(
-                        "B5 Gamma", null, null, "qb5.gamma@truereport.test", "Asia/Dubai");
+                        "B5 Gamma", null, null, uniqueEmail("qb5.gamma"), "Asia/Dubai");
         created.add(workshops.create(platformAdmin(), first, null).id());
         PlatformWorkshopService.WorkshopCreateRequest second =
                 new PlatformWorkshopService.WorkshopCreateRequest(
-                        "B5 Delta", null, null, "qb5.delta@truereport.test", "Asia/Dubai");
+                        "B5 Delta", null, null, uniqueEmail("qb5.delta"), "Asia/Dubai");
         UUID secondId = workshops.create(platformAdmin(), second, null).id();
         created.add(secondId);
 
         PlatformWorkshopService.WorkshopUpdateRequest clash =
                 new PlatformWorkshopService.WorkshopUpdateRequest(
-                        null, null, null, "qb5.gamma@truereport.test", null);
+                        null, null, null, uniqueEmail("qb5.gamma"), null);
         ApiException thrown = assertThrows(ApiException.class,
                 () -> workshops.update(platformAdmin(), secondId, clash, null));
         assertEquals("WORKSHOP_EMAIL_EXISTS", thrown.code());

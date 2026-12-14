@@ -112,11 +112,11 @@ class UiMessagesApiCoverageTest {
                 absentLanguages.add(code);
                 jdbc.update("""
                         INSERT INTO platform_languages
-                            (code, name_en, name_ar, native_name, direction, active,
+                            (code, native_name, direction, active,
                              is_default, sort_order, status, created_at, updated_at, version)
-                        VALUES (?, ?, ?, ?, 'ltr', TRUE, FALSE, 1, 'LIVE',
+                        VALUES (?, ?, 'ltr', TRUE, FALSE, 1, 'LIVE',
                                 UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
-                        """, code, code, code, code);
+                        """, code, code);
             } else {
                 priorLanguageState.put(code,
                         rows.get(0).get("status") + ":" + rows.get(0).get("active"));

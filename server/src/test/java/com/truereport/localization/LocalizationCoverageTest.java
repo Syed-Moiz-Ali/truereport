@@ -197,6 +197,17 @@ class LocalizationCoverageTest {
 
     @Test
     void languageLifecycleCreateGoLiveRefusalAndRetire() {
+        // Deterministic starting state regardless of DB history: zz absent,
+        // es present (the exists-conflict below needs it).
+        jdbc.update("DELETE FROM platform_languages WHERE code = ?", TEST_CODE);
+        jdbc.update("""
+                INSERT INTO platform_languages
+                    (code, native_name, direction, active, is_default,
+                     sort_order, status, created_at, updated_at, version)
+                VALUES ('es', 'Español', 'ltr', TRUE, FALSE, 2,
+                        'LIVE', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                ON DUPLICATE KEY UPDATE status = 'LIVE', active = TRUE
+                """);
         String plat = tokenOf("platform@truereport.test");
         String wsA = tokenOf("admin.a@truereport.test");
 
