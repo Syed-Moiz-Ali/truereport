@@ -68,6 +68,11 @@ jobs:
       # tools/ci/flutter_coverage_gate.py; numbers in COVERAGE.md).
       - name: Flutter coverage gate (FULLTEST F1)
         run: python tools/ci/flutter_coverage_gate.py
+      # FULLTEST S8: WCAG contrast for every colour pair the product uses,
+      # plus a guard that below-AA tokens stay out of the app libs
+      # (unused list in docs/qa/fulltest/A11Y.md).
+      - name: Contrast gate (FULLTEST S8)
+        run: python tools/ci/contrast_gate.py
       - name: Golden reproducibility (shots suites)
         shell: bash
         run: |
