@@ -1,5 +1,13 @@
 # Pit Lane — Copy & Localization Contract (Bay Board)
 
+> **FULLTEST.2 (2026-12-14):** the technician ES and FR bundles now carry
+> every key of EN (the frozen missing sets in `key_parity_test.dart` are
+> empty). Terminology follows the shipped strings: ES *trabajo,
+> inspección, evidencia, elemento, cola, sincronización, conflicto,
+> versión, firma, taller, rampa, bahía*; FR *travail, inspection, preuve,
+> élément, file, synchronisation, conflit, version, signature, atelier,
+> rampe, baie*. Placeholders and ICU plurals are preserved verbatim.
+
 - **Tone**: Plain, specific, human, active voice, user's words. No marketing inside tools.
 - **Vocabulary**: Bay, Live, Later today, Done today, Sections, Item, Result, Evidence, More options, Handover, Sync queue, Conflict.
 - **Numbers**: Always with a unit (`"12 of 30"`, `"3/5"`).
