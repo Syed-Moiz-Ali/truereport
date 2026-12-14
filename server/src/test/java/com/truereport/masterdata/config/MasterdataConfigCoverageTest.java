@@ -104,8 +104,11 @@ class MasterdataConfigCoverageTest {
     }
 
     private String createCategory(String plat) {
+        // Unique per creation, not per class: a leftover row from an earlier
+        // test whose cleanup failed must never collide (CATEGORY_EXISTS 409,
+        // nightly run 49223465978 run 18).
         JsonNode created = json("POST", "/api/v1/platform/master/categories", plat, Map.of(
-                "code", "FX4M" + RUN,
+                "code", "FX4M" + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase(),
                 "name", "Masterdata Fixture " + RUN,
                 "nameAr", "تركيبة FX4",
                 "translations", Map.of("name", Map.of(
@@ -117,7 +120,8 @@ class MasterdataConfigCoverageTest {
 
     private JsonNode createItem(String plat, String categoryId, String tag) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("stableCode", "FX4-ITM-" + tag + "-" + RUN);
+        body.put("stableCode",
+                "FX4-ITM-" + tag + "-" + java.util.UUID.randomUUID().toString().substring(0, 8));
         body.put("categoryId", categoryId);
         body.put("label", "Fixture item " + tag);
         body.put("instruction", "Inspect fixture " + tag);
@@ -330,7 +334,9 @@ class MasterdataConfigCoverageTest {
                         """, UUID.randomUUID().toString(), versionIdOf(first), field, lang);
             }
         }
-        raw("POST", "/api/v1/platform/master/items/" + firstId
+        // Assert the publish instead of ignoring it: a blocked publish used to
+        // surface later as a bare 500 from /draft (run 18).
+        json("POST", "/api/v1/platform/master/items/" + firstId
                 + "/versions/" + versionIdOf(first) + "/publish", plat, null);
         JsonNode draft = json("POST", "/api/v1/platform/master/items/" + firstId + "/draft", plat, null);
         String newVersionId = draft.path("versions").get(0).path("id").asText();
