@@ -166,8 +166,17 @@ jobs:
           echo "dev data seeded"
       # Evidence tests shell out to ffmpeg (present on dev machines,
       # not guaranteed on the runner image).
+      # The runner image ships third-party apt sources (packages.microsoft.com)
+      # that intermittently answer 403 and abort `apt-get update` (S12 infra
+      # flake, run 49203208688). Only the Ubuntu archives are needed for ffmpeg,
+      # so fail the step if ffmpeg itself cannot be installed, not if an
+      # unrelated third-party source is down.
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq || echo "apt-get update had errors; continuing (third-party sources)"
+            sudo apt-get install -y -qq ffmpeg
+          fi
       - name: Maven test
         working-directory: server
         env:

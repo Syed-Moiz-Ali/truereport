@@ -78,7 +78,14 @@ jobs:
           boot_once || exit 1
           boot_once || exit 1
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        # Third-party apt sources on the runner image intermittently answer
+        # 403 and abort apt-get update (S12 infra flake). ffmpeg is what
+        # matters, so only its install failure fails the job.
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq || echo "apt-get update had errors; continuing (third-party sources)"
+            sudo apt-get install -y -qq ffmpeg
+          fi
       - name: Run server suite 20 times (F7.1, no retries)
         working-directory: server
         env:
@@ -155,7 +162,14 @@ jobs:
           boot_once || exit 1
           boot_once || exit 1
       - name: Install ffmpeg
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        # Third-party apt sources on the runner image intermittently answer
+        # 403 and abort apt-get update (S12 infra flake). ffmpeg is what
+        # matters, so only its install failure fails the job.
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq || echo "apt-get update had errors; continuing (third-party sources)"
+            sudo apt-get install -y -qq ffmpeg
+          fi
       - name: PIT mutation run (threshold in pitest.config.xml)
         working-directory: server
         env:

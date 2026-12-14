@@ -129,17 +129,29 @@ class TranslationPublishAggregationTest {
         assertEquals("PENDING_REVIEW",
                 translationStatus("CATEGORY", categoryId, "name", "es"));
 
-        // Desk queue shows the persisted rows.
-        JsonNode queue = get("/api/v1/platform/i18n/content/review"
-                + "?lang=ar&state=PENDING_REVIEW&entityType=CATEGORY&size=50", tok);
+        // Desk queue shows the persisted rows. The queue is shared, ordered
+        // oldest-first and grows with every run on a long-lived DB, so a
+        // fresh row is NOT guaranteed on page 0 (nightly run 49201611479
+        // flaked exactly there). Page through a bounded window instead.
         boolean deskSeesCategory = false;
-        for (JsonNode row : queue) {
-            if (categoryId.equals(row.path("entityId").asText())
-                    && "name".equals(row.path("field").asText())) {
-                deskSeesCategory = true;
+        JsonNode queue = null;
+        for (int page = 0; page < 200 && !deskSeesCategory; page++) {
+            queue = get("/api/v1/platform/i18n/content/review"
+                    + "?lang=ar&state=PENDING_REVIEW&entityType=CATEGORY"
+                    + "&page=" + page + "&size=100", tok);
+            if (queue.size() == 0) {
+                break;
+            }
+            for (JsonNode row : queue) {
+                if (categoryId.equals(row.path("entityId").asText())
+                        && "name".equals(row.path("field").asText())) {
+                    deskSeesCategory = true;
+                }
             }
         }
-        assertTrue(deskSeesCategory, "review queue must show the create-time ar row: " + queue);
+        assertTrue(deskSeesCategory,
+                "review queue must show the create-time ar row within the paged window; last page: "
+                        + queue);
 
         // --- D-FF-05: item create-time translations persisted --------------
         Map<String, Object> itemBody = new LinkedHashMap<>();

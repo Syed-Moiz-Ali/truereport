@@ -420,6 +420,12 @@ class MasterdataConfigCoverageTest {
                     }
                 }
                 for (String cid : categoryIds) {
+                    // Category create-time translations live in
+                    // content_translation keyed by the category id; deleting
+                    // only the category leaked CATEGORY/ar PENDING_REVIEW rows
+                    // into the shared review queue on every run (S12 flake
+                    // root-caused via nightly run 49201611479).
+                    jdbc.update("DELETE FROM content_translation WHERE entity_id = ?", cid);
                     jdbc.update("DELETE FROM platform_categories WHERE id = ?", cid);
                 }
             } finally {
