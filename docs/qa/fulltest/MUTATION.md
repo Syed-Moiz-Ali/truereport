@@ -18,8 +18,9 @@ fails below the 60% mutation / 45% coverage thresholds.
 | `uimessages.*` (scoped run, 2026-12-14) | 279 | 202 | **72%** | pass |
 | `templates.*` (scoped run, 2026-12-14) | 393 | 299 | **76%** | pass |
 | `masterdata.*` (scoped run, 2026-12-14, 12 min) | 824 | 580 | **70%** | pass |
+| `documents.* + media.* + governance.* + inspections.*` (scoped run) | 446 | 289 | **65%** | pass |
 
-Combined across the six measured scopes: 3529 / 4860 = **72.6%**.
+Combined across the seven measured scopes: 3975 / 5306 = **74.9%**.
 
 ## How the score moved
 
@@ -48,8 +49,7 @@ Combined across the six measured scopes: 3529 / 4860 = **72.6%**.
 ## Honest gaps
 
 - Packages **not** in any measured PIT scope yet: `jobs.*`, `technician.*`,
-  `documents.*`, `media.*`, `tenancy.*`, `governance.*`, `inspections.*`,
-  `dev.*`, `seed.*`, `db.migration.*`.
+  `tenancy.*`, `dev.*`, `seed.*`, `db.migration.*`.
 - `reports.*` could not be measured locally: its PIT minions repeatedly died
   with `MEMORY_ERROR` under the profile's 2 GB minion heap (the scope runs
   SpringBoot report-generation and PDF tests). Not a score failure and not
