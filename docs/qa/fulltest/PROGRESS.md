@@ -19,4 +19,19 @@ Next: F2 (server domain tests by risk order, starting auth/session/lockout + ten
 - PIT: delivery scope 82% killed; widened delivery+shared.error+shared.security 73% (BUILD SUCCESS vs 60% threshold). `MUTATION.md` pending first write-up.
 - CI note: runs for `cc2b6c8d`/`721e1ba6` failed on worker tests (seeded-glossary post-edit only present on fresh CI DBs) — fixed `98f33c80`; confirm green on next completed run.
 - Measure 2026-12-14: **65.1% / 48.3%**, 266 tests, floors 0.64/0.47.
-- Next batches: documents, localization dashboard/overview/content-units, reports snapshot/generation/public paths, uimessages, LibreTranslate + S3 unit tests (mock HTTP/S3), TOTP service, technician inspection service branches, jobs legacy services, identity remaining (StaffService).
+- Next batches: documents, localization dashboard/overview/content-units, reports snapshot/generation/public paths, uimessages, LibreTranslate + S3 unit tests (mock HTTP/S3), TOTP service branches, jobs legacy services, identity remaining (StaffService).
+- Later F2 batches (see `COVERAGE.md` wave log for every commit): reference guards, shared unit batch, hierarchy mutation kills, audit-probe determinism, LIVE-language pinning + reviewed probes, determinism fixes, backlog/upsert, workshop Flutter models + HttpAdminApi, tenancy/masterdata entity lifecycles, PiiCrypto/registry-writer/publisher, storage guards, worker branches, LocalizationService, backlog per-entity, option-set service + repository, ItemConfigRepository, PlatformTemplateService, TemplateRepository, ContentTranslationStore, ReferenceService branches.
+- Measure 4: **82.1% / 64.0%**, floors 0.80/0.62.
+- Measure 5 (clean 593-test run): **85.2% / 68.1%**, floors 0.83/0.66; every non-exception package ≥50% (S1 met).
+
+## F3–F7 artifacts (2026-12-14)
+
+- **S3:** `tools/qa/s3_negative_matrix.py` over 269 live ops; all mismatches classified in `E2E.md`.
+- **S4:** all three Flutter apps pushed to ≥85% (`platform_api_http_test`, `platform_models_coverage_test`, technician `inspection_models_coverage_test`, `technician_api_http_test`, workshop `admin_api_http_test`, `models_parse_coverage_test`); floors 85/86/85.
+- **S5:** `STATE_MATRIX.md` audit of routes × states from goldens/tests.
+- **S6:** signature partial-state submit gate pinned; gesture evidence in `E2E.md`.
+- **S8:** sign-in semantics tests per app; `A11Y.md` (one open contrast blocker).
+- **S9–S11:** `tools/qa/s9_clean_install.py`, `load_probe.py`, `s11_resilience.py`; `LOAD.md`; two S10 defects fixed (`6781f3ad`, `d76d853b`).
+- **S12:** x20 hunt caught a real flake; root-caused and fixed (`bec697da`); re-run in progress.
+- **S13:** `I18N.md` bundle/screenshot audit.
+- **Certificate:** `CERTIFICATE.md` scoreboard (tag not applied: S2/S7/S8/S12/S13 not all green).
