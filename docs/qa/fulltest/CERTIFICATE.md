@@ -16,7 +16,7 @@ criterion passes simultaneously; see "Verdict" below.
 | S9 | Clean-install CI | fresh DB boot | fresh DB migrate+seed and reboot both UP with seeded login 200 | **PASS** | `LOAD.md` §S9; `evidence/fulltest/s9-clean-install.json` |
 | S10 | Load: 5 endpoints, 50 VU × 60 s, p95 < 500 ms, 0 errors | all 5 | all 5 endpoints **p95 < 500 ms, 0 errors** (after two S10 defect fixes) | **PASS** | `LOAD.md` §S10; `evidence/fulltest/s10-load.json` |
 | S11 | Resilience | recorded behaviour | provider-down: retried to FAILED, liveness stayed UP, aggregate health correctly DOWN; restart: healthy, login 200, job persisted | **PASS** | `LOAD.md` §S11; `evidence/fulltest/s11-resilience.json` |
-| S12 | Zero flakes | 20 consecutive runs | previous hunt caught a real flake (shared review queue + leaked rows), root-caused and fixed; re-run in progress | **IN PROGRESS** | `.github/workflows/nightly.yml` run 49223465978 |
+| S12 | Zero flakes | 20 consecutive runs | **20/20 runs green** in the final hunt (after fixing three real flakes it caught: retention ambient fixture, review-queue paging + leaked rows, masterdata gate arming); PIT gate job also green in the same run | **PASS** | `.github/workflows/nightly.yml` run 49241324693 (flake hunt 55m52s + PIT 34m38s) |
 | S13 | i18n EN/AR/ES/FR screenshots, no stray English | pass | 4-language goldens exist for platform key surfaces + RTL everywhere; bundle gaps found (technician ES/FR ~260 missing keys) as content work | **PARTIAL** | `I18N.md` |
 
 ## Defects this wave found and fixed (each pinned by a test)
@@ -30,6 +30,13 @@ criterion passes simultaneously; see "Verdict" below.
 - `TranslationPublishAggregationTest` assumed page 0 of a shared queue +
   `MasterdataConfigCoverageTest` leaked CATEGORY translation rows →
   paged assertion + cleanup (`bec697da`).
+- `MasterdataConfigCoverageTest` (nightly run 18): per-class shared fixture
+  codes collided after a failed cleanup, and an ignored publish surfaced as
+  a bare 500 → per-creation unique codes + asserted publish (`2dcbb9b9`).
+- `MasterdataConfigCoverageTest` (nightly run 12): the asserted publish
+  exposed the safety-critical overlay gate arming on a long-lived DB →
+  non-default languages pinned inactive for the class and restored
+  (`3ed249e7`).
 - Earlier F2 fixes: `AuditService.recordAuth` REQUIRES_NEW (`23a465b7`),
   merged audit non-UUID ids (`c10f789c`), `EvidenceDerivative.exif_stripped`
   (`706a4193`), evidence poster key collision (`f2d5eaac`),
@@ -37,6 +44,5 @@ criterion passes simultaneously; see "Verdict" below.
 
 ## Verdict
 
-**Not yet certified.** S1, S3–S6 and S9–S11 pass; S2, S7, S8 and S13 are
-partial; S12 is awaiting the 20-run hunt. The tag stays unapplied until
-all thirteen pass in one state.
+**Not yet certified.** S1, S3–S6 and S9–S12 pass; S2, S7, S8 and S13 are
+partial. The tag stays unapplied until all thirteen pass in one state.
