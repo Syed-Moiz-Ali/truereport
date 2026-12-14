@@ -52,6 +52,39 @@ class MasterdataConfigCoverageTest {
     @LocalServerPort
     private int port;
 
+    // Fresh CI databases seed only 'en' as LIVE; a long-lived DB has more
+    // languages LIVE with accumulated REVIEWED rows, which arms the
+    // safety-critical overlay gate and made the publish below intermittently
+    // 409 (nightly run 49234530632, run 12). Deactivate every non-default
+    // language for this class and restore every row afterwards so the class
+    // measures the same thing on every DB.
+    private final java.util.Map<String, String> priorLanguageState = new java.util.LinkedHashMap<>();
+
+    @org.junit.jupiter.api.BeforeEach
+    void pinLanguagesInactive() {
+        for (var row : jdbc.queryForList(
+                "SELECT code, status, active FROM platform_languages WHERE active = TRUE")) {
+            String code = String.valueOf(row.get("code"));
+            if ("en".equals(code)) {
+                continue;
+            }
+            priorLanguageState.put(code, row.get("status") + ":" + row.get("active"));
+            jdbc.update("UPDATE platform_languages SET active = FALSE WHERE code = ?", code);
+        }
+    }
+
+    private void restoreLanguages() {
+        priorLanguageState.forEach((code, state) -> {
+            String[] parts = state.split(":");
+            try {
+                jdbc.update("UPDATE platform_languages SET status = ?, active = ? WHERE code = ?",
+                        parts[0], Boolean.parseBoolean(parts[1]), code);
+            } catch (RuntimeException ignored) {
+            }
+        });
+        priorLanguageState.clear();
+    }
+
     private final List<String> itemIds = new ArrayList<>();
     private final List<String> versionIds = new ArrayList<>();
     private final List<String> categoryIds = new ArrayList<>();
@@ -397,6 +430,7 @@ class MasterdataConfigCoverageTest {
 
     @AfterEach
     void cleanup() {
+        restoreLanguages();
         try {
             jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
             try {
