@@ -50,6 +50,7 @@ class RetentionServiceCoverageTest {
     private final List<String> deliveryRequestIds = new ArrayList<>();
     private final List<UUID> assetIds = new ArrayList<>();
     private final List<String> linkIds = new ArrayList<>();
+    private final List<String> versionIds = new ArrayList<>();
     private final List<UUID> legacyJobIds = new ArrayList<>();
 
     private void executeForeignKeysOff(String sql, Object... params) {
@@ -185,11 +186,27 @@ class RetentionServiceCoverageTest {
         UUID freshDelivery = insertDelivery("DELIVERED", "now");
         UUID queuedDelivery = insertDelivery("QUEUED", "old");
 
-        // Revoked link (old) via FK-off insert against a real version row.
+        // Revoked link (old) via FK-off insert against a version row this
+        // test inserts itself. Reading LIMIT 1 from ambient report_versions
+        // made the test depend on execution order against a fresh CI DB
+        // (it intermittently found none) — a FULLTEST S12 flake root-caused
+        // 2026-12-14, CI run 49198384416.
         String linkId = UUID.randomUUID().toString();
         linkIds.add(linkId);
-        String versionHex = jdbc.queryForObject(
-                "SELECT HEX(id) FROM report_versions LIMIT 1", String.class);
+        String versionId = UUID.randomUUID().toString();
+        versionIds.add(versionId);
+        executeForeignKeysOff("""
+                INSERT INTO report_versions
+                    (id, report_id, workshop_id, version_no, report_number,
+                     final_snapshot_hash, snapshot_json, snapshot_hash, finalized_at,
+                     created_at, updated_at, version)
+                VALUES (UNHEX(REPLACE(?, '-', '')), UNHEX(REPLACE(?, '-', '')),
+                        UNHEX(REPLACE(?, '-', '')), 1, ?, UNHEX(REPEAT('AB', 32)), '{}',
+                        UNHEX(REPEAT('CD', 32)), UTC_TIMESTAMP(6),
+                        UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                """,
+                versionId, UUID.randomUUID().toString(), workshopAId().toString(),
+                "RPT-RET" + versionId.substring(0, 8).toUpperCase());
         executeForeignKeysOff("""
                 INSERT INTO public_share_links
                     (id, workshop_id, report_version_id, status, pdf_download_enabled,
@@ -199,10 +216,7 @@ class RetentionServiceCoverageTest {
                         DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 40 DAY),
                         UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
                 """,
-                linkId, workshopAId().toString(),
-                versionHex.substring(0, 8) + "-" + versionHex.substring(8, 12) + "-"
-                        + versionHex.substring(12, 16) + "-" + versionHex.substring(16, 20)
-                        + "-" + versionHex.substring(20));
+                linkId, workshopAId().toString(), versionId);
 
         UUID draftJob = insertLegacyJob("DRAFT");
         UUID finalizedJob = insertLegacyJob("FINALIZED");
@@ -285,6 +299,9 @@ class RetentionServiceCoverageTest {
         }
         for (String id : linkIds) {
             deleteQuietly("DELETE FROM public_share_links WHERE id = UNHEX(REPLACE(?, '-', ''))", id);
+        }
+        for (String id : versionIds) {
+            deleteQuietly("DELETE FROM report_versions WHERE id = UNHEX(REPLACE(?, '-', ''))", id);
         }
         for (UUID id : assetIds) {
             deleteQuietly("DELETE FROM evidence_derivatives WHERE evidence_asset_id = UNHEX(REPLACE(?, '-', ''))", id.toString());
