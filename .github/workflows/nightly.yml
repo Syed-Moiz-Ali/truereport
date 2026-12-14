@@ -205,6 +205,19 @@ jobs:
             kil=$(echo "$line" | sed -E 's/.*Killed ([0-9]+).*/\1/')
             total=$((total+gen)); killed=$((killed+kil))
           done
+          # jobs is split: jobs.api is small and its tests live in the whole
+          # jobs package, so it fits. The remaining jobs service classes
+          # exceed PIT minion timeouts even at 4 GB (documented in
+          # MUTATION.md) and are excluded with that written reason.
+          mvn -B -Pmutation pitest:mutationCoverage \
+            "-DtargetClasses=com.truereport.jobs.api.*" \
+            "-DtargetTests=com.truereport.jobs.*" > "pit-jobs.api.log" 2>&1 || {
+              echo "=== jobs.api failed ==="; grep -E 'ERROR|FAIL' "pit-jobs.api.log" | head -30; exit 1; }
+          line=$(grep -E '>> Generated [0-9]+ mutations Killed [0-9]+' "pit-jobs.api.log" | tail -1)
+          echo "jobs.api: $line"
+          gen=$(echo "$line" | sed -E 's/.*Generated ([0-9]+) mutations.*/\1/')
+          kil=$(echo "$line" | sed -E 's/.*Killed ([0-9]+).*/\1/')
+          total=$((total+gen)); killed=$((killed+kil))
           echo "extra scopes combined: $killed/$total"
           awk -v k="$killed" -v t="$total" 'BEGIN { score = t ? 100*k/t : 0; printf "combined mutation score: %.1f%%\n", score; exit (score >= 60) ? 0 : 1 }'
       - name: Upload PIT report

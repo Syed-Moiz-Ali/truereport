@@ -65,10 +65,10 @@ What the machine can prove before the humans confirm:
 | Sign-in submit button named | **PASS** workshop; platform/technician assert the Sign-in control is reachable by its label |
 | Markup colour swatches labelled | **PASS** (`photo_markup_test.dart`: Red exposed, Amber/White absent as designed) |
 | Markup/signature touch targets ≥ 48 px | **PASS** |
-| Reveal-password toggle named | **PARTIAL** — named via `tooltip` ("Show password"), not `label`; confirm NVDA/VoiceOver announce it |
-| Sign-in field naming | **PARTIAL** — technician fields announce their hint ("name@workshop.com") before the visible Email/Password caption |
-| Counters as live regions | **FAIL** — only 2 live regions exist in the whole client (`add_language_dialog.dart:195`, `job_widgets.dart:63`); bay/sync/summary counters are not announced on change |
+| Reveal-password toggle named | **FIXED (FULLTEST.4)** — real semantics label with button role and tap action on `TorqueIconButton` and the shared auth form; pinned by `signin_semantics_test.dart` |
+| Sign-in field naming | **FIXED (FULLTEST.4)** — caption first, then hint/value/error; visible caption excluded from semantics so it is announced once; pinned in EN + AR |
+| Counters as live regions | **OPEN** — only 2 live regions exist in the whole client (`add_language_dialog.dart:195`, `job_widgets.dart:63`); bay/sync/summary counters are still not announced on change |
 | Icon buttons with a semantics wrapper | 140 `IconButton(` sites vs 71 explicit `Semantics(` wrappers overall (not all are icon buttons) — humans confirm the unnamed ones |
 
-The three PARTIAL/FAIL rows are exactly what sessions 1 and 2 above should
-confirm and record.
+The OPEN counter row is exactly what sessions 1 and 2 above should confirm
+and record (the other two were fixed in FULLTEST.4).
