@@ -19,8 +19,9 @@ fails below the 60% mutation / 45% coverage thresholds.
 | `templates.*` (scoped run, 2026-12-14) | 393 | 299 | **76%** | pass |
 | `masterdata.*` (scoped run, 2026-12-14, 12 min) | 824 | 580 | **70%** | pass |
 | `documents.* + media.* + governance.* + inspections.*` (scoped run) | 446 | 289 | **65%** | pass |
+| `tenancy.*` (scoped run, FULLTEST.2) | 40 | 29 | **73%** | pass |
 
-Combined across the seven measured scopes: 3975 / 5306 = **74.9%**.
+Combined across the eight measured scopes: 4015 / 5346 = **75.1%**.
 
 ## How the score moved
 
@@ -48,8 +49,11 @@ Combined across the seven measured scopes: 3975 / 5306 = **74.9%**.
 
 ## Honest gaps
 
-- Packages **not** in any measured PIT scope yet: `jobs.*`, `technician.*`,
-  `tenancy.*`, `dev.*`, `seed.*`, `db.migration.*`.
+- `jobs.*` could not be measured locally either: its PIT minion hit
+  `TIMED_OUT` after 12 mutation units (SpringBoot-heavy integration tests
+  under the 2 GB heap) and the run was stopped. `technician.*` was not
+  reached; `dev.*`, `seed.*`, `db.migration.*` are denominator-exception
+  packages. Unmeasured is not passing.
 - `reports.*` could not be measured locally: its PIT minions repeatedly died
   with `MEMORY_ERROR` under the profile's 2 GB minion heap (the scope runs
   SpringBoot report-generation and PDF tests). Not a score failure and not

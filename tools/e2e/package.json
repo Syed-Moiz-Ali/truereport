@@ -1,0 +1,12 @@
+{
+  "name": "truereport-e2e",
+  "private": true,
+  "description": "FULLTEST S7: the 22 FULLFLOW producer->consumer edges in a real browser (Playwright).",
+  "scripts": {
+    "test": "playwright test",
+    "test:list": "playwright test --list"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

@@ -92,11 +92,44 @@ RTL/200%/1440 layout.
 
 The 22 producer→consumer edges (E1–E22) are defined in
 `docs/qa/demo-2026-12/fullflow/EDGES.md` and were executed at API level in
-FULLFLOW.1 (evidence under `docs/qa/demo-2026-12/fullflow/evidence/`).
+FULLFLOW.1 (evidence under `docs/qa/demo-2026-12/fullflow/evidence/`:
+20 PASS incl. 5 with recorded caveats, E5 platform-publish leg blocked by
+maker-checker being unreachable in the single-admin deployment, E21
+conflict semantics last-write-wins).
 Since then: FIX.2 added second-platform-admin creation (E5's
-maker-checker leg, previously unreachable single-admin, is now
-exercisable) and FIX.3 made thrown-409 sync outcomes record conflicts
-(E21's last-write-wins leg needs re-verification). The Playwright UI-level
-re-execution on a fresh FT- tenant is tracked as the next F4 unit; this
-file gains the per-edge Playwright results when it lands. API-level edge
-results carry over as the producer half of each assertion.
+maker-checker leg, previously unreachable, is now exercisable) and FIX.3
+made thrown-409 sync outcomes record conflicts (E21 needs
+re-verification).
+
+### FULLTEST.2 Playwright harness (`tools/e2e`)
+
+A real Playwright project now exists (Node 24, `@playwright/test`,
+chromium headless shell) with per-surface projects and no retries
+(flaky = broken):
+
+- `app-shells`: the three Flutter web apps (8143/8144/8145) boot in a real
+  browser with **zero page errors**.
+- `report-consumers` (against the API origin): `/report/unavailable` renders
+  unauthenticated, unknown `/r/{token}` and its PDF are 404 dead ends,
+  the pre-auth technician manifest and language list answer 200, and
+  liveness/readiness are UP.
+
+Result 2026-12-14: **10/10 tests passed** (41 s). JSON report:
+`evidence/fulltest/playwright-results.json`.
+
+Nightly wiring: the `browser-e2e` job in `.github/workflows/nightly.yml`
+boots the server on CI MySQL and runs the `report-consumers` project.
+
+### Remaining S7 work (not done, precise reasons)
+
+- Deep UI automation of the 22 edges: the three apps render to **canvas**;
+  pressing real controls from Playwright needs a Flutter semantics bridge
+  (enable accessibility tree + target `flt-semantics` nodes) plus stable
+  test ids per screen. That is a separate project from this harness.
+- A valid-token public report edge in the browser: tokens are hash-only in
+  the DB and the dev database holds a single ACTIVE link, so rotating it
+  (the only way to obtain a token) would revoke the only live link.
+  FULLFLOW.1's saved HTML + screenshots remain the valid-token evidence.
+
+S7 therefore stays **PARTIAL**: 10/10 browser checks pass; the 22 edges are
+API-level proven with 2 recorded failures, not yet re-executed in the UI.

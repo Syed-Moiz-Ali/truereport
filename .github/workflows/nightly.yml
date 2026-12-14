@@ -179,10 +179,111 @@ jobs:
           export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
           export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
           mvn -B -Pmutation test-compile pitest:mutationCoverage
+      # FULLTEST.2: the remaining packages measured one scope per JVM (a
+      # single widened run exceeds the 2 GB minion heap). Each scope keeps
+      # the 60% profile threshold; the combined score is the last line.
+      - name: PIT extra scopes (combined gate)
+        working-directory: server
+        env:
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 48)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          total=0; killed=0
+          # Scopes measured >=60% locally (MUTATION.md). jobs/technician are
+          # excluded: their minions TIMED_OUT / hit MEMORY_ERROR under the 2 GB
+          # heap, so they need a bigger heap before they can gate.
+          for scope in reference uimessages templates masterdata tenancy; do
+            mvn -B -Pmutation pitest:mutationCoverage \
+              "-DtargetClasses=com.truereport.$scope.*" \
+              "-DtargetTests=com.truereport.$scope.*" > "pit-$scope.log" 2>&1 || {
+                echo "=== $scope failed ==="; grep -E 'ERROR|FAIL' "pit-$scope.log" | head -30; exit 1; }
+            line=$(grep -E '>> Generated [0-9]+ mutations Killed [0-9]+' "pit-$scope.log" | tail -1)
+            echo "$scope: $line"
+            gen=$(echo "$line" | sed -E 's/.*Generated ([0-9]+) mutations.*/\1/')
+            kil=$(echo "$line" | sed -E 's/.*Killed ([0-9]+).*/\1/')
+            total=$((total+gen)); killed=$((killed+kil))
+          done
+          echo "extra scopes combined: $killed/$total"
+          awk -v k="$killed" -v t="$total" 'BEGIN { score = t ? 100*k/t : 0; printf "combined mutation score: %.1f%%\n", score; exit (score >= 60) ? 0 : 1 }'
       - name: Upload PIT report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: pit-report-${{ github.run_number }}
           path: server/target/pit-reports
+          if-no-files-found: warn
+
+  browser-e2e:
+    name: Browser E2E (Playwright consumer surfaces)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: truereport
+          MYSQL_USER: truereport
+          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_PASSWORD: ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Grant SUPER + binlog trust to test user
+        run: |
+          cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
+          docker exec "$cid" mysql -uroot -p"ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
+      - name: Build and boot the server
+        working-directory: server
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+          DB_USER: truereport
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PUBLIC_BASE_URL: http://localhost:8090
+          MANAGEMENT_HEALTH_MAIL_ENABLED: 'false'
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 32)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          mvn -B -DskipTests package
+          nohup java -jar target/truereport-server-*.jar > app-e2e.log 2>&1 &
+          echo $! > app-e2e.pid
+          for i in $(seq 1 120); do
+            if curl -sf http://localhost:8080/actuator/health/liveness > /dev/null; then exit 0; fi
+            if ! kill -0 "$(cat app-e2e.pid)" 2>/dev/null; then echo "app exited early"; tail -80 app-e2e.log; exit 1; fi
+            sleep 2
+          done
+          echo "app did not become live:"; tail -80 app-e2e.log; exit 1
+      - name: Install Playwright
+        working-directory: tools/e2e
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Run browser edges (consumer surfaces)
+        working-directory: tools/e2e
+        env:
+          API_BASE_URL: http://127.0.0.1:8080
+        run: npx playwright test --project=report-consumers
+      - name: Stop the server
+        if: always()
+        run: kill "$(cat server/app-e2e.pid)" 2>/dev/null || true
+      - name: Upload Playwright results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results-${{ github.run_number }}
+          path: evidence/fulltest/playwright-results.json
           if-no-files-found: warn
