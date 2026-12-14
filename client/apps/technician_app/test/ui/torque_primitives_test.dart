@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -87,6 +88,34 @@ void main() {
     final size = tester.getSize(find.byType(TorqueIconButton));
     expect(size.width, greaterThanOrEqualTo(48.0));
     expect(size.height, greaterThanOrEqualTo(48.0));
+  });
+
+  testWidgets('icon button keeps its tooltip and one semantics announcement', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    var taps = 0;
+    await _pump(
+      tester,
+      TorqueIconButton(
+        icon: Icons.add,
+        tooltip: 'Add',
+        onPressed: () => taps++,
+      ),
+    );
+
+    // Pointer users keep the real tooltip...
+    expect(find.byTooltip('Add'), findsOneWidget);
+    // ...while assistive tech gets exactly one node with the label.
+    expect(find.bySemanticsLabel('Add'), findsOneWidget);
+    final node = tester.getSemantics(find.byType(TorqueIconButton));
+    expect(node.label, 'Add');
+    expect(node.getSemanticsData().flagsCollection.isButton, isTrue);
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+
+    await tester.tap(find.byType(TorqueIconButton));
+    expect(taps, 1);
+    handle.dispose();
   });
 
   testWidgets('primary wraps to 2 lines at 200% without ellipsis', (

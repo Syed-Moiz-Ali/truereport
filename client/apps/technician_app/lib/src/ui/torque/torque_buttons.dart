@@ -269,7 +269,11 @@ class TorqueIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = color ?? TorquePalette.ink;
+    final label = tooltip;
     final button = IconButton(
+      // Pointer/long-press users get the real tooltip back; its semantics are
+      // excluded below so assistive tech hears the single labelled node.
+      tooltip: label != null && label.isNotEmpty ? label : null,
       icon: Icon(icon, size: iconSize, color: fg),
       onPressed: onPressed,
       style: IconButton.styleFrom(
@@ -288,19 +292,21 @@ class TorqueIconButton extends StatelessWidget {
         surfaceTintColor: TorquePalette.transparent,
       ),
     );
-    final label = tooltip;
     if (label == null || label.isEmpty) {
       return button;
     }
     // A real semantics label (not a tooltip-only name, S8 pre-check): the
     // outer node carries label + button role + the tap action, so assistive
-    // tech announces one complete control.
+    // tech announces one complete control. The IconButton (and its tooltip)
+    // stays in the widget tree for pointer users but contributes no second
+    // semantics node.
     return Semantics(
       label: label,
       button: true,
       enabled: onPressed != null,
       onTap: onPressed,
-      child: ExcludeSemantics(child: button),
+      excludeSemantics: true,
+      child: button,
     );
   }
 }

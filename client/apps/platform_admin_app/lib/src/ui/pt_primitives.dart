@@ -473,21 +473,31 @@ class PtIconButton extends StatelessWidget {
     // unbounded constraints — e.g. a min-size Column header row inside a
     // dialog route — sizes itself to the 100000px unbounded extent instead
     // of its child. IconButton constrains itself at any incoming size.
-    return Tooltip(
-      message: semanticLabel,
-      child: IconButton(
-        icon: Icon(icon, size: 20, color: color),
-        onPressed: onPressed,
-        style: IconButton.styleFrom(
-          fixedSize: const Size(44, 44),
-          padding: EdgeInsets.zero,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          foregroundColor: color,
-          focusColor: PtPalette.accentSoft,
-          hoverColor: PtPalette.sunken,
-          highlightColor: Colors.transparent,
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
+    //
+    // The tooltip stays for pointer users, but its semantics and the button's
+    // are excluded: one outer node carries label + button role + tap action.
+    return Semantics(
+      label: semanticLabel,
+      button: true,
+      enabled: onPressed != null,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: semanticLabel,
+        child: IconButton(
+          icon: Icon(icon, size: 20, color: color),
+          onPressed: onPressed,
+          style: IconButton.styleFrom(
+            fixedSize: const Size(44, 44),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            foregroundColor: color,
+            focusColor: PtPalette.accentSoft,
+            hoverColor: PtPalette.sunken,
+            highlightColor: Colors.transparent,
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+          ),
         ),
       ),
     );
