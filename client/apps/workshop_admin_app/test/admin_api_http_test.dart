@@ -605,7 +605,7 @@ void main() {
       expect((await api.cleanJob('j1')).reference, 'JOB-1');
 
       final created = await api.createCleanJob(
-        NewCleanJob(
+        const NewCleanJob(
           templateVersionId: 'tv1',
           customerName: 'Owner',
           customerPhone: '+971500000001',
@@ -628,7 +628,7 @@ void main() {
 
       await api.updateCleanJob(
         'j1',
-        UpdateCleanJob(
+        const UpdateCleanJob(
           customerName: 'New Owner',
           customerPhone: '+971500000002',
           vehicleVin: '9BWZZZ377VT123457',
