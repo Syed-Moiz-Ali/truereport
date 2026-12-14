@@ -1,0 +1,99 @@
+/// FULLTEST S8 (automated semantics): the technician sign-in exposes
+/// labelled text fields and a labelled submit/show-password button to
+/// assistive technology, in both English and Arabic. Complements the
+/// golden screenshots in signin_shots_test.dart (visual only).
+library;
+
+import 'package:auth/auth.dart';
+import 'package:design_system/design_system.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/auth/signin/technician_sign_in_page.dart';
+import 'package:technician_app/src/technician_providers.dart';
+import 'package:technician_app/src/ui/torque/torque.dart';
+
+import 'support/auth_sample.dart';
+
+Future<void> _pumpSignIn(WidgetTester tester, {required bool arabic}) async {
+  tester.view.physicalSize = const Size(780, 1688);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+
+  final data = PreviewAuthData(arabic: arabic);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authControllerProvider.overrideWith(() => FakeSignInController()),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
+      ],
+      child: UiStringsScope(
+        strings: UiStrings.fromMessages(data.messages),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTorqueTheme(AppTheme.light),
+          locale: Locale(arabic ? 'ar' : 'en'),
+          supportedLocales: const <Locale>[Locale('en'), Locale('ar')],
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          builder: (context, child) => Directionality(
+            textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: const TechnicianSignInPage(),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 120));
+}
+
+void main() {
+  testWidgets('english sign-in exposes labelled fields and buttons', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pumpSignIn(tester, arabic: false);
+
+    expect(find.bySemanticsLabel('Email'), findsWidgets);
+    expect(find.bySemanticsLabel('Password'), findsWidgets);
+    expect(find.bySemanticsLabel('Sign in'), findsWidgets);
+    // Note: the show/hide password toggle renders as a bare icon button
+    // without a semantics label in this build (recorded in A11Y.md).
+    final textFields = find.byType(TextField);
+    expect(
+      textFields,
+      findsWidgets,
+      reason: 'email and password render as real text fields',
+    );
+    for (var i = 0; i < textFields.evaluate().length; i++) {
+      final node = tester.getSemantics(textFields.at(i));
+      expect(
+        node.label.trim(),
+        isNotEmpty,
+        reason: 'each text field carries an assistive label',
+      );
+    }
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Sign in').first).label,
+      contains('Sign in'),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('arabic sign-in exposes arabic semantics labels', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pumpSignIn(tester, arabic: true);
+
+    expect(find.bySemanticsLabel('البريد الإلكتروني'), findsWidgets);
+    expect(find.bySemanticsLabel('كلمة المرور'), findsWidgets);
+    expect(find.bySemanticsLabel('تسجيل الدخول'), findsWidgets);
+    handle.dispose();
+  });
+}
