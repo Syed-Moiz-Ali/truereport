@@ -59,6 +59,9 @@ class TranslationBacklogServiceBranchesTest {
                 new LanguageDto("es", "Español", "ltr", true, false, 1, "LIVE")));
         Mockito.when(translations.find(anyString(), anyString(), anyString(), anyString()))
                 .thenReturn(null);
+        // requiredItems() now preloads overlays in one batch query; the
+        // real repository never returns null here.
+        Mockito.when(translations.overlaysForLanguage(anyString())).thenReturn(Map.of());
         service = new TranslationBacklogService(jdbc, languages, translations, audit);
     }
 

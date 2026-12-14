@@ -170,50 +170,55 @@ public class TranslationBacklogService {
     private List<TranslationItemDto> requiredItems(String language, Scope scope) {
         List<TranslationItemDto> items = new ArrayList<>();
         String defaultLang = languages.defaultCode() == null ? "en" : languages.defaultCode();
+        // One batched overlay load per language instead of a find() per
+        // item (S10: coverage() fanned out to thousands of point queries).
+        Map<String, Map<String, TranslationRepository.Overlay>> overlaysByKey =
+                language.equals(defaultLang) ? Map.of() : translations.overlaysForLanguage(language);
         for (CategoryRow row : categories(scope)) {
             add(items, "CATEGORY", row.id(), row.code(), "name", row.name(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
         }
         for (ItemRow row : items(scope)) {
             add(items, "ITEM", row.versionId(), row.code(), "label", row.label(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
             add(items, "ITEM", row.versionId(), row.code(), "instruction", row.instruction(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
             if (hasText(row.standardSpec())) {
                 add(items, "ITEM", row.versionId(), row.code(), "standardSpec", row.standardSpec(),
-                        language, defaultLang, row.status());
+                        language, defaultLang, row.status(), overlaysByKey);
             }
         }
         for (NamedRow row : optionSets(scope)) {
             add(items, "OPTION_SET", row.id(), row.code(), "name", row.name(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
         }
         for (NamedRow row : optionValues(scope)) {
             add(items, "OPTION_VALUE", row.id(), row.code(), "label", row.name(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
         }
         for (TemplateRow row : templates(scope)) {
             add(items, "TEMPLATE", row.id(), row.code(), "name", row.name(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
             if (hasText(row.description())) {
                 add(items, "TEMPLATE", row.id(), row.code(), "description", row.description(),
-                        language, defaultLang, row.status());
+                        language, defaultLang, row.status(), overlaysByKey);
             }
         }
         for (NamedRow row : documentTypes(scope)) {
             add(items, "DOCUMENT_TYPE", row.id(), row.code(), "name", row.name(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
         }
         for (NamedRow row : issueFields(scope)) {
             add(items, "ISSUE_FIELD", row.id(), row.code(), "label", row.name(),
-                    language, defaultLang, row.status());
+                    language, defaultLang, row.status(), overlaysByKey);
         }
         return items;
     }
 
     private void add(List<TranslationItemDto> items, String entityType, String entityId,
                      String entityCode, String field, String sourceText,
-                     String language, String defaultLang, String contentStatus) {
+                     String language, String defaultLang, String contentStatus,
+                     Map<String, Map<String, TranslationRepository.Overlay>> overlaysByKey) {
         if (language.equals(defaultLang)) {
             boolean present = sourceText != null && !sourceText.isBlank();
             items.add(new TranslationItemDto(entityType, entityId, entityCode, field,
@@ -222,8 +227,9 @@ public class TranslationBacklogService {
                     contentStatus));
             return;
         }
-        TranslationRepository.Overlay overlay =
-                translations.find(entityType, entityId, field, language);
+        TranslationRepository.Overlay overlay = overlaysByKey
+                .getOrDefault(entityType + "|" + entityId + "|" + field, Map.of())
+                .get(language);
         items.add(new TranslationItemDto(entityType, entityId, entityCode, field,
                 sourceText == null ? "" : sourceText,
                 overlay == null ? null : overlay.text(),
