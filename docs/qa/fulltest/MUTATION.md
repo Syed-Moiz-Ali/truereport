@@ -48,9 +48,13 @@ Combined across the six measured scopes: 3529 / 4860 = **72.6%**.
 ## Honest gaps
 
 - Packages **not** in any measured PIT scope yet: `jobs.*`, `technician.*`,
-  `reports.*`,
   `documents.*`, `media.*`, `tenancy.*`, `governance.*`, `inspections.*`,
-  `dev.*`, `seed.*`, `db.migration.*`. Their mutation scores are unmeasured,
+  `dev.*`, `seed.*`, `db.migration.*`.
+- `reports.*` could not be measured locally: its PIT minions repeatedly died
+  with `MEMORY_ERROR` under the profile's 2 GB minion heap (the scope runs
+  SpringBoot report-generation and PDF tests). Not a score failure and not
+  a pass — it needs a larger minion heap or the CI/nightly runner to
+  measure. Their mutation scores are unmeasured,
   not passing. Widening the pom scope to all of them in one run timed out
   PIT minions (SpringBoot-heavy suites); per-package scoped runs are the
   practical path, as done for `localization.*` (57.3%).
