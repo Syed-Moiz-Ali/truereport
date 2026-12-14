@@ -10,8 +10,18 @@ import 'package:l10n/ui_strings.dart';
 import 'src/web_url_strategy_stub.dart'
     if (dart.library.html) 'src/web_url_strategy_web.dart';
 
+/// E2E only: Playwright drives the Flutter semantics tree.
+///
+/// Off by default (`--dart-define=E2E_SEMANTICS=true` turns it on), so
+/// production builds are unaffected. The handle is intentionally kept for
+/// the app's lifetime.
+const bool _e2eSemantics = bool.fromEnvironment('E2E_SEMANTICS');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (_e2eSemantics) {
+    WidgetsBinding.instance.ensureSemantics();
+  }
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   // Material's own copy (date pickers, dialogs) is localized per locale; the

@@ -28,5 +28,10 @@ export default defineConfig({
       testMatch: /app_shells\.spec\.ts/,
       use: { baseURL: process.env.PLATFORM_WEB_URL ?? 'http://127.0.0.1:8143' },
     },
+    {
+      name: 'edges',
+      testMatch: /edges\.spec\.ts/,
+      use: { baseURL: process.env.TECHNICIAN_WEB_URL ?? 'http://127.0.0.1:8145' },
+    },
   ],
 });

@@ -120,6 +120,22 @@ Result 2026-12-14: **10/10 tests passed** (41 s). JSON report:
 Nightly wiring: the `browser-e2e` job in `.github/workflows/nightly.yml`
 boots the server on CI MySQL and runs the `report-consumers` project.
 
+### FULLTEST.3: semantics bridge
+
+Each app's `main` now enables the Flutter semantics tree only when built
+with `--dart-define=E2E_SEMANTICS=true` (`const bool.fromEnvironment`,
+production unaffected; documented in `tools/e2e/README.md`). With it on,
+Playwright finds real `flt-semantics` nodes by role and label: the
+technician sign-in screen dumps as labelled textboxes and a Sign in button.
+Helpers in `tools/e2e/support/` (semantics locator with role→label→text
+fallbacks, `loginAs`, `seedTenant('FT-')`).
+
+What still blocks the edges: text typed into the fields does not reach the
+Flutter canvas input (tried: forced coordinate click, DOM-dispatched click,
+`pressSequentially`, `insertText`; screenshots show the fields stay empty).
+The edge tests are `test.fixme` with that exact reason and the API-level
+proof reference, per the brief's rule for unautomatable edges.
+
 ### Remaining S7 work (not done, precise reasons)
 
 - Deep UI automation of the 22 edges: the three apps render to **canvas**;

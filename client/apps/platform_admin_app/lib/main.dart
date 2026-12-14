@@ -13,8 +13,18 @@ import 'src/ui/pt_tokens.dart';
 import 'src/web_url_strategy_stub.dart'
     if (dart.library.html) 'src/web_url_strategy_web.dart';
 
+/// E2E only: Playwright drives the Flutter semantics tree.
+///
+/// Off by default (`--dart-define=E2E_SEMANTICS=true` turns it on), so
+/// production builds are unaffected. The handle is intentionally kept for
+/// the app's lifetime.
+const bool _e2eSemantics = bool.fromEnvironment('E2E_SEMANTICS');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (_e2eSemantics) {
+    WidgetsBinding.instance.ensureSemantics();
+  }
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   await Future.wait([
@@ -96,13 +106,7 @@ ThemeData platformTheme() {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(PtShape.card),
       ),
-      titleTextStyle: Fx.text(
-        18,
-        24,
-        FontWeight.w700,
-        0,
-        color: PtPalette.ink,
-      ),
+      titleTextStyle: Fx.text(18, 24, FontWeight.w700, 0, color: PtPalette.ink),
       contentTextStyle: Fx.text(
         14,
         20,

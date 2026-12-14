@@ -8,8 +8,18 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/app.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
+/// E2E only: Playwright drives the Flutter semantics tree.
+///
+/// Off by default (`--dart-define=E2E_SEMANTICS=true` turns it on), so
+/// production builds are unaffected. The handle is intentionally kept for
+/// the app's lifetime.
+const bool _e2eSemantics = bool.fromEnvironment('E2E_SEMANTICS');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (_e2eSemantics) {
+    WidgetsBinding.instance.ensureSemantics();
+  }
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   // Material's own copy (date pickers, dialogs) is localized per locale.
