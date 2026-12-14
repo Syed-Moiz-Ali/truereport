@@ -95,7 +95,7 @@ public class PlatformOverviewService {
         try {
             List<Map<String, Object>> rows = jdbc.queryForList("""
                     SELECT id, actor_user_id, action_code, entity_type, entity_id, occurred_at
-                    FROM platform_audit_events ORDER BY occurred_at DESC
+                    FROM platform_audit_events ORDER BY occurred_at DESC LIMIT 8
                     """);
             List<RecentActivityDto> result = new ArrayList<>();
             for (Map<String, Object> row : rows) {
