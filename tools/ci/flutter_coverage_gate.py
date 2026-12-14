@@ -19,7 +19,7 @@ import sys
 # Ratchet floors (percent of lib/ lines). Raise only, per COVERAGE.md.
 FLOORS = {
     "technician_app": 79.0,
-    "workshop_admin_app": 76.0,
+    "workshop_admin_app": 86.0,
     "platform_admin_app": 80.0,
 }
 TARGET = 85.0

@@ -60,6 +60,8 @@ Gate: `jacoco:check` bound to the `test` phase in `server/pom.xml` (fails `mvn t
 | delivery.DeliveryService | 52.7% | 121 |
 | media.VehiclePhotoService | 7.2% | 116 |
 
+- **F2 measure 3 addendum (2026-12-14):** server 78.9%/60.9% at floors 0.78/0.60; workshop Flutter 79.4% → **87.2%** after models-parse + HttpAdminApi fake-client tests (floor raised 76 → 86). Technician (81.7%) and platform (82.3%) still below the 85% S4 target.
+
 ## Flutter (lib/ line coverage, `flutter test --coverage`)
 
 | App | Baseline (F1) | Gate floor (F1) | S4 target |
