@@ -263,7 +263,9 @@
                 <param>com.truereport.identity.*</param>
               </targetTests>
               <jvmArgs>
-                <jvmArg>-Xmx2g</jvmArg>
+                <!-- 4 GB: jobs/reports minions died with MEMORY_ERROR/TIMED_OUT
+                     at 2 GB (FULLTEST.2/3, MUTATION.md). -->
+                <jvmArg>-Xmx4g</jvmArg>
               </jvmArgs>
               <mutationThreshold>60</mutationThreshold>
               <coverageThreshold>45</coverageThreshold>

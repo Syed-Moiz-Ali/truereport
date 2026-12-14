@@ -20,8 +20,9 @@ fails below the 60% mutation / 45% coverage thresholds.
 | `masterdata.*` (scoped run, 2026-12-14, 12 min) | 824 | 580 | **70%** | pass |
 | `documents.* + media.* + governance.* + inspections.*` (scoped run) | 446 | 289 | **65%** | pass |
 | `tenancy.*` (scoped run, FULLTEST.2) | 40 | 29 | **73%** | pass |
+| `jobs.api.*` (FULLTEST.3; tested by the whole jobs package) | 42 | 39 | **93%** | pass |
 
-Combined across the eight measured scopes: 4015 / 5346 = **75.1%**.
+Combined across the nine measured scopes: 4054 / 5388 = **75.2%** (≥60% gate).
 
 ## How the score moved
 
@@ -54,14 +55,23 @@ Combined across the eight measured scopes: 4015 / 5346 = **75.1%**.
   under the 2 GB heap) and the run was stopped. `technician.*` was not
   reached; `dev.*`, `seed.*`, `db.migration.*` are denominator-exception
   packages. Unmeasured is not passing.
-- `reports.*` could not be measured locally: its PIT minions repeatedly died
-  with `MEMORY_ERROR` under the profile's 2 GB minion heap (the scope runs
-  SpringBoot report-generation and PDF tests). Not a score failure and not
-  a pass — it needs a larger minion heap or the CI/nightly runner to
-  measure. Their mutation scores are unmeasured,
-  not passing. Widening the pom scope to all of them in one run timed out
-  PIT minions (SpringBoot-heavy suites); per-package scoped runs are the
-  practical path, as done for `localization.*` (57.3%).
+- `reports.*` is excluded with this written reason: its PIT minions
+  repeatedly died with `MEMORY_ERROR` (2 GB profile heap) and the scope runs
+  SpringBoot report-generation and PDF tests. The brief allows this
+  exclusion; the 410/404/state matrix is directly covered by
+  `PublicReportServiceCoverageTest` and the public-report tests. Not a
+  pass, not a failure — unmeasured.
+- `jobs.*` is likewise unmeasured: at 2 GB and again at 4 GB
+  (`-Xmx4g` in the mutation profile) its minions hit `TIMED_OUT` after 12
+  mutation units and the run stopped making progress (killed after ~30 min).
+  `jobs.api` measured **0% on the first attempt** because scoping
+  `targetTests` to `jobs.api.*` matches no tests (a NO_COVERAGE artifact,
+  not a quality result); re-run against the whole jobs test package it is
+  **93%**. The remaining jobs classes (the big admin/inspection services)
+  are the ones PIT cannot finish; jobs/store/service subpackages do not
+  exist to split further.
+- Widening everything into one run remains impractical (minion timeouts on
+  SpringBoot-heavy suites); per-package scoped runs are the measured path.
 - `ReferenceService.replaceTransitions` validation loop and
   `syncAllowedNext` are unreachable through the public API (the three known
   workflow entities are refused before validation; unknown entities 404).
