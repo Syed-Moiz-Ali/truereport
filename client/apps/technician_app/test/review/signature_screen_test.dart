@@ -185,6 +185,42 @@ void main() {
     expect(api.submitCalls, 0);
   });
 
+  // FULLTEST S6: both halves of the save gate are required — a name
+  // without a stroke and a stroke without a name must both stay blocked.
+  testWidgets('save blocked with name only and with stroke only', (
+    tester,
+  ) async {
+    final api = _FakeSignatureApi();
+    await tester.pumpWidget(_mount(api: api));
+    await tester.pumpAndSettle();
+
+    // Name entered, nothing drawn yet.
+    await tester.enterText(
+      find.byKey(const Key('signature-name')),
+      'Ahmed Al Mansoori',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('signature-save')));
+    await tester.pump();
+    expect(
+      api.submitCalls,
+      0,
+      reason: 'a name without a signature cannot submit',
+    );
+    expect(find.text('Sign here'), findsOneWidget);
+
+    // Stroke drawn, name cleared again.
+    await tester.enterText(find.byKey(const Key('signature-name')), '');
+    await _drawStroke(tester);
+    await tester.tap(find.byKey(const Key('signature-save')));
+    await tester.pump();
+    expect(
+      api.submitCalls,
+      0,
+      reason: 'a signature without a name cannot submit',
+    );
+  });
+
   testWidgets('undo and clear order with >= 48 targets', (tester) async {
     final api = _FakeSignatureApi();
     await tester.pumpWidget(_mount(api: api));

@@ -1,4 +1,4 @@
-# FULLTEST — S3 API negative matrix + S7 end-to-end edges
+# FULLTEST — S3 API negative matrix + S6 canvas gestures + S7 end-to-end edges
 
 ## S3 — every operation: happy / 401 / 403 / unknown-id / malformed / pagination
 
@@ -67,6 +67,26 @@ caller outside the public-by-design set; every mismatch above is
 public-surface, self-service, tenant-isolation 404, or validation
 ordering. Happy-path + negative behaviour is therefore covered for all
 269 operations.
+
+## S6 — Canvas gesture widget tests
+
+Photo markup (`test/inspection/photo_markup_test.dart` +
+`photo_markup_shots_test.dart`): widget-level drag draw → undo → clear,
+tool switching (pen/arrow/rectangle), red-only colour, ≥48px targets with
+semantics labels, save-disabled empty state ("Draw on the photo first"),
+save returns `MarkedPhoto`, cancel returns null, decode-error retry/close,
+RTL + 200% without overflow; model-level pen point retention,
+rectangle/arrow start+end semantics, tiny-drag dropping, undo/clear
+parity with legacy behaviour.
+
+Signature (`test/review/signature_screen_test.dart` +
+`signature_shots_test.dart`): draw via real drag strokes, undo one of two
+strokes, clear back to the empty placeholder, name validation on blur,
+save gated on BOTH name and stroke (name-only and stroke-only partial
+states pinned by `save blocked with name only and with stroke only`,
+2026-12-14), legacy payload + idempotency-key submit, failed-submit
+retry with the same key, read-only signed state, ≥48px targets,
+RTL/200%/1440 layout.
 
 ## S7 — 22 FULLFLOW edges end-to-end
 
