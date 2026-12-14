@@ -1,0 +1,2376 @@
+{
+ "base": "http://127.0.0.1:8080",
+ "operations": 269,
+ "probes": [
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/2fa/confirm",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/2fa/enroll",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 409,
+   "malformed": 409
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/2fa/recovery-codes",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 409,
+   "malformed": 409
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/2fa/verify",
+   "role": "auth",
+   "unauthenticated": 400,
+   "wrong_role": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/change-password",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/login",
+   "role": "auth",
+   "wrong_role": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/logout",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 204,
+   "malformed": 204
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/logout-all",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 204,
+   "malformed": 204
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/auth/me",
+   "role": "auth",
+   "unauthenticated": 401,
+   "wrong_role": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/refresh",
+   "role": "auth",
+   "wrong_role": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/delivery/webhooks/{provider}",
+   "role": "delivery",
+   "unauthenticated": 400,
+   "wrong_role": 400,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/i18n/languages",
+   "role": "i18n",
+   "unauthenticated": 200,
+   "wrong_role": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/i18n/me",
+   "role": "i18n",
+   "unauthenticated": 401,
+   "wrong_role": 200
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/i18n/me",
+   "role": "i18n",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/i18n/ui-messages/bundle",
+   "role": "i18n",
+   "unauthenticated": 200,
+   "wrong_role": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/i18n/ui-messages/manifest",
+   "role": "i18n",
+   "unauthenticated": 200,
+   "wrong_role": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/i18n/ui-messages/{client}/bundle",
+   "role": "i18n",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/i18n/ui-messages/{client}/manifest",
+   "role": "i18n",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/admins",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/admins",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/platform/admins/{userId}/disable",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/audit-events",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "pagination": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/audit-events/export",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/config-health",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/config-health/{entityType}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/dashboard",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/deliveries",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/document-types",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/document-types",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/document-types/reorder",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/document-types/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/document-types/{id}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/hierarchy",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/content/backfill",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/content/coverage",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/content/jobs/failed",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/content/jobs/retry",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/content/languages",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/content/review",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "pagination": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/content/review/approve-selected",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/content/review/bulk-approve",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/content/review/summary",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/content/units",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "pagination": 422
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/review",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/{lang}/generate",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 422
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/coverage",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/glossary",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/glossary",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/platform/i18n/glossary/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/i18n/glossary/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/languages",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/languages",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/languages/catalog",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/platform/i18n/languages/{code}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/languages/{code}/apps",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 200
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/languages/{code}/backlog",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/i18n/languages/{code}/go-live",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/i18n/languages/{code}/readiness",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/i18n/translations",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/categories",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/categories",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/categories/reorder",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/categories/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/categories/{id}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/dropdowns",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/dropdowns",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/dropdowns/{id}/values",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/equipment",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/equipment",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/guide-images",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/guide-images",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/guide-images/{id}/content",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/guide-images/{id}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/items",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/reorder",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/items/{id}/draft",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}/metadata",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/{id}/metadata",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/items/{id}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}/versions",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/items/{id}/versions",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/config",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/evidence-rules",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/evidence-rules",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/issue-fields",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/issue-fields",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/measurement-bands",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/measurement-bands",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/publish",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/rules",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/items/{id}/versions/{versionId}/translations/{locale}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/option-sets",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/option-sets",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/option-sets/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/option-sets/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/option-sets/{id}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/option-sets/{id}/values",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/option-sets/{id}/values",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/option-sets/{id}/values/reorder",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/option-sets/{id}/values/{valueId}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/option-sets/{id}/values/{valueId}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/reasons",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/reasons",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/templates",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/templates",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/templates/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/templates/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/templates/{id}/retire",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/templates/{id}/versions",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/approve",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/categories",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/items",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/publish",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/master/templates/{id}/versions/{versionId}/reject",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/master/{entityType}/{id}/impact",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/overview",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/releases",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/releases",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/releases/{id}/approve",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/releases/{id}/deprecate",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/releases/{id}/publish",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/releases/{id}/submit",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/seed/default-checklist",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/users",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/users/{userId}/disable",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/users/{userId}/password-reset",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/users/{userId}/reactivate",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/users/{userId}/transfer",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/workshops",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/workshops",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/platform/workshops/{id}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/workshops/{id}/deactivate",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/platform/workshops/{id}/reactivate",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/workshops/{workshopId}",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/platform/workshops/{workshopId}/hierarchy",
+   "role": "platform",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reference/dropdowns/{setCode}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reference/enums/{enumCode}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reference/enums/{enumCode}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/reference/enums/{enumCode}/reorder",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/reference/enums/{enumCode}/{code}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reference/enums/{enumCode}/{code}/publish",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reference/enums/{enumCode}/{code}/retire",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reference/statuses/{statusType}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reference/statuses/{statusType}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/reference/statuses/{statusType}/reorder",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/reference/statuses/{statusType}/{code}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reference/statuses/{statusType}/{code}/publish",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reference/statuses/{statusType}/{code}/retire",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reference/transitions/{entity}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/reference/transitions/{entity}",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 400,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reference/{domain}/{key}/impact",
+   "role": "reference",
+   "unauthenticated": 401,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "pagination": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/accept",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/checklist",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/complete",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/decline",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/init",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/complete",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 415,
+   "malformed": 415
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/review",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/signature",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/summary",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/sync",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/sync/conflicts",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{id}/sync/conflicts/{itemCode}/resolve",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/content",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/complete",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/content",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 415,
+   "malformed": 415
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/notifications",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/technician/notifications/paged",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "pagination": 200
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/technician/notifications/{id}/read",
+   "role": "technician",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/dashboard",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/delivery-channels",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/delivery/readiness",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "pagination": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/counts",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/workshop/jobs/{id}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/workshop/jobs/{id}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/acknowledge",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/approve",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/assign",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/assignments",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/cancel",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/close",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/workshop/jobs/{id}/consent",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/documents",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/documents/{documentId}/content",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/documents/{type}/retry",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/evidence/{evidenceId}/content",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/history",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "pagination": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/public-link",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/publish",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/publish-checklist",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/qr",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/reject",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/reopen",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/reschedule",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/review",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/revoke",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/rotate-token",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/signature/content",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{id}/submissions",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/unassign",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{id}/unpublish",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{jobId}/deliveries",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{jobId}/deliveries",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{jobId}/deliveries/{deliveryId}/retry",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{jobId}/report",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{jobId}/report/link",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{jobId}/report/link/revoke",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/jobs/{jobId}/report/pdf",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/workshop/jobs/{jobId}/report/pdf-download",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/jobs/{jobId}/report/retry",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/legacy/jobs",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/legacy/jobs/counts",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/legacy/jobs/{id}/assignments",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/master/categories",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/master/items",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/master/items/{versionId}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/notifications",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/notifications/{id}/read",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/staff",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/technicians",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/technicians/{userId}/disable",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/technicians/{userId}/password-reset",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 400,
+   "malformed": 400
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/technicians/{userId}/reactivate",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/template-versions/available",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/template-versions/{versionId}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/templates",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/templates",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/templates/versions",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/templates/{id}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/templates/{id}/clone",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/templates/{id}/draft",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/workshop/templates/{id}/draft",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 422,
+   "malformed": 400
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/templates/{id}/preview",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/templates/{id}/publish",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/workshop/templates/{id}/retire",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404,
+   "malformed": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/templates/{id}/versions",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshop/templates/{id}/versions/{versionId}",
+   "role": "workshop",
+   "unauthenticated": 401,
+   "wrong_role": 403,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/workshops/{workshopId}",
+   "role": "workshops",
+   "unauthenticated": 401,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/r/unavailable",
+   "role": "r",
+   "wrong_role": 200
+  },
+  {
+   "method": "GET",
+   "path": "/r/{token}",
+   "role": "r",
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/r/{token}/pdf",
+   "role": "r",
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/r/{token}/photo/{derivativeId}",
+   "role": "r",
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/r/{token}/vehicle-photo",
+   "role": "r",
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/r/{token}/video/{derivativeId}",
+   "role": "r",
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/report/unavailable",
+   "role": "report",
+   "unauthenticated": 200,
+   "wrong_role": 200
+  },
+  {
+   "method": "GET",
+   "path": "/report/{token}",
+   "role": "report",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/report/{token}/pdf",
+   "role": "report",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/report/{token}/photo/{derivativeId}",
+   "role": "report",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/report/{token}/vehicle-photo",
+   "role": "report",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  },
+  {
+   "method": "GET",
+   "path": "/report/{token}/video/{derivativeId}",
+   "role": "report",
+   "unauthenticated": 404,
+   "wrong_role": 404,
+   "unknown_id": 404
+  }
+ ],
+ "summary": {
+  "unauthenticated": {
+   "expected": 401,
+   "matched": 248,
+   "ran": 261,
+   "mismatches": [
+    "POST /api/v1/auth/2fa/verify -> 400",
+    "POST /api/v1/delivery/webhooks/{provider} -> 400",
+    "GET /api/v1/i18n/languages -> 200",
+    "GET /api/v1/i18n/ui-messages/bundle -> 200",
+    "GET /api/v1/i18n/ui-messages/manifest -> 200",
+    "GET /api/v1/i18n/ui-messages/{client}/bundle -> 404",
+    "GET /api/v1/i18n/ui-messages/{client}/manifest -> 404",
+    "GET /report/unavailable -> 200",
+    "GET /report/{token} -> 404",
+    "GET /report/{token}/pdf -> 404",
+    "GET /report/{token}/photo/{derivativeId} -> 404",
+    "GET /report/{token}/vehicle-photo -> 404",
+    "GET /report/{token}/video/{derivativeId} -> 404"
+   ]
+  },
+  "wrong_role": {
+   "expected": 403,
+   "matched": 226,
+   "ran": 269,
+   "mismatches": [
+    "POST /api/v1/auth/2fa/confirm -> 400",
+    "POST /api/v1/auth/2fa/enroll -> 409",
+    "POST /api/v1/auth/2fa/recovery-codes -> 409",
+    "POST /api/v1/auth/2fa/verify -> 400",
+    "POST /api/v1/auth/change-password -> 400",
+    "POST /api/v1/auth/login -> 400",
+    "POST /api/v1/auth/logout -> 204",
+    "POST /api/v1/auth/logout-all -> 204",
+    "GET /api/v1/auth/me -> 200",
+    "POST /api/v1/auth/refresh -> 400",
+    "POST /api/v1/delivery/webhooks/{provider} -> 400",
+    "GET /api/v1/i18n/languages -> 200",
+    "GET /api/v1/i18n/me -> 200",
+    "PUT /api/v1/i18n/me -> 400",
+    "GET /api/v1/i18n/ui-messages/bundle -> 200",
+    "GET /api/v1/i18n/ui-messages/manifest -> 200",
+    "GET /api/v1/i18n/ui-messages/{client}/bundle -> 404",
+    "GET /api/v1/i18n/ui-messages/{client}/manifest -> 404",
+    "GET /api/v1/reference/dropdowns/{setCode} -> 404",
+    "GET /api/v1/reference/enums/{enumCode} -> 404",
+    "POST /api/v1/reference/enums/{enumCode} -> 400",
+    "PUT /api/v1/reference/enums/{enumCode}/reorder -> 400",
+    "PUT /api/v1/reference/enums/{enumCode}/{code} -> 400",
+    "GET /api/v1/reference/statuses/{statusType} -> 404",
+    "POST /api/v1/reference/statuses/{statusType} -> 400",
+    "PUT /api/v1/reference/statuses/{statusType}/reorder -> 400",
+    "PUT /api/v1/reference/statuses/{statusType}/{code} -> 400",
+    "GET /api/v1/reference/transitions/{entity} -> 404",
+    "PUT /api/v1/reference/transitions/{entity} -> 400",
+    "GET /api/v1/reference/{domain}/{key}/impact -> 404",
+    "GET /api/v1/workshops/{workshopId} -> 404",
+    "GET /r/unavailable -> 200",
+    "GET /r/{token} -> 404",
+    "GET /r/{token}/pdf -> 404",
+    "GET /r/{token}/photo/{derivativeId} -> 404",
+    "GET /r/{token}/vehicle-photo -> 404",
+    "GET /r/{token}/video/{derivativeId} -> 404",
+    "GET /report/unavailable -> 200",
+    "GET /report/{token} -> 404",
+    "GET /report/{token}/pdf -> 404",
+    "GET /report/{token}/photo/{derivativeId} -> 404",
+    "GET /report/{token}/vehicle-photo -> 404",
+    "GET /report/{token}/video/{derivativeId} -> 404"
+   ]
+  },
+  "unknown_id": {
+   "expected": 404,
+   "matched": 146,
+   "ran": 179,
+   "mismatches": [
+    "POST /api/v1/delivery/webhooks/{provider} -> 400",
+    "PATCH /api/v1/platform/admins/{userId}/disable -> 422",
+    "GET /api/v1/platform/config-health/{entityType} -> 200",
+    "DELETE /api/v1/platform/i18n/content/{entityType}/{entityId}/{field} -> 400",
+    "PUT /api/v1/platform/i18n/content/{entityType}/{entityId}/{field} -> 400",
+    "POST /api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/review -> 400",
+    "POST /api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/{lang}/generate -> 422",
+    "GET /api/v1/platform/i18n/languages/{code}/apps -> 200",
+    "GET /api/v1/platform/i18n/languages/{code}/backlog -> 422",
+    "GET /api/v1/platform/i18n/languages/{code}/readiness -> 422",
+    "POST /api/v1/platform/master/dropdowns/{id}/values -> 422",
+    "PUT /api/v1/platform/master/items/{id}/versions/{versionId}/rules -> 422",
+    "PUT /api/v1/platform/master/items/{id}/versions/{versionId}/translations/{locale} -> 422",
+    "GET /api/v1/platform/master/{entityType}/{id}/impact -> 422",
+    "POST /api/v1/platform/users/{userId}/disable -> 422",
+    "POST /api/v1/platform/users/{userId}/password-reset -> 400",
+    "POST /api/v1/platform/users/{userId}/reactivate -> 422",
+    "POST /api/v1/platform/users/{userId}/transfer -> 422",
+    "POST /api/v1/platform/workshops/{id}/deactivate -> 400",
+    "PUT /api/v1/reference/enums/{enumCode}/reorder -> 400",
+    "PUT /api/v1/reference/statuses/{statusType}/reorder -> 400",
+    "PUT /api/v1/reference/transitions/{entity} -> 400",
+    "PUT /api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content -> 415",
+    "PUT /api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/content -> 415",
+    "POST /api/v1/workshop/jobs/{id}/assign -> 422",
+    "POST /api/v1/workshop/jobs/{jobId}/deliveries -> 400",
+    "POST /api/v1/workshop/jobs/{jobId}/deliveries/{deliveryId}/retry -> 400",
+    "POST /api/v1/workshop/jobs/{jobId}/report/link/revoke -> 422",
+    "PUT /api/v1/workshop/jobs/{jobId}/report/pdf-download -> 400",
+    "POST /api/v1/workshop/technicians/{userId}/disable -> 422",
+    "POST /api/v1/workshop/technicians/{userId}/password-reset -> 400",
+    "POST /api/v1/workshop/technicians/{userId}/reactivate -> 422",
+    "PUT /api/v1/workshop/templates/{id}/draft -> 422"
+   ]
+  },
+  "malformed": {
+   "expected": 400,
+   "matched": 104,
+   "ran": 142,
+   "mismatches": [
+    "POST /api/v1/auth/2fa/enroll -> 409",
+    "POST /api/v1/auth/2fa/recovery-codes -> 409",
+    "POST /api/v1/auth/logout -> 204",
+    "POST /api/v1/auth/logout-all -> 204",
+    "POST /api/v1/platform/document-types/{id}/retire -> 404",
+    "POST /api/v1/platform/i18n/content/{entityType}/{entityId}/{field}/{lang}/generate -> 422",
+    "POST /api/v1/platform/i18n/languages/{code}/go-live -> 404",
+    "POST /api/v1/platform/master/categories/{id}/retire -> 404",
+    "POST /api/v1/platform/master/guide-images/{id}/retire -> 404",
+    "POST /api/v1/platform/master/items/{id}/draft -> 404",
+    "POST /api/v1/platform/master/items/{id}/retire -> 404",
+    "POST /api/v1/platform/master/items/{id}/versions -> 404",
+    "POST /api/v1/platform/master/items/{id}/versions/{versionId}/publish -> 404",
+    "POST /api/v1/platform/master/option-sets/{id}/retire -> 404",
+    "POST /api/v1/platform/master/templates/{id}/retire -> 404",
+    "POST /api/v1/platform/master/templates/{id}/versions -> 404",
+    "POST /api/v1/platform/master/templates/{id}/versions/{versionId}/approve -> 404",
+    "POST /api/v1/platform/master/templates/{id}/versions/{versionId}/publish -> 404",
+    "POST /api/v1/platform/releases/{id}/publish -> 404",
+    "POST /api/v1/platform/releases/{id}/submit -> 404",
+    "POST /api/v1/platform/seed/default-checklist -> 200",
+    "POST /api/v1/reference/enums/{enumCode}/{code}/publish -> 404",
+    "POST /api/v1/reference/enums/{enumCode}/{code}/retire -> 404",
+    "POST /api/v1/reference/statuses/{statusType}/{code}/publish -> 404",
+    "POST /api/v1/reference/statuses/{statusType}/{code}/retire -> 404",
+    "PUT /api/v1/technician/jobs/{id}/items/{itemCode}/evidence/{evidenceId}/content -> 415",
+    "POST /api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/complete -> 404",
+    "PUT /api/v1/technician/jobs/{jobId}/vehicle-photo/{photoId}/content -> 415",
+    "POST /api/v1/technician/notifications/{id}/read -> 404",
+    "POST /api/v1/workshop/jobs/{id}/documents/{type}/retry -> 404",
+    "POST /api/v1/workshop/jobs/{id}/rotate-token -> 404",
+    "POST /api/v1/workshop/jobs/{jobId}/report/link -> 404",
+    "POST /api/v1/workshop/jobs/{jobId}/report/retry -> 404",
+    "POST /api/v1/workshop/notifications/{id}/read -> 404",
+    "POST /api/v1/workshop/templates/{id}/clone -> 404",
+    "POST /api/v1/workshop/templates/{id}/draft -> 404",
+    "POST /api/v1/workshop/templates/{id}/publish -> 404",
+    "POST /api/v1/workshop/templates/{id}/retire -> 404"
+   ]
+  },
+  "pagination": {
+   "expected": 400,
+   "matched": 4,
+   "ran": 7,
+   "mismatches": [
+    "GET /api/v1/platform/i18n/content/units -> 422",
+    "GET /api/v1/technician/notifications/paged -> 200",
+    "GET /api/v1/workshop/jobs/{id}/history -> 404"
+   ]
+  }
+ }
+}

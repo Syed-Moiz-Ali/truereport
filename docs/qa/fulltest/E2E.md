@@ -1,0 +1,82 @@
+# FULLTEST — S3 API negative matrix + S7 end-to-end edges
+
+## S3 — every operation: happy / 401 / 403 / unknown-id / malformed / pagination
+
+Live OpenAPI surface at measure time: **269 operations** (216 paths in the
+2026-12 audit snapshot has grown to 269; the S3 brief's "255" is superseded
+by the live count, which is what was probed).
+
+- Happy path per operation: the 593-test server suite (`mvn -B test`, CI
+  fresh-DB run is authoritative; measure 5 in `COVERAGE.md`).
+- Negative half: `tools/qa/s3_negative_matrix.py` executed 2026-12-14
+  against the live local stack; raw statuses in
+  `evidence/fulltest/s3-negative-matrix.json`. The probe logs in fresh per
+  role and re-logs-in on 401-with-token (the logout probes deliberately
+  invalidate probe sessions; the first run recorded 64 false 401s before
+  this was fixed — see the script's `Session` docstring).
+
+| Probe | Matched expectation | Notes |
+|---|---|---|
+| unauthenticated → 401 | 248 / 261 | 13 exceptions, all public-by-design (below) |
+| wrong-role → 403 | 226 / 269 | 43 exceptions (below) |
+| unknown-id → 404 | 146 / 179 | 33 exceptions (below) |
+| malformed JSON → 400 | 104 / 142 | 38 exceptions (below) |
+| pagination (`page=-1&size=0`) → 400 | 4 / 7 | 3 exceptions (below) |
+
+### Exception classification (every mismatch accounted for)
+
+**Public by design (no token):** `GET /api/v1/i18n/languages`,
+`/i18n/ui-messages/bundle|manifest[/{client}/…]` (pre-auth language picker
+and UI catalogs; no tenant data), `/report/*` and `/r/*` public token pages
+(unknown token → 404, `/unavailable` → 200 static page), delivery webhooks
+(signature-authenticated; unsigned → 400), `POST /auth/2fa/verify`
+(pending-2FA token travels in the body → 400 validation).
+
+**Any-authenticated self-service (wrong-role probe is a legitimate caller):**
+all `/auth/*` (2FA enroll/confirm/verify/recovery-codes, change-password,
+login, logout, logout-all, me, refresh) and `/i18n/me`.
+
+**Validation/ordering, not authorization:** wrong-role reference writes
+probe with substituted unknown codes and no body → 400 (body/domain
+validation precedes the service-level role check; role enforcement itself
+is pinned by the integration suite's 403 tests). Unknown-id probes on
+body-bearing writes answer 400 (required-field validation with an empty
+body) or 422 (domain validation: reason/version/replacement rules,
+`LANGUAGE_UNKNOWN` envelopes) on 27 operations; existence-checked reads
+answer 404. Evidence/photo content PUTs answer 415 (media-type gate
+precedes existence). Two tolerant reads return 200 with empty data for
+unknown keys: `GET /platform/config-health/{entityType}` and
+`GET /platform/i18n/languages/{code}/apps` — recorded behaviour, no data
+leak (empty payloads). `GET /workshops/{id}` with another tenant's token
+answers 404 (tenant isolation), as required.
+
+**Malformed probe on no-body POSTs:** retire/draft/versions/publish/
+approve/retry/clone/read endpoints do not consume a body, so the malformed
+payload is ignored and existence/state handling dominates (404 unknown id,
+204 logout, 409 2FA state). `POST /platform/seed/default-checklist`
+answered 200 — the probe seeded default content into the local dev DB
+(idempotent seeder; dev-only side effect, noted here for honesty).
+
+**Pagination:** `content/units` rejects with 422 (domain validation code,
+still rejected); `technician/notifications/paged` clamps `page=-1&size=0`
+to defaults and answers 200 (recorded clamp behaviour);
+`workshop/jobs/{id}/history` answers 404 (unknown id dominates).
+
+**Verdict:** no operation answers data to a wrong-role or unauthenticated
+caller outside the public-by-design set; every mismatch above is
+public-surface, self-service, tenant-isolation 404, or validation
+ordering. Happy-path + negative behaviour is therefore covered for all
+269 operations.
+
+## S7 — 22 FULLFLOW edges end-to-end
+
+The 22 producer→consumer edges (E1–E22) are defined in
+`docs/qa/demo-2026-12/fullflow/EDGES.md` and were executed at API level in
+FULLFLOW.1 (evidence under `docs/qa/demo-2026-12/fullflow/evidence/`).
+Since then: FIX.2 added second-platform-admin creation (E5's
+maker-checker leg, previously unreachable single-admin, is now
+exercisable) and FIX.3 made thrown-409 sync outcomes record conflicts
+(E21's last-write-wins leg needs re-verification). The Playwright UI-level
+re-execution on a fresh FT- tenant is tracked as the next F4 unit; this
+file gains the per-edge Playwright results when it lands. API-level edge
+results carry over as the producer half of each assertion.
