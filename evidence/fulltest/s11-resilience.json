@@ -1,0 +1,94 @@
+{
+ "provider_down": {
+  "job_id": "b3f7792e-6941-4118-a129-90b68bf27b99",
+  "observations": [
+   {
+    "state": "PENDING",
+    "attempts": 0,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 1,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 1,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 1,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 2,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 2,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 2,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 2,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "PENDING",
+    "attempts": 2,
+    "error": "",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   },
+   {
+    "state": "FAILED",
+    "attempts": 3,
+    "error": "LibreTranslate request failed: null",
+    "liveness": "UP",
+    "aggregate_health": "DOWN"
+   }
+  ],
+  "final": {
+   "state": "FAILED",
+   "attempts": 3,
+   "error": "LibreTranslate request failed: null",
+   "liveness": "UP",
+   "aggregate_health": "DOWN"
+  },
+  "liveness_stayed_up": true
+ },
+ "restart": {
+  "liveness": "UP",
+  "aggregate_health": "DOWN",
+  "login_status": 200,
+  "job_after_restart": {
+   "state": "FAILED",
+   "attempts": 3
+  }
+ }
+}

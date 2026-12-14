@@ -1,0 +1,13 @@
+{
+ "database": "truereport_fulltest_fresh",
+ "boots": {
+  "first": {
+   "health": "UP",
+   "login_status": 200
+  },
+  "second": {
+   "health": "UP",
+   "login_status": 200
+  }
+ }
+}
