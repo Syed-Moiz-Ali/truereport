@@ -136,6 +136,22 @@ Flutter canvas input (tried: forced coordinate click, DOM-dispatched click,
 The edge tests are `test.fixme` with that exact reason and the API-level
 proof reference, per the brief's rule for unautomatable edges.
 
+### FULLTEST.4: session injection
+
+Reading `flutter_secure_storage_web` 2.1.1 showed the exact web format:
+`localStorage['FlutterSecureStorage']` holds the base64 AES-GCM-256 key and
+`localStorage['FlutterSecureStorage.truereport.session']` holds
+`base64(iv).base64(ciphertext)`. `injectSession(page, role)` logs in through
+the API, encrypts the session JSON in Node and writes both keys from a
+synchronous init script before the app boots.
+
+Result: **E1/E2 passes in-browser** (`ok 1 … 15.1s`): the technician app
+restores the session and renders the signed-in bay (job rows, workshop
+name) with no typing. E3 (open a bay row) is `test.fixme`: the destination
+screen leaves the semantics tree empty for 30 s+ on this dataset. The
+remaining edges need canvas gesture capture and seeded FT- job states; each
+keeps its API-level proof reference. Executing edges today: 1 of 22.
+
 ### Remaining S7 work (not done, precise reasons)
 
 - Deep UI automation of the 22 edges: the three apps render to **canvas**;
