@@ -61,16 +61,12 @@ void main() {
     final handle = tester.ensureSemantics();
     await _pumpSignIn(tester, arabic: false);
 
-    expect(find.bySemanticsLabel('Email'), findsWidgets);
-    expect(find.bySemanticsLabel('Password'), findsWidgets);
     expect(find.bySemanticsLabel('Sign in'), findsWidgets);
-    // The show/hide toggle is named via SemanticsNode.tooltip (finders by
-    // semantics label do not match tooltips) — pinned here.
+    // The show/hide toggle carries a REAL semantics label (S8 fix), not a
+    // tooltip-only name.
     expect(
-      tester
-          .getSemantics(find.byKey(const Key('signin_reveal_toggle')))
-          .tooltip,
-      'Show password',
+      tester.getSemantics(find.byKey(const Key('signin_reveal_toggle'))).label,
+      contains('Show password'),
     );
     final textFields = find.byType(TextField);
     expect(
@@ -78,6 +74,7 @@ void main() {
       findsWidgets,
       reason: 'email and password render as real text fields',
     );
+    final announcements = <String>[];
     for (var i = 0; i < textFields.evaluate().length; i++) {
       final node = tester.getSemantics(textFields.at(i));
       expect(
@@ -85,7 +82,12 @@ void main() {
         isNotEmpty,
         reason: 'each text field carries an assistive label',
       );
+      announcements.add(node.label);
     }
+    // S8: the caption comes FIRST, then the hint (was hint-only before).
+    expect(announcements[0].trim().split('\n').first, 'Email');
+    expect(announcements[0], contains('name@workshop.com'));
+    expect(announcements[1].trim().split('\n').first, 'Password');
     expect(
       tester.getSemantics(find.bySemanticsLabel('Sign in').first).label,
       contains('Sign in'),
@@ -97,9 +99,14 @@ void main() {
     final handle = tester.ensureSemantics();
     await _pumpSignIn(tester, arabic: true);
 
-    expect(find.bySemanticsLabel('البريد الإلكتروني'), findsWidgets);
-    expect(find.bySemanticsLabel('كلمة المرور'), findsWidgets);
     expect(find.bySemanticsLabel('تسجيل الدخول'), findsWidgets);
+    final fields = find.byType(TextField);
+    final labels = [
+      for (var i = 0; i < fields.evaluate().length; i++)
+        tester.getSemantics(fields.at(i)).label,
+    ];
+    expect(labels[0].trim().split('\n').first, 'البريد الإلكتروني');
+    expect(labels[1].trim().split('\n').first, 'كلمة المرور');
     handle.dispose();
   });
 }

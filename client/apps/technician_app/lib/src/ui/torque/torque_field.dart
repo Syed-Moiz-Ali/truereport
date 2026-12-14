@@ -60,70 +60,79 @@ class TorqueField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: type.meta.copyWith(
-            color: TorquePalette.ink2,
-            fontWeight: FontWeight.w600,
+        // The caption is announced through the field's own semantics below,
+        // so the visual text must not be announced a second time.
+        ExcludeSemantics(
+          child: Text(
+            label,
+            style: type.meta.copyWith(
+              color: TorquePalette.ink2,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: TorqueTokens.s8),
-        TextFormField(
-          controller: controller,
-          focusNode: focusNode,
-          enabled: enabled,
-          obscureText: obscure,
-          keyboardType: keyboardType,
-          textInputAction: textInputAction,
-          autofillHints: autofillHints,
-          validator: validator,
-          onChanged: onChanged,
-          minLines: minLines,
-          // Obscured fields must stay single-line (TextFormField default).
-          maxLines: maxLines ?? (obscure ? 1 : null),
-          onFieldSubmitted: onSubmitted,
-          textDirection: textDirection,
-          style: type.body,
-          decoration: InputDecoration(
-            hintText: hint,
-            errorText: errorText,
-            helperText: helperText,
-            helperStyle: type.meta.copyWith(color: TorquePalette.muted),
-            hintStyle: type.body.copyWith(color: TorquePalette.ink3),
-            prefixIcon: prefixIcon == null
-                ? null
-                : Icon(prefixIcon, size: 20, color: TorquePalette.ink2),
-            suffixIcon: trailing,
-            filled: true,
-            fillColor: TorquePalette.surface,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: TorqueTokens.s16,
-              vertical: TorqueTokens.s16,
-            ),
-            constraints: const BoxConstraints(
-              minHeight: TorqueTokens.controlHeight,
-            ),
-            border: outline,
-            enabledBorder: outline,
-            disabledBorder: outline.copyWith(
-              borderSide: const BorderSide(color: TorquePalette.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
-              borderSide: const BorderSide(
-                color: TorquePalette.focus,
-                width: 2,
+        // Caption first, then the field's hint/value/error, matching how the
+        // screen reads top to bottom (S8 pre-check: hints preceded captions).
+        Semantics(
+          label: label,
+          child: TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            enabled: enabled,
+            obscureText: obscure,
+            keyboardType: keyboardType,
+            textInputAction: textInputAction,
+            autofillHints: autofillHints,
+            validator: validator,
+            onChanged: onChanged,
+            minLines: minLines,
+            // Obscured fields must stay single-line (TextFormField default).
+            maxLines: maxLines ?? (obscure ? 1 : null),
+            onFieldSubmitted: onSubmitted,
+            textDirection: textDirection,
+            style: type.body,
+            decoration: InputDecoration(
+              hintText: hint,
+              errorText: errorText,
+              helperText: helperText,
+              helperStyle: type.meta.copyWith(color: TorquePalette.muted),
+              hintStyle: type.body.copyWith(color: TorquePalette.ink3),
+              prefixIcon: prefixIcon == null
+                  ? null
+                  : Icon(prefixIcon, size: 20, color: TorquePalette.ink2),
+              suffixIcon: trailing,
+              filled: true,
+              fillColor: TorquePalette.surface,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: TorqueTokens.s16,
+                vertical: TorqueTokens.s16,
               ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
-              borderSide: const BorderSide(color: TorquePalette.danger),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
-              borderSide: const BorderSide(
-                color: TorquePalette.danger,
-                width: 2,
+              constraints: const BoxConstraints(
+                minHeight: TorqueTokens.controlHeight,
+              ),
+              border: outline,
+              enabledBorder: outline,
+              disabledBorder: outline.copyWith(
+                borderSide: const BorderSide(color: TorquePalette.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+                borderSide: const BorderSide(
+                  color: TorquePalette.focus,
+                  width: 2,
+                ),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+                borderSide: const BorderSide(color: TorquePalette.danger),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
+                borderSide: const BorderSide(
+                  color: TorquePalette.danger,
+                  width: 2,
+                ),
               ),
             ),
           ),

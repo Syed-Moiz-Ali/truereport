@@ -117,18 +117,26 @@ class SigninForm extends StatelessWidget {
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
                   validator: validatePassword,
-                  suffixIcon: IconButton(
-                    tooltip: obscurePassword
+                  // Real semantics label instead of a tooltip-only name
+                  // (S8 pre-check): one node with label, button role and tap.
+                  suffixIcon: Semantics(
+                    label: obscurePassword
                         ? t(SignInKeys.showPassword)
                         : t(SignInKeys.hidePassword),
-                    icon: Icon(
-                      obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 18,
-                      color: ws.muted,
+                    button: true,
+                    onTap: onToggleObscure,
+                    child: ExcludeSemantics(
+                      child: IconButton(
+                        icon: Icon(
+                          obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 18,
+                          color: ws.muted,
+                        ),
+                        onPressed: onToggleObscure,
+                      ),
                     ),
-                    onPressed: onToggleObscure,
                   ),
                   onFieldSubmitted: (_) {
                     if (!submitting) {

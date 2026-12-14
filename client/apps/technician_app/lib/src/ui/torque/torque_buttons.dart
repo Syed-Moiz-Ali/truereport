@@ -270,9 +270,6 @@ class TorqueIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final fg = color ?? TorquePalette.ink;
     final button = IconButton(
-      // IconButton's own tooltip param labels its semantics node
-      // (a wrapping Tooltip leaves the tappable node unlabeled).
-      tooltip: tooltip,
       icon: Icon(icon, size: iconSize, color: fg),
       onPressed: onPressed,
       style: IconButton.styleFrom(
@@ -291,7 +288,20 @@ class TorqueIconButton extends StatelessWidget {
         surfaceTintColor: TorquePalette.transparent,
       ),
     );
-    return button;
+    final label = tooltip;
+    if (label == null || label.isEmpty) {
+      return button;
+    }
+    // A real semantics label (not a tooltip-only name, S8 pre-check): the
+    // outer node carries label + button role + the tap action, so assistive
+    // tech announces one complete control.
+    return Semantics(
+      label: label,
+      button: true,
+      enabled: onPressed != null,
+      onTap: onPressed,
+      child: ExcludeSemantics(child: button),
+    );
   }
 }
 
