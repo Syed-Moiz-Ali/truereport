@@ -92,7 +92,7 @@ class PlatformAuditCoverageTest {
                     (id, actor_user_id, actor_role, action_code, entity_type, entity_id,
                      reason, after_json, occurred_at, pii_protected)
                 VALUES (?, NULL, 'PLATFORM_ADMIN', ?, 'USER', ?, 'fulltest',
-                        ?, UTC_TIMESTAMP(6), TRUE)
+                        ?, '2037-01-01 12:00:00', TRUE)
                 """,
                 UUID.randomUUID().toString(), PROBE_ACTION + suffix, entityId, afterJson);
     }
