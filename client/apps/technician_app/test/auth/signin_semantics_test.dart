@@ -64,8 +64,14 @@ void main() {
     expect(find.bySemanticsLabel('Email'), findsWidgets);
     expect(find.bySemanticsLabel('Password'), findsWidgets);
     expect(find.bySemanticsLabel('Sign in'), findsWidgets);
-    // Note: the show/hide password toggle renders as a bare icon button
-    // without a semantics label in this build (recorded in A11Y.md).
+    // The show/hide toggle is named via SemanticsNode.tooltip (finders by
+    // semantics label do not match tooltips) — pinned here.
+    expect(
+      tester
+          .getSemantics(find.byKey(const Key('signin_reveal_toggle')))
+          .tooltip,
+      'Show password',
+    );
     final textFields = find.byType(TextField);
     expect(
       textFields,
