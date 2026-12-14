@@ -671,7 +671,12 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
         Text(strings(PlatformAdminKeys.pageAuditTitle), style: type.page),
         if (subtitle.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(subtitle, style: type.meta),
+          PtLiveCounter(
+            key: const Key('audit-total-events'),
+            label: subtitle,
+            value: '',
+            child: Text(subtitle, style: type.meta),
+          ),
         ],
       ],
     );

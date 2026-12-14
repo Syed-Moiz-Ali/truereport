@@ -203,30 +203,34 @@ class ProfileSettingsRows extends StatelessWidget {
                 title: inboxTitle,
                 meta: inboxDetail,
                 trailing: unreadCount > 0
-                    ? Container(
-                        key: const Key('profile-inbox-unread'),
-                        constraints: const BoxConstraints(
-                          minWidth: 32,
-                          minHeight: 32,
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: TorqueTokens.s8,
-                        ),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: TorquePalette.dangerSoft,
-                          borderRadius: BorderRadius.circular(
-                            TorqueTokens.radiusPill,
+                    ? TorqueLiveCounter(
+                        label: inboxTitle,
+                        value: '$unreadCount',
+                        child: Container(
+                          key: const Key('profile-inbox-unread'),
+                          constraints: const BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
                           ),
-                        ),
-                        child: Text(
-                          '$unreadCount',
-                          style: type.meta
-                              .copyWith(
-                                color: TorquePalette.danger,
-                                fontWeight: FontWeight.w700,
-                              )
-                              .tabular(),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: TorqueTokens.s8,
+                          ),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: TorquePalette.dangerSoft,
+                            borderRadius: BorderRadius.circular(
+                              TorqueTokens.radiusPill,
+                            ),
+                          ),
+                          child: Text(
+                            '$unreadCount',
+                            style: type.meta
+                                .copyWith(
+                                  color: TorquePalette.danger,
+                                  fontWeight: FontWeight.w700,
+                                )
+                                .tabular(),
+                          ),
                         ),
                       )
                     : null,

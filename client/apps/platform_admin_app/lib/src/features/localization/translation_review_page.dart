@@ -1165,7 +1165,12 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           style: type.page,
         ),
         const SizedBox(height: 4),
-        Text(subtitle, style: type.meta),
+        PtLiveCounter(
+          key: const Key('translation-review-coverage'),
+          label: subtitle,
+          value: '',
+          child: Text(subtitle, style: type.meta),
+        ),
       ],
     );
 

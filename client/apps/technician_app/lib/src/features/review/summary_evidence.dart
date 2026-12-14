@@ -65,11 +65,15 @@ class SummaryEvidenceSection extends StatelessWidget {
                     ),
                     const SizedBox(width: TorqueTokens.s12),
                     Expanded(
-                      child: Text(
-                        '$total',
-                        style: type.stat
-                            .copyWith(fontSize: 17, height: 22 / 17)
-                            .tabular(),
+                      child: TorqueLiveCounter(
+                        label: t(TechnicianKeys.technicianEvidence),
+                        value: '$total',
+                        child: Text(
+                          '$total',
+                          style: type.stat
+                              .copyWith(fontSize: 17, height: 22 / 17)
+                              .tabular(),
+                        ),
                       ),
                     ),
                     Text(

@@ -15,6 +15,7 @@ import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
+import '../support/live_region_probe.dart';
 import '../support/overrides.dart';
 import '../support/shot.dart';
 
@@ -744,6 +745,37 @@ void main() {
     await _pumpDesk(tester, api: clampApi);
     expect(find.textContaining('420 of 420 approved'), findsOneWidget);
     expect(find.textContaining('0 missing'), findsOneWidget);
+  });
+
+  testWidgets('coverage subtitle is a live region and announces once', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final api = RecordingTranslationReviewApi();
+    await _pumpDesk(tester, api: api);
+    final probe = LiveRegionProbe(tester)..start();
+
+    final subtitle = tester.getSemantics(
+      find.byKey(const Key('translation-review-coverage')),
+    );
+    expect(
+      subtitle.getSemanticsData().flagsCollection.isLiveRegion,
+      isTrue,
+      reason: 'translation coverage must be a live region',
+    );
+    expect(subtitle.label, contains('417 of 420 approved'));
+    expect(probe.plainLabels(), isNot(contains(subtitle.label)));
+
+    api.summaryTargetsOverride = 51;
+    ProviderScope.containerOf(
+      tester.element(find.byType(TranslationReviewPage)),
+    ).invalidate(translationReviewSummaryProvider);
+    await tester.pumpAndSettle();
+
+    final announced = probe.take();
+    expect(announced, hasLength(1));
+    expect(announced.single, contains('of 51'));
+    handle.dispose();
   });
 
   testWidgets('approve sends APPROVE and advances to the next row', (

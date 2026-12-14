@@ -17,11 +17,7 @@ import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
 /// Workshop Admin Staff Roster ("The Bench") — renders inside
 /// [WorkshopAdminShell] at `/workshop/staff`.
 class StaffTab extends ConsumerStatefulWidget {
-  const StaffTab({
-    this.initialQuery = '',
-    this.initialRole = '',
-    super.key,
-  });
+  const StaffTab({this.initialQuery = '', this.initialRole = '', super.key});
 
   final String initialQuery;
   final String initialRole;
@@ -121,11 +117,11 @@ class _StaffTabState extends ConsumerState<StaffTab> {
     final subtitle = loaded == null
         ? null
         : t(WorkshopAdminKeys.staffCountSummary)
-            .replaceAll('{count}', wsLtr('${loaded.length}'))
-            .replaceAll(
-              '{active}',
-              wsLtr('${loaded.where((m) => m.status == 'ACTIVE').length}'),
-            );
+              .replaceAll('{count}', wsLtr('${loaded.length}'))
+              .replaceAll(
+                '{active}',
+                wsLtr('${loaded.where((m) => m.status == 'ACTIVE').length}'),
+              );
 
     final counts = loaded == null
         ? null
@@ -161,9 +157,16 @@ class _StaffTabState extends ConsumerState<StaffTab> {
                           ),
                           if (subtitle != null) ...[
                             const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              style: type.meta.copyWith(color: WsPalette.muted),
+                            WsLiveCounter(
+                              key: const Key('staff-count-summary'),
+                              label: subtitle,
+                              value: '',
+                              child: Text(
+                                subtitle,
+                                style: type.meta.copyWith(
+                                  color: WsPalette.muted,
+                                ),
+                              ),
                             ),
                           ],
                         ],
@@ -225,10 +228,8 @@ class _StaffTabState extends ConsumerState<StaffTab> {
                 ),
                 const SizedBox(height: 20),
                 staffAsync.when(
-                  loading: () => const WsSkeleton(
-                    key: Key('staff-loading'),
-                    lines: 5,
-                  ),
+                  loading: () =>
+                      const WsSkeleton(key: Key('staff-loading'), lines: 5),
                   error: (_, _) => WsError(
                     key: const Key('staff-error'),
                     message: t(WorkshopAdminKeys.commonLoadFailed),
@@ -248,12 +249,14 @@ class _StaffTabState extends ConsumerState<StaffTab> {
                       );
                     }
                     final q = _search.text.trim().toLowerCase();
-                    final visible = members.where((m) {
-                      if (_role.isNotEmpty && m.role != _role) return false;
-                      if (q.isEmpty) return true;
-                      return m.displayName.toLowerCase().contains(q) ||
-                          m.emailMasked.toLowerCase().contains(q);
-                    }).toList(growable: false);
+                    final visible = members
+                        .where((m) {
+                          if (_role.isNotEmpty && m.role != _role) return false;
+                          if (q.isEmpty) return true;
+                          return m.displayName.toLowerCase().contains(q) ||
+                              m.emailMasked.toLowerCase().contains(q);
+                        })
+                        .toList(growable: false);
 
                     if (visible.isEmpty) {
                       return WsEmpty(
@@ -315,25 +318,31 @@ class _RoleChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = context.wsType;
     final text = count == null ? label : '$label ${wsLtr('$count')}';
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(WsShape.pill),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: selected ? WsPalette.accent : WsPalette.card,
-            borderRadius: BorderRadius.circular(WsShape.pill),
-            border: Border.all(
-              color: selected ? WsPalette.accent : WsPalette.border,
+    return WsLiveCounter(
+      button: true,
+      selected: selected,
+      label: label,
+      value: count == null ? '' : '$count',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(WsShape.pill),
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: selected ? WsPalette.accent : WsPalette.card,
+              borderRadius: BorderRadius.circular(WsShape.pill),
+              border: Border.all(
+                color: selected ? WsPalette.accent : WsPalette.border,
+              ),
             ),
-          ),
-          child: Text(
-            text,
-            style: type.meta.copyWith(
-              color: selected ? WsPalette.onAccent : WsPalette.ink,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            child: Text(
+              text,
+              style: type.meta.copyWith(
+                color: selected ? WsPalette.onAccent : WsPalette.ink,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ),
         ),
@@ -343,10 +352,7 @@ class _RoleChip extends StatelessWidget {
 }
 
 class _RosterRow extends ConsumerWidget {
-  const _RosterRow({
-    required this.member,
-    required this.onTap,
-  });
+  const _RosterRow({required this.member, required this.onTap});
 
   final StaffMember member;
   final VoidCallback onTap;

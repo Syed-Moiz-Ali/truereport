@@ -11,6 +11,7 @@ import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
+import '../support/live_region_probe.dart';
 import '../support/overrides.dart';
 import 'checklist_test.dart';
 
@@ -130,7 +131,7 @@ class _RecordingW6Api implements PlatformConfigApi {
        health = health ?? w6UnhealthyFixture;
 
   final List<ReportDocumentType> docTypes;
-  final ConfigHealth health;
+  ConfigHealth health;
   final Object? docTypesError;
 
   final List<Map<String, dynamic>> createDocCalls = [];
@@ -261,9 +262,8 @@ Future<GoRouter> _pumpW6Router(
           locale: locale,
           routerConfig: router,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
         ),
@@ -275,76 +275,91 @@ Future<GoRouter> _pumpW6Router(
 }
 
 void main() {
-  testWidgets('document types: add auto-code, edit keeps code, reorder, retire, activate', (
-    tester,
-  ) async {
-    final api = _RecordingW6Api();
-    await _pumpW6Router(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-      initialLocation: '/reports/document-types',
-    );
+  testWidgets(
+    'document types: add auto-code, edit keeps code, reorder, retire, activate',
+    (tester) async {
+      final api = _RecordingW6Api();
+      await _pumpW6Router(
+        tester,
+        size: const Size(1440, 900),
+        api: api,
+        initialLocation: '/reports/document-types',
+      );
 
-    expect(find.byKey(const Key('document-type-row-VEHICLE_REGISTRATION')), findsOneWidget);
-    expect(find.byKey(const Key('document-type-row-INSURANCE_CARD')), findsOneWidget);
+      expect(
+        find.byKey(const Key('document-type-row-VEHICLE_REGISTRATION')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('document-type-row-INSURANCE_CARD')),
+        findsOneWidget,
+      );
 
-    // Add document type with auto-slugged code and required toggle
-    await tester.tap(find.byKey(const Key('document-type-add')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('document-type-name')),
-        matching: find.byType(TextField),
-      ),
-      'Emissions Certificate',
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('EMISSIONS_CERTIFICATE'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('document-type-required')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('document-type-editor-save')));
-    await tester.pumpAndSettle();
+      // Add document type with auto-slugged code and required toggle
+      await tester.tap(find.byKey(const Key('document-type-add')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('document-type-name')),
+          matching: find.byType(TextField),
+        ),
+        'Emissions Certificate',
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('EMISSIONS_CERTIFICATE'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('document-type-required')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('document-type-editor-save')));
+      await tester.pumpAndSettle();
 
-    expect(api.createDocCalls.length, 1);
-    expect(api.createDocCalls.first['code'], 'EMISSIONS_CERTIFICATE');
-    expect(api.createDocCalls.first['required'], isTrue);
+      expect(api.createDocCalls.length, 1);
+      expect(api.createDocCalls.first['code'], 'EMISSIONS_CERTIFICATE');
+      expect(api.createDocCalls.first['required'], isTrue);
 
-    // Edit keeps existing code
-    await tester.tap(find.byKey(const Key('document-type-edit-VEHICLE_REGISTRATION')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('document-type-name')),
-        matching: find.byType(TextField),
-      ),
-      'Vehicle Registration Card',
-    );
-    await tester.tap(find.byKey(const Key('document-type-editor-save')));
-    await tester.pumpAndSettle();
-    expect(api.updateDocCalls.length, 1);
-    expect(api.updateDocCalls.first.body['code'], 'VEHICLE_REGISTRATION');
+      // Edit keeps existing code
+      await tester.tap(
+        find.byKey(const Key('document-type-edit-VEHICLE_REGISTRATION')),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('document-type-name')),
+          matching: find.byType(TextField),
+        ),
+        'Vehicle Registration Card',
+      );
+      await tester.tap(find.byKey(const Key('document-type-editor-save')));
+      await tester.pumpAndSettle();
+      expect(api.updateDocCalls.length, 1);
+      expect(api.updateDocCalls.first.body['code'], 'VEHICLE_REGISTRATION');
 
-    // Reorder
-    await tester.tap(find.byKey(const Key('document-type-down-VEHICLE_REGISTRATION')));
-    await tester.pumpAndSettle();
-    expect(api.reorderDocCalls, [
-      ['dt-2', 'dt-1'],
-    ]);
+      // Reorder
+      await tester.tap(
+        find.byKey(const Key('document-type-down-VEHICLE_REGISTRATION')),
+      );
+      await tester.pumpAndSettle();
+      expect(api.reorderDocCalls, [
+        ['dt-2', 'dt-1'],
+      ]);
 
-    // Retire active
-    await tester.tap(find.byKey(const Key('document-type-retire-VEHICLE_REGISTRATION')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('document-type-retire-confirm')));
-    await tester.pumpAndSettle();
-    expect(api.retireDocCalls, ['dt-1']);
+      // Retire active
+      await tester.tap(
+        find.byKey(const Key('document-type-retire-VEHICLE_REGISTRATION')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('document-type-retire-confirm')));
+      await tester.pumpAndSettle();
+      expect(api.retireDocCalls, ['dt-1']);
 
-    // Activate draft
-    await tester.tap(find.byKey(const Key('document-type-activate-INSURANCE_CARD')));
-    await tester.pumpAndSettle();
-    expect(api.updateDocCalls.last.id, 'dt-2');
-    expect(api.updateDocCalls.last.body['active'], isTrue);
-  });
+      // Activate draft
+      await tester.tap(
+        find.byKey(const Key('document-type-activate-INSURANCE_CARD')),
+      );
+      await tester.pumpAndSettle();
+      expect(api.updateDocCalls.last.id, 'dt-2');
+      expect(api.updateDocCalls.last.body['active'], isTrue);
+    },
+  );
 
   testWidgets('document types: empty, error, phone floating primary', (
     tester,
@@ -380,50 +395,111 @@ void main() {
     expect(find.byType(PtFloatingAction), findsOneWidget);
   });
 
-  testWidgets('config health: healthy, unhealthy groups, entity filter, refs +N, and Fix routes', (
+  testWidgets(
+    'config health: healthy, unhealthy groups, entity filter, refs +N, and Fix routes',
+    (tester) async {
+      expect(healthEntityRoute('ITEM'), '/checklist/items');
+      expect(healthEntityRoute('OPTION_SET'), '/checklist/option-sets');
+      expect(healthEntityRoute('TEMPLATE'), '/checklist/templates');
+      expect(healthEntityRoute('LANGUAGE'), '/profile/languages');
+      expect(healthEntityRoute('DOCUMENT_TYPE'), '/reports/document-types');
+      expect(healthEntityRoute('CATEGORY'), '/checklist/categories');
+      expect(healthEntityRoute('UNKNOWN'), isNull);
+
+      // Healthy state
+      await _pumpW6Router(
+        tester,
+        size: const Size(1440, 900),
+        api: _RecordingW6Api(health: w6HealthyFixture),
+        initialLocation: '/checklist/health',
+      );
+      expect(
+        find.byKey(const Key('config-health-all-healthy')),
+        findsOneWidget,
+      );
+
+      // Unhealthy state
+      final router = await _pumpW6Router(
+        tester,
+        size: const Size(1440, 900),
+        api: _RecordingW6Api(),
+        initialLocation: '/checklist/health',
+      );
+      expect(
+        find.byKey(const Key('health-check-card-SAFETY_EVIDENCE')),
+        findsOneWidget,
+      );
+      expect(find.text('+1'), findsOneWidget);
+      expect(
+        find.byKey(const Key('health-fix-SAFETY_EVIDENCE')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('health-fix-CUSTOM_UNKNOWN')), findsNothing);
+
+      // Entity filter updates ?entity=
+      await tester.tap(find.byKey(const Key('config-health-entity-filter')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OPTION_SET').last);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('health-check-card-RETIRED_OPTIONS')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('health-check-card-SAFETY_EVIDENCE')),
+        findsNothing,
+      );
+      expect(
+        router.routeInformationProvider.value.uri.queryParameters['entity'],
+        'OPTION_SET',
+      );
+
+      // Fix routes to owning screen
+      await tester.tap(find.byKey(const Key('health-fix-RETIRED_OPTIONS')));
+      await tester.pumpAndSettle();
+      expect(find.text('OPTION_SETS_ROUTE'), findsOneWidget);
+    },
+  );
+
+  testWidgets('config health issue count is a live region and announces once', (
     tester,
   ) async {
-    expect(healthEntityRoute('ITEM'), '/checklist/items');
-    expect(healthEntityRoute('OPTION_SET'), '/checklist/option-sets');
-    expect(healthEntityRoute('TEMPLATE'), '/checklist/templates');
-    expect(healthEntityRoute('LANGUAGE'), '/profile/languages');
-    expect(healthEntityRoute('DOCUMENT_TYPE'), '/reports/document-types');
-    expect(healthEntityRoute('CATEGORY'), '/checklist/categories');
-    expect(healthEntityRoute('UNKNOWN'), isNull);
-
-    // Healthy state
+    final handle = tester.ensureSemantics();
+    final api = _RecordingW6Api();
     await _pumpW6Router(
       tester,
       size: const Size(1440, 900),
-      api: _RecordingW6Api(health: w6HealthyFixture),
+      api: api,
       initialLocation: '/checklist/health',
     );
-    expect(find.byKey(const Key('config-health-all-healthy')), findsOneWidget);
+    final probe = LiveRegionProbe(tester)..start();
 
-    // Unhealthy state
-    final router = await _pumpW6Router(
+    expectLiveRegion(
       tester,
-      size: const Size(1440, 900),
-      api: _RecordingW6Api(),
-      initialLocation: '/checklist/health',
+      find.byKey(const Key('config-health-issue-count')),
+      '3 issues',
     );
-    expect(find.byKey(const Key('health-check-card-SAFETY_EVIDENCE')), findsOneWidget);
-    expect(find.text('+1'), findsOneWidget);
-    expect(find.byKey(const Key('health-fix-SAFETY_EVIDENCE')), findsOneWidget);
-    expect(find.byKey(const Key('health-fix-CUSTOM_UNKNOWN')), findsNothing);
 
-    // Entity filter updates ?entity=
-    await tester.tap(find.byKey(const Key('config-health-entity-filter')));
+    api.health = ConfigHealth.fromJson(const <String, dynamic>{
+      'healthy': false,
+      'checks': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'code': 'SAFETY_EVIDENCE',
+          'severity': 'ERROR',
+          'tone': 'danger',
+          'entityType': 'ITEM',
+          'messageEn': '2 safety items are missing photo evidence rules.',
+          'messageAr': '2 safety items are missing photo evidence rules.',
+          'affected': 2,
+          'references': <String>[],
+        },
+      ],
+    });
+    ProviderScope.containerOf(tester.element(find.byType(ConfigHealthPage)))
+        .invalidate(configHealthProvider);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('OPTION_SET').last);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('health-check-card-RETIRED_OPTIONS')), findsOneWidget);
-    expect(find.byKey(const Key('health-check-card-SAFETY_EVIDENCE')), findsNothing);
-    expect(router.routeInformationProvider.value.uri.queryParameters['entity'], 'OPTION_SET');
 
-    // Fix routes to owning screen
-    await tester.tap(find.byKey(const Key('health-fix-RETIRED_OPTIONS')));
-    await tester.pumpAndSettle();
-    expect(find.text('OPTION_SETS_ROUTE'), findsOneWidget);
+    expect(probe.take(), <String>['1 issue']);
+    handle.dispose();
   });
 }

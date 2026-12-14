@@ -11,6 +11,7 @@ import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 
+import '../support/live_region_probe.dart';
 import '../support/overrides.dart';
 import '../support/shot.dart';
 
@@ -301,44 +302,150 @@ void main() {
     expect(requestedDays, [14, 7, 30]);
   });
 
-  testWidgets('watchlist action and workshop leader route to served destinations', (
-    tester,
-  ) async {
-    final navigated = <String>[];
-    final router = GoRouter(
-      initialLocation: '/dashboard',
-      routes: [
-        GoRoute(
-          path: '/dashboard',
-          builder: (_, _) => const DashboardPage(),
-        ),
-        GoRoute(
-          path: '/reports/document-types',
-          builder: (_, state) {
-            navigated.add(state.uri.path);
-            return const Scaffold(body: Text('reports-dest'));
-          },
-        ),
-        GoRoute(
-          path: '/workshops/:id',
-          builder: (_, state) {
-            navigated.add(state.uri.path);
-            return const Scaffold(body: Text('workshop-dest'));
-          },
-        ),
-      ],
-    );
+  testWidgets(
+    'watchlist action and workshop leader route to served destinations',
+    (tester) async {
+      final navigated = <String>[];
+      final router = GoRouter(
+        initialLocation: '/dashboard',
+        routes: [
+          GoRoute(path: '/dashboard', builder: (_, _) => const DashboardPage()),
+          GoRoute(
+            path: '/reports/document-types',
+            builder: (_, state) {
+              navigated.add(state.uri.path);
+              return const Scaffold(body: Text('reports-dest'));
+            },
+          ),
+          GoRoute(
+            path: '/workshops/:id',
+            builder: (_, state) {
+              navigated.add(state.uri.path);
+              return const Scaffold(body: Text('workshop-dest'));
+            },
+          ),
+        ],
+      );
 
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+      tester.view.physicalSize = const Size(1440, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: platformBaseOverrides(
+            messages: dashboardTestMessages,
+            extra: [
+              overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+              platformDashboardProvider.overrideWith(
+                (ref, days) async => w2DashboardFixture,
+              ),
+            ],
+          ),
+          child: UiStringsScope(
+            strings: UiStrings.fromRemoteEnglish(dashboardTestMessages),
+            child: MaterialApp.router(
+              theme: platformTheme(),
+              routerConfig: router,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('dash-alert-action-FAILED_DOCUMENTS')),
+      );
+      await tester.pumpAndSettle();
+      expect(navigated, ['/reports/document-types']);
+
+      router.go('/dashboard');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('dash-workshop-leader-ws-1')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('dash-workshop-leader-ws-1')));
+      await tester.pumpAndSettle();
+      expect(navigated, ['/reports/document-types', '/workshops/ws-1']);
+    },
+  );
+
+  testWidgets(
+    'empty, error, and fallback metricCards states work without zero fabrication',
+    (tester) async {
+      // Empty workspace state
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith((ref) async => OverviewSummary.empty),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async => w2DashboardFixture,
+            ),
+          ],
+        ),
+        messages: dashboardTestMessages,
+        child: const DashboardPage(),
+      );
+      expect(find.byKey(const Key('dash-empty-card')), findsOneWidget);
+      expect(find.byKey(const Key('dash-empty-add-workshop')), findsOneWidget);
+
+      // Overview error state
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith(
+              (ref) async => throw StateError('net'),
+            ),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async => w2DashboardFixture,
+            ),
+          ],
+        ),
+        messages: dashboardTestMessages,
+        child: const DashboardPage(),
+      );
+      expect(find.byKey(const Key('dash-error-card')), findsOneWidget);
+
+      // Dashboard insights failure falls back to summary.metricCards (9, 41)
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async => throw StateError('insights down'),
+            ),
+          ],
+        ),
+        messages: dashboardTestMessages,
+        child: const DashboardPage(),
+      );
+      expect(find.byKey(const Key('dash-kpi-ribbon')), findsOneWidget);
+      expect(find.byKey(const Key('dash-insights-error')), findsOneWidget);
+      expect(find.text('9'), findsOneWidget);
+      expect(find.text('41'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'phone stacks modules in exact order and handles RTL and 200% scale',
+    (tester) async {
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
         overrides: platformBaseOverrides(
           messages: dashboardTestMessages,
           extra: [
@@ -348,253 +455,206 @@ void main() {
             ),
           ],
         ),
-        child: UiStringsScope(
-          strings: UiStrings.fromRemoteEnglish(dashboardTestMessages),
-          child: MaterialApp.router(
-            theme: platformTheme(),
-            routerConfig: router,
-          ),
+        messages: dashboardTestMessages,
+        child: const DashboardPage(),
+      );
+
+      expect(find.byKey(const Key('dash-hero-grid-3x2')), findsOneWidget);
+
+      const keys = <String>[
+        'dash-kpi-ribbon',
+        'dash-watchlist-card',
+        'dash-flow-card',
+        'dash-quality-card',
+        'dash-workshops-card',
+        'dash-jobs-card',
+        'dash-config-card',
+        'dash-reports-card',
+        'dash-templates-card',
+        'dash-staff-card',
+        'dash-activity-card',
+      ];
+      var prevTop = -1.0;
+      for (final k in keys) {
+        final top = tester.getTopLeft(find.byKey(Key(k))).dy;
+        expect(
+          top,
+          greaterThan(prevTop),
+          reason: '$k should appear below previous',
+        );
+        prevTop = top;
+      }
+
+      // RTL + 200% scale
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        locale: const Locale('ar'),
+        textScale: 2.0,
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async => w2DashboardFixture,
+            ),
+          ],
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(
-      find.byKey(const Key('dash-alert-action-FAILED_DOCUMENTS')),
-    );
-    await tester.pumpAndSettle();
-    expect(navigated, ['/reports/document-types']);
-
-    router.go('/dashboard');
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(
-      find.byKey(const Key('dash-workshop-leader-ws-1')),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('dash-workshop-leader-ws-1')));
-    await tester.pumpAndSettle();
-    expect(navigated, ['/reports/document-types', '/workshops/ws-1']);
-  });
-
-  testWidgets('empty, error, and fallback metricCards states work without zero fabrication', (
-    tester,
-  ) async {
-    // Empty workspace state
-    await pumpShot(
-      tester,
-      size: const Size(1440, 900),
-      overrides: platformBaseOverrides(
         messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => OverviewSummary.empty),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => w2DashboardFixture,
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
-    expect(find.byKey(const Key('dash-empty-card')), findsOneWidget);
-    expect(find.byKey(const Key('dash-empty-add-workshop')), findsOneWidget);
-
-    // Overview error state
-    await pumpShot(
-      tester,
-      size: const Size(1440, 900),
-      overrides: platformBaseOverrides(
-        messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => throw StateError('net')),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => w2DashboardFixture,
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
-    expect(find.byKey(const Key('dash-error-card')), findsOneWidget);
-
-    // Dashboard insights failure falls back to summary.metricCards (9, 41)
-    await pumpShot(
-      tester,
-      size: const Size(1440, 900),
-      overrides: platformBaseOverrides(
-        messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => throw StateError('insights down'),
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
-    expect(find.byKey(const Key('dash-kpi-ribbon')), findsOneWidget);
-    expect(find.byKey(const Key('dash-insights-error')), findsOneWidget);
-    expect(find.text('9'), findsOneWidget);
-    expect(find.text('41'), findsOneWidget);
-  });
-
-  testWidgets('phone stacks modules in exact order and handles RTL and 200% scale', (
-    tester,
-  ) async {
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      overrides: platformBaseOverrides(
-        messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => w2DashboardFixture,
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
-
-    expect(find.byKey(const Key('dash-hero-grid-3x2')), findsOneWidget);
-
-    const keys = <String>[
-      'dash-kpi-ribbon',
-      'dash-watchlist-card',
-      'dash-flow-card',
-      'dash-quality-card',
-      'dash-workshops-card',
-      'dash-jobs-card',
-      'dash-config-card',
-      'dash-reports-card',
-      'dash-templates-card',
-      'dash-staff-card',
-      'dash-activity-card',
-    ];
-    var prevTop = -1.0;
-    for (final k in keys) {
-      final top = tester.getTopLeft(find.byKey(Key(k))).dy;
-      expect(top, greaterThan(prevTop), reason: '$k should appear below previous');
-      prevTop = top;
-    }
-
-    // RTL + 200% scale
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      locale: const Locale('ar'),
-      textScale: 2.0,
-      overrides: platformBaseOverrides(
-        messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => w2DashboardFixture,
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
-    expect(tester.takeException(), isNull);
-  });
+        child: const DashboardPage(),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test('dashboard sections use no PtPalette.info (green-only palette)', () {
-    final sections = File(
-      'lib/src/features/dashboard/dashboard_sections.dart',
-    ).readAsStringSync();
-    final page = File(
-      'lib/src/features/dashboard/dashboard_page.dart',
-    ).readAsStringSync();
+    final sections = File('lib/src/features/dashboard/dashboard_sections.dart')
+        .readAsStringSync();
+    final page = File('lib/src/features/dashboard/dashboard_page.dart')
+        .readAsStringSync();
     expect(sections.contains('PtPalette.info'), isFalse);
     expect(page.contains('PtPalette.info'), isFalse);
   });
 
-  testWidgets('jobs stacked bar sums to total and omits Other when byStatus is complete', (
-    tester,
-  ) async {
-    final completeDashboard = PlatformDashboard.fromJson(<String, dynamic>{
-      ...w2DashboardFixtureJson(),
-      'jobs': <String, dynamic>{
-        'total': 145,
-        'active': 41,
-        'pendingReview': 7,
-        'published': 97,
-        'publishedInRange': 68,
-        'byStatus': <String, dynamic>{
-          'PUBLISHED': 97,
-          'IN_PROGRESS': 26,
-          'PENDING_REVIEW': 7,
-          'CREATED': 15,
+  testWidgets(
+    'jobs stacked bar sums to total and omits Other when byStatus is complete',
+    (tester) async {
+      final completeDashboard = PlatformDashboard.fromJson(<String, dynamic>{
+        ...w2DashboardFixtureJson(),
+        'jobs': <String, dynamic>{
+          'total': 145,
+          'active': 41,
+          'pendingReview': 7,
+          'published': 97,
+          'publishedInRange': 68,
+          'byStatus': <String, dynamic>{
+            'PUBLISHED': 97,
+            'IN_PROGRESS': 26,
+            'PENDING_REVIEW': 7,
+            'CREATED': 15,
+          },
         },
-      },
-    });
+      });
 
-    await pumpShot(
-      tester,
-      size: const Size(1440, 900),
-      overrides: platformBaseOverrides(
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async => completeDashboard,
+            ),
+          ],
+        ),
         messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => completeDashboard,
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
+        child: const DashboardPage(),
+      );
 
-    final bar = find.byKey(const Key('dash-jobs-stacked-bar'));
-    final segments = tester
-        .widgetList<Expanded>(
-          find.descendant(of: bar, matching: find.byType(Expanded)),
-        )
-        .toList();
-    final flexSum = segments.fold<int>(0, (acc, e) => acc + e.flex);
-    expect(flexSum, 145);
-    expect(find.byKey(const Key('dash-jobs-segment-OTHER')), findsNothing);
-    expect(find.byKey(const Key('dash-jobs-row-OTHER')), findsNothing);
-    expect(find.byKey(const Key('dash-jobs-row-CREATED')), findsOneWidget);
+      final bar = find.byKey(const Key('dash-jobs-stacked-bar'));
+      final segments = tester
+          .widgetList<Expanded>(
+            find.descendant(of: bar, matching: find.byType(Expanded)),
+          )
+          .toList();
+      final flexSum = segments.fold<int>(0, (acc, e) => acc + e.flex);
+      expect(flexSum, 145);
+      expect(find.byKey(const Key('dash-jobs-segment-OTHER')), findsNothing);
+      expect(find.byKey(const Key('dash-jobs-row-OTHER')), findsNothing);
+      expect(find.byKey(const Key('dash-jobs-row-CREATED')), findsOneWidget);
 
-    // Incomplete byStatus adds Other segment so stacked bar still sums to 145.
-    await pumpShot(
-      tester,
-      size: const Size(1440, 900),
-      overrides: platformBaseOverrides(
+      // Incomplete byStatus adds Other segment so stacked bar still sums to 145.
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async => w2DashboardFixture,
+            ),
+          ],
+        ),
         messages: dashboardTestMessages,
-        extra: [
-          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
-          platformDashboardProvider.overrideWith(
-            (ref, days) async => w2DashboardFixture,
-          ),
-        ],
-      ),
-      messages: dashboardTestMessages,
-      child: const DashboardPage(),
-    );
+        child: const DashboardPage(),
+      );
 
-    final incompleteSegments = tester
-        .widgetList<Expanded>(
-          find.descendant(of: bar, matching: find.byType(Expanded)),
-        )
-        .toList();
-    final incompleteFlexSum = incompleteSegments.fold<int>(
-      0,
-      (acc, e) => acc + e.flex,
-    );
-    expect(incompleteFlexSum, 145);
-    expect(find.byKey(const Key('dash-jobs-segment-OTHER')), findsOneWidget);
-    expect(find.byKey(const Key('dash-jobs-row-OTHER')), findsOneWidget);
-  });
+      final incompleteSegments = tester
+          .widgetList<Expanded>(
+            find.descendant(of: bar, matching: find.byType(Expanded)),
+          )
+          .toList();
+      final incompleteFlexSum = incompleteSegments.fold<int>(
+        0,
+        (acc, e) => acc + e.flex,
+      );
+      expect(incompleteFlexSum, 145);
+      expect(find.byKey(const Key('dash-jobs-segment-OTHER')), findsOneWidget);
+      expect(find.byKey(const Key('dash-jobs-row-OTHER')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'KPI ribbon counters are live regions and announce range changes',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      final sevenDayDashboard = PlatformDashboard.fromJson(<String, dynamic>{
+        ...w2DashboardFixtureJson(),
+        'workshops': <String, dynamic>{
+          ...w2DashboardFixtureJson()['workshops'] as Map<String, dynamic>,
+          'active': 10,
+        },
+      });
+
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        overrides: platformBaseOverrides(
+          messages: dashboardTestMessages,
+          extra: [
+            overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+            platformDashboardProvider.overrideWith(
+              (ref, days) async =>
+                  days == 7 ? sevenDayDashboard : w2DashboardFixture,
+            ),
+          ],
+        ),
+        messages: dashboardTestMessages,
+        child: const DashboardPage(),
+      );
+      final probe = LiveRegionProbe(tester)..start();
+
+      for (final label in <String>[
+        'Active workshops: 9',
+        'Active jobs: 41',
+        'Pending reviews: 7',
+        'Published reports: 97',
+        'Languages live: 4',
+        'Checklist issues: 2',
+      ]) {
+        expectLiveRegion(tester, find.bySemanticsLabel(label), label);
+      }
+
+      await tester.tap(find.text('7D'));
+      await tester.pumpAndSettle();
+
+      // Only the workshops KPI moved, so exactly one announcement.
+      expect(probe.take(), <String>['Active workshops: 10']);
+      handle.dispose();
+    },
+  );
 }
 
 Map<String, dynamic> w2DashboardFixtureJson() => <String, dynamic>{
   'days': 14,
   'generatedAt': '2026-12-01T06:00:00Z',
-  'today': <String, dynamic>{'date': '2026-12-09', 'created': 9, 'published': 7},
+  'today': <String, dynamic>{
+    'date': '2026-12-09',
+    'created': 9,
+    'published': 7,
+  },
   'previousCreated': 64,
   'previousPublished': 58,
   'trend': w2DashboardFixture.trend
@@ -624,7 +684,9 @@ Map<String, dynamic> w2DashboardFixtureJson() => <String, dynamic>{
     'disabled': w2DashboardFixture.workshops.disabled,
     'createdInRange': w2DashboardFixture.workshops.createdInRange,
     'top': w2DashboardFixture.workshops.top
-        .map((w) => <String, dynamic>{'id': w.id, 'name': w.name, 'jobs': w.jobs})
+        .map(
+          (w) => <String, dynamic>{'id': w.id, 'name': w.name, 'jobs': w.jobs},
+        )
         .toList(),
   },
   'staff': <String, dynamic>{

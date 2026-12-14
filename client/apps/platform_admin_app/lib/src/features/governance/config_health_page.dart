@@ -12,17 +12,16 @@ import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_health_labels.dart';
 
 /// Owning route for a health check entity type, or `null` when unknown.
-String? healthEntityRoute(String entityType) => switch (entityType
-    .trim()
-    .toUpperCase()) {
-  'ITEM' => '/checklist/items',
-  'OPTION_SET' => '/checklist/option-sets',
-  'TEMPLATE' => '/checklist/templates',
-  'LANGUAGE' => '/profile/languages',
-  'DOCUMENT_TYPE' => '/reports/document-types',
-  'CATEGORY' => '/checklist/categories',
-  _ => null,
-};
+String? healthEntityRoute(String entityType) =>
+    switch (entityType.trim().toUpperCase()) {
+      'ITEM' => '/checklist/items',
+      'OPTION_SET' => '/checklist/option-sets',
+      'TEMPLATE' => '/checklist/templates',
+      'LANGUAGE' => '/profile/languages',
+      'DOCUMENT_TYPE' => '/reports/document-types',
+      'CATEGORY' => '/checklist/categories',
+      _ => null,
+    };
 
 /// Config health workspace at `/checklist/health`.
 class ConfigHealthPage extends ConsumerStatefulWidget {
@@ -181,20 +180,27 @@ class _ConfigHealthPageState extends ConsumerState<ConfigHealthPage> {
 
     final groups = _groupBySeverity(filtered);
 
+    final bannerMessage = health.healthy
+        ? strings(PlatformAdminKeys.checklistHealthAllHealthyTitle)
+        : strings(
+            issueCount == 1
+                ? PlatformAdminKeys.checklistHealthIssuesOne
+                : PlatformAdminKeys.checklistHealthIssuesMany,
+            {'count': '$issueCount'},
+          );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PtBanner(
-          key: const Key('config-health-banner'),
-          tone: health.healthy ? PtTone.success : PtTone.warning,
-          message: health.healthy
-              ? strings(PlatformAdminKeys.checklistHealthAllHealthyTitle)
-              : strings(
-                  issueCount == 1
-                      ? PlatformAdminKeys.checklistHealthIssuesOne
-                      : PlatformAdminKeys.checklistHealthIssuesMany,
-                  {'count': '$issueCount'},
-                ),
+        PtLiveCounter(
+          key: const Key('config-health-issue-count'),
+          label: bannerMessage,
+          value: '',
+          child: PtBanner(
+            key: const Key('config-health-banner'),
+            tone: health.healthy ? PtTone.success : PtTone.warning,
+            message: bannerMessage,
+          ),
         ),
         const SizedBox(height: 16),
         if (health.healthy && issueCount == 0)
@@ -282,7 +288,8 @@ class _ConfigHealthPageState extends ConsumerState<ConfigHealthPage> {
           ],
           for (final entry in groups.entries) ...[
             PtSectionHeader(
-              title: '${healthSeverityLabel(ref, entry.key)} · ${entry.value.length}',
+              title:
+                  '${healthSeverityLabel(ref, entry.key)} · ${entry.value.length}',
             ),
             const SizedBox(height: 8),
             for (final check in entry.value) ...[
@@ -369,8 +376,7 @@ class _ConfigHealthPageState extends ConsumerState<ConfigHealthPage> {
                   textDirection: TextDirection.ltr,
                   child: PtPill(label: refCode, showDot: false),
                 ),
-              if (remaining > 0)
-                PtPill(label: '+$remaining', showDot: false),
+              if (remaining > 0) PtPill(label: '+$remaining', showDot: false),
             ],
           ),
           if (route != null) ...[

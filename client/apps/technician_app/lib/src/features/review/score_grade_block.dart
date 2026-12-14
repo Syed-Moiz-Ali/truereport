@@ -86,11 +86,15 @@ class ScoreItemsLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    return Text(
-      label,
-      style: type.meta
-          .copyWith(color: TorquePalette.ink, fontWeight: FontWeight.w600)
-          .tabular(),
+    return TorqueLiveCounter(
+      label: label,
+      value: '',
+      child: Text(
+        label,
+        style: type.meta
+            .copyWith(color: TorquePalette.ink, fontWeight: FontWeight.w600)
+            .tabular(),
+      ),
     );
   }
 }

@@ -67,8 +67,9 @@ What the machine can prove before the humans confirm:
 | Markup/signature touch targets ≥ 48 px | **PASS** |
 | Reveal-password toggle named | **FIXED (FULLTEST.4)** — real semantics label with button role and tap action on `TorqueIconButton` and the shared auth form; pinned by `signin_semantics_test.dart` |
 | Sign-in field naming | **FIXED (FULLTEST.4)** — caption first, then hint/value/error; visible caption excluded from semantics so it is announced once; pinned in EN + AR |
-| Counters as live regions | **OPEN** — only 2 live regions exist in the whole client (`add_language_dialog.dart:195`, `job_widgets.dart:63`); bay/sync/summary counters are still not announced on change |
+| Counters as live regions | **AUTOMATED HALF DONE (F5a)** — counters are live regions with widget tests (`A11Y.md` §Live-region counters); a human must still confirm the announcements with NVDA/VoiceOver |
 | Icon buttons with a semantics wrapper | 140 `IconButton(` sites vs 71 explicit `Semantics(` wrappers overall (not all are icon buttons) — humans confirm the unnamed ones |
 
-The OPEN counter row is exactly what sessions 1 and 2 above should confirm
-and record (the other two were fixed in FULLTEST.4).
+The counter row is automated in F5a; sessions 1 and 2 above should still
+confirm the announcements with a real screen reader and record the result
+(the other two were fixed in FULLTEST.4).

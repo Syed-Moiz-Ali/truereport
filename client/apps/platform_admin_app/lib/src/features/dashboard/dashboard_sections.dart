@@ -20,8 +20,9 @@ String formatBytesCompact(int bytes) {
     value /= 1024;
     idx++;
   }
-  final formatted =
-      idx == 0 ? value.toInt().toString() : value.toStringAsFixed(1);
+  final formatted = idx == 0
+      ? value.toInt().toString()
+      : value.toStringAsFixed(1);
   return '$formatted ${units[idx]}';
 }
 
@@ -256,9 +257,13 @@ class _HeroTile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        Text(
-          item.value,
-          style: type.heroStat.copyWith(color: PtPalette.onAccent),
+        PtLiveCounter(
+          label: item.label,
+          value: item.value,
+          child: Text(
+            item.value,
+            style: type.heroStat.copyWith(color: PtPalette.onAccent),
+          ),
         ),
         if (item.subline != null && item.subline!.isNotEmpty) ...[
           const SizedBox(height: 4),
@@ -330,8 +335,11 @@ class DashboardWatchlistCard extends StatelessWidget {
           severityColor: color,
           title: title.isEmpty ? humanizePlatformCode(alert.code) : title,
           body: _resolveAlertKey(strings, alert.bodyKey, alert.args),
-          actionLabel:
-              _resolveAlertKey(strings, alert.actionLabelKey, alert.args),
+          actionLabel: _resolveAlertKey(
+            strings,
+            alert.actionLabelKey,
+            alert.args,
+          ),
           actionKey: Key('dash-alert-action-${alert.code}'),
           route: alert.actionRoute.trim(),
         ),
@@ -367,15 +375,8 @@ class DashboardWatchlistCard extends StatelessWidget {
         children: [
           for (var i = 0; i < visible.length; i++) ...[
             if (i > 0)
-              const Divider(
-                height: 20,
-                thickness: 1,
-                color: PtPalette.border,
-              ),
-            _FlatWatchlistRow(
-              entry: visible[i],
-              onNavigate: onNavigate,
-            ),
+              const Divider(height: 20, thickness: 1, color: PtPalette.border),
+            _FlatWatchlistRow(entry: visible[i], onNavigate: onNavigate),
           ],
         ],
       ),
@@ -501,8 +502,8 @@ class DashboardFlowCard extends StatelessWidget {
     String deltaLabel(int delta) => delta >= 0 ? '+$delta' : '$delta';
 
     final turnaround = dashboard.turnaround;
-    final turnaroundValue = turnaround.sampleSize == 0 ||
-            turnaround.averageMinutes == null
+    final turnaroundValue =
+        turnaround.sampleSize == 0 || turnaround.averageMinutes == null
         ? strings(PlatformAdminKeys.dashNoData)
         : formatTurnaroundDuration(turnaround.averageMinutes!);
     final turnaroundSub = turnaround.sampleSize == 0
@@ -563,9 +564,21 @@ class DashboardFlowCard extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Divider(height: 1, thickness: 1, color: PtPalette.border),
-                        Divider(height: 1, thickness: 1, color: PtPalette.border),
-                        Divider(height: 1, thickness: 1, color: PtPalette.border),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: PtPalette.border,
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: PtPalette.border,
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: PtPalette.border,
+                        ),
                       ],
                     ),
                   ),
@@ -733,19 +746,13 @@ class DashboardQualityCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text(
-                strings(PlatformAdminKeys.dashAvgScore),
-                style: type.micro,
-              ),
+              Text(strings(PlatformAdminKeys.dashAvgScore), style: type.micro),
             ],
           ),
           const SizedBox(width: 16),
           Expanded(
             child: quality.grades.isEmpty
-                ? Text(
-                    strings(PlatformAdminKeys.dashNoData),
-                    style: type.meta,
-                  )
+                ? Text(strings(PlatformAdminKeys.dashNoData), style: type.meta)
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     mainAxisSize: MainAxisSize.min,
@@ -938,7 +945,10 @@ class DashboardStaffCard extends StatelessWidget {
     final type = context.ptType;
     return PtSurface(
       key: const Key('dash-staff-card'),
-      header: Text(strings(PlatformAdminKeys.dashStaff), style: type.panelTitle),
+      header: Text(
+        strings(PlatformAdminKeys.dashStaff),
+        style: type.panelTitle,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -1072,10 +1082,7 @@ class DashboardJobsCard extends StatelessWidget {
             Row(
               key: Key('dash-jobs-row-${rows[i].code}'),
               children: [
-                PtPill(
-                  label: rows[i].label,
-                  tone: rows[i].tone,
-                ),
+                PtPill(label: rows[i].label, tone: rows[i].tone),
                 const Spacer(),
                 Text('${rows[i].count}', style: type.number),
                 const SizedBox(width: 12),
@@ -1438,10 +1445,7 @@ class _ActivityRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          formatRelativeWords(strings, entry.occurredAt),
-          style: type.micro,
-        ),
+        Text(formatRelativeWords(strings, entry.occurredAt), style: type.micro),
       ],
     );
 
@@ -1509,7 +1513,9 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             shape: BoxShape.circle,
-            border: borderColor == null ? null : Border.all(color: borderColor!),
+            border: borderColor == null
+                ? null
+                : Border.all(color: borderColor!),
           ),
         ),
         const SizedBox(width: 6),

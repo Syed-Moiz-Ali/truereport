@@ -254,6 +254,41 @@ class TorqueStatusChip extends StatelessWidget {
   }
 }
 
+/// Polite live region for a changing counter.
+///
+/// Wraps the widget that renders the number so assistive technology hears
+/// exactly one announcement (`<label>: <value>`) when it changes. The visible
+/// child is excluded from semantics so the label and the value are not
+/// announced a second time.
+class TorqueLiveCounter extends StatelessWidget {
+  const TorqueLiveCounter({
+    required this.label,
+    required this.value,
+    required this.child,
+    super.key,
+  });
+
+  /// Localized counter label (never hardcoded English).
+  final String label;
+
+  /// The same value the child renders; an empty value means the label
+  /// already carries the full message.
+  final String value;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: value.isEmpty ? label : '$label: $value',
+      excludeSemantics: true,
+      child: child,
+    );
+  }
+}
+
 /// KPI stat: uppercase micro label over a 20px tabular value (DESIGN
 /// type-usage rules). Used by the bay shift ribbon.
 class TorqueStat extends StatelessWidget {

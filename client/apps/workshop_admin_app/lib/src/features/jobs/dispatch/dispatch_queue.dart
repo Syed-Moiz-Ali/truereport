@@ -209,10 +209,7 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _QueueHeader(
-                    counts: counts,
-                    onCreate: actions.openCreate,
-                  ),
+                  _QueueHeader(counts: counts, onCreate: actions.openCreate),
                   const SizedBox(height: 16),
                   _QueueControls(
                     searchController: _search,
@@ -260,8 +257,9 @@ class _DispatchQueuePageState extends ConsumerState<DispatchQueuePage> {
                                 ? t(WorkshopAdminKeys.jobsClearFilters)
                                 : t(WorkshopAdminKeys.jobsCreateCta),
                             icon: filtered ? null : Icons.add,
-                            onPressed:
-                                filtered ? _clearAllFilters : actions.openCreate,
+                            onPressed: filtered
+                                ? _clearAllFilters
+                                : actions.openCreate,
                           ),
                         );
                       }
@@ -347,9 +345,14 @@ class _QueueHeader extends StatelessWidget {
                 style: type.pageFor(width).copyWith(color: WsPalette.ink),
               ),
               const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: type.meta.copyWith(color: WsPalette.muted),
+              WsLiveCounter(
+                key: const Key('jobs-count-summary'),
+                label: subtitle,
+                value: '',
+                child: Text(
+                  subtitle,
+                  style: type.meta.copyWith(color: WsPalette.muted),
+                ),
               ),
             ],
           ),
@@ -524,14 +527,22 @@ class _QueueSearchField extends StatelessWidget {
           hintStyle: type.body.copyWith(color: WsPalette.muted),
           filled: true,
           fillColor: WsPalette.card,
-          prefixIcon: const Icon(Icons.search, size: 20, color: WsPalette.muted),
+          prefixIcon: const Icon(
+            Icons.search,
+            size: 20,
+            color: WsPalette.muted,
+          ),
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
                   key: const Key('jobs-search-clear'),
                   onPressed: onClear,
                   tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
-                  icon: const Icon(Icons.close, size: 18, color: WsPalette.muted),
+                  icon: const Icon(
+                    Icons.close,
+                    size: 18,
+                    color: WsPalette.muted,
+                  ),
                 ),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 14,
@@ -567,10 +578,11 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = selected ? WsPalette.accent : WsPalette.canvas;
     final fg = selected ? WsPalette.onAccent : WsPalette.ink;
-    return Semantics(
+    return WsLiveCounter(
       button: true,
       selected: selected,
       label: label,
+      value: '',
       child: Material(
         color: bg,
         borderRadius: BorderRadius.circular(WsShape.pill),
@@ -644,10 +656,7 @@ class _JobQueueRow extends StatelessWidget {
         : t(WorkshopAdminKeys.unassigned);
     final meta = wsMetaLine([job.customerName, technician, updatedAgo]);
 
-    final statusPill = WsPill(
-      label: statusInfo.label,
-      tone: statusInfo.tone,
-    );
+    final statusPill = WsPill(label: statusInfo.label, tone: statusInfo.tone);
 
     return WsRowTile(
       key: Key('job-${job.id}'),
@@ -676,10 +685,7 @@ class _JobQueueRow extends StatelessWidget {
             overflow: TextOverflow.visible,
             style: type.cardTitle.copyWith(color: WsPalette.ink),
           ),
-          Text(
-            ' · ',
-            style: type.cardTitle.copyWith(color: WsPalette.muted),
-          ),
+          Text(' · ', style: type.cardTitle.copyWith(color: WsPalette.muted)),
           Expanded(
             child: Text(
               vehicle,
@@ -741,10 +747,7 @@ class _QueuePager extends StatelessWidget {
     final range = t(WorkshopAdminKeys.jobsPageRange)
         .replaceAll('{start}', wsCompactNumber(start, locale: locale))
         .replaceAll('{end}', wsCompactNumber(end, locale: locale))
-        .replaceAll(
-          '{total}',
-          wsCompactNumber(page.total, locale: locale),
-        );
+        .replaceAll('{total}', wsCompactNumber(page.total, locale: locale));
 
     return Row(
       children: [
@@ -869,7 +872,8 @@ class _QueueSkeleton extends StatelessWidget {
 ) {
   final record = referenceRecordFor(statuses, code);
   if (record != null) {
-    final label = referenceLabelFor(record, strings: t) ??
+    final label =
+        referenceLabelFor(record, strings: t) ??
         humanizeReferenceCode(record.code);
     return (label: label, tone: wsToneFromString(record.tone));
   }

@@ -208,9 +208,13 @@ class BayShiftHeader extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 Expanded(
-                                  child: TorqueStat(
+                                  child: TorqueLiveCounter(
                                     label: jobsLabel,
                                     value: '$jobsCount',
+                                    child: TorqueStat(
+                                      label: jobsLabel,
+                                      value: '$jobsCount',
+                                    ),
                                   ),
                                 ),
                                 const VerticalDivider(
@@ -219,9 +223,13 @@ class BayShiftHeader extends StatelessWidget {
                                   color: TorquePalette.border,
                                 ),
                                 Expanded(
-                                  child: TorqueStat(
+                                  child: TorqueLiveCounter(
                                     label: doneLabel,
                                     value: '$doneCount',
+                                    child: TorqueStat(
+                                      label: doneLabel,
+                                      value: '$doneCount',
+                                    ),
                                   ),
                                 ),
                                 const VerticalDivider(
@@ -230,9 +238,13 @@ class BayShiftHeader extends StatelessWidget {
                                   color: TorquePalette.border,
                                 ),
                                 Expanded(
-                                  child: TorqueStat(
+                                  child: TorqueLiveCounter(
                                     label: leftLabel,
                                     value: '$leftCount',
+                                    child: TorqueStat(
+                                      label: leftLabel,
+                                      value: '$leftCount',
+                                    ),
                                   ),
                                 ),
                                 const VerticalDivider(
@@ -241,9 +253,13 @@ class BayShiftHeader extends StatelessWidget {
                                   color: TorquePalette.border,
                                 ),
                                 Expanded(
-                                  child: TorqueStat(
+                                  child: TorqueLiveCounter(
                                     label: overdueLabel,
                                     value: '$overdueCount',
+                                    child: TorqueStat(
+                                      label: overdueLabel,
+                                      value: '$overdueCount',
+                                    ),
                                   ),
                                 ),
                               ],

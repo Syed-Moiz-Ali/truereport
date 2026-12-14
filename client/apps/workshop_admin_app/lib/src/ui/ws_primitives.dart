@@ -83,10 +83,7 @@ class WsSurface extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (header != null) Expanded(child: header!),
-              if (trailing != null) ...[
-                const SizedBox(width: 12),
-                trailing!,
-              ],
+              if (trailing != null) ...[const SizedBox(width: 12), trailing!],
             ],
           ),
           const SizedBox(height: 16),
@@ -107,6 +104,51 @@ class WsSurface extends StatelessWidget {
               ),
             )
           : inner,
+    );
+  }
+}
+
+/// Polite live region for a changing counter.
+///
+/// Wraps the widget that renders the number so assistive technology hears
+/// exactly one announcement (`<label>: <value>`) when it changes. The visible
+/// child is excluded from semantics so the label and the value are not
+/// announced a second time.
+class WsLiveCounter extends StatelessWidget {
+  const WsLiveCounter({
+    required this.label,
+    required this.value,
+    required this.child,
+    this.button,
+    this.selected,
+    super.key,
+  });
+
+  /// Localized counter label (never hardcoded English).
+  final String label;
+
+  /// The same value the child renders; an empty value means the label
+  /// already carries the full message.
+  final String value;
+
+  /// Keeps an interactive counter (a filter chip) a button in the tree.
+  final bool? button;
+
+  /// Selected state of that button, when it is one.
+  final bool? selected;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      button: button,
+      selected: selected,
+      label: value.isEmpty ? label : '$label: $value',
+      excludeSemantics: true,
+      child: child,
     );
   }
 }
@@ -674,9 +716,7 @@ class WsField extends StatelessWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(WsShape.field),
                 borderSide: BorderSide(
-                  color: errorText != null
-                      ? WsPalette.danger
-                      : WsPalette.focus,
+                  color: errorText != null ? WsPalette.danger : WsPalette.focus,
                   width: 2,
                 ),
               ),
@@ -685,16 +725,10 @@ class WsField extends StatelessWidget {
         ),
         if (errorText != null && errorText!.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            errorText!,
-            style: type.meta.copyWith(color: WsPalette.danger),
-          ),
+          Text(errorText!, style: type.meta.copyWith(color: WsPalette.danger)),
         ] else if (helperText != null && helperText!.isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text(
-            helperText!,
-            style: type.meta.copyWith(color: WsPalette.muted),
-          ),
+          Text(helperText!, style: type.meta.copyWith(color: WsPalette.muted)),
         ],
       ],
     );
@@ -766,8 +800,7 @@ class WsSegmented<T> extends StatelessWidget {
                           ? WsPalette.card
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(WsShape.pill),
-                      boxShadow:
-                          option.value == value ? WsPalette.lift1 : null,
+                      boxShadow: option.value == value ? WsPalette.lift1 : null,
                     ),
                     child: Text(
                       option.label,

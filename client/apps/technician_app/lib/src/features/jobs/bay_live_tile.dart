@@ -119,7 +119,11 @@ class BayLiveTile extends StatelessWidget {
           ),
         ),
         const SizedBox(width: TorqueTokens.s12),
-        Text(data.progressText, style: type.meta.tabular()),
+        TorqueLiveCounter(
+          label: data.progressText,
+          value: '',
+          child: Text(data.progressText, style: type.meta.tabular()),
+        ),
       ],
     );
   }

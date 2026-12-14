@@ -13,6 +13,7 @@ import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
+import '../support/live_region_probe.dart';
 import '../support/overrides.dart';
 import '../support/shot.dart';
 
@@ -274,6 +275,7 @@ List<Override> w7aOverrides({
   Map<String, LanguageReadiness>? readinessMap,
   List<AppCoverageRow>? appCoverage,
   List<LanguageCatalogEntry>? catalog,
+  Override? readinessOverride,
 }) {
   final effectiveApi = api ?? RecordingLanguagesApi();
   final effectiveReadiness = readinessMap ?? w7aReadinessFixture;
@@ -290,10 +292,11 @@ List<Override> w7aOverrides({
       translationCoverageProvider.overrideWith(
         (ref) async => fixtureTranslationCoverage,
       ),
-      readinessProvider.overrideWith((ref, code) async {
-        return effectiveReadiness[code] ??
-            LanguageReadiness.fromJson(<String, dynamic>{'language': code});
-      }),
+      readinessOverride ??
+          readinessProvider.overrideWith((ref, code) async {
+            return effectiveReadiness[code] ??
+                LanguageReadiness.fromJson(<String, dynamic>{'language': code});
+          }),
       appCoverageProvider.overrideWith(
         (ref, code) async => appCoverage ?? w7aAppCoverageFixture,
       ),
@@ -766,4 +769,104 @@ void main() {
       expect((trailing as SizedBox).width, 12);
     },
   );
+
+  testWidgets('coverage summary counters are live regions and announce once', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final readinessState = _mutableState<Map<String, LanguageReadiness>>(
+      w7aReadinessFixture,
+    );
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      messages: w7aTestMessages,
+      overrides: w7aOverrides(
+        readinessOverride: readinessProvider.overrideWith(
+          (ref, code) async =>
+              ref.watch(readinessState)[code] ??
+              LanguageReadiness.fromJson(<String, dynamic>{'language': code}),
+        ),
+      ),
+      child: const LanguagesPage(),
+    );
+    final probe = LiveRegionProbe(tester)..start();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LanguagesPage)),
+    );
+
+    final overall = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('^Overall readiness: ')),
+    );
+    expect(
+      overall.getSemanticsData().flagsCollection.isLiveRegion,
+      isTrue,
+      reason: 'overall readiness must be a live region',
+    );
+    expect(overall.label, 'Overall readiness: 98%');
+
+    container.read(readinessState.notifier).set(<String, LanguageReadiness>{
+      ...w7aReadinessFixture,
+      'ar': LanguageReadiness.fromJson(const <String, dynamic>{
+        'language': 'ar',
+        'status': 'LIVE',
+        'nativeName': 'العربية',
+        'direction': 'RTL',
+        'isDefault': false,
+        'readinessPercent': 100,
+        'uiMessages': <String, dynamic>{
+          'total': 420,
+          'approved': 408,
+          'missing': 12,
+          'changed': 0,
+        },
+        'content': <String, dynamic>{
+          'items': <String, dynamic>{'total': 120, 'approved': 115},
+          'categories': <String, dynamic>{'total': 18, 'approved': 18},
+        },
+        'blockers': <Map<String, dynamic>>[
+          {
+            'code': 'UI_MISSING',
+            'tab': 'ui',
+            'count': 12,
+            'message': '12 UI messages missing',
+          },
+          {
+            'code': 'ITEM_MISSING',
+            'tab': 'items',
+            'count': 5,
+            'message': '5 checklist items untranslated',
+          },
+          {
+            'code': 'REVIEW_PENDING',
+            'tab': 'review',
+            'count': 2,
+            'message': '2 items awaiting approval',
+          },
+        ],
+      }),
+    });
+    await tester.pumpAndSettle();
+
+    final announced = probe.take();
+    expect(
+      announced.where((label) => label.startsWith('Overall readiness:')),
+      <String>['Overall readiness: 100%'],
+    );
+    handle.dispose();
+  });
 }
+
+class _Mutable<T> extends Notifier<T> {
+  _Mutable(this._initial);
+
+  final T _initial;
+
+  @override
+  T build() => _initial;
+
+  void set(T value) => state = value;
+}
+
+NotifierProvider<_Mutable<T>, T> _mutableState<T>(T initial) =>
+    NotifierProvider<_Mutable<T>, T>(() => _Mutable<T>(initial));

@@ -27,18 +27,18 @@ class SyncStatusStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final highScale = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    Widget stat({required String label, required int count}) =>
+        TorqueLiveCounter(
+          label: label,
+          value: '$count',
+          child: TorqueStat(label: label, value: '$count'),
+        );
     final stats = <Widget>[
-      TorqueStat(
-        label: t(TechnicianKeys.technicianSyncStateQueued),
-        value: '$queued',
-      ),
-      TorqueStat(
-        label: t(TechnicianKeys.technicianSyncStateFailed),
-        value: '$failed',
-      ),
-      TorqueStat(
+      stat(label: t(TechnicianKeys.technicianSyncStateQueued), count: queued),
+      stat(label: t(TechnicianKeys.technicianSyncStateFailed), count: failed),
+      stat(
         label: t(TechnicianKeys.technicianSyncConflictsLabel),
-        value: '$conflicts',
+        count: conflicts,
       ),
     ];
     return TorqueSurface(

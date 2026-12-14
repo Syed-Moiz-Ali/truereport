@@ -15,6 +15,7 @@ import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
+import '../support/live_region_probe.dart';
 import '../support/overrides.dart';
 import '../support/shot.dart';
 
@@ -721,5 +722,27 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byType(PtFloatingAction), findsOneWidget);
+  });
+
+  testWidgets('audit total is a live region and announces once when filtered', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pumpAudit(tester);
+    final probe = LiveRegionProbe(tester)..start();
+
+    expectLiveRegion(
+      tester,
+      find.byKey(const Key('audit-total-events')),
+      '3 events',
+    );
+
+    await tester.enterText(find.byKey(const Key('audit-search')), 'WORKSHOP');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+
+    // Two of the three events are workshop events.
+    expect(probe.take(), <String>['2 events']);
+    handle.dispose();
   });
 }

@@ -459,13 +459,17 @@ class _SummaryStatTile extends StatelessWidget {
       children: [
         Text(label, style: type.meta),
         const SizedBox(height: 6),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(
-            value,
-            style: type.section.copyWith(
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+        PtLiveCounter(
+          label: label,
+          value: value,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              value,
+              style: type.section.copyWith(
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
@@ -753,7 +757,10 @@ class _LanguageCard extends ConsumerWidget {
             const SizedBox(height: 8),
             const PtSkeleton(height: 18),
           ] else if (readiness != null) ...[
-            _ReadinessMeterBlock(readiness: readiness),
+            _ReadinessMeterBlock(
+              readiness: readiness,
+              label: language.nativeName,
+            ),
             const SizedBox(height: 14),
             _CoverageMetricRow(
               label: strings(PlatformAdminKeys.pageLanguagesCardInterfaceText),
@@ -1023,9 +1030,10 @@ class _LanguageCard extends ConsumerWidget {
 }
 
 class _ReadinessMeterBlock extends StatelessWidget {
-  const _ReadinessMeterBlock({required this.readiness});
+  const _ReadinessMeterBlock({required this.readiness, required this.label});
 
   final LanguageReadiness readiness;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -1040,12 +1048,16 @@ class _ReadinessMeterBlock extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(
-                '$pct%',
-                style: type.hero.copyWith(
-                  color: pct >= 100 ? PtPalette.accent : PtPalette.ink,
+            PtLiveCounter(
+              label: label,
+              value: '$pct%',
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  '$pct%',
+                  style: type.hero.copyWith(
+                    color: pct >= 100 ? PtPalette.accent : PtPalette.ink,
+                  ),
                 ),
               ),
             ),
@@ -1085,6 +1097,15 @@ class _CoverageMetricRow extends StatelessWidget {
     final counts = total > 0 ? '$approved / $total' : '$approved';
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
 
+    final counter = PtLiveCounter(
+      label: label,
+      value: counts,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Text(counts, style: type.number),
+      ),
+    );
+
     if (largeText) {
       return SizedBox(
         width: double.infinity,
@@ -1095,10 +1116,7 @@ class _CoverageMetricRow extends StatelessWidget {
           runSpacing: 4,
           children: [
             Text(label, style: type.meta),
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Text(counts, style: type.number),
-            ),
+            counter,
           ],
         ),
       );
@@ -1108,10 +1126,7 @@ class _CoverageMetricRow extends StatelessWidget {
       children: [
         Expanded(child: Text(label, style: type.meta)),
         const SizedBox(width: 12),
-        Directionality(
-          textDirection: TextDirection.ltr,
-          child: Text(counts, style: type.number),
-        ),
+        counter,
       ],
     );
   }

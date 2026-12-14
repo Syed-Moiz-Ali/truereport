@@ -120,15 +120,19 @@ class ShellSyncStatusStrip extends StatelessWidget {
                     Icon(icon, size: 16, color: fg),
                     const SizedBox(width: TorqueTokens.s8),
                     Flexible(
-                      child: Text(
-                        label,
-                        style: type.meta.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w600,
+                      child: TorqueLiveCounter(
+                        label: label,
+                        value: '',
+                        child: Text(
+                          label,
+                          style: type.meta.copyWith(
+                            color: fg,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -171,7 +175,11 @@ class ShellSyncStatusPill extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(horizontal: TorqueTokens.s12),
             alignment: Alignment.center,
-            child: TorquePill(label: label, tone: tone, showDot: false),
+            child: TorqueLiveCounter(
+              label: label,
+              value: '',
+              child: TorquePill(label: label, tone: tone, showDot: false),
+            ),
           ),
         ),
       ),

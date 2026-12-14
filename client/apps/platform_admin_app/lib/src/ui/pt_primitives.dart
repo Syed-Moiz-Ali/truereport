@@ -993,6 +993,41 @@ class PtSheet extends StatelessWidget {
   }
 }
 
+/// Polite live region for a changing counter.
+///
+/// Wraps the widget that renders the number so assistive technology hears
+/// exactly one announcement (`<label>: <value>`) when it changes. The visible
+/// child is excluded from semantics so the label and the value are not
+/// announced a second time.
+class PtLiveCounter extends StatelessWidget {
+  const PtLiveCounter({
+    required this.label,
+    required this.value,
+    required this.child,
+    super.key,
+  });
+
+  /// Localized counter label (never hardcoded English).
+  final String label;
+
+  /// The same value the child renders; an empty value means the label
+  /// already carries the full message.
+  final String value;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      label: value.isEmpty ? label : '$label: $value',
+      excludeSemantics: true,
+      child: child,
+    );
+  }
+}
+
 /// Compact KPI stat tile with tabular number/hero readout.
 class PtStat extends StatelessWidget {
   const PtStat({

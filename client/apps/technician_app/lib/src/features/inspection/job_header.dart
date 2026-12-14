@@ -127,30 +127,30 @@ class JobHeader extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: TorqueTokens.s12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          container: true,
-                          label: progressSemanticLabel ?? '',
+                  TorqueLiveCounter(
+                    label: progressSemanticLabel ?? '$done/$total',
+                    value: '',
+                    child: Row(
+                      children: [
+                        Expanded(
                           child: TorqueProgress(
                             value: total == 0 ? 0 : done / total,
                             segments: true,
                             done: true,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: TorqueTokens.s12),
-                      Text(
-                        '$done/$total',
-                        style: type.meta
-                            .copyWith(
-                              color: TorquePalette.ink2,
-                              fontWeight: FontWeight.w600,
-                            )
-                            .tabular(),
-                      ),
-                    ],
+                        const SizedBox(width: TorqueTokens.s12),
+                        Text(
+                          '$done/$total',
+                          style: type.meta
+                              .copyWith(
+                                color: TorquePalette.ink2,
+                                fontWeight: FontWeight.w600,
+                              )
+                              .tabular(),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

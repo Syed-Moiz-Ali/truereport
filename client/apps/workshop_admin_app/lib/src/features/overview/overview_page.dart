@@ -156,9 +156,8 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                           widget.onOpenJobsStatus!(status);
                           return;
                         }
-                        GoRouter.maybeOf(
-                          context,
-                        )?.go('/workshop/jobs?status=$status');
+                        GoRouter.maybeOf(context)
+                            ?.go('/workshop/jobs?status=$status');
                       },
                       onOpenStaff: widget.onOpenStaff ?? () {},
                       onOpenTemplates: widget.onOpenTemplates ?? () {},
@@ -195,8 +194,9 @@ class _HeaderBand extends StatelessWidget {
     final t = UiStrings.of(context);
     final type = context.wsType;
     final width = MediaQuery.sizeOf(context).width;
-    final updatedAt =
-        generatedAt == null ? null : DateTime.tryParse(generatedAt!);
+    final updatedAt = generatedAt == null
+        ? null
+        : DateTime.tryParse(generatedAt!);
     final relative = wsRelativeTime(
       updatedAt,
       minutes: t(WorkshopAdminKeys.dashAgoMinutes),
@@ -205,9 +205,8 @@ class _HeaderBand extends StatelessWidget {
     );
     final updatedText = relative.isEmpty
         ? null
-        : t(
-            WorkshopAdminKeys.dashUpdatedAgo,
-          ).replaceAll('{relative}', relative);
+        : t(WorkshopAdminKeys.dashUpdatedAgo)
+              .replaceAll('{relative}', relative);
 
     final controls = Wrap(
       spacing: 8,
@@ -219,14 +218,8 @@ class _HeaderBand extends StatelessWidget {
           onChanged: onDaysChanged,
           options: [
             WsSegmentOption(value: 7, label: t(WorkshopAdminKeys.dashRange7)),
-            WsSegmentOption(
-              value: 14,
-              label: t(WorkshopAdminKeys.dashRange14),
-            ),
-            WsSegmentOption(
-              value: 30,
-              label: t(WorkshopAdminKeys.dashRange30),
-            ),
+            WsSegmentOption(value: 14, label: t(WorkshopAdminKeys.dashRange14)),
+            WsSegmentOption(value: 30, label: t(WorkshopAdminKeys.dashRange30)),
           ],
         ),
         WsIconButton(
@@ -362,11 +355,7 @@ class _OverviewGrid extends StatelessWidget {
                     flex: 8,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        hero,
-                        const SizedBox(height: 16),
-                        pendingCard,
-                      ],
+                      children: [hero, const SizedBox(height: 16), pendingCard],
                     ),
                   ),
                   _GridSlot(flex: 4, child: today),
@@ -533,10 +522,14 @@ class _NeedsYouHero extends StatelessWidget {
             child: _HeroStatLink(
               key: const Key('overview-hero-pending'),
               onTap: () => onOpenJobsStatus('PENDING_REVIEW'),
-              child: WsStat(
-                onHero: true,
+              child: WsLiveCounter(
                 label: t(WorkshopAdminKeys.dashPendingReviews),
                 value: wsCompactNumber(counts.pendingReview, locale: locale),
+                child: WsStat(
+                  onHero: true,
+                  label: t(WorkshopAdminKeys.dashPendingReviews),
+                  value: wsCompactNumber(counts.pendingReview, locale: locale),
+                ),
               ),
             ),
           ),
@@ -545,10 +538,14 @@ class _NeedsYouHero extends StatelessWidget {
             child: _HeroStatLink(
               key: const Key('overview-hero-rejected'),
               onTap: () => onOpenJobsStatus('REJECTED'),
-              child: WsStat(
-                onHero: true,
+              child: WsLiveCounter(
                 label: t(WorkshopAdminKeys.jobsStatusRejected),
                 value: wsCompactNumber(counts.rejected, locale: locale),
+                child: WsStat(
+                  onHero: true,
+                  label: t(WorkshopAdminKeys.jobsStatusRejected),
+                  value: wsCompactNumber(counts.rejected, locale: locale),
+                ),
               ),
             ),
           ),
@@ -556,12 +553,19 @@ class _NeedsYouHero extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: WsStat(
-                onHero: true,
+              child: WsLiveCounter(
                 label: t(WorkshopAdminKeys.dashDocumentsFailed),
                 value: wsCompactNumber(
                   reports?.failedDocuments ?? 0,
                   locale: locale,
+                ),
+                child: WsStat(
+                  onHero: true,
+                  label: t(WorkshopAdminKeys.dashDocumentsFailed),
+                  value: wsCompactNumber(
+                    reports?.failedDocuments ?? 0,
+                    locale: locale,
+                  ),
                 ),
               ),
             ),
@@ -573,11 +577,7 @@ class _NeedsYouHero extends StatelessWidget {
 }
 
 class _HeroStatLink extends StatelessWidget {
-  const _HeroStatLink({
-    required this.onTap,
-    required this.child,
-    super.key,
-  });
+  const _HeroStatLink({required this.onTap, required this.child, super.key});
 
   final VoidCallback onTap;
   final Widget child;
@@ -620,9 +620,7 @@ class _PendingReviewsCard extends StatelessWidget {
     final jobs = pendingAsync.value?.items ?? const <CleanJob>[];
 
     return WsSurface(
-      header: WsSectionHeader(
-        title: t(WorkshopAdminKeys.dashPendingReviews),
-      ),
+      header: WsSectionHeader(title: t(WorkshopAdminKeys.dashPendingReviews)),
       child: pendingAsync.isLoading && jobs.isEmpty
           ? const WsSkeleton(lines: 3, card: false)
           : pendingAsync.hasError && jobs.isEmpty
@@ -807,10 +805,8 @@ class _FlowSurface extends StatelessWidget {
       if (day.published > maxDay) maxDay = day.published;
     }
 
-    final rangeCaption = t(WorkshopAdminKeys.dashLastDays).replaceAll(
-      '{count}',
-      wsCompactNumber(days, locale: locale),
-    );
+    final rangeCaption = t(WorkshopAdminKeys.dashLastDays)
+        .replaceAll('{count}', wsCompactNumber(days, locale: locale));
 
     return WsSurface(
       header: WsSectionHeader(
@@ -948,11 +944,11 @@ class _QualitySurface extends StatelessWidget {
 
     final scoreText = quality!.averageScore == null
         ? t(WorkshopAdminKeys.dashNoData)
-        : t(
-            WorkshopAdminKeys.dashQualityValue,
-          ).replaceAll('{score}', wsLtr('${quality!.averageScore}'));
-    final nonZeroGrades =
-        quality!.grades.where((g) => g.count > 0).toList(growable: false);
+        : t(WorkshopAdminKeys.dashQualityValue)
+              .replaceAll('{score}', wsLtr('${quality!.averageScore}'));
+    final nonZeroGrades = quality!.grades
+        .where((g) => g.count > 0)
+        .toList(growable: false);
 
     return WsSurface(
       header: WsSectionHeader(title: t(WorkshopAdminKeys.dashQuality)),
@@ -1101,8 +1097,9 @@ class _TemplatesSurface extends StatelessWidget {
     if (loading) {
       return const WsSkeleton(lines: 4);
     }
-    final top =
-        (templates ?? const <DashboardTemplateUsage>[]).take(3).toList();
+    final top = (templates ?? const <DashboardTemplateUsage>[])
+        .take(3)
+        .toList();
 
     return WsSurface(
       header: WsSectionHeader(
@@ -1154,8 +1151,9 @@ class _CustomersSurface extends StatelessWidget {
     if (loading) {
       return const WsSkeleton(lines: 4);
     }
-    final top =
-        (customers?.top ?? const <DashboardCustomerLoad>[]).take(3).toList();
+    final top = (customers?.top ?? const <DashboardCustomerLoad>[])
+        .take(3)
+        .toList();
 
     return WsSurface(
       header: WsSectionHeader(
@@ -1365,13 +1363,17 @@ class _MetricRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            label,
-            style: type.body.copyWith(color: WsPalette.muted),
-          ),
+          child: Text(label, style: type.body.copyWith(color: WsPalette.muted)),
         ),
         const SizedBox(width: 12),
-        WsLtrText(value, style: type.number.copyWith(color: WsPalette.ink)),
+        WsLiveCounter(
+          label: label,
+          value: value,
+          child: WsLtrText(
+            value,
+            style: type.number.copyWith(color: WsPalette.ink),
+          ),
+        ),
       ],
     );
   }
@@ -1396,10 +1398,7 @@ class _StatBlock extends StatelessWidget {
         WsLtrText(value, style: type.heroNumber.copyWith(color: WsPalette.ink)),
         if (sublabel != null && sublabel!.isNotEmpty) ...[
           const SizedBox(height: 2),
-          Text(
-            sublabel!,
-            style: type.meta.copyWith(color: WsPalette.muted),
-          ),
+          Text(sublabel!, style: type.meta.copyWith(color: WsPalette.muted)),
         ],
       ],
     );
@@ -1429,7 +1428,9 @@ class _LegendDot extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(2),
-            border: borderColor == null ? null : Border.all(color: borderColor!),
+            border: borderColor == null
+                ? null
+                : Border.all(color: borderColor!),
           ),
         ),
         const SizedBox(width: 6),
