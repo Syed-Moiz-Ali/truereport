@@ -17,8 +17,9 @@ fails below the 60% mutation / 45% coverage thresholds.
 | `reference.*` (scoped run `-DtargetClasses=com.truereport.reference.*`, 2026-12-14) | 237 | 169 | **71%** | pass |
 | `uimessages.*` (scoped run, 2026-12-14) | 279 | 202 | **72%** | pass |
 | `templates.*` (scoped run, 2026-12-14) | 393 | 299 | **76%** | pass |
+| `masterdata.*` (scoped run, 2026-12-14, 12 min) | 824 | 580 | **70%** | pass |
 
-Combined across the five measured scopes: 2705 / 4036 = **67.0%**.
+Combined across the six measured scopes: 3529 / 4860 = **72.6%**.
 
 ## How the score moved
 
@@ -47,7 +48,7 @@ Combined across the five measured scopes: 2705 / 4036 = **67.0%**.
 ## Honest gaps
 
 - Packages **not** in any measured PIT scope yet: `jobs.*`, `technician.*`,
-  `masterdata.*`, `reports.*`,
+  `reports.*`,
   `documents.*`, `media.*`, `tenancy.*`, `governance.*`, `inspections.*`,
   `dev.*`, `seed.*`, `db.migration.*`. Their mutation scores are unmeasured,
   not passing. Widening the pom scope to all of them in one run timed out
