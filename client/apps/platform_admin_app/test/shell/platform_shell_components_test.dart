@@ -6,7 +6,6 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_admin_app/src/components/platform_shell.dart';
-import 'package:platform_admin_app/src/platform_theme.dart';
 
 Widget _host(Widget child, {Size size = const Size(1280, 900)}) {
   return MaterialApp(
