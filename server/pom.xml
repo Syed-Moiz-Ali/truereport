@@ -254,12 +254,13 @@
             <configuration>
               <targetClasses>
                 <param>com.truereport.delivery.*</param>
-                <param>com.truereport.shared.error.*</param>
-                <param>com.truereport.shared.security.*</param>
+                <param>com.truereport.shared.*</param>
+                <param>com.truereport.identity.*</param>
               </targetClasses>
               <targetTests>
                 <param>com.truereport.delivery.*</param>
                 <param>com.truereport.shared.*</param>
+                <param>com.truereport.identity.*</param>
               </targetTests>
               <jvmArgs>
                 <jvmArg>-Xmx2g</jvmArg>
