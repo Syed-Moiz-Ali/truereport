@@ -20,7 +20,7 @@ import sys
 FLOORS = {
     "technician_app": 85.0,
     "workshop_admin_app": 86.0,
-    "platform_admin_app": 80.0,
+    "platform_admin_app": 85.0,
 }
 TARGET = 85.0
 
