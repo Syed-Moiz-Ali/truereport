@@ -386,12 +386,30 @@ List<Override> platformBaseOverrides({
   TestPlatformAuthController? authController,
   Map<String, String>? messages,
   List<Override> extra = const <Override>[],
+  bool bundledStrings = false,
+  String bundledLocale = 'en',
 }) {
   return <Override>[
     authControllerProvider.overrideWith(
       () => authController ?? TestPlatformAuthController(session),
     ),
-    uiStringsProvider.overrideWithValue(_seededUiStrings(messages)),
+    // Bundle mode (L2-01): skip the map-backed UiStrings override so the
+    // real bridge provider runs, seeded at [bundledLocale].
+    if (!bundledStrings)
+      uiStringsProvider.overrideWithValue(_seededUiStrings(messages)),
+    if (bundledStrings)
+      bundledLocaleProvider(UiMessageClients.platformAdmin).overrideWith(
+        () => BundledLocaleController(
+          UiMessageClients.platformAdmin,
+          initialCode: bundledLocale,
+        ),
+      ),
+    // Mirrors platformAppScope: bundled switches sync via the (possibly
+    // fake) platform config API.
+    bundledLanguageSyncProvider.overrideWith((ref) {
+      final api = ref.read(platformConfigApiProvider);
+      return (String code) async => api.setMeLanguage(code);
+    }),
     platformUiReadyProvider.overrideWithValue(true),
     platformUiManifestProvider.overrideWithValue(fixtureUiManifest),
     platformUiDefaultLanguageProvider.overrideWithValue('en'),

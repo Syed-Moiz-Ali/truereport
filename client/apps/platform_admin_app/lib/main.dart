@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 
 import 'src/platform_providers.dart';
@@ -28,17 +29,20 @@ Future<void> main() async {
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
   AppEnv.assertConfiguredForRelease();
+  // Date locales derive from the single bundled constant (en/ar/es/fr).
   await Future.wait([
-    initializeDateFormatting('en'),
-    initializeDateFormatting('ar'),
-    initializeDateFormatting('es'),
-    initializeDateFormatting('fr'),
+    for (final code in bundledSupportedLanguageCodes)
+      initializeDateFormatting(code),
   ]);
   configureWebUrlStrategy();
-  final uiMessageStore = await createPlatformUiMessageStore();
+  // L2-01: UI strings are bundled ARB — no manifest/bundle fetch at startup.
+  // Seed the persisted language (legacy remote key migrated) for first paint.
+  final initialLocaleCode = await BundledLocaleController.loadPersistedCode(
+    UiMessageClients.platformAdmin,
+  );
   runApp(
-    platformUiMessageScope(
-      store: uiMessageStore,
+    platformAppScope(
+      initialLocaleCode: initialLocaleCode.isEmpty ? 'en' : initialLocaleCode,
       child: const PlatformAdminApp(),
     ),
   );
@@ -52,9 +56,8 @@ class PlatformAdminApp extends ConsumerWidget {
     ref.watch(apiLanguageSyncProvider);
     final router = ref.watch(platformRouterProvider);
     final title = ref.watch(platformAppTitleProvider);
-    final locale = ref.watch(uiLocaleProvider(UiMessageClients.platformAdmin));
-    final supportedLocales = ref.watch(
-      supportedLocalesProvider(UiMessageClients.platformAdmin),
+    final locale = bundledLocaleForCode(
+      ref.watch(platformBundledLocaleProvider),
     );
     final strings = ref.watch(uiStringsProvider);
 
@@ -65,23 +68,19 @@ class PlatformAdminApp extends ConsumerWidget {
         debugShowCheckedModeBanner: false,
         theme: platformTheme(),
         locale: locale,
-        supportedLocales: supportedLocales,
+        supportedLocales: bundledSupportedLocales,
         localizationsDelegates: const [
+          CommonLocalizations.delegate,
+          PlatformAdminLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        builder: (context, child) => UiDirectionality(
-          client: UiMessageClients.platformAdmin,
-          child: UiMessageBootstrap(
-            client: UiMessageClients.platformAdmin,
-            onAuthFailure: () {
-              final auth = ref.read(authControllerProvider);
-              if (auth.isLoading || auth.value == null) return;
-              ref.read(authControllerProvider.notifier).signOut();
-            },
-            child: child ?? const SizedBox.shrink(),
-          ),
+        builder: (context, child) => Directionality(
+          textDirection: bundledIsRtlLocale(locale)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
         ),
         routerConfig: router,
       ),

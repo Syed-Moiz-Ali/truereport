@@ -1,6 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/l10n.dart';
 import 'package:reference_data/reference_data.dart';
 
@@ -25,67 +26,69 @@ final platformConfigApiProvider = Provider<PlatformConfigApi>((ref) {
   );
 });
 
+/// The platform app's bundled language selection (L2-01): seeded from the
+/// persisted preference in `main()`, persisted on every switch, and synced
+/// best-effort via `setMeLanguage` (see [platformAppScope]).
+final platformBundledLocaleProvider = bundledLocaleProvider(
+  UiMessageClients.platformAdmin,
+);
+
 /// Keeps the shared [ApiClient] aligned with the app's active language.
 final apiLanguageSyncProvider = Provider<void>((ref) {
   final api = ref.watch(apiClientProvider);
   api.clientName = UiMessageClients.platformAdmin;
-  api.acceptLanguage = ref
-      .watch(languageSelectionProvider(UiMessageClients.platformAdmin))
-      .activeLanguage;
+  api.acceptLanguage = ref.watch(platformBundledLocaleProvider);
 });
 
-/// Remote-string wiring for [PlatformAdminApp].
-///
-/// Kept here (instead of `main.dart`) so the app entrypoint never imports
-/// generated ARB accessors: only remote UI-message catalogs, the
-/// Material/Widgets/Cupertino built-in delegates, and neutral placeholders.
-Future<UiMessageStore> createPlatformUiMessageStore() => createUiMessageStore();
-
-ProviderScope platformUiMessageScope({
-  required UiMessageStore store,
+/// App scope for [PlatformAdminApp] (L2-01): reference taxonomy uses the
+/// same authenticated client as the app, and bundled language switches sync
+/// best-effort to `/i18n/me`. No UI-message store/fetcher overrides exist
+/// any more — the platform app never fetches a remote bundle.
+ProviderScope platformAppScope({
   required Widget child,
+  String initialLocaleCode = 'en',
 }) {
   return ProviderScope(
     overrides: [
-      uiMessageStoreProvider.overrideWithValue(store),
-      // Reference taxonomy uses the same authenticated client as the app.
-      referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
-      uiMessageFetcherProvider.overrideWith((ref) {
-        final client = ref.watch(apiClientProvider);
-        return (String path, Map<String, String> query) async {
-          final data = await client.getDynamic(path, query: query);
-          if (data is Map<String, dynamic>) return data;
-          if (data is Map) return Map<String, dynamic>.from(data);
-          throw const FormatException('UI message payload is not an object');
+      platformBundledLocaleProvider.overrideWith(
+        () => BundledLocaleController(
+          UiMessageClients.platformAdmin,
+          initialCode: initialLocaleCode,
+        ),
+      ),
+      bundledLanguageSyncProvider.overrideWith((ref) {
+        final api = ref.read(platformConfigApiProvider);
+        return (String code) async {
+          try {
+            await api.setMeLanguage(code);
+          } catch (_) {
+            // Best-effort preference sync: the local switch already applied
+            // and persisted; the server copy retries on a later switch.
+          }
         };
       }),
+      referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
     ],
     child: child,
   );
 }
 
-final platformUiReadyProvider = Provider<bool>((ref) {
-  return ref.watch(uiMessageControllerProvider.select((state) => state.ready));
-});
+/// Compat providers for frozen screens/tests that still read the remote
+/// selection shape. Bundled strings are synchronous, so the platform app
+/// is always ready; the manifest is the bundled constant's view.
+final platformUiReadyProvider = Provider<bool>((ref) => true);
 
 final platformUiManifestProvider = Provider<UiMessageManifest?>((ref) {
-  return ref.watch(
-    uiMessageControllerProvider.select((state) => state.manifest),
-  );
+  return bundledUiManifest();
 });
 
-final platformUiDefaultLanguageProvider = Provider<String>((ref) {
-  return ref.watch(
-    uiMessageControllerProvider.select((state) => state.defaultLanguage),
-  );
-});
+final platformUiDefaultLanguageProvider = Provider<String>((ref) => 'en');
 
 const UiMessageKey _platformAppTitleKey = PlatformAdminKeys.headerTitle;
 
 const String _platformAppIdTitle = 'truereport';
 
 final platformAppTitleProvider = Provider<String>((ref) {
-  if (!ref.watch(platformUiReadyProvider)) return _platformAppIdTitle;
   final resolved = ref.watch(uiStringsProvider)(_platformAppTitleKey);
   if (resolved.isEmpty || resolved == _platformAppTitleKey.qualified) {
     return _platformAppIdTitle;
@@ -93,8 +96,24 @@ final platformAppTitleProvider = Provider<String>((ref) {
   return resolved;
 });
 
+/// Bundled-ARB strings for the active bundled locale (L2-01): synchronous
+/// typed-getter bridge over common + platform_admin, English fallback built
+/// into the generated classes and the bridge alike.
 final uiStringsProvider = Provider<UiStrings>((ref) {
-  return ref.watch(clientUiStringsProvider(UiMessageClients.platformAdmin));
+  final locale = bundledLocaleForCode(ref.watch(platformBundledLocaleProvider));
+  final common = lookupCommonLocalizations(locale);
+  final platform = lookupPlatformAdminLocalizations(locale);
+  final isEnglish = locale.languageCode == 'en';
+  return platformBundledUiStrings(
+    common,
+    platform,
+    englishCommon: isEnglish
+        ? common
+        : lookupCommonLocalizations(const Locale('en')),
+    englishPlatform: isEnglish
+        ? platform
+        : lookupPlatformAdminLocalizations(const Locale('en')),
+  );
 });
 
 final hierarchyStateProvider = FutureProvider.autoDispose<HierarchyResponse>(
@@ -207,31 +226,33 @@ final optionSetValuesProvider = FutureProvider.autoDispose
     );
 
 /// ACTIVE measurement units from the `UNIT` option set.
-final measurementUnitsProvider =
-    FutureProvider.autoDispose<List<OptionValue>>((ref) async {
-      final sets = await ref.watch(optionSetsProvider.future);
-      final unitSet = sets
-          .where((s) => s.code.trim().toUpperCase() == 'UNIT')
-          .firstOrNull;
-      if (unitSet == null) return const <OptionValue>[];
-      final values = unitSet.values.isNotEmpty
-          ? unitSet.values
-          : await ref.watch(optionSetValuesProvider(unitSet.id).future);
-      return values
-          .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
-          .toList(growable: false)
-        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    });
+final measurementUnitsProvider = FutureProvider.autoDispose<List<OptionValue>>((
+  ref,
+) async {
+  final sets = await ref.watch(optionSetsProvider.future);
+  final unitSet = sets
+      .where((s) => s.code.trim().toUpperCase() == 'UNIT')
+      .firstOrNull;
+  if (unitSet == null) return const <OptionValue>[];
+  final values = unitSet.values.isNotEmpty
+      ? unitSet.values
+      : await ref.watch(optionSetValuesProvider(unitSet.id).future);
+  return values
+      .where((v) => v.status.trim().toUpperCase() == 'ACTIVE')
+      .toList(growable: false)
+    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+});
 
 /// ACTIVE equipment / sensor tools from `/platform/master/equipment`.
-final equipmentProvider =
-    FutureProvider.autoDispose<List<PlatformEquipment>>((ref) async {
-      final list = await ref.watch(platformConfigApiProvider).equipment();
-      return list
-          .where((e) => e.status.trim().toUpperCase() == 'ACTIVE')
-          .toList(growable: false)
-        ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    });
+final equipmentProvider = FutureProvider.autoDispose<List<PlatformEquipment>>((
+  ref,
+) async {
+  final list = await ref.watch(platformConfigApiProvider).equipment();
+  return list
+      .where((e) => e.status.trim().toUpperCase() == 'ACTIVE')
+      .toList(growable: false)
+    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+});
 
 final documentTypesProvider =
     FutureProvider.autoDispose<List<ReportDocumentType>>(
@@ -663,7 +684,9 @@ class PlatformConfigActions {
     return result;
   }
 
-  Future<PlatformTemplateSummary> retireMasterTemplate(String templateId) async {
+  Future<PlatformTemplateSummary> retireMasterTemplate(
+    String templateId,
+  ) async {
     final result = await _api.retireMasterTemplate(templateId);
     _invalidateAll();
     return result;

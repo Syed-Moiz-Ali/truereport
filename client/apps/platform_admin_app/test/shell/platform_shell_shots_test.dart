@@ -160,4 +160,39 @@ void main() {
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/signin_1440.png');
   });
+
+  // L2-01: bundled-ARB locale goldens (real es/ar strings, not test maps).
+  testWidgets('signin_390_es', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      locale: const Locale('es'),
+      size: const Size(390, 844),
+      overrides: platformBaseOverrides(
+        session: null,
+        bundledStrings: true,
+        bundledLocale: 'es',
+      ),
+      child: const PlatformLoginPage(),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/signin_390_es.png');
+  });
+
+  testWidgets('signin_390_ar', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      locale: const Locale('ar'),
+      size: const Size(390, 844),
+      overrides: platformBaseOverrides(
+        session: null,
+        bundledStrings: true,
+        bundledLocale: 'ar',
+      ),
+      child: const PlatformLoginPage(),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/signin_390_ar.png');
+  });
 }

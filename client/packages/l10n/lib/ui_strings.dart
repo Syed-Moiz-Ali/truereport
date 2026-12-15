@@ -5,6 +5,7 @@
 /// below) and resolved through [UiStrings] / [UiStringsScope].
 library;
 
+export 'src/bundled_locale.dart';
 export 'src/remote_english.dart';
 export 'src/ui_strings.dart';
 export 'src/ui_messages/backend_language_selector.dart';

@@ -450,11 +450,8 @@ void showPlatformMobileNavSheet(
         final displayName = session?.user.displayName.trim() ?? '';
         final email = session?.user.email.trim() ?? '';
         final role = platformRoleLabel(strings, session);
-        final manifest = ref.watch(platformUiManifestProvider);
-        final languages = manifest?.languages ?? const <UiMessageLanguage>[];
-        final activeLanguage = ref.watch(
-          uiMessageControllerProvider.select((state) => state.activeLanguage),
-        );
+        const languages = bundledLanguages;
+        final activeLanguage = ref.watch(platformBundledLocaleProvider);
 
         void go(String route) {
           Navigator.of(ctx).pop();
@@ -576,13 +573,8 @@ void showPlatformMobileNavSheet(
                       active: language.code == activeLanguage,
                       onTap: () async {
                         await ref
-                            .read(uiMessageControllerProvider.notifier)
-                            .useLanguage(language.code);
-                        try {
-                          await ref
-                              .read(platformConfigApiProvider)
-                              .setMeLanguage(language.code);
-                        } catch (_) {}
+                            .read(platformBundledLocaleProvider.notifier)
+                            .setLanguage(language.code);
                       },
                     ),
                 ],

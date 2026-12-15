@@ -371,7 +371,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       _lastKnownLang = current;
       return;
     }
-    final active = ref.read(uiMessageControllerProvider).activeLanguage;
+    final active = ref.read(platformBundledLocaleProvider);
     final pick = languages.any((item) => item.code == active)
         ? active
         : (languages.isEmpty ? 'en' : languages.first.code);
@@ -959,7 +959,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     _resolveLanguage(languages);
     final codes = languages.map((item) => item.code).toSet();
     final providerLang = ref.watch(translationReviewLanguageProvider);
-    final activeUi = ref.read(uiMessageControllerProvider).activeLanguage;
+    final activeUi = ref.read(platformBundledLocaleProvider);
     final active = providerLang != null && codes.contains(providerLang)
         ? providerLang
         : (codes.contains(activeUi)

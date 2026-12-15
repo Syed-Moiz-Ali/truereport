@@ -421,10 +421,8 @@ class _LanguagePill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final uiState = ref.watch(uiMessageControllerProvider);
-    final manifest = ref.watch(platformUiManifestProvider);
-    final languages = manifest?.languages ?? const <UiMessageLanguage>[];
-    final active = uiState.activeLanguage.toUpperCase();
+    const languages = bundledLanguages;
+    final active = ref.watch(platformBundledLocaleProvider).toUpperCase();
 
     if (languages.length <= 1) {
       return Container(
@@ -465,10 +463,9 @@ class _LanguagePill extends ConsumerWidget {
           ),
       ],
       onSelected: (code) async {
-        await ref.read(uiMessageControllerProvider.notifier).useLanguage(code);
-        try {
-          await ref.read(platformConfigApiProvider).setMeLanguage(code);
-        } catch (_) {}
+        await ref
+            .read(platformBundledLocaleProvider.notifier)
+            .setLanguage(code);
       },
       child: Container(
         height: 32,

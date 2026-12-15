@@ -617,9 +617,8 @@ class _PreferencesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
-    final manifest = ref.watch(platformUiManifestProvider);
-    final active = ref.watch(uiMessageControllerProvider).activeLanguage;
-    final languages = manifest?.languages ?? const <UiMessageLanguage>[];
+    final active = ref.watch(platformBundledLocaleProvider);
+    const languages = bundledLanguages;
     final current = languages.where((item) => item.code == active).firstOrNull;
     final direction = (current?.isRtl ?? false)
         ? strings(PlatformAdminKeys.pageProfileDirectionRtl)
@@ -667,16 +666,10 @@ class _PreferencesCard extends ConsumerWidget {
                 ],
                 onChanged: (code) async {
                   if (code == null || code == active) return;
+                  // Persists locally and syncs best-effort; never throws.
                   await ref
-                      .read(uiMessageControllerProvider.notifier)
-                      .useLanguage(code);
-                  try {
-                    await ref
-                        .read(platformConfigApiProvider)
-                        .setMeLanguage(code);
-                  } catch (_) {
-                    // Local switch already applied; the preference can retry later.
-                  }
+                      .read(platformBundledLocaleProvider.notifier)
+                      .setLanguage(code);
                 },
               ),
             ),

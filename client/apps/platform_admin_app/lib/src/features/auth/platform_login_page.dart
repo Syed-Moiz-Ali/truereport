@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
@@ -146,18 +148,11 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
-    final uiState = ref.watch(uiMessageControllerProvider);
-    final manifest = uiState.manifest;
-    final languages = manifest == null
-        ? const <_LangChoice>[]
-        : [
-            for (final language in manifest.languages)
-              _LangChoice(
-                code: language.code,
-                displayName: language.displayName,
-              ),
-          ];
-    final selectedCode = uiState.activeLanguage;
+    final languages = <_LangChoice>[
+      for (final language in bundledLanguages)
+        _LangChoice(code: language.code, displayName: language.nativeName),
+    ];
+    final selectedCode = ref.watch(platformBundledLocaleProvider);
     final errorText = switch (_errorKey) {
       'invalidCredentials' => strings(CommonKeys.errorInvalidCredentials),
       'networkError' => strings(CommonKeys.errorNetwork),
@@ -216,8 +211,11 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
       languageControl: (onAccent) => _LanguageMenu(
         languages: languages,
         selectedCode: selectedCode,
-        onSelected: (code) =>
-            ref.read(uiMessageControllerProvider.notifier).useLanguage(code),
+        // Local switch + persistence; the server sync inside setLanguage is
+        // best-effort and simply no-ops effectively pre-auth (401 caught).
+        onSelected: (code) => unawaited(
+          ref.read(platformBundledLocaleProvider.notifier).setLanguage(code),
+        ),
         onAccent: onAccent,
       ),
     );

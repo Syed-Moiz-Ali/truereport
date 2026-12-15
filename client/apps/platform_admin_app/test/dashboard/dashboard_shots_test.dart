@@ -108,6 +108,29 @@ void main() {
     await expectShot(tester, 'goldens/dashboard_1440_full.png');
   });
 
+  // L2-01: bundled-ARB Arabic dashboard (real ar strings, not test maps).
+  testWidgets('dashboard_1440_ar', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      locale: const Locale('ar'),
+      size: const Size(1440, 900),
+      overrides: platformBaseOverrides(
+        bundledStrings: true,
+        bundledLocale: 'ar',
+        extra: [
+          overviewProvider.overrideWith((ref) async => w2OverviewFixture),
+          platformDashboardProvider.overrideWith(
+            (ref, days) async => w2DashboardFixture,
+          ),
+        ],
+      ),
+      child: const DashboardPage(),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/dashboard_1440_ar.png');
+  });
+
   testWidgets('dashboard_loading', (tester) async {
     final pendingOverview = Completer<OverviewSummary>();
     final pendingDash = Completer<PlatformDashboard>();

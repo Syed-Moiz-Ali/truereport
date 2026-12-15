@@ -484,9 +484,12 @@ class _RailItemState extends State<_RailItem> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.body.copyWith(
-                        color: widget.selected ? PtPalette.ink : PtPalette.muted,
-                        fontWeight:
-                            widget.selected ? FontWeight.w600 : FontWeight.w500,
+                        color: widget.selected
+                            ? PtPalette.ink
+                            : PtPalette.muted,
+                        fontWeight: widget.selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -549,7 +552,9 @@ class _DesktopTopStrip extends ConsumerWidget {
                   PtIconButton(
                     key: const Key('btn-header-notifications'),
                     icon: Icons.notifications_none_rounded,
-                    semanticLabel: strings(PlatformAdminKeys.headerNotifications),
+                    semanticLabel: strings(
+                      PlatformAdminKeys.headerNotifications,
+                    ),
                     onPressed: () => showPlatformNotificationsSheet(context),
                   ),
                   PtIconButton(
@@ -762,10 +767,8 @@ class _LanguageSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
-    final uiState = ref.watch(uiMessageControllerProvider);
-    final manifest = ref.watch(platformUiManifestProvider);
-    final languages = manifest?.languages ?? const <UiMessageLanguage>[];
-    final active = uiState.activeLanguage.toUpperCase();
+    const languages = bundledLanguages;
+    final active = ref.watch(platformBundledLocaleProvider).toUpperCase();
 
     final pill = Container(
       constraints: const BoxConstraints(minHeight: 44),
@@ -818,10 +821,9 @@ class _LanguageSelector extends ConsumerWidget {
           ),
       ],
       onSelected: (code) async {
-        await ref.read(uiMessageControllerProvider.notifier).useLanguage(code);
-        try {
-          await ref.read(platformConfigApiProvider).setMeLanguage(code);
-        } catch (_) {}
+        await ref
+            .read(platformBundledLocaleProvider.notifier)
+            .setLanguage(code);
       },
       child: pill,
     );

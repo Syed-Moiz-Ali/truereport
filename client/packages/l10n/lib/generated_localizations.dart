@@ -9,6 +9,7 @@
 library;
 
 export 'src/generated/common_localizations.dart';
+export 'src/generated/platform_bridge.dart';
 export 'src/generated/platform_admin_localizations.dart';
 export 'src/generated/technician_localizations.dart';
 export 'src/generated/workshop_admin_localizations.dart';

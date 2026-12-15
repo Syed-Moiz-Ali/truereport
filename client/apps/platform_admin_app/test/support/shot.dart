@@ -3,8 +3,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
+import 'package:platform_admin_app/src/platform_providers.dart';
 
 import 'overrides.dart';
 
@@ -19,6 +21,7 @@ Future<void> pumpShot(
   double textScale = 1.0,
   List<Override> overrides = const <Override>[],
   Map<String, String>? messages,
+  bool bundled = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -32,36 +35,54 @@ Future<void> pumpShot(
       ? UiStrings.fromRemoteEnglish(platformShellMessages)
       : UiStrings.fromRemoteEnglish(messages);
 
-  await tester.pumpWidget(
-    ProviderScope(
-      key: UniqueKey(),
-      retry: (_, _) => null,
-      overrides: overrides,
-      child: UiStringsScope(
-        strings: strings,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: platformTheme(),
-          locale: locale,
-          supportedLocales: const <Locale>[
+  final materialApp = MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: platformTheme(),
+    locale: locale,
+    supportedLocales: bundled
+        ? bundledSupportedLocales
+        : const <Locale>[
             Locale('en'),
             Locale('ar'),
             Locale('es'),
             Locale('fr'),
           ],
-          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+    localizationsDelegates: bundled
+        ? const <LocalizationsDelegate<dynamic>>[
+            CommonLocalizations.delegate,
+            PlatformAdminLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ]
+        : const <LocalizationsDelegate<dynamic>>[
             GlobalMaterialLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
-          builder: (context, inner) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: inner ?? const SizedBox.shrink(),
-          ),
-          home: child,
-        ),
-      ),
+    builder: (context, inner) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(textScale)),
+      child: inner ?? const SizedBox.shrink(),
+    ),
+    home: child,
+  );
+
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      retry: (_, _) => null,
+      overrides: overrides,
+      // Bundled mode (L2-01): serve the real bridge UiStrings from
+      // uiStringsProvider (callers pass bundledStrings overrides).
+      child: bundled
+          ? Consumer(
+              builder: (context, ref, _) => UiStringsScope(
+                strings: ref.watch(uiStringsProvider),
+                child: materialApp,
+              ),
+            )
+          : UiStringsScope(strings: strings, child: materialApp),
     ),
   );
   await tester.pumpAndSettle();
