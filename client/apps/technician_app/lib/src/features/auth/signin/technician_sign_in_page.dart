@@ -91,6 +91,7 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
   String _messageFor(String code) {
     return switch (code) {
       'AUTH_INVALID_CREDENTIALS' => 'invalidCredentials',
+      'RATE_LIMITED' => 'tooManyAttempts',
       'NETWORK' ||
       'CONNECTIONERROR' ||
       'CONNECTIONTIMEOUT' ||
@@ -115,6 +116,28 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
         : UiStrings.of(context)(TechnicianKeys.invalidEmail);
   }
 
+  Future<void> _showForgotPassword() async {
+    final t = UiStrings.of(context);
+    await showForgotPasswordDialog(
+      context,
+      ref,
+      copy: ForgotPasswordCopy(
+        title: t(CommonKeys.authForgotPasswordTitle),
+        body: t(CommonKeys.authForgotPasswordBody),
+        emailLabel: t(TechnicianKeys.emailLabel),
+        requiredError: t(TechnicianKeys.requiredField),
+        invalidEmailError: t(TechnicianKeys.invalidEmail),
+        sendLabel: t(CommonKeys.authForgotPasswordSend),
+        cancelLabel: t(CommonKeys.buttonCancel),
+        sentMessage: t(CommonKeys.authForgotPasswordSent),
+        tooManyMessage: t(CommonKeys.authTooManyAttempts),
+        genericError: t(TechnicianKeys.genericError),
+        closeLabel: t(CommonKeys.buttonClose),
+      ),
+      initialEmail: _email.text,
+    );
+  }
+
   void _toggleLanguage(Locale current) {
     final next = current.languageCode == 'ar' ? 'en' : 'ar';
     ref
@@ -133,6 +156,7 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
       'invalidCredentials' => t(TechnicianKeys.invalidCredentials),
       'networkError' => t(TechnicianKeys.networkError),
       'genericError' => t(TechnicianKeys.genericError),
+      'tooManyAttempts' => t(CommonKeys.authTooManyAttempts),
       'unsupportedStep' => t(TechnicianKeys.technicianSignInUnsupportedStep),
       _ => null,
     };
@@ -154,7 +178,8 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
       offline: !online,
       languageLabel: languageLabel,
       onToggleLanguage: () => _toggleLanguage(locale),
+      forgotLabel: t(TechnicianKeys.forgotPassword),
+      onForgot: _showForgotPassword,
     );
   }
 }
-

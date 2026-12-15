@@ -1,4 +1,9 @@
 {
+  "auth.forgotPasswordBody" : "Saisissez votre e-mail de connexion et nous vous enverrons un lien de réinitialisation.",
+  "auth.forgotPasswordSend" : "Envoyer le lien de réinitialisation",
+  "auth.forgotPasswordSent" : "Si un compte existe pour cet e-mail, nous avons envoyé un lien de réinitialisation.",
+  "auth.forgotPasswordTitle" : "Réinitialiser le mot de passe",
+  "auth.tooManyAttempts" : "Trop de tentatives. Réessayez dans un moment.",
   "button.back" : "Précédent",
   "button.cancel" : "Annuler",
   "button.close" : "Fermer",

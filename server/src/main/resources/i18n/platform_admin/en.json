@@ -469,6 +469,7 @@
   "field.workshop.createdOn": "Created",
   "field.workshop.name": "Workshop name",
 "field.workshop.timezone": "Timezone",
+  "forgotPassword": "Forgot password?",
   "filter.allCategories": "All categories",
   "filter.audit.action": "Action",
   "filter.audit.actor": "Actor",

@@ -59,6 +59,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>TrueReport Technician takes photos and records videos of vehicle inspections.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TrueReport Technician accesses your photo library to attach inspection evidence.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>TrueReport Technician records audio with inspection videos so the workshop can hear the vehicle and any reported issues.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

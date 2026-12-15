@@ -1308,7 +1308,6 @@
     "changePassword":  "Cambiar contraseña",
     "changePasswordSubtitle":  "Actualice la contraseña que utiliza para iniciar sesión.",
     "currentPassword":  "Contraseña actual",
-    "forgotPasswordBody":  "Pregúntele a su administrador de la plataforma para restablecer su contraseña. Pueden establecer una nueva para usted desde la página del taller.",
     "newPassword":  "Nueva contraseña",
     "passwordCurrentInvalid":  "Su contraseña actual es incorrecta.",
     "passwordPolicy":  "Utilice 12 o más caracteres con una letra mayúscula, una letra minúscula, un número y un símbolo.",

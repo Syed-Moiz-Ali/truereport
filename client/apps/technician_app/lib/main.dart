@@ -22,6 +22,7 @@ Future<void> main() async {
   }
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
+  AppEnv.assertConfiguredForRelease();
   // Material's own copy (date pickers, dialogs) is localized per locale.
   await Future.wait([
     initializeDateFormatting('en'),

@@ -4,6 +4,11 @@
 import '../ui_message_key.dart';
 
 abstract final class CommonKeys {
+  static const authForgotPasswordBody = UiMessageKey.common('auth.forgotPasswordBody');
+  static const authForgotPasswordSend = UiMessageKey.common('auth.forgotPasswordSend');
+  static const authForgotPasswordSent = UiMessageKey.common('auth.forgotPasswordSent');
+  static const authForgotPasswordTitle = UiMessageKey.common('auth.forgotPasswordTitle');
+  static const authTooManyAttempts = UiMessageKey.common('auth.tooManyAttempts');
   static const buttonBack = UiMessageKey.common('button.back');
   static const buttonCancel = UiMessageKey.common('button.cancel');
   static const buttonClose = UiMessageKey.common('button.close');

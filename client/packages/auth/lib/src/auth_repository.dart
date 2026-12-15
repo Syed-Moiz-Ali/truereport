@@ -159,6 +159,26 @@ class AuthRepository {
     );
   }
 
+  /// M0-06/M0-07: existence-neutral reset request. Resolves for any
+  /// well-formed email (202); a 429 surfaces as an [AppFailure] with
+  /// code `RATE_LIMITED` / statusCode 429 for the UI to localise.
+  Future<void> forgotPassword(String email) async {
+    await _api.post(
+      _endpoints.authPasswordRequest,
+      body: <String, dynamic>{'email': email.trim()},
+    );
+  }
+
+  /// M0-06: redeem a reset token. Token problems surface as
+  /// [AppFailure]s (`PASSWORD_RESET_TOKEN_INVALID`,
+  /// `PASSWORD_RESET_TOKEN_USED`, `PASSWORD_POLICY_VIOLATION`, 429).
+  Future<void> resetPassword(String token, String newPassword) async {
+    await _api.post(
+      _endpoints.authPasswordReset,
+      body: <String, dynamic>{'token': token, 'newPassword': newPassword},
+    );
+  }
+
   Future<AuthResult> verifyTwoFactor(String challengeToken, String code) async {
     final json = await _api.post(
       _endpoints.authVerifyTwoFactor,

@@ -91,6 +91,7 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
     return switch (code) {
       'AUTH_INVALID_CREDENTIALS' => 'invalidCredentials',
       'AUTH_2FA_INVALID' => 'invalidCredentials',
+      'RATE_LIMITED' => 'tooManyAttempts',
       'NETWORK' ||
       'CONNECTIONERROR' ||
       'CONNECTIONTIMEOUT' ||
@@ -100,11 +101,31 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
     };
   }
 
+  Future<void> _showForgotPassword() async {
+    final strings = ref.read(uiStringsProvider);
+    await showForgotPasswordDialog(
+      context,
+      ref,
+      copy: ForgotPasswordCopy(
+        title: strings(CommonKeys.authForgotPasswordTitle),
+        body: strings(CommonKeys.authForgotPasswordBody),
+        emailLabel: strings(PlatformAdminKeys.loginEmailLabel),
+        requiredError: strings(CommonKeys.validationRequiredField),
+        invalidEmailError: strings(CommonKeys.validationInvalidEmail),
+        sendLabel: strings(CommonKeys.authForgotPasswordSend),
+        cancelLabel: strings(CommonKeys.buttonCancel),
+        sentMessage: strings(CommonKeys.authForgotPasswordSent),
+        tooManyMessage: strings(CommonKeys.authTooManyAttempts),
+        genericError: strings(CommonKeys.errorGeneric),
+        closeLabel: strings(CommonKeys.buttonClose),
+      ),
+      initialEmail: _email.text,
+    );
+  }
+
   String? _required(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return ref
-          .read(uiStringsProvider)
-          (CommonKeys.validationRequiredField);
+      return ref.read(uiStringsProvider)(CommonKeys.validationRequiredField);
     }
     return null;
   }
@@ -113,9 +134,7 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
   String? _validateCode(String? value) {
     final text = (value ?? '').trim();
     if (text.isEmpty) {
-      return ref
-          .read(uiStringsProvider)
-          (CommonKeys.validationRequiredField);
+      return ref.read(uiStringsProvider)(CommonKeys.validationRequiredField);
     }
     final totp = RegExp(r'^\d{6}$').hasMatch(text);
     final recovery = RegExp(r'^[A-Za-z0-9]{5}-[A-Za-z0-9]{5}$').hasMatch(text);
@@ -143,6 +162,7 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
       'invalidCredentials' => strings(CommonKeys.errorInvalidCredentials),
       'networkError' => strings(CommonKeys.errorNetwork),
       'genericError' => strings(CommonKeys.errorGeneric),
+      'tooManyAttempts' => strings(CommonKeys.authTooManyAttempts),
       _ => null,
     };
     String read(UiMessageKey key) => strings(key);
@@ -187,12 +207,12 @@ class _PlatformLoginPageState extends ConsumerState<PlatformLoginPage> {
         }
         return Validators.email(value) == null
             ? null
-            : ref
-                  .read(uiStringsProvider)
-                  (CommonKeys.validationInvalidEmail);
+            : ref.read(uiStringsProvider)(CommonKeys.validationInvalidEmail);
       },
       validatePassword: _required,
       validateCode: _validateCode,
+      forgotLabel: read(PlatformAdminKeys.forgotPassword),
+      onForgot: _showForgotPassword,
       languageControl: (onAccent) => _LanguageMenu(
         languages: languages,
         selectedCode: selectedCode,

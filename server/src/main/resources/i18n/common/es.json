@@ -1,4 +1,9 @@
 {
+  "auth.forgotPasswordBody" : "Introduce tu correo de inicio de sesión y te enviaremos un enlace de restablecimiento.",
+  "auth.forgotPasswordSend" : "Enviar enlace de restablecimiento",
+  "auth.forgotPasswordSent" : "Si existe una cuenta con ese correo, te hemos enviado un enlace de restablecimiento.",
+  "auth.forgotPasswordTitle" : "Restablecer contraseña",
+  "auth.tooManyAttempts" : "Demasiados intentos. Inténtalo de nuevo en breve.",
   "button.back" : "Atrás",
   "button.cancel" : "Cancelar",
   "button.close" : "Cerca",

@@ -142,6 +142,16 @@ class AuthController extends AsyncNotifier<Session?> {
     );
   }
 
+  /// M0-06/M0-07: neutral forgot-password request (no session state change).
+  Future<void> forgotPassword(String email) {
+    return _repository.forgotPassword(email);
+  }
+
+  /// M0-06: redeem a reset token (revokes sessions server-side).
+  Future<void> resetPassword(String token, String newPassword) {
+    return _repository.resetPassword(token, newPassword);
+  }
+
   Future<void> signOut() async {
     // Leave protected screens immediately. The router listens to this state and
     // must not wait for the logout round-trip (which can hang or be offline).

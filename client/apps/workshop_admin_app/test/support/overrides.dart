@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:auth/auth.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,19 @@ class TestAuthController extends AuthController {
   TestAuthController(this._session);
 
   final Session _session;
+
+  /// M0-08: forgot-password calls under test; set [forgotFailureCode]
+  /// (e.g. 'RATE_LIMITED') to make the next call throw AppFailure.
+  final List<String> forgotCalls = <String>[];
+  String? forgotFailureCode;
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    forgotCalls.add(email);
+    if (forgotFailureCode != null) {
+      throw AppFailure(code: forgotFailureCode!, messageKey: 'error.generic');
+    }
+  }
 
   @override
   Future<Session?> build() async => _session;
@@ -375,34 +389,26 @@ List<Override> workshopOverrides({
 
   return <Override>[
     authControllerProvider.overrideWith(() => TestAuthController(session)),
-    statusesProvider(
-      'job',
-    ).overrideWith((ref) async => fixtureJobStatuses),
+    statusesProvider('job').overrideWith((ref) async => fixtureJobStatuses),
     countsOverride ??
         cleanJobCountsProvider.overrideWith((ref) async => effectiveCounts),
     cleanJobsProvider(pendingKey).overrideWith((ref) async => effectivePending),
     jobsOverride ??
-        cleanJobsProvider(
-          dispatchKey,
-        ).overrideWith((ref) async => effectivePending),
+        cleanJobsProvider(dispatchKey)
+            .overrideWith((ref) async => effectivePending),
     dashboard14Override ??
-        workshopDashboardProvider(
-          14,
-        ).overrideWith((ref) async => effectiveDashboard),
-    workshopDashboardProvider(
-      7,
-    ).overrideWith((ref) async => effectiveDashboard),
-    workshopDashboardProvider(
-      30,
-    ).overrideWith((ref) async => effectiveDashboard),
+        workshopDashboardProvider(14)
+            .overrideWith((ref) async => effectiveDashboard),
+    workshopDashboardProvider(7)
+        .overrideWith((ref) async => effectiveDashboard),
+    workshopDashboardProvider(30)
+        .overrideWith((ref) async => effectiveDashboard),
     notificationsAllOverride ??
-        notificationsProvider(
-          false,
-        ).overrideWith((ref) async => const <WorkshopNotification>[]),
+        notificationsProvider(false)
+            .overrideWith((ref) async => const <WorkshopNotification>[]),
     notificationsUnreadOverride ??
-        notificationsProvider(
-          true,
-        ).overrideWith((ref) async => const <WorkshopNotification>[]),
+        notificationsProvider(true)
+            .overrideWith((ref) async => const <WorkshopNotification>[]),
     deliveryReadinessOverride ??
         deliveryReadinessProvider.overrideWith(
           (ref) async => throw StateError('delivery readiness not configured'),

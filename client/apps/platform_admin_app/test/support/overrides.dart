@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:core/core.dart';
 import 'package:auth/auth.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,19 @@ class TestPlatformAuthController extends AuthController {
   TestPlatformAuthController([this._session = fixturePlatformSession]);
 
   final Session? _session;
+
+  /// M0-08: forgot-password calls under test; set [forgotFailureCode]
+  /// (e.g. 'RATE_LIMITED') to make the next call throw AppFailure.
+  final List<String> forgotCalls = <String>[];
+  String? forgotFailureCode;
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    forgotCalls.add(email);
+    if (forgotFailureCode != null) {
+      throw AppFailure(code: forgotFailureCode!, messageKey: 'error.generic');
+    }
+  }
 
   final List<({String currentPassword, String newPassword})>
   changePasswordCalls = <({String currentPassword, String newPassword})>[];
@@ -278,19 +292,19 @@ const List<ReferenceRecord> fixtureInputTypeEnums = <ReferenceRecord>[
 
 const List<ReferenceRecord> fixtureMeasurementDirectionEnums =
     <ReferenceRecord>[
-  ReferenceRecord(
-    code: 'HIGHER_IS_BETTER',
-    labelKey: 'directionHigherIsBetter',
-    tone: 'neutral',
-    order: 1,
-  ),
-  ReferenceRecord(
-    code: 'LOWER_IS_BETTER',
-    labelKey: 'directionLowerIsBetter',
-    tone: 'neutral',
-    order: 2,
-  ),
-];
+      ReferenceRecord(
+        code: 'HIGHER_IS_BETTER',
+        labelKey: 'directionHigherIsBetter',
+        tone: 'neutral',
+        order: 1,
+      ),
+      ReferenceRecord(
+        code: 'LOWER_IS_BETTER',
+        labelKey: 'directionLowerIsBetter',
+        tone: 'neutral',
+        order: 2,
+      ),
+    ];
 
 const List<ReferenceRecord> fixtureContentTypeEnums = <ReferenceRecord>[
   ReferenceRecord(
@@ -317,7 +331,8 @@ Map<String, String> loadPlatformEnglishBundle() {
   final cached = _cachedPlatformEnglishBundle;
   if (cached != null) return cached;
   Map<String, String> readBundle(String path) {
-    final decoded = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
     return decoded.map((key, value) => MapEntry(key, value.toString()));
   }
 
@@ -330,6 +345,7 @@ Map<String, String> loadPlatformEnglishBundle() {
   _cachedPlatformEnglishBundle = Map<String, String>.unmodifiable(merged);
   return merged;
 }
+
 /// English copy seeded for shell chrome and navigation labels in tests/shots.
 const Map<String, String> platformShellMessages = <String, String>{
   'nav.dashboard': 'Dashboard',
@@ -364,6 +380,7 @@ UiStrings _seededUiStrings(Map<String, String>? overrides) {
   setRemoteEnglish(loadPlatformEnglishBundle());
   return UiStrings.fromRemoteEnglish(overrides ?? platformShellMessages);
 }
+
 List<Override> platformBaseOverrides({
   Session? session = fixturePlatformSession,
   TestPlatformAuthController? authController,
@@ -374,9 +391,7 @@ List<Override> platformBaseOverrides({
     authControllerProvider.overrideWith(
       () => authController ?? TestPlatformAuthController(session),
     ),
-    uiStringsProvider.overrideWithValue(
-      _seededUiStrings(messages),
-    ),
+    uiStringsProvider.overrideWithValue(_seededUiStrings(messages)),
     platformUiReadyProvider.overrideWithValue(true),
     platformUiManifestProvider.overrideWithValue(fixtureUiManifest),
     platformUiDefaultLanguageProvider.overrideWithValue('en'),
@@ -437,11 +452,7 @@ Future<void> mountInShell(
     locale: locale,
     textScale: textScale,
     overrides: platformBaseOverrides(extra: overrides),
-    child: PtShell(
-      currentRoute: route,
-      showStrip: showStrip,
-      child: child,
-    ),
+    child: PtShell(currentRoute: route, showStrip: showStrip, child: child),
   );
 }
 
@@ -859,8 +870,7 @@ final List<TranslationReviewItem> fixtureTranslationReviewItems =
         'entityId': 'item-2',
         'field': 'instruction',
         'lang': 'ar',
-        'body':
-            'افحص وسادات الفرامل الأمامية وأقراصها والخراطيم المرنة بحثاً عن أي تآكل أو تشقق أو تسرب للسائل',
+        'body': 'افحص وسادات الفرامل الأمامية وأقراصها والخراطيم المرنة بحثاً عن أي تآكل أو تشقق أو تسرب للسائل',
         'origin': 'MACHINE',
         'status': 'PENDING_REVIEW',
         'provider': 'GEMINI',
@@ -973,7 +983,6 @@ final TranslationReviewSummary fixtureTranslationReviewSummary =
       },
     });
 
-
 /// Summary variant with machine-translation jobs in flight and failures, for
 /// the jobs-strip and failed-jobs banner goldens/tests.
 final TranslationReviewSummary fixtureTranslationReviewSummaryWithJobs =
@@ -1058,7 +1067,9 @@ List<Override> platformScreenOverrides({List<Override> extra = const []}) {
       platformLanguagesProvider.overrideWith(
         (ref) async => fixturePlatformLanguages,
       ),
-      languageCatalogProvider.overrideWith((ref) async => fixtureLanguageCatalog),
+      languageCatalogProvider.overrideWith(
+        (ref) async => fixtureLanguageCatalog,
+      ),
       translationCoverageProvider.overrideWith(
         (ref) async => fixtureTranslationCoverage,
       ),

@@ -516,6 +516,7 @@
   "field.workshop.emailHelper" : "أيضاً البريد الإلكتروني للإشارة إلى أول مدير ورشة عمل.",
   "field.workshop.name" : "اسم حلقة العمل",
   "field.workshop.timezone" : "المنطقة الزمنية",
+  "forgotPassword" : "هل نسيت كلمة المرور؟",
   "filter.allCategories" : "جميع الفئات",
   "filter.audit.action" : "الإجراء",
   "filter.audit.actor" : "الممثل",

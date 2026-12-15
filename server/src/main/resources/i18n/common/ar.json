@@ -1,4 +1,9 @@
 {
+  "auth.forgotPasswordBody" : "أدخل بريدك الإلكتروني لتسجيل الدخول وسنرسل لك رابط إعادة تعيين.",
+  "auth.forgotPasswordSend" : "إرسال رابط إعادة التعيين",
+  "auth.forgotPasswordSent" : "إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين.",
+  "auth.forgotPasswordTitle" : "إعادة تعيين كلمة المرور",
+  "auth.tooManyAttempts" : "محاولات كثيرة جدًا. حاول مرة أخرى قريبًا.",
   "button.back" : "العودة",
   "button.cancel" : "إلغاء",
   "button.close" : "اقترب",

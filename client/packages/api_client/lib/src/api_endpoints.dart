@@ -13,6 +13,8 @@ class ApiEndpoints {
   String get authRefresh => '$_root/auth/refresh';
   String get authLogout => '$_root/auth/logout';
   String get authChangePassword => '$_root/auth/change-password';
+  String get authPasswordRequest => '$_root/auth/password/request';
+  String get authPasswordReset => '$_root/auth/password/reset';
 
   String get hierarchy => '$_root/platform/hierarchy';
   String get platformWorkshops => '$_root/platform/workshops';
@@ -240,7 +242,8 @@ class ApiEndpoints {
     String entityId,
     String field,
     String lang,
-  ) => '$_root/platform/i18n/content/$entityType/$entityId/$field/$lang/generate';
+  ) =>
+      '$_root/platform/i18n/content/$entityType/$entityId/$field/$lang/generate';
   String contentReviewAction(
     String entityType,
     String entityId,

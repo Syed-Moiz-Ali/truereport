@@ -507,6 +507,7 @@
   "field.workshop.emailHelper" : "Aussi le courriel de connexion du premier administrateur de l'atelier.",
   "field.workshop.name" : "Nom de l'atelier",
 "field.workshop.timezone" : "Fuseau horaire",
+  "forgotPassword" : "Mot de passe oublié ?",
   "filter.allCategories" : "Toutes catégories",
   "filter.audit.action" : "Action",
   "filter.audit.actor" : "Acteur",

@@ -100,7 +100,7 @@ public class SecurityConfig {
                         // M0-04: metrics are platform-only; health stays public above.
                         // /actuator/info intentionally unchanged (any authenticated role).
                         .requestMatchers("/actuator/prometheus").hasRole("PLATFORM_ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/r/**", "/report/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/r/**", "/report/**", "/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/manifest").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/bundle").permitAll()

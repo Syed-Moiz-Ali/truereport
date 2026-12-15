@@ -1325,6 +1325,7 @@ abstract final class PlatformAdminKeys {
   static const fieldWorkshopTimezone = UiMessageKey.platformAdmin(
     'field.workshop.timezone',
   );
+  static const forgotPassword = UiMessageKey.platformAdmin('forgotPassword');
   static const filterAllCategories = UiMessageKey.platformAdmin(
     'filter.allCategories',
   );

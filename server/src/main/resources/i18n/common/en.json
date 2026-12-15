@@ -1,4 +1,9 @@
 {
+  "auth.forgotPasswordBody": "Enter your sign-in email and we'll send you a reset link.",
+  "auth.forgotPasswordSend": "Send reset link",
+  "auth.forgotPasswordSent": "If an account exists for that email, we've sent a reset link.",
+  "auth.forgotPasswordTitle": "Reset your password",
+  "auth.tooManyAttempts": "Too many attempts. Try again shortly.",
   "button.back": "Back",
   "button.cancel": "Cancel",
   "button.close": "Close",

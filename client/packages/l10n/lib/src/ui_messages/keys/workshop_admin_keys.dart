@@ -597,9 +597,6 @@ abstract final class WorkshopAdminKeys {
     'fluidSpecifications',
   );
   static const forgotPassword = UiMessageKey.workshopAdmin('forgotPassword');
-  static const forgotPasswordBody = UiMessageKey.workshopAdmin(
-    'forgotPasswordBody',
-  );
   static const fourHours = UiMessageKey.workshopAdmin('fourHours');
   static const fuelPowertrainTypes = UiMessageKey.workshopAdmin(
     'fuelPowertrainTypes',

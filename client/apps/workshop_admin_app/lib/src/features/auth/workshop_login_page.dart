@@ -81,6 +81,7 @@ class _WorkshopLoginPageState extends ConsumerState<WorkshopLoginPage> {
   String _messageFor(String code) {
     return switch (code) {
       'AUTH_INVALID_CREDENTIALS' => 'invalidCredentials',
+      'RATE_LIMITED' => 'tooManyAttempts',
       'NETWORK' ||
       'CONNECTIONERROR' ||
       'CONNECTIONTIMEOUT' ||
@@ -113,24 +114,30 @@ class _WorkshopLoginPageState extends ConsumerState<WorkshopLoginPage> {
       'networkError' => t(WorkshopAdminKeys.networkError),
       'twoFactorRequired' => t(WorkshopAdminKeys.twoFactorRequired),
       'genericError' => t(WorkshopAdminKeys.genericError),
+      'tooManyAttempts' => t(CommonKeys.authTooManyAttempts),
       _ => null,
     };
   }
 
   Future<void> _showForgotPassword() async {
     final t = UiStrings.of(context);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(t(WorkshopAdminKeys.forgotPassword)),
-        content: Text(t(WorkshopAdminKeys.forgotPasswordBody)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(t(CommonKeys.buttonClose)),
-          ),
-        ],
+    await showForgotPasswordDialog(
+      context,
+      ref,
+      copy: ForgotPasswordCopy(
+        title: t(CommonKeys.authForgotPasswordTitle),
+        body: t(CommonKeys.authForgotPasswordBody),
+        emailLabel: t(WorkshopAdminKeys.emailLabel),
+        requiredError: t(WorkshopAdminKeys.requiredField),
+        invalidEmailError: t(WorkshopAdminKeys.invalidEmail),
+        sendLabel: t(CommonKeys.authForgotPasswordSend),
+        cancelLabel: t(CommonKeys.buttonCancel),
+        sentMessage: t(CommonKeys.authForgotPasswordSent),
+        tooManyMessage: t(CommonKeys.authTooManyAttempts),
+        genericError: t(WorkshopAdminKeys.genericError),
+        closeLabel: t(CommonKeys.buttonClose),
       ),
+      initialEmail: _email.text,
     );
   }
 

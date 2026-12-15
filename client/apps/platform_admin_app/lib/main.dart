@@ -27,6 +27,7 @@ Future<void> main() async {
   }
   // Shared backend url: packages/auth/app.env (same for every app).
   await AppEnv.load();
+  AppEnv.assertConfiguredForRelease();
   await Future.wait([
     initializeDateFormatting('en'),
     initializeDateFormatting('ar'),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:api_client/api_client.dart';
 import 'package:auth/auth.dart';
+import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -320,5 +321,72 @@ void main() {
     // the previous session while every request 401'd.
     container.invalidate(authControllerProvider);
     expect(await container.read(authControllerProvider.future), isNull);
+  });
+  test('forgotPassword posts the email to the request endpoint', () async {
+    client = buildClient((options) async {
+      if (options.path == '/api/v1/auth/password/request') {
+        return _json(202, <String, Object?>{});
+      }
+      return _unauthorized();
+    });
+    final repository = AuthRepository(
+      client,
+      _FakeStore(),
+      const ApiEndpoints(baseUrl: baseUrl),
+    );
+
+    await repository.forgotPassword('  someone@workshop.ae ');
+
+    expect(adapter.calls('POST', '/api/v1/auth/password/request'), 1);
+    expect(
+      adapter.requests.single.data,
+      containsPair('email', 'someone@workshop.ae'),
+    );
+  });
+
+  test('forgotPassword surfaces 429 as RATE_LIMITED AppFailure', () async {
+    client = buildClient((options) async {
+      return _json(429, <String, Object?>{
+        'code': 'RATE_LIMITED',
+        'messageKey': 'error.rateLimited',
+        'status': 429,
+      });
+    });
+    final repository = AuthRepository(
+      client,
+      _FakeStore(),
+      const ApiEndpoints(baseUrl: baseUrl),
+    );
+
+    await expectLater(
+      repository.forgotPassword('someone@workshop.ae'),
+      throwsA(
+        isA<AppFailure>()
+            .having((f) => f.code, 'code', 'RATE_LIMITED')
+            .having((f) => f.statusCode, 'statusCode', 429),
+      ),
+    );
+  });
+
+  test('resetPassword posts token and new password', () async {
+    client = buildClient((options) async {
+      if (options.path == '/api/v1/auth/password/reset') {
+        return _json(200, <String, Object?>{});
+      }
+      return _unauthorized();
+    });
+    final repository = AuthRepository(
+      client,
+      _FakeStore(),
+      const ApiEndpoints(baseUrl: baseUrl),
+    );
+
+    await repository.resetPassword('tok-123', 'NewPass#12345');
+
+    expect(adapter.calls('POST', '/api/v1/auth/password/reset'), 1);
+    expect(adapter.requests.single.data, <String, Object?>{
+      'token': 'tok-123',
+      'newPassword': 'NewPass#12345',
+    });
   });
 }

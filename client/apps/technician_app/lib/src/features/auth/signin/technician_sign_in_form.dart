@@ -18,6 +18,8 @@ class TorqueSignInForm extends StatelessWidget {
     required this.onToggleObscure,
     required this.submitting,
     required this.onSubmit,
+    this.forgotLabel,
+    this.onForgot,
     super.key,
   });
 
@@ -32,6 +34,8 @@ class TorqueSignInForm extends StatelessWidget {
   final VoidCallback onToggleObscure;
   final bool submitting;
   final VoidCallback onSubmit;
+  final String? forgotLabel;
+  final VoidCallback? onForgot;
 
   @override
   Widget build(BuildContext context) {
@@ -122,6 +126,18 @@ class TorqueSignInForm extends StatelessWidget {
                   ),
                 ],
               ),
+              if (forgotLabel != null && onForgot != null) ...[
+                const SizedBox(height: TorqueTokens.s8),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TorqueButton(
+                    key: const Key('sign-in-forgot-password'),
+                    label: forgotLabel!,
+                    variant: TorqueButtonVariant.text,
+                    onPressed: submitting ? null : onForgot,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'technician_sign_in_form.dart';
+import 'technician_sign_in_proof.dart';
 
 /// Torque sign-in layout (T1): split hero at >=900, stacked form with the
 /// primary pinned in the thumb zone below it. No dock on this screen.
@@ -23,6 +24,8 @@ class TorqueSignInLayout extends StatelessWidget {
     required this.offline,
     required this.languageLabel,
     required this.onToggleLanguage,
+    this.forgotLabel,
+    this.onForgot,
     super.key,
   });
 
@@ -41,6 +44,8 @@ class TorqueSignInLayout extends StatelessWidget {
   final bool offline;
   final String languageLabel;
   final VoidCallback onToggleLanguage;
+  final String? forgotLabel;
+  final VoidCallback? onForgot;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +64,8 @@ class TorqueSignInLayout extends StatelessWidget {
       onToggleObscure: onToggleObscure,
       submitting: submitting,
       onSubmit: onSubmit,
+      forgotLabel: forgotLabel,
+      onForgot: onForgot,
     );
 
     final primary = Column(
@@ -168,18 +175,18 @@ class TorqueSignInLayout extends StatelessWidget {
                             spacing: TorqueTokens.s20,
                             runSpacing: TorqueTokens.s8,
                             children: [
-                              _ProofPoint(
+                              TechnicianProofPoint(
                                 label: t(
                                   TechnicianKeys
                                       .technicianSignInProofInspections,
                                 ),
                               ),
-                              _ProofPoint(
+                              TechnicianProofPoint(
                                 label: t(
                                   TechnicianKeys.technicianSignInProofOffline,
                                 ),
                               ),
-                              _ProofPoint(
+                              TechnicianProofPoint(
                                 label: t(
                                   TechnicianKeys.technicianSignInProofVerified,
                                 ),
@@ -276,7 +283,7 @@ class TorqueSignInLayout extends StatelessWidget {
                             offlineBanner,
                             form,
                             const SizedBox(height: TorqueTokens.s20),
-                            _ProofStrip(
+                            TechnicianProofStrip(
                               labels: [
                                 (
                                   Icons.fact_check_outlined,
@@ -334,67 +341,6 @@ class TorqueSignInLayout extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-}
-
-class _ProofPoint extends StatelessWidget {
-  const _ProofPoint({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: const BoxDecoration(
-            color: TorquePalette.signal,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: TorqueTokens.s8),
-        Text(
-          label,
-          style: context.torque.type.bodySm.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Mobile proof strip under the form card (T2.5): three icon+label points
-/// from the existing proof keys, occupying the dead middle gap.
-class _ProofStrip extends StatelessWidget {
-  const _ProofStrip({required this.labels});
-
-  final List<(IconData, String)> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = context.torque.type.meta.copyWith(
-      color: TorquePalette.ink2,
-      fontWeight: FontWeight.w600,
-    );
-    return Wrap(
-      spacing: TorqueTokens.s20,
-      runSpacing: TorqueTokens.s8,
-      children: [
-        for (final (icon, label) in labels)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 16, color: TorquePalette.done),
-              const SizedBox(width: TorqueTokens.s4),
-              Text(label, style: style),
-            ],
-          ),
-      ],
     );
   }
 }

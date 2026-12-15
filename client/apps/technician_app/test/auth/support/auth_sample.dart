@@ -33,7 +33,20 @@ class FakeSignInController extends AuthController {
     this.gate,
     this.challenge = false,
     this.role = Role.technician,
+    this.forgotFailureCode,
   });
+
+  /// M0-08: when set, forgotPassword throws AppFailure with this code.
+  final String? forgotFailureCode;
+  final List<String> forgotCalls = <String>[];
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    forgotCalls.add(email);
+    if (forgotFailureCode != null) {
+      throw AppFailure(code: forgotFailureCode!, messageKey: 'genericError');
+    }
+  }
 
   /// When set, signIn throws `AppFailure(code: failureCode)`.
   final String? failureCode;
@@ -136,6 +149,16 @@ const _en = <String, String>{
   'genericError': 'Something went wrong. Try again.',
   'requiredField': 'This field is required.',
   'invalidEmail': 'Enter a valid email address.',
+  'forgotPassword': 'Forgot password?',
+  'auth.forgotPasswordTitle': 'Reset your password',
+  'auth.forgotPasswordBody':
+      "Enter your sign-in email and we'll send you a reset link.",
+  'auth.forgotPasswordSend': 'Send reset link',
+  'auth.forgotPasswordSent':
+      "If an account exists for that email, we've sent a reset link.",
+  'auth.tooManyAttempts': 'Too many attempts. Try again shortly.',
+  'button.cancel': 'Cancel',
+  'button.close': 'Close',
   'technicianSignInOffline': "You're offline. Connect to sign in.",
   'technicianSignInAccessLine':
       'Workshop access only. Contact your admin for access.',
@@ -164,6 +187,14 @@ const _ar = <String, String>{
   'genericError': 'حدث خطأ ما. حاول مرة أخرى.',
   'requiredField': 'هذا الحقل مطلوب.',
   'invalidEmail': 'أدخل بريدًا إلكترونيًا صحيحًا.',
+  'forgotPassword': 'هل نسيت كلمة المرور؟',
+  'auth.forgotPasswordTitle': 'إعادة تعيين كلمة المرور',
+  'auth.forgotPasswordBody': 'أدخل بريدك الإلكتروني لتسجيل الدخول وسنرسل لك رابط إعادة تعيين.',
+  'auth.forgotPasswordSend': 'إرسال رابط إعادة التعيين',
+  'auth.forgotPasswordSent': 'إذا كان هناك حساب مرتبط بهذا البريد الإلكتروني، فقد أرسلنا رابط إعادة تعيين.',
+  'auth.tooManyAttempts': 'محاولات كثيرة جدًا. حاول مرة أخرى قريبًا.',
+  'button.cancel': 'إلغاء',
+  'button.close': 'إغلاق',
   'technicianSignInOffline': 'أنت غير متصل. اتصل بالإنترنت لتسجيل الدخول.',
   'technicianSignInAccessLine':
       'للوصول من الورشة فقط. تواصل مع المسؤول للمساعدة.',

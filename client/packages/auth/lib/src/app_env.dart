@@ -77,7 +77,7 @@ abstract final class AppEnv {
   /// Call from `main()` before `runApp` when you want CI/release builds to
   /// crash loudly instead of silently talking to localhost.
   static void assertConfiguredForRelease() {
-    if (isProduction && isLocalBackend) {
+    if ((isProduction || kReleaseMode) && isLocalBackend) {
       throw StateError(
         'AppEnv: prod build still points at the dev backend ($_baseUrl). '
         'Set API_BASE_URL in packages/auth/app.env or pass '

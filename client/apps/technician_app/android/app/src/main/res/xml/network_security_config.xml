@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- M0-08: release/profile builds refuse cleartext HTTP entirely.
+     Debug builds overlay this via src/debug/AndroidManifest.xml. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
