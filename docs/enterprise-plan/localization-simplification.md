@@ -1,10 +1,11 @@
-Status: DRAFT, last updated 2026-12-11
+Status: APPROVED v2 (founder, 2026-12-16), last updated 2026-12-16
 
-# Enterprise Localization Architecture — Simplification and Refactoring (Initiative L0–L6, PROPOSED v2)
+# Enterprise Localization Architecture — Simplification and Refactoring (Initiative L0–L6, APPROVED v2)
 
 Full-coverage rewrite against the founder brief (17 sections). Verified evidence
-from code reads this pass + earlier audits. **PROPOSED — founder approval of the
-target architecture required before L1.** Read-only until then.
+from code reads this pass + earlier audits. **APPROVED v2 (founder, 2026-12-16)
+— see §17 decision log (L-D1..L-D5) and `00-decisions.md` 2026-12-16 (v2).**
+L0-01 DONE 2026-12-16 (`docs/qa/loc-simplification/L0-INVENTORY.md`); L1 proceeds.
 
 ## §1 Objective
 Simplify localization into (A) bundled static Flutter ARB UI text (en/ar/es/fr,
@@ -133,16 +134,16 @@ Evidence-first deviations documented in §2/§7 (e.g. de anomaly, blank-string r
 9 Testing §13 ✓ · 10 Risks/rollback §12 ✓ · 11 Complexity/deps §12/§15 ✓ · 12 Master-plan integration §15 ✓ ·
 13 Expected final behaviour §3/§8/§10 ✓ · 14 Decision log §17 below ✓
 
-## §17 Decision log (proposed — founder approvals needed)
-| # | Decision | Default |
-|---|---|---|
-| L-D1 | Adopt ARB static + DB dynamic split | **Recommended: yes** |
-| L-D2 | German: drop until catalogs exist (Q110) | Recommended: drop |
-| L-D3 | Central review queue after inline tabs (Q111) | Keep for safety-critical only |
-| L-D4 | gen-l10n in shared `packages/l10n`, per-app ARBs (Q112) | Recommended: yes |
-| L-D5 | Sequencing: L0/L1 now, L2 per-app, L5 post-pilot | Recommended |
+## §17 Decision log (founder approvals — APPROVED 2026-12-16)
+| # | Decision | Default | Status |
+|---|---|---|---|
+| L-D1 | Adopt ARB static + DB dynamic split | **Recommended: yes** | **Approved 2026-12-16** |
+| L-D2 | German: drop until catalogs exist (Q110) | Recommended: drop | **Approved 2026-12-16** |
+| L-D3 | Central review queue after inline tabs (Q111) | Keep for safety-critical only | **Approved 2026-12-16** (default adopted) |
+| L-D4 | gen-l10n in shared `packages/l10n`, per-app ARBs (Q112) | Recommended: yes | **Approved 2026-12-16** |
+| L-D5 | Sequencing: L0/L1 now, L2 per-app, L5 post-pilot | Recommended | **Approved 2026-12-16** |
 
-Cards (PROPOSED, in PROGRESS.md): L0-01, L1-01, L1-02, L2-01, L2-02, L2-03, L3-01, L3-02, L4-01, L5-01, L6-01.
+Cards (in PROGRESS.md): L0-01 DONE (2026-12-16), L1-01 IN PROGRESS, L1-02, L2-01, L2-02, L2-03, L3-01, L3-02, L4-01, L5-01, L6-01 TODO.
 
 ## §18 Brief-coverage map (checked 2026-12-11 against founder brief §§1–17)
 

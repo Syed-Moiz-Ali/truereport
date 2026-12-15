@@ -155,7 +155,7 @@ upload limits #10, technician-creates-jobs + founder confirmations (2026-12-10).
 | Card ID | Module | Title | Depends on | Status | Branch | Started | Closed | Verified by | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | L0-01 | L0 | Localization inventory + baseline + git tag | — | DONE | `feat/l0-01-localization-inventory` | 2026-12-16 | 2026-12-16 | `docs/qa/loc-simplification/L0-INVENTORY.md` (B1–B8 signed off); `keys-frozen.json` sha256 `b761ebf1…a81` (4,777 keys); `exports/catalog-manifest.json` (18 files) + `exports/db-snapshot.md` (read-only DB: de RETIRED/inactive, 16 DB-only UI_MESSAGE orphans); tag `pre-loc-simplification` → `559b9e44` pushed; `main` ff-merged + pushed first. No product tests (docs only) | Includes de gap audit (§B5: Q110 answered — drop `de` from init lists, DB row dormant); M-track HALTED behind L0–L6, M1-09 SUPERSEDED → L1/L2 |
-| L1-01 | L1 | ARB foundation + JSON→ARB conversion (en/ar/es/fr) | L0-01 | TODO | | | | | Supersedes M1-09 |
+| L1-01 | L1 | ARB foundation + JSON→ARB conversion (en/ar/es/fr) | L0-01 | IN PROGRESS | `feat/l1-01-arb-foundation` | 2026-12-16 | | | Supersedes M1-09; v2 APPROVED 2026-12-16 (L-D1..L-D5) |
 | L1-02 | L1 | Completeness + placeholder CI gates | L1-01 | TODO | | | | | |
 | L2-01 | L2 | Platform app migration to ARB | L1-01 | TODO | | | | | Languages screens frozen here |
 | L2-02 | L2 | Workshop app migration | L1-01 | TODO | | | | | |

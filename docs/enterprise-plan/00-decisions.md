@@ -154,3 +154,21 @@ Q111 (central content-review queue retention after L3 inline tabs) remains
 open on its stated default: keep only if pilot translation volume justifies it.
 This entry supersedes the PROPOSED status of the 2026-12-11 block above; that
 block is retained unchanged as the historical proposal.
+
+## DECISION 2026-12-16 (v2) — Localization simplification v2 APPROVED (L-D1..L-D5)
+
+Founder updated plan approved: `localization-simplification.md` v2 is the target
+architecture. The L-D defaults in its §17 are adopted:
+
+- **L-D1:** adopt the ARB static + DB-dynamic split (A static bundled Flutter ARB
+  UI; B dynamic business content stays DB-driven).
+- **L-D2:** drop `de` per Q110 (until a `de` catalog exists; DB row dormant).
+- **L-D3:** central content-review queue kept for safety-critical fields only
+  (Q111 default; inline tabs for the rest at L3).
+- **L-D4:** gen-l10n in shared `packages/l10n` with per-app ARBs (Q112).
+- **L-D5:** sequencing — L0/L1 now; L2 per-app migration; L5 legacy removal
+  post-pilot only.
+
+Q125 (outdated-translation marking verification on dynamic source edits) is an
+L3-01/L0 follow-up, not L1 scope. This entry records approval of the v2 defaults;
+the PROPOSED blocks above remain unchanged as history.
