@@ -152,16 +152,98 @@ screen leaves the semantics tree empty for 30 s+ on this dataset. The
 remaining edges need canvas gesture capture and seeded FT- job states; each
 keeps its API-level proof reference. Executing edges today: 1 of 22.
 
+### FULLTEST.5: in-app integration harness (`integration_test`)
+
+Playwright can only see the canvas through the semantics bridge, so typed
+input and navigation remain unreliable there. Flutter's `integration_test`
+runs inside the app process: real finders, real gestures, no DOM and no
+semantics dependency.
+
+Harness per app: `integration_test` dev dependency, `test_driver/
+integration_test.dart`, and suites under `integration_test/` (never run by
+`flutter test`, so unit counts are unchanged). Seed helper
+`integration_test/support/seed.dart` creates the FT- fixture through the API
+(FT- workshop + admin + technician; an FT- job in the demo workshop from its
+published 30-point template, assigned to tech.a) and returns the ids. A
+brand-new workshop has no templates, so the job lives in the demo workshop;
+the FT- prefix keeps everything identifiable.
+
+Local command (chromedriver must match the installed Chrome):
+
+```powershell
+.\tools\e2e\run_integration.ps1 -App technician
+# or manually, from the app directory:
+chromedriver --port=4444
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/technician_edges_test.dart `
+  -d web-server --web-port=7359 --dart-define=API_BASE_URL=http://127.0.0.1:8080 `
+  --dart-define=E2E_PASSWORD=<DEV_SEED_PASSWORD from server/.env.local>
+```
+
+Executed 2026-12-15 against the local backend (Chrome 158 + matching
+chromedriver): `technician_edges_test.dart` passes - real UI sign-in, bay
+loads, job board opens, item sheet opens, a served result is selected, and
+the evidence gate keeps the save primary disabled (asserted). This replaces
+the "typed input never reaches the canvas" failure: typing works inside the
+app.
+
+### Per-edge table (22 edges)
+
+Rule: an edge counts as **executed** only when its producer action and its
+consumer assertion both ran in a harness this wave. `API` means the
+FULLFLOW.1 proof in `EDGES.md` stands but was not re-executed.
+
+| Edge | Method | Status | Evidence / reason |
+|---|---|---|---|
+| E1 | integration (seed) | HALF - FT- tenant + admin created via API by the seed; UI sign-in as the new admin not executed (temporary password forces a first-login change) | `integration_test/support/seed.dart` |
+| E2 | integration | HALF - technician UI sign-in + bay executed as tech.a; FT technician first login blocked by the same temporary-password rule | `technician_edges_test.dart` |
+| E3 | integration | HALF - FT- job built from a published template; items render on the technician board; platform item creation not re-executed | `technician_edges_test.dart`, API |
+| E4 | manual | NOT EXECUTED - result selected and evidence gate observed; photo attach cannot be driven (web file picker) | API proof: `EDGES.md` E4 |
+| E5 | manual | NOT EXECUTED - platform publish/maker-checker leg | API proof: `EDGES.md` E5 |
+| E6 | manual | NOT EXECUTED - template snapshot freeze | API proof: `EDGES.md` E6 |
+| E7 | manual | NOT EXECUTED - option values snapshot | API proof: `EDGES.md` E7 |
+| E8 | manual | NOT EXECUTED - evidence-rule matrix (the suite only hits the required-evidence gate) | API proof: `EDGES.md` E8 |
+| E9 | manual | NOT EXECUTED - measurement bands | API proof: `EDGES.md` E9 |
+| E10 | manual | NOT EXECUTED - document types | API proof: `EDGES.md` E10 |
+| E11 | manual | NOT EXECUTED - catalog language add/retire | API proof: `EDGES.md` E11 |
+| E12 | manual | NOT EXECUTED - Arabic content approval | API proof: `EDGES.md` E12 |
+| E13 | manual | NOT EXECUTED - technician disable kills sessions | API proof: `EDGES.md` E13 |
+| E14 | integration | HALF - job assigned via API; bay loads; the row was not on the first bay page with accumulated dev data | `technician_edges_test.dart` |
+| E15 | manual | NOT EXECUTED - assessment projection into workshop review | API proof: `EDGES.md` E15 |
+| E16 | manual | NOT EXECUTED - marked photo / PDF evidence | API proof: `EDGES.md` E16 |
+| E17 | Playwright + manual | HALF - anonymous public page/PDF consumer checks pass; sign/approve/publish producer not re-executed | `EDGES.md` E17, `playwright-results.json` |
+| E18 | manual | NOT EXECUTED - platform audit sweep | API proof: `EDGES.md` E18 |
+| E19 | manual | NOT EXECUTED - tenant isolation | API proof: `EDGES.md` E19 |
+| E20 | manual | NOT EXECUTED - retire behaviour | API proof: `EDGES.md` E20 |
+| E21 | manual | NOT EXECUTED - sync conflict (API-proven FAIL, last-write-wins) | `EDGES.md` E21 |
+| E22 | Playwright + manual | HALF - unknown/revoked token dead ends checked; rotate/unpublish/revoke producer not re-executed | `EDGES.md` E22, `playwright-results.json` |
+
+**Executed: 1 of 22** (strict producer + consumer; the Playwright
+boot/session check, unchanged).
+**At least one half executed in a UI harness: 6 of 22** (E1-E3, E14, E17,
+E22). The rest keep their API-level proof in `EDGES.md` with the reason
+above; none is a bare skip.
+
 ### Remaining S7 work (not done, precise reasons)
 
-- Deep UI automation of the 22 edges: the three apps render to **canvas**;
-  pressing real controls from Playwright needs a Flutter semantics bridge
-  (enable accessibility tree + target `flt-semantics` nodes) plus stable
-  test ids per screen. That is a separate project from this harness.
+- Full technician edge (answer items, attach a photo, sign off, draw a
+  signature, completed screen): every item in the dev 30-point template
+  requires at least one photo, and image capture on web opens a native file
+  picker that integration_test cannot drive. Reaching the summary needs all
+  30 items answered with evidence; the suite records the evidence gate
+  instead of faking it.
+- Workshop and platform suites (`workshop_edges_test.dart`,
+  `platform_edges_test.dart`): not written yet. Platform user creation
+  returned 403 for the dev platform account on this DB, and the FT
+  users cannot sign in with the temporary password, so the seeded flows need
+  accounts that are already activated.
+- Nightly CI wiring: `integration_test` on the web needs Chrome +
+  chromedriver on the runner; the job is not added until the suites above
+  exist, so the push-gating 15-minute budget stays honest.
 - A valid-token public report edge in the browser: tokens are hash-only in
   the DB and the dev database holds a single ACTIVE link, so rotating it
   (the only way to obtain a token) would revoke the only live link.
   FULLFLOW.1's saved HTML + screenshots remain the valid-token evidence.
 
-S7 therefore stays **PARTIAL**: 10/10 browser checks pass; the 22 edges are
-API-level proven with 2 recorded failures, not yet re-executed in the UI.
+S7 therefore stays **PARTIAL**: 10/10 Playwright browser checks pass, the
+in-app harness executes the technician consumer prefix, and the 22 edges are
+API-level proven with 2 recorded failures, not fully re-executed in the UI.
