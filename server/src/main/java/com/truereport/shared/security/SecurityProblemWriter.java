@@ -36,6 +36,13 @@ public class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDe
         write(request, response, HttpStatus.FORBIDDEN, "FORBIDDEN", "error.forbidden");
     }
 
+    /** M0-07: 429 for the auth rate-limit filter, same envelope + Retry-After. */
+    public void commenceRateLimited(HttpServletRequest request, HttpServletResponse response,
+                                    long retryAfterSeconds) throws IOException {
+        response.setHeader("Retry-After", Long.toString(retryAfterSeconds));
+        write(request, response, HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "error.rateLimited");
+    }
+
     private void write(HttpServletRequest request, HttpServletResponse response,
                        HttpStatus status, String code, String messageKey) throws IOException {
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(status, "Request denied");

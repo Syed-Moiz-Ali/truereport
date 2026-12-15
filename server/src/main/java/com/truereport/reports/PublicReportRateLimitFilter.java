@@ -1,5 +1,6 @@
 package com.truereport.reports;
 
+import com.truereport.shared.security.ClientIpResolver;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,6 +24,11 @@ public class PublicReportRateLimitFilter extends OncePerRequestFilter {
     private static final int LIMIT = 240;
     private static final long WINDOW_MILLIS = 60_000;
     private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
+    private final ClientIpResolver clientIpResolver;
+
+    public PublicReportRateLimitFilter(ClientIpResolver clientIpResolver) {
+        this.clientIpResolver = clientIpResolver;
+    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -54,12 +60,10 @@ public class PublicReportRateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    // M0-07/E-03: shared resolver — remoteAddr by default; XFF only to the
+    // configured trusted-proxy hop count (never the spoofable first entry).
     private String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
-            return forwarded.split(",")[0].trim();
-        }
-        return request.getRemoteAddr();
+        return clientIpResolver.resolve(request);
     }
 
     private String neutralPage(HttpServletRequest request) {
