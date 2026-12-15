@@ -1,0 +1,5 @@
+arb-dir: arb/common
+template-arb-file: common_en.arb
+output-dir: lib/src/generated
+output-localization-file: common_localizations.dart
+output-class: CommonLocalizations

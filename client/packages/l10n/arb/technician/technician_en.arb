@@ -1,0 +1,2785 @@
+{
+  "@@locale": "en",
+  "accountCreated": "Account created",
+  "action": "Action",
+  "actionFailed": "Action failed",
+  "actions": "Actions",
+  "active": "Active",
+  "add": "Add",
+  "addCategory": "Add category",
+  "addDocumentType": "Add document type",
+  "addGrade": "Add grade",
+  "addItem": "Add item",
+  "addItems": "Add items",
+  "addLanguage": "Add language",
+  "addOptionSet": "Add option set",
+  "addPhoto": "Add photo",
+  "addVideo": "Add video",
+  "adminFeatureAudit": "Cryptographic Audit Clearance",
+  "adminFeatureCatalog": "Checklist Library",
+  "adminFeatureHierarchy": "Workshop Management",
+  "adminFeatureLedger": "Immutable Security Ledger",
+  "adminFeatureSop": "Adaptive SOP Builder",
+  "adminFeatureTelemetry": "Live Bay Telemetry & Queue",
+  "admins": "Workshop Admins",
+  "affectedItems": "Affected items",
+  "affectedJobs": "Affected jobs",
+  "affectedTemplates": "Affected templates",
+  "allCategories": "All categories",
+  "allowFreeText": "Allow free-text note",
+  "allowMultiple": "Allow multiple",
+  "allowedValues": "Allowed values",
+  "alreadyHaveAccount": "Already have an account?",
+  "annotationDefectCount": "{count} Defect",
+  "@annotationDefectCount": {
+    "description": "Source JSON key \"annotationDefectCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "annotationDrawHint": "Tap draw to circle surface damages",
+  "annotationMarkupActive": "Markup Active",
+  "annotationTools": "Annotation Tools",
+  "appTitle": "TrueReport",
+  "appTitleTechnician": "TrueReport Technician",
+  "applicability": "Applicability",
+  "approveAndGenerateReport": "Finalize inspection",
+  "approveChange": "Approve change",
+  "approveTemplate": "Approve",
+  "arabic": "Arabic",
+  "arabicContent": "Arabic",
+  "assessmentRequired": "Choose a result first",
+  "assign": "Assign",
+  "assignReasonOptional": "Reason (optional)",
+  "assignTechnicianSubtitle": "Select an available technician",
+  "assignTechnicianTitle": "Assign technician",
+  "assignedJobs": "Assigned jobs",
+  "assignmentAccept": "Accept assignment",
+  "assignmentDecline": "Decline assignment",
+  "assignmentDeclineReason": "Reason for declining",
+  "assignmentInvitation": "Assignment invitation",
+  "attachments": "Photos",
+  "attentionRecommended": "Attention recommended",
+  "auditHistory": "Audit history",
+  "auditLog": "Audit Log",
+  "auditTab": "Audit",
+  "basics": "Basics",
+  "blocked": "Blocked",
+  "builderDropHint": "Drop checkpoint here",
+  "builderMasterItems": "Master items",
+  "builderSequenceTitle": "Template sequence",
+  "cancel": "Cancel",
+  "cancelJob": "Cancel job",
+  "capGrade": "Cap grade",
+  "categories": "Categories",
+  "categoriesTab": "Categories",
+  "category": "Category",
+  "categoryCode": "Category code",
+  "categoryManagement": "Category management",
+  "categoryNameAr": "Category name (Arabic)",
+  "categoryNameEn": "Category name (English)",
+  "categoryOrder": "Order",
+  "categoryWeight": "Weight %",
+  "categoryWeightMode": "Category weight mode",
+  "channelEmail": "Email",
+  "channelSms": "SMS",
+  "channelWhatsapp": "WhatsApp",
+  "checklist": "Checklist",
+  "checklistHealth": "Checklist Health",
+  "checklistHelper": "The Checklist is the reusable master catalog. Templates are named sets of checklist categories and items that workshops select when creating jobs.",
+  "checklistTabHealth": "Health",
+  "checklistTabIssueOptions": "Issue Options",
+  "checklistTabTemplates": "Inspection Templates",
+  "checklistTitle": "Checklist",
+  "chinese": "Chinese",
+  "chkAllCategories": "All categories",
+  "chkCategoryFilter": "Category filter",
+  "chkEvidence": "Evidence",
+  "chkItemsTitle": "Checklist items",
+  "chkResultCount": "{count} items",
+  "@chkResultCount": {
+    "description": "Source JSON key \"chkResultCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "chkSearchCategories": "Search categories",
+  "chkUpdated": "Updated",
+  "close": "Close",
+  "commandGroupActions": "Actions",
+  "commandGroupJobs": "Jobs",
+  "commandGroupNavigation": "Navigation",
+  "commandPaletteHint": "Search or jump to...",
+  "commandPaletteNoResults": "No results found",
+  "commandPaletteTitle": "Command palette",
+  "commandSearchPlaceholder": "Type a command or search...",
+  "commonActionFailed": "Action failed. Try again.",
+  "commonBack": "Back",
+  "commonConfirm": "Confirm",
+  "commonCreatedAt": "Created",
+  "commonDownload": "Download",
+  "commonLoadFailed": "Could not load. Try again.",
+  "commonNext": "Next",
+  "commonNo": "No",
+  "commonNotAvailable": "Not available",
+  "commonOf": "of",
+  "commonPage": "Page",
+  "commonPrevious": "Previous",
+  "commonReasonRequired": "A reason is required.",
+  "commonServerRejected": "The server rejected this request.",
+  "commonType": "Type",
+  "commonYes": "Yes",
+  "completedItems": "completed",
+  "configHealth": "Configuration health",
+  "configReleases": "Config releases",
+  "confirm": "Confirm",
+  "confirmPasswordHint": "Re-enter your password",
+  "confirmPasswordLabel": "Confirm password",
+  "consent": "Consent",
+  "consentGranted": "Granted",
+  "consentNotGranted": "Public-link consent is not recorded.",
+  "consentProcessing": "Processing consent",
+  "consentPublicLink": "Public-link consent",
+  "consentRecorded": "Consent recorded",
+  "consentRefused": "Refused",
+  "consentRequired": "Required",
+  "consentWithdrawn": "Withdrawn",
+  "contactPhone": "Contact Phone",
+  "contentSaved": "Content saved",
+  "copied": "Copied to clipboard",
+  "copy": "Copy",
+  "copyLink": "Copy link",
+  "couldNotVerify": "Could not verify",
+  "coverage": "Coverage",
+  "coverageInvalid": "Grade boundaries must cover 0-100 without gaps",
+  "coverageValid": "Grade boundaries cover 0-100",
+  "create": "Create",
+  "createAccount": "Create account",
+  "createDraft": "Create draft",
+  "createLink": "Create public link",
+  "createRelease": "Create release",
+  "createTechnicianSubtitle": "Set the name, email and initial password. The technician signs in with these credentials.",
+  "createTechnicianTitle": "Create technician",
+  "createTemplate": "Create template",
+  "criteriaAr": "Criteria (Arabic)",
+  "criteriaEn": "Criteria (English)",
+  "customerEmail": "Customer email",
+  "customerInformation": "Customer information",
+  "customerName": "Customer name",
+  "customerPhone": "Customer phone",
+  "customerSaved": "Customer details saved",
+  "dashActiveJobs": "Active jobs",
+  "dashActiveWorkshops": "Active workshops",
+  "dashAlerts": "Alerts",
+  "dashAtlasLabel": "Jobs by status",
+  "dashChecklistHealth": "Checklist health",
+  "dashDecisionWaiting": "{count, plural, =1{1 is waiting for your decision} other{{count} are waiting for your decision}}",
+  "@dashDecisionWaiting": {
+    "description": "Source JSON key \"dashDecisionWaiting\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "dashEmpty": "No data yet — add your first workshop to get started.",
+  "dashFloorEmpty": "No jobs on the floor",
+  "dashFloorEmptyBody": "Create the first job to see it here.",
+  "dashFloorLabel": "jobs on the floor",
+  "dashFloorLabelOne": "job on the floor",
+  "dashFloorTotal": "{count, plural, =1{1 job on the floor} other{{count} jobs on the floor}}",
+  "@dashFloorTotal": {
+    "description": "Source JSON key \"dashFloorTotal\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "dashFooterSum": "Every segment is a status count. They sum to {total}.",
+  "@dashFooterSum": {
+    "description": "Source JSON key \"dashFooterSum\" (technician bundle).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dashGroupCountInBay": "{count} in progress",
+  "@dashGroupCountInBay": {
+    "description": "Source JSON key \"dashGroupCountInBay\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashGroupCountPending": "{count} pending review",
+  "@dashGroupCountPending": {
+    "description": "Source JSON key \"dashGroupCountPending\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashGroupCountReady": "{count} ready",
+  "@dashGroupCountReady": {
+    "description": "Source JSON key \"dashGroupCountReady\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashGroupEmpty": "Nothing here right now",
+  "dashGroupInBay": "In the bay",
+  "dashGroupReady": "Ready to publish",
+  "dashGroupWaiting": "Waiting for you",
+  "dashJobsByStatus": "Jobs by status",
+  "dashLanguagesLive": "Languages live",
+  "dashNoAlerts": "No alerts — everything looks healthy.",
+  "dashNothingWaiting": "Nothing is waiting for your decision",
+  "dashOpenVerb": "Open",
+  "dashPendingReviews": "Pending reviews",
+  "dashPublishVerb": "Publish",
+  "dashPublishedReports": "Published reports",
+  "dashQuickActions": "Quick actions",
+  "dashRecentActivity": "Recent activity",
+  "dashReportsByMonth": "Reports by month",
+  "dashReviewVerb": "Review",
+  "dashSegmentOther": "Other",
+  "dashTechnicians": "Technicians",
+  "dashTotalWorkshops": "Total workshops",
+  "dashTranslationIncomplete": "{language} translation incomplete",
+  "@dashTranslationIncomplete": {
+    "description": "Source JSON key \"dashTranslationIncomplete\" (technician bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "dashViewAll": "View all",
+  "dashboardGreeting": "Welcome back, {name}",
+  "@dashboardGreeting": {
+    "description": "Source JSON key \"dashboardGreeting\" (technician bundle).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpis": "Key metrics",
+  "dashboardNextUp": "Next up",
+  "dashboardNoRecentJobs": "No other recent jobs",
+  "dashboardNoUpcoming": "No jobs scheduled",
+  "dashboardNoUpcomingBody": "New jobs will appear here as they are scheduled.",
+  "dashboardPipeline": "Pipeline",
+  "dashboardRecentJobs": "Recent jobs",
+  "dashboardStatActive": "Active jobs",
+  "dashboardStatFinalizedToday": "Finalized today",
+  "dashboardStatNewScheduled": "New & scheduled",
+  "dashboardSubtitle": "Platform overview and recent activity",
+  "dashboardTab": "Overview",
+  "dashboardTitle": "Dashboard",
+  "dashboardToday": "Today, {date}",
+  "@dashboardToday": {
+    "description": "Source JSON key \"dashboardToday\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardViewAll": "View all",
+  "dataCatalogues": "Data Catalogues",
+  "deactivate": "Deactivate",
+  "deactivateLink": "Deactivate link",
+  "deactivateReason": "Reason for deactivation",
+  "decimalPlaces": "Decimal places",
+  "defaultLanguage": "Default language",
+  "defectEvidenceRequired": "{done} of {required} Required",
+  "@defectEvidenceRequired": {
+    "description": "Source JSON key \"defectEvidenceRequired\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "defectFound": "Defect found",
+  "defectSeverities": "Defect Severities",
+  "delete": "Delete",
+  "delivery": "Delivery",
+  "deliveryAttempts": "Attempts",
+  "deliveryChannel": "Channel",
+  "deliveryConsentHint": "Channel consent must be recorded before sending.",
+  "deliveryError": "Last error",
+  "deliveryHistory": "Delivery history",
+  "deliveryLanguage": "Language",
+  "deliveryLink": "Link",
+  "deliveryNextAttempt": "Next attempt",
+  "deliveryPdfAttached": "PDF attached",
+  "deliveryQueued": "Delivery queued",
+  "deliveryRecipient": "Recipient",
+  "deliverySent": "Delivery sent",
+  "deliveryStatus": "Delivery status",
+  "dependsOn": "Depends on",
+  "details": "Details",
+  "detailsAndSettings": "Details & Settings",
+  "diagnosticOverrideAuthority": "Diagnostic Override Authority",
+  "direction": "Direction",
+  "disable": "Disable",
+  "disabled": "Disabled",
+  "displayName": "Display name",
+  "documentStatusFailed": "Failed",
+  "documentStatusPending": "Pending",
+  "documentStatusReady": "Ready",
+  "documentTypeCode": "Document type code",
+  "documentTypes": "Report document types",
+  "done": "Done",
+  "dontHaveAccount": "Don't have an account?",
+  "downloadPdf": "Download PDF",
+  "draft": "Draft",
+  "edit": "Edit",
+  "editCategory": "Edit category",
+  "email": "Email",
+  "emailAlreadyInUse": "This email is already registered.",
+  "emailLabel": "Email",
+  "enableArabicRtl": "Enable Arabic (RTL) Localization",
+  "enableArabicRtlDesc": "Auto-reverses layout coordinates and inspector forms",
+  "enableFrench": "Enable French Support",
+  "enableFrenchDesc": "Quebec & European fleet inspection checklists",
+  "enableSpanish": "Enable Spanish Support",
+  "enableSpanishDesc": "Workshop regional standard (es-MX / es-ES)",
+  "enforce2fa": "Enforce 2FA (TOTP) for All Admins",
+  "enforce2faDesc": "Mandatory hardware security key or authenticator app",
+  "english": "English",
+  "englishContent": "English",
+  "entity": "Entity",
+  "equipment": "Equipment",
+  "error": "Something went wrong",
+  "evidenceNotAvailable": "Evidence capture is not available in this build.",
+  "evidencePending": "Evidence pending (not available in this build)",
+  "evidenceRequirement": "Evidence requirement",
+  "evidenceRules": "Evidence rules",
+  "evidenceStatusDeleted": "Deleted",
+  "evidenceStatusPending": "Pending",
+  "evidenceStatusUploaded": "Uploaded",
+  "evidenceStatusVerified": "Verified",
+  "featureBadge": "PRECISION DIAGNOSTICS",
+  "featureHeadline": "Enterprise Condition Assessment & Audit-Proof Reports",
+  "featureSubhead": "Powering automotive workshops with immutable condition logs, instant customer delivery, and real-time offline sync.",
+  "fieldCode": "Field code",
+  "fifteenMinutes": "15 Minutes",
+  "filterActive": "Active",
+  "filterAll": "All",
+  "finalReviewStep": "STEP 4 OF 4 • VALIDATION",
+  "finalize": "Finalize",
+  "finalizeConfirm": "Finalize this inspection?",
+  "finalizeIrreversible": "Finalized findings cannot be edited by anyone.",
+  "finalized": "Finalized",
+  "finalizedReadOnly": "Finalized — read only",
+  "finalizedSuccessfully": "Inspection finalized",
+  "findings": "Findings",
+  "fluidSpecifications": "Fluid Specifications",
+  "forgotPassword": "Forgot password?",
+  "fourHours": "4 Hours",
+  "fuelPowertrainTypes": "Fuel & Powertrain Types",
+  "fullNameHint": "Enter your full name",
+  "fullNameLabel": "Full name",
+  "generating": "Generating",
+  "genericError": "Something went wrong. Try again.",
+  "grade": "Grade",
+  "gradeA": "A",
+  "gradeB": "B",
+  "gradeBoundaries": "Grade boundaries",
+  "gradeC": "C",
+  "gradeD": "D",
+  "guideImage": "Guide image",
+  "guideImageAltAr": "Guide image alt text (Arabic)",
+  "guideImageAltEn": "Guide image alt text (English)",
+  "guideImageUnavailable": "Guide image is unavailable offline.",
+  "healthy": "Healthy",
+  "hidePassword": "Hide password",
+  "hierarchyTab": "Hierarchy",
+  "homeBody": "Phase 2 foundation only. Feature screens are not built yet.",
+  "homeTitle": "Foundation home",
+  "impactAnalysis": "Impact analysis",
+  "inputType": "Input type",
+  "inspectionScope": "Inspection scope",
+  "inspectionStarted": "Inspection started",
+  "instructionAr": "Arabic instruction",
+  "instructionEn": "English instruction",
+  "invalidCredentials": "Email or password is incorrect.",
+  "invalidEmail": "Enter a valid email address.",
+  "invitationCreated": "Invitation created",
+  "invitationToken": "Invitation token",
+  "invite": "Invite",
+  "ipWhitelist": "IP Restriction Whitelist",
+  "ipWhitelistDesc": "Limit console access strictly to corporate diagnostic VPNs",
+  "issueFields": "Issue fields",
+  "itemAdvanced": "Advanced",
+  "itemCode": "Item code",
+  "itemCount": "Items",
+  "itemCreated": "Item created",
+  "itemEditor": "Item editor",
+  "itemPublished": "Item version published",
+  "itemRetired": "Item retired",
+  "itemSaveDraft": "Save draft",
+  "itemSaved": "Answer saved",
+  "items": "Inspection items",
+  "itemsSelected": "items selected",
+  "itemsTab": "Items",
+  "jobAssigned": "Job assigned",
+  "jobAssignedTo": "Assigned to",
+  "jobBoardSubtitle": "Track jobs from intake to publish.",
+  "jobCancelled": "Job cancelled",
+  "jobCreated": "Job created",
+  "jobDetailAssignment": "Assignment",
+  "jobDetailCustomerVehicle": "Customer & vehicle",
+  "jobDetailInspection": "Inspection",
+  "jobDetailMoreActions": "More actions",
+  "jobDetailReviewPublication": "Review & publication",
+  "jobDetails": "Job details",
+  "jobReferenceLabel": "Reference",
+  "jobSearch": "Search jobs",
+  "jobsAcknowledge": "Record receipt",
+  "jobsActivatedAt": "Activated at",
+  "jobsAlreadyAssigned": "This job is already assigned. Reload to see the current technician.",
+  "jobsAlreadyCancelled": "This job is already cancelled.",
+  "jobsApprove": "Approve",
+  "jobsApproveReasonOptional": "Approval reason (optional)",
+  "jobsApproveSubtitle": "Review the score, grade and checklist before approving.",
+  "jobsApproveTitle": "Approve and issue certificate",
+  "jobsApproved": "Job approved",
+  "jobsApproverIsTechnician": "The assigned technician cannot approve their own job.",
+  "jobsArchiveBanner": "Legacy records. Read-only. These jobs have not been migrated.",
+  "jobsArchiveEmpty": "No legacy jobs",
+  "jobsArchiveOpen": "Open legacy archive",
+  "jobsArchiveTitle": "Legacy archive",
+  "jobsAssignLater": "Assign later",
+  "jobsAssignTechnician": "Assign technician",
+  "jobsAssignedTechnician": "Technician",
+  "jobsAssignmentReason": "Reason (optional)",
+  "jobsAssignmentsEmpty": "No assignments yet",
+  "jobsAssignmentsTitle": "Assignments",
+  "jobsBoardTab": "Job board",
+  "jobsCancelReason": "Cancellation reason",
+  "jobsChecklistFailed": "Failed",
+  "jobsChecklistNotReady": "Not ready to publish",
+  "jobsChecklistPassed": "Passed",
+  "jobsChecklistReady": "Ready to publish",
+  "jobsClearFilters": "Clear filters",
+  "jobsClearSchedule": "Clear schedule",
+  "jobsClientLink": "Client link",
+  "jobsClose": "Close job",
+  "jobsCompletedAt": "Completed at",
+  "jobsConflictReload": "This job changed elsewhere. Reload it before you continue.",
+  "jobsConsentGranted": "Consent granted",
+  "jobsConsentMissing": "Consent missing",
+  "jobsConsentNotRecorded": "Consent not recorded",
+  "jobsConsentUnavailableNote": "Public-link consent cannot be recorded in this version. Publishing will remain blocked until the server supports it.",
+  "jobsCountApproved": "Approved",
+  "jobsCountAssigned": "Assigned",
+  "jobsCountCancelled": "Cancelled",
+  "jobsCountDraft": "Draft",
+  "jobsCountInProgress": "In progress",
+  "jobsCountPendingReview": "Pending review",
+  "jobsCountPublished": "Published",
+  "jobsCountRejected": "Rejected",
+  "jobsCountScheduled": "Scheduled",
+  "jobsCountTotal": "Total",
+  "jobsCountsTitle": "Job counts",
+  "jobsCreateCta": "Create job",
+  "jobsCreateStepCustomer": "Customer",
+  "jobsCreateStepTechnician": "Technician",
+  "jobsCreateStepTemplate": "Template",
+  "jobsCreateStepVehicle": "Vehicle",
+  "jobsCreateTitle": "Create job",
+  "jobsCreated": "Job created",
+  "jobsCustomer": "Customer",
+  "jobsDetailTitle": "Job details",
+  "jobsDocsGeneratedAfterPublish": "Documents are generated after publishing.",
+  "jobsDocumentError": "Error",
+  "jobsDocumentGeneratedAt": "Generated",
+  "jobsDocumentLanguage": "Language",
+  "jobsDocumentRetried": "Document retry queued",
+  "jobsDocumentSize": "Size",
+  "jobsDocumentStatus": "Status",
+  "jobsDocumentType": "Document type",
+  "jobsDocumentsEmpty": "No documents yet",
+  "jobsDocumentsNotReady": "Documents not ready",
+  "jobsDocumentsReady": "Documents ready",
+  "jobsDocumentsTitle": "Documents",
+  "jobsEmpty": "No jobs found",
+  "jobsEmptyFirstUseBody": "Create the first job to start the queue.",
+  "jobsEmptyFirstUseTitle": "No jobs yet",
+  "jobsEmptyQueueBody": "Try another filter or create a new job.",
+  "jobsEmptyQueueTitle": "No jobs in this view",
+  "jobsEvidencePhotos": "Photos",
+  "jobsEvidenceVideos": "Videos",
+  "jobsFieldFuelType": "Fuel type",
+  "jobsFieldOdometer": "Odometer",
+  "jobsFieldOdometerUnit": "Odometer unit",
+  "jobsFieldPreferredLanguage": "Preferred language",
+  "jobsFieldTransmission": "Transmission",
+  "jobsForbidden": "You are not allowed to view this job.",
+  "jobsGrade": "Grade",
+  "jobsGradePreview": "Grade preview",
+  "jobsHighPriority": "High Priority",
+  "jobsHistory": "Job activity",
+  "jobsIssueValues": "Issue values",
+  "jobsItemsAssessed": "Items assessed",
+  "jobsJobGrade": "Grade",
+  "jobsJobScore": "Score",
+  "jobsLinkUnpublished": "Link unpublished",
+  "jobsListColumnCustomer": "Customer",
+  "jobsListColumnInspection": "Inspection",
+  "jobsListColumnJob": "Job",
+  "jobsListColumnScheduled": "Scheduled",
+  "jobsListColumnTechnician": "Technician",
+  "jobsListColumnVehicle": "Vehicle",
+  "jobsMileage": "Mileage",
+  "jobsNextAssign": "Assign technician",
+  "jobsNextLink": "View public link",
+  "jobsNextOpen": "Open job",
+  "jobsNextPublish": "Publish checklist",
+  "jobsNextReview": "Review & approve",
+  "jobsNextTrack": "Track job",
+  "jobsNoFindings": "No findings",
+  "jobsNoJobsInView": "No jobs in this view",
+  "jobsNoSelection": "Select a job to see its next action.",
+  "jobsNoVersion": "This job cannot be changed because its version is missing. Reload it.",
+  "jobsNotAssignable": "This job cannot be assigned in its current state.",
+  "jobsNotCancellable": "This job can no longer be cancelled.",
+  "jobsNotEditable": "This job can no longer be changed.",
+  "jobsNotFound": "This job no longer exists.",
+  "jobsNotificationNoPayload": "No details",
+  "jobsNotificationPayload": "Details",
+  "jobsNotificationsEmpty": "No notifications",
+  "jobsNotificationsMarkRead": "Mark as read",
+  "jobsNotificationsMarkedRead": "Notification marked as read",
+  "jobsNotificationsRead": "Read",
+  "jobsNotificationsTab": "Notifications",
+  "jobsNotificationsTitle": "Notification center",
+  "jobsNotificationsUnread": "Unread",
+  "jobsNotificationsUnreadOnly": "Unread only",
+  "jobsOpenJob": "Open job",
+  "jobsOpenJobBoard": "Open job board",
+  "jobsOpenPublishChecklist": "Open publish checklist",
+  "jobsOpenReview": "Open review",
+  "jobsPageNext": "Next page",
+  "jobsPagePrev": "Previous page",
+  "jobsPickDateTime": "Pick date & time",
+  "jobsPublicLinkTitle": "Public link",
+  "jobsPublicToken": "Token",
+  "jobsPublicUrl": "Public URL",
+  "jobsPublicationBlocked": "Publication is blocked",
+  "jobsPublicationBlockedBody": "Publishing needs the customer's consent, and this record has none.",
+  "jobsPublicationStatus": "Publication status",
+  "jobsPublishChecklist": "Publish checklist",
+  "jobsPublishFailed": "Could not publish.",
+  "jobsPublishNow": "Publish report",
+  "jobsPublished": "Report published",
+  "jobsQrTitle": "QR code",
+  "jobsQrUnavailable": "QR code unavailable",
+  "jobsQueueEyebrow": "Work queue",
+  "jobsQueueSubtitle": "Every inspection job in one place.",
+  "jobsReceiptReason": "How did the customer confirm receipt?",
+  "jobsReference": "Reference",
+  "jobsReject": "Reject",
+  "jobsRejectHint": "Rejection closes the job and requires a new inspection.",
+  "jobsRejectReason": "Rejection reason",
+  "jobsRejected": "Job rejected",
+  "jobsRetryDocument": "Retry",
+  "jobsReviewStatus": "Review status",
+  "jobsReviewTitle": "Review",
+  "jobsRevocationReason": "Revocation reason",
+  "jobsRevoke": "Revoke",
+  "jobsRevokeReason": "Revoke reason",
+  "jobsRevokedAt": "Revoked at",
+  "jobsRotateToken": "Rotate token",
+  "jobsSafetyCapApplied": "Safety cap applied",
+  "jobsSafetyCapNotApplied": "No safety cap",
+  "jobsSafetyCapPreview": "Safety cap preview",
+  "jobsSafetyCapReason": "Safety cap reason",
+  "jobsSafetyCritical": "Safety critical",
+  "jobsScheduleLater": "Schedule for later",
+  "jobsScheduleLaterBody": "Creates a scheduled job for the chosen date and time.",
+  "jobsScheduleRequired": "Pick a date and time or choose Start immediately.",
+  "jobsScheduled": "Scheduled",
+  "jobsScore": "Score",
+  "jobsScorePreview": "Score preview",
+  "jobsSelectJob": "Select a job",
+  "jobsSelectTechnician": "Select technician",
+  "jobsShare": "Share",
+  "jobsShareText": "Share this report link",
+  "jobsShownRange": "Showing {from}–{to} of {total}",
+  "@jobsShownRange": {
+    "description": "Source JSON key \"jobsShownRange\" (technician bundle).",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "jobsSignatureMissing": "Signature missing",
+  "jobsSignaturePresent": "Signature present",
+  "jobsSortNote": "Sort applies to this page",
+  "jobsSortScheduledAsc": "Sorted by scheduled · ascending",
+  "jobsStartNow": "Start immediately",
+  "jobsStartNowBody": "Creates the job now with no scheduled time.",
+  "jobsStatusApproved": "Approved",
+  "jobsStatusClosed": "Closed",
+  "jobsStatusPendingReview": "Pending review",
+  "jobsStatusPublished": "Published",
+  "jobsStatusRejected": "Rejected",
+  "jobsStatusUnknown": "Unknown status",
+  "jobsSummary": "Summary",
+  "jobsTab": "Jobs",
+  "jobsTechnician": "Technician",
+  "jobsTemplate": "Template",
+  "jobsTemplatesAvailable": "Available templates",
+  "jobsTemplatesEmpty": "No published templates available",
+  "jobsTokenRotated": "Token rotated",
+  "jobsUnit": "Unit",
+  "jobsUnpublish": "Unpublish",
+  "jobsUnpublishReason": "Unpublish reason",
+  "jobsValidationEmailInvalid": "Enter a valid email address.",
+  "jobsValidationPhoneRequired": "Customer phone is required.",
+  "jobsValidationVin": "VIN must be 17 characters.",
+  "jobsVehicle": "Vehicle",
+  "jobsViewChecklist": "View checklist",
+  "jobsViewDocuments": "View documents",
+  "jobsViewPublicLink": "View public link",
+  "jobsWhenTitle": "When should this job run?",
+  "jobsWorkshopTotals": "Workshop totals",
+  "kRequired": "Required",
+  "keyFindings": "Key findings",
+  "keyboardHelp": "Use your device keyboard settings to switch Arabic, Russian or Chinese input.",
+  "labelAr": "Label (Arabic)",
+  "labelEn": "Label (English)",
+  "langCompleteTranslations": "Complete translations",
+  "langPublish": "Publish language",
+  "langPublishBlocked": "Complete all required translations to publish.",
+  "langStatusDraft": "Draft",
+  "langStatusLive": "Live",
+  "langStatusRetired": "Retired",
+  "langStatusReview": "In review",
+  "langStatusTranslating": "Translating",
+  "languageCode": "Language code",
+  "languageEnglish": "English",
+  "languageRegistry": "Language registry",
+  "languagesCoverage": "Languages & Coverage",
+  "licenceNote": "Licence note",
+  "linkActive": "Active",
+  "linkCopied": "Link copied",
+  "linkPendingConsent": "Pending consent",
+  "linkRevoked": "Revoked",
+  "loading": "Loading",
+  "lockedByPlatform": "Locked by platform",
+  "major": "Major",
+  "markReady": "Mark ready",
+  "masterCheckpointSaved": "Master checkpoint specification saved and broadcasted.",
+  "masterContentTab": "Master content",
+  "masterLibrary": "Master Library",
+  "masterLibrarySubtitle": "Centrally governed inspection configuration for every workshop",
+  "masterLibraryTitle": "Global Master Library",
+  "masterVersion": "Master version",
+  "maxTyreAge": "Max tyre age (years)",
+  "maxValue": "Max value",
+  "measurementBands": "Measurement bands",
+  "measurementMetric": "MEASUREMENT METRIC",
+  "measurementUnit": "Measurement unit",
+  "members": "members",
+  "minNotes": "Min note characters",
+  "minPhotos": "Min photos",
+  "minValue": "Min value",
+  "minVideos": "Min videos",
+  "minor": "Minor",
+  "missingItems": "Missing items",
+  "missingTranslations": "Missing translations",
+  "moderate": "Moderate",
+  "moveDown": "Move down",
+  "moveUp": "Move up",
+  "multiPoint": "Multi-point item",
+  "nativeName": "Native name",
+  "navChecklist": "Checklist",
+  "navConfigHealth": "Config Health",
+  "navConfigurationSection": "Configuration",
+  "navDashboard": "Dashboard",
+  "navDocumentTypes": "Document Types",
+  "navLanguages": "Languages",
+  "navMain": "Main navigation",
+  "navMore": "More",
+  "navReports": "Reports",
+  "navScoring": "Scoring",
+  "navTemplates": "Templates",
+  "networkError": "Cannot reach the server. Check your connection.",
+  "newCategory": "New category",
+  "newItem": "New item",
+  "newJob": "New job",
+  "newTemplate": "New template",
+  "next": "Next",
+  "noAssignedJobs": "No jobs assigned. Ask your Workshop Admin, or create a walk-in job.",
+  "noData": "No data yet",
+  "noDeliveries": "No delivery attempts yet.",
+  "noIssueObserved": "No issue observed",
+  "noItems": "No items selected",
+  "noPendingSync": "Nothing waiting to sync.",
+  "noResults": "No results",
+  "noTechnicians": "No active technicians",
+  "normalizedWeight": "Normalized weight",
+  "notApplicable": "Not applicable",
+  "notAvailable": "Not available",
+  "notBlocked": "Not blocked",
+  "notChecked": "Not checked",
+  "notCheckedReasons": "Not-Checked Reasons",
+  "notPublished": "Not published",
+  "notStarted": "Not started",
+  "note": "Note",
+  "noteRequirement": "Note requirement",
+  "notificationAssignment": "Inspection assigned",
+  "notificationJOBASSIGNED": "Inspection assigned",
+  "notificationJOBCANCELLED": "Inspection cancelled",
+  "notificationJOBCLOSED": "Inspection closed",
+  "notificationJOBPUBLISHED": "Report published",
+  "notificationJOBREASSIGNED": "Assignment changed",
+  "notificationJOBREJECTED": "Inspection changes requested",
+  "notificationJOBREOPENED": "Inspection reopened for correction",
+  "notificationJOBUNASSIGNED": "Assignment removed",
+  "notificationReminder": "Reminder",
+  "notificationReview": "Inspection review",
+  "notificationSystem": "System update",
+  "occurredAt": "When",
+  "odometer": "Odometer",
+  "odometerUnit": "Odometer unit",
+  "offlineBanner": "Offline. Work will be saved on this phone.",
+  "oneHour": "1 Hour",
+  "optAddValue": "Add value",
+  "optHelper": "Option sets define the choices technicians pick when reporting an issue. Values are shared across items.",
+  "optInlineHint": "Edit inline; changes save immediately.",
+  "optSearchSets": "Search option sets",
+  "optSearchValues": "Search values",
+  "optUsedBy": "Used by",
+  "optValues": "Values",
+  "optionSet": "Option set",
+  "optionSetsTab": "Option sets",
+  "passwordLabel": "Password",
+  "passwordMismatch": "Passwords do not match.",
+  "passwordStrength": "Password strength",
+  "passwordStrengthFair": "Fair",
+  "passwordStrengthGood": "Good",
+  "passwordStrengthStrong": "Strong",
+  "passwordStrengthWeak": "Weak",
+  "pdfBytesSaved": "PDF saved",
+  "pdfDownload": "PDF download",
+  "pending": "Pending invitation",
+  "pendingApproval": "Pending approval",
+  "pendingInvitations": "Pending invitations",
+  "photoRequired": "Add at least one photo.",
+  "photoSaved": "Photo saved on this phone",
+  "photoSourceCamera": "Camera",
+  "photoSourceGallery": "Gallery",
+  "platformAccount": "Account",
+  "platformActiveWorkshops": "Active Workshops",
+  "platformAdminTitle": "Platform Admin",
+  "platformHelp": "Help",
+  "platformHelpBody": "Contact platform support or read the admin guide.",
+  "platformHelpContact": "support@truereport.test",
+  "platformHelpDocs": "Open admin guide",
+  "platformHelpTitle": "Help & support",
+  "platformHierarchyRoot": "HIERARCHY ROOT",
+  "platformLanguage": "Language",
+  "platformNotifications": "Notifications",
+  "platformNotificationsEmpty": "No notifications yet",
+  "platformNotificationsEmptyBody": "You're all caught up. New platform alerts will appear here.",
+  "platformNotificationsTitle": "Notifications",
+  "platformProfile": "Profile",
+  "platformSearchHint": "Search platform assets, specs, workshop nodes...",
+  "platformSearchHintCompact": "Search...",
+  "platformSwitchToArabic": "Switch to Arabic",
+  "platformSwitchToEnglish": "Switch to English",
+  "preferencesReset": "Preferences reset to default values.",
+  "preferencesSaved": "Platform preferences saved and propagated to edge nodes!",
+  "preview": "Preview",
+  "previewAr": "Arabic preview",
+  "previewEn": "English preview",
+  "previous": "Previous",
+  "progress": "Progress",
+  "proposeChange": "Propose change",
+  "publicLink": "Public link",
+  "publish": "Publish",
+  "publishItem": "Publish item",
+  "publishTemplate": "Publish template",
+  "published": "Published",
+  "queueApproveSelected": "Approve selected",
+  "queueApproved": "Approved",
+  "queueCurrentSynced": "Queue is current • Synced just now",
+  "queueDefaultText": "Default text",
+  "queueDraft": "Draft",
+  "queueEditTitle": "Edit translation",
+  "queueEmpty": "All translations complete",
+  "queueEmptyBody": "Nothing is missing for this language.",
+  "queueEntityType": "Entity type",
+  "queueExport": "Export",
+  "queueMissing": "Missing",
+  "queueMissingOnly": "Missing only",
+  "queuePublishLanguage": "Publish language",
+  "queueReviewed": "Reviewed",
+  "queueSaveAll": "Save all",
+  "queueSearchHint": "Search translations",
+  "queueTitle": "Job queue",
+  "queueTotal": "Total",
+  "queueTranslation": "Translation",
+  "reactivate": "Reactivate",
+  "readOnlyVersion": "Read-only version",
+  "readyToFinalize": "Ready to finalize",
+  "reason": "Reason",
+  "reasons": "Reasons",
+  "reassign": "Reassign",
+  "receivedByServer": "Received by server",
+  "refresh": "Refresh",
+  "registerAndProvision": "Register & Provision",
+  "registerWorkshop": "Register Workshop",
+  "rejectTemplate": "Reject",
+  "rejected": "Rejected",
+  "releaseApprove": "Approve release",
+  "releaseDeprecate": "Deprecate release",
+  "releaseEntityId": "Entity ID",
+  "releaseEntityType": "Entity type",
+  "releaseNotes": "Release notes",
+  "releasePublish": "Publish release",
+  "releaseSubmit": "Submit for review",
+  "rememberMe": "Remember me",
+  "remove": "Remove",
+  "renameTemplate": "Rename template",
+  "reorder": "Reorder",
+  "report": "Report",
+  "reportBackToJob": "Back to job",
+  "reportDocuments": "Report Documents",
+  "reportFailed": "Failed",
+  "reportLabels": "Report labels",
+  "reportNotReadyBody": "Approve and publish this job to generate a customer report.",
+  "reportNotReadyTitle": "Report not ready",
+  "reportReady": "Ready",
+  "reportStatus": "Report status",
+  "reportUnavailable": "Report is not ready.",
+  "reportVersionLabel": "Report version",
+  "reportsTitle": "Reports",
+  "requiredEvidenceType": "Required evidence type",
+  "requiredField": "This field is required.",
+  "requiredForStatuses": "Required for statuses",
+  "result": "Result",
+  "resultOptions": "Result options",
+  "resumeInspection": "Resume inspection",
+  "retire": "Retire",
+  "retireCategory": "Retire category",
+  "retireConfirm": "Retire this record? Referenced records cannot be deleted, only retired.",
+  "retireItem": "Retire item",
+  "retired": "Retired",
+  "retry": "Retry",
+  "retryAction": "Retry",
+  "retryDelivery": "Retry delivery",
+  "retryReport": "Retry report",
+  "reviewAndFinalize": "Review and finalize",
+  "reviewHealth": "Review health",
+  "role": "Role",
+  "roleLeadTechnician": "Lead technician",
+  "rolePlatformAdmin": "Platform Admin",
+  "roleTechnician": "Technician",
+  "roleWorkshopAdmin": "Workshop Admin",
+  "russian": "Russian",
+  "safetyCap": "Safety cap",
+  "safetyCritical": "Safety critical",
+  "sampleData": "Placeholder sample data",
+  "save": "Save",
+  "saveAnswer": "Save answer",
+  "saveDraft": "Save draft",
+  "savedOnPhone": "Saved on this phone",
+  "scheduleJobSubtitle": "Create the job in this workshop - assign a technician afterwards",
+  "scheduleJobTitle": "Schedule new job",
+  "scheduledAt": "Scheduled at",
+  "scope": "Inspection scope",
+  "scoreBands": "Score bands",
+  "scoringRules": "Scoring rules",
+  "search": "Search",
+  "searchItems": "Search approved items",
+  "seedConfirm": "Load the default checklist now? Existing records are kept and skipped.",
+  "seedDefaultChecklist": "Load default checklist",
+  "seedFailed": "Seed failed",
+  "seedSuccess": "Seed completed: {created} created, {skipped} skipped",
+  "@seedSuccess": {
+    "description": "Source JSON key \"seedSuccess\" (technician bundle).",
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "select": "Select",
+  "selectTemplate": "Select a template",
+  "selectedItems": "Selected items",
+  "sendReport": "Send report",
+  "sendReportTitle": "Send report",
+  "sensorTool": "Sensor / tool",
+  "serviceType": "Service type",
+  "settings": "Settings",
+  "settingsAccount": "Account",
+  "settingsLanguage": "Language",
+  "settingsPreferences": "Preferences",
+  "settingsSession": "Session",
+  "settingsSignOutBody": "Sign out of Workshop Admin on this device.",
+  "settingsSubtitle": "Workshop, account, and language.",
+  "settingsWorkshop": "Workshop",
+  "severity": "Severity",
+  "severityPolicy": "Severity policy",
+  "showPassword": "Show password",
+  "signInBrandLine": "Inspection jobs, checklists, and reports for your workshop.",
+  "signInButton": "Sign in",
+  "signInExampleChecklist": "Inspection checklist",
+  "signInExampleLabel": "Example job",
+  "signInExampleProgress": "{done} of {total} items · {percent}%",
+  "@signInExampleProgress": {
+    "description": "Source JSON key \"signInExampleProgress\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "signInExampleStarted": "Started {minutes} min ago",
+  "@signInExampleStarted": {
+    "description": "Source JSON key \"signInExampleStarted\" (technician bundle).",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "signInHelp": "Contact your platform administrator for access.",
+  "signInPortalLabel": "Workshop Admin",
+  "signInSubtitle": "Use your workshop account.",
+  "signInTitle": "Sign in",
+  "signOut": "Sign out",
+  "signUp": "Sign up",
+  "signUpButton": "Create account",
+  "signUpSubtitle": "Start inspecting vehicles with TrueReport's precision diagnostic suite.",
+  "signinCheckFields": "Check the highlighted fields and try again.",
+  "signinEmailHint": "name@workshop.com",
+  "signinPasswordHint": "Enter your password",
+  "signingIn": "Signing in…",
+  "slug": "Slug",
+  "snapshotHash": "Snapshot hash",
+  "stableCode": "Stable code",
+  "staffFilterAdmins": "Admins",
+  "staffFilterTechnicians": "Technicians",
+  "staffReadOnly": "Staff accounts",
+  "staffReadOnlyBody": "Platform Admin creates workshop accounts. Workshop Admins can review staff and assign jobs.",
+  "staffResetPassword": "Reset password",
+  "staffSubtitle": "Your workshop team and accounts.",
+  "staffTab": "Staff",
+  "standardSpecAr": "Standard spec (Arabic)",
+  "standardSpecEn": "Standard spec (English)",
+  "start": "Start",
+  "startInspection": "Start inspection",
+  "statAccuracy": "99.8%",
+  "statAccuracyLabel": "Diagnostic accuracy",
+  "statInspectionCount": "250K+",
+  "statInspectionLabel": "Vehicles inspected",
+  "statSyncLabel": "Offline-first sync",
+  "statSyncSpeed": "Real-time",
+  "status": "Status",
+  "statusAssigned": "Assigned",
+  "statusCancelled": "Cancelled",
+  "statusFinalized": "Finalized",
+  "statusInProgress": "In progress",
+  "statusNotSubmitted": "Not submitted",
+  "statusReady": "Ready",
+  "statusReadyToFinalize": "Ready to finalize",
+  "statusScheduled": "Scheduled",
+  "stepBasics": "Basics",
+  "stepBasicsHelp": "Define the item identity and behavior.",
+  "stepContent": "Content",
+  "stepContentHelp": "Write instructions for every live language.",
+  "stepCounter": "Step {current} of {total}",
+  "@stepCounter": {
+    "description": "Source JSON key \"stepCounter\" (technician bundle).",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stepEvidence": "Evidence",
+  "stepEvidenceHelp": "Set the minimum photo, video, and note evidence.",
+  "stepIssueHelp": "Define the fields technicians fill when they find an issue.",
+  "stepIssueOptions": "Issue options",
+  "stepMeasureHelp": "Map measurement ranges to results. No scores.",
+  "stepMeasurement": "Measurements",
+  "stepReview": "Review & publish",
+  "stepReviewHelp": "Review everything, save a draft, or publish.",
+  "subsystem": "SUBSYSTEM",
+  "successSynced": "Synced",
+  "successWebPortal": "Web Portal",
+  "syncBufferedCache": "BUFFERED CACHE",
+  "syncComplete": "Changes synced.",
+  "syncConnected": "Connected",
+  "syncInLine": "{count} in Line",
+  "@syncInLine": {
+    "description": "Source JSON key \"syncInLine\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncItemsCount": "{count} items",
+  "@syncItemsCount": {
+    "description": "Source JSON key \"syncItemsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncJobRef": "Job #{jobId}",
+  "@syncJobRef": {
+    "description": "Source JSON key \"syncJobRef\" (technician bundle).",
+    "placeholders": {
+      "jobId": {
+        "type": "String"
+      }
+    }
+  },
+  "syncNow": "Sync now",
+  "syncPendingBatch": "PENDING BATCH",
+  "syncPendingJobs": "Pending Jobs",
+  "syncQueue": "Sync queue",
+  "syncRemainingCount": "{count} remaining",
+  "@syncRemainingCount": {
+    "description": "Source JSON key \"syncRemainingCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncTransferSpeed": "Transfer Speed",
+  "syncWaiting": "Waiting",
+  "technicianAccountNote": "Your workshop account is created by a Platform Admin.",
+  "technicianAllCaughtUp": "You are all caught up",
+  "technicianAllStatuses": "All statuses",
+  "technicianAllSynced": "No changes waiting to sync",
+  "technicianAlsoBlocking": "Also blocking",
+  "technicianAnglePerspective": "ANGLE PERSPECTIVE",
+  "technicianAssessmentProgress": "Assessment progress",
+  "technicianAssessmentSaved": "Assessment saved",
+  "technicianAssessmentState": "Assessment",
+  "technicianAssignedToday": "Assigned today",
+  "technicianAttachedDocument": "Attached document",
+  "technicianAttentionCount": "{count} attention",
+  "@technicianAttentionCount": {
+    "description": "Source JSON key \"technicianAttentionCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianAuthorizedRepresentative": "Authorized representative",
+  "technicianBackToBay": "Back to bay",
+  "technicianBackToJobList": "Back to Job List",
+  "technicianBackToJobs": "Back to jobs",
+  "technicianBackToSummary": "Back to summary",
+  "technicianBackToSync": "Back to sync",
+  "technicianBayAllCaughtUp": "All caught up",
+  "technicianBayApply": "Apply",
+  "technicianBayClear": "Clear",
+  "technicianBayDone": "{count} done",
+  "@technicianBayDone": {
+    "description": "Source JSON key \"technicianBayDone\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayDoneLabel": "Done",
+  "technicianBayDoneRow": "Done today · {count}",
+  "@technicianBayDoneRow": {
+    "description": "Source JSON key \"technicianBayDoneRow\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayDoneToday": "Done today",
+  "technicianBayEmptyBody": "New jobs appear here when the workshop assigns them.",
+  "technicianBayFilterDay": "When",
+  "technicianBayFilterStatus": "Status",
+  "technicianBayFilterTitle": "Filter",
+  "technicianBayInProgress": "{count} in progress",
+  "@technicianBayInProgress": {
+    "description": "Source JSON key \"technicianBayInProgress\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayInProgressLabel": "In progress",
+  "technicianBayItemsOf": "{done} of {total}",
+  "@technicianBayItemsOf": {
+    "description": "Source JSON key \"technicianBayItemsOf\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayJobsCountMany": "{count} jobs",
+  "@technicianBayJobsCountMany": {
+    "description": "Source JSON key \"technicianBayJobsCountMany\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayJobsCountOne": "1 job",
+  "technicianBayKpiDone": "Done",
+  "technicianBayKpiJobs": "Jobs",
+  "technicianBayKpiLeft": "Left",
+  "technicianBayKpiOverdue": "Overdue",
+  "technicianBayLaterToday": "Later today",
+  "technicianBayLive": "LIVE",
+  "technicianBayMore": "+{count} more",
+  "@technicianBayMore": {
+    "description": "Source JSON key \"technicianBayMore\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayNext": "NEXT",
+  "technicianBayNoCar": "No car in the bay",
+  "technicianBayNoResults": "No cars match this filter",
+  "technicianBayScheduledCount": "{count} scheduled",
+  "@technicianBayScheduledCount": {
+    "description": "Source JSON key \"technicianBayScheduledCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBaySearchHint": "Plate, customer, job or VIN",
+  "technicianBaySearchLoaded": "Search covers the jobs loaded on this phone.",
+  "technicianBayStartedAt": "Started {time}",
+  "@technicianBayStartedAt": {
+    "description": "Source JSON key \"technicianBayStartedAt\" (technician bundle).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayTitle": "Bay",
+  "technicianBayToStart": "{count} to start",
+  "@technicianBayToStart": {
+    "description": "Source JSON key \"technicianBayToStart\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianBayToStartLabel": "To start",
+  "technicianBlockers": "Blockers",
+  "technicianBlockersToResolve": "{count, plural, =1{1 blocker to resolve} other{{count} blockers to resolve}}",
+  "@technicianBlockersToResolve": {
+    "description": "Source JSON key \"technicianBlockersToResolve\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianCall": "Call customer",
+  "technicianCameraRequired": "Take this photo or video with the camera.",
+  "technicianCaptionsAr": "Caption (Arabic)",
+  "technicianCaptionsEn": "Caption (English)",
+  "technicianCapture": "Capture",
+  "technicianCaptureDocument": "Add document",
+  "technicianCapturePhoto": "Take photo",
+  "technicianCapturePoster": "Capture poster frame",
+  "technicianCaptureVideo": "Record video",
+  "technicianCategoriesCount": "{count} categories",
+  "@technicianCategoriesCount": {
+    "description": "Source JSON key \"technicianCategoriesCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianCategory": "Category",
+  "technicianChangesRequested": "Changes requested by the reviewer",
+  "technicianChecklistOrder": "IN ORDER OF THE CHECKLIST",
+  "technicianChecksCount": "{done}/{total} checks",
+  "@technicianChecksCount": {
+    "description": "Source JSON key \"technicianChecksCount\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianChecksDone": "checks done",
+  "technicianChecksDoneLabel": "CHECKS DONE",
+  "technicianChooseDocument": "Choose a document",
+  "technicianChooseResultOrReading": "Choose a result or enter a reading",
+  "technicianChooseSource": "Choose source",
+  "technicianClear": "Clear",
+  "technicianClearSignature": "Clear",
+  "technicianClientPayload": "Client payload",
+  "technicianComplete": "Complete",
+  "technicianCompleteBlocked": "Resolve the blockers above before completing.",
+  "technicianCompleteInspection": "Complete inspection",
+  "technicianCompletedBody": "Sent for review.",
+  "technicianCompletedErrorBody": "Could not load the handover receipt. Check your connection and retry.",
+  "technicianCompletedPendingReview": "Inspection completed and sent for review.",
+  "technicianCompletedTitle": "Inspection complete",
+  "technicianCompletedToday": "{count} Completed",
+  "@technicianCompletedToday": {
+    "description": "Source JSON key \"technicianCompletedToday\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianConfirmExteriorMarkup": "Confirm Exterior Markup",
+  "technicianConfirmSignature": "Confirm signature",
+  "technicianConflictAlreadyResolved": "This conflict has already been resolved.",
+  "technicianConflictCannotReapply": "Could not read your saved entry. Use the workshop's version or re-open the item.",
+  "technicianConflictChanged": "Changed",
+  "technicianConflictChangedAgain": "The workshop changed again. Choose a version.",
+  "technicianConflictChangedCount": "{count} changed",
+  "@technicianConflictChangedCount": {
+    "description": "Source JSON key \"technicianConflictChangedCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianConflictCompare": "What differs",
+  "technicianConflictCounter": "{index} of {total} total",
+  "@technicianConflictCounter": {
+    "description": "Source JSON key \"technicianConflictCounter\" (technician bundle).",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianConflictExists": "Resolve sync conflicts before completing.",
+  "technicianConflictJob": "Job {jobId}",
+  "@technicianConflictJob": {
+    "description": "Source JSON key \"technicianConflictJob\" (technician bundle).",
+    "placeholders": {
+      "jobId": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianConflictKeepMine": "Keep my version",
+  "technicianConflictKeepMineNote": "Keeping your version will overwrite the workshop's version.",
+  "technicianConflictKept": "Kept your version.",
+  "technicianConflictLater": "Decide later",
+  "technicianConflictMineNote": "Your version will upload again using the latest server revision as its base.",
+  "technicianConflictNext": "Next conflict",
+  "technicianConflictOnlyPhone": "Only on this phone",
+  "technicianConflictOnlyServer": "Only on the server",
+  "technicianConflictPhone": "On this phone",
+  "technicianConflictPhoneHint": "Reloading the server version discards the change made on this phone.",
+  "technicianConflictPhoneRev": "Phone rev",
+  "technicianConflictReloaded": "Server state reloaded. Revalidate the affected items.",
+  "technicianConflictResolvedMine": "Your version kept. It uploads again on the next sync.",
+  "technicianConflictResolvedServer": "Server version applied on this phone.",
+  "technicianConflictRevalidate": "After reloading, revalidate this item.",
+  "technicianConflictServer": "Server",
+  "technicianConflictServerNote": "Your entry on this phone will be replaced by the server version.",
+  "technicianConflictServerRev": "Server rev",
+  "technicianConflictSingle": "{count} conflict",
+  "@technicianConflictSingle": {
+    "description": "Source JSON key \"technicianConflictSingle\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianConflictTitle": "Conflict",
+  "technicianConflictUnavailable": "This conflict is no longer open.",
+  "technicianConflictUseServer": "Use server version",
+  "technicianConflictUseWorkshop": "Use the workshop's version",
+  "technicianConflictWorkshop": "Workshop's version",
+  "technicianConflictWorkshopNote": "Your entry on this phone will be replaced by the workshop's version.",
+  "technicianConflictYours": "Your version",
+  "technicianConflicts": "Conflicts",
+  "technicianConsentDecision": "Consent decision",
+  "technicianConsentHint": "Choose Granted or Refused",
+  "technicianConsentIntro": "Choose each consent separately. Nothing is recorded until you save.",
+  "technicianConsentNotRecorded": "Not recorded yet",
+  "technicianConsentProcessingBody": "Record the customer answer for processing inspection data.",
+  "technicianConsentPublicLinkBody": "Record the customer answer for sharing the public report link.",
+  "technicianConsentSave": "Save consent",
+  "technicianConsentStep": "CONSENT • FINAL STEP",
+  "technicianContactAdmin": "Contact your workshop admin.",
+  "technicianContinueChecklist": "Continue checklist",
+  "technicianCopyVin": "Copy VIN",
+  "technicianCoverageOnly": "Coverage",
+  "technicianCoverageSemantics": "{done} of {total} checks done",
+  "@technicianCoverageSemantics": {
+    "description": "Source JSON key \"technicianCoverageSemantics\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianCrop": "Crop",
+  "technicianCustomer": "Customer",
+  "technicianCustomerChip": "Customer",
+  "technicianCustomerInfo": "Customer info",
+  "technicianDataStorage": "Data storage",
+  "technicianDeckCheckAction": "Check",
+  "technicianDeckCheckItem": "Check {item}",
+  "@technicianDeckCheckItem": {
+    "description": "Source JSON key \"technicianDeckCheckItem\" (technician bundle).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianDeckContinueAction": "Continue inspection",
+  "technicianDeckContinueItem": "Continue · {item}",
+  "@technicianDeckContinueItem": {
+    "description": "Source JSON key \"technicianDeckContinueItem\" (technician bundle).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianDeckEyebrow": "TRUEREPORT · TECHNICIAN",
+  "technicianDeckFinishJob": "Finish job",
+  "technicianDeckNext": "Next",
+  "technicianDeckOfflinePending": "{count} waiting to sync",
+  "@technicianDeckOfflinePending": {
+    "description": "Source JSON key \"technicianDeckOfflinePending\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianDeckSections": "Sections",
+  "technicianDeckSeeAll": "See all jobs",
+  "technicianDeckStatusLine": "{status} · {time} · {progress}",
+  "@technicianDeckStatusLine": {
+    "description": "Source JSON key \"technicianDeckStatusLine\" (technician bundle).",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "progress": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianDeckSummaryAction": "Summary",
+  "technicianDeckThen": "Then",
+  "technicianDeckTitle": "Your ramp",
+  "technicianDefectsCount": "{count} defects",
+  "@technicianDefectsCount": {
+    "description": "Source JSON key \"technicianDefectsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianDeleteEvidence": "Delete evidence",
+  "technicianDeleteEvidenceBody": "This removes the file from this item. You can capture it again.",
+  "technicianDetectedCount": "{count, plural, =1{1 Detected} other{{count} Detected}}",
+  "@technicianDetectedCount": {
+    "description": "Source JSON key \"technicianDetectedCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianDispatchClearance": "Technician Dispatch Clearance",
+  "technicianDocument": "Document",
+  "technicianDocumentGuide": "PDF, JPEG, PNG, HEIC, HEIF or WebP, up to 20 MB.",
+  "technicianDocumentTypeUnsupported": "This document format is not supported. Use PDF, JPEG, PNG, HEIC, HEIF or WebP.",
+  "technicianDraftScore": "Draft score",
+  "technicianDraw": "Draw",
+  "technicianDriverSideView": "DRIVER SIDE VIEW",
+  "technicianEmail": "Email",
+  "technicianEmailHint": "name@workshop.com",
+  "technicianEnterReading": "Enter reading",
+  "technicianEquipmentIdsOnly": "Equipment names are not available from the server in this build.",
+  "technicianEquipmentIntro": "Ensure all diagnostic hardware is calibrated and paired before starting the inspection.",
+  "technicianEquipmentNameUnavailable": "Name unavailable",
+  "technicianEquipmentStandards": "Workshop equipment standards",
+  "technicianEquipmentStandardsBody": "Equipment availability is confirmed by the workshop.",
+  "technicianEquipmentVerified": "{verified} of {total} Verified",
+  "@technicianEquipmentVerified": {
+    "description": "Source JSON key \"technicianEquipmentVerified\" (technician bundle).",
+    "placeholders": {
+      "verified": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidence": "Evidence",
+  "technicianEvidenceAttempt": "Attempt {attempt} of {max}",
+  "@technicianEvidenceAttempt": {
+    "description": "Source JSON key \"technicianEvidenceAttempt\" (technician bundle).",
+    "placeholders": {
+      "attempt": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidenceCancel": "Cancel upload",
+  "technicianEvidenceCancelled": "Upload cancelled.",
+  "technicianEvidenceCaptionOptional": "Caption (optional)",
+  "technicianEvidenceChooseFile": "Choose file",
+  "technicianEvidenceChooseGallery": "Choose from gallery",
+  "technicianEvidenceCounts": "Evidence checklist",
+  "technicianEvidenceDeleted": "Evidence deleted.",
+  "technicianEvidenceDocumentCount": "{count} / {required} documents",
+  "@technicianEvidenceDocumentCount": {
+    "description": "Source JSON key \"technicianEvidenceDocumentCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidenceDuplicate": "This photo or video was already added.",
+  "technicianEvidenceFailed": "Evidence upload failed.",
+  "technicianEvidenceFailedCount": "{count} failed",
+  "@technicianEvidenceFailedCount": {
+    "description": "Source JSON key \"technicianEvidenceFailedCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidencePendingCount": "{count} pending",
+  "@technicianEvidencePendingCount": {
+    "description": "Source JSON key \"technicianEvidencePendingCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidencePercent": "{percent}% uploaded",
+  "@technicianEvidencePercent": {
+    "description": "Source JSON key \"technicianEvidencePercent\" (technician bundle).",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidencePhotoCount": "{count} / {required} photos",
+  "@technicianEvidencePhotoCount": {
+    "description": "Source JSON key \"technicianEvidencePhotoCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidenceQueue": "Upload queue",
+  "technicianEvidenceQueued": "Saved on this phone. It uploads when you are back online.",
+  "technicianEvidenceRecordVideo": "Record video",
+  "technicianEvidenceRequired": "More evidence is required for this result.",
+  "technicianEvidenceSatisfied": "Evidence requirements met.",
+  "technicianEvidenceStateCapturing": "Capturing",
+  "technicianEvidenceStateComplete": "Complete",
+  "technicianEvidenceStateFailed": "Failed",
+  "technicianEvidenceStateQueued": "Queued",
+  "technicianEvidenceStateRequired": "Required",
+  "technicianEvidenceStateUploading": "Uploading",
+  "technicianEvidenceTakePhoto": "Take photo",
+  "technicianEvidenceTypeRequired": "Required evidence is missing: {type}.",
+  "@technicianEvidenceTypeRequired": {
+    "description": "Source JSON key \"technicianEvidenceTypeRequired\" (technician bundle).",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidenceUploaded": "Evidence uploaded.",
+  "technicianEvidenceUploading": "Uploading {type}...",
+  "@technicianEvidenceUploading": {
+    "description": "Source JSON key \"technicianEvidenceUploading\" (technician bundle).",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianEvidenceVideoCount": "{count} / {required} videos",
+  "@technicianEvidenceVideoCount": {
+    "description": "Source JSON key \"technicianEvidenceVideoCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianExteriorHint": "Pin scratches, dents, or paint chips directly on the\nwireframe schematic.",
+  "technicianExteriorInspection": "EXTERIOR INSPECTION",
+  "technicianExteriorStep2": "Step 2: Tap the area to\ncapture damage",
+  "technicianFileTooLarge": "The file is too large.",
+  "technicianFilter": "Filter",
+  "technicianGateDone": "Done",
+  "technicianGrade": "Grade",
+  "technicianGradeLabel": "Grade",
+  "technicianHomeTitle": "Technician",
+  "technicianHubTitle": "Intake Hub",
+  "technicianInboxEmpty": "You're all caught up",
+  "technicianInboxFallbackTitle": "Notification",
+  "technicianInboxHoursAgo": "{count}h ago",
+  "@technicianInboxHoursAgo": {
+    "description": "Source JSON key \"technicianInboxHoursAgo\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianInboxJustNow": "Just now",
+  "technicianInboxLoadMore": "Load more",
+  "technicianInboxMarkRead": "Mark read",
+  "technicianInboxMinutesAgo": "{count}m ago",
+  "@technicianInboxMinutesAgo": {
+    "description": "Source JSON key \"technicianInboxMinutesAgo\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianInboxOffline": "Showing saved notifications. Connect to refresh.",
+  "technicianInboxTitle": "Inbox",
+  "technicianInboxTodayAt": "Today, {time}",
+  "@technicianInboxTodayAt": {
+    "description": "Source JSON key \"technicianInboxTodayAt\" (technician bundle).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianInboxUnread": "{count} unread",
+  "@technicianInboxUnread": {
+    "description": "Source JSON key \"technicianInboxUnread\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianInspection": "Inspection",
+  "technicianInspectionComplete": "Inspection complete",
+  "technicianInspectionHub": "Inspection hub",
+  "technicianInspectionInProgress": "Inspection in progress",
+  "technicianInspectionModules": "Inspection modules",
+  "technicianInspectionQueue": "Inspection Queue",
+  "technicianInstructions": "Instructions",
+  "technicianIssueDetails": "Issue details",
+  "technicianIssueDetailsHint": "Choose from the configured options.",
+  "technicianIssueFieldRequired": "This field is required.",
+  "technicianIssuePhotoCountMany": "{count} photos",
+  "@technicianIssuePhotoCountMany": {
+    "description": "Source JSON key \"technicianIssuePhotoCountMany\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianIssuePhotoCountOne": "1 photo",
+  "technicianIssues": "Issues",
+  "technicianItemAddDocument": "Add document",
+  "technicianItemAddPhoto": "Add photo",
+  "technicianItemAddVideo": "Add video",
+  "technicianItemClose": "Close",
+  "technicianItemEvidenceCount": "{have} of {need} required",
+  "@technicianItemEvidenceCount": {
+    "description": "Source JSON key \"technicianItemEvidenceCount\" (technician bundle).",
+    "placeholders": {
+      "have": {
+        "type": "String"
+      },
+      "need": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianItemEvidenceTitle": "Photos & video",
+  "technicianItemHowToCheck": "HOW TO CHECK",
+  "technicianItemLoadFailed": "We could not load this item. Check your connection and try again.",
+  "technicianItemMoreDocsRequired": "At least {count} more document is required",
+  "@technicianItemMoreDocsRequired": {
+    "description": "Source JSON key \"technicianItemMoreDocsRequired\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianItemMoreOptions": "More options",
+  "technicianItemMorePhotosRequired": "At least {count} more photo is required",
+  "@technicianItemMorePhotosRequired": {
+    "description": "Source JSON key \"technicianItemMorePhotosRequired\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianItemMoreVideosRequired": "At least {count} more video is required",
+  "@technicianItemMoreVideosRequired": {
+    "description": "Source JSON key \"technicianItemMoreVideosRequired\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianItemNotFound": "This item is no longer in the checklist. Go back and pick another item.",
+  "technicianItemNotFoundTitle": "Item not found",
+  "technicianItemOfflineSaved": "Saved on this phone. It will sync.",
+  "technicianItemPassCriteria": "PASS CRITERIA",
+  "technicianItemRequiredCount": "{count} required",
+  "@technicianItemRequiredCount": {
+    "description": "Source JSON key \"technicianItemRequiredCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianItemSaveNext": "Save & next",
+  "technicianItemSaved": "Item saved",
+  "technicianItemSavedInline": "Saved",
+  "technicianItemScore": "Score",
+  "technicianItemSkip": "Skip",
+  "technicianItemUseSuggestion": "Use",
+  "technicianItems": "Items",
+  "technicianItemsAssessed": "{done} / {total} items assessed",
+  "@technicianItemsAssessed": {
+    "description": "Source JSON key \"technicianItemsAssessed\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianItemsChecked": "ITEMS CHECKED",
+  "technicianItemsCount": "{count} items",
+  "@technicianItemsCount": {
+    "description": "Source JSON key \"technicianItemsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianJobAccept": "Accept job",
+  "technicianJobAddPhoto": "Add photo",
+  "technicianJobAllAnswered": "All items answered — ready for sign-off",
+  "technicianJobChangesRequested": "Changes requested",
+  "technicianJobComplete": "Job complete",
+  "technicianJobCompleted": "Inspection completed",
+  "technicianJobContinueWithoutPhoto": "Continue without photo",
+  "technicianJobDecline": "Decline",
+  "technicianJobDeclineConfirm": "Confirm decline",
+  "technicianJobDeclineJob": "Decline job",
+  "technicianJobDeclineReasonRequired": "Enter a reason to decline",
+  "technicianJobDetailsReady": "Job details ready",
+  "technicianJobEmptyChecklist": "This job has no checklist yet.",
+  "technicianJobEmptySection": "No items in this section.",
+  "technicianJobIntake": "Job intake",
+  "technicianJobInvitationTitle": "New job assignment",
+  "technicianJobJumpNext": "Jump to next",
+  "technicianJobListEmpty": "No inspections are assigned to you.",
+  "technicianJobLoading": "Loading inspection...",
+  "technicianJobOpenNext": "Open next item",
+  "technicianJobOpenNextItem": "Open next · {item}",
+  "@technicianJobOpenNextItem": {
+    "description": "Source JSON key \"technicianJobOpenNextItem\" (technician bundle).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianJobPendingSync": "Changes saved on device — pending sync",
+  "technicianJobPhotoMissing": "No vehicle photo yet — add a cover photo",
+  "technicianJobQueue": "Inspection queue",
+  "technicianJobReadOnly": "Read-only — sent for review",
+  "technicianJobReviewSignOff": "Review & sign off",
+  "technicianJobSearch": "Search jobs",
+  "technicianJobSearchHint": "Plate, customer or reference",
+  "technicianJobSections": "Sections",
+  "technicianJobSummary": "Summary",
+  "technicianJobView": "View",
+  "technicianJobViewSummary": "View summary",
+  "technicianJobsCount": "{count} JOBS",
+  "@technicianJobsCount": {
+    "description": "Source JSON key \"technicianJobsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianJobsInQueue": "{count} in queue",
+  "@technicianJobsInQueue": {
+    "description": "Source JSON key \"technicianJobsInQueue\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianJobsTitle": "Jobs",
+  "technicianLanguage": "Language",
+  "technicianLanguagePrompt": "Choose your language",
+  "technicianLiveSync": "LIVE\nSYNC",
+  "technicianMake": "Make",
+  "technicianMarkAllReadConfirm": "Mark all unread notifications as read?",
+  "technicianMarkDamage": "Mark damage",
+  "technicianMarkPhotoAction": "Mark photo",
+  "technicianMarkPhotoDone": "Marked",
+  "technicianMarkPhotoHint": "Draw on the photo to show the defect",
+  "technicianMarkPhotoRedo": "Re-mark",
+  "technicianMarkPhotoTitle": "Mark the photo",
+  "technicianMarkupArrow": "Arrow",
+  "technicianMarkupCaption": "Damage marked",
+  "technicianMarkupCircle": "Circle",
+  "technicianMarkupColorAmber": "Amber",
+  "technicianMarkupColorRed": "Red",
+  "technicianMarkupColorWhite": "White",
+  "technicianMarkupEmpty": "Draw on the photo first",
+  "technicianMarkupHint": "Circle the damage, then save. The marked photo is added to this item.",
+  "technicianMarkupLoading": "Loading photo...",
+  "technicianMarkupPen": "Pen",
+  "technicianMarkupRectangle": "Rectangle",
+  "technicianMarkupSave": "Save marked photo",
+  "technicianMarkupSaved": "Marked photo saved",
+  "technicianMeasurement": "Measurement",
+  "technicianMeasurementByPosition": "Measurement by position",
+  "technicianMeasurementRequired": "Enter a measurement for every position.",
+  "technicianMessage": "Message customer",
+  "technicianModel": "Model",
+  "technicianModuleDone": "Done",
+  "technicianModuleInProgress": "In progress",
+  "technicianModuleNotStarted": "Not started",
+  "technicianMultiPoint": "Multi-point",
+  "technicianNeedTechnicianAccess": "Need technician login?",
+  "technicianNetworkRetry": "Could not reach the server. Your work was saved on this phone and will sync automatically.",
+  "technicianNextPage": "Next",
+  "technicianNextUp": "Next up",
+  "technicianNoCategories": "This checklist has no categories.",
+  "technicianNoConditionScore": "No condition score",
+  "technicianNoConflicts": "No sync conflicts.",
+  "technicianNoDamageOnPanel": "No Damage Found on this Panel",
+  "technicianNoIssueCount": "{count} no issue observed",
+  "@technicianNoIssueCount": {
+    "description": "Source JSON key \"technicianNoIssueCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianNoIssues": "No issues.",
+  "technicianNoItems": "No items in this category.",
+  "technicianNoJobsBody": "No pending inspections are assigned to you.",
+  "technicianNoJobsThisDay": "No jobs on this day",
+  "technicianNoSearchResults": "No jobs match your search.",
+  "technicianNoSignature": "No signature captured",
+  "technicianNotProvided": "Not provided",
+  "technicianNotes": "Notes",
+  "technicianNotesHint": "Minimum {count} characters",
+  "@technicianNotesHint": {
+    "description": "Source JSON key \"technicianNotesHint\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianOdometer": "Odometer",
+  "technicianOfTotal": "of {total}",
+  "@technicianOfTotal": {
+    "description": "Source JSON key \"technicianOfTotal\" (technician bundle).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianOfflineQueued": "Saved on this phone. It will sync when online.",
+  "technicianOfflineSync": "OFFLINE\nSYNC",
+  "technicianOnlineSync": "ONLINE\nSYNC",
+  "technicianOpAssessment": "Inspection answer",
+  "technicianOpConsent": "Consent",
+  "technicianOpCustomer": "Customer details",
+  "technicianOpEvidence": "Photos",
+  "technicianOpVehicle": "Vehicle details",
+  "technicianOpenBoard": "Open board",
+  "technicianOpenItem": "Open item",
+  "technicianOpenSummary": "Open summary",
+  "technicianOptional": "Optional",
+  "technicianOverallProgress": "{done} of {total} overall",
+  "@technicianOverallProgress": {
+    "description": "Source JSON key \"technicianOverallProgress\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianPageOf": "Page {page} of {totalPages}",
+  "@technicianPageOf": {
+    "description": "Source JSON key \"technicianPageOf\" (technician bundle).",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "totalPages": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianPasswordHelp": "Password help",
+  "technicianPasswordHint": "Enter your password",
+  "technicianPdfSize": "PDF SIZE",
+  "technicianPendingCheck": "Pending check",
+  "technicianPendingReviewStatus": "Pending review",
+  "technicianPendingSync": "Changes saved on this phone",
+  "technicianPerspectiveDriver": "Driver",
+  "technicianPerspectiveFront": "Front",
+  "technicianPerspectivePassenger": "Passenger",
+  "technicianPerspectiveRear": "Rear",
+  "technicianPhone": "Phone",
+  "technicianPhoto": "Photo",
+  "technicianPhotoGuide": "Use the camera at 640 x 480 or larger.",
+  "technicianPhotoResolutionTooLow": "Photo must be at least 640 x 480.",
+  "technicianPhotoTypeUnsupported": "This photo format is not supported. Use JPEG, HEIC, HEIF or WebP.",
+  "technicianPickAnotherDay": "Pick another day or clear your filters.",
+  "technicianPinnedTemplate": "Pinned template version",
+  "technicianPlate": "Plate",
+  "technicianPreInspectionSetup": "PRE-INSPECTION SETUP",
+  "technicianPreviousPage": "Previous",
+  "technicianProceed": "Proceed",
+  "technicianProfileSubtitle": "Signed in as",
+  "technicianProfileTitle": "Profile",
+  "technicianQueueActionContinue": "Continue",
+  "technicianQueueActionFinish": "Finish",
+  "technicianQueueActionView": "View",
+  "technicianQueueCancelled": "Cancelled",
+  "technicianQueueClearFilters": "Clear filters",
+  "technicianQueueCurrent": "Queue is current",
+  "technicianQueueEmpty": "QUEUE EMPTY",
+  "technicianQueueFilterAllDates": "All dates",
+  "technicianQueueFilterDates": "Dates",
+  "technicianQueueFilterPickDate": "Pick a date",
+  "technicianQueueFilterTomorrow": "Tomorrow",
+  "technicianQueueGoToDay": "Go to {date}",
+  "@technicianQueueGoToDay": {
+    "description": "Source JSON key \"technicianQueueGoToDay\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueItems": "{done} of {total} items",
+  "@technicianQueueItems": {
+    "description": "Source JSON key \"technicianQueueItems\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueNearestDay": "Nearest day with work: {date}",
+  "@technicianQueueNearestDay": {
+    "description": "Source JSON key \"technicianQueueNearestDay\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueNextAt": "next at {time}",
+  "@technicianQueueNextAt": {
+    "description": "Source JSON key \"technicianQueueNextAt\" (technician bundle).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueNothingScheduled": "Nothing scheduled for {date}",
+  "@technicianQueueNothingScheduled": {
+    "description": "Source JSON key \"technicianQueueNothingScheduled\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueOnBoard": "ON THE BOARD · {count}",
+  "@technicianQueueOnBoard": {
+    "description": "Source JSON key \"technicianQueueOnBoard\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueRefreshed": "Queue refreshed",
+  "technicianQueueSectionDoneToday": "Done today",
+  "technicianQueueSectionNow": "Now",
+  "technicianQueueSectionToday": "Today",
+  "technicianQueueSectionUnfinished": "Unfinished",
+  "technicianQueueSectionUpcoming": "Upcoming",
+  "technicianQueueShowing": "Showing {label}",
+  "@technicianQueueShowing": {
+    "description": "Source JSON key \"technicianQueueShowing\" (technician bundle).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueueSummary": "{toStart} to start · {inProgress} in progress",
+  "@technicianQueueSummary": {
+    "description": "Source JSON key \"technicianQueueSummary\" (technician bundle).",
+    "placeholders": {
+      "toStart": {
+        "type": "String"
+      },
+      "inProgress": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianQueued": "Queued",
+  "technicianRampAllJobs": "All jobs",
+  "technicianRampLater": "Later",
+  "technicianRampNothingToday": "Nothing scheduled for today",
+  "technicianRampNothingTodayBody": "Your next job is {date}. Open it from Later.",
+  "@technicianRampNothingTodayBody": {
+    "description": "Source JSON key \"technicianRampNothingTodayBody\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianRampOnTheRamp": "On the ramp",
+  "technicianRampOverdue": "Unfinished · {date}",
+  "@technicianRampOverdue": {
+    "description": "Source JSON key \"technicianRampOverdue\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianRampResume": "Resume inspection",
+  "technicianRampUnfinished": "Unfinished",
+  "technicianRampUpNext": "Up next",
+  "technicianReadyToComplete": "Everything is ready",
+  "technicianRefresh": "Refresh",
+  "technicianRefreshQueue": "Refresh queue",
+  "technicianReloadServer": "Server wins — reload",
+  "technicianReportLine": "Report line",
+  "technicianReportLineHint": "This is what the customer report will show.",
+  "technicianRequired": "Required",
+  "technicianRequiredCount": "{count} required",
+  "@technicianRequiredCount": {
+    "description": "Source JSON key \"technicianRequiredCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianRequiredEquipment": "Required Equipment",
+  "technicianResolveBlocker": "Resolve",
+  "technicianResult": "Result",
+  "technicianResultAttention": "Attention",
+  "technicianResultDefect": "Defect",
+  "technicianResultNoIssue": "No issue",
+  "technicianResults": "Results",
+  "technicianRetryUpload": "Retry upload",
+  "technicianReview": "Review",
+  "technicianSafetyCap": "Safety cap",
+  "technicianSafetyCritical": "Safety critical",
+  "technicianSaveAction": "SAVE",
+  "technicianSaveAndFinish": "Save & finish",
+  "technicianSaveAndNext": "Save & next",
+  "technicianSaveAssessment": "Save assessment",
+  "technicianSaveEvidence": "Save evidence",
+  "technicianSaveItem": "Save item",
+  "technicianSavePhoto": "Save Photo",
+  "technicianSaveSignature": "Save signature",
+  "technicianScheduledAt": "Scheduled",
+  "technicianScope": "Scope",
+  "technicianScore": "Score",
+  "technicianScoreHint": "Allowed range {min}–{max}",
+  "@technicianScoreHint": {
+    "description": "Source JSON key \"technicianScoreHint\" (technician bundle).",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianScoreOutOfRange": "Score must be between {min} and {max}.",
+  "@technicianScoreOutOfRange": {
+    "description": "Source JSON key \"technicianScoreOutOfRange\" (technician bundle).",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianScoreOverride": "Score override",
+  "technicianSectionComplete": "Complete",
+  "technicianSectionIncomplete": "Incomplete",
+  "technicianSectionProgress": "{done} of {total} in {section}",
+  "@technicianSectionProgress": {
+    "description": "Source JSON key \"technicianSectionProgress\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSecureDelivery": "Secure report delivery",
+  "technicianSecurityLine": "Authorised workshop staff only",
+  "technicianSegmentAction": "Action",
+  "technicianSegmentCause": "Cause",
+  "technicianSegmentComponent": "Component",
+  "technicianSegmentCondition": "Condition",
+  "technicianSegmentDtcCode": "DTC code",
+  "technicianSegmentDtcCount": "DTC count",
+  "technicianSegmentIssueType": "Issue type",
+  "technicianSegmentLocation": "Location",
+  "technicianSegmentUrgency": "Urgency",
+  "technicianSelectResult": "Select a result",
+  "technicianSentForReview": "Sent for review.",
+  "technicianServerPayload": "Server payload",
+  "technicianServicePackage": "Service Package",
+  "technicianSessionAddPhoto": "Add photo",
+  "technicianSessionAddVideo": "Add video",
+  "technicianSessionAllAnswered": "All {total} items answered",
+  "@technicianSessionAllAnswered": {
+    "description": "Source JSON key \"technicianSessionAllAnswered\" (technician bundle).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSessionAnswerLocked": "Add the required evidence to answer",
+  "technicianSessionEvidenceRequired": "Photo and video required",
+  "technicianSessionEvidenceStep": "Add the required evidence",
+  "technicianSessionFinish": "Finish job",
+  "technicianSessionItemOf": "Item {number} of {total}",
+  "@technicianSessionItemOf": {
+    "description": "Source JSON key \"technicianSessionItemOf\" (technician bundle).",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSessionMarkPrompt": "Mark this photo?",
+  "technicianSessionNeedsDetail": "This item needs more detail",
+  "technicianSessionNeedsDetailBody": "Add the required evidence or fields before answering.",
+  "technicianSessionNext": "Next item",
+  "technicianSessionNoPhoto": "No photo yet",
+  "technicianSessionNotesRequired": "Add at least {count} characters of notes",
+  "@technicianSessionNotesRequired": {
+    "description": "Source JSON key \"technicianSessionNotesRequired\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSessionOffline": "Offline · saved on this phone",
+  "technicianSessionOpenItem": "Open item",
+  "technicianSessionPhotoCount": "Photo {done}/{required}",
+  "@technicianSessionPhotoCount": {
+    "description": "Source JSON key \"technicianSessionPhotoCount\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSessionPhotoRequired": "Photo required",
+  "technicianSessionSectionOf": "Section {number} of {total} · {name}",
+  "@technicianSessionSectionOf": {
+    "description": "Source JSON key \"technicianSessionSectionOf\" (technician bundle).",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSessionSyncPending": "Sync pending",
+  "technicianSessionUseAsIs": "Use as is",
+  "technicianSessionVideoCount": "Video {done}/{required}",
+  "@technicianSessionVideoCount": {
+    "description": "Source JSON key \"technicianSessionVideoCount\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "required": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSessionVideoRequired": "Video required",
+  "technicianSeverity": "Severity",
+  "technicianShiftActive": "SHIFT ACTIVE",
+  "technicianShiftToday": "TODAY • {count} JOBS",
+  "@technicianShiftToday": {
+    "description": "Source JSON key \"technicianShiftToday\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSignHere": "Sign here",
+  "technicianSignInAccessLine": "Workshop access only. Contact your admin for access.",
+  "technicianSignInHeadline": "Every inspection starts right.",
+  "technicianSignInOffline": "You're offline. Connect to sign in.",
+  "technicianSignInProofInspections": "30-point inspections",
+  "technicianSignInProofOffline": "Works offline",
+  "technicianSignInProofVerified": "Workshop-verified",
+  "technicianSignInSheetBody": "Use the account your workshop admin created.",
+  "technicianSignInSheetTitle": "Technician sign in",
+  "technicianSignInTagline": "Sign in with the workshop account your admin created.",
+  "technicianSignInUnsupportedStep": "This account needs a step that isn't available here. Contact your admin.",
+  "technicianSignNow": "Sign now",
+  "technicianSignOff": "Sign off",
+  "technicianSignOutBody": "You will need to sign in again to open your queue.",
+  "technicianSignToContinue": "Sign to continue",
+  "technicianSignature": "Signature",
+  "technicianSignatureCaptured": "Signature captured",
+  "technicianSignatureFailed": "Could not save signature. Try again.",
+  "technicianSignatureHint": "Sign inside the box.",
+  "technicianSignatureReadOnly": "This job is view-only, so the signature can't be changed.",
+  "technicianSignatureRequired": "Add a signature and signer name.",
+  "technicianSignatureRequiredHelper": "Type the name and sign to save.",
+  "technicianSignatureSuccess": "Signature saved.",
+  "technicianSignatureTitle": "Customer signature",
+  "technicianSigned": "Signed",
+  "technicianSignedInAs": "Signed in as",
+  "technicianSignerHelper": "The person handing over the car.",
+  "technicianSignerName": "Signer name",
+  "technicianSignerNameRequired": "Enter the signer's full name.",
+  "technicianSourceFiles": "From files",
+  "technicianStandardSpec": "Standard specification",
+  "technicianStartHint": "Start the inspection when the vehicle and customer details are confirmed.",
+  "technicianStartedAt": "Started",
+  "technicianStatusUnavailable": "Status unavailable",
+  "technicianStepComplete": "Complete",
+  "technicianStepInspect": "Inspect",
+  "technicianStepOf": "Step {step} of {total}",
+  "@technicianStepOf": {
+    "description": "Source JSON key \"technicianStepOf\" (technician bundle).",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianStepSign": "Sign",
+  "technicianSuggestedResult": "Suggested result",
+  "technicianSummaryAddSignature": "Add signature",
+  "technicianSummaryCapApplied": "Applied",
+  "technicianSummaryComplete": "Complete job",
+  "technicianSummaryConflictNote": "Sync conflict on {count} item",
+  "@technicianSummaryConflictNote": {
+    "description": "Source JSON key \"technicianSummaryConflictNote\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSummaryDraftScore": "Draft score",
+  "technicianSummaryEmpty": "No results yet",
+  "technicianSummaryFix": "Fix",
+  "technicianSummaryFixItems": "Fix {count} items",
+  "@technicianSummaryFixItems": {
+    "description": "Source JSON key \"technicianSummaryFixItems\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSummaryFixOneItem": "Fix item",
+  "technicianSummaryGrade": "Grade",
+  "technicianSummaryItems": "Items",
+  "technicianSummaryJobReference": "Job reference",
+  "technicianSummaryNotGraded": "Not graded",
+  "technicianSummaryPlate": "Plate",
+  "technicianSummaryReady": "All {total} items assessed",
+  "@technicianSummaryReady": {
+    "description": "Source JSON key \"technicianSummaryReady\" (technician bundle).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSummaryReadyBody": "Complete the job to send it for review.",
+  "technicianSummaryResolveConflict": "Resolve conflict",
+  "technicianSummaryResolveConflicts": "Resolve conflicts",
+  "technicianSummaryReviewItems": "Review {count, plural, =1{1 item} other{{count} items}}",
+  "@technicianSummaryReviewItems": {
+    "description": "Source JSON key \"technicianSummaryReviewItems\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianSummarySafetyCap": "Safety cap applied",
+  "technicianSummaryTitle": "Inspection summary",
+  "technicianSummaryVehicle": "Vehicle",
+  "technicianSyncAllClear": "Everything is synced",
+  "technicianSyncAllSafe": "Everything on this phone has reached the server.",
+  "technicianSyncApplied": "{count} changes synced.",
+  "@technicianSyncApplied": {
+    "description": "Source JSON key \"technicianSyncApplied\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncAppliedOne": "Synced 1 change.",
+  "technicianSyncAttempts": "{count, plural, =1{1 attempt} other{{count} attempts}}",
+  "@technicianSyncAttempts": {
+    "description": "Source JSON key \"technicianSyncAttempts\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianSyncChange": "{count} change",
+  "@technicianSyncChange": {
+    "description": "Source JSON key \"technicianSyncChange\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncChanges": "{count} changes",
+  "@technicianSyncChanges": {
+    "description": "Source JSON key \"technicianSyncChanges\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncChangesOnPhone": "{count, plural, =1{1 change on this phone} other{{count} changes on this phone}}",
+  "@technicianSyncChangesOnPhone": {
+    "description": "Source JSON key \"technicianSyncChangesOnPhone\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianSyncConflictHint": "Review each one before this job can be completed.",
+  "technicianSyncConflictTitle": "Sync conflict",
+  "technicianSyncConflicts": "{count} conflicts · review",
+  "@technicianSyncConflicts": {
+    "description": "Source JSON key \"technicianSyncConflicts\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncConflictsCount": "{count} conflicts",
+  "@technicianSyncConflictsCount": {
+    "description": "Source JSON key \"technicianSyncConflictsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncConflictsLabel": "Conflicts",
+  "technicianSyncConnectToSync": "Connect to sync",
+  "technicianSyncFailedBody": "Could not upload yet. Open the item or retry.",
+  "technicianSyncFailedOpen": "Open item",
+  "technicianSyncFailedRetry": "Retry",
+  "technicianSyncJobSingle": "{count} job",
+  "@technicianSyncJobSingle": {
+    "description": "Source JSON key \"technicianSyncJobSingle\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncJobsCount": "{count} jobs",
+  "@technicianSyncJobsCount": {
+    "description": "Source JSON key \"technicianSyncJobsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncLastError": "Last error",
+  "technicianSyncNothing": "Nothing waiting to sync.",
+  "technicianSyncNow": "Sync now",
+  "technicianSyncOffline": "Offline",
+  "technicianSyncOldest": "Oldest {time}",
+  "@technicianSyncOldest": {
+    "description": "Source JSON key \"technicianSyncOldest\" (technician bundle).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncOnline": "Online",
+  "technicianSyncPending": "Pending sync",
+  "technicianSyncPendingCount": "{count} waiting to sync",
+  "@technicianSyncPendingCount": {
+    "description": "Source JSON key \"technicianSyncPendingCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "technicianSyncQueuedChanges": "Queued changes",
+  "technicianSyncReplay": "Replay queued changes",
+  "technicianSyncReplayNow": "Replay now",
+  "technicianSyncRetryAll": "Retry all",
+  "technicianSyncReview": "Review",
+  "technicianSyncReviewConflicts": "Review conflicts",
+  "technicianSyncSavedHint": "Saved safely. They upload as soon as you are back online.",
+  "technicianSyncServerChanges": "{count, plural, =1{1 item changed on the server} other{{count} items changed on the server}}",
+  "@technicianSyncServerChanges": {
+    "description": "Source JSON key \"technicianSyncServerChanges\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "technicianSyncStateConflict": "Conflict",
+  "technicianSyncStateFailed": "Failed",
+  "technicianSyncStateQueued": "Queued",
+  "technicianSyncStateSyncing": "Syncing",
+  "technicianSyncStateWaiting": "Waiting",
+  "technicianSyncTitle": "Sync",
+  "technicianSyncTypeConsent": "Consent",
+  "technicianSyncTypeCustomer": "Customer details",
+  "technicianSyncTypeEvidence": "Photos & video",
+  "technicianSyncTypeInspection": "Inspection answer",
+  "technicianSyncTypeSignature": "Signature",
+  "technicianSyncTypeVehicle": "Vehicle details",
+  "technicianSyncWaiting": "Waiting to sync",
+  "technicianTapToRotate": "Tap to rotate 360°",
+  "technicianTemplate": "Inspection template",
+  "technicianThisWeek": "This week",
+  "technicianTimestamp": "Timestamp",
+  "technicianTireFl": "FL",
+  "technicianTireFr": "FR",
+  "technicianTireRr": "RR",
+  "technicianTodaySummary": "TODAY'S SUMMARY",
+  "technicianTool": "Tool",
+  "technicianUnavailable": "Not available in this version",
+  "technicianUndo": "Undo",
+  "technicianUnit": "Unit",
+  "technicianUnknownVehicle": "Vehicle",
+  "technicianUploadProgress": "Upload progress",
+  "technicianVehicle": "Vehicle",
+  "technicianVehicleInfo": "Vehicle info",
+  "technicianVehicleSilhouette": "Vehicle type silhouette",
+  "technicianVideo": "Video",
+  "technicianVideoDurationUnavailable": "Could not read the video length. Record the video again.",
+  "technicianVideoPause": "Pause",
+  "technicianVideoPlay": "Play",
+  "technicianVideoTooLong": "Video must be 10 seconds or less.",
+  "technicianVideoTooShort": "Video must be at least 5 seconds.",
+  "technicianVideoTypeUnsupported": "This video format is not supported. Use MP4, WebM or MOV.",
+  "technicianVideoWindow": "5–10.5 seconds, up to 15 MB",
+  "technicianVin": "VIN",
+  "technicianVinChassis": "VIN / Chassis",
+  "technicianVinCopied": "VIN copied",
+  "technicianVinEnding": "VIN ENDING",
+  "technicianWaitingSignature": "Waiting on the signature",
+  "technicianWalkaroundInspection": "Vehicle Walkaround Inspection",
+  "technicianWarnings": "Warnings",
+  "technicianWarningsTitle": "Warnings",
+  "technicianWelcomeBack": "Welcome back,",
+  "technicianYear": "Year",
+  "technicians": "Technicians",
+  "telemetryIngestionKey": "Telemetry Ingestion Key",
+  "template": "Template",
+  "templateBuilder": "Template builder",
+  "templateCode": "Template code",
+  "templateDescription": "Description",
+  "templateDescriptionAr": "Description (Arabic)",
+  "templateDescriptionEn": "Description (English)",
+  "templateDetails": "Template details",
+  "templateHelper": "A template is a reusable set of categories and items from the Checklist. Workshop Admin selects it when creating a job.",
+  "templateItemsCount": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@templateItemsCount": {
+    "description": "Source JSON key \"templateItemsCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "templateListTitle": "Inspection templates",
+  "templateName": "Template name",
+  "templateNameAr": "Template name (Arabic)",
+  "templateNameEn": "Template name (English)",
+  "templatePublished": "Template published",
+  "templateTotalCheckpoints": "Total checkpoints",
+  "templateViewGrid": "Grid",
+  "templateViewList": "List",
+  "templates": "Global templates",
+  "templatesEmptyBody": "Create your first inspection template to get started.",
+  "templatesEmptyTitle": "No templates yet",
+  "templatesSubtitle": "Reusable inspection checklists.",
+  "templatesTab": "Templates",
+  "templatesUpdatedOn": "Updated {date}",
+  "@templatesUpdatedOn": {
+    "description": "Source JSON key \"templatesUpdatedOn\" (technician bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "temporaryPassword": "Temporary password",
+  "termsAgreement": "I agree to the Terms of Service and Privacy Policy",
+  "termsRequired": "You must accept the terms and conditions to proceed.",
+  "thirtyMinutes": "30 Minutes",
+  "tireActiveZone": "Active Zone",
+  "tireAsNew": "As New",
+  "tireAxleLabel": "Axle {axle}",
+  "@tireAxleLabel": {
+    "description": "Source JSON key \"tireAxleLabel\" (technician bundle).",
+    "placeholders": {
+      "axle": {
+        "type": "String"
+      }
+    }
+  },
+  "tireColdPressure": "Cold Pressure",
+  "tireInspectionSequence": "INSPECTION SEQUENCE",
+  "tireLegalMinimum": "Legal Minimum: {depth} mm",
+  "@tireLegalMinimum": {
+    "description": "Source JSON key \"tireLegalMinimum\" (technician bundle).",
+    "placeholders": {
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "tireMeasuredGrooveDepth": "Measured Groove Depth",
+  "tireNoGouges": "No Gouges / Flaws",
+  "tireNorm": "(Norm)",
+  "tireOemStandard": "OEM Standard (>6mm)",
+  "tirePartWorn": "Part Worn",
+  "tirePhysicalWearAssessment": "Physical Wear Assessment",
+  "tireProgressCompleted": "{done} of {total} Completed",
+  "@tireProgressCompleted": {
+    "description": "Source JSON key \"tireProgressCompleted\" (technician bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "tireRearLeftTyre": "Rear Left Tyre",
+  "tireStepTitle": "Step {step}: Set condition for\neach tyre",
+  "@tireStepTitle": {
+    "description": "Source JSON key \"tireStepTitle\" (technician bundle).",
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "tireTapWheelHint": "Tap any wheel position on the chassis to log physical\nwear.",
+  "tireTreadDepth": "Tread Depth\n(mm)",
+  "tireUsableWear": "Usable Wear (3-6mm)",
+  "tmplAddCategory": "Add category",
+  "tmplAddItem": "Add item",
+  "tmplBuilderTitle": "Template builder",
+  "tmplCreate": "Create template",
+  "tmplDuplicate": "Duplicate",
+  "tmplEmptyCategory": "No items in this category yet",
+  "tmplProgressCategories": "{count} categories",
+  "@tmplProgressCategories": {
+    "description": "Source JSON key \"tmplProgressCategories\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tmplProgressItems": "{count} items",
+  "@tmplProgressItems": {
+    "description": "Source JSON key \"tmplProgressItems\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tmplSearchCategories": "Search categories",
+  "tmplSearchItems": "Search items",
+  "tmplStepCategories": "Categories",
+  "tmplStepDetails": "Details",
+  "tmplStepReview": "Review",
+  "totalJobs": "Total Jobs",
+  "transfer": "Transfer",
+  "translationCoverage": "Translation coverage",
+  "twoFactorLabel": "Authentication code",
+  "twoFactorRequired": "Two-factor authentication is required for this account. Contact your platform administrator.",
+  "unassigned": "Unassigned",
+  "unhealthy": "Issues found",
+  "unitA": "A",
+  "unitBAR": "bar",
+  "unitCCA": "CCA",
+  "unitDegC": "C",
+  "unitKM": "km",
+  "unitMM": "mm",
+  "unitNM": "Nm",
+  "unitPERCENT": "%",
+  "unitPSI": "psi",
+  "unitRPM": "rpm",
+  "unitUM": "um",
+  "unitV": "V",
+  "uploadGuideImage": "Upload guide image",
+  "vehicle": "Vehicle",
+  "vehicleIdentification": "Vehicle identification",
+  "vehicleMake": "Vehicle make",
+  "vehicleMakes": "Vehicle Makes",
+  "vehicleModel": "Vehicle model",
+  "vehiclePhotoAdd": "Add vehicle photo",
+  "vehiclePhotoBanner": "This job has no report cover photo yet.",
+  "vehiclePhotoBody": "Take a front three-quarter photo of the whole car in good light. It becomes the cover of the inspection report.",
+  "vehiclePhotoContinueWithout": "Continue without photo",
+  "vehiclePhotoFailed": "Vehicle photo upload failed. Retry, or continue without a photo.",
+  "vehiclePhotoRetake": "Retake",
+  "vehiclePhotoTitle": "Report cover photo",
+  "vehiclePhotoTooLarge": "That photo is too large. Try a smaller image.",
+  "vehiclePhotoTooSmall": "That photo is too small. Use at least 640 × 480.",
+  "vehiclePhotoUnsupportedType": "Use a JPEG, PNG or WebP photo.",
+  "vehiclePhotoUploading": "Uploading vehicle photo...",
+  "vehiclePlate": "Plate",
+  "vehicleSaved": "Vehicle details saved",
+  "vehicleType": "Vehicle type",
+  "vehicleVin": "VIN",
+  "vehicleYear": "Vehicle year",
+  "verifyButton": "Verify",
+  "versionHistory": "Version history",
+  "versionImmutable": "Published versions are immutable. Create a draft to edit.",
+  "versionPublished": "Version published",
+  "versions": "Versions",
+  "viewReport": "View report",
+  "walkIn": "Walk-in",
+  "walkInCreated": "Walk-in job created",
+  "walkInJob": "Walk-in job",
+  "weightPreview": "Weight preview",
+  "weightTotal": "Weight total",
+  "weightsInvalid": "Active weights must sum to 100",
+  "weightsValid": "Active weights sum to 100",
+  "welcomeBack": "Welcome back",
+  "workshop": "Workshop",
+  "workshopAdminName": "Workshop Admin Name",
+  "workshopAdminTitle": "Workshop Admin",
+  "workshopStaffTitle": "Workshop Staff",
+  "workshops": "Workshops",
+  "wsActivity": "Activity",
+  "wsAdd": "Add workshop",
+  "wsAddStaff": "Add staff",
+  "wsBranch": "Branch",
+  "wsCapacity": "Capacity",
+  "wsContact": "Contact",
+  "wsContactEmail": "Contact email",
+  "wsCreatedOn": "Created",
+  "wsDeactivate": "Deactivate workshop",
+  "wsDeactivateConfirm": "Deactivate this workshop? Staff lose access until it is reactivated.",
+  "wsEdit": "Edit workshop",
+  "wsEmpty": "No workshops yet",
+  "wsEmptyBody": "Add your first workshop to start onboarding staff.",
+  "wsName": "Workshop name",
+  "wsOverview": "Overview",
+  "wsReactivate": "Reactivate workshop",
+  "wsResultCount": "{count} workshops",
+  "@wsResultCount": {
+    "description": "Source JSON key \"wsResultCount\" (technician bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "wsSearchHint": "Search workshops by name, branch, or status",
+  "wsStaff": "Staff",
+  "wsSubtitle": "Manage workshops, staff, and their templates",
+  "wsWorkshopTemplates": "Templates"
+}

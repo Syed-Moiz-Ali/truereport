@@ -1,0 +1,2852 @@
+{
+  "@@locale": "en",
+  "activityActionCategoryCreated": "Category created",
+  "activityActionContentGenerationCancelled": "Content generation cancelled",
+  "activityActionContentTranslationsGenerated": "Content translations generated",
+  "activityActionCreateCategory": "Category created",
+  "activityActionDocumentTypeCreated": "Document type created",
+  "activityActionDocumentTypeReordered": "Document types reordered",
+  "activityActionDocumentTypeRetired": "Document type retired",
+  "activityActionDocumentTypeUpdated": "Document type updated",
+  "activityActionJobApproved": "Job approved",
+  "activityActionJobAssigned": "Job assigned",
+  "activityActionJobCancelled": "Job cancelled",
+  "activityActionJobCompleted": "Job completed",
+  "activityActionJobCreated": "Job created",
+  "activityActionJobEvidenceDeleted": "Job evidence deleted",
+  "activityActionJobPublished": "Job published",
+  "activityActionJobRejected": "Job rejected",
+  "activityActionJobResultProjected": "Job result projected",
+  "activityActionJobSigned": "Job signed",
+  "activityActionJobUnpublished": "Job unpublished",
+  "activityActionJobUpdated": "Job updated",
+  "activityActionLanguageDeleted": "Language deleted",
+  "activityActionLanguagePublished": "Language published",
+  "activityActionLogin2faRequired": "Two-factor authentication required",
+  "activityActionLoginFailed": "Sign-in failed",
+  "activityActionLoginLocked": "Sign-in locked",
+  "activityActionLogout": "Signed out",
+  "activityActionLogoutAll": "Signed out of all devices",
+  "activityActionMasterCategoryCreated": "Category created",
+  "activityActionMasterCategoryReordered": "Categories reordered",
+  "activityActionMasterCategoryRetired": "Category retired",
+  "activityActionMasterCategoryUpdated": "Category updated",
+  "activityActionMasterDropdownCreated": "Dropdown created",
+  "activityActionMasterDropdownValueCreated": "Dropdown value created",
+  "activityActionMasterEquipmentCreated": "Equipment created",
+  "activityActionMasterGuideImageRetired": "Guide image retired",
+  "activityActionMasterGuideImageUploaded": "Guide image uploaded",
+  "activityActionMasterItemCreated": "Item created",
+  "activityActionMasterItemDraftCreated": "Item draft created",
+  "activityActionMasterItemEvidenceRulesUpdated": "Item evidence rules updated",
+  "activityActionMasterItemIssueFieldsUpdated": "Item issue fields updated",
+  "activityActionMasterItemMeasurementBandsUpdated": "Item measurement bands updated",
+  "activityActionMasterItemMetadataUpdated": "Item metadata updated",
+  "activityActionMasterItemPublished": "Item published",
+  "activityActionMasterItemRetired": "Item retired",
+  "activityActionMasterItemRulesUpdated": "Item rules updated",
+  "activityActionMasterReasonCreated": "Reason created",
+  "activityActionMasterTranslationUpdated": "Translation updated",
+  "activityActionOptionSetCreated": "Option set created",
+  "activityActionOptionSetRetired": "Option set retired",
+  "activityActionOptionSetUpdated": "Option set updated",
+  "activityActionOptionValueCreated": "Option value created",
+  "activityActionOptionValueRetired": "Option value retired",
+  "activityActionOptionValueUpdated": "Option value updated",
+  "activityActionPublicLinkRevoked": "Public link revoked",
+  "activityActionPublicLinkRotated": "Public link rotated",
+  "activityActionPublishItem": "Item published",
+  "activityActionRefreshReuseDetected": "Token reuse detected",
+  "activityActionReportDocumentRetried": "Report document retried",
+  "activityActionTemplateCategoriesReplaced": "Template categories updated",
+  "activityActionTemplateCreated": "Template created",
+  "activityActionTemplateDraftCreated": "Template draft created",
+  "activityActionTemplateItemsReplaced": "Template items updated",
+  "activityActionTemplatePublishRejected": "Template publish rejected",
+  "activityActionTemplatePublishRequested": "Template publish requested",
+  "activityActionTemplatePublished": "Template published",
+  "activityActionTemplateRetired": "Template retired",
+  "activityActionTemplateUpdated": "Template updated",
+  "activityActionTotpConfirmFailed": "Two-factor confirmation failed",
+  "activityActionTotpEnabled": "Two-factor authentication enabled",
+  "activityActionTotpEnrollmentStarted": "Two-factor enrollment started",
+  "activityActionTotpFailed": "Two-factor verification failed",
+  "activityActionTotpLocked": "Two-factor locked",
+  "activityActionTotpRecoveryCodesRegenerated": "Recovery codes regenerated",
+  "activityActionTotpRecoverySucceeded": "Recovery code accepted",
+  "activityActionTotpSucceeded": "Two-factor verification succeeded",
+  "activityActionUiMessagesGenerated": "UI messages generated",
+  "activityActionUiMessagesGenerationCancelled": "UI message generation cancelled",
+  "activityActionUiMessagesReviewApproved": "UI message review approved",
+  "activityActionUiMessagesReviewSaved": "UI message review saved",
+  "activityActionWorkshopDeactivated": "Workshop deactivated",
+  "activityActionWorkshopReactivated": "Workshop reactivated",
+  "activityActionWorkshopRegistered": "Workshop registered",
+  "activityActionWorkshopUpdated": "Workshop updated",
+  "activityEntityCategory": "Category",
+  "activityEntityDocumentType": "Document type",
+  "activityEntityDropdown": "Dropdown",
+  "activityEntityDropdownValue": "Dropdown value",
+  "activityEntityEquipment": "Equipment",
+  "activityEntityGuideImage": "Guide image",
+  "activityEntityItem": "Item",
+  "activityEntityJob": "Job",
+  "activityEntityLanguage": "Language",
+  "activityEntityMasterItem": "Master item",
+  "activityEntityMasterItemVersion": "Master item version",
+  "activityEntityMasterTemplate": "Master template",
+  "activityEntityOptionSet": "Option set",
+  "activityEntityOptionValue": "Option value",
+  "activityEntityReason": "Reason",
+  "activityEntityTemplate": "Template",
+  "activityEntityTemplateVersion": "Template version",
+  "activityEntityUser": "User",
+  "activityEntityWorkshop": "Workshop",
+  "activityReasonExpansion": "Expansion",
+  "activityReasonInitialSetup": "Initial setup",
+  "activityReasonInvalidCode": "Invalid code",
+  "activityReasonInvalidCredentials": "Invalid credentials",
+  "activityReasonLocked": "Locked",
+  "activityReasonManualCorrection": "Manual correction",
+  "activityReasonPublish": "Publish",
+  "activityReasonRotatedTokenReused": "Rotated token reused",
+  "activityRolePlatformAdmin": "Platform Admin",
+  "activityRoleTechnician": "Technician",
+  "activityRoleWorkshopAdmin": "Workshop Admin",
+  "addStaffHelperTemporaryPassword": "The workshop administrator signs in with this password and can change it later in Settings.",
+  "addStaffRoleAdminDescription": "Workshop Admins manage staff, templates, and workshop settings.",
+  "addStaffRoleTechnicianDescription": "Technicians carry out inspections and submit reports.",
+  "alertTranslationIncomplete": "{language} translation incomplete",
+  "@alertTranslationIncomplete": {
+    "description": "Source JSON key \"alert.translation.incomplete\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "alertVersionImmutable": "Published versions are immutable. Create a draft to edit.",
+  "approvalsAdded": "Added",
+  "approvalsDiffFirst": "First published version — everything below is new.",
+  "approvalsDiffSummary": "{added} added · {removed} removed · {renamed} renamed · {reordered} reordered",
+  "@approvalsDiffSummary": {
+    "description": "Source JSON key \"approvals.diffSummary\" (platform_admin bundle).",
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "removed": {
+        "type": "String"
+      },
+      "renamed": {
+        "type": "String"
+      },
+      "reordered": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsDiffTitle": "Changes vs published version",
+  "approvalsEmptyBody": "When a platform admin submits a template version for publishing, it appears here for a second admin to review.",
+  "approvalsEmptyTitle": "Nothing waiting for approval",
+  "approvalsPending": "Pending approval ({count})",
+  "@approvalsPending": {
+    "description": "Source JSON key \"approvals.pending\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsPendingCount": "{count} pending",
+  "@approvalsPendingCount": {
+    "description": "Source JSON key \"approvals.pendingCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsRemoved": "Removed",
+  "approvalsRenamed": "Renamed",
+  "approvalsReordered": "Reordered",
+  "approvalsSelfSubmitted": "You submitted this version. Another platform admin must approve it.",
+  "approvalsSubmittedBy": "Submitted by {name}",
+  "@approvalsSubmittedBy": {
+    "description": "Source JSON key \"approvals.submittedBy\" (platform_admin bundle).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalsTitle": "Approvals",
+  "auditActionDocumentTypeCreated": "Document type created",
+  "auditActionDocumentTypeRetired": "Document type retired",
+  "auditActionItemPublished": "Item published",
+  "auditActionMasterCategoryCreated": "Master category created",
+  "auditActionMasterCategoryRetired": "Master category retired",
+  "auditActionMasterItemCreated": "Master item created",
+  "auditActionMasterItemDraftCreated": "Master item draft created",
+  "auditActionMasterItemEvidenceRulesUpdated": "Master item evidence rules updated",
+  "auditActionMasterItemIssueFieldsUpdated": "Master item issue fields updated",
+  "auditActionMasterItemMeasurementBandsUpdated": "Master item measurement bands updated",
+  "auditActionMasterItemMetadataUpdated": "Master item metadata updated",
+  "auditActionMasterItemPublished": "Master item published",
+  "auditActionMasterItemRetired": "Master item retired",
+  "auditActionOptionSetUpdated": "Option set updated",
+  "auditActionTemplateCreated": "Template created",
+  "auditActionTemplatePublishRejected": "Template publish rejected",
+  "auditActionTemplatePublishRequested": "Template publish requested",
+  "auditActionTemplatePublished": "Template published",
+  "auditActionTemplateRetired": "Template retired",
+  "auditActionTranslationUpserted": "Translation upserted",
+  "auditActionWorkshopCreated": "Workshop created",
+  "auditActionWorkshopDeactivated": "Workshop deactivated",
+  "auditActionWorkshopReactivated": "Workshop reactivated",
+  "auditActionWorkshopRegistered": "Workshop registered",
+  "auditActionWorkshopUpdated": "Workshop updated",
+  "auditAllActions": "All actions",
+  "auditAllRoles": "All roles",
+  "auditAllTypes": "All types",
+  "auditAnyDate": "Any date",
+  "auditDateClear": "Clear date",
+  "auditDateRangeError": "To date must be on or after From date.",
+  "auditDetailId": "ID",
+  "auditDetailsHide": "Hide details",
+  "auditDetailsView": "View details",
+  "auditEmptyBody": "Try clearing the filters to see more events.",
+  "auditEmptyTitle": "No events match these filters",
+  "auditExportButton": "Export",
+  "auditExportEmpty": "Nothing to export",
+  "auditExportedToast": "Downloaded {filename}",
+  "@auditExportedToast": {
+    "description": "Source JSON key \"auditExportedToast\" (platform_admin bundle).",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "auditMetadata": "Metadata",
+  "auditReasonCustomerRequest": "Customer request",
+  "auditReasonExpansion": "Expansion",
+  "auditReasonInitialSetup": "Initial setup",
+  "auditReasonInvalidCode": "Invalid code",
+  "auditReasonInvalidCredentials": "Invalid credentials",
+  "auditReasonLegal": "Legal",
+  "auditReasonLocked": "Locked",
+  "auditReasonManualCorrection": "Manual correction",
+  "auditReasonOnboarding": "Onboarding",
+  "auditReasonOther": "Other",
+  "auditReasonPrivacy": "Privacy",
+  "auditReasonPublish": "Publish",
+  "auditReasonRotatedTokenReused": "Rotated token reused",
+  "auditReasonSecurity": "Security",
+  "auditSort": "Sort",
+  "auditTotalEvents": "{count} events",
+  "@auditTotalEvents": {
+    "description": "Source JSON key \"auditTotalEvents\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeSafetyCritical": "Safety critical",
+  "buttonAuditExportCsv": "Export CSV",
+  "buttonAuditExportJson": "Export JSON",
+  "buttonAuditViewAll": "View audit log",
+  "buttonCategoryAdd": "Add category",
+  "buttonClearFilters": "Clear filters",
+  "buttonContentActivate": "Activate",
+  "buttonDocumentTypeAdd": "Add document type",
+  "buttonHealthReview": "Review health",
+  "buttonItemAdd": "Add item",
+  "buttonItemCreateDraft": "Save as draft",
+  "buttonItemCreatePublish": "Create & publish",
+  "buttonItemPublish": "Publish item",
+  "buttonItemRetire": "Retire item",
+  "buttonItemSaveDraft": "Save draft",
+  "buttonLanguageAdd": "Add language",
+  "buttonLanguageCancelGeneration": "Cancel generation",
+  "buttonLanguageCompleteTranslations": "Complete translations",
+  "buttonLanguageGenerate": "Generate translations",
+  "buttonLanguagePublish": "Publish language",
+  "buttonLanguageRetryFailed": "Retry failed keys",
+  "buttonLanguageReview": "Review translations",
+  "buttonMeasureBandAdd": "Add band",
+  "buttonMoreOptions": "More options",
+  "buttonOpenLanguageWorkspace": "Open language workspace",
+  "buttonOptionSetAdd": "Add option set",
+  "buttonOptionValueAdd": "Add value",
+  "buttonOptionValueEdit": "Edit value",
+  "buttonPublish": "Publish",
+  "buttonQueueApproveSelected": "Approve selected",
+  "buttonQueueExport": "Export",
+  "buttonQueuePublishLanguage": "Publish language",
+  "buttonReleaseApprove": "Approve release",
+  "buttonReleaseCreate": "Create release",
+  "buttonReleaseDeprecate": "Deprecate release",
+  "buttonReleasePublish": "Publish release",
+  "buttonReleaseSubmit": "Submit for review",
+  "buttonRetire": "Retire",
+  "buttonSeedLoadDefault": "Load default checklist",
+  "buttonTemplateAddItem": "Add item",
+  "buttonTemplateApprove": "Approve",
+  "buttonTemplateDuplicate": "Duplicate",
+  "buttonTemplatePublish": "Publish template",
+  "buttonTemplateReject": "Reject",
+  "buttonTemplateView": "View template",
+  "buttonTemplatesView": "View templates",
+  "buttonUiMessagesReviewApprove": "Approve review",
+  "buttonUiMessagesReviewDownload": "Download JSON",
+  "buttonUiMessagesReviewSave": "Save review",
+  "buttonViewAll": "View all",
+  "buttonViewDetails": "View details",
+  "buttonWorkshopAddStaff": "Add workshop administrator",
+  "buttonWorkshopDeactivate": "Deactivate workshop",
+  "buttonWorkshopReactivate": "Reactivate workshop",
+  "buttonWorkshopResetPassword": "Reset password",
+  "chartJobsByStatus": "Jobs by status",
+  "chartReportsByMonth": "Reports by month",
+  "checklistBuilderButtonAddItems": "Add items",
+  "checklistBuilderButtonRemoveItem": "Remove item",
+  "checklistBuilderEmptyCategoryItems": "No items added to this category yet.",
+  "checklistBuilderItemPickerDialogTitle": "Add items to category",
+  "checklistBuilderNoCategorySelected": "Select a category to view and order its items",
+  "checklistBuilderPublishBlockedDesc": "Resolve the issues below before publishing this template version.",
+  "checklistBuilderPublishBlockedTitle": "Publish blocked",
+  "checklistBuilderReadyToPublishDesc": "All categories and items are configured and ready for live workshop use.",
+  "checklistBuilderSearchItems": "Search items by code or label...",
+  "checklistBuilderSelectedCategory": "Selected category",
+  "checklistCatalogSnapshotExplanation": "Categories group items and option sets. Workshop Admin builds inspection templates from them.",
+  "checklistCategoriesButtonViewItems": "View items",
+  "checklistCategoriesCountMany": "{count} categories",
+  "@checklistCategoriesCountMany": {
+    "description": "Source JSON key \"checklistCategoriesCountMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistCategoriesCountOne": "{count} category",
+  "@checklistCategoriesCountOne": {
+    "description": "Source JSON key \"checklistCategoriesCountOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistCategoriesEmptyBody": "Categories organize inspection checkpoints into logical vehicle systems.",
+  "checklistCategoriesEmptyTitle": "No categories yet",
+  "checklistCategoriesItemCount": "{count} items",
+  "@checklistCategoriesItemCount": {
+    "description": "Source JSON key \"checklist.categories.itemCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistCategoriesOrder": "Order #{order}",
+  "@checklistCategoriesOrder": {
+    "description": "Source JSON key \"checklist.categories.order\" (platform_admin bundle).",
+    "placeholders": {
+      "order": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistColCategory": "Category",
+  "checklistColItem": "Item",
+  "checklistColSafety": "Safety",
+  "checklistColUnitTool": "Unit / tool",
+  "checklistColVersion": "Version",
+  "checklistDraftMany": "{count} drafts",
+  "@checklistDraftMany": {
+    "description": "Source JSON key \"checklistDraftMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistDraftOne": "{count} draft",
+  "@checklistDraftOne": {
+    "description": "Source JSON key \"checklistDraftOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistEditorButtonCreateDraftToEdit": "Create draft to edit",
+  "checklistEditorEvidenceResult": "Result",
+  "checklistEditorPublishedBannerBody": "This item is published. Create a draft version to make changes.",
+  "checklistEditorPublishedBannerTitle": "Published version is locked",
+  "checklistEditorStepRailTitle": "Configuration steps",
+  "checklistEditorSummaryTitle": "Item summary",
+  "checklistHealthAffectedCount": "{count} affected",
+  "@checklistHealthAffectedCount": {
+    "description": "Source JSON key \"checklist.health.affectedCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistHealthAllHealthyBody": "Every checklist item, category, option set, and template passed system integrity rules.",
+  "checklistHealthAllHealthyTitle": "All checklist configurations healthy",
+  "checklistHealthCheckGeneric": "Configuration check",
+  "checklistHealthCheckMeasurementBands": "Measurement band continuity",
+  "checklistHealthCheckNumericMeasurements": "Numeric measurement configuration",
+  "checklistHealthCheckRetiredOptions": "Retired option references",
+  "checklistHealthCheckSafetyEvidence": "Safety-critical evidence rules",
+  "checklistHealthCheckTemplateItems": "Template item population",
+  "checklistHealthCheckTranslations": "Translation completeness",
+  "checklistHealthIssueFound": "Issue found",
+  "checklistHealthIssuesFound": "Issues found",
+  "checklistHealthIssuesMany": "{count} issues",
+  "@checklistHealthIssuesMany": {
+    "description": "Source JSON key \"checklistHealthIssuesMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistHealthIssuesOne": "{count} issue",
+  "@checklistHealthIssuesOne": {
+    "description": "Source JSON key \"checklistHealthIssuesOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistHealthSeverityBadgeError": "Error",
+  "checklistHealthSeverityBadgeHealthy": "Healthy",
+  "checklistHealthSeverityBadgeWarning": "Warning",
+  "checklistHealthSeverityErrors": "Errors",
+  "checklistHealthSeverityHealthy": "Healthy",
+  "checklistHealthSeverityWarnings": "Warnings",
+  "checklistHealthTotalChecks": "Total checks",
+  "checklistIssuesCount": "{count} issues",
+  "@checklistIssuesCount": {
+    "description": "Source JSON key \"checklist.issuesCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistItemsButtonCreateFirst": "Create first item",
+  "checklistItemsCountMany": "{count} items",
+  "@checklistItemsCountMany": {
+    "description": "Source JSON key \"checklistItemsCountMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistItemsCountOne": "{count} item",
+  "@checklistItemsCountOne": {
+    "description": "Source JSON key \"checklistItemsCountOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistItemsEmptyFilteredBody": "Try adjusting your search terms, category, or status filter.",
+  "checklistItemsEmptyFilteredTitle": "No items match these filters",
+  "checklistItemsEmptyInitialBody": "Checklist items define individual vehicle inspection points.",
+  "checklistItemsEmptyInitialTitle": "No checklist items yet",
+  "checklistOptionSetsButtonAddValue": "Add value",
+  "checklistOptionSetsEmptyBody": "Option sets provide standardized selection choices for inspection items.",
+  "checklistOptionSetsEmptyTitle": "No option sets yet",
+  "checklistOptionSetsEmptyValues": "No option values configured yet.",
+  "checklistOptionSetsValueCount": "{count} values",
+  "@checklistOptionSetsValueCount": {
+    "description": "Source JSON key \"checklist.optionSets.valueCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistPublishedMany": "{count} published",
+  "@checklistPublishedMany": {
+    "description": "Source JSON key \"checklistPublishedMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistPublishedOne": "{count} published",
+  "@checklistPublishedOne": {
+    "description": "Source JSON key \"checklistPublishedOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistStatusActive": "Active",
+  "checklistStatusDraft": "Draft",
+  "checklistStatusPublished": "Published",
+  "checklistStatusRetired": "Retired",
+  "checklistStatusReview": "In review",
+  "checklistTabWithCount": "{label} ({count})",
+  "@checklistTabWithCount": {
+    "description": "Source JSON key \"checklist.tabWithCount\" (platform_admin bundle).",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistTemplatesButtonOpenBuilder": "Open builder",
+  "checklistTemplatesEmptyBody": "Inspection templates group and order categories and items for workshop jobs.",
+  "checklistTemplatesEmptyTitle": "No templates yet",
+  "checklistTemplatesReadinessBlocked": "Publish blocked",
+  "checklistTemplatesReadinessNeedsCategories": "Needs categories",
+  "checklistTemplatesReadinessNeedsItems": "Needs items",
+  "checklistTemplatesReadinessReady": "Ready to publish",
+  "checklistTemplatesStructure": "{categories} categories · {items} items",
+  "@checklistTemplatesStructure": {
+    "description": "Source JSON key \"checklist.templates.structure\" (platform_admin bundle).",
+    "placeholders": {
+      "categories": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistTemplatesVersion": "Version {version}",
+  "@checklistTemplatesVersion": {
+    "description": "Source JSON key \"checklist.templates.version\" (platform_admin bundle).",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "dashActiveJobs": "Active jobs",
+  "dashActiveJobsCaption": "Jobs in draft, scheduled, assigned or in progress",
+  "dashActiveOfTotal": "{active} of {total} active",
+  "@dashActiveOfTotal": {
+    "description": "Source JSON key \"dashActiveOfTotal\" (platform_admin bundle).",
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dashActiveWorkshops": "Active workshops",
+  "dashActiveWorkshopsCaption": "Workshop organisations currently active",
+  "dashActivity": "Recent activity",
+  "dashAdmins": "Admins",
+  "dashAvgScore": "Avg score",
+  "dashChecklistHealth": "Namespaces missing EN/AR content",
+  "dashChecklistHealthCaption": "Namespaces missing English/Arabic translations",
+  "dashChecklistIssues": "Checklist issues",
+  "dashConfig": "Configuration",
+  "dashControlRoom": "Control Room",
+  "dashCreatedInRange": "Created in range",
+  "dashDaysAgo": "{count} days ago",
+  "@dashDaysAgo": {
+    "description": "Source JSON key \"dashDaysAgo\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashFlow": "Flow",
+  "dashHoursAgo": "{count} hr ago",
+  "@dashHoursAgo": {
+    "description": "Source JSON key \"dashHoursAgo\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashJobs": "Jobs",
+  "dashJobsInRange": "{count} jobs in range",
+  "@dashJobsInRange": {
+    "description": "Source JSON key \"dashJobsInRange\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashJustNow": "just now",
+  "dashLanguagesLive": "Languages live",
+  "dashLanguagesLiveCaption": "Languages published and live",
+  "dashLiveOfTotal": "{live} live of {total}",
+  "@dashLiveOfTotal": {
+    "description": "Source JSON key \"dashLiveOfTotal\" (platform_admin bundle).",
+    "placeholders": {
+      "live": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMinutesAgo": "{count} min ago",
+  "@dashMinutesAgo": {
+    "description": "Source JSON key \"dashMinutesAgo\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNoData": "No data",
+  "dashOther": "Other",
+  "dashPendingReviews": "Pending reviews",
+  "dashPendingReviewsCaption": "Reports waiting for approval",
+  "dashPublishedReports": "Published reports",
+  "dashPublishedReportsCaption": "Reports with an active public link",
+  "dashQuality": "Quality",
+  "dashRange14d": "14D",
+  "dashRange30d": "30D",
+  "dashRange7d": "7D",
+  "dashReadyOfTotal": "{ready} of {total} ready",
+  "@dashReadyOfTotal": {
+    "description": "Source JSON key \"dashReadyOfTotal\" (platform_admin bundle).",
+    "placeholders": {
+      "ready": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "dashReports": "Reports",
+  "dashScoredSummary": "{scored} scored · {capped} safety-capped",
+  "@dashScoredSummary": {
+    "description": "Source JSON key \"dashScoredSummary\" (platform_admin bundle).",
+    "placeholders": {
+      "scored": {
+        "type": "String"
+      },
+      "capped": {
+        "type": "String"
+      }
+    }
+  },
+  "dashStaff": "Staff",
+  "dashTechnicians": "Technicians",
+  "dashTechniciansCaption": "Active technician accounts",
+  "dashTemplateUsage": "{jobs} jobs · {published} published",
+  "@dashTemplateUsage": {
+    "description": "Source JSON key \"dashTemplateUsage\" (platform_admin bundle).",
+    "placeholders": {
+      "jobs": {
+        "type": "String"
+      },
+      "published": {
+        "type": "String"
+      }
+    }
+  },
+  "dashTemplates": "Top templates",
+  "dashTotalCount": "{count} total",
+  "@dashTotalCount": {
+    "description": "Source JSON key \"dashTotalCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashTurnaround": "Turnaround",
+  "dashUpdated": "Updated {time}",
+  "@dashUpdated": {
+    "description": "Source JSON key \"dashUpdated\" (platform_admin bundle).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dashWatchlist": "Watchlist",
+  "dashWorkshops": "Workshops",
+  "dashboardActionCenterAllLive": "All supported languages are live and published.",
+  "dashboardActionCenterTitle": "Language setup action center",
+  "dashboardAlertChecklistAction": "Review checklist health",
+  "dashboardAlertChecklistBody": "Some namespaces are missing English or Arabic content. Review the checklist health console for details; configuration health checks are reported separately.",
+  "dashboardAlertChecklistTitle": "Namespaces missing EN/AR content",
+  "dashboardAlertLanguagesAction": "Open languages",
+  "dashboardAlertLanguagesBody": "Incomplete translations for: {languages}.",
+  "@dashboardAlertLanguagesBody": {
+    "description": "Source JSON key \"dashboard.alert.languages.body\" (platform_admin bundle).",
+    "placeholders": {
+      "languages": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAlertLanguagesTitle": "Languages waiting for translation",
+  "dashboardAlertReportsFailedAction": "Open reports",
+  "dashboardAlertReportsFailedBody": "{count} report document(s) failed to generate and need retry.",
+  "@dashboardAlertReportsFailedBody": {
+    "description": "Source JSON key \"dashboard.alert.reportsFailed.body\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAlertReportsFailedTitle": "Report generation failures",
+  "dashboardAlertReportsUnpublishedAction": "Open reports",
+  "dashboardAlertReportsUnpublishedBody": "{count} published job(s) have no active public link.",
+  "@dashboardAlertReportsUnpublishedBody": {
+    "description": "Source JSON key \"dashboard.alert.reportsUnpublished.body\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAlertReportsUnpublishedTitle": "Unpublished reports",
+  "dashboardConfigCategories": "Categories",
+  "dashboardConfigItems": "Published items",
+  "dashboardConfigTemplates": "Templates",
+  "dashboardConfigTitle": "Configuration",
+  "dashboardConfigVersions": "Published versions",
+  "dashboardDays": "{count} days",
+  "@dashboardDays": {
+    "description": "Source JSON key \"dashboard.days\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardFlowCreated": "Created",
+  "dashboardFlowEmpty": "No job activity in this range",
+  "dashboardFlowPublished": "Published",
+  "dashboardFlowSubtitle": "Jobs created and published per day",
+  "dashboardFlowTitle": "Job flow",
+  "dashboardHealthSummaryMultiple": "{count} configuration issues",
+  "@dashboardHealthSummaryMultiple": {
+    "description": "Source JSON key \"dashboard.healthSummary.multiple\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardHealthSummarySingle": "1 checklist configuration issue",
+  "dashboardInsightsError": "Could not load dashboard insights.",
+  "dashboardInsightsRetry": "Retry",
+  "dashboardKpiChecklistIssuesCount": "{count} issues",
+  "@dashboardKpiChecklistIssuesCount": {
+    "description": "Source JSON key \"dashboard.kpi.checklist.issuesCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpiJobsActiveCount": "{count} active",
+  "@dashboardKpiJobsActiveCount": {
+    "description": "Source JSON key \"dashboard.kpi.jobs.activeCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpiLanguagesInSetup": "{count} in setup",
+  "@dashboardKpiLanguagesInSetup": {
+    "description": "Source JSON key \"dashboard.kpi.languages.inSetup\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpiLanguagesLiveCount": "{count} live",
+  "@dashboardKpiLanguagesLiveCount": {
+    "description": "Source JSON key \"dashboard.kpi.languages.liveCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpiLanguagesLiveWithSetup": "{liveCount} live · {setupCount} in setup",
+  "@dashboardKpiLanguagesLiveWithSetup": {
+    "description": "Source JSON key \"dashboard.kpi.languages.liveWithSetup\" (platform_admin bundle).",
+    "placeholders": {
+      "liveCount": {
+        "type": "String"
+      },
+      "setupCount": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpiReportsPublishedCount": "{count} reports",
+  "@dashboardKpiReportsPublishedCount": {
+    "description": "Source JSON key \"dashboard.kpi.reports.publishedCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardKpiReviewsPendingCount": "{count} pending",
+  "@dashboardKpiReviewsPendingCount": {
+    "description": "Source JSON key \"dashboard.kpi.reviews.pendingCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardLanguagesDraft": "Draft",
+  "dashboardLanguagesLive": "Live",
+  "dashboardLanguagesReview": "In review",
+  "dashboardLanguagesTitle": "Languages",
+  "dashboardLanguagesTranslating": "Translating",
+  "dashboardNeedsAttentionChecklistIssues": "Checklist health issues detected ({count})",
+  "@dashboardNeedsAttentionChecklistIssues": {
+    "description": "Source JSON key \"dashboard.needsAttention.checklistIssues\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNeedsAttentionEmpty": "No items need attention — operations and configurations are clear.",
+  "dashboardNeedsAttentionLanguageInSetup": "{language} setup incomplete ({status})",
+  "@dashboardNeedsAttentionLanguageInSetup": {
+    "description": "Source JSON key \"dashboard.needsAttention.languageInSetup\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNeedsAttentionPendingReviews": "Reports awaiting approval ({count})",
+  "@dashboardNeedsAttentionPendingReviews": {
+    "description": "Source JSON key \"dashboard.needsAttention.pendingReviews\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNeedsAttentionTitle": "Needs attention",
+  "dashboardQuickActionsAddChecklistItem": "Add checklist item",
+  "dashboardQuickActionsAddChecklistItemDesc": "Create an inspection point in master library",
+  "dashboardQuickActionsAddLanguage": "Add language",
+  "dashboardQuickActionsAddLanguageDesc": "Enable a new localized language",
+  "dashboardQuickActionsAddWorkshop": "Add workshop",
+  "dashboardQuickActionsAddWorkshopDesc": "Register a new workshop organization",
+  "dashboardQuickActionsCreateTemplate": "Create template",
+  "dashboardQuickActionsCreateTemplateDesc": "Assemble inspection checklist template",
+  "dashboardQuickActionsTitle": "Quick actions",
+  "dashboardQuickActionsViewHealth": "View checklist health",
+  "dashboardQuickActionsViewHealthDesc": "Audit consistency, translations, and templates",
+  "dashboardReportsActiveLinks": "Active links",
+  "dashboardReportsDocumentsFailed": "Documents failed",
+  "dashboardReportsDocumentsReady": "Documents ready",
+  "dashboardReportsExports": "Exports",
+  "dashboardReportsRevokedLinks": "Revoked links",
+  "dashboardReportsTitle": "Reports & delivery",
+  "dashboardReportsVersions": "Report versions",
+  "dashboardSnapshotTitle": "Operations snapshot",
+  "dashboardStatusAttention": "Items need attention",
+  "dashboardStatusAttentionSubtitle": "{count} operational items need review or setup.",
+  "@dashboardStatusAttentionSubtitle": {
+    "description": "Source JSON key \"dashboard.status.attentionSubtitle\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardStatusHealthy": "All systems healthy",
+  "dashboardStatusHealthySubtitle": "Checklist configurations and operations are running normally.",
+  "dashboardStatusTitle": "Jobs by status",
+  "dashboardWorkshopsEmpty": "No workshop activity yet",
+  "dashboardWorkshopsJobs": "Jobs: {count}",
+  "@dashboardWorkshopsJobs": {
+    "description": "Source JSON key \"dashboard.workshops.jobs\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardWorkshopsTitle": "Workshop leaders",
+  "dialogCategoryEditTitle": "Edit category",
+  "dialogCategoryRetireTitle": "Retire category",
+  "dialogImpactAffectedItems": "Affected items",
+  "dialogImpactAffectedJobs": "Affected jobs",
+  "dialogImpactAffectedTemplates": "Affected templates",
+  "dialogImpactTitle": "Impact analysis",
+  "dialogQueueEditTitle": "Edit translation",
+  "dialogRetireConfirm": "Retire this record? Referenced records cannot be deleted, only retired.",
+  "dialogSeedConfirm": "Load the default checklist now? Existing records are kept and skipped.",
+  "dialogTemplateCreateTitle": "Create template",
+  "dialogWorkshopDeactivateConfirm": "Deactivate this workshop? Staff lose access until it is reactivated.",
+  "documentsHintName": "e.g. Periodic Inspection Certificate",
+  "documentsHintTypeCode": "e.g. INSPECTION_REPORT",
+  "emptyActivityTitle": "No recent activity recorded",
+  "emptyAlertsBody": "No alerts — everything looks healthy.",
+  "emptyDashboardTitle": "No data yet — add your first workshop to get started.",
+  "emptyQueueBody": "Nothing is missing for this language.",
+  "emptyQueueTitle": "All translations complete",
+  "emptyTemplateCategory": "No items in this category yet",
+  "emptyUiMessagesReviewTitle": "No matching keys",
+  "emptyWorkshopAdminsBody": "Add a workshop administrator to manage staff and templates.",
+  "emptyWorkshopAdminsTitle": "No workshop admins yet.",
+  "emptyWorkshopPendingInvitationsBody": "Invitations appear here until the recipient signs in.",
+  "emptyWorkshopPendingInvitationsTitle": "No pending invitations.",
+  "emptyWorkshopTechniciansBody": "Add technicians so this workshop can take inspection jobs.",
+  "emptyWorkshopTechniciansTitle": "No technicians yet.",
+  "emptyWorkshopTemplatesBody": "Publish a global template before assigning it to workshops.",
+  "emptyWorkshopTemplatesCreateFirst": "No published templates are available yet. Workshop Admin creates and publishes inspection templates.",
+  "emptyWorkshopTemplatesTitle": "No published templates available",
+  "emptyWorkshopsBody": "Add your first workshop to start onboarding staff.",
+  "emptyWorkshopsFilteredBody": "Try adjusting your search terms or clearing your status filter.",
+  "emptyWorkshopsFilteredTitle": "No workshops match these filters",
+  "emptyWorkshopsTitle": "No workshops yet",
+  "errorCategoryRetired": "That category is retired. Choose another.",
+  "errorEmailExists": "That email already has an account.",
+  "errorItemCodeExists": "That item code already exists. Choose another.",
+  "errorLastPlatformAdmin": "The last platform admin cannot be disabled.",
+  "errorRoleNotPermitted": "Only workshop administrators can be added here.",
+  "errorTranslationRequired": "Label and instruction are required.",
+  "evidenceRulesInvalidDuration": "Durations must be positive seconds, and the minimum must be less than the maximum.",
+  "evidenceRulesSaveFailed": "Evidence rules could not be saved.",
+  "fieldCategoryCode": "Category code",
+  "fieldCategoryCodeHelper": "Generated from the name. Change it only if you need a specific code.",
+  "fieldCategoryNameAr": "Category name (Arabic)",
+  "fieldCategoryNameEn": "Category name (English)",
+  "fieldCategoryOrder": "Order",
+  "fieldCategorySelect": "Select a category",
+  "fieldDocumentTypeCode": "Document type code",
+  "fieldEvidenceDurationHelper": "Optional, positive seconds. The minimum must be less than the maximum.",
+  "fieldEvidenceMaxDuration": "Maximum duration (seconds)",
+  "fieldEvidenceMinDuration": "Minimum duration (seconds)",
+  "fieldEvidenceMinNotes": "Min note characters",
+  "fieldEvidenceMinPhotos": "Min photos",
+  "fieldEvidenceMinVideos": "Min videos",
+  "fieldEvidenceRequiredEvidenceType": "Required evidence type",
+  "fieldIssueAllowMultiple": "Allow multiple",
+  "fieldIssueAllowedValues": "Allowed values",
+  "fieldIssueCode": "Field code",
+  "fieldIssueDecimalPlaces": "Decimal places",
+  "fieldIssueDependsOn": "Depends on",
+  "fieldIssueDependsOnValue": "Depends on value",
+  "fieldIssueInputType": "Input type",
+  "fieldIssueOptionSet": "Option set",
+  "fieldIssueRequiredForStatuses": "Required for statuses",
+  "fieldItemAllowFreeText": "Allow free-text note",
+  "fieldItemCode": "Item code",
+  "fieldItemCodeHelper": "Stable identifier used by templates and reports. Generated from the label.",
+  "fieldItemInstructionAr": "Arabic instruction",
+  "fieldItemInstructionEn": "English instruction",
+  "fieldItemInstructionHelper": "What the technician should check, and how.",
+  "fieldItemLabelAr": "Label (Arabic)",
+  "fieldItemLabelEn": "Label (English)",
+  "fieldItemMaxTyreAge": "Max tyre age (years)",
+  "fieldItemMeasurementUnit": "Measurement unit",
+  "fieldItemMultiPoint": "Multi-point item",
+  "fieldItemSensorHelper": "Tool or gauge the technician should use.",
+  "fieldItemSensorTool": "Sensor / tool",
+  "fieldItemStandardSpecAr": "Standard spec (Arabic)",
+  "fieldItemStandardSpecEn": "Standard spec (English)",
+  "fieldItemUnitHelper": "Only needed for numeric items (mm, bar, °C).",
+  "fieldLanguageCode": "Language code",
+  "fieldLanguageDirection": "Direction",
+  "fieldLanguageNativeName": "Native name",
+  "fieldLanguageUiMessagesPath": "UI messages file",
+  "fieldMeasureDirection": "Direction",
+  "fieldMeasureMax": "Max value",
+  "fieldMeasureMin": "Min value",
+  "fieldOptionValueCode": "Value code",
+  "fieldOptionValueCodeHelper": "Generated from the label. Change it only if you need a specific code.",
+  "fieldOptionValueDescription": "Description",
+  "fieldOptionValueLabel": "Label",
+  "fieldReleaseEntityId": "Entity ID",
+  "fieldReleaseEntityType": "Entity type",
+  "fieldReleaseNotes": "Release notes",
+  "fieldTemplateCode": "Template code",
+  "fieldTemplateDescription": "Description",
+  "fieldTemplateDescriptionAr": "Description (Arabic)",
+  "fieldTemplateDescriptionEn": "Description (English)",
+  "fieldTemplateName": "Template name",
+  "fieldTemplateNameAr": "Template name (Arabic)",
+  "fieldTemplateNameEn": "Template name (English)",
+  "fieldWorkshopAssignedCapacity": "Assigned capacity",
+  "fieldWorkshopBays": "Bays",
+  "fieldWorkshopBranch": "Branch",
+  "fieldWorkshopCapacity": "Capacity",
+  "fieldWorkshopContactEmail": "Contact email",
+  "fieldWorkshopCreatedOn": "Created",
+  "fieldWorkshopEmailHelper": "Also the sign-in email for the workshop's first administrator.",
+  "fieldWorkshopName": "Workshop name",
+  "fieldWorkshopTimezone": "Timezone",
+  "filterAllCategories": "All categories",
+  "filterAuditAction": "Action",
+  "filterAuditActor": "Actor",
+  "filterAuditDateFrom": "From date",
+  "filterAuditDateTo": "To date",
+  "filterAuditEntityType": "Entity type",
+  "filterAuditNewestFirst": "Newest first",
+  "filterAuditOldestFirst": "Oldest first",
+  "filterAuditSearch": "Search audit events",
+  "filterCategory": "Category filter",
+  "filterCategorySearch": "Search categories",
+  "filterContentActive": "Active",
+  "filterContentAll": "All",
+  "filterContentMissing": "Missing",
+  "filterContentPending": "Pending activation",
+  "filterOptionSetsSearch": "Search option sets",
+  "filterOptionSetsSearchChecklist": "Search checklist sets",
+  "filterOptionSetsSearchEnums": "Search enums",
+  "filterOptionSetsSearchStatuses": "Search statuses",
+  "filterOptionValuesSearch": "Search values",
+  "filterQueueMissingOnly": "Missing only",
+  "filterQueueSearch": "Search translations",
+  "filterTemplateSearchCategories": "Search categories",
+  "filterTemplateSearchCategoryItems": "Filter items in this category",
+  "filterTemplateSearchItems": "Search items",
+  "filterUiMessagesReviewAll": "All",
+  "filterUiMessagesReviewChanged": "Changed",
+  "filterUiMessagesReviewMissing": "Missing",
+  "filterUiMessagesReviewSearch": "Search keys or text",
+  "filterUiMessagesReviewUntranslated": "Untranslated",
+  "filterWorkshopsSearch": "Search workshops by name, branch, or status",
+  "forgotPassword": "Forgot password?",
+  "headerAccount": "Account",
+  "headerHelp": "Help",
+  "headerHelpBody": "Contact platform support or read the admin guide.",
+  "headerHelpContact": "support@truereport.test",
+  "headerHelpDocs": "Open admin guide",
+  "headerHelpTitle": "Help & support",
+  "headerLanguage": "Language",
+  "headerLanguageSelector": "Select language",
+  "headerNotifications": "Notifications",
+  "headerNotificationsEmpty": "No notifications yet",
+  "headerNotificationsEmptyBody": "You're all caught up. New platform alerts will appear here.",
+  "headerNotificationsTitle": "Notifications",
+  "headerSearchHint": "Search platform assets, specs, workshop nodes...",
+  "headerSearchHintCompact": "Search...",
+  "headerSwitchToArabic": "Switch to Arabic",
+  "headerSwitchToEnglish": "Switch to English",
+  "headerTitle": "Platform Admin",
+  "headerUserMenuLanguage": "Language: {name} · Change",
+  "@headerUserMenuLanguage": {
+    "description": "Source JSON key \"header.userMenuLanguage\" (platform_admin bundle).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "healthCheckMeasurementBandsDescription": "Bands are contiguous and non-overlapping",
+  "healthCheckMeasurementBandsLabel": "Measurement bands",
+  "healthCheckNumericMeasurementsDescription": "Numeric items have measurement bands",
+  "healthCheckNumericMeasurementsLabel": "Numeric measurements",
+  "healthCheckRetiredOptionsDescription": "No retired option values are referenced",
+  "healthCheckRetiredOptionsLabel": "Retired options",
+  "healthCheckSafetyEvidenceDescription": "Safety-critical items have FAIL evidence rules",
+  "healthCheckSafetyEvidenceLabel": "Safety evidence",
+  "healthCheckTemplateItemsDescription": "Template versions contain items",
+  "healthCheckTemplateItemsLabel": "Template items",
+  "healthCheckTranslationsDescription": "Required content translations are present",
+  "healthCheckTranslationsLabel": "Translations",
+  "helpStepBasics": "Define the item identity and behavior.",
+  "helpStepContent": "Write English instructions. Add translations in the Language Workspace.",
+  "helpStepEvidence": "Set the minimum photo, video, and note evidence.",
+  "helpStepIssueOptions": "Define the fields technicians fill when they find an issue.",
+  "helpStepMeasurements": "Map measurement ranges to results. No scores.",
+  "helpStepReview": "Review everything, save a draft, or publish.",
+  "jobsAcknowledge": "Record receipt",
+  "jobsClose": "Close job",
+  "jobsHistory": "Job activity",
+  "jobsReceiptReason": "How did the customer confirm receipt?",
+  "jobsStatusClosed": "Closed",
+  "kpiChecklistHealth": "Checklist health",
+  "kpiJobsActive": "Active jobs",
+  "kpiLanguagesLive": "Languages live",
+  "kpiReportsPublished": "Published reports",
+  "kpiReviewsPending": "Pending reviews",
+  "kpiTechnicians": "Technicians",
+  "kpiWorkshopsActive": "Active workshops",
+  "kpiWorkshopsTotal": "Total workshops",
+  "labelDirectionLtr": "LTR",
+  "labelDirectionRtl": "RTL",
+  "labelEntityTypeCategory": "Category",
+  "labelEntityTypeItem": "Item",
+  "labelEntityTypeScoringRule": "Scoring rule",
+  "labelEntityTypeTemplate": "Template",
+  "labelEvidenceTypeDocument": "Document",
+  "labelEvidenceTypeNone": "None",
+  "labelEvidenceTypePhoto": "Photo",
+  "labelEvidenceTypeVideo": "Video",
+  "labelInputTypeBoolean": "Boolean",
+  "labelInputTypeMultiSelect": "Multi-select",
+  "labelInputTypeNumber": "Number",
+  "labelInputTypeSelect": "Select",
+  "labelInputTypeText": "Text",
+  "labelMeasureDirectionHigherIsBetter": "Higher is better",
+  "labelMeasureDirectionLowerIsBetter": "Lower is better",
+  "labelNamespace": "Namespace",
+  "labelOptionValue": "Option value",
+  "labelResultCodeAttentionRecommended": "Attention recommended",
+  "labelResultCodeDefectFound": "Defect found",
+  "labelResultCodeNoIssueObserved": "No issue observed",
+  "labelUiMessages": "UI Messages",
+  "languageWorkspaceButtonActivate": "Activate",
+  "languageWorkspaceButtonApprove": "Approve",
+  "languageWorkspaceButtonBulkApprove": "Bulk approve",
+  "languageWorkspaceButtonClearSelection": "Clear",
+  "languageWorkspaceButtonDeactivate": "Deactivate",
+  "languageWorkspaceButtonDeleteOrRetire": "Delete or retire",
+  "languageWorkspaceButtonEditMetadata": "Edit metadata",
+  "languageWorkspaceButtonGenerateAll": "Generate all",
+  "languageWorkspaceButtonGenerateEntity": "Generate for this entity",
+  "languageWorkspaceButtonGenerateUiText": "Generate UI text",
+  "languageWorkspaceButtonManage": "Manage",
+  "languageWorkspaceButtonOpenSource": "Open source editor",
+  "languageWorkspaceButtonPublish": "Publish",
+  "languageWorkspaceButtonReopen": "Reopen",
+  "languageWorkspaceButtonReorder": "Reorder",
+  "languageWorkspaceButtonRetire": "Retire",
+  "languageWorkspaceButtonSetDefault": "Set default",
+  "languageWorkspaceButtonValidate": "Validate",
+  "languageWorkspaceContentNoItems": "No content items for this entity.",
+  "languageWorkspaceContentProgress": "Progress",
+  "languageWorkspaceContentSelectRow": "Select row",
+  "languageWorkspaceContentSubtitle": "Translate the source text and approve it before publishing.",
+  "languageWorkspaceContentTitle": "Content translations",
+  "languageWorkspaceDialogDeleteOrRetire": "Delete or retire this language?",
+  "languageWorkspaceDialogDeleteOrRetireBody": "Languages used by content or jobs are retired instead of deleted. Reported data is never removed.",
+  "languageWorkspaceDialogEditMetadata": "Edit language metadata",
+  "languageWorkspaceDialogReopen": "Reopen this language?",
+  "languageWorkspaceDialogReopenBody": "Reopening makes the language available for review again.",
+  "languageWorkspaceDialogRetire": "Retire this language?",
+  "languageWorkspaceDialogRetireBody": "Retiring keeps existing reports intact but hides the language from selection.",
+  "languageWorkspaceFieldApproved": "Approved",
+  "languageWorkspaceFieldChanged": "Changed",
+  "languageWorkspaceFieldContentCoverage": "Content coverage",
+  "languageWorkspaceFieldDefaultFlag": "Default",
+  "languageWorkspaceFieldFailedKeys": "Failed keys",
+  "languageWorkspaceFieldGenerationStatus": "Generation status",
+  "languageWorkspaceFieldLastGenerated": "Last generated",
+  "languageWorkspaceFieldLastPublished": "Last published",
+  "languageWorkspaceFieldLastReviewed": "Last reviewed",
+  "languageWorkspaceFieldMissing": "Missing",
+  "languageWorkspaceFieldReadiness": "Readiness",
+  "languageWorkspaceFieldSelect": "Select",
+  "languageWorkspaceFieldTotal": "Total",
+  "languageWorkspaceFieldUiTextCoverage": "UI text coverage",
+  "languageWorkspaceFilterFailed": "Failed",
+  "languageWorkspaceGenerationCompleted": "Completed",
+  "languageWorkspaceGenerationFailed": "Failed",
+  "languageWorkspaceGenerationIdle": "Idle",
+  "languageWorkspaceGenerationRunning": "Running",
+  "languageWorkspaceGenerationSkipped": "Skipped",
+  "languageWorkspaceHeaderSubtitle": "Manage UI text, content, readiness, and publishing for this language.",
+  "languageWorkspaceOverviewBlockers": "Blockers",
+  "languageWorkspaceOverviewContent": "Content",
+  "languageWorkspaceOverviewGeneration": "Generation job",
+  "languageWorkspaceOverviewGenerationIdle": "No generation job has run yet.",
+  "languageWorkspaceOverviewNoBlockers": "No blockers. This language is ready to publish.",
+  "languageWorkspaceOverviewNoBlockersLive": "No blockers. Language is live.",
+  "languageWorkspaceOverviewOpenTab": "Open",
+  "languageWorkspaceOverviewSubtitle": "Readiness, content coverage, and blockers for this language.",
+  "languageWorkspaceOverviewUiText": "UI text",
+  "languageWorkspacePublishActiveGeneration": "A generation job is still running.",
+  "languageWorkspacePublishBlocked": "Publishing is blocked",
+  "languageWorkspacePublishCount": "Count",
+  "languageWorkspacePublishMessage": "Message",
+  "languageWorkspacePublishNoBlockers": "No blockers",
+  "languageWorkspacePublishReady": "All required UI text and content are approved.",
+  "languageWorkspacePublishSubtitle": "Publishing stays disabled until UI text and all content are approved.",
+  "languageWorkspacePublishTab": "Tab",
+  "languageWorkspacePublishTitle": "Publish and blockers",
+  "languageWorkspaceSelectedCount": "{count} selected",
+  "@languageWorkspaceSelectedCount": {
+    "description": "Source JSON key \"languageWorkspace.selectedCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "languageWorkspaceTabCategories": "Categories",
+  "languageWorkspaceTabChecklistItems": "Checklist Items",
+  "languageWorkspaceTabDocumentTypes": "Document Types",
+  "languageWorkspaceTabIssueFields": "Issue Fields",
+  "languageWorkspaceTabOptionSets": "Option Sets",
+  "languageWorkspaceTabOptionValues": "Option Values",
+  "languageWorkspaceTabOverview": "Overview",
+  "languageWorkspaceTabPublishBlockers": "Publish / Blockers",
+  "languageWorkspaceTabTemplates": "Templates",
+  "languageWorkspaceTabUiText": "App UI Text",
+  "languageWorkspaceToastActivated": "Language activated.",
+  "languageWorkspaceToastApproved": "Translations approved.",
+  "languageWorkspaceToastDeactivated": "Language deactivated.",
+  "languageWorkspaceToastDefaultSet": "Default language updated.",
+  "languageWorkspaceToastDeletedOrRetired": "Language retired because it is still referenced.",
+  "languageWorkspaceToastGenerationRetried": "Retrying failed keys.",
+  "languageWorkspaceToastGenerationStarted": "Generation started.",
+  "languageWorkspaceToastNoFailedKeys": "No failed keys to retry.",
+  "languageWorkspaceToastNothingToSave": "Nothing to save.",
+  "languageWorkspaceToastPublished": "Language published.",
+  "languageWorkspaceToastReopened": "Language reopened.",
+  "languageWorkspaceToastReordered": "Language order updated.",
+  "languageWorkspaceToastRetired": "Language retired.",
+  "languageWorkspaceToastSaved": "Translation saved.",
+  "languageWorkspaceToastUpdated": "Language updated.",
+  "languageWorkspaceToastValidated": "Readiness refreshed.",
+  "languageWorkspaceUiTextPlaceholderMismatch": "Placeholder mismatch",
+  "languageWorkspaceUiTextSubtitle": "Review and approve the static app text for this language.",
+  "languageWorkspaceUiTextTitle": "App UI Text",
+  "languagesAddButton": "Add language",
+  "languagesAddErrorCodeDefault": "English is the default language and is always available.",
+  "languagesAddErrorCodeInvalid": "Use a lowercase language tag such as de or pt-br.",
+  "languagesAddErrorCodeRequired": "Enter a language code.",
+  "languagesAddErrorDefault": "The default language cannot be added again.",
+  "languagesAddErrorExists": "This language is already live. Open it from the list to manage its translations.",
+  "languagesAddErrorGeneric": "Could not add the language. Try again.",
+  "languagesAddErrorNameRequired": "Enter the language name in its own script.",
+  "languagesAddFieldCode": "Language code",
+  "languagesAddFieldCodeHelper": "Lowercase BCP-47 tag, for example de or pt-br.",
+  "languagesAddFieldCodeHint": "de",
+  "languagesAddFieldDirection": "Text direction",
+  "languagesAddFieldNativeName": "Native name",
+  "languagesAddFieldNativeNameHint": "Deutsch",
+  "languagesAddSearch": "Search languages",
+  "languagesAddSearchEmpty": "No languages match your search.",
+  "languagesAddSearchHint": "Type a language name or code",
+  "languagesAddSubmit": "Add language",
+  "languagesAddSubmitNamed": "Add {language}",
+  "@languagesAddSubmitNamed": {
+    "description": "Source JSON key \"languagesAddSubmitNamed\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languagesAddToastReady": "Language ready. Add translations to complete setup.",
+  "languagesBlockersLabel": "Blockers",
+  "languagesCardNoContent": "No content translations yet. Use Content review to generate them.",
+  "languagesContentDetails": "Details",
+  "languagesCountMany": "{count} languages",
+  "@languagesCountMany": {
+    "description": "Source JSON key \"languagesCountMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "languagesCountOne": "{count} language",
+  "@languagesCountOne": {
+    "description": "Source JSON key \"languagesCountOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "languagesCoverageDetails": "Coverage details",
+  "languagesEmptyTargetBody": "Add a language from the catalog to start translating UI messages and content.",
+  "languagesEmptyTargetTitle": "No target languages yet",
+  "languagesLiveCount": "{count} live",
+  "@languagesLiveCount": {
+    "description": "Source JSON key \"languagesLiveCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "languagesMoreBlockers": "+{count} more",
+  "@languagesMoreBlockers": {
+    "description": "Source JSON key \"languagesMoreBlockers\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "languagesOpenReviewDesk": "Open review desk",
+  "languagesOverallReadiness": "Overall readiness",
+  "languagesRegistryNoCatalog": "No Platform Admin UI catalog file — this console uses English.",
+  "languagesRegistryNotice": "Interface text ships as JSON catalogs per app. Content translations are managed in Content review.",
+  "languagesRegistryStatus": "Registry status",
+  "languagesRegistrySubtitle": "These languages exist in the backend registry but have no Platform Admin UI catalog file. This console falls back to English for their interface.",
+  "languagesRegistryTitle": "Registered languages",
+  "languagesRetireAction": "Retire language",
+  "languagesRetireBody": "Translations and reports are kept. The language is hidden from selection and can be added again later.",
+  "languagesRetireConfirm": "Retire language",
+  "languagesRetireErrorDefault": "The default language cannot be retired.",
+  "languagesRetireErrorGeneric": "Could not retire the language. Try again.",
+  "languagesRetireErrorNotFound": "This language is no longer in the registry.",
+  "languagesRetireTitle": "Retire this language?",
+  "languagesRetireToast": "Language retired.",
+  "languagesReviewAction": "Review translations",
+  "languagesSourceLanguage": "Source language for content translations.",
+  "languagesTranslatingCount": "{count} translating",
+  "@languagesTranslatingCount": {
+    "description": "Source JSON key \"languagesTranslatingCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "legacyStandard": "Legacy standard",
+  "legacyToolPickFromList": "Legacy tool — pick from the list",
+  "legacyUnitPickFromList": "Legacy unit — pick from the list",
+  "loginAppName": "TrueReport",
+  "loginAuthorizedEyebrow": "AUTHORIZED ACCESS ONLY",
+  "loginChallengeBody": "Enter the 6-digit verification code from your security authenticator.",
+  "loginChallengeTitle": "Two-Factor Authentication Required",
+  "loginCodeHint": "000000",
+  "loginCodeLabel": "Security Code",
+  "loginEmailHint": "name@truereport.local",
+  "loginEmailLabel": "Corporate Email Address",
+  "loginFeatureChecklistDesc": "Centralized catalog of standardized diagnostic checkpoints with bilingual labels.",
+  "loginFeatureChecklistTitle": "Checklist Library",
+  "loginFeatureLedgerDesc": "SOC-2 compliant chronological audit events logging all platform mutations and credential resets.",
+  "loginFeatureLedgerTitle": "Immutable Security Ledger",
+  "loginFeatureWorkshopsDesc": "Workshop onboarding, staff accounts, and template assignment.",
+  "loginFeatureWorkshopsTitle": "Workshop Management",
+  "loginFooter": "256-bit TLS Encrypted · SOC-2 Certified",
+  "loginLanguageLabel": "Language",
+  "loginNeedHelp": "Need help?",
+  "loginPasswordHint": "Enter your password",
+  "loginPasswordLabel": "Password",
+  "loginPortalBadge": "PLATFORM ADMINISTRATION",
+  "loginPortalTitle": "Platform Admin Gateway",
+  "loginRememberTerminal": "Remember terminal",
+  "loginShowcaseEyebrow": "MULTI-TENANT GOVERNANCE",
+  "loginShowcaseHeadline": "Global Automotive Diagnostic Network Administration",
+  "loginShowcaseSubtitle": "Central command hub for multi-tenant workshop networks, master checkpoint libraries, standardized data catalogues, and regulatory audit archives.",
+  "loginSignInButton": "Sign In to Portal",
+  "loginSignInSubtitle": "Enter your corporate credentials to access Platform Admin Gateway.",
+  "loginSignInTitle": "Sign in to Portal",
+  "loginStatusDetails": "·  Latency 14ms  ·  TLS 1.3",
+  "loginStatusLabel": "GRID V4.2 ACTIVE",
+  "loginStatusSecured": "SECURED",
+  "loginVerifyButton": "Verify Security Code",
+  "manualTranslationsButtonOpen": "Add translations manually",
+  "manualTranslationsEmptyMissing": "Nothing missing for this language",
+  "manualTranslationsEmptyMissingBody": "Every canonical field already has a translation. Switch to All to review or edit them.",
+  "manualTranslationsEmptyNone": "No canonical fields match this filter",
+  "manualTranslationsEntity": "Entity",
+  "manualTranslationsEntityType": "Entity type",
+  "manualTranslationsField": "Field",
+  "manualTranslationsFieldProgress": "Translated",
+  "manualTranslationsFilterAll": "All",
+  "manualTranslationsFilterMissing": "Missing",
+  "manualTranslationsGroupCount": "{count} fields",
+  "@manualTranslationsGroupCount": {
+    "description": "Source JSON key \"manualTranslations.groupCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "manualTranslationsHintMissing": "Not translated yet",
+  "manualTranslationsPageInfo": "Page {page} of {pages} · {total} fields",
+  "@manualTranslationsPageInfo": {
+    "description": "Source JSON key \"manualTranslations.pageInfo\" (platform_admin bundle).",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "manualTranslationsSafetyCritical": "Safety critical",
+  "manualTranslationsSearch": "Search source or translation",
+  "manualTranslationsSource": "English source",
+  "manualTranslationsStatusDraft": "Draft",
+  "manualTranslationsStatusPendingReview": "Pending review",
+  "manualTranslationsStatusReviewed": "Reviewed",
+  "manualTranslationsStatusStale": "Stale",
+  "manualTranslationsSubtitle": "Every canonical field in this language, with the English source. Type a translation and save; entries are stored as authored or reviewed, never machine translated.",
+  "manualTranslationsTitle": "Manual translations",
+  "manualTranslationsToastSaved": "Translation saved.",
+  "manualTranslationsTranslation": "Translation",
+  "membersAdminsMany": "{count} admins",
+  "@membersAdminsMany": {
+    "description": "Source JSON key \"membersAdminsMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "membersAdminsOne": "{count} admin",
+  "@membersAdminsOne": {
+    "description": "Source JSON key \"membersAdminsOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "membersPendingMany": "{count} pending",
+  "@membersPendingMany": {
+    "description": "Source JSON key \"membersPendingMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "membersPendingOne": "{count} pending",
+  "@membersPendingOne": {
+    "description": "Source JSON key \"membersPendingOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "membersTechniciansMany": "{count} technicians",
+  "@membersTechniciansMany": {
+    "description": "Source JSON key \"membersTechniciansMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "membersTechniciansOne": "{count} technician",
+  "@membersTechniciansOne": {
+    "description": "Source JSON key \"membersTechniciansOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "navChecklist": "Checklist",
+  "navDashboard": "Dashboard",
+  "navReports": "Reports",
+  "navWorkshops": "Workshops",
+  "optionSetsBackendDefinedBadge": "Backend-defined",
+  "optionSetsBackendDefinedHelper": "Codes are fixed by the backend. You can edit labels and order.",
+  "optionSetsChecklistHelper": "Choices technicians pick when reporting an issue. Add, edit, reorder or retire values.",
+  "optionSetsCodeImmutable": "Codes cannot be changed after creation.",
+  "optionSetsEmptyChecklist": "No checklist option sets are configured yet.",
+  "optionSetsEmptyEnums": "No enum sets are served yet.",
+  "optionSetsEmptyStatuses": "No status sets are served yet.",
+  "optionSetsEnumsHelper": "Enumerations used by roles, results and measurements. Codes are fixed; labels and order stay editable.",
+  "optionSetsLabelManaged": "Label is managed by the language catalog.",
+  "optionSetsListChecklist": "Checklist sets",
+  "optionSetsListEnums": "Enum sets",
+  "optionSetsListStatuses": "Status sets",
+  "optionSetsStatusesHelper": "Lifecycle status codes shared by every client. Codes are fixed; labels and order stay editable.",
+  "optionSetsTransitionsAction": "Transitions",
+  "pageAuditEyebrow": "TAMPER-PROOF LEDGER",
+  "pageAuditSubtitle": "Administrative operations and permission changes served by the platform API.",
+  "pageAuditTitle": "Audit log",
+  "pageChecklistHelper": "The Checklist is the reusable master catalog for categories, items, and option sets. Workshop Admin builds and publishes inspection templates.",
+  "pageChecklistItemsResultCount": "{count} items",
+  "@pageChecklistItemsResultCount": {
+    "description": "Source JSON key \"page.checklist.items.resultCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageChecklistItemsTitle": "Checklist items",
+  "pageChecklistTitle": "Checklist",
+  "pageDashboardSubtitle": "Platform overview and recent activity",
+  "pageDashboardTitle": "Dashboard",
+  "pageDocumentTypesTitle": "Report document types",
+  "pageHealthTitle": "Configuration health",
+  "pageIssueOptionsHelper": "Option sets define the choices technicians pick when reporting an issue. Values are shared across items.",
+  "pageIssueOptionsInlineHint": "Edit inline; changes save immediately.",
+  "pageItemCreateSubtitle": "Only the essentials. Evidence and rules are added after the item exists.",
+  "pageItemCreateTitle": "New checklist item",
+  "pageItemEditorTitle": "Item editor",
+  "pageLanguagesAppCommon": "Shared",
+  "pageLanguagesAppPlatformAdmin": "Admin console",
+  "pageLanguagesAppTechnician": "Technician app",
+  "pageLanguagesAppWorkshopAdmin": "Workshop admin",
+  "pageLanguagesAppsCount": "{translated} of {total}",
+  "@pageLanguagesAppsCount": {
+    "description": "Source JSON key \"page.languages.apps.count\" (platform_admin bundle).",
+    "placeholders": {
+      "translated": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLanguagesAppsNoCatalog": "No catalog yet — this app falls back to English",
+  "pageLanguagesAppsOpen": "App coverage",
+  "pageLanguagesAppsTitle": "Interface text by app",
+  "pageLanguagesCardContent": "Content",
+  "pageLanguagesCardCount": "{translated} of {total}",
+  "@pageLanguagesCardCount": {
+    "description": "Source JSON key \"page.languages.card.count\" (platform_admin bundle).",
+    "placeholders": {
+      "translated": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLanguagesCardCountOnly": "{translated} translated",
+  "@pageLanguagesCardCountOnly": {
+    "description": "Source JSON key \"page.languages.card.countOnly\" (platform_admin bundle).",
+    "placeholders": {
+      "translated": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLanguagesCardInterfaceText": "Interface text",
+  "pageLanguagesCardMissingCount": "{count} missing",
+  "@pageLanguagesCardMissingCount": {
+    "description": "Source JSON key \"page.languages.card.missingCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLanguagesCardMissingInline": "{count} to translate",
+  "@pageLanguagesCardMissingInline": {
+    "description": "Source JSON key \"page.languages.card.missingInline\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageLanguagesCardToTranslate": "to translate",
+  "pageLanguagesCardTranslated": "Translated",
+  "pageLanguagesCoverage": "Translation coverage",
+  "pageLanguagesDefaultLanguage": "Default language",
+  "pageLanguagesMissingTranslations": "Missing translations",
+  "pageLanguagesSourceDefault": "Source",
+  "pageLanguagesTitle": "Language registry",
+  "pageMasterLibraryHeading": "Global Master Library",
+  "pageProfileAccount": "Account",
+  "pageProfileAdministration": "Administration",
+  "pageProfileAdvanced": "Advanced",
+  "pageProfileChangePassword": "Change",
+  "pageProfileDirectionLtr": "Left to right",
+  "pageProfileDirectionRtl": "Right to left",
+  "pageProfileFieldDirection": "Text direction",
+  "pageProfileFieldEmail": "Email",
+  "pageProfileFieldLanguage": "Interface language",
+  "pageProfileFieldName": "Name",
+  "pageProfileFieldPassword": "Password",
+  "pageProfileFieldRole": "Role",
+  "pageProfileHeading": "Profile",
+  "pageProfileHealthIssue": "{count} issue",
+  "@pageProfileHealthIssue": {
+    "description": "Source JSON key \"page.profile.health.issue\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageProfileHealthIssues": "{count} issues",
+  "@pageProfileHealthIssues": {
+    "description": "Source JSON key \"page.profile.health.issues\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageProfileLanguageTitle": "Language",
+  "pageProfilePasswordConfirm": "Confirm new password",
+  "pageProfilePasswordCurrent": "Current password",
+  "pageProfilePasswordCurrentInvalid": "The current password is not correct.",
+  "pageProfilePasswordFailed": "Could not change the password.",
+  "pageProfilePasswordMasked": "••••••••",
+  "pageProfilePasswordMismatch": "The passwords do not match.",
+  "pageProfilePasswordNew": "New password",
+  "pageProfilePasswordPolicy": "Needs 12+ characters with upper case, lower case, a number and a symbol.",
+  "pageProfilePasswordRequired": "Required.",
+  "pageProfilePasswordRule": "12+ characters with upper case, lower case, a number and a symbol.",
+  "pageProfilePasswordSubmit": "Change password",
+  "pageProfilePasswordSuccess": "Password changed.",
+  "pageProfilePasswordTitle": "Change password",
+  "pageProfilePasswordTooShort": "Use at least 12 characters.",
+  "pageProfilePasswordUnchanged": "Choose a password you have not used before.",
+  "pageProfilePlatformAdmins": "Platform admins",
+  "pageProfilePreferences": "Preferences",
+  "pageProfileSeedConfirm": "Load seed data",
+  "pageProfileSubtitle": "Account, languages, audit, and configuration health.",
+  "pageProfileTitle": "Profile",
+  "pageReleasesTitle": "Config releases",
+  "pageReportsTitle": "Reports",
+  "pageSettingsHeading": "Platform Settings",
+  "pageSettingsSubtitle": "Languages, audit, and configuration health.",
+  "pageSettingsTitle": "Settings",
+  "pageTemplateBuilderTitle": "Template builder",
+  "pageTemplateProgressCategories": "{count} categories",
+  "@pageTemplateProgressCategories": {
+    "description": "Source JSON key \"page.template.progress.categories\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTemplateProgressItems": "{count} items",
+  "@pageTemplateProgressItems": {
+    "description": "Source JSON key \"page.template.progress.items\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTemplatesCreate": "Create template",
+  "pageTemplatesHelper": "A template is a reusable set of categories and items from the Checklist. Workshop Admin selects it when creating a job.",
+  "pageTemplatesTitle": "Global templates",
+  "pageTemplatesUpdatedOn": "Updated {date}",
+  "@pageTemplatesUpdatedOn": {
+    "description": "Source JSON key \"page.templates.updatedOn\" (platform_admin bundle).",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationQueueTitle": "Translation queue",
+  "pageTranslationReviewActionApprove": "Approve",
+  "pageTranslationReviewActionEdit": "Edit",
+  "pageTranslationReviewActionReject": "Reject",
+  "pageTranslationReviewApproveSelected": "Approve selected ({count})",
+  "@pageTranslationReviewApproveSelected": {
+    "description": "Source JSON key \"page.translationReview.approveSelected\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewApproveSelectedBody": "You selected {count} translations for {language}. Safety-critical fields are included because you selected them explicitly.",
+  "@pageTranslationReviewApproveSelectedBody": {
+    "description": "Source JSON key \"page.translationReview.approveSelectedBody\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewApproveSelectedBodyUi": "Approve {count} selected interface strings for {language}?",
+  "@pageTranslationReviewApproveSelectedBodyUi": {
+    "description": "Source JSON key \"page.translationReview.approveSelectedBodyUi\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewApproveSelectedConfirm": "Approve {count}",
+  "@pageTranslationReviewApproveSelectedConfirm": {
+    "description": "Source JSON key \"page.translationReview.approveSelectedConfirm\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewApproveSelectedTitle": "Approve selected translations",
+  "pageTranslationReviewApproveSelectedToast": "{count} translations approved.",
+  "@pageTranslationReviewApproveSelectedToast": {
+    "description": "Source JSON key \"page.translationReview.approveSelectedToast\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBlockedAlreadyApproved": "Already approved — nothing to generate.",
+  "pageTranslationReviewBlockedBody": "These safety-critical translations must be reviewed before publishing.",
+  "pageTranslationReviewBlockedGenerate": "Generate",
+  "pageTranslationReviewBlockedGeneratedPending": "Generated — pending review",
+  "pageTranslationReviewBlockedOpen": "Open review queue",
+  "pageTranslationReviewBlockedProviderDown": "Translation service unavailable. Try again later, or write the translation manually.",
+  "pageTranslationReviewBlockedTitle": "Translation review required",
+  "pageTranslationReviewBlockedWrite": "Write",
+  "pageTranslationReviewBlockedWriteLabel": "Translation",
+  "pageTranslationReviewBlockedWritten": "Written and approved",
+  "pageTranslationReviewBulkApprove": "Approve non-safety",
+  "pageTranslationReviewBulkApproveBody": "This approves {count} pending translations for {language}. Safety-critical instructions and specifications are excluded and stay in the manual queue.",
+  "@pageTranslationReviewBulkApproveBody": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveBody\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveBodyUi": "This approves {count} pending interface strings for {language} and writes them to the UI catalogs.",
+  "@pageTranslationReviewBulkApproveBodyUi": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveBodyUi\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveConfirm": "Approve {count}",
+  "@pageTranslationReviewBulkApproveConfirm": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveConfirm\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveCount": "Approve all {count} pending",
+  "@pageTranslationReviewBulkApproveCount": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveCountUi": "Approve all {count} strings",
+  "@pageTranslationReviewBulkApproveCountUi": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveCountUi\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveCountUiWithSkipped": "{eligible} eligible, {skipped} safety-critical skipped",
+  "@pageTranslationReviewBulkApproveCountUiWithSkipped": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveCountUiWithSkipped\" (platform_admin bundle).",
+    "placeholders": {
+      "eligible": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveCountWithSkipped": "{eligible} eligible, {skipped} safety-critical skipped",
+  "@pageTranslationReviewBulkApproveCountWithSkipped": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveCountWithSkipped\" (platform_admin bundle).",
+    "placeholders": {
+      "eligible": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveEmpty": "There are no pending non-safety translations.",
+  "pageTranslationReviewBulkApproveTitle": "Approve non-safety translations",
+  "pageTranslationReviewBulkApproveToast": "{count} translations approved.",
+  "@pageTranslationReviewBulkApproveToast": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveToast\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveToastUi": "{count} interface strings approved and written to the catalogs.",
+  "@pageTranslationReviewBulkApproveToastUi": {
+    "description": "Source JSON key \"page.translationReview.bulkApproveToastUi\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewBulkApproveUi": "Approve all interface text",
+  "pageTranslationReviewColumnApproved": "Approved translation",
+  "pageTranslationReviewColumnEntity": "Entity",
+  "pageTranslationReviewColumnField": "Field",
+  "pageTranslationReviewColumnMachine": "Machine output",
+  "pageTranslationReviewColumnProvider": "Provider",
+  "pageTranslationReviewColumnSource": "Source (English)",
+  "pageTranslationReviewEditBody": "Translation",
+  "pageTranslationReviewEditTitle": "Edit translation",
+  "pageTranslationReviewEmptyBody": "No translations match this language and state.",
+  "pageTranslationReviewEmptyNotTranslatedBody": "{count} English strings have no {language} translation.",
+  "@pageTranslationReviewEmptyNotTranslatedBody": {
+    "description": "Source JSON key \"page.translationReview.emptyNotTranslatedBody\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewEmptyNotTranslatedTitle": "Not translated yet",
+  "pageTranslationReviewEmptyTitle": "Nothing in this queue",
+  "pageTranslationReviewFailedEmpty": "Nothing failed.",
+  "pageTranslationReviewFailedErrorNoChange": "The provider returned the English text",
+  "pageTranslationReviewFailedErrorOther": "Translation failed",
+  "pageTranslationReviewFailedErrorPlaceholder": "A placeholder was damaged",
+  "pageTranslationReviewFailedErrorRateLimited": "The provider was rate limited",
+  "pageTranslationReviewFailedErrorTruncated": "The sentence was cut short",
+  "pageTranslationReviewFailedRetried": "{count} strings requeued",
+  "@pageTranslationReviewFailedRetried": {
+    "description": "Source JSON key \"page.translationReview.failedRetried\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewFailedRetry": "Retry translation",
+  "pageTranslationReviewFailedTitle": "Couldn't be translated",
+  "pageTranslationReviewFailedTitleCount": "{count} strings couldn't be translated",
+  "@pageTranslationReviewFailedTitleCount": {
+    "description": "Source JSON key \"page.translationReview.failedTitleCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewFailedView": "{count} couldn't be translated",
+  "@pageTranslationReviewFailedView": {
+    "description": "Source JSON key \"page.translationReview.failedView\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewFilterPending": "Pending review",
+  "pageTranslationReviewFilterReviewed": "Reviewed",
+  "pageTranslationReviewFilterStale": "Stale",
+  "pageTranslationReviewGenerate": "Generate translations",
+  "pageTranslationReviewGenerateBody": "Queue machine translations for {language}? {count} fields will be translated in the background.",
+  "@pageTranslationReviewGenerateBody": {
+    "description": "Source JSON key \"page.translationReview.generateBody\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewGenerateBodyUi": "Queue machine translations for {count} interface strings in {language}? Approved values are written to the UI catalogs.",
+  "@pageTranslationReviewGenerateBodyUi": {
+    "description": "Source JSON key \"page.translationReview.generateBodyUi\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewGenerateConfirm": "Generate {count}",
+  "@pageTranslationReviewGenerateConfirm": {
+    "description": "Source JSON key \"page.translationReview.generateConfirm\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewGenerateCount": "Generate {count}",
+  "@pageTranslationReviewGenerateCount": {
+    "description": "Source JSON key \"page.translationReview.generateCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewGenerateEmpty": "There is nothing to translate for this language.",
+  "pageTranslationReviewGenerateTitle": "Generate translations",
+  "pageTranslationReviewGenerateTitleUi": "Generate interface text",
+  "pageTranslationReviewGenerateToast": "{count} translations queued. They will appear here when the worker finishes.",
+  "@pageTranslationReviewGenerateToast": {
+    "description": "Source JSON key \"page.translationReview.generateToast\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewGenerateToastUi": "{count} interface strings queued. Approve them here to write the UI catalogs.",
+  "@pageTranslationReviewGenerateToastUi": {
+    "description": "Source JSON key \"page.translationReview.generateToastUi\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewGenerateUi": "Generate interface text",
+  "pageTranslationReviewIssueEntity": "Entity",
+  "pageTranslationReviewIssueField": "Field",
+  "pageTranslationReviewIssueLanguage": "Language",
+  "pageTranslationReviewIssueMore": "and {count} more",
+  "@pageTranslationReviewIssueMore": {
+    "description": "Source JSON key \"page.translationReview.issue.more\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewIssueReason": "Reason",
+  "pageTranslationReviewLanguage": "Language",
+  "pageTranslationReviewPageRange": "{start}–{end} of {total}",
+  "@pageTranslationReviewPageRange": {
+    "description": "Source JSON key \"page.translationReview.pageRange\" (platform_admin bundle).",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewPosition": "{index} of {total} on this page · {scopeTotal} to review",
+  "@pageTranslationReviewPosition": {
+    "description": "Source JSON key \"page.translationReview.position\" (platform_admin bundle).",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "scopeTotal": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewProgressCount": "{done} of {total} strings",
+  "@pageTranslationReviewProgressCount": {
+    "description": "Source JSON key \"page.translationReview.progressCount\" (platform_admin bundle).",
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewProgressFailed": "{count} failed",
+  "@pageTranslationReviewProgressFailed": {
+    "description": "Source JSON key \"page.translationReview.progressFailed\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewProgressTitle": "Translating in the background",
+  "pageTranslationReviewRejectNote": "Why is this translation rejected?",
+  "pageTranslationReviewRejectTitle": "Reject translation",
+  "pageTranslationReviewSafetyBadge": "Safety critical",
+  "pageTranslationReviewScopeContent": "Content",
+  "pageTranslationReviewScopeHelp": "Content covers categories, items and templates. Interface text covers menus, buttons and messages.",
+  "pageTranslationReviewScopeInterfaceText": "Interface text",
+  "pageTranslationReviewSelectAll": "Select all",
+  "pageTranslationReviewState": "State",
+  "pageTranslationReviewSubtitle": "Approve, edit or reject machine translations before they can be published.",
+  "pageTranslationReviewSummaryCoverage": "{language} · {translated} of {total} translated · {pending} pending",
+  "@pageTranslationReviewSummaryCoverage": {
+    "description": "Source JSON key \"page.translationReview.summaryCoverage\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "translated": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "pageTranslationReviewSummaryPending": "Pending",
+  "pageTranslationReviewSummaryReviewed": "Reviewed",
+  "pageTranslationReviewSummarySafetyBlocked": "Safety-critical blocked",
+  "pageTranslationReviewSummarySafetyPending": "Safety-critical pending",
+  "pageTranslationReviewSummaryStale": "Stale",
+  "pageTranslationReviewTitle": "Content review",
+  "pageTranslationReviewToastApproved": "Translation approved",
+  "pageTranslationReviewToastRejected": "Translation rejected",
+  "pageTranslationReviewToastSaved": "Translation saved",
+  "pageUiMessagesReviewSubtitle": "Review machine translations, fix changed keys, and approve the file before publishing.",
+  "pageUiMessagesReviewTitle": "Review UI messages",
+  "pageWorkshopTemplatesHelper": "Published templates created by Workshop Admin and available for this workshop.",
+  "pageWorkshopsAdd": "Add workshop",
+  "pageWorkshopsEdit": "Edit workshop",
+  "pageWorkshopsRegister": "Register Workshop",
+  "pageWorkshopsResultCount": "{count} workshops",
+  "@pageWorkshopsResultCount": {
+    "description": "Source JSON key \"page.workshops.resultCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pageWorkshopsSubtitle": "Manage workshops, staff, and their templates",
+  "paginationOf": "of",
+  "paginationPageInfo": "Page {page} of {pages} · {total} events",
+  "@paginationPageInfo": {
+    "description": "Source JSON key \"pagination.pageInfo\" (platform_admin bundle).",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAdminsDisableBody": "Disable {name}? They will be signed out and can no longer sign in.",
+  "@platformAdminsDisableBody": {
+    "description": "Source JSON key \"platformAdmins.disableBody\" (platform_admin bundle).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "platformAdminsDisableTitle": "Disable platform admin",
+  "platformAdminsDisabledToast": "Platform admin disabled.",
+  "platformAdminsEmptyBody": "Invite a second admin so template approvals can use four eyes.",
+  "platformAdminsEmptyTitle": "No platform admins yet",
+  "platformAdminsHelper": "They sign in with this temporary password and can change it later in Profile.",
+  "platformAdminsInvite": "Invite admin",
+  "platformAdminsInviteTitle": "Invite platform admin",
+  "platformAdminsInvitedToast": "Platform admin invited.",
+  "platformAdminsSubtitle": "People who can approve platform changes.",
+  "platformAdminsTitle": "Platform admins",
+  "pluralCategoriesOne": "1 category",
+  "pluralCategoriesOther": "{count} categories",
+  "@pluralCategoriesOther": {
+    "description": "Source JSON key \"plural.categories.other\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pluralCategoriesTwo": "2 categories",
+  "pluralCategoriesZero": "0 categories",
+  "pluralItemsOne": "1 item",
+  "pluralItemsOther": "{count} items",
+  "@pluralItemsOther": {
+    "description": "Source JSON key \"plural.items.other\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "pluralItemsTwo": "2 items",
+  "pluralItemsZero": "0 items",
+  "previewItemEmpty": "Your checklist line appears here.",
+  "previewItemNoEvidence": "No photo evidence required.",
+  "profileSignOutConfirmBody": "You will be signed out of Platform Admin on this device.",
+  "queueApproved": "Approved",
+  "queueClearSelection": "Clear",
+  "queueDraft": "Draft",
+  "queueMissing": "Missing",
+  "queueReviewed": "Reviewed",
+  "queueSelectedCount": "{count} selected",
+  "@queueSelectedCount": {
+    "description": "Source JSON key \"queue.selectedCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "queueTotal": "Total",
+  "referenceCodeHelper": "Letters, numbers, dot, dash or underscore. It cannot be changed later.",
+  "referenceCodeHint": "UPPER_SNAKE_CASE",
+  "referenceConfirmRetireBody": "Retiring hides {code} from clients. This cannot be undone.",
+  "@referenceConfirmRetireBody": {
+    "description": "Source JSON key \"reference.confirmRetireBody\" (platform_admin bundle).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceConfirmRetireTitle": "Retire record",
+  "referenceCreate": "Create",
+  "referenceCreateEnumTitle": "Create enum value",
+  "referenceCreateStatusTitle": "Create status",
+  "referenceDraftBadge": "Draft — not visible to clients",
+  "referenceDraftGroupTitle": "Drafts ({count}) · hidden from clients",
+  "@referenceDraftGroupTitle": {
+    "description": "Source JSON key \"reference.draftGroupTitle\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceEditEnumTitle": "Edit enum value",
+  "referenceEditStatusTitle": "Edit status",
+  "referenceEntityLabel": "Entity",
+  "referenceErrorCodeInvalid": "Use letters, numbers, dot, dash or underscore, starting with a letter or number.",
+  "referenceErrorExists": "That code already exists.",
+  "referenceErrorForbidden": "Only Platform Admin can change reference data.",
+  "referenceErrorGeneric": "The reference change failed.",
+  "referenceErrorLabelKeyFormat": "Use a catalog key without spaces.",
+  "referenceErrorLabelKeyUnknown": "That label key is not present in the UI catalogs.",
+  "referenceErrorOrderInvalid": "Order must be zero or more.",
+  "referenceErrorStateInvalid": "Only drafts can be published, and only published records can be retired.",
+  "referenceErrorTransitionInvalid": "Every edge needs a from code, a to code and a role.",
+  "referenceImpactClean": "No items, jobs, templates or documents reference this record.",
+  "referenceImpactConfirm": "Retire {code}?",
+  "@referenceImpactConfirm": {
+    "description": "Source JSON key \"reference.impactConfirm\" (platform_admin bundle).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceImpactCounts": "{items} items · {jobs} jobs · {templates} templates · {documents} documents",
+  "@referenceImpactCounts": {
+    "description": "Source JSON key \"reference.impactCounts\" (platform_admin bundle).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "jobs": {
+        "type": "String"
+      },
+      "templates": {
+        "type": "String"
+      },
+      "documents": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceImpactLoadError": "The impact check failed. Nothing was changed.",
+  "referenceImpactTitle": "Retire impact",
+  "referenceInUseBody": "This record is referenced by {items} items, {jobs} jobs, {templates} templates and {documents} documents, so it stays published.",
+  "@referenceInUseBody": {
+    "description": "Source JSON key \"reference.inUseBody\" (platform_admin bundle).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "jobs": {
+        "type": "String"
+      },
+      "templates": {
+        "type": "String"
+      },
+      "documents": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceInUseTitle": "Still in use",
+  "referenceLabelKeyHelper": "Must already exist in the common, workshop admin or technician catalogs.",
+  "referenceNotSelectableLabel": "Not selectable in forms",
+  "referencePositionLabel": "Position {index} of {total}",
+  "@referencePositionLabel": {
+    "description": "Source JSON key \"reference.positionLabel\" (platform_admin bundle).",
+    "placeholders": {
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "referencePublish": "Publish",
+  "referencePublished": "Published.",
+  "referencePublishedBadge": "Published",
+  "referencePublishedGroupTitle": "Published ({count})",
+  "@referencePublishedGroupTitle": {
+    "description": "Source JSON key \"reference.publishedGroupTitle\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceRecordSummary": "{total} records · {drafts} draft",
+  "@referenceRecordSummary": {
+    "description": "Source JSON key \"reference.recordSummary\" (platform_admin bundle).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "drafts": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceReordered": "Order updated.",
+  "referenceRetire": "Retire",
+  "referenceRetired": "Retired.",
+  "referenceSaved": "Saved.",
+  "referenceSelectableHelper": "Selectable records can be chosen in client forms.",
+  "referenceToneDanger": "Danger",
+  "referenceToneInfo": "Info",
+  "referenceToneNeutral": "Neutral",
+  "referenceToneSuccess": "Success",
+  "referenceToneWarning": "Warning",
+  "referenceValueParentLabel": "in {parent}",
+  "@referenceValueParentLabel": {
+    "description": "Source JSON key \"reference.valueParentLabel\" (platform_admin bundle).",
+    "placeholders": {
+      "parent": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceValueSummary": "{count} values",
+  "@referenceValueSummary": {
+    "description": "Source JSON key \"reference.valueSummary\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "referenceVisibleForHelper": "Platform Admin always receives the record; choose the other clients.",
+  "reportsDialogEditTitle": "Edit document type",
+  "reportsFormActiveStatusDesc": "Make this document type available for workshop inspections",
+  "reportsFormActiveStatusLabel": "Active status",
+  "reportsFormFieldCodeHelper": "Unique uppercase technical code (e.g. INSPECTION_REPORT)",
+  "reportsFormFieldNameHelper": "Plain English display name for this document type",
+  "reportsFormOptionalAtPublication": "Optional",
+  "reportsFormOptionalFieldDesc": "Optional document that can be included during report generation",
+  "reportsFormRequiredAtPublication": "Required at publication",
+  "reportsFormRequiredFieldDesc": "Mandatory document for workshop report publication",
+  "reportsFormReviewEnglishName": "English name",
+  "reportsFormSectionIdentity": "Identity",
+  "reportsFormSectionPublicationRequirement": "Publication requirement",
+  "reportsFormSectionReview": "Review & Save",
+  "reportsFormSectionSettings": "Settings",
+  "reportsSubtitle": "Report documents available to workshops",
+  "resetPasswordHelper": "Set a new password for this administrator. Every other signed-in device will be signed out.",
+  "resetPasswordSubmit": "Update password",
+  "resetPasswordSuccess": "Password updated. Share it with the workshop administrator.",
+  "resetPasswordTitle": "Reset password",
+  "reviewFieldBody": "Body",
+  "reviewFieldDescription": "Description",
+  "reviewFieldInstruction": "Instruction",
+  "reviewFieldLabel": "Label",
+  "reviewFieldName": "Name",
+  "reviewFieldNote": "Note",
+  "reviewFieldSummary": "Summary",
+  "reviewFieldTitle": "Title",
+  "sectionDashboardAlerts": "Alerts",
+  "sectionDashboardKpis": "Key metrics",
+  "sectionDashboardQuickActions": "Quick actions",
+  "sectionDashboardRecentActivity": "Recent activity",
+  "sectionItemAdvanced": "Advanced",
+  "sectionItemBasics": "Basics",
+  "sectionItemCreateContent": "Checklist text",
+  "sectionItemCreateContentBody": "What the technician sees and does.",
+  "sectionItemCreateIdentity": "Identity",
+  "sectionItemCreateNext": "What happens next",
+  "sectionItemCreateNextBody": "The item is created as a draft. Add evidence rules, issue fields and measurement bands from the item page, then publish.",
+  "sectionItemCreateOptional": "Optional details",
+  "sectionItemCreateOptionalBody": "Measurement unit, tool and behaviour flags.",
+  "sectionItemCreatePreview": "Technician preview",
+  "sectionItemCreatePreviewBody": "How this line appears in the checklist.",
+  "sectionItemCreateRequired": "Required fields.",
+  "sectionItemEvidenceRules": "Evidence rules",
+  "sectionItemGuideImage": "Guide image",
+  "sectionItemIssueFields": "Issue fields",
+  "sectionItemMeasurementBands": "Measurement bands",
+  "sectionLanguagesCoverage": "Languages",
+  "sectionOptionSetValues": "Values",
+  "sectionReportsDocuments": "Report Documents",
+  "sectionTemplateVersionHistory": "Version history",
+  "sectionWorkshopAdministrator": "Workshop administrator",
+  "sectionWorkshopAdministratorHelp": "The first administrator signs in with the contact email above and this temporary password, then can change it in Settings.",
+  "sectionWorkshopAdmins": "Workshop Admins",
+  "sectionWorkshopCapacityDesc": "Configure facility bay count and target workload capacity.",
+  "sectionWorkshopContact": "Contact",
+  "sectionWorkshopIdentity": "Facility identity",
+  "sectionWorkshopInitialTemplate": "Initial inspection template",
+  "sectionWorkshopInitialTemplateDesc": "Select the initial published template to assign to this facility.",
+  "sectionWorkshopPendingInvitations": "Pending invitations",
+  "sectionWorkshopTechnicians": "Technicians",
+  "settingsAuditBody": "Chronological platform events with actor and reason attribution.",
+  "settingsAuditEventOne": "1 audit event",
+  "settingsAuditEventsCount": "{count} audit events",
+  "@settingsAuditEventsCount": {
+    "description": "Source JSON key \"settings.audit.eventsCount\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAuditEventsCountCapped": "{count}+ audit events",
+  "@settingsAuditEventsCountCapped": {
+    "description": "Source JSON key \"settings.audit.eventsCountCapped\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAuditNoEvents": "No audit events yet.",
+  "settingsAuditTitle": "Audit & Compliance",
+  "settingsHealthBody": "Live integrity checks across translations, templates, and measurement rules.",
+  "settingsMaintenanceBody": "Load or reset the default checklist seed data. Report history is not affected.",
+  "settingsMaintenanceTitle": "Developer / Maintenance",
+  "settingsScopeBadge": "CONFIGURATION SCOPE • GLOBAL ROOT",
+  "settingsTranslationReviewAction": "Open queue",
+  "settingsTranslationReviewBody": "Review machine translations waiting to be published.",
+  "settingsTranslationReviewTitle": "Content review",
+  "shortcutApprove": "A approve",
+  "shortcutCtrlK": "Ctrl K",
+  "shortcutEdit": "E edit",
+  "shortcutMove": "J/K move",
+  "shortcutReject": "R reject",
+  "sidebarLanguagesActionContinueGeneration": "Continue generation",
+  "sidebarLanguagesActionGenerate": "Generate translations",
+  "sidebarLanguagesActionGenerateMissing": "Generate missing translations",
+  "sidebarLanguagesActionPublish": "Publish language",
+  "sidebarLanguagesActionReview": "Review and approve",
+  "sidebarLanguagesActionView": "View language",
+  "sidebarLanguagesAllLive": "All languages live",
+  "sidebarLanguagesContinueSetup": "Continue setup",
+  "sidebarLanguagesGenerating": "Generating translations ({percent}%)",
+  "@sidebarLanguagesGenerating": {
+    "description": "Source JSON key \"sidebar.languages.generating\" (platform_admin bundle).",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarLanguagesMore": "+{count} more",
+  "@sidebarLanguagesMore": {
+    "description": "Source JSON key \"sidebar.languages.more\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarLanguagesProgress": "{translated} of {total} translated ({percent}%)",
+  "@sidebarLanguagesProgress": {
+    "description": "Source JSON key \"sidebar.languages.progress\" (platform_admin bundle).",
+    "placeholders": {
+      "translated": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarLanguagesStatus": "{live} live · {setup} in setup",
+  "@sidebarLanguagesStatus": {
+    "description": "Source JSON key \"sidebar.languages.status\" (platform_admin bundle).",
+    "placeholders": {
+      "live": {
+        "type": "String"
+      },
+      "setup": {
+        "type": "String"
+      }
+    }
+  },
+  "sidebarLanguagesViewAll": "View all languages",
+  "sidebarLanguagesViewLanguages": "View languages",
+  "sidebarSystemOperational": "System Operational",
+  "statusContentActive": "Active",
+  "statusContentDraft": "Draft",
+  "statusLanguageDraft": "Draft",
+  "statusLanguageLive": "Live",
+  "statusLanguageRetired": "Retired",
+  "statusLanguageReview": "In review",
+  "statusLanguageTranslating": "Translating",
+  "statusPublished": "Published",
+  "statusWorkshopActive": "Active",
+  "statusWorkshopDepotHub": "Depot hub",
+  "statusWorkshopInactive": "Inactive",
+  "statusWorkshopRetired": "Retired",
+  "statusWorkshopStandby": "Standby",
+  "stepCounter": "Step {current} of {total}",
+  "@stepCounter": {
+    "description": "Source JSON key \"step.counter\" (platform_admin bundle).",
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "stepItemBasics": "Basics",
+  "stepItemContent": "Content",
+  "stepItemEvidence": "Evidence",
+  "stepItemIssueOptions": "Issue options",
+  "stepItemMeasurements": "Measurements",
+  "stepItemReview": "Review & publish",
+  "stepTemplateCategories": "Categories",
+  "stepTemplateDetails": "Details",
+  "stepTemplateReview": "Review",
+  "tabChecklistCategories": "Categories",
+  "tabChecklistHealth": "Health",
+  "tabChecklistIssueOptions": "Issue Options",
+  "tabChecklistItems": "Items",
+  "tabChecklistOptionSets": "Option sets",
+  "tabChecklistTemplates": "Inspection Templates",
+  "tabItemArabic": "Arabic",
+  "tabItemEnglish": "English",
+  "tabOptionSetsChecklist": "Checklist",
+  "tabOptionSetsEnums": "Enums",
+  "tabOptionSetsStatuses": "Statuses",
+  "tabTemplates": "Templates",
+  "tabWorkshopActivity": "Activity",
+  "tabWorkshopOverview": "Overview",
+  "tabWorkshopStaff": "Staff",
+  "tabWorkshopTemplates": "Available templates",
+  "tableAuditActor": "Actor",
+  "tableAuditEntity": "Entity",
+  "tableAuditOccurredAt": "When",
+  "tableItemEvidence": "Evidence",
+  "tableItemUpdated": "Updated",
+  "tableOptionValueUsedBy": "Used by",
+  "tableQueueDefaultText": "Default text",
+  "tableQueueEntityType": "Entity type",
+  "tableQueueTranslation": "Translation",
+  "tableUiMessagesReviewKey": "Key",
+  "tableUiMessagesReviewSource": "English source",
+  "tableUiMessagesReviewTarget": "Target translation",
+  "taxonomyCode": "Code",
+  "taxonomyDropdownsSubtitle": "Values served for each dropdown set.",
+  "taxonomyDropdownsTitle": "Dropdowns",
+  "taxonomyEmpty": "No records served for this selection.",
+  "taxonomyEnumCode": "Enum",
+  "taxonomyEnumsSubtitle": "Platform-owned role, severity, result, grade and unit enums.",
+  "taxonomyEnumsTitle": "Enums",
+  "taxonomyError": "Reference data could not be loaded.",
+  "taxonomyLabelKey": "Label key",
+  "taxonomyLabelPreview": "Label",
+  "taxonomyManagedNote": "Changes apply immediately. Only published records are served to clients.",
+  "taxonomyNo": "No",
+  "taxonomyOptionSetsLink": "Open option sets editor",
+  "taxonomyOrder": "Order",
+  "taxonomyPageTitle": "Reference taxonomy",
+  "taxonomyRetry": "Retry",
+  "taxonomySectionTitle": "Reference taxonomy",
+  "taxonomySelectable": "Selectable",
+  "taxonomySetCode": "Dropdown set",
+  "taxonomyStatusType": "Status type",
+  "taxonomyStatusesSubtitle": "Platform-owned lifecycle statuses by type.",
+  "taxonomyStatusesTitle": "Statuses",
+  "taxonomyTone": "Tone",
+  "taxonomyVersion": "Version",
+  "taxonomyVisibility": "Visibility",
+  "taxonomyYes": "Yes",
+  "templateItemsMany": "{count} items",
+  "@templateItemsMany": {
+    "description": "Source JSON key \"templateItemsMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "templateItemsOne": "{count} item",
+  "@templateItemsOne": {
+    "description": "Source JSON key \"templateItemsOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "templateVersionsMany": "{count} versions",
+  "@templateVersionsMany": {
+    "description": "Source JSON key \"templateVersionsMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "templateVersionsOne": "{count} version",
+  "@templateVersionsOne": {
+    "description": "Source JSON key \"templateVersionsOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesCountMany": "{count} templates",
+  "@templatesCountMany": {
+    "description": "Source JSON key \"templatesCountMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "templatesCountOne": "{count} template",
+  "@templatesCountOne": {
+    "description": "Source JSON key \"templatesCountOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "textNeedsTranslation": "Needs translation",
+  "toastItemCreated": "Item created",
+  "toastItemPublished": "Item version published",
+  "toastItemRetired": "Item retired",
+  "toastSeedFailed": "Seed failed",
+  "toastSeedSuccess": "Seed completed: {created} created, {skipped} skipped",
+  "@toastSeedSuccess": {
+    "description": "Source JSON key \"toast.seed.success\" (platform_admin bundle).",
+    "placeholders": {
+      "created": {
+        "type": "String"
+      },
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "toastUiMessagesReviewApproved": "Review approved. The language is ready for publishing checks.",
+  "toastUiMessagesReviewSaved": "Review saved.",
+  "translationReviewApply": "Apply",
+  "translationReviewBulkApproveEligible": "Approve {count} eligible",
+  "@translationReviewBulkApproveEligible": {
+    "description": "Source JSON key \"translationReviewBulkApproveEligible\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewBulkSkipped": "{skipped} safety-critical items need individual review",
+  "@translationReviewBulkSkipped": {
+    "description": "Source JSON key \"translationReviewBulkSkipped\" (platform_admin bundle).",
+    "placeholders": {
+      "skipped": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewDeskTitle": "Translation review",
+  "translationReviewEmptyForState": "Nothing {state} for {language}",
+  "@translationReviewEmptyForState": {
+    "description": "Source JSON key \"translationReviewEmptyForState\" (platform_admin bundle).",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewEntityAll": "All types",
+  "translationReviewFailedBanner": "{count} strings could not be translated",
+  "@translationReviewFailedBanner": {
+    "description": "Source JSON key \"translationReviewFailedBanner\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewFailedRetryAll": "Retry all",
+  "translationReviewFailedRetryConfirmBody": "Requeue {count} failed translations? They will be translated again without spending another attempt.",
+  "@translationReviewFailedRetryConfirmBody": {
+    "description": "Source JSON key \"translationReviewFailedRetryConfirmBody\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewFailedReview": "Review",
+  "translationReviewFilters": "Filters",
+  "translationReviewJobsDone": "Done",
+  "translationReviewJobsFailed": "Failed",
+  "translationReviewJobsQueued": "Queued",
+  "translationReviewJobsRunning": "Running",
+  "translationReviewOriginMachine": "Machine",
+  "translationReviewOriginManual": "Manual",
+  "translationReviewPageLabel": "Page {page} of {pages}",
+  "@translationReviewPageLabel": {
+    "description": "Source JSON key \"translationReviewPageLabel\" (platform_admin bundle).",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      },
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewPanelIdentity": "{entity} · {field} · {index} of {total}",
+  "@translationReviewPanelIdentity": {
+    "description": "Source JSON key \"translationReviewPanelIdentity\" (platform_admin bundle).",
+    "placeholders": {
+      "entity": {
+        "type": "String"
+      },
+      "field": {
+        "type": "String"
+      },
+      "index": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewProgressStripTitle": "Translating {language}",
+  "@translationReviewProgressStripTitle": {
+    "description": "Source JSON key \"translationReviewProgressStripTitle\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewReset": "Reset",
+  "translationReviewRowsMany": "{count} rows",
+  "@translationReviewRowsMany": {
+    "description": "Source JSON key \"translationReviewRowsMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewRowsOne": "{count} row",
+  "@translationReviewRowsOne": {
+    "description": "Source JSON key \"translationReviewRowsOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewSafetyIndividualReview": "Requires individual review",
+  "translationReviewSelectAllPage": "Select all · {count} on this page",
+  "@translationReviewSelectAllPage": {
+    "description": "Source JSON key \"translationReviewSelectAllPage\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "translationReviewSubtitle": "{language} · {covered} of {targets} approved · {missing} missing",
+  "@translationReviewSubtitle": {
+    "description": "Source JSON key \"translationReviewSubtitle\" (platform_admin bundle).",
+    "placeholders": {
+      "language": {
+        "type": "String"
+      },
+      "covered": {
+        "type": "String"
+      },
+      "targets": {
+        "type": "String"
+      },
+      "missing": {
+        "type": "String"
+      }
+    }
+  },
+  "unauthorizedBody": "This account doesn't have access to the Platform Admin console. Sign out and sign in with a platform administrator account.",
+  "unauthorizedTitle": "Not a platform administrator",
+  "validationLanguagePublishBlocked": "Complete all required translations to publish.",
+  "validationPasswordMinLength": "Use at least 12 characters.",
+  "validationPasswordMismatch": "Passwords do not match.",
+  "validationPasswordPolicy": "Include an uppercase letter, a lowercase letter, a number and a symbol.",
+  "workshopAddAdministrator": "Add administrator",
+  "workshopRecordActivity": "Activity",
+  "workshopRecordActivityEmpty": "No workshop activity yet.",
+  "workshopRecordAutoSync": "Auto-sync master catalog",
+  "workshopRecordCopied": "Contact email copied",
+  "workshopRecordNotFound": "Workshop not found",
+  "workshopRecordOverview": "Overview",
+  "workshopRecordResetPassword": "Reset password",
+  "workshopRecordStaff": "Staff",
+  "workshopsActiveMany": "{count} active",
+  "@workshopsActiveMany": {
+    "description": "Source JSON key \"workshopsActiveMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsActiveOne": "{count} active",
+  "@workshopsActiveOne": {
+    "description": "Source JSON key \"workshopsActiveOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsAddAdmin": "Add administrator",
+  "workshopsColContact": "Contact",
+  "workshopsColMembers": "Members",
+  "workshopsColName": "Workshop",
+  "workshopsColStatus": "Status",
+  "workshopsContinue": "Continue",
+  "workshopsCountMany": "{count} workshops",
+  "@workshopsCountMany": {
+    "description": "Source JSON key \"workshopsCountMany\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsCountOne": "{count} workshop",
+  "@workshopsCountOne": {
+    "description": "Source JSON key \"workshopsCountOne\" (platform_admin bundle).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsCountSummary": "{total} workshops · {active} active",
+  "@workshopsCountSummary": {
+    "description": "Source JSON key \"workshopsCountSummary\" (platform_admin bundle).",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsCreate": "Create",
+  "workshopsGridView": "Grid view",
+  "workshopsListView": "List view",
+  "workshopsMembersSummary": "{admins} admins · {techs} technicians · {pending} pending",
+  "@workshopsMembersSummary": {
+    "description": "Source JSON key \"workshopsMembersSummary\" (platform_admin bundle).",
+    "placeholders": {
+      "admins": {
+        "type": "String"
+      },
+      "techs": {
+        "type": "String"
+      },
+      "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "workshopsNew": "New workshop",
+  "workshopsPartialAdminTitle": "Workshop created — administrator not added"
+}

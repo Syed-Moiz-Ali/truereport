@@ -92,3 +92,6 @@ tools/qa/.tokens.json
 
 __pycache__/
 *.pyc
+
+# L1-01 converter yaml-aside backup (self-healed on next run; never commit)
+client/packages/l10n/l10n.yaml.l1bak

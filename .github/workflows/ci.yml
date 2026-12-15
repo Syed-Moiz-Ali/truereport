@@ -73,6 +73,17 @@ jobs:
       # (unused list in docs/qa/fulltest/A11Y.md).
       - name: Contrast gate (FULLTEST S8)
         run: python tools/ci/contrast_gate.py
+      # L1-01: ARB conversion + gen-l10n reproducibility. The converter
+      # regenerates all 4 namespaces; any drift from the committed
+      # ARB/generated output fails here (mirrors the golden step below).
+      - name: Localization reproducibility + l10n tests (L1-01)
+        shell: bash
+        run: |
+          set -e
+          node tools/loc/convert_json_to_arb.mjs
+          git diff --exit-code -- client/packages/l10n/arb client/packages/l10n/lib/src/generated client/packages/l10n/l10n.yaml docs/qa/loc-simplification/L1-CONVERSION-REPORT.md
+          test -z "$(git status --porcelain -- client/packages/l10n/arb client/packages/l10n/lib/src/generated client/packages/l10n/l10n.yaml docs/qa/loc-simplification/L1-CONVERSION-REPORT.md)"
+          (cd client/packages/l10n && flutter test)
       - name: Golden reproducibility (shots suites)
         shell: bash
         run: |
