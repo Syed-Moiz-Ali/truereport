@@ -195,6 +195,21 @@ platform API deliberately refuses technician creation, 403
 `ROLE_NOT_PERMITTED`, verified). The FT admin signs in with the temporary
 password; a first-login password change is not required on this deployment.
 
+Executed 2026-12-15 with the same harness:
+`workshop_edges_test.dart` signs in as `admin.a`, opens the FT- job record,
+review and publish surfaces and pins their served state (publish shows
+either the link surface or the blocked banner). `platform_edges_test.dart`
+signs in as `platform@`, opens the pending-approval inbox (served empty
+state - this dev DB has no pending master-template version), asserts the
+audit log renders served events, then signs out and repeats the audit
+surface as the second admin `platform.b@`.
+
+Nightly wiring: the `integration-edges` job in `.github/workflows/nightly.yml`
+boots the server on CI MySQL, installs chromedriver, and runs
+`tools/e2e/run_integration.ps1 -App all`, uploading the drive logs. It is
+nightly only (the run exceeds the 15-minute push budget); it has not been
+executed on GitHub Actions from this machine.
+
 ### Per-edge table (22 edges)
 
 Rule: an edge counts as **executed** only when its producer action and its
@@ -240,19 +255,21 @@ above; none is a bare skip.
   picker that integration_test cannot drive. Reaching the summary needs all
   30 items answered with evidence; the suite records the evidence gate
   instead of faking it.
-- Workshop and platform suites (`workshop_edges_test.dart`,
-  `platform_edges_test.dart`): not written yet. Platform user creation
-  returned 403 for the dev platform account on this DB, and the FT
-  users cannot sign in with the temporary password, so the seeded flows need
-  accounts that are already activated.
-- Nightly CI wiring: `integration_test` on the web needs Chrome +
-  chromedriver on the runner; the job is not added until the suites above
-  exist, so the push-gating 15-minute budget stays honest.
+- The maker-checker approval action: the dev DB has no pending
+  master-template version, so the inbox pins its empty state. Producing one
+  needs a master-template draft published as `platform@` before `platform.b@`
+  approves; the approval itself stays manual until that fixture exists.
+- Workshop approve/publish of the FT- job: the job has no technician
+  submission (the technician edge cannot complete without a video), so the
+  review/publish pages assert their served gates instead of a published link.
+- Nightly CI: the `integration-edges` job is written but has not run on
+  GitHub Actions yet (it runs nightly or on manual dispatch).
 - A valid-token public report edge in the browser: tokens are hash-only in
   the DB and the dev database holds a single ACTIVE link, so rotating it
   (the only way to obtain a token) would revoke the only live link.
   FULLFLOW.1's saved HTML + screenshots remain the valid-token evidence.
 
 S7 therefore stays **PARTIAL**: 10/10 Playwright browser checks pass, the
-in-app harness executes the technician consumer prefix, and the 22 edges are
-API-level proven with 2 recorded failures, not fully re-executed in the UI.
+in-app harness executes the technician, workshop and platform consumer
+prefixes, and the 22 edges are API-level proven with 2 recorded failures,
+not fully re-executed in the UI.

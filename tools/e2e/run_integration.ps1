@@ -19,19 +19,23 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
 $apps = [ordered]@{
-    technician = @{ Dir = 'client\apps\technician_app'; Suite = 'technician_edges_test.dart' }
-    workshop   = @{ Dir = 'client\apps\workshop_admin_app'; Suite = 'workshop_edges_test.dart' }
-    platform   = @{ Dir = 'client\apps\platform_admin_app'; Suite = 'platform_edges_test.dart' }
+    technician = @{ Dir = 'client/apps/technician_app'; Suite = 'technician_edges_test.dart' }
+    workshop   = @{ Dir = 'client/apps/workshop_admin_app'; Suite = 'workshop_edges_test.dart' }
+    platform   = @{ Dir = 'client/apps/platform_admin_app'; Suite = 'platform_edges_test.dart' }
 }
 
 $selected = if ($App -eq 'all') { $apps.Keys } else { @($App) }
 
 # Password never leaves this process: read from the gitignored env file.
-$envFile = Join-Path $repo 'server\.env.local'
-if (-not (Test-Path $envFile)) { throw "Missing $envFile (DEV_SEED_PASSWORD)." }
-$passwordLine = (Select-String -Path $envFile -Pattern '^DEV_SEED_PASSWORD=').Line
-if (-not $passwordLine) { throw 'DEV_SEED_PASSWORD is not set in server/.env.local' }
-$password = $passwordLine.Substring('DEV_SEED_PASSWORD='.Length).Trim().Trim('"').Trim("'")
+# CI sets DEV_SEED_PASSWORD directly; locally it comes from the gitignored file.
+$password = $env:DEV_SEED_PASSWORD
+if (-not $password) {
+    $envFile = Join-Path $repo 'server/.env.local'
+    if (-not (Test-Path $envFile)) { throw "Missing $envFile (DEV_SEED_PASSWORD)." }
+    $passwordLine = (Select-String -Path $envFile -Pattern '^DEV_SEED_PASSWORD=').Line
+    if (-not $passwordLine) { throw 'DEV_SEED_PASSWORD is not set in server/.env.local' }
+    $password = $passwordLine.Substring('DEV_SEED_PASSWORD='.Length).Trim().Trim('"').Trim("'")
+}
 
 $driver = if ($ChromeDriver) {
     $ChromeDriver
@@ -53,12 +57,26 @@ function Get-FreePort {
 }
 
 function Test-Port([int]$port) {
-    return (Test-NetConnection -ComputerName 127.0.0.1 -Port $port -InformationLevel Quiet -WarningAction SilentlyContinue)
+    $client = [System.Net.Sockets.TcpClient]::new()
+    try {
+        $connect = $client.ConnectAsync('127.0.0.1', $port)
+        return $connect.Wait(500) -and $client.Connected
+    } catch {
+        return $false
+    } finally {
+        $client.Dispose()
+    }
 }
 
 if (-not (Test-Port $ChromeDriverPort)) {
     Write-Host "Starting chromedriver on port $ChromeDriverPort..."
-    $driverProcess = Start-Process -FilePath $driver -ArgumentList "--port=$ChromeDriverPort" -PassThru -WindowStyle Hidden
+    $startArgs = @{
+        FilePath = $driver
+        ArgumentList = "--port=$ChromeDriverPort"
+        PassThru = $true
+    }
+    if (-not $IsLinux -and -not $IsMacOS) { $startArgs.WindowStyle = 'Hidden' }
+    $driverProcess = Start-Process @startArgs
 } else {
     Write-Host "Reusing chromedriver already on port $ChromeDriverPort."
     $driverProcess = $null
@@ -70,17 +88,20 @@ try {
         Write-Warning "Nothing is listening on port $apiPort - start the backend (.\run-backend.ps1) first."
     }
 
+    $logDir = Join-Path $repo 'tools/e2e/integration-logs'
+    New-Item -ItemType Directory -Force -Path $logDir | Out-Null
     $failed = @()
     foreach ($name in $selected) {
         $entry = $apps[$name]
         $suiteName = if ($Suite) { $Suite } else { $entry.Suite }
-        $suitePath = Join-Path $repo (Join-Path $entry.Dir "integration_test\$suiteName")
+        $suitePath = Join-Path $repo (Join-Path $entry.Dir "integration_test/$suiteName")
         if (-not (Test-Path $suitePath)) {
-            Write-Warning "[$name] no suite at integration_test\$suiteName - skipped."
+            Write-Warning "[$name] no suite at integration_test/$suiteName - skipped."
             continue
         }
         $port = Get-FreePort
         Write-Host "`n=== $name :: $suiteName (web-server :$port) ==="
+        $logPath = Join-Path $logDir "$name-$suiteName.log"
         Push-Location (Join-Path $repo $entry.Dir)
         try {
             & flutter drive `
@@ -90,7 +111,7 @@ try {
                 --web-port=$port `
                 --dart-define=API_BASE_URL=$ApiBaseUrl `
                 --dart-define=E2E_PASSWORD=$password `
-                --dart-define=E2E_FAKE_PICKER=true
+                --dart-define=E2E_FAKE_PICKER=true 2>&1 | Tee-Object -FilePath $logPath
             if ($LASTEXITCODE -ne 0) { $failed += "$name/$suiteName" }
         } finally {
             Pop-Location

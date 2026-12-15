@@ -300,3 +300,80 @@ jobs:
           name: playwright-results-${{ github.run_number }}
           path: evidence/fulltest/playwright-results.json
           if-no-files-found: warn
+
+  # F5b: in-app edges (integration_test on web). Nightly only: the three
+  # suites plus the server boot exceed the 15-minute push budget.
+  integration-edges:
+    name: Integration edges (flutter drive on web)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: truereport
+          MYSQL_USER: truereport
+          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_PASSWORD: ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u root -pci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: stable
+          cache: true
+      - name: Grant SUPER + binlog trust to test user
+        run: |
+          cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
+          docker exec "$cid" mysql -uroot -p"ci-nightly-root-${{ github.run_id }}-${{ github.run_attempt }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
+      - name: Build and boot the server
+        working-directory: server
+        env:
+          SPRING_PROFILES_ACTIVE: dev
+          DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+          DB_USER: truereport
+          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PUBLIC_BASE_URL: http://localhost:8080
+          MANAGEMENT_HEALTH_MAIL_ENABLED: 'false'
+        run: |
+          export JWT_SECRET="$(openssl rand -base64 32)"
+          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
+          echo "DEV_SEED_PASSWORD=$DEV_SEED_PASSWORD" >> "$GITHUB_ENV"
+          mvn -B -DskipTests package
+          nohup java -jar target/truereport-server-*.jar > app-e2e.log 2>&1 &
+          echo $! > app-e2e.pid
+          for i in $(seq 1 120); do
+            if curl -sf http://localhost:8080/actuator/health/liveness > /dev/null; then exit 0; fi
+            if ! kill -0 "$(cat app-e2e.pid)" 2>/dev/null; then echo "app exited early"; tail -80 app-e2e.log; exit 1; fi
+            sleep 2
+          done
+          echo "app did not become live:"; tail -80 app-e2e.log; exit 1
+      # ubuntu-latest ships Chrome; this installs the matching chromedriver.
+      - uses: nanasess/setup-chromedriver@v2
+      - name: Run the in-app edge suites
+        env:
+          API_BASE_URL: http://127.0.0.1:8080
+        run: |
+          cd client
+          flutter pub get
+          pwsh ../tools/e2e/run_integration.ps1 -App all
+      - name: Stop the server
+        if: always()
+        run: kill "$(cat server/app-e2e.pid)" 2>/dev/null || true
+      - name: Upload drive logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-edges-${{ github.run_number }}
+          path: tools/e2e/integration-logs
+          if-no-files-found: warn
