@@ -1,10 +1,11 @@
-Status: DRAFT, last updated 2026-12-15
+Status: DRAFT, last updated 2026-12-16
 
 # PROGRESS — live tracker (update at the end of EVERY session)
 
 ## Current focus
 
-- **Next card:** M1-04 (org schema + backfill) or M1-03 (backend JWT v2) per spec §M order — M1-02 DONE 2026-12-15 (branch `feat/m1-02-domain-session-v2`); M1-03 depends on M1-01+M1-04 per PROGRESS table, so sequence per founder/spec at M1-03 start.
+- **Next card:** L1-01 (ARB foundation + JSON→ARB conversion) — L0-01 DONE 2026-12-16; localization simplification APPROVED 2026-12-16 (`00-decisions.md` 2026-12-16; target in `localization-simplification.md`). M1-02 DONE 2026-12-15 (branch `feat/m1-02-domain-session-v2`, ff-merged to `main` as `559b9e44`).
+- **M-track HALTED (2026-12-16, founder instruction):** complete initiative L0–L6 BEFORE continuing the M-track. M1-03/M1-04 on hold; every remaining M-track card below carries the HALTED note and resumes only after L0–L6. M1-09 SUPERSEDED by L1/L2.
 - **Gate in progress:** M0 (see Milestones). No card starts before its
   dependencies are DONE. M0-09 is PARTIAL and M0-10 is SCOPE CHANGE NEEDED
   (see Cards) — M1 implementation stays gated until both are resolved.
@@ -35,90 +36,92 @@ DONE, M0-04 DONE, M0-05 DONE, M0-06 DONE, M0-07 DONE, M0-08 DONE, M0-09 DONE, M0
 | M0-10 | M0 | Legacy freeze + flag honesty | M0-09 | CLOSED | — | — | 2026-12-15 | Founder decision 2026-12-15 (recorded with M0-09) | **CLOSED — superseded.** The 2026-12 UI rebuild (4032c067) deleted/replaced the legacy screens this card was written to freeze, and the transitions feature was removed (TRAN.1; platform_features remnants gone) — there is nothing left to freeze or flag-correct. No code action; legacy deletion gates now live in M2-05/M6-10 evidence flow. (Was: SCOPE CHANGE NEEDED stop-and-ask pointer from M0-SYNC.) |
 | M1-01 | M1 | Platform guard + pure guards | M0-09 | DONE | `feat/m1-01-platform-guard-pure` | 2026-12-15 | 2026-12-15 | `platform_guard_test` 4/4 + `workshop_guard_test` 4/4 + technician guard additions in `server_conflict_test` (workshopAdmin rejected + stays); router-level widget test 1/1 (workshop session → platform-unauthorized page, sign-out → /signin); `flutter analyze --fatal-infos` clean (workspace); flutter test ×3: technician 504, workshop 341, platform 453 — all passed (parity + shots included, no golden changes: sign-in rendering unchanged, unauthorized page has no pre-existing golden); `npm run gate` PASS (0 findings) | Pure `platformRedirect` in new platform_guard.dart mirroring technicianRedirect (loading/null/wrong-role/signin→dashboard), wired into platformRouterProvider keeping hasError→signed-out semantics; new /unauthorized page (PtEmpty + sign-out, unauthorizedTitle/Body ×4 langs + generated consts + COPY rows). Workshop: pure `workshopRedirect` extracted in admin_router.dart (landing→overview, wrong-role→/unauthorized); router closure keeps stateful jobs-query restore around it with EXACT prior behaviour (loading returns before any side effect; landing sets lastPath; restore block only for workshopAdmin null-decisions). Technician guard unchanged (already pure). P-G1 CLOSED in issue-register. No shell/nav/org-model changes (M1-02/M1-07 own those) |
 | M1-02 | M1 | Domain/session v2 | M1-01 | DONE | `feat/m1-02-domain-session-v2` | 2026-12-15 | 2026-12-15 | `domain_v2_test` 15/15 (in packages/auth tests — domain has no test harness/deps by design): Role.fromApi six+unknown→leastPrivilege, explicit privilege order pinned, isAdmin deliberately unchanged; old-shape Session JSON parses (role=max-privilege, workshopId=first — compat pinned); new-shape active selection drives role+workshopId from the ACTIVE branch (W-G3), ORG-scope role from active org membership, unknown scope→least-privilege WORKSHOP (effectiveScope); Membership org fields null on old JSON; TemplateScope ORG + unknown→workshop (E-02). `flutter analyze --fatal-infos` clean (workspace); flutter test ×3: technician 504, workshop 341, platform 453 — all passed (existing guard tests green); `npm run gate` PASS (0 findings); bundle parity unchanged-green | Role +orgOwner/orgAdmin/areaManager with explicit privilege 1..6 (technician<workshopAdmin<areaManager<orgAdmin<orgOwner<platformAdmin), fromApi non-null least-privilege; isAdmin NOT widened (workshop+platform only). Membership +organisationId/organisationName (nullable); OrganisationMembership added (id/name/slug/role, tolerant key spellings); Session +organisations/activeOrganisationId/activeWorkshopId/scope (AuthScope PLATFORM/ORG/WORKSHOP per spec §C; public nullable field + effectiveScope derivation), role derivation active-branch → active-org → max-privilege fallback, workshopId = active ?? first. Consumers updated: platformRoleLabel + role_home switches (+3 cases, new common role labels ×4 langs + generated consts + COPY rows), Membership.fromJson. Guards unchanged in behaviour (exact-match; org admission is M1-06). E-02 CLOSED; W-G2/W-G3 PARTIALLY resolved client-side (server wid/org admission remain M1-03/M1-06; .first display-name consumers untouched) |
-| M1-03 | M1 | JWT v2 + CurrentUser v2 + select endpoints | M1-02, M1-04 | TODO | | | | | V161 refresh cols |
-| M1-04 | M1 | Org schema + backfill | M0-09 | TODO | | | | | V160–V164 proposed |
-| M1-05 | M1 | Atomic org+branch+owner creation | M1-04 | TODO | | | | | P-G7/B-G8 |
-| M1-06 | M1 | Tenant-keyed providers + switch protocol | M1-02 | TODO | | | | | W-G5/R-1 |
-| M1-07 | M1 | Platform shell hoist + nav model | M1-01 | TODO | | | | | P-G3/P-G4 |
-| M1-08 | M1 | Upload-limit alignment (decision #10) | — | TODO | | | | | Before pilot |
-| M1-09 | M1 | Locale init + i18n fallback | — | TODO | | | | | T-G5/T-G6/P-G5 |
-| M1-10 | M1 | Persist reference taxonomy | — | TODO | | | | | W-G8/P-G10 |
-| M1-11 | M1 | Drift schema v2 (offline scoping) | — | TODO | | | | | T-G1 |
-| JC-01 | M1 | Shared creation core + source column | M1-04 | TODO | | | | | V165 proposed |
-| JC-02 | M1 | Technician create endpoint (+20/h limit, consent) | JC-01, M1-03 | TODO | | | | | Founder-confirmed |
-| JC-03 | M1 | Self-service template list + opt-in | JC-01 | TODO | | | | | V166 proposed |
-| JC-04 | M1 | Branch toggle + per-tech override | JC-01 | TODO | | | | | |
-| JC-05 | M1 | Offline jobs replay | M1-11 | TODO | | | | | job_create op |
-| JC-06 | M1 | Technician New Job screens | JC-02, JC-03, JC-04 | TODO | | | | | Prefetch templates |
-| JC-07 | M2 | Admin visibility (badge + notify) | JC-01, M2-04 | TODO | | | | | Branch admins only |
-| JC-08 | M3 | Meter/suspension enforcement for creates | JC-01, M3-02 | TODO | | | | | Folded into M3-02/M3-04 in M3 spec — see Notes |
-| M2-01 | M2 | Platform sub-roles + matchers | M1-03 | TODO | | | | | B-G1/B-G3/B-G13 |
-| M2-02 | M2 | Permissions + audit unification + vocabulary | M2-01 | TODO | | | | | B-G9/B-G10/X-G2 |
-| M2-03 | M2 | Hybrid service splits | M2-02 | TODO | | | | | B-G4/W-G9 |
-| M2-04 | M2 | Platform console completion + AdminApi split | M2-01, M2-03 | TODO | | | | | W-G6/P-G8 |
-| M2-05 | M2 | Legacy retirement evidence + 410 | M2-03 | TODO | | | | | B-G5 |
-| M3-01 | M3 | Plans + subscriptions schema/seed | M2-01 | TODO | | | | | Proposed AED tiers Q75 |
-| M3-02 | M3 | Entitlement service + counters | M3-01, JC-01 | TODO | | | | | JC-08 core |
-| M3-03 | M3 | Manual invoicing + VAT + PDF | M3-01 | TODO | | | | | V172 |
-| M3-04 | M3 | Suspension enforcement sweep | M3-02 | TODO | | | | | Decision #9 |
-| M3-05 | M3 | Dunning + rollover scheduler | M3-01 | TODO | | | | | Email only (no push) |
-| M3-06 | M3 | Customer billing screens | M3-02 | TODO | | | | | View-only |
-| M3-07 | M3 | Platform billing console | M3-03, M2-04 | TODO | | | | | |
-| M3-08 | M3 | Gateway seam (manual provider) | M3-03 | TODO | | | | | Go-live = M5-08 |
-| M4-01 | M4 | Brand schema + logo storage | M1-04 | TODO | | | | | V174 |
-| M4-02 | M4 | Branding endpoints + contrast validation | M4-01 | TODO | | | | | Q81 logo serving |
-| M4-03 | M4 | Runtime theming engine | M4-02 | TODO | | | | | Unbranded = zero diff |
-| M4-04 | M4 | Subdomain resolution + web title/favicon | M4-03, M6-01 | TODO | | | | | Q86 infra first |
-| M4-05 | M4 | PDF + public page + email branding | M4-01 | TODO | | | | | |
-| M4-06 | M4 | Settings split org vs branch | M4-03 | TODO | | | | | W-G10 |
-| M4-07 | M4 | Client brand sweep + goldens | M4-03, M4-05, M4-06 | TODO | | | | | E-01/R-6 |
-| M5-01 | M5 | SSO schema + platform config | M1-03 | TODO | | | | | Design now |
-| M5-02 | M5 | API keys backend | M1-03 | TODO | | | | | |
-| M5-03 | M5 | API keys + webhooks admin UI | M5-02 | TODO | | | | | Workshop settings |
-| M5-04 | M5 | Outbound webhooks + outbox writers | M1 | TODO | | | | | Builds outbox (new) |
-| M5-05 | M5 | SMS provider | M3-01 | TODO | | | | | Sender-ID approval early |
-| M5-06 | M5 | WhatsApp provider | M5-05 | TODO | | | | | Business approval early |
-| M5-07 | M5 | Push notifications | M1 | TODO | | | | | APNs/FCM creds early |
-| M5-08 | M5 | Payment gateway go-live | M3-03 | TODO | | | | | Founder picks vendor (Q79) |
-| M5-09 | M5 | SSO login build (fast-follow) + Q49 checkpoint | M5-01 | TODO | | | | | May trail M6 |
-| M6-01 | M6 | Reverse proxy + wildcard DNS/TLS | — | TODO | | | | | Q86; gates M4-04 |
-| M6-02 | M6 | Automated encrypted backups + restore drill | — | TODO | | | | | Q90 target needed |
-| M6-03 | M6 | Staging environment | — | TODO | | | | | |
-| M6-04 | M6 | Image pipeline + deploy promotion | M6-03 | TODO | | | | | |
-| M6-05 | M6 | Worker leases | — | TODO | | | | | B-G6 |
-| M6-06 | M6 | Externalised rate limits (2nd instance) | M6-05 | TODO | | | | | Trigger-gated |
-| M6-07 | M6 | Dashboards + alerting | M0-04 | TODO | | | | | Prometheus exists |
-| M6-08 | M6 | Error tracking + logs + uptime | M6-07 | TODO | | | | | Q91 choice |
-| M6-09 | M6 | Retention defaults + export/delete | M1-04 | TODO | | | | | V180; legal confirm Q92 |
-| M6-10 | M6 | Legacy drops after evidence | M2-05 | TODO | | | | | V181 gated |
-| M6-11 | M6 | Pen-test readiness pack | M2-02 | TODO | | | | | Pre-pilot. Input pack exists: audit/fix trail at `docs/qa/audit-2026-12/` (EXECUTIVE + audit2 FIX.1–FIX.4 verifies) and `docs/qa/fulltest/` (CERTIFICATE S1–S13 + evidence) — link as the input pack, do not re-create |
-| M6-12 | M6 | Storage growth + sizing review (quarterly) | M6-07 | TODO | | | | | Recurring |
-| M7-01 | M7 | Signup backend (verify + atomic provision) | M1-05, M3-01 | TODO | | | | | V182 proposed |
-| M7-02 | M7 | Abuse controls | M7-01 | TODO | | | | | Q95 captcha default off |
-| M7-03 | M7 | Onboarding wizard | M7-01, M4-06 | TODO | | | | | |
-| M7-04 | M7 | Demo org + weekly refresh | M3-01 | TODO | | | | | Q96 is_demo |
-| M7-05 | M7 | Marketing site + pricing page | M3-01, M6-01 | TODO | | | | | Q97 apex domain |
-| M7-06 | M7 | Legal + help centre pages | M6-11 | TODO | | | | | Content: founder/legal |
-| M7-07 | M7 | Support process + in-app contact | M3-06 | TODO | | | | | Q98 mailbox |
-| M7-08 | M7 | Activation metrics + pilot gate | M7-01..M7-07 | TODO | | | | | Exit: GO-LIVE-GATE |
+| M1-03 | M1 | JWT v2 + CurrentUser v2 + select endpoints | M1-02, M1-04 | TODO | | | | | V161 refresh cols — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-04 | M1 | Org schema + backfill | M0-09 | TODO | | | | | V160–V164 proposed — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-05 | M1 | Atomic org+branch+owner creation | M1-04 | TODO | | | | | P-G7/B-G8 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-06 | M1 | Tenant-keyed providers + switch protocol | M1-02 | TODO | | | | | W-G5/R-1 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-07 | M1 | Platform shell hoist + nav model | M1-01 | TODO | | | | | P-G3/P-G4 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-08 | M1 | Upload-limit alignment (decision #10) | — | TODO | | | | | Before pilot — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-09 | M1 | Locale init + i18n fallback | — | SUPERSEDED → L1/L2 | | | | | T-G5/T-G6/P-G5 — SUPERSEDED by L1/L2 (2026-12-16): locale-init/fallback scope folded into L1 (ARB foundation + fallback) / L2 (per-app migration + date init from supported-locales constant); do not build separately |
+| M1-10 | M1 | Persist reference taxonomy | — | TODO | | | | | W-G8/P-G10 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M1-11 | M1 | Drift schema v2 (offline scoping) | — | TODO | | | | | T-G1 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-01 | M1 | Shared creation core + source column | M1-04 | TODO | | | | | V165 proposed — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-02 | M1 | Technician create endpoint (+20/h limit, consent) | JC-01, M1-03 | TODO | | | | | Founder-confirmed — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-03 | M1 | Self-service template list + opt-in | JC-01 | TODO | | | | | V166 proposed — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-04 | M1 | Branch toggle + per-tech override | JC-01 | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-05 | M1 | Offline jobs replay | M1-11 | TODO | | | | | job_create op — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-06 | M1 | Technician New Job screens | JC-02, JC-03, JC-04 | TODO | | | | | Prefetch templates — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-07 | M2 | Admin visibility (badge + notify) | JC-01, M2-04 | TODO | | | | | Branch admins only — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| JC-08 | M3 | Meter/suspension enforcement for creates | JC-01, M3-02 | TODO | | | | | Folded into M3-02/M3-04 in M3 spec — see Notes — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M2-01 | M2 | Platform sub-roles + matchers | M1-03 | TODO | | | | | B-G1/B-G3/B-G13 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M2-02 | M2 | Permissions + audit unification + vocabulary | M2-01 | TODO | | | | | B-G9/B-G10/X-G2 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M2-03 | M2 | Hybrid service splits | M2-02 | TODO | | | | | B-G4/W-G9 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M2-04 | M2 | Platform console completion + AdminApi split | M2-01, M2-03 | TODO | | | | | W-G6/P-G8 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M2-05 | M2 | Legacy retirement evidence + 410 | M2-03 | TODO | | | | | B-G5 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-01 | M3 | Plans + subscriptions schema/seed | M2-01 | TODO | | | | | Proposed AED tiers Q75 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-02 | M3 | Entitlement service + counters | M3-01, JC-01 | TODO | | | | | JC-08 core — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-03 | M3 | Manual invoicing + VAT + PDF | M3-01 | TODO | | | | | V172 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-04 | M3 | Suspension enforcement sweep | M3-02 | TODO | | | | | Decision #9 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-05 | M3 | Dunning + rollover scheduler | M3-01 | TODO | | | | | Email only (no push) — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-06 | M3 | Customer billing screens | M3-02 | TODO | | | | | View-only — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-07 | M3 | Platform billing console | M3-03, M2-04 | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M3-08 | M3 | Gateway seam (manual provider) | M3-03 | TODO | | | | | Go-live = M5-08 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-01 | M4 | Brand schema + logo storage | M1-04 | TODO | | | | | V174 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-02 | M4 | Branding endpoints + contrast validation | M4-01 | TODO | | | | | Q81 logo serving — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-03 | M4 | Runtime theming engine | M4-02 | TODO | | | | | Unbranded = zero diff — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-04 | M4 | Subdomain resolution + web title/favicon | M4-03, M6-01 | TODO | | | | | Q86 infra first — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-05 | M4 | PDF + public page + email branding | M4-01 | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-06 | M4 | Settings split org vs branch | M4-03 | TODO | | | | | W-G10 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-07 | M4 | Client brand sweep + goldens | M4-03, M4-05, M4-06 | TODO | | | | | E-01/R-6 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-01 | M5 | SSO schema + platform config | M1-03 | TODO | | | | | Design now — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-02 | M5 | API keys backend | M1-03 | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-03 | M5 | API keys + webhooks admin UI | M5-02 | TODO | | | | | Workshop settings — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-04 | M5 | Outbound webhooks + outbox writers | M1 | TODO | | | | | Builds outbox (new) — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-05 | M5 | SMS provider | M3-01 | TODO | | | | | Sender-ID approval early — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-06 | M5 | WhatsApp provider | M5-05 | TODO | | | | | Business approval early — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-07 | M5 | Push notifications | M1 | TODO | | | | | APNs/FCM creds early — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-08 | M5 | Payment gateway go-live | M3-03 | TODO | | | | | Founder picks vendor (Q79) — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M5-09 | M5 | SSO login build (fast-follow) + Q49 checkpoint | M5-01 | TODO | | | | | May trail M6 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-01 | M6 | Reverse proxy + wildcard DNS/TLS | — | TODO | | | | | Q86; gates M4-04 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-02 | M6 | Automated encrypted backups + restore drill | — | TODO | | | | | Q90 target needed — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-03 | M6 | Staging environment | — | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-04 | M6 | Image pipeline + deploy promotion | M6-03 | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-05 | M6 | Worker leases | — | TODO | | | | | B-G6 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-06 | M6 | Externalised rate limits (2nd instance) | M6-05 | TODO | | | | | Trigger-gated — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-07 | M6 | Dashboards + alerting | M0-04 | TODO | | | | | Prometheus exists — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-08 | M6 | Error tracking + logs + uptime | M6-07 | TODO | | | | | Q91 choice — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-09 | M6 | Retention defaults + export/delete | M1-04 | TODO | | | | | V180; legal confirm Q92 — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-10 | M6 | Legacy drops after evidence | M2-05 | TODO | | | | | V181 gated — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-11 | M6 | Pen-test readiness pack | M2-02 | TODO | | | | | Pre-pilot. Input pack exists: audit/fix trail at `docs/qa/audit-2026-12/` (EXECUTIVE + audit2 FIX.1–FIX.4 verifies) and `docs/qa/fulltest/` (CERTIFICATE S1–S13 + evidence) — link as the input pack, do not re-create — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-12 | M6 | Storage growth + sizing review (quarterly) | M6-07 | TODO | | | | | Recurring — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-01 | M7 | Signup backend (verify + atomic provision) | M1-05, M3-01 | TODO | | | | | V182 proposed — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-02 | M7 | Abuse controls | M7-01 | TODO | | | | | Q95 captcha default off — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-03 | M7 | Onboarding wizard | M7-01, M4-06 | TODO | | | | | — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-04 | M7 | Demo org + weekly refresh | M3-01 | TODO | | | | | Q96 is_demo — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-05 | M7 | Marketing site + pricing page | M3-01, M6-01 | TODO | | | | | Q97 apex domain — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-06 | M7 | Legal + help centre pages | M6-11 | TODO | | | | | Content: founder/legal — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-07 | M7 | Support process + in-app contact | M3-06 | TODO | | | | | Q98 mailbox — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-08 | M7 | Activation metrics + pilot gate | M7-01..M7-07 | TODO | | | | | Exit: GO-LIVE-GATE — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
 
 ## Blocked / waiting on founder
 
 | Card(s) | Waiting on | Since | Notes |
 |---|---|---|---|
 | M0-02 (purge only) | History purge before repo is made public or shared outside the team (founder decision 2026-12-15, `00-decisions.md`) | 2026-12-15 | Rotation DONE (`1956a20d`); purge deferred exception — old secret values remain in git history, revoked/dead. Q01 row-count re-verification still stands at implementation start (decision #1) |
-| M5-08 | Q79 gateway vendor pick (AED support verified) | — | Seam (M3-08) unblocked meanwhile |
-| M4-04 | M6-01 wildcard DNS/TLS (Q86) | — | Infra, not code |
-| M6-02 | Q90 off-host backup target + key custody | — | Founder/ops |
-| M7-05 | Q97 apex domain name | — | Founder |
+| M5-08 | Q79 gateway vendor pick (AED support verified) | — | Seam (M3-08) unblocked meanwhile — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M4-04 | M6-01 wildcard DNS/TLS (Q86) | — | Infra, not code — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M6-02 | Q90 off-host backup target + key custody | — | Founder/ops — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
+| M7-05 | Q97 apex domain name | — | Founder — HALTED 2026-12-16 (founder: complete L0-L6 before continuing the M-track — see L cards below) |
 | All M1+ | M0 preconditions 1–3 (START-HERE §1) | — | Precondition 1 DONE-with-exception (purge deferred); M0-09 PARTIAL and M0-10 SCOPE CHANGE NEEDED still gate M1 coding |
+| M1-03, M1-04 + rest of M-track | Founder instruction 2026-12-16: complete localization initiative L0–L6 BEFORE continuing the M-track (`00-decisions.md` 2026-12-16) | 2026-12-16 | M-track HALTED behind L cards; M1-09 SUPERSEDED by L1/L2. Resume after L6-01. L4-01 depends on M1-04 per L table (rides M1 migration train when M-track resumes) |
 
 ## Decisions log
 
 Pointer only — decisions live in `00-decisions.md` (append-only; never edit history there).
-Latest: history-purge deferral (2026-12-15, M0-02 exception), NO 2FA
-(2026-12-10), suspension semantics #9, upload limits #10,
-technician-creates-jobs + founder confirmations (2026-12-10).
+Latest: localization simplification APPROVED + M-track halted (2026-12-16,
+Q110 answered, Q112 default accepted for L1); history-purge deferral
+(2026-12-15, M0-02 exception), NO 2FA (2026-12-10), suspension semantics #9,
+upload limits #10, technician-creates-jobs + founder confirmations (2026-12-10).
 
 ## Milestones (exit criteria copied from modules)
 
@@ -145,19 +148,20 @@ technician-creates-jobs + founder confirmations (2026-12-10).
 | 2026-12-15 | M0-09 | DONE — hermetic CI (branch `feat/m0-09-hermetic-ci`); M0-08 ff-merged to main first (`b2629776`) | Testcontainers MySQL via launcher-listener singleton + in-JVM seed boots; env fallback when Docker absent (local verify green 621/0/4, MigrationIntegrityTest assumption-skipped locally); CI java job drops service + boot-twice for single `mvn -B verify`; nightly unchanged by design (flake/mutation/browser keep service). M0-10 CLOSED in this session (superseded by UI rebuild 4032c067 + TRAN.1, founder decision). Container-path proof: PR #1 CI run 49560632518 GREEN (Java build 6m16s: MigrationIntegrityTest 2 run / 0 skipped in 32s on the hermetic container incl. db/migration-mysql triggers; suite 621 run / 0 failures / 2 skipped — the 2 skips are pre-existing elsewhere; BUILD SUCCESS incl. JaCoCo check; Flutter job + secret scan also green). Two CI iterations fixed en route: init-script grants must run via entrypoint copy (JDBC script execution as app user lacks SUPER), and seed boots need SERVLET web type on an ephemeral port (NONE leaves no HttpSecurity bean). CI run 49560632518 green (MigrationIntegrityTest 2/2 not skipped on container). Next card: M1-01 |
 | 2026-12-15 | M1-01 | DONE — platform guard + pure guards (branch `feat/m1-01-platform-guard-pure`); M0-09 PR #1 merged via merge commit `5f54e71a` first | Pure platformRedirect (new platform_guard.dart) requiring Role.platformAdmin + new /unauthorized page (PtEmpty, sign-out); workshopRedirect extracted pure with jobs-query restore preserved verbatim in the router closure; technician guard untouched (tests extended). Verified: guard unit 4+4 (+2 technician), router widget test lands workshop session on unauthorized, analyze clean, Flutter 504/341/453, gate PASS 0. P-G1 closed. Next card: M1-02 |
 | 2026-12-15 | M1-02 | DONE — domain/session v2 (branch `feat/m1-02-domain-session-v2`); M1-01 ff-merged to main first (`ba0bea77`) | Roles six with explicit privilege (isAdmin deliberately unwidened), Membership org fields, Session organisations + active ids + AuthScope with active-branch role/workshopId derivation (W-G3 client fix, old-shape compat pinned), TemplateScope ORG + unknown→workshop (E-02 closed). Verified: domain_v2 15/15 (auth pkg tests), analyze clean, Flutter 504/341/453, gate PASS 0. W-G2/W-G3 partially resolved (server admission M1-03/M1-06).
+| 2026-12-16 | L0-01 | DONE — localization inventory + baseline + tag (branch `feat/l0-01-localization-inventory`); initiative-as-received committed (`559b9e44`), `feat/m1-02-domain-session-v2` ff-merged to `main` + pushed, annotated tag `pre-loc-simplification` → `559b9e44` pushed | Founder approval recorded (`00-decisions.md` 2026-12-16: target A ARB + B dynamic kept, Languages removal only L5; L0–L6 before M-track; Q110 answered drop-`de`-until-catalog, Q112 default accepted for L1); PROGRESS: L cards TODO (L0-01 DONE), M-track HALTED notes, M1-09 SUPERSEDED → L1/L2. Inventory `docs/qa/loc-simplification/L0-INVENTORY.md` B1–B8: 4,777 en keys, 39 missing-from-a-locale (1 referenced: `technicianScoreHint` ar), 0 empty, 2 identical dup keys, 15 frozen placeholder-arg mismatch bundle-keys + 37 ICU-selector drift instances (fr `compte:pluriel`, es `contra`/`cuenta`, ar dropped selectors — L1-02 gate must compare `icu` lists, not args only), 12-key generated-class drift (dynamic notification keys — not safe-delete), dynamic `supportedLocales` vs hardcoded date init (workshop-only `de`), DB snapshot (de RETIRED inactive; 16 DB-only REVIEWED UI_MESSAGE orphans; compose volume uninspectable from this host). `keys-frozen.json` sha256 `b761ebf176e7a10c0bc58628f8f8f7695b0c73f486f41d66d4fcf38514669a81`. No product tests (docs/exports/tag only). Next card: L1-01 |
 
-## PROPOSED localization cards (awaiting founder approval of target — 2026-12-11)
+## Localization cards (APPROVED 2026-12-16 — founder approved target; M-track halted behind L0–L6)
 
 | Card ID | Module | Title | Depends on | Status | Branch | Started | Closed | Verified by | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| L0-01 | L0 | Localization inventory + baseline + git tag | — | PROPOSED | | | | | Includes de gap audit |
-| L1-01 | L1 | ARB foundation + JSON→ARB conversion (en/ar/es/fr) | L0-01 | PROPOSED | | | | | Supersedes M1-09 |
-| L1-02 | L1 | Completeness + placeholder CI gates | L1-01 | PROPOSED | | | | | |
-| L2-01 | L2 | Platform app migration to ARB | L1-01 | PROPOSED | | | | | Languages screens frozen here |
-| L2-02 | L2 | Workshop app migration | L1-01 | PROPOSED | | | | | |
-| L2-03 | L2 | Technician migration + offline proof | L1-01 | PROPOSED | | | | | Airplane-mode journey |
-| L3-01 | L3 | Inline item/template translations (tabs) | L0-01, M2-03 | PROPOSED | | | | | Auto-translate + review inline |
-| L3-02 | L3 | Publish coverage gates | L3-01 | PROPOSED | | | | | |
-| L4-01 | L4 | Org language subset/default config | M1-04 | PROPOSED | | | | | Rides M1 migration train |
-| L5-01 | L5 | Legacy localization removal | L2-01..03, L3-01 | PROPOSED | | | | | Post-pilot soak first |
-| L6-01 | L6 | Full-matrix regression + readiness | L5-01 | PROPOSED | | | | | With M6-11 pack | Next: M1-03/M1-04 per §M |
+| L0-01 | L0 | Localization inventory + baseline + git tag | — | DONE | `feat/l0-01-localization-inventory` | 2026-12-16 | 2026-12-16 | `docs/qa/loc-simplification/L0-INVENTORY.md` (B1–B8 signed off); `keys-frozen.json` sha256 `b761ebf1…a81` (4,777 keys); `exports/catalog-manifest.json` (18 files) + `exports/db-snapshot.md` (read-only DB: de RETIRED/inactive, 16 DB-only UI_MESSAGE orphans); tag `pre-loc-simplification` → `559b9e44` pushed; `main` ff-merged + pushed first. No product tests (docs only) | Includes de gap audit (§B5: Q110 answered — drop `de` from init lists, DB row dormant); M-track HALTED behind L0–L6, M1-09 SUPERSEDED → L1/L2 |
+| L1-01 | L1 | ARB foundation + JSON→ARB conversion (en/ar/es/fr) | L0-01 | TODO | | | | | Supersedes M1-09 |
+| L1-02 | L1 | Completeness + placeholder CI gates | L1-01 | TODO | | | | | |
+| L2-01 | L2 | Platform app migration to ARB | L1-01 | TODO | | | | | Languages screens frozen here |
+| L2-02 | L2 | Workshop app migration | L1-01 | TODO | | | | | |
+| L2-03 | L2 | Technician migration + offline proof | L1-01 | TODO | | | | | Airplane-mode journey |
+| L3-01 | L3 | Inline item/template translations (tabs) | L0-01, M2-03 | TODO | | | | | Auto-translate + review inline |
+| L3-02 | L3 | Publish coverage gates | L3-01 | TODO | | | | | |
+| L4-01 | L4 | Org language subset/default config | M1-04 | TODO | | | | | Rides M1 migration train |
+| L5-01 | L5 | Legacy localization removal | L2-01..03, L3-01 | TODO | | | | | Post-pilot soak first |
+| L6-01 | L6 | Full-matrix regression + readiness | L5-01 | TODO | | | | | With M6-11 pack |

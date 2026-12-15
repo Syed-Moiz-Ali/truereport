@@ -1,0 +1,115 @@
+{
+  "baseline_sha": "559b9e44748319e6a08f9def9ace00f7038d6d0a",
+  "baseline_tag": "pre-loc-simplification",
+  "files": [
+    {
+      "bytes": 8203,
+      "key_count": 170,
+      "path": "server/src/main/resources/i18n/common/ar.json",
+      "sha256": "cb1ed7fcec6e33c5efc06ba9b8c93826d589d8f5d50aca7aec7e216d18ecb495"
+    },
+    {
+      "bytes": 6823,
+      "key_count": 170,
+      "path": "server/src/main/resources/i18n/common/en.json",
+      "sha256": "3ba537457a88613f23726d12d177ded41bdd24b6d790b4c82dcccf781d002a7e"
+    },
+    {
+      "bytes": 7469,
+      "key_count": 170,
+      "path": "server/src/main/resources/i18n/common/es.json",
+      "sha256": "808d08c4a834235da75c153e4f6ee777bd06e9e43ae0cd69253c354c252d3276"
+    },
+    {
+      "bytes": 7591,
+      "key_count": 170,
+      "path": "server/src/main/resources/i18n/common/fr.json",
+      "sha256": "bec3ad5ee0a7c2b34aeebd53e929c9ec62ae975ae9bb6f7c3ba190bc94a1d430"
+    },
+    {
+      "bytes": 474,
+      "key_count_or_top_level": 2,
+      "path": "server/src/main/resources/i18n/languages.json",
+      "sha256": "16d0b825f03ef8c3a0a110a493fd79a4a183a16d61bcefae91af7a7251a06624"
+    },
+    {
+      "bytes": 101547,
+      "key_count": 1400,
+      "path": "server/src/main/resources/i18n/platform_admin/ar.json",
+      "sha256": "7511f6205d5198fa9540efd481f2f1b28bce8e6675a514ee47d10655acef427b"
+    },
+    {
+      "bytes": 83229,
+      "key_count": 1408,
+      "path": "server/src/main/resources/i18n/platform_admin/en.json",
+      "sha256": "5b577a7bd545e639703a381632d4403df6edfbd85ec6acfe55e9319a12a4b57e"
+    },
+    {
+      "bytes": 90511,
+      "key_count": 1391,
+      "path": "server/src/main/resources/i18n/platform_admin/es.json",
+      "sha256": "b4ffc29954d1a58edf24e146f0ee3adc01269fdc175ed9bf57042a12235ac9b9"
+    },
+    {
+      "bytes": 92960,
+      "key_count": 1391,
+      "path": "server/src/main/resources/i18n/platform_admin/fr.json",
+      "sha256": "5985aaf57baad343e4e354f63dfbbab475a66bd74abc8d490b91a98161944544"
+    },
+    {
+      "bytes": 47747,
+      "key_count_or_top_level": 1421,
+      "path": "server/src/main/resources/i18n/schema.json",
+      "sha256": "578f3ca456745162785ffe264bfe434d236fb7c620d3c078448f68177ec7a895"
+    },
+    {
+      "bytes": 95204,
+      "key_count": 1679,
+      "path": "server/src/main/resources/i18n/technician/ar.json",
+      "sha256": "c9d441dac8e9151cd8ed180b55c0915c8ae9a332a94a51615349c091c9fbb332"
+    },
+    {
+      "bytes": 77154,
+      "key_count": 1693,
+      "path": "server/src/main/resources/i18n/technician/en.json",
+      "sha256": "b4cc293f7a79df50199fb3a5d04ab3f6a4c40d91954de10fedab48ad0ae4d2e2"
+    },
+    {
+      "bytes": 85238,
+      "key_count": 1693,
+      "path": "server/src/main/resources/i18n/technician/es.json",
+      "sha256": "fbe568ed9c0e919128eba7e78e87c77e94e7c4e31cbb38977362e6333591398f"
+    },
+    {
+      "bytes": 87585,
+      "key_count": 1693,
+      "path": "server/src/main/resources/i18n/technician/fr.json",
+      "sha256": "a3b24b7b31891defe70e511ccb909f3bd2d9a6597ddc9ead2291d4e60f041796"
+    },
+    {
+      "bytes": 85384,
+      "key_count": 1506,
+      "path": "server/src/main/resources/i18n/workshop_admin/ar.json",
+      "sha256": "f6f1596685a41f7768949ff035b51bc88e6ecf6ae0109f5418a4ca6c5974fc59"
+    },
+    {
+      "bytes": 65597,
+      "key_count": 1506,
+      "path": "server/src/main/resources/i18n/workshop_admin/en.json",
+      "sha256": "221ea60cd976f1132c49aab4fb0e042bfceb1db51b2336867ccdd146d4cedc71"
+    },
+    {
+      "bytes": 75805,
+      "key_count": 1506,
+      "path": "server/src/main/resources/i18n/workshop_admin/es.json",
+      "sha256": "342e84648b1b56ba6b6f8deb71ee2481d98b6a8fe476a250c140c5062a7dbc44"
+    },
+    {
+      "bytes": 78531,
+      "key_count": 1506,
+      "path": "server/src/main/resources/i18n/workshop_admin/fr.json",
+      "sha256": "d65ff7e1f705ca3b2269bb411c7b50f04a2c026202ff315370e9a99e0d662505"
+    }
+  ],
+  "note": "L0-01 export manifest: sha256 of the 16 UI bundle JSON files (4 catalogs x en/ar/es/fr) plus languages.json and schema.json, measured from the repo at baseline. No secrets/PII. Compose truereport-i18n volume cannot be inspected from this host; these repo files are the local baseline."
+}

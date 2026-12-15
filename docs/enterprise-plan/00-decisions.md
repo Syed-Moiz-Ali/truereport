@@ -1,4 +1,4 @@
-Status: DRAFT, last updated 2026-12-15
+Status: DRAFT, last updated 2026-12-16
 
 # Decisions — fixed inputs for all modules
 
@@ -127,3 +127,30 @@ editors as language tabs). Standalone Languages management module removed only
 in L5 after all apps migrate. Supersedes M1-09 scope when approved.
 Open sub-decisions: Q110 German support, Q111 central review queue retention,
 Q112 gen-l10n structure. No code changes until founder approves target.
+
+## DECISION 2026-12-16 — Localization simplification APPROVED; M-track halted
+
+Founder approved the target architecture in `localization-simplification.md`:
+(A) static UI as bundled Flutter ARB (en/ar/es/fr, English fallback, typed keys,
+no backend needed to render UI); (B) dynamic business-content localization
+retained DB-driven (worker, glossary, review, publish gates kept; editing moves
+into item/template editors as language tabs). The standalone Languages
+management module is removed only in L5, after all apps have migrated (L2).
+
+**Sequencing instruction (founder, 2026-12-16):** complete initiative L0–L6
+BEFORE continuing the M-track. M1-03 and M1-04 are on hold; the rest of the
+M-track is halted behind the L cards in `PROGRESS.md` until L0–L6 complete.
+M1-09 is SUPERSEDED by L1/L2 (its locale-init/fallback scope is folded there).
+
+**Q110 ANSWERED (2026-12-16):** adopt the initiative default — drop `de` from
+app locale init lists until a `de` catalog exists; keep the DB setup row
+dormant. Status: answered (evidence in L0-01 German gap audit,
+`docs/qa/loc-simplification/L0-INVENTORY.md` §B5).
+
+**Q112 default accepted for L1 (2026-12-16):** shared `packages/l10n` package
+with per-app ARB files (generated classes per app), unless objected later.
+
+Q111 (central content-review queue retention after L3 inline tabs) remains
+open on its stated default: keep only if pilot translation volume justifies it.
+This entry supersedes the PROPOSED status of the 2026-12-11 block above; that
+block is retained unchanged as the historical proposal.

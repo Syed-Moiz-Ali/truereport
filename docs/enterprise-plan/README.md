@@ -1,4 +1,4 @@
-Status: DRAFT, last updated 2026-12-15
+Status: DRAFT, last updated 2026-12-16
 
 # Enterprise Plan — TrueReport → Multi-Tenant SaaS
 
@@ -203,7 +203,7 @@ All modules M0–M7 are now specced. Implementation order and gates: readiness f
 Next on founder go: **M7 specification** (go-to-market readiness).
 
 Next on founder go: **M6 specification** (scale/security/observability incl. wildcard-TLS proxy card Q86).
-| `localization-simplification.md` | PROPOSED (2026-12-11) — initiative L0–L6: ARB static UI + kept dynamic content localization; supersedes M1-09 scope; cards L0-01..L6-01 PROPOSED in PROGRESS.md |
+| `localization-simplification.md` | APPROVED (2026-12-16) — initiative L0–L6: ARB static UI + kept dynamic content localization; supersedes M1-09 scope; cards L0-01..L6-01 TODO in PROGRESS.md (L0-01 DONE 2026-12-16); M-track halted behind L0–L6 per founder instruction (see `00-decisions.md` 2026-12-16) |
 
 Next on founder go: **M4 specification** (white-label).
 
