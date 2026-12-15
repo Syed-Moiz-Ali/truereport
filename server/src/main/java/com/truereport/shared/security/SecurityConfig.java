@@ -88,7 +88,10 @@ public class SecurityConfig {
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/2fa/verify",
                                 "/api/v1/auth/password/**", "/api/v1/delivery/webhooks/**").permitAll()
-                        .requestMatchers("/actuator/health/**", "/actuator/prometheus", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        // M0-04: metrics are platform-only; health stays public above.
+                        // /actuator/info intentionally unchanged (any authenticated role).
+                        .requestMatchers("/actuator/prometheus").hasRole("PLATFORM_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/r/**", "/report/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/manifest").permitAll()
