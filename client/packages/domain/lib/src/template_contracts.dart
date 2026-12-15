@@ -1,17 +1,24 @@
 /// Shared template & checklist translation contract helpers across apps.
+/// Scope breadth: platform (broadest) > org > workshop (least privilege).
 enum TemplateScope {
   platform('PLATFORM'),
+  org('ORG'),
   workshop('WORKSHOP');
 
   const TemplateScope(this.code);
 
   final String code;
 
+  /// M1-02/E-02: unknown or missing values degrade to [workshop] (least
+  /// privilege) — never to platform, which previously caught every
+  /// unrecognised string and widened a template's visibility.
   static TemplateScope fromJson(dynamic value) {
     final normalized = (value ?? '').toString().trim().toUpperCase();
-    return normalized == 'WORKSHOP'
-        ? TemplateScope.workshop
-        : TemplateScope.platform;
+    return switch (normalized) {
+      'PLATFORM' => TemplateScope.platform,
+      'ORG' => TemplateScope.org,
+      _ => TemplateScope.workshop,
+    };
   }
 }
 

@@ -84,6 +84,9 @@ class RoleHomeScaffold extends StatelessWidget {
   String _roleLabel(UiStrings t, Role role) => switch (role) {
     Role.technician => t(SignInKeys.roleTechnician),
     Role.workshopAdmin => t(SignInKeys.roleWorkshopAdmin),
+    Role.areaManager => t(SignInKeys.roleAreaManager),
+    Role.orgAdmin => t(SignInKeys.roleOrgAdmin),
+    Role.orgOwner => t(SignInKeys.roleOrgOwner),
     Role.platformAdmin => t(SignInKeys.rolePlatformAdmin),
   };
 }

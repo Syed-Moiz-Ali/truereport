@@ -21,6 +21,12 @@ abstract final class SignInKeys {
 
   static const rolePlatformAdmin = UiMessageKey.common('rolePlatformAdmin');
 
+  static const roleAreaManager = UiMessageKey.common('roleAreaManager');
+
+  static const roleOrgAdmin = UiMessageKey.common('roleOrgAdmin');
+
+  static const roleOrgOwner = UiMessageKey.common('roleOrgOwner');
+
   static const roleLeadTechnician = UiMessageKey.common('roleLeadTechnician');
 
   static const signInExampleProgress = UiMessageKey.common(

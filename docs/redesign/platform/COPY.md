@@ -462,3 +462,6 @@
 | `forgotPassword` | `Forgot password?` | `هل نسيت كلمة المرور؟` | `¿Olvidaste tu contraseña?` | `Mot de passe oublié ?` |
 | `unauthorizedTitle` | `Not a platform administrator` | `ليس مسؤول منصة` | `No es un administrador de la plataforma` | `Pas administrateur de la plateforme` |
 | `unauthorizedBody` | `This account doesn't have access to the Platform Admin console. Sign out and sign in with a platform administrator account.` | `لا يملك هذا الحساب صلاحية الوصول إلى وحدة تحكم إدارة المنصة. سجّل الخروج وسجّل الدخول بحساب مسؤول منصة.` | `Esta cuenta no tiene acceso a la consola de administración de la plataforma. Cierra sesión e inicia sesión con una cuenta de administrador de la plataforma.` | `Ce compte n'a pas accès à la console d'administration de la plateforme. Déconnectez-vous et connectez-vous avec un compte administrateur de la plateforme.` |
+| `role.areaManager` | `Area manager` | `مدير المنطقة` | `Gestor de área` | `Responsable de secteur` |
+| `role.orgAdmin` | `Organisation admin` | `مسؤول المؤسسة` | `Administrador de la organización` | `Administrateur de l'organisation` |
+| `role.orgOwner` | `Organisation owner` | `مالك المؤسسة` | `Propietario de la organización` | `Propriétaire de l'organisation` |

@@ -305,6 +305,9 @@ abstract final class CommonKeys {
   );
   static const optionYesNoNo = UiMessageKey.common('option.yesNo.no');
   static const optionYesNoYes = UiMessageKey.common('option.yesNo.yes');
+  static const roleAreaManager = UiMessageKey.common('role.areaManager');
+  static const roleOrgAdmin = UiMessageKey.common('role.orgAdmin');
+  static const roleOrgOwner = UiMessageKey.common('role.orgOwner');
   static const rolePlatformAdmin = UiMessageKey.common('role.platformAdmin');
   static const roleTechnician = UiMessageKey.common('role.technician');
   static const roleWorkshopAdmin = UiMessageKey.common('role.workshopAdmin');

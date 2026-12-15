@@ -26,6 +26,12 @@ String platformRoleLabel(UiStrings strings, Session? session) {
   switch (session.role) {
     case Role.platformAdmin:
       return strings(CommonKeys.rolePlatformAdmin);
+    case Role.orgOwner:
+      return strings(CommonKeys.roleOrgOwner);
+    case Role.orgAdmin:
+      return strings(CommonKeys.roleOrgAdmin);
+    case Role.areaManager:
+      return strings(CommonKeys.roleAreaManager);
     case Role.workshopAdmin:
       return strings(CommonKeys.roleWorkshopAdmin);
     case Role.technician:
