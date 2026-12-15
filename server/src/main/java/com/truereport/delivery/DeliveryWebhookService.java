@@ -33,7 +33,7 @@ public class DeliveryWebhookService {
                                   AuditService auditService,
                                   ObjectMapper objectMapper,
                                   MeterRegistry meterRegistry,
-                                  @Value("${truereport.delivery.webhook-secret:change-me-local-only}")
+                                  @Value("${truereport.delivery.webhook-secret}")
                                   String secret) {
         this.events = events;
         this.attempts = attempts;

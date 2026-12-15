@@ -134,7 +134,9 @@ truereport:
     fake-enabled: ${DELIVERY_FAKE_ENABLED:true}
     email-provider: ${DELIVERY_EMAIL_PROVIDER:smtp}
     from-address: ${DELIVERY_FROM_ADDRESS:reports@truereport.local}
-    webhook-secret: ${DELIVERY_WEBHOOK_SECRET:change-me-local-only}
+    # No literal fallback: unset/empty outside prod, and ProductionSafetyGuard
+    # (M0-03) refuses to boot prod with a blank or placeholder value.
+    webhook-secret: ${DELIVERY_WEBHOOK_SECRET:}
     max-attempts: ${DELIVERY_MAX_ATTEMPTS:3}
     retry-base-seconds: ${DELIVERY_RETRY_BASE_SECONDS:30}
     rate-limit-per-hour: ${DELIVERY_RATE_LIMIT_PER_HOUR:10}

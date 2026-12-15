@@ -11,6 +11,8 @@ import java.util.Locale;
 /**
  * Fails production startup when an unsafe development/storage setting is used.
  * Owner decision: self-hosted filesystem storage, no cloud object storage.
+ * Also M0-03: fails fast when DELIVERY_WEBHOOK_SECRET is blank or a
+ * placeholder. (No TOTP requirement — NO-2FA decision 2026-12-10.)
  */
 @Component
 public class ProductionSafetyGuard {
@@ -30,10 +32,15 @@ public class ProductionSafetyGuard {
             boolean realRecipientsEnabled,
             @Value("${truereport.dev.seed-enabled:false}") boolean seedEnabled,
             @Value("${springdoc.api-docs.enabled:true}") boolean apiDocsEnabled,
-            @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerEnabled) {
+            @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerEnabled,
+            @Value("${truereport.delivery.webhook-secret:}") String webhookSecret) {
         if (!activeProfiles.contains("prod")) {
             return;
         }
+        // Secret checks first: a placeholder webhook secret must fail the boot
+        // with this message regardless of storage/DB state (M0-03).
+        require(!isPlaceholderSecret(webhookSecret),
+                "DELIVERY_WEBHOOK_SECRET must be set to a real, non-placeholder value in production");
         require(storageProvider.equalsIgnoreCase("filesystem"),
                 "Production requires STORAGE_PROVIDER=filesystem; local and cloud modes are disabled");
         require(persistentVolume,
@@ -64,6 +71,26 @@ public class ProductionSafetyGuard {
         require(!seedEnabled, "Production must not enable development seed data");
         require(!apiDocsEnabled && !swaggerEnabled,
                 "Production must disable OpenAPI/Swagger exposure");
+    }
+
+    // Placeholder markers for secret values (M0-03). Matching is substring-based
+    // on the normalised value (trimmed, lower-cased, '_' -> '-') because every
+    // documented placeholder is compound (CHANGE_ME_*, change-me-strong-password,
+    // the previous well-known local default): an equality-only rule would miss
+    // them all. Substring matching is deliberately fail-closed — a false
+    // positive only forces generating a new random secret, while a miss would
+    // silently boot production with a known placeholder. Real secrets are
+    // random strings, so marker collisions are negligible.
+    private static final java.util.List<String> PLACEHOLDER_MARKERS = java.util.List.of(
+            "change-me", "changeme", "secret", "test", "local", "dev", "example",
+            "placeholder", "your-");
+
+    private boolean isPlaceholderSecret(String value) {
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        String normalized = value.trim().toLowerCase(Locale.ROOT).replace('_', '-');
+        return PLACEHOLDER_MARKERS.stream().anyMatch(normalized::contains);
     }
 
     private boolean containsWebSegment(String path) {

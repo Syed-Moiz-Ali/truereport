@@ -16,8 +16,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * bypass, filesystem/persistent-volume/root requirements, tmpfs and
  * web-root placement bans, free-space floor, and the delivery/seed/
  * docs exposure gates.
+ *
+ * M0-03 / E-04 (plan): prod webhook-secret rule — blank or placeholder
+ * DELIVERY_WEBHOOK_SECRET values fail fast; a real value passes. The
+ * guard deliberately has NO TOTP requirement (NO-2FA decision
+ * 2026-12-10): a valid prod config needs no totp flag at all.
  */
 class ProductionSafetyGuardTest {
+
+    // Obviously fake, test-only value with no placeholder markers.
+    private static final String VALID_WEBHOOK_SECRET = "W7kX2pQ9mB4vN6rT8yZ3sD5fG1hJ0aKq=";
 
     private Path temp;
 
@@ -48,34 +56,36 @@ class ProductionSafetyGuardTest {
                                         boolean persistent, String webRoot, long minFree,
                                         boolean fakeDelivery, String emailProvider,
                                         boolean realRecipients, boolean seed,
-                                        boolean apiDocs, boolean swagger) {
+                                        boolean apiDocs, boolean swagger,
+                                        String webhookSecret) {
         return new ProductionSafetyGuard(profiles, provider, root, persistent, webRoot, minFree,
-                fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger);
+                fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
+                webhookSecret);
     }
 
     private ProductionSafetyGuard safeProd(Path root) {
         return guard("prod", "filesystem", root.toString(), true, "", 0,
-                false, "smtp", true, false, false, false);
+                false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET);
     }
 
     @Test
     void nonProdProfilesBypassEveryRule() {
         assertDoesNotThrow(() -> guard("dev", "local", "", false, "", 0,
-                true, "fake", false, true, true, true));
+                true, "fake", false, true, true, true, ""));
         assertDoesNotThrow(() -> guard("", "s3", "/tmp", false, "", Long.MAX_VALUE,
-                true, "fake", false, true, true, true));
+                true, "fake", false, true, true, true, "change-me-local-only"));
     }
 
     @Test
     void prodProviderAndPersistenceRules() {
         IllegalStateException provider = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "local", temp.toString(), true, "", 0,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(provider.getMessage().contains("STORAGE_PROVIDER"), provider.getMessage());
 
         IllegalStateException volume = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", temp.toString(), false, "", 0,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(volume.getMessage().contains("persistent volume"), volume.getMessage());
     }
 
@@ -84,29 +94,29 @@ class ProductionSafetyGuardTest {
         Path base = temp;
         IllegalStateException missing = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", " ", true, "", 0,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(missing.getMessage().contains("storage root is missing"), missing.getMessage());
 
         IllegalStateException notDir = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", base.resolve("nope").toString(), true, "", 0,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(notDir.getMessage().contains("not a directory"), notDir.getMessage());
 
         Path staticRoot = Files.createDirectories(base.resolve("static"));
         IllegalStateException webSegment = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", staticRoot.toString(), true, "", 0,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(webSegment.getMessage().contains("web/static"), webSegment.getMessage());
 
         Path inner = Files.createDirectories(base.resolve("data"));
         IllegalStateException insideWeb = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", inner.toString(), true, base.toString(), 0,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(insideWeb.getMessage().contains("web root"), insideWeb.getMessage());
 
         IllegalStateException space = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", base.toString(), true, "", Long.MAX_VALUE,
-                        false, "smtp", true, false, false, false));
+                        false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(space.getMessage().contains("insufficient free space"), space.getMessage());
     }
 
@@ -114,29 +124,53 @@ class ProductionSafetyGuardTest {
     void prodDeliverySeedAndDocsGates() {
         IllegalStateException fake = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
-                        true, "smtp", true, false, false, false));
+                        true, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(fake.getMessage().contains("fake delivery"), fake.getMessage());
 
         IllegalStateException fakeEmail = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
-                        false, "fake", true, false, false, false));
+                        false, "fake", true, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(fakeEmail.getMessage().contains("fake email"), fakeEmail.getMessage());
 
         IllegalStateException recipients = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
-                        false, "smtp", false, false, false, false));
+                        false, "smtp", false, false, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(recipients.getMessage().contains("real recipients"), recipients.getMessage());
 
         IllegalStateException seed = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
-                        false, "smtp", true, true, false, false));
+                        false, "smtp", true, true, false, false, VALID_WEBHOOK_SECRET));
         assertTrue(seed.getMessage().contains("seed data"), seed.getMessage());
 
         IllegalStateException docs = assertThrows(IllegalStateException.class,
                 () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
-                        false, "smtp", true, false, true, false));
+                        false, "smtp", true, false, true, false, VALID_WEBHOOK_SECRET));
         assertTrue(docs.getMessage().contains("OpenAPI"), docs.getMessage());
 
+        assertDoesNotThrow(() -> safeProd(temp));
+    }
+
+    // M0-03: prod must fail fast on blank/placeholder webhook secrets.
+    @Test
+    void prodWebhookSecretMustBePresentAndNotPlaceholder() {
+        for (String placeholder : new String[] {
+                "", " ", "change-me-local-only", "CHANGE_ME_STRONG_PASSWORD",
+                "changeme", "my-SECRET-value", "test-whsec", "local-whsec",
+                "dev-whsec", "example-whsec", "your-webhook-secret-placeholder"}) {
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
+                            false, "smtp", true, false, false, false, placeholder),
+                    "placeholder accepted: <" + placeholder + ">");
+            assertTrue(error.getMessage().contains("DELIVERY_WEBHOOK_SECRET"),
+                    error.getMessage());
+        }
+        assertDoesNotThrow(() -> safeProd(temp));
+    }
+
+    // NO-2FA decision (2026-12-10): the guard takes no totp input at all;
+    // a fully valid prod config passes with no totp flag anywhere.
+    @Test
+    void prodValidConfigNeedsNoTotpFlag() {
         assertDoesNotThrow(() -> safeProd(temp));
     }
 }

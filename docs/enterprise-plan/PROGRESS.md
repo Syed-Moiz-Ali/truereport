@@ -4,9 +4,9 @@ Status: DRAFT, last updated 2026-12-15
 
 ## Current focus
 
-- **Next card:** M0-03 (fail-fast prod config) — M0-01 DONE and M0-02 DONE
-  (rotation) with the history-purge exception recorded in `00-decisions.md`
-  (2026-12-15); M0-08 still waits on M0-06/M0-07.
+- **Next card:** M0-04 (protect prometheus) — M0-03 DONE 2026-12-15
+  (branch `feat/m0-03-fail-fast-prod-config`); M0-08 still waits on
+  M0-06/M0-07.
 - **Gate in progress:** M0 (see Milestones). No card starts before its
   dependencies are DONE. M0-09 is PARTIAL and M0-10 is SCOPE CHANGE NEEDED
   (see Cards) — M1 implementation stays gated until both are resolved.
@@ -20,14 +20,14 @@ Status: DRAFT, last updated 2026-12-15
 ## Cards
 
 Status key: TODO / IN PROGRESS / BLOCKED / DONE / PARTIAL / SCOPE CHANGE NEEDED.
-As of 2026-12-15: M0-01 DONE, M0-02 DONE (rotation, purge excepted), M0-09
-PARTIAL, M0-10 SCOPE CHANGE NEEDED; all other cards TODO.
+As of 2026-12-15: M0-01 DONE, M0-02 DONE (rotation, purge excepted), M0-03
+DONE, M0-09 PARTIAL, M0-10 SCOPE CHANGE NEEDED; all other cards TODO.
 
 | Card ID | Module | Title | Depends on | Status | Branch | Started | Closed | Verified by | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | M0-01 | M0 | Env-only scripts | — | DONE | main (`1956a20d`) | 2026-12-13 | 2026-12-13 | `1956a20d` (FIX.1, A-FF-10); `docs/releases/2026-12-ui-rebuild.md` FIX.1 | Launchers/QA scripts load gitignored `server/.env.local` and fail loudly when absent; no fallback literals (`run-backend.ps1`, `tools/qa/api_up.ps1`, `tools/qa/api_test_env.ps1`) |
 | M0-02 | M0 | Secret rotation + history purge | M0-01 | DONE (rotation) — purge deferred (exception) | main (`1956a20d`) | 2026-12-13 | 2026-12-13 | `1956a20d` (FIX.1); key-ring decrypt pinned by `SecretCipherTest` | **Exception:** rotation DONE (DB/JWT/encryption rotated, old values dead, sessions invalidated; previous keys decrypt legacy rows via key ring). History purge DEFERRED — old values remain in git history, revoked. Decision + condition in `00-decisions.md` (2026-12-15): purge before the repo is made public or shared outside the team. Runbook R0–R6 in spec stands for that later purge |
-| M0-03 | M0 | Fail-fast prod config | M0-02 | TODO | | | | | NO TOTP guard (decision) |
+| M0-03 | M0 | Fail-fast prod config | M0-02 | DONE | `feat/m0-03-fail-fast-prod-config` | 2026-12-15 | 2026-12-15 | `ProductionSafetyGuardTest` 6/6 (2 new); `mvn -B test` 596 run / 0 failures / 4 skipped + JaCoCo met; `npm run gate` PASS (0 findings); prod boot proof: placeholder `DELIVERY_WEBHOOK_SECRET` → `Unsafe production configuration: DELIVERY_WEBHOOK_SECRET must be set…` (`ProductionSafetyGuard.java:42`), valid value → `Started TrueReportApplication in 10.775 seconds`, guard trips 0 | Guard `require()` for webhook secret runs FIRST in prod. Placeholder rule: normalised (trim/lower/`_`→`-`) value containing change-me/changeme/secret/test/local/dev/example/placeholder/your- (or blank) is rejected — fail-closed substring match, rationale in code. Literal default `change-me-local-only` removed from `DeliveryWebhookService` (@Value now no-default) and `application.yml:137` (now `${DELIVERY_WEBHOOK_SECRET:}` empty; prod-closed by guard — full no-default would break dev/CI tests with no env var set, outside card cage). Compose forwards `DELIVERY_WEBHOOK_SECRET` with `${…:?}` plus spec §D names (PII keys, SMTP_*, RETENTION_*, EVIDENCE_ALLOW_FILE_SOURCE); both `.env.example` files document them. NO new guard requires for JWT/encryption/DB password — already enforced (yml no-defaults + `SecurityConfig` ≥32B base64 + `SecretCipher`/`PiiCipher` parsing). NO TOTP check (NO-2FA decision; spec §E:58/§L:131 totp text superseded at spec:239). Spec discrepancy: "no guard test exists" (spec:198) was stale — `ProductionSafetyGuardTest` existed (FULLTEST F2) and was extended |
 | M0-04 | M0 | Protect prometheus | M0-03 | TODO | | | | | SecurityConfig:91 |
 | M0-05 | M0 | Timezone persistence fix | — | TODO | | | | | |
 | M0-06 | M0 | Forgot-password backend | — | TODO | | | | | V159 (see clash note) |
@@ -137,3 +137,5 @@ technician-creates-jobs + founder confirmations (2026-12-10).
 |---|---|---|---|
 | 2026-12-10 | (plan created) | Operating system written; no code cards started | Next: START-HERE founder checklist + M0-01 |
 | 2026-12-15 | M0-SYNC | Plan reconciled with shipped state (branch `feat/m0-plan-sync-reconcile`); docs only, no code | Created root `CLAUDE.md` (<150 lines); PROGRESS: M0-01 DONE (`1956a20d`), M0-02 DONE (rotation) with purge-deferred exception + `00-decisions.md` entry, M0-09 PARTIAL (done vs missing listed), M0-10 SCOPE CHANGE NEEDED (stop-and-ask pointer only), M6-11 input pack linked; migration note (max V159, next V160, proposals renumber); README M1–M7 status → "specced". No tests run (docs only). Next card: M0-03 |
+| 2026-12-15 | M0-SYNC (housekeeping) | Git lag fixed + START-HERE folded in, then ff-merged | Pushed 5 lagged `main` commits (`d5375f0d..7f2f757a`); START-HERE: CLAUDE.md checkbox ticked, precondition 1 annotated with 2026-12-15 purge deferral, §4 script M0-01→M0-03 (commit `2be4ac3a`); `git merge --ff-only feat/m0-plan-sync-reconcile` to `main`, pushed (`2be4ac3a`). README dated appendices + per-card Notes numbers left alone per instruction |
+| 2026-12-15 | M0-03 | DONE — fail-fast prod config (branch `feat/m0-03-fail-fast-prod-config`) | Guard webhook-secret require (placeholder rule in code comment); literal webhook default removed (service + yml); compose `:?`-forwards secret + spec §D names; both `.env.example` documented; `ProductionSafetyGuardTest` extended 4→6 (existing file — spec "none exist" was stale). Verified: guard tests 6/6, `mvn -B test` 596/0/4 skipped, gate PASS 0, prod boot placeholder→guard failure / valid→Started 10.775s. NO TOTP check (decision). Next card: M0-04 |

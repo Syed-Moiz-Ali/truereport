@@ -37,7 +37,7 @@ technical items are resolved by the architect/developer with evidence
 | Q13 | `dev/DemoDataSeeder` write targets (legacy vs platform_*) | M0-10 legacy freeze inventory |
 | Q14 | Java Flyway migrations (`db/migration` package) discovery from `application.yml` SQL-only locations (flagged UNCLEAR in backend audit; `jobs/MigrationIntegrityTest.java:54` also SQL-only) | M0-09 migration-test card |
 | Q15 | Full inventory of hardcoded `jdbc:mysql://localhost:3306` in tests (sampled: `identity/LoginLockoutTest.java:28-29`, `jobs/JobSecurityIntegrationTest.java:23`) | M0-09 hermetic-DB card sizing |
-| Q16 | Existing guard/auth test file names and current assertions (locate under `shared/config`, `shared/security` tests) | M0-03/M0-07 test cards |
+| Q16 | Existing guard/auth test file names and current assertions (locate under `shared/config`, `shared/security` tests) — **RESOLVED for M0-03 2026-12-15:** `shared/config/ProductionSafetyGuardTest.java` existed (FULLTEST F2) and was extended by M0-03; `shared/security` tests are `SecretCipherTest`, `PiiCryptoTest`, `PiiSearchTest`. M0-07 locates its own new filter tests at its start | M0-03/M0-07 test cards |
 | Q17 | X-Forwarded-For trust behaviour of existing rate-limit filter (`reports/PublicReportRateLimitFilter.java`) | M0-07 rate-limit keying |
 | Q18 | `docs/invariants.md:21-27` contradictions (unreachable Continue branch, day-bucket labelling, day-rail range) — still present? | Technician UI cards (post-M0) |
 | Q19 | MySQL immutability triggers (V6/V8/V11 in `db/migration-mysql/`) on legacy tables — exact DROP choreography | Any legacy table DROP card |
