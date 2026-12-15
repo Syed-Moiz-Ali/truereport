@@ -1,4 +1,4 @@
-Status: DRAFT, last updated 2026-12-10
+Status: DRAFT, last updated 2026-12-15
 
 # START HERE — pre-flight before ANY coding
 
@@ -6,7 +6,7 @@ Status: DRAFT, last updated 2026-12-10
 
 | # | Do first | Card(s) | Why it gates everything |
 |---|---|---|---|
-| 1 | **Secrets:** env-only scripts, rotate all compromised values, purge git history | M0-01, M0-02 | Tracked literals in `run-backend.ps1`, `tools/qa/api_up.ps1`, `tools/qa/api_test_env.ps1` — rotate BEFORE purge; purge does not un-leak |
+| 1 | **Secrets:** env-only scripts, rotate all compromised values, purge git history | M0-01, M0-02 | Tracked literals in `run-backend.ps1`, `tools/qa/api_up.ps1`, `tools/qa/api_test_env.ps1` — rotate BEFORE purge; purge does not un-leak. **Status 2026-12-15:** M0-01 DONE and M0-02 rotation DONE (`1956a20d`); history purge DEFERRED by decision in `00-decisions.md` (2026-12-15) — purge before the repo is made public or shared outside the team |
 | 2 | **Hermetic CI:** Testcontainers MySQL, `mvn verify`, all-app Flutter tests, Flyway Java-discovery proof, placeholder-secret guard tests | M0-09 (+E-04 tests) | Without it every later card is unverifiable (R-7) |
 | 3 | **Legacy freeze:** deprecation markers only, zero deletions; feature-flag honesty fix | M0-10 | Stops accidental legacy removal before hybrid splits (M2-03) |
 
@@ -33,17 +33,17 @@ M0-06/M0-07 (forgot-password, rate limiter) → M0-08 (client guard/cleartext/iO
 
 - [ ] Full backup bundle of repo + env vault export (M0-02 runbook R0) — offline, never committed.
 - [ ] Branch rule confirmed: `feat/<card-id>-<slug>` (see AGENT-PLAYBOOK.md).
-- [ ] CLAUDE.md: save the agreed draft (chat Part 4 of verification pass) to repo root — reading order depends on it.
+- [x] CLAUDE.md: save the agreed draft (chat Part 4 of verification pass) to repo root — reading order depends on it. (Done 2026-12-15, M0-SYNC.)
 - [ ] `git status` clean except `docs/enterprise-plan/` (plan files may be committed separately by founder decision).
 
 ## 4. First session script (paste verbatim)
 
-> You are implementing TrueReport enterprise plan card M0-01. Read, in order:
+> You are implementing TrueReport enterprise plan card M0-03. Read, in order:
 > CLAUDE.md, docs/enterprise-plan/README.md, docs/enterprise-plan/PROGRESS.md,
-> docs/enterprise-plan/M0-stabilize-secure.md (card M0-01 + §A/§E), and
+> docs/enterprise-plan/M0-stabilize-secure.md (card M0-03 + §A/§E), and
 > docs/enterprise-plan/logic-spec-backend.md (shared/security rows).
 > Follow docs/enterprise-plan/AGENT-PLAYBOOK.md and CARD-WORKFLOW.md exactly.
-> Goal of this session: M0-01 only — env-only scripts, no other changes.
+> Goal of this session: M0-03 only — fail-fast prod config, no other changes.
 > When done, run the card's verification steps, update PROGRESS.md, and report
 > using the completion template in CARD-WORKFLOW.md. Do not edit any other card.
 
