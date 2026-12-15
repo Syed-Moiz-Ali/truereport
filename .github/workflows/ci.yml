@@ -81,8 +81,8 @@ jobs:
         run: |
           set -e
           node tools/loc/convert_json_to_arb.mjs
-          git diff --exit-code -- client/packages/l10n/arb client/packages/l10n/lib/src/generated client/packages/l10n/l10n.yaml docs/qa/loc-simplification/L1-CONVERSION-REPORT.md
-          test -z "$(git status --porcelain -- client/packages/l10n/arb client/packages/l10n/lib/src/generated client/packages/l10n/l10n.yaml docs/qa/loc-simplification/L1-CONVERSION-REPORT.md)"
+          git diff --exit-code -- client/packages/l10n/arb client/packages/l10n/lib/src/generated client/packages/l10n/l10n.yaml client/packages/l10n/arb/l10n-waivers.json docs/qa/loc-simplification/L1-CONVERSION-REPORT.md
+          test -z "$(git status --porcelain -- client/packages/l10n/arb client/packages/l10n/lib/src/generated client/packages/l10n/l10n.yaml client/packages/l10n/arb/l10n-waivers.json docs/qa/loc-simplification/L1-CONVERSION-REPORT.md)"
           (cd client/packages/l10n && flutter test)
       - name: Golden reproducibility (shots suites)
         shell: bash

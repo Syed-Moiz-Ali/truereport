@@ -1,0 +1,803 @@
+{
+  "generatedBy": "Seeded from L1-01 conversion report numbers (docs/qa/loc-simplification/L1-CONVERSION-REPORT.md). SHRINK-ONLY: remove an entry only by fixing the underlying finding; adding an entry requires a reason and reviewer approval - never re-baseline silently.",
+  "kinds": [
+    "missing-in-locale",
+    "icu-validity-fix",
+    "arg-mismatch",
+    "plural-drift",
+    "by-design"
+  ],
+  "waivers": [
+    {
+      "namespace": "platform_admin",
+      "key": "checklist.categories.order",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashChecklistHealthCaption",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "field.item.sensorHelper",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "help.step.basics",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "languages.add.field.codeHelper",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "languageWorkspace.publish.activeGeneration",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "reference.confirmRetireBody",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "step.counter",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "button.moreOptions",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "checklist.health.issueFound",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.config.title",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.flow.subtitle",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.flow.title",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.languages.title",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.reports.title",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.workshops.jobs",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.workshops.title",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "field.category.codeHelper",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "field.optionValue.codeHelper",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsAcknowledge",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsClose",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsHistory",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsReceiptReason",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsStatusClosed",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "page.profile.password.tooShort",
+      "locale": "es",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no es translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "button.moreOptions",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "checklist.health.issueFound",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.config.title",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.flow.subtitle",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.flow.title",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.languages.title",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.reports.title",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.workshops.jobs",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "dashboard.workshops.title",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "field.category.codeHelper",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "field.optionValue.codeHelper",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsAcknowledge",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsClose",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsHistory",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsReceiptReason",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "jobsStatusClosed",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "platform_admin",
+      "key": "page.profile.password.tooShort",
+      "locale": "fr",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no fr translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "dashDecisionWaiting",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، {1 } في انتظار قرارك }آخر {{count} في انتظار قرارك}",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "dashFloorTotal",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1 }الوظيفة على الأرض} وظائف أخرى {{count} على الأرض}",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "maxTyreAge",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "queueCurrentSynced",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "seedSuccess",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "signInExampleStarted",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "stepBasicsHelp",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianAllCaughtUp",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianBlockersToResolve",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1 {1 }مجمّع لحسم} {مجمّع آخر {{count} to resolve}}",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianDetectedCount",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، =1 {1 Detected} الأخرى {{count}Z تم كشفها",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianInboxUnread",
+      "locale": "ar",
+      "kind": "plural-drift",
+      "reason": "Locale source adds ICU plural where en is a simple placeholder (L1-01 reverse drift); kept byte-for-byte."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianOfTotal",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianQueueNothingScheduled",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianRampNothingTodayBody",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianRampOverdue",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianScoreHint",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSummaryReadyBody",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSummaryReviewItems",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "Review {count, plural, =1{ item} other{{count} items}",
+      "after": "Review {count, plural, =1{ item} other{{count} items}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncAttempts",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1}محاولة} أخرى {محاولات {{count}}}",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncServerChanges",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1 }البند تغير على الخادم} {الأصناف الأخرى {{count} غيرت على الخادم}",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianTapToRotate",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianWelcomeBack",
+      "locale": "ar",
+      "kind": "missing-in-locale",
+      "reason": "Source catalog has no ar translation (L0-01 B1.1); en template fallback applies."
+    },
+    {
+      "namespace": "technician",
+      "key": "templateItemsCount",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية،=0 {لا توجد أصناف} = {1 } {بند }آخر {{count} items}}",
+      "after": null
+    },
+    {
+      "namespace": "technician",
+      "key": "dashDecisionWaiting",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{cuenta, plural, =1{1 está esperando tu decisión} otros {{count} están esperando tu decisión}",
+      "after": "{count, plural, =1{1 está esperando tu decisión} other {{count} están esperando tu decisión}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "dashFloorTotal",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{contra, plural, =1{1 job on the floor} other{{count} jobs on the floor}",
+      "after": "{count, plural, =1{1 job on the floor} other{{count} jobs on the floor}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianBlockersToResolve",
+      "locale": "es",
+      "kind": "plural-drift",
+      "reason": "Locale source dropped ICU plural to a simple placeholder (L1-01 remaining drift); kept byte-for-byte."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianDetectedCount",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{count, plural, =1{1 Detected} other{{count} Detectado}",
+      "after": "{count, plural, =1{1 Detected} other{{count} Detectado}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncAttempts",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{count, plural, =1{1 attempt} other{{count} attempts}",
+      "after": "{count, plural, =1{1 attempt} other{{count} attempts}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncChangesOnPhone",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{contra, plural, =1{1 cambio en este teléfono} otros {{count} cambios en este teléfono}}",
+      "after": "{count, plural, =1{1 cambio en este teléfono} other {{count} cambios en este teléfono}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncServerChanges",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{count, plural, =1{1 item changed on the server} other{{count} items changed on the server}",
+      "after": "{count, plural, =1{1 item changed on the server} other{{count} items changed on the server}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "dashDecisionWaiting",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 attend votre décision} autre{{count} attendent votre décision}}",
+      "after": "{count, plural, =1{1 attend votre décision} other {{count} attendent votre décision}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "dashFloorTotal",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 emploi au sol} autres {{count} emplois au sol}}",
+      "after": "{count, plural, =1{1 emploi au sol} other {{count} emplois au sol}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianBlockersToResolve",
+      "locale": "fr",
+      "kind": "plural-drift",
+      "reason": "Locale source dropped ICU plural to a simple placeholder (L1-01 remaining drift); kept byte-for-byte."
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianDetectedCount",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 détecté} autre{{count} détecté}}",
+      "after": "{count, plural, =1{1 détecté} other {{count} détecté}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncAttempts",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 tentative} autres {{count} tentatives}}",
+      "after": "{count, plural, =1{1 tentative} other {{count} tentatives}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncChangesOnPhone",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 changement sur ce téléphone} autre{{count} change sur ce téléphone}}",
+      "after": "{count, plural, =1{1 changement sur ce téléphone} other {{count} change sur ce téléphone}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "technicianSyncServerChanges",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 élément modifié sur le serveur} autres {{count} modifié sur le serveur}}",
+      "after": "{count, plural, =1{1 élément modifié sur le serveur} other {{count} modifié sur le serveur}}"
+    },
+    {
+      "namespace": "technician",
+      "key": "templateItemsCount",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =0{Aucun élément} =1{1 élément} autres {{count} éléments}}",
+      "after": "{count, plural, =0{Aucun élément} =1{1 élément} other {{count} éléments}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashDecisionWaiting",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، {1 }ينتظر قرارك }آخر {{count} تنتظر قرارك}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashFloorTotal",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1 }وظيفة على الأرض} وظائف أخرى {{count} على الأرض}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashJobsCount",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1}وظيفة} أخرى {{count} jobs}}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianDetectedCount",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، =1 {1 Detected} الأخرى {{count}Z تم كشفها",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncAttempts",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1}محاولة} أخرى {محاولات {{count}}}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncChangesOnPhone",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1 }التغيير على هذا الهاتف} الأخرى {{count} changes on this phone}}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncServerChanges",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، = {1 }البند تغير على الخادم} {الأصناف الأخرى {{count} غيرت على الخادم}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "templateItemsCount",
+      "locale": "ar",
+      "kind": "icu-validity-fix",
+      "reason": "Source ICU syntax unparseable (machine-translated selector); omitted in L1-01 conversion, en template fallback applies.",
+      "before": "{الحساب، التعددية، =0 {لا توجد أصناف} = {1 } {بند } {آخر {{count} items}}",
+      "after": null
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashDecisionWaiting",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{cuenta, plural, =1{1 está esperando tu decisión} otros {{count} están esperando tu decisión}",
+      "after": "{count, plural, =1{1 está esperando tu decisión} other {{count} están esperando tu decisión}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashFloorTotal",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{contra, plural, =1{1 job on the floor} other{{count} jobs on the floor}",
+      "after": "{count, plural, =1{1 job on the floor} other{{count} jobs on the floor}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianDetectedCount",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{count, plural, =1{1 Detected} other{{count} Detectado}",
+      "after": "{count, plural, =1{1 Detected} other{{count} Detectado}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncAttempts",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{count, plural, =1{1 attempt} other{{count} attempts}",
+      "after": "{count, plural, =1{1 attempt} other{{count} attempts}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncChangesOnPhone",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{contra, plural, =1{1 cambio en este teléfono} otros {{count} cambios en este teléfono}}",
+      "after": "{count, plural, =1{1 cambio en este teléfono} other {{count} cambios en este teléfono}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncServerChanges",
+      "locale": "es",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{count, plural, =1{1 item changed on the server} other{{count} items changed on the server}",
+      "after": "{count, plural, =1{1 item changed on the server} other{{count} items changed on the server}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashDecisionWaiting",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 attend votre décision} autre{{count} attendent votre décision}}",
+      "after": "{count, plural, =1{1 attend votre décision} other {{count} attendent votre décision}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "dashFloorTotal",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 emploi au sol} autres {{count} emplois au sol}",
+      "after": "{count, plural, =1{1 emploi au sol} other {{count} emplois au sol}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianDetectedCount",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 Détecté} autre{{count} Détecté}}",
+      "after": "{count, plural, =1{1 Détecté} other {{count} Détecté}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncAttempts",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 tentative} autre{{count} tentatives}}",
+      "after": "{count, plural, =1{1 tentative} other {{count} tentatives}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncChangesOnPhone",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 changement sur ce téléphone} autre{{count} changement sur ce téléphone}}",
+      "after": "{count, plural, =1{1 changement sur ce téléphone} other {{count} changement sur ce téléphone}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "technicianSyncServerChanges",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =1{1 élément modifié sur le serveur} autres {{count} éléments modifiés sur le serveur}}",
+      "after": "{count, plural, =1{1 élément modifié sur le serveur} other {{count} éléments modifiés sur le serveur}}"
+    },
+    {
+      "namespace": "workshop_admin",
+      "key": "templateItemsCount",
+      "locale": "fr",
+      "kind": "icu-validity-fix",
+      "reason": "ICU validity fix applied in L1-01 conversion (selector tokens normalized to en / missing closers appended); translated clause text preserved.",
+      "before": "{compte, pluriel, =0{Aucun élément} =1{1 élément} autres {{count} éléments}}",
+      "after": "{count, plural, =0{Aucun élément} =1{1 élément} other {{count} éléments}}"
+    }
+  ]
+}

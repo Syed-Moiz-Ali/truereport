@@ -532,6 +532,21 @@ function writeReport() {
     lines.push(`- \`${d.namespace}/${d.locale}\`: \`${d.jsonKey}\`: en [${d.enSelectors.join(", ")}] vs locale [${d.localeSelectors.join(", ")}]`);
   }
   lines.push("");
+  // L1-02 shrink-only waivers file (static seed; converter does not write it).
+  const waiversPath = path.join(ARB_ROOT, "l10n-waivers.json");
+  lines.push("## Shrink-only waivers (L1-02)");
+  lines.push("");
+  if (existsSync(waiversPath)) {
+    const wdoc = JSON.parse(readFileSync(waiversPath, "utf-8"));
+    const counts = {};
+    for (const w of wdoc.waivers ?? []) counts[w.kind] = (counts[w.kind] ?? 0) + 1;
+    lines.push(`- File: \`client/packages/l10n/arb/l10n-waivers.json\` (${(wdoc.waivers ?? []).length} entries: ${Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(", ")}).`);
+  } else {
+    lines.push("- File: `client/packages/l10n/arb/l10n-waivers.json` (not seeded yet).");
+  }
+  lines.push("- Enforced bidirectionally by `test/l10n_gates_test.dart` in CI: every finding");
+  lines.push("  needs a waiver, every waiver must still be needed (shrink-only).");
+  lines.push("");
   lines.push("## Generation");
   lines.push("");
   lines.push("- Topology: 4 namespace subdirs `arb/<ns>/<ns>_<locale>.arb`; `flutter gen-l10n` run per namespace");

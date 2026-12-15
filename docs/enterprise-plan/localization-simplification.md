@@ -143,7 +143,7 @@ Evidence-first deviations documented in §2/§7 (e.g. de anomaly, blank-string r
 | L-D4 | gen-l10n in shared `packages/l10n`, per-app ARBs (Q112) | Recommended: yes | **Approved 2026-12-16** |
 | L-D5 | Sequencing: L0/L1 now, L2 per-app, L5 post-pilot | Recommended | **Approved 2026-12-16** |
 
-Cards (in PROGRESS.md): L0-01 DONE (2026-12-16), L1-01 IN PROGRESS, L1-02, L2-01, L2-02, L2-03, L3-01, L3-02, L4-01, L5-01, L6-01 TODO.
+Cards (in PROGRESS.md): L0-01 DONE (2026-12-16), L1-01 DONE (2026-12-16), L1-02 DONE (2026-12-16), L2-01, L2-02, L2-03, L3-01, L3-02, L4-01, L5-01, L6-01 TODO.
 
 ## §18 Brief-coverage map (checked 2026-12-11 against founder brief §§1–17)
 

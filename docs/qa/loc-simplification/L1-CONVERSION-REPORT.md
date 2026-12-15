@@ -96,6 +96,12 @@ the L1-02 parity gate compares `icu` selector lists explicitly instead of expect
 - `technician/fr`: `technicianBlockersToResolve`: en [count:plural] vs locale []
 - `technician/ar`: `technicianInboxUnread`: en [] vs locale [count:plural]
 
+## Shrink-only waivers (L1-02)
+
+- File: `client/packages/l10n/arb/l10n-waivers.json` (101 entries: missing-in-locale 56, icu-validity-fix 42, plural-drift 3).
+- Enforced bidirectionally by `test/l10n_gates_test.dart` in CI: every finding
+  needs a waiver, every waiver must still be needed (shrink-only).
+
 ## Generation
 
 - Topology: 4 namespace subdirs `arb/<ns>/<ns>_<locale>.arb`; `flutter gen-l10n` run per namespace

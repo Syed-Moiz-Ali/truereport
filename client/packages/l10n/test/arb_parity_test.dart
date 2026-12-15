@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
+import 'l10n_gate_lib.dart' as gate;
+
 /// L1-01 parity proof: every frozen JSON key converts to an ARB key whose
 /// value equals the source JSON value byte-for-byte, modulo documented
 /// waivers in arb/key-map.json (ICU-validity fixes, or omissions where the
@@ -27,28 +29,22 @@ List<String> _selectorsOf(String value) {
   return out;
 }
 
-List<String> _argsOf(String value) {
-  final sel = RegExp(r'\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*,\s*([A-Za-z]+)\s*,');
-  final simple = RegExp(r'\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}');
-  final args = <String>{};
-  for (final m in sel.allMatches(value)) {
-    args.add(m[1]!);
-  }
-  for (final m in simple.allMatches(value)) {
-    args.add(m[1]!);
-  }
-  return args.toList()..sort();
-}
+// Placeholder args use the shared ICU-clause-aware parser in
+// l10n_gate_lib.dart (see gate.argsOf) — one semantics for all gates.
 
 void main() {
   final cwd = Directory.current.path;
   final root = '$cwd/../../..';
   final keyMap = _loadJson('$cwd/arb/key-map.json');
   final namespaces = (keyMap['namespaces'] as Map).cast<String, dynamic>();
+  // L1-02: waivers are sourced from the shrink-only arb/l10n-waivers.json
+  // (asserted bidirectionally in l10n_gates_test.dart), not from key-map.
+  final waiversDoc = _loadJson('$cwd/arb/l10n-waivers.json');
   final waivers = <String, Map<String, dynamic>>{};
-  for (final w in (keyMap['waivers'] as List).cast<Map>()) {
+  for (final w in (waiversDoc['waivers'] as List).cast<Map>()) {
     final m = w.cast<String, dynamic>();
-    waivers['${m['namespace']}|${m['locale']}|${m['jsonKey']}'] = m;
+    if (m['kind'] != 'icu-validity-fix') continue;
+    waivers['${m['namespace']}|${m['locale']}|${m['key']}'] = m;
   }
 
   test('every frozen key converts byte-for-byte (modulo waivers)', () {
@@ -92,6 +88,15 @@ void main() {
             );
             continue;
           }
+          if (waiver != null) {
+            // Hardened (L1-02): waiver.before must be the exact source value.
+            expect(
+              waiver['before'],
+              sources[loc]![jsonKey],
+              reason:
+                  '$ns/$loc:$jsonKey waiver.before != source value (stale waiver?)',
+            );
+          }
           final expected =
               (waiver?['after'] as String?) ?? sources[loc]![jsonKey] as String;
           final actual = arb[arbKey];
@@ -112,8 +117,8 @@ void main() {
             reason: '$ns/$loc:$jsonKey ICU selector drift vs expected',
           );
           expect(
-            _argsOf(actualStr),
-            _argsOf(expected),
+            gate.argsOf(actualStr),
+            gate.argsOf(expected),
             reason: '$ns/$loc:$jsonKey placeholder arg drift vs expected',
           );
         }
