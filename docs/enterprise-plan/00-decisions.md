@@ -1,4 +1,4 @@
-Status: DRAFT, last updated 2026-12-10
+Status: DRAFT, last updated 2026-12-15
 
 # Decisions — fixed inputs for all modules
 
@@ -101,3 +101,18 @@ logic-spec lifecycle sections (full list in technician-job-creation.md).
   configurable** (env name in M1 spec). (Q65 closed.)
 - **Prefetch self-service template details into Drift while online** (JC-06) so
   offline checklist work is possible for cached templates.
+
+## DECISION CHANGE: HISTORY PURGE DEFERRED (appended 2026-12-15)
+
+M0-02 secret **rotation is DONE** (`1956a20d`, 2026-12-13, FIX.1/A-FF-10):
+DB password, JWT secret and app encryption key rotated; launchers load the
+gitignored `server/.env.local` and fail loudly when absent; previous
+encryption/PII keys kept only as a decrypt key ring for legacy rows. All
+sessions were invalidated (accepted). The old values are revoked/dead but
+remain in git history.
+
+**Exception:** the filter-repo **history purge is deferred** (not done).
+**Condition:** purge history before the repo is made public or shared
+outside the team. Until then, M0-02 is recorded DONE (rotation) with this
+exception in `PROGRESS.md`; the R0–R6 runbook in the M0 spec stands for the
+later purge. No other decision changes.

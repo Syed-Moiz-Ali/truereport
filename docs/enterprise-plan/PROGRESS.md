@@ -1,28 +1,40 @@
-Status: DRAFT, last updated 2026-12-10
+Status: DRAFT, last updated 2026-12-15
 
 # PROGRESS — live tracker (update at the end of EVERY session)
 
 ## Current focus
 
-- **Next card:** M0-01 (env-only scripts) — after START-HERE pre-flight items 1–2 (founder checklist started).
-- **Gate in progress:** M0 (see Milestones). No card starts before its dependencies are DONE.
+- **Next card:** M0-03 (fail-fast prod config) — M0-01 DONE and M0-02 DONE
+  (rotation) with the history-purge exception recorded in `00-decisions.md`
+  (2026-12-15); M0-08 still waits on M0-06/M0-07.
+- **Gate in progress:** M0 (see Milestones). No card starts before its
+  dependencies are DONE. M0-09 is PARTIAL and M0-10 is SCOPE CHANGE NEEDED
+  (see Cards) — M1 implementation stays gated until both are resolved.
+- **Migration numbering (2026-12-15):** repo max is
+  `V159__german_language_to_setup.sql`; next free is **V160**. Every
+  V159–V182 number proposed in the module specs (and in Notes cells below,
+  e.g. M0-06 "V159", M1-04 "V160–V164 proposed") is a *proposal* that must
+  be renumbered from the repo's actual max at implementation start
+  (AGENT-PLAYBOOK §c) — never edited into an applied migration.
 
 ## Cards
 
-Status key: TODO / IN PROGRESS / BLOCKED / DONE. All start TODO (none completed yet).
+Status key: TODO / IN PROGRESS / BLOCKED / DONE / PARTIAL / SCOPE CHANGE NEEDED.
+As of 2026-12-15: M0-01 DONE, M0-02 DONE (rotation, purge excepted), M0-09
+PARTIAL, M0-10 SCOPE CHANGE NEEDED; all other cards TODO.
 
 | Card ID | Module | Title | Depends on | Status | Branch | Started | Closed | Verified by | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| M0-01 | M0 | Env-only scripts | — | TODO | | | | | |
-| M0-02 | M0 | Secret rotation + history purge | M0-01 | TODO | | | | | Runbook R0–R6 in spec |
+| M0-01 | M0 | Env-only scripts | — | DONE | main (`1956a20d`) | 2026-12-13 | 2026-12-13 | `1956a20d` (FIX.1, A-FF-10); `docs/releases/2026-12-ui-rebuild.md` FIX.1 | Launchers/QA scripts load gitignored `server/.env.local` and fail loudly when absent; no fallback literals (`run-backend.ps1`, `tools/qa/api_up.ps1`, `tools/qa/api_test_env.ps1`) |
+| M0-02 | M0 | Secret rotation + history purge | M0-01 | DONE (rotation) — purge deferred (exception) | main (`1956a20d`) | 2026-12-13 | 2026-12-13 | `1956a20d` (FIX.1); key-ring decrypt pinned by `SecretCipherTest` | **Exception:** rotation DONE (DB/JWT/encryption rotated, old values dead, sessions invalidated; previous keys decrypt legacy rows via key ring). History purge DEFERRED — old values remain in git history, revoked. Decision + condition in `00-decisions.md` (2026-12-15): purge before the repo is made public or shared outside the team. Runbook R0–R6 in spec stands for that later purge |
 | M0-03 | M0 | Fail-fast prod config | M0-02 | TODO | | | | | NO TOTP guard (decision) |
 | M0-04 | M0 | Protect prometheus | M0-03 | TODO | | | | | SecurityConfig:91 |
 | M0-05 | M0 | Timezone persistence fix | — | TODO | | | | | |
 | M0-06 | M0 | Forgot-password backend | — | TODO | | | | | V159 (see clash note) |
 | M0-07 | M0 | Auth rate limiting (XFF fix) | M0-06 | TODO | | | | | E-03 |
 | M0-08 | M0 | Client forgot + release guard + iOS plist | M0-01, M0-06, M0-07 | TODO | | | | | NO TOTP work |
-| M0-09 | M0 | Hermetic CI | — | TODO | | | | | Gates M1 coding |
-| M0-10 | M0 | Legacy freeze + flag honesty | M0-09 | TODO | | | | | Zero deletions |
+| M0-09 | M0 | Hermetic CI | — | PARTIAL | main (`.github/workflows/ci.yml`, `nightly.yml`) | | | CI + `docs/qa/fulltest/CERTIFICATE.md` (S1–S13, 2026-12-14) | Gates M1 coding. **Done:** CI MySQL 8.4 service + `mvn -B test` with ephemeral per-run secrets; all three Flutter suites in CI (`flutter test --coverage` per app); coverage (Flutter coverage gate + JaCoCo summary/upload, floors in `server/pom.xml` / `tools/ci/flutter_coverage_gate.py`); golden reproducibility (Windows `--update-goldens` shots + `git diff --exit-code`); repo gates (`npm run gate` in CI); contrast gate (`tools/ci/contrast_gate.py`); nightly `integration-edges` job added (`nightly.yml`, `7f2f757a`; not yet run on CI per CERTIFICATE S7). **Still missing per card:** Testcontainers MySQL (CI uses a service container; no Testcontainers in `server/pom.xml`); Flyway Java-discovery proof; placeholder-secret guard tests; `mvn verify` (CI runs `mvn -B -DskipTests package` + `mvn -B test`, not verify) |
+| M0-10 | M0 | Legacy freeze + flag honesty | M0-09 | SCOPE CHANGE NEEDED | | | | | **Stop-and-ask — do not execute as written:** the 2026-12 UI rebuild (`4032c067`, `docs/releases/2026-12-ui-rebuild.md`) deleted/replaced the legacy screens this card was written to freeze (card's zero-deletions premise no longer holds). Card must be rewritten (or closed) by founder/architect before anyone executes it; this sync adds only this pointer and does not rewrite the module spec |
 | M1-01 | M1 | Platform guard + pure guards | M0-09 | TODO | | | | | P-G1 |
 | M1-02 | M1 | Domain/session v2 | M1-01 | TODO | | | | | W-G2/W-G3/E-02 |
 | M1-03 | M1 | JWT v2 + CurrentUser v2 + select endpoints | M1-02, M1-04 | TODO | | | | | V161 refresh cols |
@@ -81,7 +93,7 @@ Status key: TODO / IN PROGRESS / BLOCKED / DONE. All start TODO (none completed 
 | M6-08 | M6 | Error tracking + logs + uptime | M6-07 | TODO | | | | | Q91 choice |
 | M6-09 | M6 | Retention defaults + export/delete | M1-04 | TODO | | | | | V180; legal confirm Q92 |
 | M6-10 | M6 | Legacy drops after evidence | M2-05 | TODO | | | | | V181 gated |
-| M6-11 | M6 | Pen-test readiness pack | M2-02 | TODO | | | | | Pre-pilot |
+| M6-11 | M6 | Pen-test readiness pack | M2-02 | TODO | | | | | Pre-pilot. Input pack exists: audit/fix trail at `docs/qa/audit-2026-12/` (EXECUTIVE + audit2 FIX.1–FIX.4 verifies) and `docs/qa/fulltest/` (CERTIFICATE S1–S13 + evidence) — link as the input pack, do not re-create |
 | M6-12 | M6 | Storage growth + sizing review (quarterly) | M6-07 | TODO | | | | | Recurring |
 | M7-01 | M7 | Signup backend (verify + atomic provision) | M1-05, M3-01 | TODO | | | | | V182 proposed |
 | M7-02 | M7 | Abuse controls | M7-01 | TODO | | | | | Q95 captcha default off |
@@ -96,24 +108,25 @@ Status key: TODO / IN PROGRESS / BLOCKED / DONE. All start TODO (none completed 
 
 | Card(s) | Waiting on | Since | Notes |
 |---|---|---|---|
-| M0-02 | Q01 row-count verification (founder/dev) | — | No-prod-data assumed; verify before rotation |
+| M0-02 (purge only) | History purge before repo is made public or shared outside the team (founder decision 2026-12-15, `00-decisions.md`) | 2026-12-15 | Rotation DONE (`1956a20d`); purge deferred exception — old secret values remain in git history, revoked/dead. Q01 row-count re-verification still stands at implementation start (decision #1) |
 | M5-08 | Q79 gateway vendor pick (AED support verified) | — | Seam (M3-08) unblocked meanwhile |
 | M4-04 | M6-01 wildcard DNS/TLS (Q86) | — | Infra, not code |
 | M6-02 | Q90 off-host backup target + key custody | — | Founder/ops |
 | M7-05 | Q97 apex domain name | — | Founder |
-| All M1+ | M0 preconditions 1–3 | — | START-HERE §1 |
+| All M1+ | M0 preconditions 1–3 (START-HERE §1) | — | Precondition 1 DONE-with-exception (purge deferred); M0-09 PARTIAL and M0-10 SCOPE CHANGE NEEDED still gate M1 coding |
 
 ## Decisions log
 
 Pointer only — decisions live in `00-decisions.md` (append-only; never edit history there).
-Latest: NO 2FA (2026-12-10), suspension semantics #9, upload limits #10,
+Latest: history-purge deferral (2026-12-15, M0-02 exception), NO 2FA
+(2026-12-10), suspension semantics #9, upload limits #10,
 technician-creates-jobs + founder confirmations (2026-12-10).
 
 ## Milestones (exit criteria copied from modules)
 
 | Gate | Exit criteria (summary) | Evidence required |
 |---|---|---|
-| **M0 gate** | Secrets env-only + rotated/purged; CI hermetic green (all suites); prod guard fails on placeholders; prometheus locked; timezone persists; forgot-password + rate limit live; zero legacy deletions | M0 §N checklist + CI run links |
+| **M0 gate** | Secrets env-only + rotated (history purge deferred per 2026-12-15 exception — purge before public/external share); CI hermetic green (all suites); prod guard fails on placeholders; prometheus locked; timezone persists; forgot-password + rate limit live; zero legacy deletions | M0 §N checklist + CI run links |
 | **M1 gate** | Org model live (backfill reviewed); JWT v2 dual-accept; select flow + switch protocol proven; platform guard on; JC-01..06 technician creates online+offline; Drift v2 live | M1 §N + isolation tests |
 | **Pilot gate** | M2 authz matrix green; M3 suspension matrix + first real invoice issued; M6-01 TLS + M6-02 restore drill ≤4h; pen-test pack done (M6-11); upload-limit pre-pilot verification (decision #10) | GO-LIVE-GATE pilot section signed by founder |
 | **Go-live gate** | All M0–M7 acceptance criteria; pricing page live from DB plans; legal pages published; support mailbox monitored; funnel metrics flowing | GO-LIVE-GATE.md fully checked with evidence |
@@ -123,3 +136,4 @@ technician-creates-jobs + founder confirmations (2026-12-10).
 | Date | Card | Outcome | Notes |
 |---|---|---|---|
 | 2026-12-10 | (plan created) | Operating system written; no code cards started | Next: START-HERE founder checklist + M0-01 |
+| 2026-12-15 | M0-SYNC | Plan reconciled with shipped state (branch `feat/m0-plan-sync-reconcile`); docs only, no code | Created root `CLAUDE.md` (<150 lines); PROGRESS: M0-01 DONE (`1956a20d`), M0-02 DONE (rotation) with purge-deferred exception + `00-decisions.md` entry, M0-09 PARTIAL (done vs missing listed), M0-10 SCOPE CHANGE NEEDED (stop-and-ask pointer only), M6-11 input pack linked; migration note (max V159, next V160, proposals renumber); README M1–M7 status → "specced". No tests run (docs only). Next card: M0-03 |

@@ -1,4 +1,4 @@
-Status: DRAFT, last updated 2026-12-10
+Status: DRAFT, last updated 2026-12-15
 
 # Enterprise Plan — TrueReport → Multi-Tenant SaaS
 
@@ -24,24 +24,29 @@ and under which fixed decisions*.
 > re-decide recorded decisions, and do not invent answers to open questions —
 > if your card touches an item in `open-questions.md`, stop and report it.
 
-(Until CLAUDE.md is saved into the repo root from the agreed draft, the
-chat-delivered draft in the planning session is the reference.)
+(`CLAUDE.md` is at the repo root — saved by the 2026-12-15 M0-SYNC.)
 
 ## Module list
 
 | Module | File | Scope | Status |
 |---|---|---|---|
-| M0 | `M0-stabilize-secure.md` | Phase 0: secrets/rotation, hardening, hermetic CI, legacy freeze | **DONE (specced)** |
-| M1 | `M1-organisation-tenancy.md` (planned) | Phase 1: Organisation→Workshop model, JWT v2, two-level switch, org storage prefixes, org lifecycle | PENDING |
-| M2 | `M2-permissions-console.md` (planned) | Phase 2: permission model (6 roles), platform console orgs-first, area-manager branch assignments, invitations revived | PENDING |
-| M3 | `M3-billing.md` (planned) | Phase 3: plans/subscriptions on Organisation, hybrid meters (seats+jobs), manual invoicing + gateway seam, UAE AED+VAT | PENDING |
-| M4 | `M4-white-label.md` (planned) | Phase 4: org-owned brand profile + inheritance, runtime theming, PDF/email/public-page parameterisation, org subdomain | PENDING |
-| M5 | `M5-enterprise.md` (planned) | Phase 5: OIDC SSO per org, API keys + outbound webhooks, real SMS/WhatsApp/push providers | PENDING |
-| M6 | `M6-scale-observability.md` (planned) | Phase 6: backups/restore drills, staging, error tracking/alerts, queue/rate-limit externalisation, pen-test readiness | PENDING |
-| M7 | `M7-gtm-onboarding.md` (planned) | Phase 7: self-signup (org + first branch atomic), landing/pricing site, demo org, docs/legal/support readiness | PENDING |
+| M0 | `M0-stabilize-secure.md` | Phase 0: secrets/rotation, hardening, hermetic CI, legacy freeze | specced |
+| M1 | `M1-organisation-tenancy.md` | Phase 1: Organisation→Workshop model, JWT v2, two-level switch, org storage prefixes, org lifecycle | specced |
+| M2 | `M2-permissions-console.md` | Phase 2: permission model (6 roles), platform console orgs-first, area-manager branch assignments, invitations revived | specced |
+| M3 | `M3-billing.md` | Phase 3: plans/subscriptions on Organisation, hybrid meters (seats+jobs), manual invoicing + gateway seam, UAE AED+VAT | specced |
+| M4 | `M4-white-label.md` | Phase 4: org-owned brand profile + inheritance, runtime theming, PDF/email/public-page parameterisation, org subdomain | specced |
+| M5 | `M5-enterprise.md` | Phase 5: OIDC SSO per org, API keys + outbound webhooks, real SMS/WhatsApp/push providers | specced |
+| M6 | `M6-scale-ops.md` | Phase 6: backups/restore drills, staging, error tracking/alerts, queue/rate-limit externalisation, pen-test readiness | specced |
+| M7 | `M7-go-to-market.md` | Phase 7: self-signup (org + first branch atomic), landing/pricing site, demo org, docs/legal/support readiness | specced |
 
-Status legend: DONE (specced) = full A–O blueprint delivered and saved.
-PENDING = not yet delivered; do not start implementation for it.
+Status legend: "specced" = full A–O blueprint delivered and saved (all
+files above exist). This column tracks specification status only —
+implementation status lives in `PROGRESS.md`, not here.
+
+Migration numbering (2026-12-15 sync): repo max is
+`V159__german_language_to_setup.sql`, next free is V160. Every V159–V182
+number proposed in the module specs is a proposal to renumber at
+implementation start (AGENT-PLAYBOOK §c); see `PROGRESS.md`.
 
 ## Build order
 
