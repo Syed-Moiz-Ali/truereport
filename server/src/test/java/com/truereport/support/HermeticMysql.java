@@ -60,7 +60,12 @@ public final class HermeticMysql {
                 .withDatabaseName(DATABASE)
                 .withUsername(USERNAME)
                 .withPassword(PASSWORD)
-                .withInitScript("hermetic-grants.sql")
+                // Entrypoint init files run as root during container init
+                // (withInitScript would run over JDBC as the app user and
+                // the GRANT ALL ON *.* would be refused — CI-proven).
+                .withCopyFileToContainer(
+                        org.testcontainers.utility.MountableFile.forClasspathResource("hermetic-grants.sql"),
+                        "/docker-entrypoint-initdb.d/10-hermetic-grants.sql")
                 .withCommand("--log-bin-trust-function-creators=1");
         started.start();
         seed(started);
