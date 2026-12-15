@@ -1,10 +1,13 @@
 package com.truereport.identity.api;
 
 import com.truereport.identity.AuthService;
+import com.truereport.identity.PasswordResetService;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.CurrentUserService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.annotation.security.PermitAll;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -14,15 +17,22 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final AuthService authService;
+    private final PasswordResetService passwordResetService;
     private final CurrentUserService currentUserService;
 
-    public AuthController(AuthService authService, CurrentUserService currentUserService) {
+    public AuthController(AuthService authService, PasswordResetService passwordResetService,
+                          CurrentUserService currentUserService) {
         this.authService = authService;
+        this.passwordResetService = passwordResetService;
         this.currentUserService = currentUserService;
     }
 
@@ -36,6 +46,24 @@ public class AuthController {
     @PermitAll
     public ResponseEntity<AuthResponse> refresh(@Valid @RequestBody RefreshRequest request) {
         return ResponseEntity.ok(authService.refresh(request.refreshToken()));
+    }
+
+    // M0-06: existence-neutral — always 202 {} (no mail for unknown/disabled).
+    // Served by the existing permitAll "/api/v1/auth/password/**" matcher.
+    @PostMapping("/password/request")
+    @PermitAll
+    public ResponseEntity<java.util.Map<String, Object>> requestPasswordReset(
+            @Valid @RequestBody ForgotPasswordRequest request, HttpServletRequest http) {
+        passwordResetService.request(request.email(), ipHash(http));
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(java.util.Map.of());
+    }
+
+    @PostMapping("/password/reset")
+    @PermitAll
+    public ResponseEntity<java.util.Map<String, Object>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.reset(request.token(), request.newPassword());
+        return ResponseEntity.ok(java.util.Map.of());
     }
 
     @PostMapping("/2fa/verify")
@@ -100,5 +128,19 @@ public class AuthController {
                 authService.me(user.userId()),
                 authService.memberships(user.userId())
         ));
+    }
+
+    // Remote-addr only (no X-Forwarded-For trust; M0-07 owns proxy-aware keying).
+    private byte[] ipHash(HttpServletRequest http) {
+        String ip = http == null ? null : http.getRemoteAddr();
+        if (ip == null || ip.isBlank()) {
+            return null;
+        }
+        try {
+            return MessageDigest.getInstance("SHA-256")
+                    .digest(ip.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 unavailable", e);
+        }
     }
 }
