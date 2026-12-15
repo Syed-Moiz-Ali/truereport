@@ -145,6 +145,15 @@ technical items are resolved by the architect/developer with evidence
   what was verified at the time; the NO-2FA appendices in other files govern.
 - **Q50/Q51/Q54 CLOSED** (see Part 3B append above: decline/acknowledge read;
   suspension semantics decided #9).
+
+## Appended 2026-12-11 (localization initiative)
+
+| ID | Question | Blocks | Who answers |
+|---|---|---|---|
+| Q110 | German (`de`): V159 adds German to setup + workshop inits `de` dates, but no `de.json` UI catalog exists. Keep as 5th UI language (produce translations) or drop until translated? Default: drop from init lists, dormant DB row | L0-01, L1-01 | **Founder** |
+| Q111 | Central content-translation review queue after inline item tabs (L3): keep standalone queue or inline-only? Default: keep only if pilot volume justifies | L3-01 | Founder/architect at pilot data |
+| Q112 | gen-l10n structure: shared package vs per-app `l10n.yaml` (default: shared package, per-app ARBs) | L1-01 | Architect (default stands unless founder objects) |
+| Q113 | Repo Flyway max is now V159 (German) — all module-spec numbers V159+ are proposals; renumber at implementation (max+1 rule) | Every migration card | Dev (process, noted in AGENT-PLAYBOOK) |
 - **Q60 (new):** platform sub-roles OWNER/BILLING/SUPPORT_RO — recommended
   default (b) plan-for in M2. Blocks: M2-01. Who: **Founder** (confirm D1).
 - **Q61 (new):** AED tier numbers/allowances (D4). Blocks: M3 plan seeding.

@@ -116,3 +116,14 @@ remain in git history.
 outside the team. Until then, M0-02 is recorded DONE (rotation) with this
 exception in `PROGRESS.md`; the R0–R6 runbook in the M0 spec stands for the
 later purge. No other decision changes.
+
+## PROPOSED 2026-12-11 — Localization simplification (awaiting founder approval)
+
+**PROPOSED, not yet decided:** adopt `localization-simplification.md` target:
+(A) static UI → bundled Flutter ARB (en/ar/es/fr, English fallback, typed keys,
+no backend needed to render UI); (B) dynamic business content stays DB-driven
+(worker, glossary, review, publish gates kept; editing moves into item/template
+editors as language tabs). Standalone Languages management module removed only
+in L5 after all apps migrate. Supersedes M1-09 scope when approved.
+Open sub-decisions: Q110 German support, Q111 central review queue retention,
+Q112 gen-l10n structure. No code changes until founder approves target.
