@@ -68,11 +68,15 @@ public final class HermeticMysql {
                         "/docker-entrypoint-initdb.d/10-hermetic-grants.sql")
                 .withCommand("--log-bin-trust-function-creators=1");
         started.start();
-        seed(started);
+        // System properties outrank application.yml (builder default
+        // properties do not — the seed boot would otherwise dial the
+        // yml localhost default). Set them before seeding so both the
+        // seed boots and every test context resolve the container.
         System.setProperty("DB_URL", jdbcUrl(started));
         System.setProperty("TEST_DB_URL", jdbcUrl(started));
         System.setProperty("DB_USER", started.getUsername());
         System.setProperty("DB_PASSWORD", started.getPassword());
+        seed(started);
         container = started;
         return Optional.of(container);
     }
@@ -100,17 +104,15 @@ public final class HermeticMysql {
 
     private static void seed(MySQLContainer<?> mysql) {
         // Mirrors the old CI boot-twice step: on a fresh DB the dev seed
-        // runners need two boots to settle (runner ordering).
+        // runners need two boots to settle (runner ordering). Datasource
+        // already published as system properties by container(), which
+        // outrank application.yml; only profile-specific extras go here.
+        System.setProperty("truereport.report.public-base-url", "http://localhost:8090");
+        System.setProperty("management.health.mail.enabled", "false");
         for (int boot = 1; boot <= 2; boot++) {
             ConfigurableApplicationContext context = new SpringApplicationBuilder(TrueReportApplication.class)
                     .web(WebApplicationType.NONE)
                     .profiles("dev")
-                    .properties(
-                            "spring.datasource.url=" + jdbcUrl(mysql),
-                            "spring.datasource.username=" + mysql.getUsername(),
-                            "spring.datasource.password=" + mysql.getPassword(),
-                            "truereport.report.public-base-url=http://localhost:8090",
-                            "management.health.mail.enabled=false")
                     .run();
             context.close();
         }
