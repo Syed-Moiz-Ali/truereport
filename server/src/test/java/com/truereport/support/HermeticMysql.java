@@ -109,9 +109,12 @@ public final class HermeticMysql {
         // outrank application.yml; only profile-specific extras go here.
         System.setProperty("truereport.report.public-base-url", "http://localhost:8090");
         System.setProperty("management.health.mail.enabled", "false");
+        System.setProperty("server.port", "0");
         for (int boot = 1; boot <= 2; boot++) {
+            // SERVLET (not NONE): the security filter chain needs a web
+            // application type; port 0 binds an ephemeral port per boot.
             ConfigurableApplicationContext context = new SpringApplicationBuilder(TrueReportApplication.class)
-                    .web(WebApplicationType.NONE)
+                    .web(WebApplicationType.SERVLET)
                     .profiles("dev")
                     .run();
             context.close();
