@@ -4,7 +4,7 @@ import 'package:technician_app/src/ui/torque/torque.dart';
 /// Proof points for the technician sign-in (extracted from the layout
 /// to keep it within the 400-line hygiene cap; M0-08).
 class TechnicianProofPoint extends StatelessWidget {
-  const TechnicianProofPoint({required this.label});
+  const TechnicianProofPoint({required this.label, super.key});
 
   final String label;
 
@@ -36,7 +36,7 @@ class TechnicianProofPoint extends StatelessWidget {
 /// Mobile proof strip under the form card (T2.5): three icon+label points
 /// from the existing proof keys, occupying the dead middle gap.
 class TechnicianProofStrip extends StatelessWidget {
-  const TechnicianProofStrip({required this.labels});
+  const TechnicianProofStrip({required this.labels, super.key});
 
   final List<(IconData, String)> labels;
 
