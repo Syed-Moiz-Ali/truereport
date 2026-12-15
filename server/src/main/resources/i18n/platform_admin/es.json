@@ -508,6 +508,8 @@
   "field.workshop.name" : "Nombre del taller",
 "field.workshop.timezone" : "Zona horaria",
   "forgotPassword" : "¿Olvidaste tu contraseña?",
+  "unauthorizedBody" : "Esta cuenta no tiene acceso a la consola de administración de la plataforma. Cierra sesión e inicia sesión con una cuenta de administrador de la plataforma.",
+  "unauthorizedTitle" : "No es un administrador de la plataforma",
   "filter.allCategories" : "Todas las categorías",
   "filter.audit.action" : "Acción",
   "filter.audit.actor" : "Actor",

@@ -508,6 +508,8 @@
   "field.workshop.name" : "Nom de l'atelier",
 "field.workshop.timezone" : "Fuseau horaire",
   "forgotPassword" : "Mot de passe oublié ?",
+  "unauthorizedBody" : "Ce compte n'a pas accès à la console d'administration de la plateforme. Déconnectez-vous et connectez-vous avec un compte administrateur de la plateforme.",
+  "unauthorizedTitle" : "Pas administrateur de la plateforme",
   "filter.allCategories" : "Toutes catégories",
   "filter.audit.action" : "Action",
   "filter.audit.actor" : "Acteur",

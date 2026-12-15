@@ -34,6 +34,34 @@ class _AuthRefresh extends ChangeNotifier {
   }
 }
 
+/// Pure route guard for the workshop app (M1-01), extracted from the
+/// router closure so the role/landing decisions are unit-testable.
+/// The stateful jobs-query restore stays in the router (it needs the
+/// closure's lastPath/lastJobsQuery and runs only when this returns
+/// null for a workshop admin).
+@visibleForTesting
+String? workshopRedirect({
+  required bool loading,
+  required Session? session,
+  required String location,
+}) {
+  if (loading) {
+    return null;
+  }
+  if (session == null) {
+    return location == '/signin' ? null : '/signin';
+  }
+  if (session.role == Role.workshopAdmin) {
+    // Signed-in landing resolves to the routed Overview tab; unknown paths
+    // fall through to the 404 (QB-6) instead of being swallowed.
+    if (location == '/signin' || location == '/' || location == '/workshop') {
+      return WorkshopSection.overview.location;
+    }
+    return null;
+  }
+  return location == '/unauthorized' ? null : '/unauthorized';
+}
+
 final adminRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh(ref);
   ref.onDispose(refresh.dispose);
@@ -47,9 +75,6 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) => _NotFoundPage(location: state.uri.path),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
-      if (auth.isLoading && !auth.hasError) {
-        return null;
-      }
       // A failed restore is signed out. Riverpod keeps the previous value on
       // an error state; trusting it left the app on a protected screen while
       // every request 401'd instead of returning to sign-in.
@@ -57,36 +82,41 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       // Use the actual path: for unknown routes matchedLocation is empty,
       // which would otherwise hide the 404 behind a home redirect.
       final location = state.uri.path;
-      if (session == null) {
-        return location == '/signin' ? null : '/signin';
+      if (auth.isLoading && !auth.hasError) {
+        return null; // no restore side effects while auth is resolving
       }
-      if (session.role == Role.workshopAdmin) {
-        // Signed-in landing resolves to the routed Overview tab; unknown paths
-        // fall through to the 404 below (QB-6) instead of being swallowed.
-        if (location == '/signin' ||
-            location == '/' ||
-            location == '/workshop') {
-          lastPath = WorkshopSection.overview.location;
-          return WorkshopSection.overview.location;
+      final decision = workshopRedirect(
+        loading: auth.isLoading && !auth.hasError,
+        session: session,
+        location: location,
+      );
+      if (decision != null) {
+        if (decision == WorkshopSection.overview.location) {
+          lastPath = decision;
         }
-        final prevPath = lastPath;
-        lastPath = location;
-        if (location == WorkshopSection.jobs.location) {
-          if (prevPath.startsWith('${WorkshopSection.jobs.location}/') &&
-              state.uri.queryParameters.isEmpty &&
-              lastJobsQuery.isNotEmpty) {
-            return Uri(
-              path: WorkshopSection.jobs.location,
-              queryParameters: lastJobsQuery,
-            ).toString();
-          }
-          lastJobsQuery = Map<String, String>.from(state.uri.queryParameters);
-        } else if (!location.startsWith('${WorkshopSection.jobs.location}/')) {
-          lastJobsQuery = const <String, String>{};
-        }
+        return decision;
+      }
+      // Only a workshop admin reaches here with a null decision (signed-out
+      // on /signin also returns null): preserve the jobs-query restore.
+      if (session?.role != Role.workshopAdmin) {
         return null;
       }
-      return location == '/unauthorized' ? null : '/unauthorized';
+      final prevPath = lastPath;
+      lastPath = location;
+      if (location == WorkshopSection.jobs.location) {
+        if (prevPath.startsWith('${WorkshopSection.jobs.location}/') &&
+            state.uri.queryParameters.isEmpty &&
+            lastJobsQuery.isNotEmpty) {
+          return Uri(
+            path: WorkshopSection.jobs.location,
+            queryParameters: lastJobsQuery,
+          ).toString();
+        }
+        lastJobsQuery = Map<String, String>.from(state.uri.queryParameters);
+      } else if (!location.startsWith('${WorkshopSection.jobs.location}/')) {
+        lastJobsQuery = const <String, String>{};
+      }
+      return null;
     },
     routes: [
       GoRoute(

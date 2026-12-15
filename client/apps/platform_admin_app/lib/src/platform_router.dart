@@ -23,6 +23,8 @@ import 'features/templates/templates_page.dart';
 import 'features/workshops/workshop_record_page.dart';
 import 'features/workshops/workshops_screen.dart';
 import 'features/workshops/workshop_form.dart';
+import 'platform_guard.dart';
+import 'ui/pt_primitives.dart';
 
 /// Notifies GoRouter to re-run `redirect` when auth state changes.
 class _AuthRefresh extends ChangeNotifier {
@@ -246,6 +248,10 @@ List<RouteBase> _buildRoutes() {
       redirect: (_, _) => '/checklist/option-sets',
     ),
     GoRoute(path: '/equipment', redirect: (_, _) => '/checklist/items'),
+    GoRoute(
+      path: '/unauthorized',
+      builder: (context, state) => const _PlatformUnauthorizedPage(),
+    ),
   ];
 }
 
@@ -261,21 +267,14 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
         _PlatformNotFoundPage(location: state.uri.path),
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
-      if (auth.isLoading && !auth.hasError) {
-        return null;
-      }
       // A failed restore is signed out. Riverpod keeps the previous value on
       // an error state; trusting it left the app on a protected screen while
       // every request 401'd instead of returning to sign-in.
-      final session = auth.hasError ? null : auth.value;
-      final location = state.matchedLocation;
-      if (session == null) {
-        return location == '/signin' ? null : '/signin';
-      }
-      if (location == '/signin') {
-        return '/dashboard';
-      }
-      return null;
+      return platformRedirect(
+        loading: auth.isLoading && !auth.hasError,
+        session: auth.hasError ? null : auth.value,
+        location: state.matchedLocation,
+      );
     },
     routes: _buildRoutes(),
   );
@@ -307,6 +306,37 @@ class _PlatformNotFoundPage extends StatelessWidget {
                 child: Text(strings(CommonKeys.buttonBack)),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// M1-01 (P-G1): a signed-in non-platform account lands here instead of
+/// the console. Sign-out returns to /signin via the router redirect.
+class _PlatformUnauthorizedPage extends ConsumerWidget {
+  const _PlatformUnauthorizedPage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = UiStrings.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(strings(PlatformAdminKeys.headerTitle))),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: PtEmpty(
+            key: const Key('platform-unauthorized'),
+            icon: Icons.lock_outline,
+            title: strings(PlatformAdminKeys.unauthorizedTitle),
+            message: strings(PlatformAdminKeys.unauthorizedBody),
+            action: PtButton(
+              label: strings(CommonKeys.buttonSignOut),
+              variant: PtButtonVariant.tonal,
+              onPressed: () =>
+                  ref.read(authControllerProvider.notifier).signOut(),
+            ),
           ),
         ),
       ),

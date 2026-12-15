@@ -517,6 +517,8 @@
   "field.workshop.name" : "اسم حلقة العمل",
   "field.workshop.timezone" : "المنطقة الزمنية",
   "forgotPassword" : "هل نسيت كلمة المرور؟",
+  "unauthorizedBody" : "لا يملك هذا الحساب صلاحية الوصول إلى وحدة تحكم إدارة المنصة. سجّل الخروج وسجّل الدخول بحساب مسؤول منصة.",
+  "unauthorizedTitle" : "ليس مسؤول منصة",
   "filter.allCategories" : "جميع الفئات",
   "filter.audit.action" : "الإجراء",
   "filter.audit.actor" : "الممثل",

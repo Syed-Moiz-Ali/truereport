@@ -103,6 +103,43 @@ void main() {
       );
     });
 
+    test('workshop admin is rejected and /unauthorized stays', () {
+      const workshopAdmin = Session(
+        accessToken: 't',
+        refreshToken: 'r',
+        user: User(
+          id: 'ws-admin-1',
+          email: 'ws@truereport.test',
+          displayName: 'Workshop Admin',
+          platformAdmin: false,
+          totpEnabled: false,
+        ),
+        memberships: <Membership>[
+          Membership(
+            workshopId: 'ws-1',
+            workshopName: 'Workshop',
+            role: Role.workshopAdmin,
+          ),
+        ],
+      );
+      expect(
+        technicianRedirect(
+          loading: false,
+          session: workshopAdmin,
+          location: '/jobs',
+        ),
+        '/unauthorized',
+      );
+      expect(
+        technicianRedirect(
+          loading: false,
+          session: workshopAdmin,
+          location: '/unauthorized',
+        ),
+        isNull,
+      );
+    });
+
     test('non-technician goes to /unauthorized', () {
       const admin = Session(
         accessToken: 't',

@@ -470,6 +470,8 @@
   "field.workshop.name": "Workshop name",
 "field.workshop.timezone": "Timezone",
   "forgotPassword": "Forgot password?",
+  "unauthorizedBody": "This account doesn't have access to the Platform Admin console. Sign out and sign in with a platform administrator account.",
+  "unauthorizedTitle": "Not a platform administrator",
   "filter.allCategories": "All categories",
   "filter.audit.action": "Action",
   "filter.audit.actor": "Actor",
