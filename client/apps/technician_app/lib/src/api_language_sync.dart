@@ -1,6 +1,5 @@
 import 'package:auth/auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:l10n/ui_strings.dart';
 
 import 'technician_providers.dart';
 
@@ -12,7 +11,5 @@ import 'technician_providers.dart';
 final apiLanguageSyncProvider = Provider<void>((ref) {
   final api = ref.watch(apiClientProvider);
   api.clientName = 'technician';
-  api.acceptLanguage = ref
-      .watch(languageSelectionProvider(technicianUiMessageClient))
-      .activeLanguage;
+  api.acceptLanguage = ref.watch(technicianBundledLocaleProvider);
 });

@@ -1,0 +1,74 @@
+import 'package:auth/auth.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/generated_localizations.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:reference_data/reference_data.dart';
+import 'package:technician_app/src/technician_providers.dart';
+
+/// The technician app's bundled language selection (L2-03): seeded from the
+/// persisted preference in `main()`, persisted on every switch, and synced
+/// best-effort via `setMeLanguage` (see [technicianAppScope]).
+final technicianBundledLocaleProvider = bundledLocaleProvider(
+  technicianUiMessageClient,
+);
+
+/// App scope for the technician app (L2-03): bundled ARB strings, so no
+/// UI-message store/fetcher exists any more — the app never fetches a
+/// remote bundle at startup, which is what makes first launch work fully
+/// offline. Language switches sync best-effort to `/i18n/me` through the
+/// technician API; reference taxonomy keeps its on-device cache so a
+/// technician can still start a job offline.
+ProviderScope technicianAppScope({
+  required Widget child,
+  String initialLocaleCode = 'en',
+}) {
+  return ProviderScope(
+    overrides: [
+      technicianBundledLocaleProvider.overrideWith(
+        () => BundledLocaleController(
+          technicianUiMessageClient,
+          initialCode: initialLocaleCode,
+        ),
+      ),
+      bundledLanguageSyncProvider.overrideWith((ref) {
+        final api = ref.read(technicianApiProvider);
+        return (String code) async {
+          try {
+            await api.setMeLanguage(code);
+          } catch (_) {
+            // Best-effort preference sync: the local switch already applied
+            // and persisted; the server copy retries on a later switch.
+          }
+        };
+      }),
+      referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
+      referenceStoreProvider.overrideWithValue(
+        SharedPreferencesReferenceStore(),
+      ),
+    ],
+    child: child,
+  );
+}
+
+/// Bundled-ARB strings for the active bundled locale (L2-03): synchronous
+/// typed-getter bridge over common + technician, English fallback built
+/// into the generated classes and the bridge alike.
+final uiStringsProvider = Provider<UiStrings>((ref) {
+  final locale = bundledLocaleForCode(
+    ref.watch(technicianBundledLocaleProvider),
+  );
+  final common = lookupCommonLocalizations(locale);
+  final technician = lookupTechnicianLocalizations(locale);
+  final isEnglish = locale.languageCode == 'en';
+  return technicianBundledUiStrings(
+    common,
+    technician,
+    englishCommon: isEnglish
+        ? common
+        : lookupCommonLocalizations(const Locale('en')),
+    englishTechnician: isEnglish
+        ? technician
+        : lookupTechnicianLocalizations(const Locale('en')),
+  );
+});

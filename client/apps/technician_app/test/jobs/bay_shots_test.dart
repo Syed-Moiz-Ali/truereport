@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
@@ -333,6 +334,80 @@ Future<void> _shot(
   );
 }
 
+/// L2-03 bundled-ARB variant: real generated Arabic strings through the
+/// production `uiStringsProvider` + bundled locale seed (the hand-map
+/// [_shot] above stays the baseline and its goldens are untouched).
+Future<void> _bundledShot(WidgetTester tester, {required String name}) async {
+  tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+
+  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  addTearDown(store.close);
+  final jobs = _sampleJobs();
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        offlineStoreProvider.overrideWithValue(store),
+        technicianJobPageProvider.overrideWith(
+          (ref, q) async => JobSummaryPage(
+            items: jobs,
+            page: 0,
+            size: q.size,
+            total: jobs.length,
+            totalPages: 1,
+          ),
+        ),
+        statusesProvider('job').overrideWith((ref) async => _statuses()),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
+        syncQueueStatusProvider.overrideWith(
+          (ref) async =>
+              const SyncQueueStatus(pending: 0, failed: 0, conflicts: 0),
+        ),
+        pendingOperationsProvider.overrideWith((ref) async => const []),
+        bundledLocaleProvider(technicianUiMessageClient).overrideWith(
+          () => BundledLocaleController(
+            technicianUiMessageClient,
+            initialCode: 'ar',
+          ),
+        ),
+      ],
+      child: Consumer(
+        builder: (context, ref, _) => UiStringsScope(
+          strings: ref.watch(uiStringsProvider),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTorqueTheme(AppTheme.light),
+            locale: const Locale('ar'),
+            supportedLocales: bundledSupportedLocales,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              CommonLocalizations.delegate,
+              TechnicianLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Scaffold(body: TechnicianBayPage(now: _pinnedNow)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 120));
+  await tester.pumpAndSettle();
+
+  expect(tester.takeException(), isNull);
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('screenshots/$name.png'),
+  );
+}
+
 void main() {
   testWidgets('bay_390', (tester) async {
     await _shot(tester, name: 'bay_390', width: 390, height: 844);
@@ -424,5 +499,9 @@ void main() {
       height: 844,
       openFilter: true,
     );
+  });
+
+  testWidgets('bay_390_ar', (tester) async {
+    await _bundledShot(tester, name: 'bay_390_ar');
   });
 }

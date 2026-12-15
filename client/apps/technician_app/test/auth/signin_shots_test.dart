@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/auth/signin/technician_sign_in_page.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -70,6 +71,67 @@ Future<void> _shot(
   );
 }
 
+/// L2-03 bundled-ARB variant: real generated strings for [code] through
+/// the production `uiStringsProvider` + bundled locale seed (the hand-map
+/// [_shot] above stays the EN/RTL baseline and its goldens are untouched).
+Future<void> _bundledShot(
+  WidgetTester tester, {
+  required String name,
+  required String code,
+}) async {
+  tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        authControllerProvider.overrideWith(() => FakeSignInController()),
+        connectivityProvider.overrideWith((ref) => Stream.value(true)),
+        bundledLocaleProvider(technicianUiMessageClient).overrideWith(
+          () => BundledLocaleController(
+            technicianUiMessageClient,
+            initialCode: code,
+          ),
+        ),
+      ],
+      child: Consumer(
+        builder: (context, ref, _) => UiStringsScope(
+          strings: ref.watch(uiStringsProvider),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTorqueTheme(AppTheme.light),
+            locale: Locale(code),
+            supportedLocales: bundledSupportedLocales,
+            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+              CommonLocalizations.delegate,
+              TechnicianLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+            ],
+            builder: (context, child) => Directionality(
+              textDirection: bundledIsRtlLocale(Locale(code))
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: const TechnicianSignInPage(),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 120));
+
+  expect(tester.takeException(), isNull);
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('screenshots/$name.png'),
+  );
+}
+
 void main() {
   testWidgets('signin_390', (tester) async {
     await _shot(tester, name: 'signin_390', width: 390, height: 844);
@@ -97,5 +159,13 @@ void main() {
 
   testWidgets('signin_768', (tester) async {
     await _shot(tester, name: 'signin_768', width: 768, height: 1024);
+  });
+
+  testWidgets('signin_390_es', (tester) async {
+    await _bundledShot(tester, name: 'signin_390_es', code: 'es');
+  });
+
+  testWidgets('signin_390_ar', (tester) async {
+    await _bundledShot(tester, name: 'signin_390_ar', code: 'ar');
   });
 }

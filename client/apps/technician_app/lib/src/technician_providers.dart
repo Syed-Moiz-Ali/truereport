@@ -11,6 +11,12 @@ import 'package:technician_app/src/offline/offline_store.dart';
 import 'package:technician_app/src/offline/sync_service.dart';
 import 'package:technician_app/src/technician_api.dart';
 
+// Bundled-locale wiring (technicianBundledLocaleProvider, technicianAppScope,
+// uiStringsProvider) lives in technician_bundled_locale.dart and is
+// re-exported here so existing importers are unchanged (L2-03; this file
+// stays under the 400-line hygiene cap).
+export 'technician_bundled_locale.dart';
+
 final technicianApiProvider = Provider<TechnicianApi>((ref) {
   return HttpTechnicianApi(
     ref.watch(apiClientProvider),
@@ -18,22 +24,8 @@ final technicianApiProvider = Provider<TechnicianApi>((ref) {
   );
 });
 
-/// The client slice of the one shared UI-message system.
+/// The client slice for bundled language persistence keys.
 const String technicianUiMessageClient = UiMessageClients.technician;
-
-/// Thin wiring: turns the shared `ApiClient` into the shared fetcher.
-///
-/// All language state lives in `packages/t`; this app owns no language
-/// provider, list or selector of its own.
-final technicianUiMessageFetcherProvider = Provider<UiMessageFetcher>((ref) {
-  final client = ref.watch(apiClientProvider);
-  return (String path, Map<String, String> query) async {
-    final data = await client.getDynamic(path, query: query);
-    if (data is Map<String, dynamic>) return data;
-    if (data is Map) return Map<String, dynamic>.from(data);
-    throw const FormatException('UI message payload is not an object');
-  };
-});
 
 final offlineStoreProvider = Provider<OfflineStore>((ref) {
   final store = DriftOfflineStore();
@@ -346,19 +338,21 @@ class TechnicianInboxController extends AsyncNotifier<NotificationInboxState> {
       return;
     }
     var wasUnread = false;
-    final nextItems = current.items.map((row) {
-      if ((row['id'] ?? '').toString() == id) {
-        wasUnread = row['readAt'] == null;
-        if (updatedRow.isNotEmpty) {
-          return updatedRow;
-        }
-        return <String, dynamic>{
-          ...row,
-          'readAt': DateTime.now().toUtc().toIso8601String(),
-        };
-      }
-      return row;
-    }).toList(growable: false);
+    final nextItems = current.items
+        .map((row) {
+          if ((row['id'] ?? '').toString() == id) {
+            wasUnread = row['readAt'] == null;
+            if (updatedRow.isNotEmpty) {
+              return updatedRow;
+            }
+            return <String, dynamic>{
+              ...row,
+              'readAt': DateTime.now().toUtc().toIso8601String(),
+            };
+          }
+          return row;
+        })
+        .toList(growable: false);
     final nextUnread = wasUnread && current.unread > 0
         ? current.unread - 1
         : current.unread;

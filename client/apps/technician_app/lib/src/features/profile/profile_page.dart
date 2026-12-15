@@ -37,26 +37,16 @@ class TechnicianProfilePage extends ConsumerWidget {
         ? t(TechnicianKeys.roleTechnician)
         : humanizeServedWords(memberships.first.role.name);
 
-    // The row gates on the SERVED manifest count (supportedLocales
-    // always includes the active locale, so it cannot gate alone).
-    final servedLanguageCount =
-        ref
-            .watch(languageSelectionProvider(technicianUiMessageClient))
-            .manifest
-            ?.languages
-            .length ??
-        0;
-    final languageSelection = ref.watch(
-      languageSelectionProvider(technicianUiMessageClient),
+    // Bundled languages (L2-03): the row always offers the full bundled
+    // list; the active name comes from the bundled selection.
+    final servedLanguageCount = bundledLanguages.length;
+    final activeLanguageCode = ref.watch(technicianBundledLocaleProvider);
+    final activeLanguage = bundledLanguages.where(
+      (language) => language.code == activeLanguageCode,
     );
-    final activeLanguageName =
-        languageSelection.manifest
-            ?.languageFor(languageSelection.activeLanguage)
-            ?.displayName ??
-        '';
-    final currentLanguage = activeLanguageName.isNotEmpty
-        ? activeLanguageName
-        : Localizations.localeOf(context).languageCode.toUpperCase();
+    final currentLanguage = activeLanguage.isEmpty
+        ? activeLanguageCode.toUpperCase()
+        : activeLanguage.first.nativeName;
 
     final syncAsync = ref.watch(syncQueueStatusProvider);
     final sync = syncAsync.asData?.value;

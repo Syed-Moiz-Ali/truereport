@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
@@ -138,19 +140,26 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
     );
   }
 
-  void _toggleLanguage(Locale current) {
-    final next = current.languageCode == 'ar' ? 'en' : 'ar';
-    ref
-        .read(languageSelectionProvider(technicianUiMessageClient).notifier)
-        .useLanguage(next);
+  // Quick en/ar swap on the bundled selection (L2-03); the full bundled
+  // list (en/ar/es/fr) lives in the profile language sheet, and a persisted
+  // es/fr choice still applies here on restart.
+  void _toggleLanguage(String currentCode) {
+    final next = currentCode == 'ar' ? 'en' : 'ar';
+    unawaited(
+      ref.read(technicianBundledLocaleProvider.notifier).setLanguage(next),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final locale = ref.watch(uiLocaleProvider(technicianUiMessageClient));
+    final localeCode = ref.watch(technicianBundledLocaleProvider);
     final online = ref.watch(connectivityProvider).value ?? true;
-    final languageLabel = locale.languageCode == 'ar' ? 'English' : 'العربية';
+    final nextCode = localeCode == 'ar' ? 'en' : 'ar';
+    final languageLabel = bundledLanguages
+        .where((language) => language.code == nextCode)
+        .first
+        .nativeName;
 
     final errorText = switch (_errorKey) {
       'invalidCredentials' => t(TechnicianKeys.invalidCredentials),
@@ -177,7 +186,7 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
       errorText: errorText,
       offline: !online,
       languageLabel: languageLabel,
-      onToggleLanguage: () => _toggleLanguage(locale),
+      onToggleLanguage: () => _toggleLanguage(localeCode),
       forgotLabel: t(TechnicianKeys.forgotPassword),
       onForgot: _showForgotPassword,
     );

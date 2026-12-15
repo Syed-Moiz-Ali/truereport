@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -81,44 +82,9 @@ class _GatedAuth extends AuthController {
   Future<Session?> build() => gate.future;
 }
 
-/// Fake language controller over the served manifest shape: records
-/// every selection (the persistence seam) and flips activeLanguage.
-class _FakeLanguageController extends UiMessageController {
-  _FakeLanguageController(
-    super.client, {
-    this._initial = 'en',
-    List<UiMessageLanguage>? languages,
-  }) : _languages = languages ?? _defaultLanguages;
-
-  final String _initial;
-  final List<UiMessageLanguage> _languages;
-  final List<String> selected = <String>[];
-
-  static const List<UiMessageLanguage> _defaultLanguages = <UiMessageLanguage>[
-    UiMessageLanguage(code: 'en', direction: 'ltr', nativeName: 'English'),
-    UiMessageLanguage(code: 'ar', direction: 'rtl', nativeName: 'العربية'),
-    UiMessageLanguage(code: 'es', direction: 'ltr', nativeName: 'Español'),
-    UiMessageLanguage(code: 'fr', direction: 'ltr', nativeName: 'Français'),
-  ];
-
-  @override
-  UiMessageState build() => UiMessageState(
-    manifest: UiMessageManifest(
-      defaultLanguage: 'en',
-      namespaceVersions: const <String, int>{},
-      languages: _languages,
-    ),
-    activeLanguage: _initial,
-    ready: true,
-  );
-
-  @override
-  Future<bool> useLanguage(String code) async {
-    selected.add(code);
-    state = state.copyWith(activeLanguage: code, revision: state.revision + 1);
-    return true;
-  }
-}
+/// L2-03: the language harness seeds the real bundled controller with
+/// [initialLanguage] (the same seeding `main()` + `technicianAppScope`
+/// do in production), so sheet switches exercise real persistence.
 
 const Map<String, String> _bundle = <String, String>{
   'technicianProfileTitle': 'Profile',
@@ -157,7 +123,6 @@ Future<void> _pumpProfile(
   int unreadCount = 0,
   double scale = 1,
   String initialLanguage = 'en',
-  _FakeLanguageController? languageController,
   List<String>? navigated,
   bool localized = false,
   bool settle = true,
@@ -167,12 +132,6 @@ Future<void> _pumpProfile(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final controller =
-      languageController ??
-      _FakeLanguageController(
-        technicianUiMessageClient,
-        initial: initialLanguage,
-      );
   final router = GoRouter(
     initialLocation: '/profile',
     routes: [
@@ -202,7 +161,9 @@ Future<void> _pumpProfile(
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       locale: localized
-          ? ref.watch(uiLocaleProvider(technicianUiMessageClient))
+          ? bundledLocaleForCode(
+              ref.watch(bundledLocaleProvider(technicianUiMessageClient)),
+            )
           : const Locale('en'),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
@@ -238,8 +199,12 @@ Future<void> _pumpProfile(
         technicianUnreadNotificationsCountProvider.overrideWithValue(
           unreadCount,
         ),
-        languageSelectionProvider(technicianUiMessageClient)
-            .overrideWith(() => controller),
+        bundledLocaleProvider(technicianUiMessageClient).overrideWith(
+          () => BundledLocaleController(
+            technicianUiMessageClient,
+            initialCode: initialLanguage,
+          ),
+        ),
       ],
       child: Consumer(builder: (context, ref, _) => app(ref)),
     ),
@@ -346,13 +311,8 @@ void main() {
   testWidgets('language sheet applies, persists, flips direction', (
     tester,
   ) async {
-    final controller = _FakeLanguageController(technicianUiMessageClient);
-    await _pumpProfile(
-      tester,
-      auth: _SignedIn.new,
-      languageController: controller,
-      localized: true,
-    );
+    SharedPreferences.setMockInitialValues(const <String, Object>{});
+    await _pumpProfile(tester, auth: _SignedIn.new, localized: true);
 
     final profileContext = tester.element(
       find.byKey(const Key('profile-pass-card')),
@@ -367,7 +327,14 @@ void main() {
     await tester.tap(find.byKey(const Key('profile-language-ar')));
     await tester.pumpAndSettle();
 
-    expect(controller.selected, ['ar']);
+    // The bundled selection flipped and persisted under the bundled key.
+    final container = ProviderScope.containerOf(profileContext);
+    expect(
+      container.read(bundledLocaleProvider(technicianUiMessageClient)),
+      'ar',
+    );
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('bundled_ui_language_technician'), 'ar');
     // Sheet closed after applying, with a toast naming the language.
     expect(find.byKey(const Key('profile-language-ar')), findsNothing);
     expect(
@@ -384,20 +351,23 @@ void main() {
     expect(Directionality.of(afterContext), TextDirection.rtl);
   });
 
-  testWidgets('single served language hides the language row', (tester) async {
-    final controller = _FakeLanguageController(
-      technicianUiMessageClient,
-      languages: const [
-        UiMessageLanguage(code: 'en', direction: 'ltr', nativeName: 'English'),
-      ],
-    );
-    await _pumpProfile(
-      tester,
-      auth: _SignedIn.new,
-      languageController: controller,
-      localized: true,
-    );
-    expect(find.byKey(const Key('profile-language-row')), findsNothing);
+  testWidgets('bundled list is always offered (four languages)', (
+    tester,
+  ) async {
+    // L2-03: there is no manifest to serve a single language any more — the
+    // bundled constant (en/ar/es/fr) is the list, so the row always shows.
+    await _pumpProfile(tester, auth: _SignedIn.new, localized: true);
+    expect(find.byKey(const Key('profile-language-row')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('profile-language-row')));
+    await tester.pumpAndSettle();
+    for (final code in bundledSupportedLanguageCodes) {
+      expect(
+        find.byKey(Key('profile-language-$code')),
+        findsOneWidget,
+        reason: code,
+      );
+    }
   });
 
   testWidgets('sign-out cancel keeps session, confirm signs out', (

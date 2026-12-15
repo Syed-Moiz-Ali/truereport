@@ -1,8 +1,8 @@
-import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/api_language_sync.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -15,17 +15,15 @@ class TechnicianApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Keeps Accept-Language / X-Client on the shared API client in sync with
-    // the language the technician picked (see api_language_sync.dart).
+    // the bundled language the technician picked (see api_language_sync.dart).
     ref.watch(apiLanguageSyncProvider);
-    final locale = ref.watch(uiLocaleProvider(technicianUiMessageClient));
-    final supportedLocales = ref.watch(
-      supportedLocalesProvider(technicianUiMessageClient),
+    final locale = bundledLocaleForCode(
+      ref.watch(technicianBundledLocaleProvider),
     );
-    final messages = ref.watch(
-      uiMessageMessagesProvider(technicianUiMessageClient),
-    );
-    final strings = UiStrings.fromMessages(messages);
+    final strings = ref.watch(uiStringsProvider);
     final router = ref.watch(technicianRouterProvider);
+    // No UiMessageBootstrap gate (L2-03): strings are bundled ARB, resolved
+    // synchronously, so first launch paints sign-in with no network at all.
     return UiStringsScope(
       strings: strings,
       child: MaterialApp.router(
@@ -35,29 +33,19 @@ class TechnicianApp extends ConsumerWidget {
         theme: buildTorqueTheme(AppTheme.build()),
         themeMode: ThemeMode.light,
         locale: locale,
-        supportedLocales: supportedLocales,
+        supportedLocales: bundledSupportedLocales,
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          CommonLocalizations.delegate,
+          TechnicianLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        builder: (context, child) => UiDirectionality(
-          client: technicianUiMessageClient,
-          child: UiMessageBootstrap(
-            client: technicianUiMessageClient,
-            loadingBuilder: (context) => const Center(
-              child: Padding(
-                padding: EdgeInsetsDirectional.all(24),
-                child: LoadingSkeleton(lines: 8),
-              ),
-            ),
-            onAuthFailure: () {
-              final auth = ref.read(authControllerProvider);
-              if (auth.isLoading || auth.value == null) return;
-              ref.read(authControllerProvider.notifier).signOut();
-            },
-            child: child ?? const SizedBox.shrink(),
-          ),
+        builder: (context, child) => Directionality(
+          textDirection: bundledIsRtlLocale(locale)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
         ),
         routerConfig: router,
       ),

@@ -113,6 +113,10 @@ abstract class TechnicianApi {
   });
 
   Future<Map<String, dynamic>> markNotificationRead(String id);
+
+  /// Best-effort UI language preference sync (L2-03): PUTs the existing
+  /// `/i18n/me` endpoint; callers ignore failures (local switch stands).
+  Future<void> setMeLanguage(String code);
 }
 
 class HttpTechnicianApi implements TechnicianApi {
@@ -408,11 +412,7 @@ class HttpTechnicianApi implements TechnicianApi {
   }) async {
     final data = await _api.getDynamic(
       '/api/v1/technician/notifications/paged',
-      query: {
-        'unreadOnly': unreadOnly,
-        'page': page,
-        'size': size,
-      },
+      query: {'unreadOnly': unreadOnly, 'page': page, 'size': size},
     );
     if (data is! Map) {
       throw const FormatException('Expected notification page');
@@ -430,6 +430,11 @@ class HttpTechnicianApi implements TechnicianApi {
       return Map<String, dynamic>.from(data);
     }
     return const <String, dynamic>{};
+  }
+
+  @override
+  Future<void> setMeLanguage(String code) async {
+    await _api.putDynamic(_endpoints.i18nMe, body: {'language': code});
   }
 
   Map<String, String>? _idempotencyHeaders(String? idempotencyKey) {

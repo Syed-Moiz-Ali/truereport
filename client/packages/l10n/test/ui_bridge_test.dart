@@ -38,6 +38,20 @@ UiStrings _workshopStringsFor(Locale locale) {
   );
 }
 
+/// L2-03: technician section — common + technician, same composed shape.
+UiStrings _technicianStringsFor(Locale locale) {
+  final common = lookupCommonLocalizations(locale);
+  final technician = lookupTechnicianLocalizations(locale);
+  final englishCommon = lookupCommonLocalizations(const Locale('en'));
+  final englishTechnician = lookupTechnicianLocalizations(const Locale('en'));
+  return technicianBundledUiStrings(
+    common,
+    technician,
+    englishCommon: englishCommon,
+    englishTechnician: englishTechnician,
+  );
+}
+
 void main() {
   test('en resolves common + platform keys and String args', () {
     final strings = _stringsFor(const Locale('en'));
@@ -284,4 +298,178 @@ void main() {
       '7 events',
     );
   });
+
+  // --- L2-03: technician section ---
+
+  test('technician en resolves technician + common keys', () {
+    final strings = _technicianStringsFor(const Locale('en'));
+    expect(strings(CommonKeys.buttonBack), 'Back');
+    expect(strings(CommonKeys.authForgotPasswordTitle), 'Reset your password');
+    expect(
+      strings(TechnicianKeys.appTitleTechnician),
+      lookupTechnicianLocalizations(const Locale('en')).appTitleTechnician,
+    );
+    expect(
+      strings(TechnicianKeys.technicianBayTitle),
+      lookupTechnicianLocalizations(const Locale('en')).technicianBayTitle,
+    );
+    expect(strings(TechnicianKeys.technicianBayTitle), isNotEmpty);
+  });
+
+  test('technician ar/es/fr resolve through generated getters', () {
+    for (final code in <String>['ar', 'es', 'fr']) {
+      final locale = Locale(code);
+      final strings = _technicianStringsFor(locale);
+      final technician = lookupTechnicianLocalizations(locale);
+      expect(
+        strings(TechnicianKeys.technicianBayTitle),
+        technician.technicianBayTitle,
+        reason: code,
+      );
+      expect(
+        strings(TechnicianKeys.technicianSignInHeadline),
+        technician.technicianSignInHeadline,
+        reason: code,
+      );
+      expect(strings(CommonKeys.buttonBack), isNotEmpty, reason: code);
+      expect(
+        strings(TechnicianKeys.technicianBayTitle),
+        isNotEmpty,
+        reason: code,
+      );
+    }
+  });
+
+  test('technicianScoreHint missing in ar falls back to English', () {
+    // technicianScoreHint has no ar translation (waived missing-in-locale,
+    // arb/l10n-waivers.json); the ar generated class carries the English
+    // template and the bridge English fallback agrees — never blank.
+    final strings = _technicianStringsFor(const Locale('ar'));
+    final english = lookupTechnicianLocalizations(const Locale('en'))
+        .technicianScoreHint('5', '10');
+    expect(english, contains('5'));
+    expect(english, contains('10'));
+    expect(
+      strings(TechnicianKeys.technicianScoreHint, <String, Object?>{
+        'min': '5',
+        'max': '10',
+      }),
+      english,
+    );
+    expect(
+      strings(TechnicianKeys.technicianScoreHint, <String, Object?>{
+        'min': '5',
+        'max': '10',
+      }),
+      isNotEmpty,
+    );
+  });
+
+  test('technicianDetectedCount waived ar key falls back to English', () {
+    // technicianDetectedCount ar was ICU-invalid and omitted in the L1-01
+    // conversion (waived icu-validity-fix); English plural applies.
+    final strings = _technicianStringsFor(const Locale('ar'));
+    final english = lookupTechnicianLocalizations(const Locale('en'));
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
+        'count': 3,
+      }),
+      english.technicianDetectedCount(3),
+    );
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
+        'count': 1,
+      }),
+      english.technicianDetectedCount(1),
+    );
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
+        'count': 3,
+      }),
+      isNotEmpty,
+    );
+  });
+
+  test('technician num params convert int/double/String; unparsable -> 0', () {
+    final strings = _technicianStringsFor(const Locale('en'));
+    final english = lookupTechnicianLocalizations(const Locale('en'));
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
+        'count': 5,
+      }),
+      english.technicianDetectedCount(5),
+    );
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
+        'count': '7',
+      }),
+      english.technicianDetectedCount(7),
+    );
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
+        'count': 'abc',
+      }),
+      english.technicianDetectedCount(0),
+    );
+    expect(
+      strings(TechnicianKeys.technicianDetectedCount),
+      english.technicianDetectedCount(0),
+    );
+  });
+
+  test('technician notification.* flat keys resolve via the flat path', () {
+    // Server inbox items carry dynamic types (JOB_ASSIGNED, ...); the
+    // technician inbox resolves them through UiStrings.raw('notification.x')
+    // (inbox_format.dart). Those flat keys are parameterless technician
+    // catalog entries, so the merged bridge serves them in every locale.
+    final english = _technicianStringsFor(const Locale('en'));
+    expect(
+      english.raw('notification.JOB_ASSIGNED'),
+      lookupTechnicianLocalizations(const Locale('en')).notificationJOBASSIGNED,
+    );
+    expect(english.raw('notification.JOB_ASSIGNED'), 'Inspection assigned');
+    expect(
+      english.resolveFlatKey('notification.JOB_ASSIGNED'),
+      'Inspection assigned',
+    );
+    expect(
+      english.resolveQualifiedKey('technician.notification.JOB_ASSIGNED'),
+      'Inspection assigned',
+    );
+    for (final code in <String>['ar', 'es', 'fr']) {
+      final strings = _technicianStringsFor(Locale(code));
+      expect(
+        strings.raw('notification.JOB_ASSIGNED'),
+        lookupTechnicianLocalizations(Locale(code)).notificationJOBASSIGNED,
+        reason: code,
+      );
+      expect(
+        strings.raw('notification.JOB_ASSIGNED'),
+        isNotEmpty,
+        reason: code,
+      );
+    }
+    // Parameterized keys have no no-arg resolution (same documented
+    // divergence as platform/workshop).
+    expect(english.resolveFlatKey('technicianDetectedCount'), isNull);
+    expect(english.resolveFlatKey('technicianScoreHint'), isNull);
+  });
+
+  test(
+    'platform + workshop sections unchanged by the technician extension',
+    () {
+      // The L2-01/L2-02 bridges must keep resolving exactly as before.
+      final platform = _stringsFor(const Locale('en'));
+      expect(platform(PlatformAdminKeys.headerTitle), 'Platform Admin');
+      expect(platform(CommonKeys.buttonBack), 'Back');
+      final workshop = _workshopStringsFor(const Locale('en'));
+      expect(workshop(CommonKeys.buttonBack), 'Back');
+      expect(
+        workshop(WorkshopAdminKeys.dashJobsCount, <String, Object?>{
+          'count': 5,
+        }),
+        '5 jobs',
+      );
+    },
+  );
 }
