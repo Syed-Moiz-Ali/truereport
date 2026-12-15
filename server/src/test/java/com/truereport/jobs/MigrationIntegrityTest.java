@@ -1,21 +1,45 @@
 package com.truereport.jobs;
 
+import com.truereport.support.HermeticMysql;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationVersion;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import java.sql.*;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Real MySQL isolated-schema checks; never cleans or migrates the application's schema. */
-@EnabledIfEnvironmentVariable(named = "MIGRATION_TEST_PASSWORD", matches = ".+")
+/**
+ * Real MySQL isolated-schema checks; never cleans or migrates the application's schema.
+ * M0-09: runs against the hermetic Testcontainers MySQL when Docker is
+ * available (CI), or the legacy MIGRATION_TEST_* env connection when set;
+ * otherwise the test aborts (skipped) — it must never silently pass.
+ * Covers BOTH flyway locations (db/migration + db/migration-mysql).
+ */
 class MigrationIntegrityTest {
-    private final String server =
-            System.getenv()
-                    .getOrDefault("MIGRATION_TEST_SERVER_URL", "jdbc:mysql://localhost:3306/");
-    private final String user = System.getenv().getOrDefault("MIGRATION_TEST_USER", "root");
-    private final String password = System.getenv("MIGRATION_TEST_PASSWORD");
+    private String server;
+    private String user;
+    private String password;
+
+    @BeforeEach
+    void resolveConnection() {
+        var container = HermeticMysql.container();
+        if (container.isPresent()) {
+            server = HermeticMysql.rootJdbcUrl(container.get());
+            user = container.get().getUsername();
+            password = container.get().getPassword();
+            return;
+        }
+        String envPassword = System.getenv("MIGRATION_TEST_PASSWORD");
+        Assumptions.assumeTrue(envPassword != null && !envPassword.isBlank(),
+                "MigrationIntegrityTest disabled: no Docker (hermetic container) "
+                        + "and no MIGRATION_TEST_PASSWORD env");
+        server = System.getenv()
+                .getOrDefault("MIGRATION_TEST_SERVER_URL", "jdbc:mysql://localhost:3306/");
+        user = System.getenv().getOrDefault("MIGRATION_TEST_USER", "root");
+        password = envPassword;
+    }
 
     interface Check {
         void run(String url) throws Exception;
@@ -51,7 +75,7 @@ class MigrationIntegrityTest {
         var config =
                 Flyway.configure()
                         .dataSource(url, user, password)
-                        .locations("classpath:db/migration");
+                        .locations("classpath:db/migration", "classpath:db/migration-mysql");
         if (target != null) config.target(MigrationVersion.fromVersion(target));
         return config.load();
     }

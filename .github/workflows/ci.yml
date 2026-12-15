@@ -85,23 +85,11 @@ jobs:
   java:
     name: Java build
     runs-on: ubuntu-latest
-    # Integration tests boot the full context against MySQL at
-    # localhost:3306 — mirror local dev.
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_DATABASE: truereport
-          MYSQL_USER: truereport
-          # Ephemeral per-run credentials generated from the run id —
-          # no credential literal exists anywhere in the repo.
-          MYSQL_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
-          MYSQL_ROOT_PASSWORD: ci-root-${{ github.run_id }}-${{ github.run_attempt }}
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -pci-root-${{ github.run_id }}-${{ github.run_attempt }}"
-          --health-interval=5s --health-timeout=5s --health-retries=20
+    # M0-09 hermetic: Testcontainers MySQL 8.4 started by the test JVM
+    # (HermeticMysqlListener via META-INF/services), seeded by two
+    # in-JVM dev-profile boots — no service container, no boot-to-seed
+    # step. GitHub runners provide Docker. Verify includes package +
+    # the JaCoCo check bound to the test phase.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -109,66 +97,6 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      # Flyway V6 creates triggers/functions; with binlog enabled
-      # (mysql:8.4 default) a non-SUPER user fails with error 1419.
-      # Local dev instances usually have binlog off. Grant SUPER and
-      # trust function creators via the service container's socket.
-      - name: Grant SUPER + binlog trust to test user
-        run: |
-          cid=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -n1)
-          echo "mysql service container: $cid"
-          docker exec "$cid" mysql -uroot -p"ci-root-${{ github.run_id }}-${{ github.run_attempt }}" -e "SET GLOBAL log_bin_trust_function_creators=1; GRANT SUPER ON *.* TO 'truereport'@'%'; FLUSH PRIVILEGES;"
-      - name: Maven package
-        working-directory: server
-        run: mvn -B -DskipTests package
-      # Integration tests assume the dev-seeded state local runs have:
-      # the dev-profile ApplicationRunners (DevDataInitializer,
-      # DemoDataSeeder) only execute under a real SpringApplication
-      # boot, never under @SpringBootTest. Boot twice (runner order
-      # is not guaranteed on a fresh DB), then kill and test.
-      - name: Boot app to seed dev data
-        working-directory: server
-        env:
-          SPRING_PROFILES_ACTIVE: dev
-          DB_URL: jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
-          DB_USER: truereport
-          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
-          PUBLIC_BASE_URL: http://localhost:8090
-        run: |
-          # Ephemeral per-run secrets (never committed literals);
-          # DEV_SEED_PASSWORD is required or DevDataInitializer
-          # creates no development users.
-          export JWT_SECRET="$(openssl rand -base64 32)"
-          export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
-          # Seeded users must match the password the technician
-          # integration tests log in with (single source of truth:
-          # the test constants themselves).
-          export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
-          boot_once() {
-            nohup java -jar target/truereport-server-*.jar > app-boot.log 2>&1 &
-            pid=$!
-            for i in $(seq 1 90); do
-              if grep -q "Started TrueReportApplication" app-boot.log; then
-                sleep 5
-                kill $pid 2>/dev/null || true
-                wait $pid 2>/dev/null || true
-                return 0
-              fi
-              if ! kill -0 $pid 2>/dev/null; then
-                echo "app exited early:"
-                tail -80 app-boot.log
-                return 1
-              fi
-              sleep 2
-            done
-            echo "app did not start in time:"
-            tail -80 app-boot.log
-            kill $pid 2>/dev/null || true
-            return 1
-          }
-          boot_once || exit 1
-          boot_once || exit 1
-          echo "dev data seeded"
       # Evidence tests shell out to ffmpeg (present on dev machines,
       # not guaranteed on the runner image).
       # The runner image ships third-party apt sources (packages.microsoft.com)
@@ -182,17 +110,13 @@ jobs:
             sudo apt-get update -qq || echo "apt-get update had errors; continuing (third-party sources)"
             sudo apt-get install -y -qq ffmpeg
           fi
-      - name: Maven test
+      - name: Maven verify (tests + JaCoCo check + package)
         working-directory: server
-        env:
-          # Ephemeral per-run service credential (matches the mysql
-          # service container above; generated from the run id).
-          DB_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           export JWT_SECRET="$(openssl rand -base64 48)"
           export APP_ENCRYPTION_KEY="$(openssl rand -base64 32)"
           export DEV_SEED_PASSWORD="$(grep -ho 'Truereport#[A-Za-z0-9]*' src/test/java/com/truereport/support/TestCredentials.java | head -n1)"
-          mvn -B test
+          mvn -B verify
       - name: JaCoCo summary (FULLTEST F1.3)
         if: always()
         run: python3 tools/ci/jacoco_summary.py server/target/site/jacoco/jacoco.xml
