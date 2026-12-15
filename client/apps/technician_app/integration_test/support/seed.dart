@@ -158,32 +158,35 @@ Future<SeededEdges> seedEdges() async {
   );
   final workshopId = (workshop as Map<String, dynamic>)['id'] as String;
 
-  var tenantNote = '';
-  for (final (email, role) in <(String, String)>[
-    (adminEmail, 'WORKSHOP_ADMIN'),
-    (ftTechnicianEmail, 'TECHNICIAN'),
-  ]) {
-    try {
-      await api.json(
-        'POST',
-        '/platform/users',
-        token: platformToken,
-        idempotencyKey: _key('user'),
-        body: {
-          'email': email,
-          'displayName': '$run ${role == 'TECHNICIAN' ? 'Tech' : 'Admin'}',
-          'temporaryPassword': e2ePassword,
-          'role': role,
-          'workshopId': workshopId,
-        },
-      );
-    } on StateError catch (error) {
-      // The dev platform account may lack user management on this DB; the
-      // suites that only need the job keep running and the docs record it.
-      tenantNote = error.message;
-      break;
-    }
-  }
+  // The platform API deliberately creates Workshop Admins only; a
+  // technician is created by their workshop admin (403 ROLE_NOT_PERMITTED
+  // otherwise, verified 2026-12-15).
+  await api.json(
+    'POST',
+    '/platform/users',
+    token: platformToken,
+    idempotencyKey: _key('user'),
+    body: {
+      'email': adminEmail,
+      'displayName': '$run Admin',
+      'temporaryPassword': e2ePassword,
+      'role': 'WORKSHOP_ADMIN',
+      'workshopId': workshopId,
+    },
+  );
+  final ftAdminToken = await api.login(adminEmail, e2ePassword);
+  await api.json(
+    'POST',
+    '/workshop/technicians',
+    token: ftAdminToken,
+    idempotencyKey: _key('tech'),
+    body: {
+      'email': ftTechnicianEmail,
+      'displayName': '$run Tech',
+      'initialPassword': e2ePassword,
+    },
+  );
+  const tenantNote = '';
 
   // The FT- job lives in the demo workshop: a new workshop has no template.
   final workshopToken = await api.login(workshopEmail, e2ePassword);

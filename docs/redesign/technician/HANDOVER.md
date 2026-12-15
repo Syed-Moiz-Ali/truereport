@@ -155,6 +155,16 @@ workflow (`Regenerate goldens` job, `workflow_dispatch` in
 never commits), never locally on another OS, and never accept a diff you
 did not inspect.
 
+## 5b. Integration (E2E) seam
+
+`integration_test/technician_edges_test.dart` drives the real app against
+the local API (runner: `tools/e2e/run_integration.ps1 -App technician`).
+On web the photo picker is a native file dialog that no test can drive, so
+the app has one compile-time seam: `--dart-define=E2E_FAKE_PICKER=true`
+makes `EvidenceCaptureService` return an in-memory 640x480 JPEG instead.
+It is a `bool.fromEnvironment` constant, off by default - the production
+capture path is unchanged.
+
 ## 6. Known gaps (deliberate, tracked)
 
 - **No vehicle photo field is served for list tiles.** Bay/job

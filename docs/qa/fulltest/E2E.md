@@ -181,10 +181,19 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 Executed 2026-12-15 against the local backend (Chrome 158 + matching
 chromedriver): `technician_edges_test.dart` passes - real UI sign-in, bay
-loads, job board opens, item sheet opens, a served result is selected, and
-the evidence gate keeps the save primary disabled (asserted). This replaces
-the "typed input never reaches the canvas" failure: typing works inside the
-app.
+loads, job board opens, item sheet opens, a served result is selected, a
+photo is captured through the E2E picker seam
+(`--dart-define=E2E_FAKE_PICKER=true`, deterministic in-memory JPEG, off by
+default), uploads to the server, and the summary sign-off gate is asserted
+(disabled with its blocker reason, because the template also requires a
+video). This replaces the "typed input never reaches the canvas" failure:
+typing works inside the app.
+
+The seed also creates the FT- tenant through the API: the FT- workshop plus
+its admin (platform API), then the FT technician (workshop API - the
+platform API deliberately refuses technician creation, 403
+`ROLE_NOT_PERMITTED`, verified). The FT admin signs in with the temporary
+password; a first-login password change is not required on this deployment.
 
 ### Per-edge table (22 edges)
 
@@ -201,7 +210,7 @@ FULLFLOW.1 proof in `EDGES.md` stands but was not re-executed.
 | E5 | manual | NOT EXECUTED - platform publish/maker-checker leg | API proof: `EDGES.md` E5 |
 | E6 | manual | NOT EXECUTED - template snapshot freeze | API proof: `EDGES.md` E6 |
 | E7 | manual | NOT EXECUTED - option values snapshot | API proof: `EDGES.md` E7 |
-| E8 | manual | NOT EXECUTED - evidence-rule matrix (the suite only hits the required-evidence gate) | API proof: `EDGES.md` E8 |
+| E8 | integration + manual | HALF - the in-app suite captures one photo through the seam, uploads it, and asserts the remaining video rule keeps the item gated (matches D-FF-03's server-side ≥1 video); the full rule matrix stays API-proven | `technician_edges_test.dart`; `EDGES.md` E8 |
 | E9 | manual | NOT EXECUTED - measurement bands | API proof: `EDGES.md` E9 |
 | E10 | manual | NOT EXECUTED - document types | API proof: `EDGES.md` E10 |
 | E11 | manual | NOT EXECUTED - catalog language add/retire | API proof: `EDGES.md` E11 |
@@ -219,8 +228,8 @@ FULLFLOW.1 proof in `EDGES.md` stands but was not re-executed.
 
 **Executed: 1 of 22** (strict producer + consumer; the Playwright
 boot/session check, unchanged).
-**At least one half executed in a UI harness: 6 of 22** (E1-E3, E14, E17,
-E22). The rest keep their API-level proof in `EDGES.md` with the reason
+**At least one half executed in a UI harness: 7 of 22** (E1-E3, E8, E14,
+E17, E22). The rest keep their API-level proof in `EDGES.md` with the reason
 above; none is a bare skip.
 
 ### Remaining S7 work (not done, precise reasons)

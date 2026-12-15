@@ -38,7 +38,8 @@ $driver = if ($ChromeDriver) {
 } elseif ($env:CHROMEDRIVER) {
     $env:CHROMEDRIVER
 } else {
-    (Get-Command chromedriver -ErrorAction SilentlyContinue)?.Source
+    $onPath = Get-Command chromedriver -ErrorAction SilentlyContinue
+    if ($onPath) { $onPath.Source }
 }
 if (-not $driver -or -not (Test-Path $driver)) {
     throw 'chromedriver not found: pass -ChromeDriver, set CHROMEDRIVER, or put it on PATH.'
@@ -88,7 +89,8 @@ try {
                 -d web-server `
                 --web-port=$port `
                 --dart-define=API_BASE_URL=$ApiBaseUrl `
-                --dart-define=E2E_PASSWORD=$password
+                --dart-define=E2E_PASSWORD=$password `
+                --dart-define=E2E_FAKE_PICKER=true
             if ($LASTEXITCODE -ne 0) { $failed += "$name/$suiteName" }
         } finally {
             Pop-Location

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
@@ -52,21 +53,47 @@ class CapturedEvidence {
   final String? posterBase64;
 }
 
+/// E2E only: replaces the OS file picker with a deterministic in-memory
+/// JPEG so integration tests can drive the evidence flow on web.
+///
+/// Off by default (`--dart-define=E2E_FAKE_PICKER=true` turns it on), so the
+/// production capture path is unchanged.
+const bool defaultE2eFakePicker = bool.fromEnvironment('E2E_FAKE_PICKER');
+
+/// 640x480 JPEG - the minimum the evidence rules accept - generated in memory
+/// instead of opening a native picker.
+///
+/// [variant] changes one pixel so successive captures of the same item have
+/// distinct hashes (the duplicate guard) while a given variant stays
+/// byte-identical across runs.
+Uint8List fakePickerPhotoBytes({int variant = 0}) {
+  final image = img.Image(width: 640, height: 480);
+  img.fill(image, color: img.ColorRgb8(96, 128, 96));
+  image.setPixelRgb(0, 0, variant % 256, (variant ~/ 256) % 256, 128);
+  return img.encodeJpg(image, quality: 70);
+}
+
 class EvidenceCaptureService {
   EvidenceCaptureService({
     ImagePicker? picker,
     VideoDurationProbe? durationProbe,
     ImageSizeDecoder? imageSizeDecoder,
     VideoCompressor? videoCompressor,
+    bool? e2eFakePicker,
   }) : _picker = picker ?? ImagePicker(),
        _durationProbe = durationProbe ?? probeVideoDuration,
        _imageSizeDecoder = imageSizeDecoder ?? decodeImageSize,
-       _videoCompressor = videoCompressor ?? compressVideoForUpload;
+       _videoCompressor = videoCompressor ?? compressVideoForUpload,
+       _e2eFakePicker = e2eFakePicker ?? defaultE2eFakePicker;
 
   final ImagePicker _picker;
   final VideoDurationProbe _durationProbe;
   final ImageSizeDecoder _imageSizeDecoder;
   final VideoCompressor _videoCompressor;
+  final bool _e2eFakePicker;
+
+  /// Per-instance capture sequence for the E2E seam (deterministic per run).
+  int _fakePickerSerial = 0;
 
   ImageSource _imageSource(EvidenceSource source) =>
       source == EvidenceSource.camera
@@ -88,6 +115,9 @@ class EvidenceCaptureService {
   Future<CapturedEvidence?> capturePhoto({
     EvidenceSource source = EvidenceSource.camera,
   }) async {
+    if (_e2eFakePicker) {
+      return _fakePhotoEvidence(source);
+    }
     final file = await _picker.pickImage(
       source: _imageSource(source),
       imageQuality: 88,
@@ -106,6 +136,9 @@ class EvidenceCaptureService {
   Future<CapturedEvidence?> captureVehiclePhoto({
     required EvidenceSource source,
   }) async {
+    if (_e2eFakePicker) {
+      return _fakePhotoEvidence(source, vehicleCover: true);
+    }
     final file = await _picker.pickImage(
       source: _imageSource(source),
       imageQuality: 88,
@@ -147,9 +180,8 @@ class EvidenceCaptureService {
     }
     Duration? duration;
     try {
-      duration = await _durationProbe(
-        file.path,
-      ).timeout(const Duration(seconds: 8));
+      duration = await _durationProbe(file.path)
+          .timeout(const Duration(seconds: 8));
     } on TimeoutException {
       duration = null;
     }
@@ -205,6 +237,38 @@ class EvidenceCaptureService {
       height: size?.height,
     );
     _ensureValid(captured);
+    return captured;
+  }
+
+  /// Deterministic in-memory stand-in for a picked photo (E2E seam only).
+  CapturedEvidence _fakePhotoEvidence(
+    EvidenceSource source, {
+    bool vehicleCover = false,
+  }) {
+    final captured = CapturedEvidence(
+      type: 'PHOTO',
+      bytes: fakePickerPhotoBytes(variant: _fakePickerSerial++),
+      mime: 'image/jpeg',
+      capturedAt: DateTime.now().toUtc().toIso8601String(),
+      captureSource: source.wire,
+      width: 640,
+      height: 480,
+    );
+    if (vehicleCover) {
+      final failure = validateVehiclePhotoMetadata(
+        mime: captured.mime,
+        bytes: captured.bytes.length,
+        sha256: sha256Hex(captured.bytes),
+        captureSource: captured.captureSource,
+        width: captured.width,
+        height: captured.height,
+      );
+      if (failure != null) {
+        throw EvidenceCaptureException(failure);
+      }
+    } else {
+      _ensureValid(captured);
+    }
     return captured;
   }
 
