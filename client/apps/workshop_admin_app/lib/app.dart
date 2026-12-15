@@ -1,12 +1,11 @@
-import 'package:auth/auth.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/api_language_sync.dart';
 import 'package:workshop_admin_app/src/ui/ws_theme.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 
 class AdminApp extends ConsumerWidget {
@@ -17,14 +16,13 @@ class AdminApp extends ConsumerWidget {
     // Keeps Accept-Language / X-Client on the shared API client in sync with
     // the active locale (see api_language_sync.dart).
     ref.watch(apiLanguageSyncProvider);
-    final locale = ref.watch(uiLocaleProvider(adminUiMessageClient));
-    final supportedLocales = ref.watch(
-      supportedLocalesProvider(adminUiMessageClient),
+    final locale = bundledLocaleForCode(
+      ref.watch(workshopBundledLocaleProvider),
     );
-    final messages = ref.watch(uiMessageMessagesProvider(adminUiMessageClient));
+    final strings = ref.watch(uiStringsProvider);
     final router = ref.watch(adminRouterProvider);
     return UiStringsScope(
-      strings: UiStrings.fromMessages(messages),
+      strings: strings,
       child: MaterialApp.router(
         onGenerateTitle: (context) =>
             UiStrings.of(context)(WorkshopAdminKeys.appTitleAdmin),
@@ -32,32 +30,19 @@ class AdminApp extends ConsumerWidget {
         theme: wsTheme(),
         themeMode: ThemeMode.light,
         locale: locale,
-        supportedLocales: supportedLocales,
+        supportedLocales: bundledSupportedLocales,
         localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          CommonLocalizations.delegate,
+          WorkshopAdminLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
           GlobalWidgetsLocalizations.delegate,
         ],
-        builder: (context, child) => UiDirectionality(
-          client: adminUiMessageClient,
-          child: UiMessageBootstrap(
-            client: adminUiMessageClient,
-            loadingBuilder: (context) => Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: const Padding(
-                  padding: EdgeInsetsDirectional.all(24),
-                  child: WorkshopSkeleton(lines: 6, card: true),
-                ),
-              ),
-            ),
-            onAuthFailure: () {
-              final auth = ref.read(authControllerProvider);
-              if (auth.isLoading || auth.value == null) return;
-              ref.read(authControllerProvider.notifier).signOut();
-            },
-            child: child ?? const SizedBox.shrink(),
-          ),
+        builder: (context, child) => Directionality(
+          textDirection: bundledIsRtlLocale(locale)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: child ?? const SizedBox.shrink(),
         ),
         routerConfig: router,
       ),

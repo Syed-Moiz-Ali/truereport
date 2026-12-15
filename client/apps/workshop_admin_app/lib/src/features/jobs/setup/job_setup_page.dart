@@ -59,9 +59,7 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
   void initState() {
     super.initState();
     if (!widget.isEdit) {
-      final active = ref
-          .read(languageSelectionProvider(adminUiMessageClient))
-          .activeLanguage;
+      final active = ref.read(workshopBundledLocaleProvider);
       if (active.isNotEmpty) {
         _form.preferredLanguage = active;
       }
@@ -1670,9 +1668,7 @@ class _LanguageChoiceRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final manifest = ref
-        .watch(languageSelectionProvider(adminUiMessageClient))
-        .manifest;
+    final manifest = bundledUiManifest();
     final options = reportLanguageOptions(
       languages,
       preferred: selected,

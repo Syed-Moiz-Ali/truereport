@@ -1,6 +1,5 @@
 import 'package:auth/auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:l10n/ui_strings.dart';
 
 import 'admin_providers.dart';
 
@@ -15,7 +14,5 @@ import 'admin_providers.dart';
 final apiLanguageSyncProvider = Provider<void>((ref) {
   final api = ref.watch(apiClientProvider);
   api.clientName = 'workshop_admin';
-  api.acceptLanguage = ref
-      .watch(languageSelectionProvider(adminUiMessageClient))
-      .activeLanguage;
+  api.acceptLanguage = ref.watch(workshopBundledLocaleProvider);
 });

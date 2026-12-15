@@ -1,9 +1,7 @@
 import 'package:auth/auth.dart';
-import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/app.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:l10n/ui_strings.dart';
 
@@ -26,30 +24,22 @@ Future<void> main() async {
   await AppEnv.load();
   AppEnv.assertConfiguredForRelease();
   // Material's own copy (date pickers, dialogs) is localized per locale; the
-  // symbols must exist before the app can render a non-English locale.
+  // symbols must exist before the app can render a non-English locale. Date
+  // locales derive from the single bundled constant (en/ar/es/fr — no `de`,
+  // Q110).
   await Future.wait([
-    initializeDateFormatting('en'),
-    initializeDateFormatting('ar'),
-    initializeDateFormatting('es'),
-    initializeDateFormatting('fr'),
-    initializeDateFormatting('de'),
+    for (final code in bundledSupportedLanguageCodes)
+      initializeDateFormatting(code),
   ]);
   configureWebUrlStrategy();
-  final uiMessageStore = await createUiMessageStore();
+  // L2-02: UI strings are bundled ARB — no manifest/bundle fetch at startup.
+  // Seed the persisted language (legacy remote key migrated) for first paint.
+  final initialLocaleCode = await BundledLocaleController.loadPersistedCode(
+    adminUiMessageClient,
+  );
   runApp(
-    ProviderScope(
-      overrides: [
-        // Durable selection + catalogs: a chosen language survives a reload.
-        uiMessageStoreProvider.overrideWithValue(uiMessageStore),
-        // One shared fetcher; the app owns no language implementation.
-        uiMessageFetcherProvider.overrideWith(
-          (ref) => ref.watch(adminUiMessageFetcherProvider),
-        ),
-        // Reference taxonomy uses the same authenticated client.
-        referenceApiProvider.overrideWith(
-          (ref) => ref.watch(apiClientProvider),
-        ),
-      ],
+    workshopAppScope(
+      initialLocaleCode: initialLocaleCode.isEmpty ? 'en' : initialLocaleCode,
       child: const AdminApp(),
     ),
   );

@@ -36,6 +36,12 @@ class TestAuthController extends AuthController {
   }
 }
 
+/// Signed-out auth for sign-in screens (L2-02 bundled boot tests).
+class TestSignedOutController extends AuthController {
+  @override
+  Future<Session?> build() async => null;
+}
+
 class TestLanguageController extends UiMessageController {
   TestLanguageController(this._selection)
     : super(UiMessageClients.workshopAdmin);
@@ -380,6 +386,7 @@ List<Override> workshopOverrides({
   Override? notificationsUnreadOverride,
   Override? deliveryReadinessOverride,
   String activeLanguage = 'en',
+  bool signedOut = false,
 }) {
   final effectiveCounts = counts ?? fixtureCounts;
   final effectivePending = pendingJobs ?? fixturePendingJobs;
@@ -388,7 +395,9 @@ List<Override> workshopOverrides({
   final dispatchKey = cleanJobsKey(page: 0, size: 20, status: '', search: '');
 
   return <Override>[
-    authControllerProvider.overrideWith(() => TestAuthController(session)),
+    authControllerProvider.overrideWith(
+      () => signedOut ? TestSignedOutController() : TestAuthController(session),
+    ),
     statusesProvider('job').overrideWith((ref) async => fixtureJobStatuses),
     countsOverride ??
         cleanJobCountsProvider.overrideWith((ref) async => effectiveCounts),
@@ -413,6 +422,14 @@ List<Override> workshopOverrides({
         deliveryReadinessProvider.overrideWith(
           (ref) async => throw StateError('delivery readiness not configured'),
         ),
+    // L2-02: the bundled locale is seeded from the same activeLanguage the
+    // legacy fake below carries, so existing shots keep their language.
+    bundledLocaleProvider(adminUiMessageClient).overrideWith(
+      () => BundledLocaleController(
+        adminUiMessageClient,
+        initialCode: activeLanguage,
+      ),
+    ),
     languageSelectionProvider(adminUiMessageClient).overrideWith(
       () => TestLanguageController(
         UiMessageState(

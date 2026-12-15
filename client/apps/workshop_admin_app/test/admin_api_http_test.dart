@@ -566,6 +566,13 @@ void main() {
         reason: 'non-map entries filtered out',
       );
 
+      // L2-02: best-effort preference sync PUTs the existing /i18n/me.
+      fake.response = <String, dynamic>{'language': 'es'};
+      await api.setMeLanguage('es');
+      expect(fake.last.method, 'PUT');
+      expect(fake.last.path, contains('/i18n/me'));
+      expect((fake.last.body as Map)['language'], 'es');
+
       fake.response = {'id': 'd9', 'channel': 'EMAIL', 'status': 'QUEUED'};
       final sent = await api.sendDelivery(
         'j1',

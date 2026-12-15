@@ -24,6 +24,20 @@ UiStrings _stringsFor(Locale locale) {
   );
 }
 
+/// L2-02: workshop section — common + workshop_admin, same composed shape.
+UiStrings _workshopStringsFor(Locale locale) {
+  final common = lookupCommonLocalizations(locale);
+  final workshop = lookupWorkshopAdminLocalizations(locale);
+  final englishCommon = lookupCommonLocalizations(const Locale('en'));
+  final englishWorkshop = lookupWorkshopAdminLocalizations(const Locale('en'));
+  return workshopBundledUiStrings(
+    common,
+    workshop,
+    englishCommon: englishCommon,
+    englishWorkshop: englishWorkshop,
+  );
+}
+
 void main() {
   test('en resolves common + platform keys and String args', () {
     final strings = _stringsFor(const Locale('en'));
@@ -120,5 +134,154 @@ void main() {
     final strings = _stringsFor(const Locale('es'));
     // No such key in any catalog: every resolver misses, including English.
     expect(strings(const UiMessageKey.common('no.such.key')), '');
+  });
+
+  // --- L2-02: workshop_admin section ---
+
+  test('workshop en resolves workshop + common keys', () {
+    final strings = _workshopStringsFor(const Locale('en'));
+    expect(strings(WorkshopAdminKeys.appTitleAdmin), isNotEmpty);
+    expect(strings(CommonKeys.buttonBack), 'Back');
+    expect(strings(CommonKeys.authForgotPasswordTitle), 'Reset your password');
+    expect(
+      strings(WorkshopAdminKeys.signInTitle),
+      lookupWorkshopAdminLocalizations(const Locale('en')).signInTitle,
+    );
+  });
+
+  test('workshop SignInKeys flat names resolve via the workshop catalog', () {
+    // packages/auth SignInKeys are UiMessageKey.common('<flat>') by name;
+    // the flat names live in workshop_admin (not common), so only the
+    // merged by-name lookup finds them. (l10n cannot import auth, so the
+    // flat names are spelled out here; workshop app tests pin the real
+    // SignInKeys constants.)
+    final strings = _workshopStringsFor(const Locale('en'));
+    expect(strings(const UiMessageKey.common('appTitle')), 'TrueReport');
+    expect(
+      strings(const UiMessageKey.common('roleWorkshopAdmin')),
+      'Workshop Admin',
+    );
+    expect(strings(const UiMessageKey.common('signOut')), 'Sign out');
+    expect(strings(const UiMessageKey.common('showPassword')), 'Show password');
+    expect(
+      strings.raw('signInExampleProgress', <String, Object?>{
+        'done': '1',
+        'total': '2',
+        'percent': '50',
+      }),
+      isNotEmpty,
+    );
+  });
+
+  test('workshop ar/es/fr resolve through generated getters', () {
+    for (final code in <String>['ar', 'es', 'fr']) {
+      final locale = Locale(code);
+      final strings = _workshopStringsFor(locale);
+      final workshop = lookupWorkshopAdminLocalizations(locale);
+      expect(
+        strings(WorkshopAdminKeys.signInTitle),
+        workshop.signInTitle,
+        reason: code,
+      );
+      expect(
+        strings(WorkshopAdminKeys.settings),
+        workshop.settings,
+        reason: code,
+      );
+      expect(strings(CommonKeys.buttonBack), isNotEmpty, reason: code);
+      expect(strings(WorkshopAdminKeys.signInTitle), isNotEmpty, reason: code);
+    }
+  });
+
+  test('workshop waived ar key falls back to English, never blank', () {
+    // dashJobsCount ar is omitted from the ARB (waived ICU-invalid value,
+    // arb/l10n-waivers.json); the ar generated class carries the English
+    // plural and the bridge English fallback agrees.
+    final strings = _workshopStringsFor(const Locale('ar'));
+    expect(
+      strings(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': 5}),
+      '5 jobs',
+    );
+    expect(
+      strings(WorkshopAdminKeys.templateItemsCount, <String, Object?>{
+        'count': 1,
+      }),
+      isNotEmpty,
+    );
+  });
+
+  test('workshop num params convert int/double/String; unparsable -> 0', () {
+    // Workshop abstracts type plural counts as `num` (no int-typed
+    // getters exist in any namespace today, so the generator's `_ni`
+    // helper stays unused until one appears; `_n` covers int + double).
+    final strings = _workshopStringsFor(const Locale('en'));
+    // int arg (the templates_tab call site passes an int itemCount).
+    expect(
+      strings(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': 5}),
+      '5 jobs',
+    );
+    expect(
+      strings(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': 1}),
+      '1 job',
+    );
+    // double arg.
+    expect(
+      strings(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': 2.5}),
+      '2.5 jobs',
+    );
+    // Numeric String parses both ways.
+    expect(
+      strings(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': '7'}),
+      '7 jobs',
+    );
+    expect(
+      strings(WorkshopAdminKeys.templateItemsCount, <String, Object?>{
+        'count': '3',
+      }),
+      '3 items',
+    );
+    // Unparsable and missing both degrade to 0 (documented _n contract),
+    // which selects the =0 clause instead of throwing or blanking.
+    expect(
+      strings(WorkshopAdminKeys.templateItemsCount, <String, Object?>{
+        'count': 'abc',
+      }),
+      'No items',
+    );
+    expect(strings(WorkshopAdminKeys.templateItemsCount), 'No items');
+    // Same conversions in a non-English locale.
+    final es = _workshopStringsFor(const Locale('es'));
+    expect(
+      es(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': 4}),
+      '4 trabajos',
+    );
+  });
+
+  test('workshop flat/qualified resolvers keep the map-mode contract', () {
+    final strings = _workshopStringsFor(const Locale('en'));
+    expect(strings.raw('button.back'), 'Back');
+    expect(strings.raw('no.such.key'), '');
+    expect(strings.resolveFlatKey('button.back'), 'Back');
+    // Parameterized (num) keys have no no-arg resolution.
+    expect(strings.resolveFlatKey('dashJobsCount'), isNull);
+    expect(
+      strings.resolveQualifiedKey('workshop_admin.settings'),
+      lookupWorkshopAdminLocalizations(const Locale('en')).settings,
+    );
+    expect(strings.resolveQualifiedKey('common.button.back'), 'Back');
+    expect(strings.resolveQualifiedKey('bogus.settings'), isNull);
+  });
+
+  test('platform section is unchanged by the workshop extension', () {
+    // The L2-01 platform bridge must keep resolving exactly as before.
+    final strings = _stringsFor(const Locale('en'));
+    expect(strings(PlatformAdminKeys.headerTitle), 'Platform Admin');
+    expect(strings(CommonKeys.buttonBack), 'Back');
+    expect(
+      strings(PlatformAdminKeys.auditTotalEvents, <String, Object?>{
+        'count': 7,
+      }),
+      '7 events',
+    );
   });
 }

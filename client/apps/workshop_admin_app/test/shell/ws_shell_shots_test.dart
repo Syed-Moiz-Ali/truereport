@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/generated_localizations.dart';
+import 'package:workshop_admin_app/src/features/auth/workshop_login_page.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
 
 import '../support/overrides.dart';
@@ -201,6 +203,43 @@ void main() {
       child: const WorkshopAdminHomePage(section: WorkshopSection.overview),
     );
     await expectShot(tester, 'goldens/shell_390_rtl.png');
+  });
+
+  // L2-02: bundled-ARB locale goldens (real es/ar strings, not test maps).
+  testWidgets('signin_390_es', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      locale: const Locale('es'),
+      size: const Size(390, 844),
+      overrides: workshopOverrides(activeLanguage: 'es', signedOut: true),
+      child: const WorkshopLoginPage(),
+    );
+    expect(
+      find.text(
+        lookupWorkshopAdminLocalizations(const Locale('es')).signInTitle,
+      ),
+      findsWidgets,
+    );
+    await expectShot(tester, 'goldens/signin_390_es.png');
+  });
+
+  testWidgets('signin_390_ar', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      locale: const Locale('ar'),
+      size: const Size(390, 844),
+      overrides: workshopOverrides(activeLanguage: 'ar', signedOut: true),
+      child: const WorkshopLoginPage(),
+    );
+    expect(
+      find.text(
+        lookupWorkshopAdminLocalizations(const Locale('ar')).signInTitle,
+      ),
+      findsWidgets,
+    );
+    await expectShot(tester, 'goldens/signin_390_ar.png');
   });
 
   testWidgets('shell_390_200', (tester) async {

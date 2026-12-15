@@ -49,8 +49,8 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
 
   Future<void> _switchLanguage(String code) async {
     await ref
-        .read(languageSelectionProvider(adminUiMessageClient).notifier)
-        .useLanguage(code);
+        .read(workshopBundledLocaleProvider.notifier)
+        .setLanguage(code);
     if (!mounted) return;
     ref.invalidate(templateVersionProvider(_key));
     ref.invalidate(templateDetailProvider(widget.templateId));
@@ -64,9 +64,7 @@ class _TemplateVersionPageState extends ConsumerState<TemplateVersionPage> {
     final templateStatuses =
         ref.watch(statusesProvider('template')).value ??
         const <ReferenceRecord>[];
-    final activeLang = ref
-        .watch(languageSelectionProvider(adminUiMessageClient))
-        .activeLanguage;
+    final activeLang = ref.watch(workshopBundledLocaleProvider);
 
     return CustomScrollView(
       slivers: [

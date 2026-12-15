@@ -196,6 +196,10 @@ abstract class AdminApi {
   /// Live language registry for customer delivery language.
   Future<List<WorkshopLanguage>> i18nLanguages();
 
+  /// Best-effort UI language preference sync (L2-02): PUTs the existing
+  /// `/i18n/me` endpoint; callers ignore failures (local switch stands).
+  Future<void> setMeLanguage(String code);
+
   Future<ReportDelivery> sendDelivery(
     String jobId, {
     required String channel,
@@ -1058,6 +1062,11 @@ class HttpAdminApi implements AdminApi {
         .whereType<Map<String, dynamic>>()
         .map(WorkshopLanguage.fromJson)
         .toList(growable: false);
+  }
+
+  @override
+  Future<void> setMeLanguage(String code) async {
+    await _api.putDynamic(_endpoints.i18nMe, body: {'language': code});
   }
 
   @override

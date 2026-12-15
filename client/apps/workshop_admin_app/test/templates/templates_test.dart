@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
@@ -299,6 +300,9 @@ void main() {
   testWidgets('version view renders categories/items, EN/AR switch refetches, read-only', (
     tester,
   ) async {
+    // L2-02: the EN/AR chips switch the bundled locale, which persists
+    // via SharedPreferences; mock it so setLanguage completes.
+    SharedPreferences.setMockInitialValues(<String, Object>{});
     var versionFetches = 0;
     await pumpShot(
       tester,

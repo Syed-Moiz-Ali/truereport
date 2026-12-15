@@ -147,17 +147,20 @@ Future<void> _pumpSettings(
           ? null
           : deliveryReadinessProvider.overrideWith((_) async => readiness),
     ),
+    // L2-02: the settings card switches the bundled locale; the tracking
+    // fake records the best-effort /i18n/me sync calls the bundled
+    // controller makes (see workshopAppScope). Same scope as the bundled
+    // locale override in workshopOverrides, so the controller's ref sees it.
+    bundledLanguageSyncProvider.overrideWithValue((code) async {
+      lang.selectedHistory.add(code);
+    }),
   ];
-  // Replace auth + language overrides via nested ProviderScope so workshopOverrides stays intact.
+  // Replace auth via nested ProviderScope so workshopOverrides stays intact.
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
       child: ProviderScope(
-        overrides: [
-          authControllerProvider.overrideWith(() => auth),
-          languageSelectionProvider(adminUiMessageClient)
-              .overrideWith(() => lang),
-        ],
+        overrides: [authControllerProvider.overrideWith(() => auth)],
         child: UiStringsScope(
           strings: UiStrings.fromMessages(_en),
           child: MaterialApp(
@@ -311,7 +314,12 @@ void main() {
     final lang = _TrackingLanguageController();
     await _pumpSettings(tester, auth: auth, lang: lang);
 
+    // L2-02: the language card now lists all 4 bundled languages, pushing
+    // the session card below the fold; scroll it into view first.
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -800));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('settings-sign-out')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-sign-out')));
     await tester.pumpAndSettle();
     expect(find.text('Sign out of your account?'), findsOneWidget);

@@ -8,6 +8,7 @@ import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
+import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
 import 'package:workshop_admin_app/src/ui/ws_shell.dart';
@@ -140,30 +141,20 @@ class WorkshopAdminShell extends ConsumerWidget {
       onSettings: () => _open(context, WorkshopSection.settings),
       onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
       onToggleLanguage: () {
-        final selection = ref.read(
-          languageSelectionProvider(UiMessageClients.workshopAdmin),
-        );
-        final languages =
-            selection.manifest?.languages ?? const <UiMessageLanguage>[];
-        if (languages.length < 2) return;
-        final currentIndex = languages.indexWhere(
-          (l) => l.code == selection.activeLanguage,
-        );
+        final active = ref.read(workshopBundledLocaleProvider);
+        const languages = bundledLanguages;
+        final currentIndex = languages.indexWhere((l) => l.code == active);
         final next = languages[(currentIndex + 1) % languages.length];
         ref
-            .read(
-              languageSelectionProvider(UiMessageClients.workshopAdmin)
-                  .notifier,
-            )
-            .useLanguage(next.code);
+            .read(workshopBundledLocaleProvider.notifier)
+            .setLanguage(next.code);
       },
       languageLabel: () {
-        final selection = ref.watch(
-          languageSelectionProvider(UiMessageClients.workshopAdmin),
-        );
-        return selection.manifest
-                ?.languageFor(selection.activeLanguage)
-                ?.displayName ??
+        final active = ref.watch(workshopBundledLocaleProvider);
+        return bundledLanguages
+                .where((language) => language.code == active)
+                .firstOrNull
+                ?.nativeName ??
             t(WorkshopAdminKeys.languageEnglish);
       }(),
       navigationLabel: t(WorkshopAdminKeys.navMain),

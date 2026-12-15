@@ -1,8 +1,11 @@
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:auth/auth.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:reference_data/reference_data.dart';
 
 final adminApiProvider = Provider<AdminApi>((ref) {
   return HttpAdminApi(
@@ -11,21 +14,68 @@ final adminApiProvider = Provider<AdminApi>((ref) {
   );
 });
 
-/// The client slice of the one shared UI-message system.
+/// The workshop client slice for bundled language persistence keys.
 const String adminUiMessageClient = UiMessageClients.workshopAdmin;
 
-/// Thin wiring: turns the shared `ApiClient` into the shared fetcher.
-///
-/// All language state lives in `packages/l10n`; this app owns no language
-/// provider, list or selector of its own.
-final adminUiMessageFetcherProvider = Provider<UiMessageFetcher>((ref) {
-  final client = ref.watch(apiClientProvider);
-  return (String path, Map<String, String> query) async {
-    final data = await client.getDynamic(path, query: query);
-    if (data is Map<String, dynamic>) return data;
-    if (data is Map) return Map<String, dynamic>.from(data);
-    throw const FormatException('UI message payload is not an object');
-  };
+/// The workshop app's bundled language selection (L2-02): seeded from the
+/// persisted preference in `main()`, persisted on every switch, and synced
+/// best-effort via `setMeLanguage` (see [workshopAppScope]).
+final workshopBundledLocaleProvider = bundledLocaleProvider(
+  adminUiMessageClient,
+);
+
+/// App scope for the workshop app (L2-02): bundled ARB strings, so no
+/// UI-message store/fetcher exists any more — the app never fetches a
+/// remote bundle at startup. Language switches sync best-effort to
+/// `/i18n/me` through the admin API; reference taxonomy uses the same
+/// authenticated client as the app.
+ProviderScope workshopAppScope({
+  required Widget child,
+  String initialLocaleCode = 'en',
+}) {
+  return ProviderScope(
+    overrides: [
+      workshopBundledLocaleProvider.overrideWith(
+        () => BundledLocaleController(
+          adminUiMessageClient,
+          initialCode: initialLocaleCode,
+        ),
+      ),
+      bundledLanguageSyncProvider.overrideWith((ref) {
+        final api = ref.read(adminApiProvider);
+        return (String code) async {
+          try {
+            await api.setMeLanguage(code);
+          } catch (_) {
+            // Best-effort preference sync: the local switch already applied
+            // and persisted; the server copy retries on a later switch.
+          }
+        };
+      }),
+      referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
+    ],
+    child: child,
+  );
+}
+
+/// Bundled-ARB strings for the active bundled locale (L2-02): synchronous
+/// typed-getter bridge over common + workshop_admin, English fallback
+/// built into the generated classes and the bridge alike.
+final uiStringsProvider = Provider<UiStrings>((ref) {
+  final locale = bundledLocaleForCode(ref.watch(workshopBundledLocaleProvider));
+  final common = lookupCommonLocalizations(locale);
+  final workshop = lookupWorkshopAdminLocalizations(locale);
+  final isEnglish = locale.languageCode == 'en';
+  return workshopBundledUiStrings(
+    common,
+    workshop,
+    englishCommon: isEnglish
+        ? common
+        : lookupCommonLocalizations(const Locale('en')),
+    englishWorkshop: isEnglish
+        ? workshop
+        : lookupWorkshopAdminLocalizations(const Locale('en')),
+  );
 });
 
 /// Release guard (Step 2a): the Figma showcase views under `screens/f3a`

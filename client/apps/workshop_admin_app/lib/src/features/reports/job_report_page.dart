@@ -144,9 +144,7 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
     }
     if (!mounted) return;
 
-    final manifest = ref
-        .read(languageSelectionProvider(adminUiMessageClient))
-        .manifest;
+    final manifest = bundledUiManifest();
     final preferred = (report.preferredLanguage ?? '').trim();
     final languageOptions = reportLanguageOptions(
       registry,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/generated_localizations.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
@@ -165,6 +166,26 @@ void main() {
       await expectShot(tester, 'goldens/overview_${entry.key}.png');
     });
   }
+
+  // L2-02: bundled-ARB Arabic overview at desktop width (real ar strings,
+  // not the hand-written _arMessages map above).
+  testWidgets('overview_1440_ar', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      locale: const Locale('ar'),
+      size: const Size(1440, 960),
+      overrides: workshopOverrides(activeLanguage: 'ar'),
+      child: const WorkshopAdminHomePage(section: WorkshopSection.overview),
+    );
+    expect(
+      find.text(
+        lookupWorkshopAdminLocalizations(const Locale('ar')).dashNeedsYou,
+      ),
+      findsWidgets,
+    );
+    await expectShot(tester, 'goldens/overview_1440_ar.png');
+  });
 
   testWidgets('overview_390_rtl', (tester) async {
     await pumpShot(

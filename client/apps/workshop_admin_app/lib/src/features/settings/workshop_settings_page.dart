@@ -247,13 +247,8 @@ class _SettingsLanguageCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final selection = ref.watch(
-      languageSelectionProvider(adminUiMessageClient),
-    );
-    final languages =
-        selection.manifest?.languages ?? const <UiMessageLanguage>[];
-
-    if (languages.length < 2) return const SizedBox.shrink();
+    final activeLanguage = ref.watch(workshopBundledLocaleProvider);
+    const languages = bundledLanguages;
 
     return WsSurface(
       key: const Key('settings-language-card'),
@@ -274,22 +269,20 @@ class _SettingsLanguageCard extends ConsumerWidget {
               key: Key('settings-language-${languages[i].code}'),
               showDivider: i > 0,
               onTap: () => ref
-                  .read(
-                    languageSelectionProvider(adminUiMessageClient).notifier,
-                  )
-                  .useLanguage(languages[i].code),
-              title: Text(languages[i].displayName),
+                  .read(workshopBundledLocaleProvider.notifier)
+                  .setLanguage(languages[i].code),
+              title: Text(languages[i].nativeName),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   WsPill(
                     label: wsLtr(languages[i].code.toUpperCase()),
-                    tone: languages[i].code == selection.activeLanguage
+                    tone: languages[i].code == activeLanguage
                         ? WsTone.success
                         : WsTone.neutral,
                     showDot: false,
                   ),
-                  if (languages[i].code == selection.activeLanguage) ...[
+                  if (languages[i].code == activeLanguage) ...[
                     const SizedBox(width: 8),
                     const Icon(
                       Icons.check_rounded,
