@@ -11,6 +11,7 @@ public record HierarchyWorkshopDto(
         String contactEmail,
         long memberCount,
         List<PlatformAccountDto> admins,
-        List<PlatformAccountDto> technicians
+        List<PlatformAccountDto> technicians,
+        String timezone
 ) {
 }

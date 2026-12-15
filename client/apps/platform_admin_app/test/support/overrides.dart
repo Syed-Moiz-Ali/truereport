@@ -100,6 +100,14 @@ final UiMessageManifest fixtureUiManifest = UiMessageManifest.fromJson(
   },
 );
 
+/// Deterministic served zone catalog for widget/shots tests (M0-05).
+const List<String> fixtureTimezones = <String>[
+  'Asia/Dubai',
+  'Asia/Riyadh',
+  'Europe/Berlin',
+  'UTC',
+];
+
 const List<ReferenceRecord> fixtureWorkshopStatuses = <ReferenceRecord>[
   ReferenceRecord(
     code: 'ACTIVE',
@@ -1016,6 +1024,7 @@ final List<FailedTranslationJob> fixtureFailedTranslationJobs =
 List<Override> platformScreenOverrides({List<Override> extra = const []}) {
   return platformBaseOverrides(
     extra: <Override>[
+      timezonesProvider.overrideWith((ref) async => fixtureTimezones),
       hierarchyStateProvider.overrideWith((ref) async => fixtureHierarchy),
       platformDashboardProvider.overrideWith(
         (ref, days) async => fixtureDashboard,

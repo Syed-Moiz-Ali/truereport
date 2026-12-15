@@ -16,6 +16,7 @@ class ApiEndpoints {
 
   String get hierarchy => '$_root/platform/hierarchy';
   String get platformWorkshops => '$_root/platform/workshops';
+  String get platformTimezones => '$_root/platform/timezones';
   String platformDashboard(int days) => '$_root/platform/dashboard?days=$days';
   String workshopHierarchy(String workshopId) =>
       '$_root/platform/workshops/$workshopId/hierarchy';

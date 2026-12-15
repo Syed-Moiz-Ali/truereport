@@ -101,6 +101,11 @@ final hierarchyStateProvider = FutureProvider.autoDispose<HierarchyResponse>(
   (ref) => ref.watch(platformApiProvider).hierarchy(),
 );
 
+/// Served IANA zone catalog for the workshop form (M0-05).
+final timezonesProvider = FutureProvider.autoDispose<List<String>>(
+  (ref) => ref.watch(platformApiProvider).timezones(),
+);
+
 final platformAdminsProvider =
     FutureProvider.autoDispose<List<PlatformAccount>>(
       (ref) => ref.watch(platformApiProvider).platformAdmins(),

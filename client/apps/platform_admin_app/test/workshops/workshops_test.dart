@@ -60,6 +60,7 @@ const Map<String, String> workshopsTestMessages = <String, String>{
   'section.workshop.administratorHelp':
       'The first admin signs in with the contact email above.',
   'field.workshop.name': 'Workshop name',
+  'field.workshop.timezone': 'Timezone',
   'field.workshop.contactEmail': 'Contact email',
   'field.workshop.emailHelper':
       'Also the sign-in email for the workshop\'s first administrator.',
@@ -88,6 +89,7 @@ const HierarchyResponse w3aHierarchyFixture = HierarchyResponse(
       status: 'ACTIVE',
       memberCount: 16,
       contactEmail: 'ops@alrashidmotors.ae',
+      timezone: 'Asia/Riyadh',
       admins: <PlatformAccount>[
         PlatformAccount(
           userId: 'u-1',
@@ -208,7 +210,8 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
   final Object? createUserError;
   final Completer<HierarchyWorkshop>? registerDelay;
 
-  final List<({String name, String contactEmail})> registerCalls = [];
+  final List<({String name, String contactEmail, String? timezone})>
+  registerCalls = [];
   final List<
       ({
         String email,
@@ -217,15 +220,16 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
         String role,
         String workshopId,
       })> createUserCalls = [];
-  final List<({String id, String? name, String? contactEmail})> updateCalls =
-      [];
+  final List<({String id, String? name, String? contactEmail, String? timezone})>
+  updateCalls = [];
 
   @override
   Future<HierarchyWorkshop> registerWorkshop({
     required String name,
     required String contactEmail,
+    String? timezone,
   }) async {
-    registerCalls.add((name: name, contactEmail: contactEmail));
+    registerCalls.add((name: name, contactEmail: contactEmail, timezone: timezone));
     if (registerDelay != null) {
       return registerDelay!.future;
     }
@@ -281,8 +285,14 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
     String? name,
     String? location,
     String? contactEmail,
+    String? timezone,
   }) async {
-    updateCalls.add((id: id, name: name, contactEmail: contactEmail));
+    updateCalls.add((
+      id: id,
+      name: name,
+      contactEmail: contactEmail,
+      timezone: timezone,
+    ));
     return HierarchyWorkshop(
       id: id,
       name: name ?? 'Updated',
@@ -297,6 +307,11 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
   }
 
   @override
+  Future<List<String>> timezones() async {
+    return const <String>['Asia/Dubai', 'Asia/Riyadh', 'Europe/Berlin', 'UTC'];
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
@@ -307,6 +322,7 @@ Future<GoRouter> _pumpRouterApp(
   required String initialLocation,
   required _RecordingWorkshopApi api,
   HierarchyResponse? hierarchy,
+  bool timezonesFail = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -358,6 +374,14 @@ Future<GoRouter> _pumpRouterApp(
             (ref) async => hierarchy ?? w3aHierarchyFixture,
           ),
           platformApiProvider.overrideWithValue(api),
+          if (timezonesFail)
+            timezonesProvider.overrideWith(
+              (ref) async => throw StateError('catalog down'),
+            )
+          else
+            timezonesProvider.overrideWith(
+              (ref) async => fixtureTimezones,
+            ),
         ],
       ),
       child: UiStringsScope(
@@ -590,7 +614,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(api.registerCalls, [
-      (name: 'Oasis Motors', contactEmail: 'ops@oasismotors.ae'),
+      (
+        name: 'Oasis Motors',
+        contactEmail: 'ops@oasismotors.ae',
+        timezone: 'Asia/Dubai',
+      ),
     ]);
     expect(api.createUserCalls.length, 1);
     expect(api.createUserCalls.first.role, 'WORKSHOP_ADMIN');
@@ -655,7 +683,7 @@ void main() {
     );
   });
 
-  testWidgets('edit sends only name and email and disables submit while busy', (
+  testWidgets('edit pre-selects stored timezone, sends it, and disables submit while busy', (
     tester,
   ) async {
     final api = _RecordingWorkshopApi();
@@ -670,6 +698,14 @@ void main() {
     expect(
       find.byKey(const Key('input-workshop-admin-password')),
       findsNothing,
+    );
+    // Stored zone (fixture ws-1) is pre-selected in the picker.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-timezone')),
+        matching: find.text('Asia/Riyadh'),
+      ),
+      findsOneWidget,
     );
 
     await tester.enterText(
@@ -687,6 +723,7 @@ void main() {
         id: 'ws-1',
         name: 'Al Rashid Motors HQ',
         contactEmail: 'ops@alrashidmotors.ae',
+        timezone: 'Asia/Riyadh',
       ),
     ]);
     expect(router.routeInformationProvider.value.uri.path, '/workshops/ws-1');
@@ -748,5 +785,110 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('create timezone picker selection is submitted', (tester) async {
+    final api = _RecordingWorkshopApi();
+    await _pumpRouterApp(
+      tester,
+      size: const Size(1440, 900),
+      initialLocation: '/workshops/new',
+      api: api,
+    );
+
+    expect(find.byKey(const Key('input-workshop-timezone')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('input-workshop-timezone')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Europe/Berlin').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-name')),
+        matching: find.byType(TextField),
+      ),
+      'Oasis Motors',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-email')),
+        matching: find.byType(TextField),
+      ),
+      'ops@oasismotors.ae',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-admin-password')),
+        matching: find.byType(TextField),
+      ),
+      'StrongPass!234',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-admin-password-confirm')),
+        matching: find.byType(TextField),
+      ),
+      'StrongPass!234',
+    );
+
+    await tester.tap(find.byKey(const Key('workshop-form-submit')));
+    await tester.pumpAndSettle();
+
+    expect(api.registerCalls.single.timezone, 'Europe/Berlin');
+  });
+
+  testWidgets('timezone catalog failure falls back to the selected zone', (
+    tester,
+  ) async {
+    final api = _RecordingWorkshopApi();
+    await _pumpRouterApp(
+      tester,
+      size: const Size(1440, 900),
+      initialLocation: '/workshops/new',
+      api: api,
+      timezonesFail: true,
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-timezone')),
+        matching: find.text('Asia/Dubai'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-name')),
+        matching: find.byType(TextField),
+      ),
+      'Oasis Motors',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-email')),
+        matching: find.byType(TextField),
+      ),
+      'ops@oasismotors.ae',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-admin-password')),
+        matching: find.byType(TextField),
+      ),
+      'StrongPass!234',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('input-workshop-admin-password-confirm')),
+        matching: find.byType(TextField),
+      ),
+      'StrongPass!234',
+    );
+
+    await tester.tap(find.byKey(const Key('workshop-form-submit')));
+    await tester.pumpAndSettle();
+
+    expect(api.registerCalls.single.timezone, 'Asia/Dubai');
   });
 }

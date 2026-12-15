@@ -13,6 +13,6 @@ public final class WorkshopDtos {
     }
 
     public record WorkshopDto(UUID id, String name, String status, String contactEmail,
-                              long memberCount) {
+                              long memberCount, String timezone) {
     }
 }

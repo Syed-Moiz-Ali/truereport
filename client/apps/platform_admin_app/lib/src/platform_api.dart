@@ -25,7 +25,9 @@ abstract class PlatformAdminApi {
   Future<HierarchyWorkshop> registerWorkshop({
     required String name,
     required String contactEmail,
+    String? timezone,
   });
+  Future<List<String>> timezones();
   Future<PlatformAccount> disableUser(String userId, String reason);
   Future<PlatformAccount> reactivateUser(String userId, String reason);
   Future<PlatformAccount> resetUserPassword(String userId, String newPassword);
@@ -34,6 +36,7 @@ abstract class PlatformAdminApi {
     String? name,
     String? location,
     String? contactEmail,
+    String? timezone,
   });
   Future<HierarchyWorkshop> deactivateWorkshop(String id, String reason);
   Future<HierarchyWorkshop> reactivateWorkshop(String id, String reason);
@@ -136,15 +139,24 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
   Future<HierarchyWorkshop> registerWorkshop({
     required String name,
     required String contactEmail,
+    String? timezone,
   }) async {
     // Branch/location is no longer collected: a workshop is identified by its
     // name and contact email, and the branch column stays null.
     final data = await _api.postDynamic(
       _endpoints.platformWorkshops,
       headers: {'Idempotency-Key': const Uuid().v7()},
-      body: {'name': name, 'contactEmail': contactEmail},
+      body: {'name': name, 'contactEmail': contactEmail, 'timezone': ?timezone},
     );
     return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<String>> timezones() async {
+    final data = await _api.getDynamic(_endpoints.platformTimezones);
+    return (data as List<dynamic>? ?? <dynamic>[])
+        .map((item) => item as String)
+        .toList(growable: false);
   }
 
   @override
@@ -171,6 +183,7 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
     String? name,
     String? location,
     String? contactEmail,
+    String? timezone,
   }) async {
     final data = await _api.putDynamic(
       _endpoints.platformWorkshop(id),
@@ -178,6 +191,7 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
         'name': ?name,
         'location': ?location,
         'contactEmail': ?contactEmail,
+        'timezone': ?timezone,
       },
     );
     return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);

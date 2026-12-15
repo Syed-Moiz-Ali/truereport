@@ -13,7 +13,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -55,6 +58,9 @@ public class PlatformWorkshopService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "WORKSHOP_NAME_REQUIRED",
                     "error.workshop.nameRequired", "Workshop name is required");
         }
+        // Validate before any mutation/persist (M0-05): blank keeps the entity
+        // default (Asia/Dubai); invalid is a 400 with nothing saved.
+        String timezone = validatedTimezone(request.timezone());
         Workshop workshop = new Workshop(request.name().trim());
         String branch = request.branchName() != null ? request.branchName() : request.location();
         if (branch != null && !branch.isBlank()) {
@@ -65,6 +71,9 @@ public class PlatformWorkshopService {
         if (contactEmail != null && !contactEmail.isBlank()) {
             ensureContactEmailUnique(contactEmail, null);
             workshop.setContactEmail(contactEmail);
+        }
+        if (timezone != null) {
+            workshop.setTimezone(timezone);
         }
         workshops.save(workshop);
         Map<String, String> after = new LinkedHashMap<>();
@@ -88,6 +97,9 @@ public class PlatformWorkshopService {
         String before = workshop.getName() + "|" + workshop.getStatus();
         boolean changed = false;
         if (request != null) {
+            // Validate first (M0-05): an invalid zone rejects the whole update
+            // before any field mutates, so nothing partially persists.
+            String timezone = validatedTimezone(request.timezone());
             if (request.name() != null && !request.name().isBlank()) {
                 workshop.setName(request.name().trim());
                 changed = true;
@@ -97,9 +109,8 @@ public class PlatformWorkshopService {
                 workshop.setBranchName(branch.trim());
                 changed = true;
             }
-            if (request.timezone() != null && !request.timezone().isBlank()) {
-                // Timezone is accepted for forward compatibility; contactEmail has no
-                // backing column and is accepted without persistence.
+            if (timezone != null) {
+                workshop.setTimezone(timezone);
                 changed = true;
             }
             if (request.contactEmail() != null && !request.contactEmail().isBlank()) {
@@ -164,6 +175,25 @@ public class PlatformWorkshopService {
 
     private WorkshopDto toDto(Workshop workshop) {        long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
         return new WorkshopDto(workshop.getId(), workshop.getName(), workshop.getStatus(),
-                workshop.getContactEmail(), count);
+                workshop.getContactEmail(), count, workshop.getTimezone());
+    }
+
+    /**
+     * M0-05: null/blank means "omitted" (create: entity default Asia/Dubai;
+     * update: keep stored zone). Non-blank must parse as a {@link ZoneId};
+     * the canonical id is stored. Invalid values are a 400 validation
+     * problem naming the field — callers validate before mutating anything.
+     */
+    private String validatedTimezone(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return ZoneId.of(raw.trim()).getId();
+        } catch (DateTimeException exception) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "WORKSHOP_TIMEZONE_INVALID",
+                    "error.field.invalid", "Timezone must be a valid IANA time zone",
+                    List.of(FieldIssue.of("timezone", "TIMEZONE_INVALID", "error.field.invalid")));
+        }
     }
 }

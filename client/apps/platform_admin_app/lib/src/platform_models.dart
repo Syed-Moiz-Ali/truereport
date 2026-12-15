@@ -39,6 +39,7 @@ class HierarchyWorkshop {
     this.contactEmail,
     this.initialTemplate,
     this.autoSyncMasterCatalog = true,
+    this.timezone = 'Asia/Dubai',
   });
 
   final String id;
@@ -52,6 +53,7 @@ class HierarchyWorkshop {
   final String? contactEmail;
   final String? initialTemplate;
   final bool autoSyncMasterCatalog;
+  final String timezone;
 
   List<PlatformAccount> get allAccounts => [
     ...admins,
@@ -78,6 +80,7 @@ class HierarchyWorkshop {
       contactEmail: json['contactEmail'] as String?,
       initialTemplate: json['initialTemplate'] as String?,
       autoSyncMasterCatalog: json['autoSyncMasterCatalog'] as bool? ?? true,
+      timezone: json['timezone'] as String? ?? 'Asia/Dubai',
     );
   }
 }

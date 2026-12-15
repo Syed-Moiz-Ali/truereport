@@ -468,6 +468,7 @@
   "field.workshop.emailHelper": "Also the sign-in email for the workshop's first administrator.",
   "field.workshop.createdOn": "Created",
   "field.workshop.name": "Workshop name",
+"field.workshop.timezone": "Timezone",
   "filter.allCategories": "All categories",
   "filter.audit.action": "Action",
   "filter.audit.actor": "Actor",

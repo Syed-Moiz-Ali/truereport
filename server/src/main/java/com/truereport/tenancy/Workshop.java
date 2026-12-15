@@ -83,6 +83,10 @@ public class Workshop extends BaseEntity {
         this.branchName = branchName;
     }
 
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
+    }
+
     public void setContactEmail(String contactEmail) {
         this.contactEmail = contactEmail;
     }

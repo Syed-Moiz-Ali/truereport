@@ -46,6 +46,6 @@ public class WorkshopService {
     private WorkshopDto toDto(Workshop workshop) {
         long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
         return new WorkshopDto(workshop.getId(), workshop.getName(), workshop.getStatus(),
-                workshop.getContactEmail(), count);
+                workshop.getContactEmail(), count, workshop.getTimezone());
     }
 }

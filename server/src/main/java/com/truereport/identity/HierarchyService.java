@@ -474,7 +474,8 @@ public class HierarchyService {
         }
         long memberCount = members.stream().filter(m -> m.getStatus().equals("ACTIVE")).count();
         return new HierarchyWorkshopDto(workshop.getId(), workshop.getName(), workshop.getBranchName(),
-                workshop.getStatus(), workshop.getContactEmail(), memberCount, admins, technicians);
+                workshop.getStatus(), workshop.getContactEmail(), memberCount, admins, technicians,
+                workshop.getTimezone());
     }
 
     private PlatformAccountDto account(User user, WorkshopMembership membership) {

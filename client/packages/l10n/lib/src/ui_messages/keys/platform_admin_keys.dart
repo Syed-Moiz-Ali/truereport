@@ -1322,6 +1322,9 @@ abstract final class PlatformAdminKeys {
   static const fieldWorkshopName = UiMessageKey.platformAdmin(
     'field.workshop.name',
   );
+  static const fieldWorkshopTimezone = UiMessageKey.platformAdmin(
+    'field.workshop.timezone',
+  );
   static const filterAllCategories = UiMessageKey.platformAdmin(
     'filter.allCategories',
   );

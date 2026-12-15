@@ -585,6 +585,79 @@ class PtField extends StatelessWidget {
   }
 }
 
+/// Dropdown mirroring [PtField]'s frame (label above, 48px field).
+/// [value] must be present in [items] whenever [items] is non-empty.
+class PtDropdown extends StatelessWidget {
+  const PtDropdown({
+    required this.label,
+    required this.value,
+    required this.items,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final String value;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: type.meta.copyWith(color: PtPalette.ink)),
+        const SizedBox(height: 6),
+        Semantics(
+          label: label,
+          child: SizedBox(
+            height: 48,
+            child: DropdownButtonFormField<String>(
+              initialValue: value,
+              isExpanded: true,
+              icon: const Icon(
+                Icons.expand_more_rounded,
+                color: PtPalette.muted,
+              ),
+              style: type.body,
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: PtPalette.card,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(PtShape.field),
+                  borderSide: const BorderSide(color: PtPalette.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(PtShape.field),
+                  borderSide: const BorderSide(
+                    color: PtPalette.focus,
+                    width: 2,
+                  ),
+                ),
+              ),
+              items: items
+                  .map(
+                    (item) => DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(item, style: type.body),
+                    ),
+                  )
+                  .toList(growable: false),
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Segmented control with track + animated thumb (160 ms).
 class PtSegmented<T> extends StatelessWidget {
   const PtSegmented({

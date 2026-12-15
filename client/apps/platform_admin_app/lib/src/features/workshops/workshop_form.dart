@@ -111,6 +111,7 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
   final _adminConfirmFocus = FocusNode();
 
   bool _obscurePassword = true;
+  late String _timezone;
   bool _submitting = false;
   String? _formError;
   String? _nameError;
@@ -130,6 +131,13 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
     _emailController = TextEditingController(
       text: workshop?.contactEmail ?? '',
     );
+    _timezone = workshop?.timezone ?? 'Asia/Dubai';
+  }
+
+  /// Served catalog when available; the current selection is always present
+  /// so the field stays valid while loading or after a catalog failure.
+  List<String> _timezoneZones(List<String>? catalog) {
+    return <String>{...?catalog, _timezone}.toList()..sort();
   }
 
   @override
@@ -236,11 +244,16 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
     try {
       final api = ref.read(platformApiProvider);
       final saved = _isCreate
-          ? await api.registerWorkshop(name: name, contactEmail: email)
+          ? await api.registerWorkshop(
+              name: name,
+              contactEmail: email,
+              timezone: _timezone,
+            )
           : await api.updateWorkshop(
               widget.workshop!.id,
               name: name,
               contactEmail: email,
+              timezone: _timezone,
             );
 
       if (_isCreate) {
@@ -396,6 +409,20 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
                       onChanged: (_) {
                         if (_emailError != null) {
                           setState(() => _emailError = null);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    PtDropdown(
+                      key: const Key('input-workshop-timezone'),
+                      label: strings(PlatformAdminKeys.fieldWorkshopTimezone),
+                      value: _timezone,
+                      items: _timezoneZones(
+                        ref.watch(timezonesProvider).asData?.value,
+                      ),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() => _timezone = value);
                         }
                       },
                     ),

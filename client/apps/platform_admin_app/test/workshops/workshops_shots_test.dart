@@ -16,6 +16,7 @@ void main() {
     messages: workshopsTestMessages,
     extra: [
       hierarchyStateProvider.overrideWith((ref) async => w3aHierarchyFixture),
+      timezonesProvider.overrideWith((ref) async => fixtureTimezones),
     ],
   );
 

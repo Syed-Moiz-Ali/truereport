@@ -806,10 +806,16 @@ void main() {
       (await adminApi.registerWorkshop(
         name: 'Beta',
         contactEmail: 'b@x.test',
+        timezone: 'Europe/Berlin',
       )).id,
       'w2',
     );
     expect(fake.last.headers?['Idempotency-Key'], isNotEmpty);
+    expect((fake.last.body as Map)['timezone'], 'Europe/Berlin');
+
+    fake.response = <String>['Asia/Dubai', 'Europe/Berlin'];
+    expect(await adminApi.timezones(), ['Asia/Dubai', 'Europe/Berlin']);
+    expect(fake.last.method, 'GET');
 
     fake.response = _m({'userId': 'u1', 'status': 'DISABLED'});
     expect((await adminApi.disableUser('u1', 'audit')).status, 'DISABLED');
