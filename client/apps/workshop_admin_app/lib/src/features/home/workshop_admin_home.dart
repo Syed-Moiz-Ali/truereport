@@ -141,17 +141,26 @@ class WorkshopAdminShell extends ConsumerWidget {
       onSettings: () => _open(context, WorkshopSection.settings),
       onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
       onToggleLanguage: () {
-        final active = ref.read(workshopBundledLocaleProvider);
-        const languages = bundledLanguages;
+        // L4-01: cycle only the organisation subset.
+        final scope = ref.read(bundledLanguageScopeProvider);
+        final languages = bundledLanguagesFor(scope.allowedCodes);
+        final active = bundledEffectiveCode(
+          ref.read(workshopBundledLocaleProvider),
+          allowedCodes: scope.allowedCodes,
+          defaultCode: scope.defaultCode,
+        );
         final currentIndex = languages.indexWhere((l) => l.code == active);
         final next = languages[(currentIndex + 1) % languages.length];
-        ref
-            .read(workshopBundledLocaleProvider.notifier)
-            .setLanguage(next.code);
+        ref.read(workshopBundledLocaleProvider.notifier).setLanguage(next.code);
       },
       languageLabel: () {
-        final active = ref.watch(workshopBundledLocaleProvider);
-        return bundledLanguages
+        final scope = ref.watch(bundledLanguageScopeProvider);
+        final active = bundledEffectiveCode(
+          ref.watch(workshopBundledLocaleProvider),
+          allowedCodes: scope.allowedCodes,
+          defaultCode: scope.defaultCode,
+        );
+        return bundledLanguagesFor(scope.allowedCodes)
                 .where((language) => language.code == active)
                 .firstOrNull
                 ?.nativeName ??
@@ -213,14 +222,16 @@ class WorkshopAdminHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final child = switch (section) {
       WorkshopSection.overview => OverviewPage(
-        onOpenJobs: () => GoRouter.maybeOf(context)?.go(WorkshopSection.jobs.location),
+        onOpenJobs: () =>
+            GoRouter.maybeOf(context)?.go(WorkshopSection.jobs.location),
         onOpenJobsStatus: (status) => GoRouter.maybeOf(context)?.go(
           Uri(
             path: WorkshopSection.jobs.location,
             queryParameters: {'status': status},
           ).toString(),
         ),
-        onOpenStaff: () => GoRouter.maybeOf(context)?.go(WorkshopSection.staff.location),
+        onOpenStaff: () =>
+            GoRouter.maybeOf(context)?.go(WorkshopSection.staff.location),
         onOpenTemplates: () =>
             GoRouter.maybeOf(context)?.go(WorkshopSection.templates.location),
       ),

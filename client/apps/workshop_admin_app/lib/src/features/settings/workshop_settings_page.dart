@@ -247,8 +247,15 @@ class _SettingsLanguageCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final activeLanguage = ref.watch(workshopBundledLocaleProvider);
-    const languages = bundledLanguages;
+    // L4-01: the organisation subset only (all bundled languages when no
+    // scope is known) with a never-blank effective selection.
+    final scope = ref.watch(bundledLanguageScopeProvider);
+    final activeLanguage = bundledEffectiveCode(
+      ref.watch(workshopBundledLocaleProvider),
+      allowedCodes: scope.allowedCodes,
+      defaultCode: scope.defaultCode,
+    );
+    final languages = bundledLanguagesFor(scope.allowedCodes);
 
     return WsSurface(
       key: const Key('settings-language-card'),
@@ -618,64 +625,64 @@ class _SettingsDeliveryCard extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.only(top: 16),
       child: WsSurface(
         key: const Key('settings-delivery-card'),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
-            child: WsSectionHeader(title: t(WorkshopAdminKeys.delivery)),
-          ),
-          const Divider(height: 1, color: WsPalette.border),
-          _DeliveryChannelRow(
-            label: t(WorkshopAdminKeys.channelEmail),
-            enabled: readiness.emailEnabled,
-            restrictedCount: readiness.allowlistEnforced
-                ? readiness.emailRecipientCount
-                : null,
-          ),
-          _DeliveryChannelRow(
-            label: t(WorkshopAdminKeys.channelSms),
-            enabled: readiness.smsEnabled,
-            restrictedCount: readiness.allowlistEnforced
-                ? readiness.phoneRecipientCount
-                : null,
-          ),
-          _DeliveryChannelRow(
-            label: t(WorkshopAdminKeys.channelWhatsapp),
-            enabled: readiness.whatsappEnabled,
-            restrictedCount: readiness.allowlistEnforced
-                ? readiness.phoneRecipientCount
-                : null,
-          ),
-          if (readiness.lastOutcome != null) ...[
-            const Divider(height: 1, color: WsPalette.border),
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
-              child: Text(
-                t(WorkshopAdminKeys.deliveryLastOutcome, <String, Object?>{
-                  'status': _deliveryStatusLabel(
-                    t,
-                    readiness.lastOutcome!.status,
-                  ),
-                  'channel': _deliveryChannelLabel(
-                    t,
-                    readiness.lastOutcome!.channel,
-                  ),
-                  'time': wsRelativeTime(
-                    DateTime.tryParse(readiness.lastOutcome!.createdAt ?? ''),
-                    minutes: t(WorkshopAdminKeys.dashAgoMinutes),
-                    hours: t(WorkshopAdminKeys.dashAgoHours),
-                    days: t(WorkshopAdminKeys.dashAgoDays),
-                  ),
-                }),
-                key: const Key('settings-delivery-last-outcome'),
-                style: type.meta.copyWith(color: WsPalette.muted),
-              ),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 20, 14),
+              child: WsSectionHeader(title: t(WorkshopAdminKeys.delivery)),
             ),
+            const Divider(height: 1, color: WsPalette.border),
+            _DeliveryChannelRow(
+              label: t(WorkshopAdminKeys.channelEmail),
+              enabled: readiness.emailEnabled,
+              restrictedCount: readiness.allowlistEnforced
+                  ? readiness.emailRecipientCount
+                  : null,
+            ),
+            _DeliveryChannelRow(
+              label: t(WorkshopAdminKeys.channelSms),
+              enabled: readiness.smsEnabled,
+              restrictedCount: readiness.allowlistEnforced
+                  ? readiness.phoneRecipientCount
+                  : null,
+            ),
+            _DeliveryChannelRow(
+              label: t(WorkshopAdminKeys.channelWhatsapp),
+              enabled: readiness.whatsappEnabled,
+              restrictedCount: readiness.allowlistEnforced
+                  ? readiness.phoneRecipientCount
+                  : null,
+            ),
+            if (readiness.lastOutcome != null) ...[
+              const Divider(height: 1, color: WsPalette.border),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 20, 16),
+                child: Text(
+                  t(WorkshopAdminKeys.deliveryLastOutcome, <String, Object?>{
+                    'status': _deliveryStatusLabel(
+                      t,
+                      readiness.lastOutcome!.status,
+                    ),
+                    'channel': _deliveryChannelLabel(
+                      t,
+                      readiness.lastOutcome!.channel,
+                    ),
+                    'time': wsRelativeTime(
+                      DateTime.tryParse(readiness.lastOutcome!.createdAt ?? ''),
+                      minutes: t(WorkshopAdminKeys.dashAgoMinutes),
+                      hours: t(WorkshopAdminKeys.dashAgoHours),
+                      days: t(WorkshopAdminKeys.dashAgoDays),
+                    ),
+                  }),
+                  key: const Key('settings-delivery-last-outcome'),
+                  style: type.meta.copyWith(color: WsPalette.muted),
+                ),
+              ),
+            ],
           ],
-        ],
         ),
       ),
     );

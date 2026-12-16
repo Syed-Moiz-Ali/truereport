@@ -17,6 +17,8 @@ class TechnicianApp extends ConsumerWidget {
     // Keeps Accept-Language / X-Client on the shared API client in sync with
     // the bundled language the technician picked (see api_language_sync.dart).
     ref.watch(apiLanguageSyncProvider);
+    // L4-01: best-effort org language scope for every selector.
+    ref.watch(languageScopeSeedProvider);
     final locale = bundledLocaleForCode(
       ref.watch(technicianBundledLocaleProvider),
     );

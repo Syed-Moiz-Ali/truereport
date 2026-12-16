@@ -42,6 +42,8 @@ abstract class PlatformAdminApi {
     String? location,
     String? contactEmail,
     String? timezone,
+    List<String>? enabledLanguages,
+    String? defaultLanguage,
   });
   Future<HierarchyWorkshop> deactivateWorkshop(String id, String reason);
   Future<HierarchyWorkshop> reactivateWorkshop(String id, String reason);
@@ -202,6 +204,8 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
     String? location,
     String? contactEmail,
     String? timezone,
+    List<String>? enabledLanguages,
+    String? defaultLanguage,
   }) async {
     final data = await _api.putDynamic(
       _endpoints.platformWorkshop(id),
@@ -210,6 +214,9 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
         'location': ?location,
         'contactEmail': ?contactEmail,
         'timezone': ?timezone,
+        // L4-01 org language config; omitted fields keep the stored value.
+        'enabledLanguages': ?enabledLanguages,
+        'defaultLanguage': ?defaultLanguage,
       },
     );
     return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);

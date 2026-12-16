@@ -773,8 +773,14 @@ class _LanguageSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
-    const languages = bundledLanguages;
-    final active = ref.watch(platformBundledLocaleProvider).toUpperCase();
+    // L4-01: organisation subset only; falls back to every bundled language.
+    final scope = ref.watch(bundledLanguageScopeProvider);
+    final languages = bundledLanguagesFor(scope.allowedCodes);
+    final active = bundledEffectiveCode(
+      ref.watch(platformBundledLocaleProvider),
+      allowedCodes: scope.allowedCodes,
+      defaultCode: scope.defaultCode,
+    ).toUpperCase();
 
     final pill = Container(
       constraints: const BoxConstraints(minHeight: 44),

@@ -133,4 +133,88 @@ void main() {
       'en',
     );
   });
+
+  // ------------------------------------------------- L4-01 org language subset
+
+  test('org subset filters in bundled order and never leaks unknown codes', () {
+    List<String> codes(Iterable<String>? allowed) =>
+        bundledLanguagesFor(allowed).map((language) => language.code).toList();
+
+    expect(codes(null), <String>['en', 'ar', 'es', 'fr']);
+    expect(codes(<String>['en', 'ar']), <String>['en', 'ar']);
+    // Server order is irrelevant: the bundled constant order wins.
+    expect(codes(<String>['ar']), <String>['ar']);
+    expect(codes(<String>['fr', 'ar']), <String>['ar', 'fr']);
+    // Empty or fully unknown lists mean "all" (never lock users out).
+    expect(codes(<String>[]), <String>['en', 'ar', 'es', 'fr']);
+    expect(codes(<String>['de', 'qq']), <String>['en', 'ar', 'es', 'fr']);
+    // Regional forms map to their base code, unknown ones do not become en.
+    expect(codes(<String>['ar-EG', 'de']), <String>['ar']);
+  });
+
+  test('effective code: stored pref, then default, then en, never blank', () {
+    expect(bundledEffectiveCode('es'), 'es');
+    expect(
+      bundledEffectiveCode('es', allowedCodes: <String>['en', 'ar']),
+      'en',
+    );
+    expect(
+      bundledEffectiveCode(
+        'fr',
+        allowedCodes: <String>['en', 'ar'],
+        defaultCode: 'ar',
+      ),
+      'ar',
+    );
+    expect(
+      bundledEffectiveCode(
+        'de',
+        allowedCodes: <String>['ar'],
+        defaultCode: 'qq',
+      ),
+      'ar',
+    );
+    // No pref, no default: first allowed in bundled order (en/ar/es/fr).
+    expect(bundledEffectiveCode('', allowedCodes: <String>['es', 'ar']), 'ar');
+    expect(bundledEffectiveCode('', allowedCodes: const <String>[]), 'en');
+  });
+
+  test('scope controller applies, intersects and resets the server list', () {
+    final container = _container();
+    addTearDown(container.dispose);
+    final notifier = container.read(bundledLanguageScopeProvider.notifier);
+
+    expect(container.read(bundledLanguageScopeProvider).allowedCodes, isNull);
+
+    notifier.apply(
+      allowedLanguages: <String>['en', 'ar'],
+      defaultLanguage: 'ar',
+    );
+    var scope = container.read(bundledLanguageScopeProvider);
+    expect(scope.allowedCodes, <String>['en', 'ar']);
+    expect(scope.defaultCode, 'ar');
+
+    // Unknown default falls back to en; unknown codes are ignored.
+    notifier.apply(allowedLanguages: <String>['de'], defaultLanguage: 'de');
+    scope = container.read(bundledLanguageScopeProvider);
+    expect(scope.allowedCodes, isNull);
+    expect(scope.defaultCode, 'en');
+
+    notifier.applyFromMeJson(<String, dynamic>{
+      'language': 'es',
+      'direction': 'ltr',
+      'fallback': 'en',
+      'allowedLanguages': <String>['es', 'fr'],
+      'defaultLanguage': 'fr',
+    });
+    scope = container.read(bundledLanguageScopeProvider);
+    expect(scope.allowedCodes, <String>['es', 'fr']);
+    expect(scope.defaultCode, 'fr');
+
+    notifier.reset();
+    expect(
+      container.read(bundledLanguageScopeProvider),
+      BundledLanguageScope.unrestricted,
+    );
+  });
 }

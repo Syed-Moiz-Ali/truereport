@@ -6,6 +6,7 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import com.truereport.tenancy.Organisation;
+import com.truereport.tenancy.OrganisationLanguageService;
 import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -36,8 +37,20 @@ public class PlatformWorkshopService {
                                         String contactEmail, String timezone) {
     }
 
+    /**
+     * L4-01: {@code enabledLanguages} (subset of the platform list; empty =
+     * all) and {@code defaultLanguage} are optional org language config;
+     * null keeps the stored value.
+     */
     public record WorkshopUpdateRequest(String name, String location, String branchName,
-                                        String contactEmail, String timezone) {
+                                        String contactEmail, String timezone,
+                                        List<String> enabledLanguages,
+                                        String defaultLanguage) {
+        /** Legacy shape: no language config change. */
+        public WorkshopUpdateRequest(String name, String location, String branchName,
+                                     String contactEmail, String timezone) {
+            this(name, location, branchName, contactEmail, timezone, null, null);
+        }
     }
 
     public record WorkshopReasonRequest(String reason) {
@@ -46,15 +59,18 @@ public class PlatformWorkshopService {
     private final WorkshopRepository workshops;
     private final WorkshopMembershipRepository memberships;
     private final OrganisationRepository organisations;
+    private final OrganisationLanguageService organisationLanguages;
     private final FieldAuditService audit;
 
     public PlatformWorkshopService(WorkshopRepository workshops,
                                    WorkshopMembershipRepository memberships,
                                    OrganisationRepository organisations,
+                                   OrganisationLanguageService organisationLanguages,
                                    FieldAuditService audit) {
         this.workshops = workshops;
         this.memberships = memberships;
         this.organisations = organisations;
+        this.organisationLanguages = organisationLanguages;
         this.audit = audit;
     }
 
@@ -116,10 +132,24 @@ public class PlatformWorkshopService {
         Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
         String before = workshop.getName() + "|" + workshop.getStatus();
         boolean changed = false;
+        Map<String, String> after = new LinkedHashMap<>();
+        after.put("name", workshop.getName());
+        after.put("status", workshop.getStatus());
         if (request != null) {
-            // Validate first (M0-05): an invalid zone rejects the whole update
-            // before any field mutates, so nothing partially persists.
+            // Validate first (M0-05): an invalid zone or language config
+            // rejects the whole update before any field mutates, so nothing
+            // partially persists.
             String timezone = validatedTimezone(request.timezone());
+            Organisation organisation = null;
+            OrganisationLanguageService.OrgLanguageConfig languageScope = null;
+            if (request.enabledLanguages() != null || request.defaultLanguage() != null) {
+                // Tenant isolation: the organisation comes from the workshop row,
+                // never from the request, so one org can never edit another.
+                organisation = organisations.findById(workshop.getOrganisationId())
+                        .orElseThrow(ApiException::notFound);
+                languageScope = organisationLanguages.validateForUpdate(organisation,
+                        request.enabledLanguages(), request.defaultLanguage());
+            }
             if (request.name() != null && !request.name().isBlank()) {
                 workshop.setName(request.name().trim());
                 changed = true;
@@ -138,13 +168,22 @@ public class PlatformWorkshopService {
                 workshop.setContactEmail(request.contactEmail().trim());
                 changed = true;
             }
+            if (organisation != null) {
+                organisation.setEnabledLanguages(organisationLanguages.toStoredCsv(
+                        languageScope.allowedLanguages(),
+                        organisationLanguages.platformLanguages()));
+                organisation.setDefaultLanguage(languageScope.defaultLanguage());
+                organisations.save(organisation);
+                after.put("enabledLanguages", String.join(",", languageScope.allowedLanguages()));
+                after.put("defaultLanguage", languageScope.defaultLanguage());
+            }
         }
         if (changed) {
             workshops.save(workshop);
         }
+        after.put("name", workshop.getName());
         audit.record(actor, "WORKSHOP_UPDATED", "WORKSHOP", workshopId.toString(),
-                Map.of("before", before),
-                Map.of("name", workshop.getName(), "status", workshop.getStatus()), null, http);
+                Map.of("before", before), after, null, http);
         return toDto(workshop);
     }
 
@@ -210,9 +249,12 @@ public class PlatformWorkshopService {
         return slug;
     }
 
-    private WorkshopDto toDto(Workshop workshop) {        long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
+    private WorkshopDto toDto(Workshop workshop) {
+        long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
+        var languageScope = organisationLanguages.config(workshop.getOrganisationId());
         return new WorkshopDto(workshop.getId(), workshop.getName(), workshop.getStatus(),
-                workshop.getContactEmail(), count, workshop.getTimezone());
+                workshop.getContactEmail(), count, workshop.getTimezone(),
+                languageScope.allowedLanguages(), languageScope.defaultLanguage());
     }
 
     /**

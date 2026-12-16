@@ -7,6 +7,8 @@ import com.truereport.localization.api.LanguageDtos.TranslationCoverageDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.i18n.LanguageCatalog;
+import com.truereport.tenancy.OrganisationLanguageService;
+import com.truereport.tenancy.OrganisationLanguageService.OrgLanguageConfig;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
@@ -39,18 +42,21 @@ public class LocalizationService {
     private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
     private final com.truereport.uimessages.LanguageRegistryWriter registryWriter;
     private final WellKnownLanguages knownLanguages;
+    private final OrganisationLanguageService organisationLanguages;
 
     public LocalizationService(LanguageRepository languages, TranslationBacklogService backlog,
                                LanguageCatalog languageCatalog,
                                com.truereport.shared.i18n.TranslationReviewGate reviewGate,
                                com.truereport.uimessages.LanguageRegistryWriter registryWriter,
-                               WellKnownLanguages knownLanguages) {
+                               WellKnownLanguages knownLanguages,
+                               OrganisationLanguageService organisationLanguages) {
         this.languages = languages;
         this.backlog = backlog;
         this.languageCatalog = languageCatalog;
         this.reviewGate = reviewGate;
         this.registryWriter = registryWriter;
         this.knownLanguages = knownLanguages;
+        this.organisationLanguages = organisationLanguages;
     }
 
     /** Outcome of a create call: 201 for a new code, 200 for a reactivated row. */
@@ -160,22 +166,47 @@ public class LocalizationService {
         return languages.findLive();
     }
 
+    /** Platform-admin/no-organisation view of {@link #me(String, UUID)}. */
     @Transactional(readOnly = true)
     public MeLanguageDto me(String userId) {
+        return me(userId, null);
+    }
+
+    /**
+     * L4-01: the stored preference resolved against the organisation subset
+     * (platform-supported ⊇ tenant-enabled → org default → user pref). The
+     * response carries the allowed list and default so app pickers can filter;
+     * the original language/direction/fallback fields keep their meaning.
+     */
+    @Transactional(readOnly = true)
+    public MeLanguageDto me(String userId, UUID organisationId) {
         String fallback = canonicalCode();
-        LanguageDto selected = languages.preferredLanguage(userId)
-                .flatMap(languages::find)
+        OrgLanguageConfig scope = organisationLanguages.config(organisationId);
+        String stored = languages.preferredLanguage(userId).orElse(null);
+        String resolved = organisationLanguages.resolveForUser(stored, organisationId);
+        LanguageDto selected = languages.find(resolved)
                 .filter(LocalizationService::isActive)
                 .orElseGet(() -> languages.find(fallback)
                         .filter(LocalizationService::isActive)
                         .orElse(null));
         String language = selected == null ? fallback : selected.code();
         String direction = selected == null ? "ltr" : selected.direction();
-        return new MeLanguageDto(language, direction, fallback);
+        return new MeLanguageDto(language, direction, fallback,
+                scope.allowedLanguages(), scope.defaultLanguage());
     }
 
     @Transactional
     public MeLanguageDto setMyLanguage(String userId, String code) {
+        return setMyLanguage(userId, code, null);
+    }
+
+    /**
+     * L4-01: persists the preference clamped to the organisation subset. A
+     * code outside the subset stores the organisation default instead of
+     * failing, so a tenant config change never locks a user out.
+     */
+    @Transactional
+    public MeLanguageDto setMyLanguage(String userId, String code, UUID organisationId) {
         if (code == null || code.isBlank()) {
             throw validation("language", "LANGUAGE_REQUIRED", "error.validation.failed");
         }
@@ -184,8 +215,14 @@ public class LocalizationService {
                 .filter(LocalizationService::isActive)
                 .orElseThrow(() -> validation("language", "LANGUAGE_INACTIVE",
                         "error.locale.invalid"));
-        languages.savePreference(userId, language.code());
-        return new MeLanguageDto(language.code(), language.direction(), canonicalCode());
+        String resolved = organisationLanguages.resolveForUser(language.code(), organisationId);
+        LanguageDto effective = resolved.equals(language.code())
+                ? language
+                : languages.find(resolved).filter(LocalizationService::isActive).orElse(language);
+        languages.savePreference(userId, effective.code());
+        OrgLanguageConfig scope = organisationLanguages.config(organisationId);
+        return new MeLanguageDto(effective.code(), effective.direction(), canonicalCode(),
+                scope.allowedLanguages(), scope.defaultLanguage());
     }
 
     @Transactional(readOnly = true)

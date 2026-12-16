@@ -621,8 +621,15 @@ class _PreferencesCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
-    final active = ref.watch(platformBundledLocaleProvider);
-    const languages = bundledLanguages;
+    // L4-01: the selector offers only the organisation subset (all bundled
+    // languages when no scope is known) and always shows a valid code.
+    final scope = ref.watch(bundledLanguageScopeProvider);
+    final languages = bundledLanguagesFor(scope.allowedCodes);
+    final active = bundledEffectiveCode(
+      ref.watch(platformBundledLocaleProvider),
+      allowedCodes: scope.allowedCodes,
+      defaultCode: scope.defaultCode,
+    );
     final current = languages.where((item) => item.code == active).firstOrNull;
     final direction = (current?.isRtl ?? false)
         ? strings(PlatformAdminKeys.pageProfileDirectionRtl)

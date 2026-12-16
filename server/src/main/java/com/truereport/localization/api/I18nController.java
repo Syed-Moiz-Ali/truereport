@@ -4,6 +4,7 @@ import com.truereport.localization.LocalizationService;
 import com.truereport.localization.api.LanguageDtos.LanguageDto;
 import com.truereport.localization.api.LanguageDtos.MeLanguageDto;
 import com.truereport.localization.api.LanguageDtos.SetLanguageRequest;
+import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.CurrentUserService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -36,15 +37,16 @@ public class I18nController {
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public MeLanguageDto me(JwtAuthenticationToken authentication) {
-        return localization.me(currentUserService.require(authentication).userId().toString());
+        CurrentUser user = currentUserService.require(authentication);
+        return localization.me(user.userId().toString(), user.organisationId());
     }
 
     @PutMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public MeLanguageDto setMe(JwtAuthenticationToken authentication,
                                @RequestBody SetLanguageRequest request) {
-        return localization.setMyLanguage(
-                currentUserService.require(authentication).userId().toString(),
-                request == null ? null : request.language());
+        CurrentUser user = currentUserService.require(authentication);
+        return localization.setMyLanguage(user.userId().toString(),
+                request == null ? null : request.language(), user.organisationId());
     }
 }

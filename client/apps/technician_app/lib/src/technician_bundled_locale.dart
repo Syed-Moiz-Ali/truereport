@@ -42,6 +42,19 @@ ProviderScope technicianAppScope({
           }
         };
       }),
+      // L4-01: read the org language subset from the existing /i18n/me with
+      // the app's authenticated client (no new endpoint, no API interface
+      // growth). Failure keeps every bundled language.
+      bundledLanguageScopeFetcherProvider.overrideWith((ref) {
+        final api = ref.watch(apiClientProvider);
+        final endpoints = ref.watch(apiEndpointsProvider);
+        return () async {
+          final data = await api.getDynamic(endpoints.i18nMe);
+          return BundledLanguageScope.fromMeJson(
+            data is Map<String, dynamic> ? data : const <String, dynamic>{},
+          );
+        };
+      }),
       referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
       referenceStoreProvider.overrideWithValue(
         SharedPreferencesReferenceStore(),

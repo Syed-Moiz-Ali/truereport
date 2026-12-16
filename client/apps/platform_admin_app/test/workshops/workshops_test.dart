@@ -202,10 +202,7 @@ const HierarchyResponse w3aHierarchyFixture = HierarchyResponse(
 );
 
 class _RecordingWorkshopApi implements PlatformAdminApi {
-  _RecordingWorkshopApi({
-    this.createUserError,
-    this.registerDelay,
-  });
+  _RecordingWorkshopApi({this.createUserError, this.registerDelay});
 
   final Object? createUserError;
   final Completer<HierarchyWorkshop>? registerDelay;
@@ -213,14 +210,25 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
   final List<({String name, String contactEmail, String? timezone})>
   registerCalls = [];
   final List<
-      ({
-        String email,
-        String displayName,
-        String temporaryPassword,
-        String role,
-        String workshopId,
-      })> createUserCalls = [];
-  final List<({String id, String? name, String? contactEmail, String? timezone})>
+    ({
+      String email,
+      String displayName,
+      String temporaryPassword,
+      String role,
+      String workshopId,
+    })
+  >
+  createUserCalls = [];
+  final List<
+    ({
+      String id,
+      String? name,
+      String? contactEmail,
+      String? timezone,
+      List<String>? enabledLanguages,
+      String? defaultLanguage,
+    })
+  >
   updateCalls = [];
 
   @override
@@ -229,7 +237,11 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
     required String contactEmail,
     String? timezone,
   }) async {
-    registerCalls.add((name: name, contactEmail: contactEmail, timezone: timezone));
+    registerCalls.add((
+      name: name,
+      contactEmail: contactEmail,
+      timezone: timezone,
+    ));
     if (registerDelay != null) {
       return registerDelay!.future;
     }
@@ -286,12 +298,16 @@ class _RecordingWorkshopApi implements PlatformAdminApi {
     String? location,
     String? contactEmail,
     String? timezone,
+    List<String>? enabledLanguages,
+    String? defaultLanguage,
   }) async {
     updateCalls.add((
       id: id,
       name: name,
       contactEmail: contactEmail,
       timezone: timezone,
+      enabledLanguages: enabledLanguages,
+      defaultLanguage: defaultLanguage,
     ));
     return HierarchyWorkshop(
       id: id,
@@ -379,9 +395,7 @@ Future<GoRouter> _pumpRouterApp(
               (ref) async => throw StateError('catalog down'),
             )
           else
-            timezonesProvider.overrideWith(
-              (ref) async => fixtureTimezones,
-            ),
+            timezonesProvider.overrideWith((ref) async => fixtureTimezones),
         ],
       ),
       child: UiStringsScope(
@@ -427,12 +441,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('workshops-grid')), findsOneWidget);
     expect(find.text('Gulf Star Auto'), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.queryParameters['view'], 'grid');
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['view'],
+      'grid',
+    );
 
     await tester.tap(find.byKey(const Key('workshops-status-ALL')));
     await tester.pumpAndSettle();
     expect(
-      router.routeInformationProvider.value.uri.queryParameters.containsKey('status'),
+      router.routeInformationProvider.value.uri.queryParameters.containsKey(
+        'status',
+      ),
       isFalse,
     );
   });
@@ -467,324 +486,378 @@ void main() {
     expect(router.routeInformationProvider.value.uri.path, '/workshops/ws-1');
   });
 
-  testWidgets('390 phone layout has zero overflow and keeps rows fully visible', (
-    tester,
-  ) async {
+  testWidgets(
+    '390 phone layout has zero overflow and keeps rows fully visible',
+    (tester) async {
+      final api = _RecordingWorkshopApi();
+      await _pumpRouterApp(
+        tester,
+        size: const Size(390, 844),
+        initialLocation: '/workshops',
+        api: api,
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('workshops-phone-list')), findsOneWidget);
+      final rowRect = tester.getRect(
+        find.byKey(const Key('workshop-row-ws-1')),
+      );
+      expect(rowRect.right, lessThanOrEqualTo(390.0));
+      expect(rowRect.left, greaterThanOrEqualTo(0.0));
+    },
+  );
+
+  testWidgets(
+    'empty, no-results clear filters, error retry, RTL and 200% scale work',
+    (tester) async {
+      var shouldFail = true;
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        overrides: platformBaseOverrides(
+          messages: workshopsTestMessages,
+          extra: [
+            hierarchyStateProvider.overrideWith((ref) async {
+              if (shouldFail) throw StateError('offline');
+              return const HierarchyResponse(
+                workshops: <HierarchyWorkshop>[],
+                totalWorkshops: 0,
+                totalAccounts: 0,
+              );
+            }),
+          ],
+        ),
+        messages: workshopsTestMessages,
+        child: const WorkshopsScreen(),
+      );
+      expect(find.byKey(const Key('workshops-error-card')), findsOneWidget);
+      shouldFail = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workshops-empty-card')), findsOneWidget);
+
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        overrides: platformBaseOverrides(
+          messages: workshopsTestMessages,
+          extra: [
+            hierarchyStateProvider.overrideWith(
+              (ref) async => w3aHierarchyFixture,
+            ),
+          ],
+        ),
+        messages: workshopsTestMessages,
+        child: const WorkshopsScreen(initialQuery: 'no-such-workshop'),
+      );
+      expect(
+        find.byKey(const Key('workshops-no-results-card')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const Key('workshops-clear-filters-btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Al Rashid Motors'), findsOneWidget);
+
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        locale: const Locale('ar'),
+        textScale: 2.0,
+        overrides: platformBaseOverrides(
+          messages: workshopsTestMessages,
+          extra: [
+            hierarchyStateProvider.overrideWith(
+              (ref) async => w3aHierarchyFixture,
+            ),
+          ],
+        ),
+        messages: workshopsTestMessages,
+        child: const WorkshopsScreen(),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'create calls registerWorkshop + createUser and routes to record',
+    (tester) async {
+      final api = _RecordingWorkshopApi();
+      final router = await _pumpRouterApp(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/workshops/new',
+        api: api,
+      );
+
+      expect(
+        tester.getSize(find.byKey(const Key('workshop-form-column'))).width,
+        lessThanOrEqualTo(720.0),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('input-workshop-name'))).width,
+        lessThanOrEqualTo(720.0),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('input-workshop-email'))).width,
+        lessThanOrEqualTo(720.0),
+      );
+
+      // Invalid submit focuses first invalid field (name)
+      await tester.tap(find.byKey(const Key('workshop-form-submit')));
+      await tester.pumpAndSettle();
+      expect(find.text('This field is required.'), findsWidgets);
+      expect(
+        FocusManager.instance.primaryFocus?.enclosingScope?.focusedChild,
+        isNotNull,
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-name')),
+          matching: find.byType(TextField),
+        ),
+        'Oasis Motors',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-email')),
+          matching: find.byType(TextField),
+        ),
+        'ops@oasismotors.ae',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-admin-password')),
+          matching: find.byType(TextField),
+        ),
+        'StrongPass!234',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-admin-password-confirm')),
+          matching: find.byType(TextField),
+        ),
+        'StrongPass!234',
+      );
+
+      await tester.tap(find.byKey(const Key('workshop-form-submit')));
+      await tester.pumpAndSettle();
+
+      expect(api.registerCalls, [
+        (
+          name: 'Oasis Motors',
+          contactEmail: 'ops@oasismotors.ae',
+          timezone: 'Asia/Dubai',
+        ),
+      ]);
+      expect(api.createUserCalls.length, 1);
+      expect(api.createUserCalls.first.role, 'WORKSHOP_ADMIN');
+      expect(api.createUserCalls.first.workshopId, 'ws-created');
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/workshops/ws-created',
+      );
+    },
+  );
+
+  testWidgets(
+    'partial admin failure shows blocking banner with Add administrator and Continue',
+    (tester) async {
+      final api = _RecordingWorkshopApi(
+        createUserError: StateError('email taken'),
+      );
+      final router = await _pumpRouterApp(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/workshops/new',
+        api: api,
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-name')),
+          matching: find.byType(TextField),
+        ),
+        'Oasis Motors',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-email')),
+          matching: find.byType(TextField),
+        ),
+        'ops@oasismotors.ae',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-admin-password')),
+          matching: find.byType(TextField),
+        ),
+        'StrongPass!234',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-admin-password-confirm')),
+          matching: find.byType(TextField),
+        ),
+        'StrongPass!234',
+      );
+
+      await tester.tap(find.byKey(const Key('workshop-form-submit')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('workshop-partial-admin-banner')),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Workshop created — administrator not added'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('workshop-partial-add-admin')));
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.toString(),
+        '/workshops/ws-created?tab=staff',
+      );
+    },
+  );
+
+  testWidgets(
+    'edit pre-selects stored timezone, sends it, and disables submit while busy',
+    (tester) async {
+      final api = _RecordingWorkshopApi();
+      final router = await _pumpRouterApp(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/workshops/ws-1/edit',
+        api: api,
+      );
+
+      expect(find.text('Edit workshop'), findsOneWidget);
+      expect(
+        find.byKey(const Key('input-workshop-admin-password')),
+        findsNothing,
+      );
+      // Stored zone (fixture ws-1) is pre-selected in the picker.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-timezone')),
+          matching: find.text('Asia/Riyadh'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-name')),
+          matching: find.byType(TextField),
+        ),
+        'Al Rashid Motors HQ',
+      );
+      await tester.tap(find.byKey(const Key('workshop-form-submit')));
+      await tester.pumpAndSettle();
+
+      // A record holding a List cannot be compared with ==; check each field.
+      final updateCall = api.updateCalls.single;
+      expect(updateCall.id, 'ws-1');
+      expect(updateCall.name, 'Al Rashid Motors HQ');
+      expect(updateCall.contactEmail, 'ops@alrashidmotors.ae');
+      expect(updateCall.timezone, 'Asia/Riyadh');
+      // No stored subset: every bundled language is sent back (the server
+      // stores NULL for the full list).
+      expect(updateCall.enabledLanguages, <String>['en', 'ar', 'es', 'fr']);
+      expect(updateCall.defaultLanguage, 'en');
+      expect(router.routeInformationProvider.value.uri.path, '/workshops/ws-1');
+
+      // Busy disables primary on create
+
+      final completer = Completer<HierarchyWorkshop>();
+      final busyApi = _RecordingWorkshopApi(registerDelay: completer);
+      await _pumpRouterApp(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/workshops/new',
+        api: busyApi,
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-name')),
+          matching: find.byType(TextField),
+        ),
+        'Busy Motors',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-email')),
+          matching: find.byType(TextField),
+        ),
+        'busy@motors.ae',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-admin-password')),
+          matching: find.byType(TextField),
+        ),
+        'StrongPass!234',
+      );
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('input-workshop-admin-password-confirm')),
+          matching: find.byType(TextField),
+        ),
+        'StrongPass!234',
+      );
+      await tester.tap(find.byKey(const Key('workshop-form-submit')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('workshop-form-submit')));
+      await tester.pump();
+      expect(busyApi.registerCalls.length, 1);
+
+      completer.complete(
+        const HierarchyWorkshop(
+          id: 'ws-busy',
+          name: 'Busy Motors',
+          branchName: null,
+          status: 'ACTIVE',
+          memberCount: 0,
+          contactEmail: 'busy@motors.ae',
+          admins: <PlatformAccount>[],
+          technicians: <PlatformAccount>[],
+          pendingInvitations: <PlatformAccount>[],
+        ),
+      );
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets('edit saves the org language subset and default', (tester) async {
     final api = _RecordingWorkshopApi();
     await _pumpRouterApp(
-      tester,
-      size: const Size(390, 844),
-      initialLocation: '/workshops',
-      api: api,
-    );
-
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('workshops-phone-list')), findsOneWidget);
-    final rowRect = tester.getRect(find.byKey(const Key('workshop-row-ws-1')));
-    expect(rowRect.right, lessThanOrEqualTo(390.0));
-    expect(rowRect.left, greaterThanOrEqualTo(0.0));
-  });
-
-  testWidgets('empty, no-results clear filters, error retry, RTL and 200% scale work', (
-    tester,
-  ) async {
-    var shouldFail = true;
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      overrides: platformBaseOverrides(
-        messages: workshopsTestMessages,
-        extra: [
-          hierarchyStateProvider.overrideWith((ref) async {
-            if (shouldFail) throw StateError('offline');
-            return const HierarchyResponse(
-              workshops: <HierarchyWorkshop>[],
-              totalWorkshops: 0,
-              totalAccounts: 0,
-            );
-          }),
-        ],
-      ),
-      messages: workshopsTestMessages,
-      child: const WorkshopsScreen(),
-    );
-    expect(find.byKey(const Key('workshops-error-card')), findsOneWidget);
-    shouldFail = false;
-    await tester.tap(find.text('Retry'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('workshops-empty-card')), findsOneWidget);
-
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      overrides: platformBaseOverrides(
-        messages: workshopsTestMessages,
-        extra: [
-          hierarchyStateProvider.overrideWith((ref) async => w3aHierarchyFixture),
-        ],
-      ),
-      messages: workshopsTestMessages,
-      child: const WorkshopsScreen(initialQuery: 'no-such-workshop'),
-    );
-    expect(find.byKey(const Key('workshops-no-results-card')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('workshops-clear-filters-btn')));
-    await tester.pumpAndSettle();
-    expect(find.text('Al Rashid Motors'), findsOneWidget);
-
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      locale: const Locale('ar'),
-      textScale: 2.0,
-      overrides: platformBaseOverrides(
-        messages: workshopsTestMessages,
-        extra: [
-          hierarchyStateProvider.overrideWith((ref) async => w3aHierarchyFixture),
-        ],
-      ),
-      messages: workshopsTestMessages,
-      child: const WorkshopsScreen(),
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('create calls registerWorkshop + createUser and routes to record', (
-    tester,
-  ) async {
-    final api = _RecordingWorkshopApi();
-    final router = await _pumpRouterApp(
-      tester,
-      size: const Size(1440, 900),
-      initialLocation: '/workshops/new',
-      api: api,
-    );
-
-    expect(
-      tester.getSize(find.byKey(const Key('workshop-form-column'))).width,
-      lessThanOrEqualTo(720.0),
-    );
-    expect(
-      tester.getSize(find.byKey(const Key('input-workshop-name'))).width,
-      lessThanOrEqualTo(720.0),
-    );
-    expect(
-      tester.getSize(find.byKey(const Key('input-workshop-email'))).width,
-      lessThanOrEqualTo(720.0),
-    );
-
-    // Invalid submit focuses first invalid field (name)
-    await tester.tap(find.byKey(const Key('workshop-form-submit')));
-    await tester.pumpAndSettle();
-    expect(find.text('This field is required.'), findsWidgets);
-    expect(
-      FocusManager.instance.primaryFocus?.enclosingScope?.focusedChild,
-      isNotNull,
-    );
-
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-name')),
-        matching: find.byType(TextField),
-      ),
-      'Oasis Motors',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-email')),
-        matching: find.byType(TextField),
-      ),
-      'ops@oasismotors.ae',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-admin-password')),
-        matching: find.byType(TextField),
-      ),
-      'StrongPass!234',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-admin-password-confirm')),
-        matching: find.byType(TextField),
-      ),
-      'StrongPass!234',
-    );
-
-    await tester.tap(find.byKey(const Key('workshop-form-submit')));
-    await tester.pumpAndSettle();
-
-    expect(api.registerCalls, [
-      (
-        name: 'Oasis Motors',
-        contactEmail: 'ops@oasismotors.ae',
-        timezone: 'Asia/Dubai',
-      ),
-    ]);
-    expect(api.createUserCalls.length, 1);
-    expect(api.createUserCalls.first.role, 'WORKSHOP_ADMIN');
-    expect(api.createUserCalls.first.workshopId, 'ws-created');
-    expect(router.routeInformationProvider.value.uri.path, '/workshops/ws-created');
-  });
-
-  testWidgets('partial admin failure shows blocking banner with Add administrator and Continue', (
-    tester,
-  ) async {
-    final api = _RecordingWorkshopApi(createUserError: StateError('email taken'));
-    final router = await _pumpRouterApp(
-      tester,
-      size: const Size(1440, 900),
-      initialLocation: '/workshops/new',
-      api: api,
-    );
-
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-name')),
-        matching: find.byType(TextField),
-      ),
-      'Oasis Motors',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-email')),
-        matching: find.byType(TextField),
-      ),
-      'ops@oasismotors.ae',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-admin-password')),
-        matching: find.byType(TextField),
-      ),
-      'StrongPass!234',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-admin-password-confirm')),
-        matching: find.byType(TextField),
-      ),
-      'StrongPass!234',
-    );
-
-    await tester.tap(find.byKey(const Key('workshop-form-submit')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('workshop-partial-admin-banner')), findsOneWidget);
-    expect(
-      find.text('Workshop created — administrator not added'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.byKey(const Key('workshop-partial-add-admin')));
-    await tester.pumpAndSettle();
-    expect(
-      router.routeInformationProvider.value.uri.toString(),
-      '/workshops/ws-created?tab=staff',
-    );
-  });
-
-  testWidgets('edit pre-selects stored timezone, sends it, and disables submit while busy', (
-    tester,
-  ) async {
-    final api = _RecordingWorkshopApi();
-    final router = await _pumpRouterApp(
       tester,
       size: const Size(1440, 900),
       initialLocation: '/workshops/ws-1/edit',
       api: api,
     );
 
-    expect(find.text('Edit workshop'), findsOneWidget);
-    expect(
-      find.byKey(const Key('input-workshop-admin-password')),
-      findsNothing,
+    // Uncheck French, then make Arabic the organisation default.
+    await tester.ensureVisible(find.byKey(const Key('org-language-fr')));
+    await tester.tap(find.byKey(const Key('org-language-fr')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('input-org-default-language')),
     );
-    // Stored zone (fixture ws-1) is pre-selected in the picker.
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-timezone')),
-        matching: find.text('Asia/Riyadh'),
-      ),
-      findsOneWidget,
-    );
+    await tester.tap(find.byKey(const Key('input-org-default-language')));
+    await tester.pumpAndSettle();
+    // PtDropdown items are language codes, not native names.
+    await tester.tap(find.text('ar').last);
+    await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-name')),
-        matching: find.byType(TextField),
-      ),
-      'Al Rashid Motors HQ',
-    );
     await tester.tap(find.byKey(const Key('workshop-form-submit')));
     await tester.pumpAndSettle();
 
-    expect(api.updateCalls, [
-      (
-        id: 'ws-1',
-        name: 'Al Rashid Motors HQ',
-        contactEmail: 'ops@alrashidmotors.ae',
-        timezone: 'Asia/Riyadh',
-      ),
-    ]);
-    expect(router.routeInformationProvider.value.uri.path, '/workshops/ws-1');
-
-    // Busy disables primary on create
-    final completer = Completer<HierarchyWorkshop>();
-    final busyApi = _RecordingWorkshopApi(registerDelay: completer);
-    await _pumpRouterApp(
-      tester,
-      size: const Size(1440, 900),
-      initialLocation: '/workshops/new',
-      api: busyApi,
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-name')),
-        matching: find.byType(TextField),
-      ),
-      'Busy Motors',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-email')),
-        matching: find.byType(TextField),
-      ),
-      'busy@motors.ae',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-admin-password')),
-        matching: find.byType(TextField),
-      ),
-      'StrongPass!234',
-    );
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('input-workshop-admin-password-confirm')),
-        matching: find.byType(TextField),
-      ),
-      'StrongPass!234',
-    );
-    await tester.tap(find.byKey(const Key('workshop-form-submit')));
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('workshop-form-submit')));
-    await tester.pump();
-    expect(busyApi.registerCalls.length, 1);
-
-    completer.complete(
-      const HierarchyWorkshop(
-        id: 'ws-busy',
-        name: 'Busy Motors',
-        branchName: null,
-        status: 'ACTIVE',
-        memberCount: 0,
-        contactEmail: 'busy@motors.ae',
-        admins: <PlatformAccount>[],
-        technicians: <PlatformAccount>[],
-        pendingInvitations: <PlatformAccount>[],
-      ),
-    );
-    await tester.pumpAndSettle();
+    expect(api.updateCalls.single.enabledLanguages, <String>['en', 'ar', 'es']);
+    expect(api.updateCalls.single.defaultLanguage, 'ar');
   });
 
   testWidgets('create timezone picker selection is submitted', (tester) async {

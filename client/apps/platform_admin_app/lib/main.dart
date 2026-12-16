@@ -54,6 +54,8 @@ class PlatformAdminApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(apiLanguageSyncProvider);
+    // L4-01: best-effort org language scope for every selector.
+    ref.watch(languageScopeSeedProvider);
     final router = ref.watch(platformRouterProvider);
     final title = ref.watch(platformAppTitleProvider);
     final locale = bundledLocaleForCode(

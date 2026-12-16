@@ -10,6 +10,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
@@ -113,6 +114,16 @@ const Map<String, String> _bundle = <String, String>{
 
 const _allSynced = SyncQueueStatus(pending: 0, failed: 0, conflicts: 0);
 
+/// Fixed L4-01 scope so the language sheet can be tested without a server.
+class _ScopedLanguageScopeController extends BundledLanguageScopeController {
+  _ScopedLanguageScopeController(this._scope);
+
+  final BundledLanguageScope _scope;
+
+  @override
+  BundledLanguageScope build() => _scope;
+}
+
 Future<void> _pumpProfile(
   WidgetTester tester, {
   Size size = const Size(390, 844),
@@ -126,6 +137,7 @@ Future<void> _pumpProfile(
   List<String>? navigated,
   bool localized = false,
   bool settle = true,
+  List<Override> extraOverrides = const <Override>[],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -205,6 +217,7 @@ Future<void> _pumpProfile(
             initialCode: initialLanguage,
           ),
         ),
+        ...extraOverrides,
       ],
       child: Consumer(builder: (context, ref, _) => app(ref)),
     ),
@@ -349,6 +362,33 @@ void main() {
       find.byKey(const Key('profile-pass-card')),
     );
     expect(Directionality.of(afterContext), TextDirection.rtl);
+  });
+
+  testWidgets('language sheet lists only the organisation subset', (
+    tester,
+  ) async {
+    await _pumpProfile(
+      tester,
+      auth: _SignedIn.new,
+      localized: true,
+      extraOverrides: <Override>[
+        bundledLanguageScopeProvider.overrideWith(
+          () => _ScopedLanguageScopeController(
+            const BundledLanguageScope(
+              allowedCodes: <String>['en', 'ar'],
+              defaultCode: 'ar',
+            ),
+          ),
+        ),
+      ],
+    );
+
+    await tester.tap(find.byKey(const Key('profile-language-row')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-language-en')), findsOneWidget);
+    expect(find.byKey(const Key('profile-language-ar')), findsOneWidget);
+    expect(find.byKey(const Key('profile-language-es')), findsNothing);
+    expect(find.byKey(const Key('profile-language-fr')), findsNothing);
   });
 
   testWidgets('bundled list is always offered (four languages)', (

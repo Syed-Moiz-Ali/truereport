@@ -37,11 +37,18 @@ class TechnicianProfilePage extends ConsumerWidget {
         ? t(TechnicianKeys.roleTechnician)
         : humanizeServedWords(memberships.first.role.name);
 
-    // Bundled languages (L2-03): the row always offers the full bundled
-    // list; the active name comes from the bundled selection.
-    final servedLanguageCount = bundledLanguages.length;
-    final activeLanguageCode = ref.watch(technicianBundledLocaleProvider);
-    final activeLanguage = bundledLanguages.where(
+    // Bundled languages (L2-03/L4-01): the row offers the organisation
+    // subset (all bundled when no scope is known) and the active name comes
+    // from the never-blank effective selection.
+    final languageScope = ref.watch(bundledLanguageScopeProvider);
+    final languageOptions = bundledLanguagesFor(languageScope.allowedCodes);
+    final servedLanguageCount = languageOptions.length;
+    final activeLanguageCode = bundledEffectiveCode(
+      ref.watch(technicianBundledLocaleProvider),
+      allowedCodes: languageScope.allowedCodes,
+      defaultCode: languageScope.defaultCode,
+    );
+    final activeLanguage = languageOptions.where(
       (language) => language.code == activeLanguageCode,
     );
     final currentLanguage = activeLanguage.isEmpty

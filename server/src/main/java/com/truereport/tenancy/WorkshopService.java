@@ -14,11 +14,14 @@ public class WorkshopService {
 
     private final WorkshopRepository workshops;
     private final WorkshopMembershipRepository memberships;
+    private final OrganisationLanguageService organisationLanguages;
 
     public WorkshopService(WorkshopRepository workshops,
-                           WorkshopMembershipRepository memberships) {
+                           WorkshopMembershipRepository memberships,
+                           OrganisationLanguageService organisationLanguages) {
         this.workshops = workshops;
         this.memberships = memberships;
+        this.organisationLanguages = organisationLanguages;
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +48,9 @@ public class WorkshopService {
 
     private WorkshopDto toDto(Workshop workshop) {
         long count = memberships.countByWorkshopIdAndStatus(workshop.getId(), "ACTIVE");
+        var languageScope = organisationLanguages.config(workshop.getOrganisationId());
         return new WorkshopDto(workshop.getId(), workshop.getName(), workshop.getStatus(),
-                workshop.getContactEmail(), count, workshop.getTimezone());
+                workshop.getContactEmail(), count, workshop.getTimezone(),
+                languageScope.allowedLanguages(), languageScope.defaultLanguage());
     }
 }

@@ -1412,17 +1412,35 @@ class MeLanguage {
     required this.language,
     required this.direction,
     required this.fallback,
+    this.allowedLanguages = const <String>[],
+    this.defaultLanguage = 'en',
   });
 
   final String language;
   final String direction;
   final String fallback;
 
-  factory MeLanguage.fromJson(Map<String, dynamic> json) => MeLanguage(
-    language: _str(json['language']),
-    direction: _str(json['direction']),
-    fallback: _str(json['fallback']),
-  );
+  /// L4-01 additive: organisation language subset (empty = all platform
+  /// languages, e.g. a platform admin) and organisation default.
+  final List<String> allowedLanguages;
+  final String defaultLanguage;
+
+  factory MeLanguage.fromJson(Map<String, dynamic> json) {
+    final fallback = _str(json['fallback']);
+    final defaultLanguage = _str(json['defaultLanguage']);
+    return MeLanguage(
+      language: _str(json['language']),
+      direction: _str(json['direction']),
+      fallback: fallback,
+      allowedLanguages:
+          (json['allowedLanguages'] as List<dynamic>? ?? <dynamic>[])
+              .map((value) => value.toString())
+              .toList(growable: false),
+      defaultLanguage: defaultLanguage.isNotEmpty
+          ? defaultLanguage
+          : (fallback.isNotEmpty ? fallback : 'en'),
+    );
+  }
 }
 
 @immutable
@@ -2063,37 +2081,35 @@ class PlatformTemplateSummary {
 
   bool get isRetired => status == 'RETIRED';
 
-  factory PlatformTemplateSummary.fromJson(Map<String, dynamic> json) =>
-      PlatformTemplateSummary(
-        id: _str(json['id']),
-        code: _str(json['code']),
-        name: _str(json['name']),
-        description: _strOrNull(json['description']),
-        status: _str(json['status']),
-        currentPublishedVersionId: _strOrNull(
-          json['currentPublishedVersionId'],
-        ),
-        versionCount: _int(json['versionCount']),
-        currentVersionNo: _nullableInt(json['currentVersionNo']),
-        submittedById: _strOrNull(json['submittedById']),
-        submittedBy: _strOrNull(json['submittedBy']),
-        submittedAt: _strOrNull(json['submittedAt']),
-        versions: (json['versions'] as List<dynamic>? ?? const <dynamic>[])
-            .map(
-              (item) => PlatformTemplateVersionSummary.fromJson(
-                item as Map<String, dynamic>,
-              ),
-            )
-            .toList(growable: false),
-        categories: (json['categories'] as List<dynamic>? ?? const <dynamic>[])
-            .map(
-              (item) => PlatformTemplateCategory.fromJson(
-                item as Map<String, dynamic>,
-              ),
-            )
-            .toList(growable: false),
-        translations: _translationMap(json['translations']),
-      );
+  factory PlatformTemplateSummary.fromJson(
+    Map<String, dynamic> json,
+  ) => PlatformTemplateSummary(
+    id: _str(json['id']),
+    code: _str(json['code']),
+    name: _str(json['name']),
+    description: _strOrNull(json['description']),
+    status: _str(json['status']),
+    currentPublishedVersionId: _strOrNull(json['currentPublishedVersionId']),
+    versionCount: _int(json['versionCount']),
+    currentVersionNo: _nullableInt(json['currentVersionNo']),
+    submittedById: _strOrNull(json['submittedById']),
+    submittedBy: _strOrNull(json['submittedBy']),
+    submittedAt: _strOrNull(json['submittedAt']),
+    versions: (json['versions'] as List<dynamic>? ?? const <dynamic>[])
+        .map(
+          (item) => PlatformTemplateVersionSummary.fromJson(
+            item as Map<String, dynamic>,
+          ),
+        )
+        .toList(growable: false),
+    categories: (json['categories'] as List<dynamic>? ?? const <dynamic>[])
+        .map(
+          (item) =>
+              PlatformTemplateCategory.fromJson(item as Map<String, dynamic>),
+        )
+        .toList(growable: false),
+    translations: _translationMap(json['translations']),
+  );
 }
 
 @immutable

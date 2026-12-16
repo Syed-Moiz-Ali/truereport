@@ -77,6 +77,20 @@ ProviderScope platformAppScope({
           }
         };
       }),
+      // L4-01: read the org language subset from the existing /i18n/me.
+      // Failure keeps every bundled language (never lock users out).
+      bundledLanguageScopeFetcherProvider.overrideWith((ref) {
+        final api = ref.read(platformConfigApiProvider);
+        return () async {
+          final me = await api.meLanguage();
+          return BundledLanguageScope(
+            allowedCodes: me.allowedLanguages.isEmpty
+                ? null
+                : me.allowedLanguages,
+            defaultCode: me.defaultLanguage,
+          );
+        };
+      }),
       referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
     ],
     child: child,

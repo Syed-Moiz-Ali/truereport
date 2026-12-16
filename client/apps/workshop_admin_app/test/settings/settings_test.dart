@@ -128,12 +128,23 @@ class _TrackingLanguageController extends TestLanguageController {
   }
 }
 
+/// Fixed L4-01 scope so the language card can be tested without a server.
+class _ScopedLanguageScopeController extends BundledLanguageScopeController {
+  _ScopedLanguageScopeController(this._scope);
+
+  final BundledLanguageScope _scope;
+
+  @override
+  BundledLanguageScope build() => _scope;
+}
+
 Future<void> _pumpSettings(
   WidgetTester tester, {
   required _TrackingAuthController auth,
   required _TrackingLanguageController lang,
   Size size = const Size(1280, 900),
   DeliveryReadiness? readiness,
+  List<Override> extra = const <Override>[],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -154,6 +165,7 @@ Future<void> _pumpSettings(
     bundledLanguageSyncProvider.overrideWithValue((code) async {
       lang.selectedHistory.add(code);
     }),
+    ...extra,
   ];
   // Replace auth via nested ProviderScope so workshopOverrides stays intact.
   await tester.pumpWidget(
@@ -189,7 +201,10 @@ void main() {
 
     expect(find.text('Al Rashid Motors — Dubai'), findsOneWidget);
     expect(find.text('Nora Al Mansoor'), findsOneWidget);
-    expect(find.textContaining('nora.almansoor@alrashidmotors.ae'), findsOneWidget);
+    expect(
+      find.textContaining('nora.almansoor@alrashidmotors.ae'),
+      findsOneWidget,
+    );
     expect(find.text('Workshop Admin'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('settings-language-ar')));
@@ -197,7 +212,7 @@ void main() {
     expect(lang.selectedHistory, ['ar']);
   });
 
-  testWidgets('delivery card shows channels, restriction counts, last outcome; hides when unconfigured', (
+  testWidgets('language card lists only the organisation subset', (
     tester,
   ) async {
     final auth = _TrackingAuthController();
@@ -206,42 +221,86 @@ void main() {
       tester,
       auth: auth,
       lang: lang,
-      readiness: const DeliveryReadiness(
-        emailEnabled: true,
-        smsEnabled: false,
-        whatsappEnabled: true,
-        allowlistEnforced: true,
-        emailRecipientCount: 2,
-        phoneRecipientCount: 1,
-        lastOutcome: DeliveryLastOutcome(
-          status: 'SENT',
-          channel: 'EMAIL',
-          createdAt: '2026-12-13T10:00:00Z',
+      extra: <Override>[
+        bundledLanguageScopeProvider.overrideWith(
+          () => _ScopedLanguageScopeController(
+            const BundledLanguageScope(
+              allowedCodes: <String>['en', 'ar'],
+              defaultCode: 'ar',
+            ),
+          ),
         ),
-      ),
+      ],
     );
 
-    expect(find.byKey(const Key('settings-delivery-card')), findsOneWidget);
-    expect(find.text('Email'), findsOneWidget);
-    expect(find.text('SMS'), findsOneWidget);
-    expect(find.text('WhatsApp'), findsOneWidget);
-    expect(find.text('Enabled'), findsNWidgets(2));
-    expect(find.text('Not configured'), findsOneWidget);
-    expect(find.text('Restricted to 2 approved recipients'), findsOneWidget);
-    expect(find.text('Restricted to 1 approved recipients'), findsNWidgets(2));
-    expect(
-      find.byKey(const Key('settings-delivery-last-outcome')),
-      findsOneWidget,
-    );
-    // Counts only: no allowlist values exist in the payload to leak.
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('settings-delivery-card')),
-        matching: find.textContaining('@'),
-      ),
-      findsNothing,
-    );
+    expect(find.byKey(const Key('settings-language-en')), findsOneWidget);
+    expect(find.byKey(const Key('settings-language-ar')), findsOneWidget);
+    expect(find.byKey(const Key('settings-language-es')), findsNothing);
+    expect(find.byKey(const Key('settings-language-fr')), findsNothing);
   });
+
+  testWidgets('language card keeps every bundled language without a scope', (
+    tester,
+  ) async {
+    // No /i18n/me scope (offline or failed read): never lock users out.
+    final auth = _TrackingAuthController();
+    final lang = _TrackingLanguageController();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    for (final code in bundledSupportedLanguageCodes) {
+      expect(find.byKey(Key('settings-language-$code')), findsOneWidget);
+    }
+  });
+
+  testWidgets(
+    'delivery card shows channels, restriction counts, last outcome; hides when unconfigured',
+    (tester) async {
+      final auth = _TrackingAuthController();
+      final lang = _TrackingLanguageController();
+      await _pumpSettings(
+        tester,
+        auth: auth,
+        lang: lang,
+        readiness: const DeliveryReadiness(
+          emailEnabled: true,
+          smsEnabled: false,
+          whatsappEnabled: true,
+          allowlistEnforced: true,
+          emailRecipientCount: 2,
+          phoneRecipientCount: 1,
+          lastOutcome: DeliveryLastOutcome(
+            status: 'SENT',
+            channel: 'EMAIL',
+            createdAt: '2026-12-13T10:00:00Z',
+          ),
+        ),
+      );
+
+      expect(find.byKey(const Key('settings-delivery-card')), findsOneWidget);
+      expect(find.text('Email'), findsOneWidget);
+      expect(find.text('SMS'), findsOneWidget);
+      expect(find.text('WhatsApp'), findsOneWidget);
+      expect(find.text('Enabled'), findsNWidgets(2));
+      expect(find.text('Not configured'), findsOneWidget);
+      expect(find.text('Restricted to 2 approved recipients'), findsOneWidget);
+      expect(
+        find.text('Restricted to 1 approved recipients'),
+        findsNWidgets(2),
+      );
+      expect(
+        find.byKey(const Key('settings-delivery-last-outcome')),
+        findsOneWidget,
+      );
+      // Counts only: no allowlist values exist in the payload to leak.
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('settings-delivery-card')),
+          matching: find.textContaining('@'),
+        ),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('delivery card hides when readiness is unavailable', (
     tester,

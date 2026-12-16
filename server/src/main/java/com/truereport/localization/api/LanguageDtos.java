@@ -92,7 +92,24 @@ public final class LanguageDtos {
     ) {
     }
 
-    public record MeLanguageDto(String language, String direction, String fallback) {
+    /**
+     * L4-01 additive scope: {@code allowedLanguages} is the organisation
+     * subset (all platform languages for a platform admin or unset config) and
+     * {@code defaultLanguage} the organisation default. The original
+     * language/direction/fallback fields are unchanged.
+     */
+    public record MeLanguageDto(String language, String direction, String fallback,
+                                List<String> allowedLanguages, String defaultLanguage) {
+        public MeLanguageDto {
+            allowedLanguages = allowedLanguages == null ? List.of() : List.copyOf(allowedLanguages);
+            defaultLanguage = defaultLanguage == null || defaultLanguage.isBlank()
+                    ? fallback : defaultLanguage;
+        }
+
+        /** Legacy 3-arg shape: no organisation scope known. */
+        public MeLanguageDto(String language, String direction, String fallback) {
+            this(language, direction, fallback, List.of(), fallback);
+        }
     }
 
     public record CoverageNamespace(int total, List<String> missing) {

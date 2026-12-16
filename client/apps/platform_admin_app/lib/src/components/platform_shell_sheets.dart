@@ -459,8 +459,14 @@ void showPlatformMobileNavSheet(
         final displayName = session?.user.displayName.trim() ?? '';
         final email = session?.user.email.trim() ?? '';
         final role = platformRoleLabel(strings, session);
-        const languages = bundledLanguages;
-        final activeLanguage = ref.watch(platformBundledLocaleProvider);
+        // L4-01: organisation subset only; falls back to every bundled language.
+        final scope = ref.watch(bundledLanguageScopeProvider);
+        final languages = bundledLanguagesFor(scope.allowedCodes);
+        final activeLanguage = bundledEffectiveCode(
+          ref.watch(platformBundledLocaleProvider),
+          allowedCodes: scope.allowedCodes,
+          defaultCode: scope.defaultCode,
+        );
 
         void go(String route) {
           Navigator.of(ctx).pop();

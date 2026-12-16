@@ -39,8 +39,15 @@ class LanguageSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final type = context.torque.type;
-    final activeLanguage = ref.watch(technicianBundledLocaleProvider);
-    const languages = bundledLanguages;
+    // L4-01: the organisation subset only (all bundled languages when no
+    // scope is known) with a never-blank effective selection.
+    final scope = ref.watch(bundledLanguageScopeProvider);
+    final activeLanguage = bundledEffectiveCode(
+      ref.watch(technicianBundledLocaleProvider),
+      allowedCodes: scope.allowedCodes,
+      defaultCode: scope.defaultCode,
+    );
+    final languages = bundledLanguagesFor(scope.allowedCodes);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(
         TorqueTokens.s16,

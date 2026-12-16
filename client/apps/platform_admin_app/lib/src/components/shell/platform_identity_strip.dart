@@ -421,8 +421,14 @@ class _LanguagePill extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    const languages = bundledLanguages;
-    final active = ref.watch(platformBundledLocaleProvider).toUpperCase();
+    // L4-01: organisation subset only; falls back to every bundled language.
+    final scope = ref.watch(bundledLanguageScopeProvider);
+    final languages = bundledLanguagesFor(scope.allowedCodes);
+    final active = bundledEffectiveCode(
+      ref.watch(platformBundledLocaleProvider),
+      allowedCodes: scope.allowedCodes,
+      defaultCode: scope.defaultCode,
+    ).toUpperCase();
 
     if (languages.length <= 1) {
       return Container(

@@ -4,6 +4,7 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
+import com.truereport.tenancy.OrganisationLanguageService;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -49,6 +50,7 @@ public class HierarchyService {
     private final PasswordEncoder passwordEncoder;
     private final JdbcTemplate jdbc;
     private final com.truereport.jobs.WorkshopJobAdminService workshopJobs;
+    private final OrganisationLanguageService organisationLanguages;
 
     public HierarchyService(
             WorkshopRepository workshops,
@@ -59,7 +61,8 @@ public class HierarchyService {
             FieldAuditService auditService,
             PasswordEncoder passwordEncoder,
             JdbcTemplate jdbc,
-            com.truereport.jobs.WorkshopJobAdminService workshopJobs) {
+            com.truereport.jobs.WorkshopJobAdminService workshopJobs,
+            OrganisationLanguageService organisationLanguages) {
         this.workshops = workshops;
         this.memberships = memberships;
         this.users = users;
@@ -69,6 +72,7 @@ public class HierarchyService {
         this.passwordEncoder = passwordEncoder;
         this.jdbc = jdbc;
         this.workshopJobs = workshopJobs;
+        this.organisationLanguages = organisationLanguages;
     }
 
     @Transactional(readOnly = true)
@@ -491,9 +495,11 @@ public class HierarchyService {
             }
         }
         long memberCount = members.stream().filter(m -> m.getStatus().equals("ACTIVE")).count();
+        var languageScope = organisationLanguages.config(workshop.getOrganisationId());
         return new HierarchyWorkshopDto(workshop.getId(), workshop.getName(), workshop.getBranchName(),
                 workshop.getStatus(), workshop.getContactEmail(), memberCount, admins, technicians,
-                workshop.getTimezone());
+                workshop.getTimezone(), languageScope.allowedLanguages(),
+                languageScope.defaultLanguage());
     }
 
     private PlatformAccountDto account(User user, WorkshopMembership membership) {

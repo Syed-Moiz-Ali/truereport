@@ -40,6 +40,8 @@ class HierarchyWorkshop {
     this.initialTemplate,
     this.autoSyncMasterCatalog = true,
     this.timezone = 'Asia/Dubai',
+    this.enabledLanguages = const <String>[],
+    this.defaultLanguage = 'en',
   });
 
   final String id;
@@ -54,6 +56,11 @@ class HierarchyWorkshop {
   final String? initialTemplate;
   final bool autoSyncMasterCatalog;
   final String timezone;
+
+  /// L4-01 organisation language scope (effective list; all platform
+  /// languages when the org has no subset) and organisation default.
+  final List<String> enabledLanguages;
+  final String defaultLanguage;
 
   List<PlatformAccount> get allAccounts => [
     ...admins,
@@ -81,6 +88,10 @@ class HierarchyWorkshop {
       initialTemplate: json['initialTemplate'] as String?,
       autoSyncMasterCatalog: json['autoSyncMasterCatalog'] as bool? ?? true,
       timezone: json['timezone'] as String? ?? 'Asia/Dubai',
+      enabledLanguages: (json['enabledLanguages'] as List<dynamic>? ?? [])
+          .map((value) => value.toString())
+          .toList(growable: false),
+      defaultLanguage: json['defaultLanguage'] as String? ?? 'en',
     );
   }
 }

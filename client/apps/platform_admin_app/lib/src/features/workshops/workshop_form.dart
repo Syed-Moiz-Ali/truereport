@@ -14,11 +14,7 @@ import 'atlas/staff_error_messages.dart';
 /// Workshop create (`/workshops/new`) and edit (`/workshops/:id/edit`) page
 /// rendered inside [PtShell].
 class WorkshopFormPage extends ConsumerWidget {
-  const WorkshopFormPage({
-    super.key,
-    this.workshopId,
-    this.workshop,
-  });
+  const WorkshopFormPage({super.key, this.workshopId, this.workshop});
 
   final String? workshopId;
   final HierarchyWorkshop? workshop;
@@ -112,6 +108,11 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
 
   bool _obscurePassword = true;
   late String _timezone;
+
+  /// L4-01 org language config: checked codes (empty = all enabled) and the
+  /// organisation default, both edited through the existing workshop update.
+  late Set<String> _enabledLanguages;
+  late String _defaultLanguage;
   bool _submitting = false;
   String? _formError;
   String? _nameError;
@@ -132,6 +133,50 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
       text: workshop?.contactEmail ?? '',
     );
     _timezone = workshop?.timezone ?? 'Asia/Dubai';
+    final enabled = workshop?.enabledLanguages ?? const <String>[];
+    _enabledLanguages = enabled.isEmpty
+        ? bundledSupportedLanguageCodes.toSet()
+        : enabled.toSet();
+    _defaultLanguage = workshop?.defaultLanguage ?? 'en';
+    if (!_enabledLanguages.contains(_defaultLanguage)) {
+      _defaultLanguage = _enabledLanguages.contains('en')
+          ? 'en'
+          : (_enabledLanguages.isEmpty ? 'en' : _enabledLanguages.first);
+    }
+  }
+
+  /// Codes the default dropdown may offer: the checked subset, or every
+  /// bundled language when nothing is checked (empty = all enabled).
+  List<String> get _defaultLanguageOptions => _enabledLanguages.isEmpty
+      ? bundledSupportedLanguageCodes
+      : bundledSupportedLanguageCodes
+            .where(_enabledLanguages.contains)
+            .toList(growable: false);
+
+  void _toggleLanguage(String code, bool selected) {
+    setState(() {
+      if (selected) {
+        _enabledLanguages.add(code);
+      } else {
+        _enabledLanguages.remove(code);
+      }
+      if (!_enabledLanguages.contains(_defaultLanguage)) {
+        _defaultLanguage = _enabledLanguages.contains('en')
+            ? 'en'
+            : (_enabledLanguages.isEmpty ? 'en' : _enabledLanguages.first);
+      }
+    });
+  }
+
+  /// Bundled selection in constant order plus any server language this UI has
+  /// no chip for, so saving never silently drops a live platform language.
+  List<String> get _savedEnabledLanguages {
+    final preserved = (widget.workshop?.enabledLanguages ?? const <String>[])
+        .where((code) => !bundledSupportedLanguageCodes.contains(code));
+    return <String>[
+      ...bundledSupportedLanguageCodes.where(_enabledLanguages.contains),
+      ...preserved,
+    ];
   }
 
   /// Served catalog when available; the current selection is always present
@@ -254,6 +299,8 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
               name: name,
               contactEmail: email,
               timezone: _timezone,
+              enabledLanguages: _savedEnabledLanguages,
+              defaultLanguage: _defaultLanguage,
             );
 
       if (_isCreate) {
@@ -333,191 +380,233 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
             ],
           ),
           const SizedBox(height: 16),
-              if (partialId != null && _partialAdminError != null) ...[
-                PtBanner(
-                  key: const Key('workshop-partial-admin-banner'),
-                  tone: PtTone.warning,
-                  title: strings(PlatformAdminKeys.workshopsPartialAdminTitle),
-                  message: _partialAdminError!,
-                  action: Wrap(
+          if (partialId != null && _partialAdminError != null) ...[
+            PtBanner(
+              key: const Key('workshop-partial-admin-banner'),
+              tone: PtTone.warning,
+              title: strings(PlatformAdminKeys.workshopsPartialAdminTitle),
+              message: _partialAdminError!,
+              action: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  PtButton(
+                    key: const Key('workshop-partial-add-admin'),
+                    label: strings(PlatformAdminKeys.workshopsAddAdmin),
+                    variant: PtButtonVariant.tonal,
+                    onPressed: () =>
+                        _navigate('/workshops/$partialId?tab=staff'),
+                  ),
+                  PtButton(
+                    key: const Key('workshop-partial-continue'),
+                    label: strings(PlatformAdminKeys.workshopsContinue),
+                    variant: PtButtonVariant.ghost,
+                    onPressed: () => _navigate('/workshops/$partialId'),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (_formError != null) ...[
+            PtBanner(
+              key: const Key('workshop-form-error'),
+              tone: PtTone.danger,
+              message: _formError!,
+            ),
+            const SizedBox(height: 16),
+          ],
+          PtSurface(
+            key: const Key('workshop-form-identity-card'),
+            header: Text(
+              strings(PlatformAdminKeys.sectionWorkshopIdentity),
+              style: type.panelTitle,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                PtField(
+                  key: const Key('input-workshop-name'),
+                  label: '${strings(PlatformAdminKeys.fieldWorkshopName)} *',
+                  hintText: strings(PlatformAdminKeys.fieldWorkshopName),
+                  controller: _nameController,
+                  focusNode: _nameFocus,
+                  errorText: _nameError,
+                  onChanged: (_) {
+                    if (_nameError != null) {
+                      setState(() => _nameError = null);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                PtField(
+                  key: const Key('input-workshop-email'),
+                  label:
+                      '${strings(PlatformAdminKeys.fieldWorkshopContactEmail)} *',
+                  hintText: strings(
+                    PlatformAdminKeys.fieldWorkshopContactEmail,
+                  ),
+                  helperText: _isCreate
+                      ? strings(PlatformAdminKeys.fieldWorkshopEmailHelper)
+                      : null,
+                  controller: _emailController,
+                  focusNode: _emailFocus,
+                  errorText: _emailError,
+                  onChanged: (_) {
+                    if (_emailError != null) {
+                      setState(() => _emailError = null);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                PtDropdown(
+                  key: const Key('input-workshop-timezone'),
+                  label: strings(PlatformAdminKeys.fieldWorkshopTimezone),
+                  value: _timezone,
+                  items: _timezoneZones(
+                    ref.watch(timezonesProvider).asData?.value,
+                  ),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _timezone = value);
+                    }
+                  },
+                ),
+                if (!_isCreate) ...[
+                  const SizedBox(height: 16),
+                  // L4-01: tenant language subset + default, saved through
+                  // the existing workshop update endpoint (the server
+                  // validates against the platform-supported list).
+                  Text(
+                    strings(PlatformAdminKeys.pageProfileFieldLanguage),
+                    style: type.meta,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      PtButton(
-                        key: const Key('workshop-partial-add-admin'),
-                        label: strings(PlatformAdminKeys.workshopsAddAdmin),
-                        variant: PtButtonVariant.tonal,
-                        onPressed: () =>
-                            _navigate('/workshops/$partialId?tab=staff'),
-                      ),
-                      PtButton(
-                        key: const Key('workshop-partial-continue'),
-                        label: strings(PlatformAdminKeys.workshopsContinue),
-                        variant: PtButtonVariant.ghost,
-                        onPressed: () => _navigate('/workshops/$partialId'),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (_formError != null) ...[
-                PtBanner(
-                  key: const Key('workshop-form-error'),
-                  tone: PtTone.danger,
-                  message: _formError!,
-                ),
-                const SizedBox(height: 16),
-              ],
-              PtSurface(
-                key: const Key('workshop-form-identity-card'),
-                header: Text(
-                  strings(PlatformAdminKeys.sectionWorkshopIdentity),
-                  style: type.panelTitle,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PtField(
-                      key: const Key('input-workshop-name'),
-                      label:
-                          '${strings(PlatformAdminKeys.fieldWorkshopName)} *',
-                      hintText: strings(PlatformAdminKeys.fieldWorkshopName),
-                      controller: _nameController,
-                      focusNode: _nameFocus,
-                      errorText: _nameError,
-                      onChanged: (_) {
-                        if (_nameError != null) {
-                          setState(() => _nameError = null);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    PtField(
-                      key: const Key('input-workshop-email'),
-                      label:
-                          '${strings(PlatformAdminKeys.fieldWorkshopContactEmail)} *',
-                      hintText: strings(
-                        PlatformAdminKeys.fieldWorkshopContactEmail,
-                      ),
-                      helperText: _isCreate
-                          ? strings(PlatformAdminKeys.fieldWorkshopEmailHelper)
-                          : null,
-                      controller: _emailController,
-                      focusNode: _emailFocus,
-                      errorText: _emailError,
-                      onChanged: (_) {
-                        if (_emailError != null) {
-                          setState(() => _emailError = null);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    PtDropdown(
-                      key: const Key('input-workshop-timezone'),
-                      label: strings(PlatformAdminKeys.fieldWorkshopTimezone),
-                      value: _timezone,
-                      items: _timezoneZones(
-                        ref.watch(timezonesProvider).asData?.value,
-                      ),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _timezone = value);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-              if (_isCreate) ...[
-                const SizedBox(height: 16),
-                PtSurface(
-                  key: const Key('workshop-form-admin-card'),
-                  header: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        strings(PlatformAdminKeys.sectionWorkshopAdministrator),
-                        style: type.panelTitle,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        strings(
-                          PlatformAdminKeys.sectionWorkshopAdministratorHelp,
-                        ),
-                        style: type.meta,
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      PtField(
-                        key: const Key('input-workshop-admin-password'),
-                        label:
-                            '${strings(CommonKeys.fieldTemporaryPassword)} *',
-                        hintText: strings(CommonKeys.fieldTemporaryPassword),
-                        helperText: strings(
-                          PlatformAdminKeys.addStaffHelperTemporaryPassword,
-                        ),
-                        controller: _adminPasswordController,
-                        focusNode: _adminPasswordFocus,
-                        errorText: _passwordError,
-                        obscureText: _obscurePassword,
-                        suffixIcon: PtIconButton(
-                          icon: _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          semanticLabel: strings(CommonKeys.buttonShowPassword),
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
+                      for (final language in bundledLanguages)
+                        FilterChip(
+                          key: Key('org-language-${language.code}'),
+                          label: Text(
+                            language.nativeName.isEmpty
+                                ? language.code.toUpperCase()
+                                : language.nativeName,
                           ),
+                          selected: _enabledLanguages.contains(language.code),
+                          onSelected: _submitting
+                              ? null
+                              : (selected) =>
+                                    _toggleLanguage(language.code, selected),
                         ),
-                        onChanged: (_) {
-                          if (_passwordError != null) {
-                            setState(() => _passwordError = null);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      PtField(
-                        key: const Key('input-workshop-admin-password-confirm'),
-                        label: '${strings(CommonKeys.fieldConfirmPassword)} *',
-                        hintText: strings(CommonKeys.fieldConfirmPassword),
-                        controller: _adminConfirmController,
-                        focusNode: _adminConfirmFocus,
-                        errorText: _confirmError,
-                        obscureText: true,
-                        onChanged: (_) {
-                          if (_confirmError != null) {
-                            setState(() => _confirmError = null);
-                          }
-                        },
-                      ),
                     ],
                   ),
-                ),
-              ],
-              const SizedBox(height: 20),
-              if (isDesktop)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [cancelButton, submitButton],
+                  const SizedBox(height: 16),
+                  PtDropdown(
+                    key: const Key('input-org-default-language'),
+                    label: strings(
+                      PlatformAdminKeys.pageLanguagesDefaultLanguage,
+                    ),
+                    value: _defaultLanguage,
+                    items: _defaultLanguageOptions,
+                    onChanged: _submitting
+                        ? (_) {}
+                        : (value) {
+                            if (value != null) {
+                              setState(() => _defaultLanguage = value);
+                            }
+                          },
                   ),
-                )
-              else
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: cancelButton,
-                ),
-            ],
+                ],
+              ],
+            ),
           ),
-        );
+          if (_isCreate) ...[
+            const SizedBox(height: 16),
+            PtSurface(
+              key: const Key('workshop-form-admin-card'),
+              header: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    strings(PlatformAdminKeys.sectionWorkshopAdministrator),
+                    style: type.panelTitle,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    strings(PlatformAdminKeys.sectionWorkshopAdministratorHelp),
+                    style: type.meta,
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PtField(
+                    key: const Key('input-workshop-admin-password'),
+                    label: '${strings(CommonKeys.fieldTemporaryPassword)} *',
+                    hintText: strings(CommonKeys.fieldTemporaryPassword),
+                    helperText: strings(
+                      PlatformAdminKeys.addStaffHelperTemporaryPassword,
+                    ),
+                    controller: _adminPasswordController,
+                    focusNode: _adminPasswordFocus,
+                    errorText: _passwordError,
+                    obscureText: _obscurePassword,
+                    suffixIcon: PtIconButton(
+                      icon: _obscurePassword
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      semanticLabel: strings(CommonKeys.buttonShowPassword),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                    ),
+                    onChanged: (_) {
+                      if (_passwordError != null) {
+                        setState(() => _passwordError = null);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  PtField(
+                    key: const Key('input-workshop-admin-password-confirm'),
+                    label: '${strings(CommonKeys.fieldConfirmPassword)} *',
+                    hintText: strings(CommonKeys.fieldConfirmPassword),
+                    controller: _adminConfirmController,
+                    focusNode: _adminConfirmFocus,
+                    errorText: _confirmError,
+                    obscureText: true,
+                    onChanged: (_) {
+                      if (_confirmError != null) {
+                        setState(() => _confirmError = null);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+          const SizedBox(height: 20),
+          if (isDesktop)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 12,
+                runSpacing: 12,
+                children: [cancelButton, submitButton],
+              ),
+            )
+          else
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: cancelButton,
+            ),
+        ],
+      ),
+    );
 
     return PtShell(
       currentRoute: '/workshops',

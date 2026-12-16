@@ -4,6 +4,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/src/features/profile/profile_page.dart';
 import 'package:platform_admin_app/src/platform_catalogue_models.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
@@ -100,6 +101,16 @@ class RecordingProfileApi implements PlatformConfigApi {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
+}
+
+/// Fixed L4-01 scope so the selector can be tested without the startup read.
+class _ScopedLanguageController extends BundledLanguageScopeController {
+  _ScopedLanguageController(this._scope);
+
+  final BundledLanguageScope _scope;
+
+  @override
+  BundledLanguageScope build() => _scope;
 }
 
 final ConfigHealth _healthyFixture = ConfigHealth.fromJson(
@@ -336,6 +347,32 @@ void main() {
     await tester.tap(find.byKey(const Key('profile-signout-confirm')));
     await tester.pumpAndSettle();
     expect(auth.signOutCalls, 1);
+  });
+
+  testWidgets('language selector offers only the organisation subset', (
+    tester,
+  ) async {
+    await _pumpProfile(
+      tester,
+      extra: <Override>[
+        bundledLanguageScopeProvider.overrideWith(
+          () => _ScopedLanguageController(
+            const BundledLanguageScope(
+              allowedCodes: <String>['en', 'ar'],
+              defaultCode: 'ar',
+            ),
+          ),
+        ),
+      ],
+    );
+
+    await tester.tap(find.byKey(const Key('profile-language')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('English'), findsWidgets);
+    expect(find.text('العربية'), findsWidgets);
+    expect(find.text('Español'), findsNothing);
+    expect(find.text('Français'), findsNothing);
   });
 
   testWidgets('language switch persists via setMeLanguage', (tester) async {

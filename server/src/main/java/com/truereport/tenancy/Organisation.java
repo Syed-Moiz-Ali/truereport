@@ -36,6 +36,14 @@ public class Organisation extends BaseEntity {
     @Column(name = "billing_email", length = 320)
     private String billingEmail;
 
+    /** L4-01: CSV subset of platform UI languages; null/blank = all enabled. */
+    @Column(name = "enabled_languages", length = 120)
+    private String enabledLanguages;
+
+    /** L4-01: organisation default UI language; null = platform default. */
+    @Column(name = "default_language", length = 16)
+    private String defaultLanguage;
+
     protected Organisation() {
     }
 
@@ -79,6 +87,14 @@ public class Organisation extends BaseEntity {
         return billingEmail;
     }
 
+    public String getEnabledLanguages() {
+        return enabledLanguages;
+    }
+
+    public String getDefaultLanguage() {
+        return defaultLanguage;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
@@ -101,5 +117,13 @@ public class Organisation extends BaseEntity {
 
     public void setBillingEmail(String billingEmail) {
         this.billingEmail = billingEmail;
+    }
+
+    public void setEnabledLanguages(String enabledLanguages) {
+        this.enabledLanguages = enabledLanguages;
+    }
+
+    public void setDefaultLanguage(String defaultLanguage) {
+        this.defaultLanguage = defaultLanguage;
     }
 }

@@ -8,6 +8,8 @@ import com.truereport.localization.api.LanguageDtos.TranslationItemDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.i18n.LanguageCatalog;
 import com.truereport.shared.i18n.TranslationReviewGate;
+import com.truereport.tenancy.OrganisationLanguageService;
+import com.truereport.tenancy.OrganisationLanguageService.OrgLanguageConfig;
 import com.truereport.uimessages.LanguageRegistryWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,7 @@ class LocalizationServiceBranchesTest {
     private TranslationReviewGate reviewGate;
     private LanguageRegistryWriter registryWriter;
     private WellKnownLanguages knownLanguages;
+    private OrganisationLanguageService organisationLanguages;
     private LocalizationService service;
 
     private static LanguageDto dto(String code, boolean active, boolean isDefault, String status) {
@@ -51,9 +54,17 @@ class LocalizationServiceBranchesTest {
         reviewGate = Mockito.mock(TranslationReviewGate.class);
         registryWriter = Mockito.mock(LanguageRegistryWriter.class);
         knownLanguages = Mockito.mock(WellKnownLanguages.class);
+        organisationLanguages = Mockito.mock(OrganisationLanguageService.class);
         Mockito.when(languages.defaultCode()).thenReturn("en");
+        Mockito.when(organisationLanguages.config(Mockito.any())).thenReturn(
+                new OrgLanguageConfig(List.of("en", "ar", "es", "fr"), "en"));
+        Mockito.when(organisationLanguages.resolveForUser(Mockito.any(), Mockito.any()))
+                .thenAnswer(invocation -> {
+                    String preference = invocation.getArgument(0);
+                    return preference == null || preference.isBlank() ? "en" : preference;
+                });
         service = new LocalizationService(languages, backlog, languageCatalog, reviewGate,
-                registryWriter, knownLanguages);
+                registryWriter, knownLanguages, organisationLanguages);
     }
 
     // ------------------------------------------------------------- goLive
