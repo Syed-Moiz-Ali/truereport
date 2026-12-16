@@ -92,6 +92,12 @@ ProviderScope platformAppScope({
         };
       }),
       referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
+      // M1-10/P-G10: persist the taxonomy cache like the technician app, so
+      // statuses/enums survive a restart and stay readable offline. The
+      // server is still the source of truth on every refresh.
+      referenceStoreProvider.overrideWithValue(
+        SharedPreferencesReferenceStore(),
+      ),
     ],
     child: child,
   );
