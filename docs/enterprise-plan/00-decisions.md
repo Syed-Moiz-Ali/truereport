@@ -203,3 +203,25 @@ organisations, 40 owners, 17 no-owner warnings, jobs 1182/1188 linked):
 
 Sequence continues: M1-04b (V164 enforce + creation-path adaptation) → M1-03 →
 M2-01 → M2-02 → M2-03 → L3-01/L3-02; L4-01 after M1-04 enforce; L5/L6 post-pilot.
+
+## DECISION CHANGE 2026-12-16 (founder): Management-controlled technician assignment
+
+Technicians are bound to ONE active organisation+workshop assignment set exclusively by management.
+- SUPERSEDES: technician-controlled organisation selection, workshop selection, branch switching and role selection (select-organisation/select-workshop usable by technicians today, AuthService.java:297-348; earlier multi-branch/switch UX proposals D3-adjacent, M1-06 technician switcher scope, "cross-branch tech" questions).
+- TECHNICIAN login: server resolves the active assignment, issues scoped JWT, lands directly on the technician dashboard; assigned workshop is read-only. Missing/disabled/revoked assignment => clear blocked screen (no fallback to another membership).
+- MANAGEMENT TRANSFER: reuse/extend HierarchyService.transferUser (HierarchyService.java:406-434; revokes sessions :429; audits :430) instead of new APIs where possible. In-org transfers authorised by ORG_OWNER/ORG_ADMIN/AREA_MANAGER (branch-scoped) or WORKSHOP_ADMIN within its branch; cross-organisation transfers require Platform Admin or explicit dual-tenant authorization. Pre-transfer review of outstanding work + reason + full audit history.
+- OFFLINE: all local jobs/assessments/evidence/ops stay bound to their original user/org/workshop (M1-11). A transfer never moves unsynchronised work. On reconnect: revalidate assignment, deny previous branch, retain unresolved local work for a management-controlled recovery/reconciliation process - never silently deleted, never synced under the new branch.
+- Self-created jobs (JC-01..08) unchanged: org/workshop come from backend context only; technicians never select them.
+- Unchanged: multi-branch management navigation in workshop admin app for ORG_OWNER/ORG_ADMIN/AREA_MANAGER (management capability is a different operation from technician assignment).
+- Acceptance: one active branch per technician; login opens it directly; tech cannot change org/branch; management transfer revokes old access; historical inspections stay with original branch; offline work protected; cross-tenant isolation preserved.
+
+## PROPOSED 2026-12-16 - Templates initiative added (awaiting founder approval)
+
+`templates-redesign.md` prepared (TPL0-TPL7). Governance proposal (Q139): Platform
+OWNER publishes global templates directly; other platform roles require approval;
+org management publishes org templates; branch management publishes branch templates;
+technicians never. Change-request tables and all validation gates preserved.
+Ownership: PLATFORM (read-only to tenants) / ORGANISATION (all its branches) /
+WORKSHOP (own branch only), single server-side availability predicate.
+Stages optional; blocked road tests recorded, never shown as passed.
+Pilot subset ~8-10 cards. No code changes until founder approves.

@@ -209,3 +209,4 @@ Next on founder go: **M4 specification** (white-label).
 
 Next on founder “go”: **M1 specification** (Organisation/Tenancy + JWT v2, incl. JC-01..JC-06).
 and Part 5 (readiness + plan corrections + go/no-go), on founder “go”.
+| `templates-redesign.md` | PROPOSED (2026-12-16) - Templates initiative TPL0-TPL7 (12 cards TPL0-01..TPL7-01 PROPOSED in PROGRESS.md); TPL-00 placeholder superseded by TPL0-01; governance Q139 open |

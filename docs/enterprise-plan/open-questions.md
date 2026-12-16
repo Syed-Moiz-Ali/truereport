@@ -240,3 +240,31 @@ technical items are resolved by the architect/developer with evidence
 | Q97 | Marketing apex domain name (host for landing/pricing; org subdomains hang under it) | M7-05, M6-01 | **Founder** |
 | Q98 | Support mailbox address + published response target (1 business day proposed) | M7-07 | **Founder** (address choice) |
 | Q125 | Outdated-translation marking on dynamic source edits: verify per-entity mechanics in DynamicContentTranslations/TG gates during L0; add if absent | L3-01 | Dev (L0-01 inventory) |
+
+## DECISION CHANGE 2026-12-16 (founder): Management-controlled technician assignment
+
+Technicians are bound to ONE active organisation+workshop assignment set exclusively by management.
+- SUPERSEDES: technician-controlled organisation selection, workshop selection, branch switching and role selection (select-organisation/select-workshop usable by technicians today, AuthService.java:297-348; earlier multi-branch/switch UX proposals D3-adjacent, M1-06 technician switcher scope, "cross-branch tech" questions).
+- TECHNICIAN login: server resolves the active assignment, issues scoped JWT, lands directly on the technician dashboard; assigned workshop is read-only. Missing/disabled/revoked assignment => clear blocked screen (no fallback to another membership).
+- MANAGEMENT TRANSFER: reuse/extend HierarchyService.transferUser (HierarchyService.java:406-434; revokes sessions :429; audits :430) instead of new APIs where possible. In-org transfers authorised by ORG_OWNER/ORG_ADMIN/AREA_MANAGER (branch-scoped) or WORKSHOP_ADMIN within its branch; cross-organisation transfers require Platform Admin or explicit dual-tenant authorization. Pre-transfer review of outstanding work + reason + full audit history.
+- OFFLINE: all local jobs/assessments/evidence/ops stay bound to their original user/org/workshop (M1-11). A transfer never moves unsynchronised work. On reconnect: revalidate assignment, deny previous branch, retain unresolved local work for a management-controlled recovery/reconciliation process - never silently deleted, never synced under the new branch.
+- Self-created jobs (JC-01..08) unchanged: org/workshop come from backend context only; technicians never select them.
+- Unchanged: multi-branch management navigation in workshop admin app for ORG_OWNER/ORG_ADMIN/AREA_MANAGER (management capability is a different operation from technician assignment).
+- Acceptance: one active branch per technician; login opens it directly; tech cannot change org/branch; management transfer revokes old access; historical inspections stay with original branch; offline work protected; cross-tenant isolation preserved.
+
+## Appended 2026-12-16 (management-controlled technician assignment)
+
+| ID | Question | Blocks | Who answers |
+|---|---|---|---|
+| Q137 | Transfer with in-progress/unsynced work: block transfer until synced, or allow with management recovery queue? Proposed default: allow transfer, keep local work recoverable; old branch data never migrates | M2-06, M1-11 | **Founder** |
+| Q138 | Cross-organisation technician transfer authorization shape: Platform Admin only (default) vs dual org-owner approval | M2-06 | **Founder** |
+
+## Appended 2026-12-16 (Templates initiative)
+
+| ID | Question | Blocks | Who answers |
+|---|---|---|---|
+| Q139 | Template publication governance: OWNER direct publish, others need approval (brief §12 proposal) | TPL1-02 | **Founder** |
+| Q140 | Offline-created jobs on retired templates: accept retained config vs block with recovery | TPL5-01 | **Founder** |
+| Q141 | Optional stages in pilot offering or post-pilot (default: post-pilot unless a pilot service needs them) | TPL4-01 | **Founder** |
+| Q142 | AREA_MANAGER template edit rights (default read-only) | TPL2-01 | **Founder** |
+| Q143 | job.scope/service_type mapping semantics (audit item - fix vs keep after TPL0-01 evidence) | TPL3-02 | Architect (evidence first) |

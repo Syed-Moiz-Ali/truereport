@@ -179,3 +179,41 @@ upload limits #10, technician-creates-jobs + founder confirmations (2026-12-10).
 | L4-01 | L4 | Org language subset/default config | M1-04 | TODO | | | | | Rides M1 migration train |
 | L5-01 | L5 | Legacy localization removal | L2-01..03, L3-01 | TODO | | | | | Post-pilot soak first |
 | L6-01 | L6 | Full-matrix regression + readiness | L5-01 | TODO | | | | | With M6-11 pack |
+
+## DECISION CHANGE 2026-12-16 (founder): Management-controlled technician assignment
+
+Technicians are bound to ONE active organisation+workshop assignment set exclusively by management.
+- SUPERSEDES: technician-controlled organisation selection, workshop selection, branch switching and role selection (select-organisation/select-workshop usable by technicians today, AuthService.java:297-348; earlier multi-branch/switch UX proposals D3-adjacent, M1-06 technician switcher scope, "cross-branch tech" questions).
+- TECHNICIAN login: server resolves the active assignment, issues scoped JWT, lands directly on the technician dashboard; assigned workshop is read-only. Missing/disabled/revoked assignment => clear blocked screen (no fallback to another membership).
+- MANAGEMENT TRANSFER: reuse/extend HierarchyService.transferUser (HierarchyService.java:406-434; revokes sessions :429; audits :430) instead of new APIs where possible. In-org transfers authorised by ORG_OWNER/ORG_ADMIN/AREA_MANAGER (branch-scoped) or WORKSHOP_ADMIN within its branch; cross-organisation transfers require Platform Admin or explicit dual-tenant authorization. Pre-transfer review of outstanding work + reason + full audit history.
+- OFFLINE: all local jobs/assessments/evidence/ops stay bound to their original user/org/workshop (M1-11). A transfer never moves unsynchronised work. On reconnect: revalidate assignment, deny previous branch, retain unresolved local work for a management-controlled recovery/reconciliation process - never silently deleted, never synced under the new branch.
+- Self-created jobs (JC-01..08) unchanged: org/workshop come from backend context only; technicians never select them.
+- Unchanged: multi-branch management navigation in workshop admin app for ORG_OWNER/ORG_ADMIN/AREA_MANAGER (management capability is a different operation from technician assignment).
+- Acceptance: one active branch per technician; login opens it directly; tech cannot change org/branch; management transfer revokes old access; historical inspections stay with original branch; offline work protected; cross-tenant isolation preserved.
+
+### Card reconciliation 2026-12-16 (management-controlled technician assignment)
+
+- M1-06 (switch protocol): scope for technicians NARROWED - technicians never switch; switcher remains for ORG_OWNER/ORG_ADMIN/AREA_MANAGER in workshop admin app (management navigation).
+- M1-11 (offline scoping): unchanged requirements, plus transfer-reconnect rules (retain unresolved local work, deny old branch, management recovery).
+- JC-01..JC-08: unchanged - creation context is backend-resolved.
+- New proposed card M2-06 (M2, S-M): management transfer cockpit - pre-transfer outstanding-work review, reason, audit history, org-scoped authorization over existing transferUser; cross-org dual-auth handling.
+- T-08 (home redesign): assigned workshop is read-only chip; no selector/switcher.
+
+## Templates initiative cards (2026-12-16) - TPL-00 placeholder replaced by TPL0-01
+
+Spec: `templates-redesign.md`. Governance Q139 PROPOSED.
+
+| Card ID | Module | Title | Depends on | Status | Branch | Started | Closed | Verified by | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| TPL0-01 | TPL0 | Audit re-verification T1-T11 vs repo | - | PROPOSED | | | | | Replaces TPL-00 |
+| TPL1-01 | TPL1 | Platform published-item + inclusion parity | TPL0-01 | PROPOSED | | | | | §13/§14 |
+| TPL1-02 | TPL1 | Governance publish restrictions | TPL0-01, Q139 | PROPOSED | | | | | No table removal |
+| TPL2-01 | TPL2 | Org template ownership + availability service | M1-04, TPL1-01 | PROPOSED | | | | | Single predicate |
+| TPL2-02 | TPL2 | Clone into permitted scope + provenance | TPL2-01 | PROPOSED | | | | | |
+| TPL3-01 | TPL3 | Shared editor extraction | TPL2-01 | PROPOSED | | | | | Both apps |
+| TPL3-02 | TPL3 | Usage info + status-filter API fix | TPL0-01 | PROPOSED | | | | | Investigate first |
+| TPL4-01 | TPL4 | Stage configuration (optional) | TPL3-01 | PROPOSED | | | | | Q141 pilot scope |
+| TPL4-02 | TPL4 | Road-test safety handling | TPL4-01 | PROPOSED | | | | | |
+| TPL5-01 | TPL5 | Job/technician integration + snapshot verify | M1-12, JC-03, TPL2-01 | PROPOSED | | | | | Consumes M1-12 |
+| TPL6-01 | TPL6 | Report integration fixtures | R1-01, TPL4-01 | PROPOSED | | | | | |
+| TPL7-01 | TPL7 | Cleanup + full QA | TPL1-01..TPL6-01 | PROPOSED | | | | | |
