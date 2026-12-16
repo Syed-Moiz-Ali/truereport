@@ -489,12 +489,12 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.activityActionTemplateDraftCreated;
     case 'platform_admin.activity.action.templateItemsReplaced':
       return platform.activityActionTemplateItemsReplaced;
-    case 'platform_admin.activity.action.templatePublished':
-      return platform.activityActionTemplatePublished;
     case 'platform_admin.activity.action.templatePublishRejected':
       return platform.activityActionTemplatePublishRejected;
     case 'platform_admin.activity.action.templatePublishRequested':
       return platform.activityActionTemplatePublishRequested;
+    case 'platform_admin.activity.action.templatePublished':
+      return platform.activityActionTemplatePublished;
     case 'platform_admin.activity.action.templateRetired':
       return platform.activityActionTemplateRetired;
     case 'platform_admin.activity.action.templateUpdated':
@@ -659,12 +659,12 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.auditActionOptionSetUpdated;
     case 'platform_admin.audit.action.templateCreated':
       return platform.auditActionTemplateCreated;
-    case 'platform_admin.audit.action.templatePublished':
-      return platform.auditActionTemplatePublished;
     case 'platform_admin.audit.action.templatePublishRejected':
       return platform.auditActionTemplatePublishRejected;
     case 'platform_admin.audit.action.templatePublishRequested':
       return platform.auditActionTemplatePublishRequested;
+    case 'platform_admin.audit.action.templatePublished':
+      return platform.auditActionTemplatePublished;
     case 'platform_admin.audit.action.templateRetired':
       return platform.auditActionTemplateRetired;
     case 'platform_admin.audit.action.translationUpserted':
@@ -731,10 +731,10 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.auditEmptyTitle;
     case 'platform_admin.auditExportButton':
       return platform.auditExportButton;
-    case 'platform_admin.auditExportedToast':
-      return platform.auditExportedToast(_s(args, 'filename'));
     case 'platform_admin.auditExportEmpty':
       return platform.auditExportEmpty;
+    case 'platform_admin.auditExportedToast':
+      return platform.auditExportedToast(_s(args, 'filename'));
     case 'platform_admin.auditMetadata':
       return platform.auditMetadata;
     case 'platform_admin.auditSort':
@@ -1035,6 +1035,84 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.dashAdmins;
     case 'platform_admin.dashAvgScore':
       return platform.dashAvgScore;
+    case 'platform_admin.dashChecklistHealth':
+      return platform.dashChecklistHealth;
+    case 'platform_admin.dashChecklistHealthCaption':
+      return platform.dashChecklistHealthCaption;
+    case 'platform_admin.dashChecklistIssues':
+      return platform.dashChecklistIssues;
+    case 'platform_admin.dashConfig':
+      return platform.dashConfig;
+    case 'platform_admin.dashControlRoom':
+      return platform.dashControlRoom;
+    case 'platform_admin.dashCreatedInRange':
+      return platform.dashCreatedInRange;
+    case 'platform_admin.dashDaysAgo':
+      return platform.dashDaysAgo(_s(args, 'count'));
+    case 'platform_admin.dashFlow':
+      return platform.dashFlow;
+    case 'platform_admin.dashHoursAgo':
+      return platform.dashHoursAgo(_s(args, 'count'));
+    case 'platform_admin.dashJobs':
+      return platform.dashJobs;
+    case 'platform_admin.dashJobsInRange':
+      return platform.dashJobsInRange(_s(args, 'count'));
+    case 'platform_admin.dashJustNow':
+      return platform.dashJustNow;
+    case 'platform_admin.dashLanguagesLive':
+      return platform.dashLanguagesLive;
+    case 'platform_admin.dashLanguagesLiveCaption':
+      return platform.dashLanguagesLiveCaption;
+    case 'platform_admin.dashLiveOfTotal':
+      return platform.dashLiveOfTotal(_s(args, 'live'), _s(args, 'total'));
+    case 'platform_admin.dashMinutesAgo':
+      return platform.dashMinutesAgo(_s(args, 'count'));
+    case 'platform_admin.dashNoData':
+      return platform.dashNoData;
+    case 'platform_admin.dashOther':
+      return platform.dashOther;
+    case 'platform_admin.dashPendingReviews':
+      return platform.dashPendingReviews;
+    case 'platform_admin.dashPendingReviewsCaption':
+      return platform.dashPendingReviewsCaption;
+    case 'platform_admin.dashPublishedReports':
+      return platform.dashPublishedReports;
+    case 'platform_admin.dashPublishedReportsCaption':
+      return platform.dashPublishedReportsCaption;
+    case 'platform_admin.dashQuality':
+      return platform.dashQuality;
+    case 'platform_admin.dashRange14d':
+      return platform.dashRange14d;
+    case 'platform_admin.dashRange30d':
+      return platform.dashRange30d;
+    case 'platform_admin.dashRange7d':
+      return platform.dashRange7d;
+    case 'platform_admin.dashReadyOfTotal':
+      return platform.dashReadyOfTotal(_s(args, 'ready'), _s(args, 'total'));
+    case 'platform_admin.dashReports':
+      return platform.dashReports;
+    case 'platform_admin.dashScoredSummary':
+      return platform.dashScoredSummary(_s(args, 'scored'), _s(args, 'capped'));
+    case 'platform_admin.dashStaff':
+      return platform.dashStaff;
+    case 'platform_admin.dashTechnicians':
+      return platform.dashTechnicians;
+    case 'platform_admin.dashTechniciansCaption':
+      return platform.dashTechniciansCaption;
+    case 'platform_admin.dashTemplateUsage':
+      return platform.dashTemplateUsage(_s(args, 'jobs'), _s(args, 'published'));
+    case 'platform_admin.dashTemplates':
+      return platform.dashTemplates;
+    case 'platform_admin.dashTotalCount':
+      return platform.dashTotalCount(_s(args, 'count'));
+    case 'platform_admin.dashTurnaround':
+      return platform.dashTurnaround;
+    case 'platform_admin.dashUpdated':
+      return platform.dashUpdated(_s(args, 'time'));
+    case 'platform_admin.dashWatchlist':
+      return platform.dashWatchlist;
+    case 'platform_admin.dashWorkshops':
+      return platform.dashWorkshops;
     case 'platform_admin.dashboard.actionCenter.allLive':
       return platform.dashboardActionCenterAllLive;
     case 'platform_admin.dashboard.actionCenter.title':
@@ -1181,84 +1259,6 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.dashboardWorkshopsJobs(_s(args, 'count'));
     case 'platform_admin.dashboard.workshops.title':
       return platform.dashboardWorkshopsTitle;
-    case 'platform_admin.dashChecklistHealth':
-      return platform.dashChecklistHealth;
-    case 'platform_admin.dashChecklistHealthCaption':
-      return platform.dashChecklistHealthCaption;
-    case 'platform_admin.dashChecklistIssues':
-      return platform.dashChecklistIssues;
-    case 'platform_admin.dashConfig':
-      return platform.dashConfig;
-    case 'platform_admin.dashControlRoom':
-      return platform.dashControlRoom;
-    case 'platform_admin.dashCreatedInRange':
-      return platform.dashCreatedInRange;
-    case 'platform_admin.dashDaysAgo':
-      return platform.dashDaysAgo(_s(args, 'count'));
-    case 'platform_admin.dashFlow':
-      return platform.dashFlow;
-    case 'platform_admin.dashHoursAgo':
-      return platform.dashHoursAgo(_s(args, 'count'));
-    case 'platform_admin.dashJobs':
-      return platform.dashJobs;
-    case 'platform_admin.dashJobsInRange':
-      return platform.dashJobsInRange(_s(args, 'count'));
-    case 'platform_admin.dashJustNow':
-      return platform.dashJustNow;
-    case 'platform_admin.dashLanguagesLive':
-      return platform.dashLanguagesLive;
-    case 'platform_admin.dashLanguagesLiveCaption':
-      return platform.dashLanguagesLiveCaption;
-    case 'platform_admin.dashLiveOfTotal':
-      return platform.dashLiveOfTotal(_s(args, 'live'), _s(args, 'total'));
-    case 'platform_admin.dashMinutesAgo':
-      return platform.dashMinutesAgo(_s(args, 'count'));
-    case 'platform_admin.dashNoData':
-      return platform.dashNoData;
-    case 'platform_admin.dashOther':
-      return platform.dashOther;
-    case 'platform_admin.dashPendingReviews':
-      return platform.dashPendingReviews;
-    case 'platform_admin.dashPendingReviewsCaption':
-      return platform.dashPendingReviewsCaption;
-    case 'platform_admin.dashPublishedReports':
-      return platform.dashPublishedReports;
-    case 'platform_admin.dashPublishedReportsCaption':
-      return platform.dashPublishedReportsCaption;
-    case 'platform_admin.dashQuality':
-      return platform.dashQuality;
-    case 'platform_admin.dashRange14d':
-      return platform.dashRange14d;
-    case 'platform_admin.dashRange30d':
-      return platform.dashRange30d;
-    case 'platform_admin.dashRange7d':
-      return platform.dashRange7d;
-    case 'platform_admin.dashReadyOfTotal':
-      return platform.dashReadyOfTotal(_s(args, 'ready'), _s(args, 'total'));
-    case 'platform_admin.dashReports':
-      return platform.dashReports;
-    case 'platform_admin.dashScoredSummary':
-      return platform.dashScoredSummary(_s(args, 'scored'), _s(args, 'capped'));
-    case 'platform_admin.dashStaff':
-      return platform.dashStaff;
-    case 'platform_admin.dashTechnicians':
-      return platform.dashTechnicians;
-    case 'platform_admin.dashTechniciansCaption':
-      return platform.dashTechniciansCaption;
-    case 'platform_admin.dashTemplates':
-      return platform.dashTemplates;
-    case 'platform_admin.dashTemplateUsage':
-      return platform.dashTemplateUsage(_s(args, 'jobs'), _s(args, 'published'));
-    case 'platform_admin.dashTotalCount':
-      return platform.dashTotalCount(_s(args, 'count'));
-    case 'platform_admin.dashTurnaround':
-      return platform.dashTurnaround;
-    case 'platform_admin.dashUpdated':
-      return platform.dashUpdated(_s(args, 'time'));
-    case 'platform_admin.dashWatchlist':
-      return platform.dashWatchlist;
-    case 'platform_admin.dashWorkshops':
-      return platform.dashWorkshops;
     case 'platform_admin.dialog.category.edit.title':
       return platform.dialogCategoryEditTitle;
     case 'platform_admin.dialog.category.retire.title':
@@ -1307,14 +1307,6 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.emptyWorkshopPendingInvitationsBody;
     case 'platform_admin.empty.workshopPendingInvitations.title':
       return platform.emptyWorkshopPendingInvitationsTitle;
-    case 'platform_admin.empty.workshops.body':
-      return platform.emptyWorkshopsBody;
-    case 'platform_admin.empty.workshops.filteredBody':
-      return platform.emptyWorkshopsFilteredBody;
-    case 'platform_admin.empty.workshops.filteredTitle':
-      return platform.emptyWorkshopsFilteredTitle;
-    case 'platform_admin.empty.workshops.title':
-      return platform.emptyWorkshopsTitle;
     case 'platform_admin.empty.workshopTechnicians.body':
       return platform.emptyWorkshopTechniciansBody;
     case 'platform_admin.empty.workshopTechnicians.title':
@@ -1325,6 +1317,14 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.emptyWorkshopTemplatesCreateFirst;
     case 'platform_admin.empty.workshopTemplates.title':
       return platform.emptyWorkshopTemplatesTitle;
+    case 'platform_admin.empty.workshops.body':
+      return platform.emptyWorkshopsBody;
+    case 'platform_admin.empty.workshops.filteredBody':
+      return platform.emptyWorkshopsFilteredBody;
+    case 'platform_admin.empty.workshops.filteredTitle':
+      return platform.emptyWorkshopsFilteredTitle;
+    case 'platform_admin.empty.workshops.title':
+      return platform.emptyWorkshopsTitle;
     case 'platform_admin.error.categoryRetired':
       return platform.errorCategoryRetired;
     case 'platform_admin.error.emailExists':
@@ -1369,10 +1369,10 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.fieldEvidenceMinVideos;
     case 'platform_admin.field.evidence.requiredEvidenceType':
       return platform.fieldEvidenceRequiredEvidenceType;
-    case 'platform_admin.field.issue.allowedValues':
-      return platform.fieldIssueAllowedValues;
     case 'platform_admin.field.issue.allowMultiple':
       return platform.fieldIssueAllowMultiple;
+    case 'platform_admin.field.issue.allowedValues':
+      return platform.fieldIssueAllowedValues;
     case 'platform_admin.field.issue.code':
       return platform.fieldIssueCode;
     case 'platform_admin.field.issue.decimalPlaces':
@@ -1687,102 +1687,6 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.labelResultCodeNoIssueObserved;
     case 'platform_admin.label.uiMessages':
       return platform.labelUiMessages;
-    case 'platform_admin.languages.add.button':
-      return platform.languagesAddButton;
-    case 'platform_admin.languages.add.error.codeDefault':
-      return platform.languagesAddErrorCodeDefault;
-    case 'platform_admin.languages.add.error.codeInvalid':
-      return platform.languagesAddErrorCodeInvalid;
-    case 'platform_admin.languages.add.error.codeRequired':
-      return platform.languagesAddErrorCodeRequired;
-    case 'platform_admin.languages.add.error.default':
-      return platform.languagesAddErrorDefault;
-    case 'platform_admin.languages.add.error.exists':
-      return platform.languagesAddErrorExists;
-    case 'platform_admin.languages.add.error.generic':
-      return platform.languagesAddErrorGeneric;
-    case 'platform_admin.languages.add.error.nameRequired':
-      return platform.languagesAddErrorNameRequired;
-    case 'platform_admin.languages.add.field.code':
-      return platform.languagesAddFieldCode;
-    case 'platform_admin.languages.add.field.codeHelper':
-      return platform.languagesAddFieldCodeHelper;
-    case 'platform_admin.languages.add.field.codeHint':
-      return platform.languagesAddFieldCodeHint;
-    case 'platform_admin.languages.add.field.direction':
-      return platform.languagesAddFieldDirection;
-    case 'platform_admin.languages.add.field.nativeName':
-      return platform.languagesAddFieldNativeName;
-    case 'platform_admin.languages.add.field.nativeNameHint':
-      return platform.languagesAddFieldNativeNameHint;
-    case 'platform_admin.languages.add.search':
-      return platform.languagesAddSearch;
-    case 'platform_admin.languages.add.searchEmpty':
-      return platform.languagesAddSearchEmpty;
-    case 'platform_admin.languages.add.searchHint':
-      return platform.languagesAddSearchHint;
-    case 'platform_admin.languages.add.submit':
-      return platform.languagesAddSubmit;
-    case 'platform_admin.languages.add.toast.ready':
-      return platform.languagesAddToastReady;
-    case 'platform_admin.languages.card.noContent':
-      return platform.languagesCardNoContent;
-    case 'platform_admin.languages.registry.noCatalog':
-      return platform.languagesRegistryNoCatalog;
-    case 'platform_admin.languages.registry.notice':
-      return platform.languagesRegistryNotice;
-    case 'platform_admin.languages.registry.status':
-      return platform.languagesRegistryStatus;
-    case 'platform_admin.languages.registry.subtitle':
-      return platform.languagesRegistrySubtitle;
-    case 'platform_admin.languages.registry.title':
-      return platform.languagesRegistryTitle;
-    case 'platform_admin.languages.retire.action':
-      return platform.languagesRetireAction;
-    case 'platform_admin.languages.retire.body':
-      return platform.languagesRetireBody;
-    case 'platform_admin.languages.retire.confirm':
-      return platform.languagesRetireConfirm;
-    case 'platform_admin.languages.retire.error.default':
-      return platform.languagesRetireErrorDefault;
-    case 'platform_admin.languages.retire.error.generic':
-      return platform.languagesRetireErrorGeneric;
-    case 'platform_admin.languages.retire.error.notFound':
-      return platform.languagesRetireErrorNotFound;
-    case 'platform_admin.languages.retire.title':
-      return platform.languagesRetireTitle;
-    case 'platform_admin.languages.retire.toast':
-      return platform.languagesRetireToast;
-    case 'platform_admin.languages.sourceLanguage':
-      return platform.languagesSourceLanguage;
-    case 'platform_admin.languagesAddSubmitNamed':
-      return platform.languagesAddSubmitNamed(_s(args, 'language'));
-    case 'platform_admin.languagesBlockersLabel':
-      return platform.languagesBlockersLabel;
-    case 'platform_admin.languagesContentDetails':
-      return platform.languagesContentDetails;
-    case 'platform_admin.languagesCountMany':
-      return platform.languagesCountMany(_s(args, 'count'));
-    case 'platform_admin.languagesCountOne':
-      return platform.languagesCountOne(_s(args, 'count'));
-    case 'platform_admin.languagesCoverageDetails':
-      return platform.languagesCoverageDetails;
-    case 'platform_admin.languagesEmptyTargetBody':
-      return platform.languagesEmptyTargetBody;
-    case 'platform_admin.languagesEmptyTargetTitle':
-      return platform.languagesEmptyTargetTitle;
-    case 'platform_admin.languagesLiveCount':
-      return platform.languagesLiveCount(_s(args, 'count'));
-    case 'platform_admin.languagesMoreBlockers':
-      return platform.languagesMoreBlockers(_s(args, 'count'));
-    case 'platform_admin.languagesOpenReviewDesk':
-      return platform.languagesOpenReviewDesk;
-    case 'platform_admin.languagesOverallReadiness':
-      return platform.languagesOverallReadiness;
-    case 'platform_admin.languagesReviewAction':
-      return platform.languagesReviewAction;
-    case 'platform_admin.languagesTranslatingCount':
-      return platform.languagesTranslatingCount(_s(args, 'count'));
     case 'platform_admin.languageWorkspace.button.activate':
       return platform.languageWorkspaceButtonActivate;
     case 'platform_admin.languageWorkspace.button.approve':
@@ -1981,6 +1885,102 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.languageWorkspaceUiTextSubtitle;
     case 'platform_admin.languageWorkspace.uiText.title':
       return platform.languageWorkspaceUiTextTitle;
+    case 'platform_admin.languages.add.button':
+      return platform.languagesAddButton;
+    case 'platform_admin.languages.add.error.codeDefault':
+      return platform.languagesAddErrorCodeDefault;
+    case 'platform_admin.languages.add.error.codeInvalid':
+      return platform.languagesAddErrorCodeInvalid;
+    case 'platform_admin.languages.add.error.codeRequired':
+      return platform.languagesAddErrorCodeRequired;
+    case 'platform_admin.languages.add.error.default':
+      return platform.languagesAddErrorDefault;
+    case 'platform_admin.languages.add.error.exists':
+      return platform.languagesAddErrorExists;
+    case 'platform_admin.languages.add.error.generic':
+      return platform.languagesAddErrorGeneric;
+    case 'platform_admin.languages.add.error.nameRequired':
+      return platform.languagesAddErrorNameRequired;
+    case 'platform_admin.languages.add.field.code':
+      return platform.languagesAddFieldCode;
+    case 'platform_admin.languages.add.field.codeHelper':
+      return platform.languagesAddFieldCodeHelper;
+    case 'platform_admin.languages.add.field.codeHint':
+      return platform.languagesAddFieldCodeHint;
+    case 'platform_admin.languages.add.field.direction':
+      return platform.languagesAddFieldDirection;
+    case 'platform_admin.languages.add.field.nativeName':
+      return platform.languagesAddFieldNativeName;
+    case 'platform_admin.languages.add.field.nativeNameHint':
+      return platform.languagesAddFieldNativeNameHint;
+    case 'platform_admin.languages.add.search':
+      return platform.languagesAddSearch;
+    case 'platform_admin.languages.add.searchEmpty':
+      return platform.languagesAddSearchEmpty;
+    case 'platform_admin.languages.add.searchHint':
+      return platform.languagesAddSearchHint;
+    case 'platform_admin.languages.add.submit':
+      return platform.languagesAddSubmit;
+    case 'platform_admin.languages.add.toast.ready':
+      return platform.languagesAddToastReady;
+    case 'platform_admin.languages.card.noContent':
+      return platform.languagesCardNoContent;
+    case 'platform_admin.languages.registry.noCatalog':
+      return platform.languagesRegistryNoCatalog;
+    case 'platform_admin.languages.registry.notice':
+      return platform.languagesRegistryNotice;
+    case 'platform_admin.languages.registry.status':
+      return platform.languagesRegistryStatus;
+    case 'platform_admin.languages.registry.subtitle':
+      return platform.languagesRegistrySubtitle;
+    case 'platform_admin.languages.registry.title':
+      return platform.languagesRegistryTitle;
+    case 'platform_admin.languages.retire.action':
+      return platform.languagesRetireAction;
+    case 'platform_admin.languages.retire.body':
+      return platform.languagesRetireBody;
+    case 'platform_admin.languages.retire.confirm':
+      return platform.languagesRetireConfirm;
+    case 'platform_admin.languages.retire.error.default':
+      return platform.languagesRetireErrorDefault;
+    case 'platform_admin.languages.retire.error.generic':
+      return platform.languagesRetireErrorGeneric;
+    case 'platform_admin.languages.retire.error.notFound':
+      return platform.languagesRetireErrorNotFound;
+    case 'platform_admin.languages.retire.title':
+      return platform.languagesRetireTitle;
+    case 'platform_admin.languages.retire.toast':
+      return platform.languagesRetireToast;
+    case 'platform_admin.languages.sourceLanguage':
+      return platform.languagesSourceLanguage;
+    case 'platform_admin.languagesAddSubmitNamed':
+      return platform.languagesAddSubmitNamed(_s(args, 'language'));
+    case 'platform_admin.languagesBlockersLabel':
+      return platform.languagesBlockersLabel;
+    case 'platform_admin.languagesContentDetails':
+      return platform.languagesContentDetails;
+    case 'platform_admin.languagesCountMany':
+      return platform.languagesCountMany(_s(args, 'count'));
+    case 'platform_admin.languagesCountOne':
+      return platform.languagesCountOne(_s(args, 'count'));
+    case 'platform_admin.languagesCoverageDetails':
+      return platform.languagesCoverageDetails;
+    case 'platform_admin.languagesEmptyTargetBody':
+      return platform.languagesEmptyTargetBody;
+    case 'platform_admin.languagesEmptyTargetTitle':
+      return platform.languagesEmptyTargetTitle;
+    case 'platform_admin.languagesLiveCount':
+      return platform.languagesLiveCount(_s(args, 'count'));
+    case 'platform_admin.languagesMoreBlockers':
+      return platform.languagesMoreBlockers(_s(args, 'count'));
+    case 'platform_admin.languagesOpenReviewDesk':
+      return platform.languagesOpenReviewDesk;
+    case 'platform_admin.languagesOverallReadiness':
+      return platform.languagesOverallReadiness;
+    case 'platform_admin.languagesReviewAction':
+      return platform.languagesReviewAction;
+    case 'platform_admin.languagesTranslatingCount':
+      return platform.languagesTranslatingCount(_s(args, 'count'));
     case 'platform_admin.legacyStandard':
       return platform.legacyStandard;
     case 'platform_admin.legacyToolPickFromList':
@@ -2523,6 +2523,8 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.pageUiMessagesReviewSubtitle;
     case 'platform_admin.page.uiMessagesReview.title':
       return platform.pageUiMessagesReviewTitle;
+    case 'platform_admin.page.workshopTemplates.helper':
+      return platform.pageWorkshopTemplatesHelper;
     case 'platform_admin.page.workshops.add':
       return platform.pageWorkshopsAdd;
     case 'platform_admin.page.workshops.edit':
@@ -2533,18 +2535,16 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.pageWorkshopsResultCount(_s(args, 'count'));
     case 'platform_admin.page.workshops.subtitle':
       return platform.pageWorkshopsSubtitle;
-    case 'platform_admin.page.workshopTemplates.helper':
-      return platform.pageWorkshopTemplatesHelper;
     case 'platform_admin.pagination.of':
       return platform.paginationOf;
     case 'platform_admin.pagination.pageInfo':
       return platform.paginationPageInfo(_s(args, 'page'), _s(args, 'pages'), _s(args, 'total'));
     case 'platform_admin.platformAdmins.disableBody':
       return platform.platformAdminsDisableBody(_s(args, 'name'));
-    case 'platform_admin.platformAdmins.disabledToast':
-      return platform.platformAdminsDisabledToast;
     case 'platform_admin.platformAdmins.disableTitle':
       return platform.platformAdminsDisableTitle;
+    case 'platform_admin.platformAdmins.disabledToast':
+      return platform.platformAdminsDisabledToast;
     case 'platform_admin.platformAdmins.emptyBody':
       return platform.platformAdminsEmptyBody;
     case 'platform_admin.platformAdmins.emptyTitle':
@@ -2553,10 +2553,10 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.platformAdminsHelper;
     case 'platform_admin.platformAdmins.invite':
       return platform.platformAdminsInvite;
-    case 'platform_admin.platformAdmins.invitedToast':
-      return platform.platformAdminsInvitedToast;
     case 'platform_admin.platformAdmins.inviteTitle':
       return platform.platformAdminsInviteTitle;
+    case 'platform_admin.platformAdmins.invitedToast':
+      return platform.platformAdminsInvitedToast;
     case 'platform_admin.platformAdmins.subtitle':
       return platform.platformAdminsSubtitle;
     case 'platform_admin.platformAdmins.title':
@@ -3023,12 +3023,12 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.taxonomySelectable;
     case 'platform_admin.taxonomy.setCode':
       return platform.taxonomySetCode;
+    case 'platform_admin.taxonomy.statusType':
+      return platform.taxonomyStatusType;
     case 'platform_admin.taxonomy.statusesSubtitle':
       return platform.taxonomyStatusesSubtitle;
     case 'platform_admin.taxonomy.statusesTitle':
       return platform.taxonomyStatusesTitle;
-    case 'platform_admin.taxonomy.statusType':
-      return platform.taxonomyStatusType;
     case 'platform_admin.taxonomy.tone':
       return platform.taxonomyTone;
     case 'platform_admin.taxonomy.version':
@@ -3041,14 +3041,14 @@ String? platformBridgeResolve(CommonLocalizations common, PlatformAdminLocalizat
       return platform.templateItemsMany(_s(args, 'count'));
     case 'platform_admin.templateItemsOne':
       return platform.templateItemsOne(_s(args, 'count'));
-    case 'platform_admin.templatesCountMany':
-      return platform.templatesCountMany(_s(args, 'count'));
-    case 'platform_admin.templatesCountOne':
-      return platform.templatesCountOne(_s(args, 'count'));
     case 'platform_admin.templateVersionsMany':
       return platform.templateVersionsMany(_s(args, 'count'));
     case 'platform_admin.templateVersionsOne':
       return platform.templateVersionsOne(_s(args, 'count'));
+    case 'platform_admin.templatesCountMany':
+      return platform.templatesCountMany(_s(args, 'count'));
+    case 'platform_admin.templatesCountOne':
+      return platform.templatesCountOne(_s(args, 'count'));
     case 'platform_admin.text.needsTranslation':
       return platform.textNeedsTranslation;
     case 'platform_admin.toast.item.created':
@@ -3661,12 +3661,12 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.activityActionTemplateDraftCreated;
     case 'platform_admin.activity.action.templateItemsReplaced':
       return platform.activityActionTemplateItemsReplaced;
-    case 'platform_admin.activity.action.templatePublished':
-      return platform.activityActionTemplatePublished;
     case 'platform_admin.activity.action.templatePublishRejected':
       return platform.activityActionTemplatePublishRejected;
     case 'platform_admin.activity.action.templatePublishRequested':
       return platform.activityActionTemplatePublishRequested;
+    case 'platform_admin.activity.action.templatePublished':
+      return platform.activityActionTemplatePublished;
     case 'platform_admin.activity.action.templateRetired':
       return platform.activityActionTemplateRetired;
     case 'platform_admin.activity.action.templateUpdated':
@@ -3821,12 +3821,12 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.auditActionOptionSetUpdated;
     case 'platform_admin.audit.action.templateCreated':
       return platform.auditActionTemplateCreated;
-    case 'platform_admin.audit.action.templatePublished':
-      return platform.auditActionTemplatePublished;
     case 'platform_admin.audit.action.templatePublishRejected':
       return platform.auditActionTemplatePublishRejected;
     case 'platform_admin.audit.action.templatePublishRequested':
       return platform.auditActionTemplatePublishRequested;
+    case 'platform_admin.audit.action.templatePublished':
+      return platform.auditActionTemplatePublished;
     case 'platform_admin.audit.action.templateRetired':
       return platform.auditActionTemplateRetired;
     case 'platform_admin.audit.action.translationUpserted':
@@ -4155,6 +4155,64 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.dashAdmins;
     case 'platform_admin.dashAvgScore':
       return platform.dashAvgScore;
+    case 'platform_admin.dashChecklistHealth':
+      return platform.dashChecklistHealth;
+    case 'platform_admin.dashChecklistHealthCaption':
+      return platform.dashChecklistHealthCaption;
+    case 'platform_admin.dashChecklistIssues':
+      return platform.dashChecklistIssues;
+    case 'platform_admin.dashConfig':
+      return platform.dashConfig;
+    case 'platform_admin.dashControlRoom':
+      return platform.dashControlRoom;
+    case 'platform_admin.dashCreatedInRange':
+      return platform.dashCreatedInRange;
+    case 'platform_admin.dashFlow':
+      return platform.dashFlow;
+    case 'platform_admin.dashJobs':
+      return platform.dashJobs;
+    case 'platform_admin.dashJustNow':
+      return platform.dashJustNow;
+    case 'platform_admin.dashLanguagesLive':
+      return platform.dashLanguagesLive;
+    case 'platform_admin.dashLanguagesLiveCaption':
+      return platform.dashLanguagesLiveCaption;
+    case 'platform_admin.dashNoData':
+      return platform.dashNoData;
+    case 'platform_admin.dashOther':
+      return platform.dashOther;
+    case 'platform_admin.dashPendingReviews':
+      return platform.dashPendingReviews;
+    case 'platform_admin.dashPendingReviewsCaption':
+      return platform.dashPendingReviewsCaption;
+    case 'platform_admin.dashPublishedReports':
+      return platform.dashPublishedReports;
+    case 'platform_admin.dashPublishedReportsCaption':
+      return platform.dashPublishedReportsCaption;
+    case 'platform_admin.dashQuality':
+      return platform.dashQuality;
+    case 'platform_admin.dashRange14d':
+      return platform.dashRange14d;
+    case 'platform_admin.dashRange30d':
+      return platform.dashRange30d;
+    case 'platform_admin.dashRange7d':
+      return platform.dashRange7d;
+    case 'platform_admin.dashReports':
+      return platform.dashReports;
+    case 'platform_admin.dashStaff':
+      return platform.dashStaff;
+    case 'platform_admin.dashTechnicians':
+      return platform.dashTechnicians;
+    case 'platform_admin.dashTechniciansCaption':
+      return platform.dashTechniciansCaption;
+    case 'platform_admin.dashTemplates':
+      return platform.dashTemplates;
+    case 'platform_admin.dashTurnaround':
+      return platform.dashTurnaround;
+    case 'platform_admin.dashWatchlist':
+      return platform.dashWatchlist;
+    case 'platform_admin.dashWorkshops':
+      return platform.dashWorkshops;
     case 'platform_admin.dashboard.actionCenter.allLive':
       return platform.dashboardActionCenterAllLive;
     case 'platform_admin.dashboard.actionCenter.title':
@@ -4267,64 +4325,6 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.dashboardWorkshopsEmpty;
     case 'platform_admin.dashboard.workshops.title':
       return platform.dashboardWorkshopsTitle;
-    case 'platform_admin.dashChecklistHealth':
-      return platform.dashChecklistHealth;
-    case 'platform_admin.dashChecklistHealthCaption':
-      return platform.dashChecklistHealthCaption;
-    case 'platform_admin.dashChecklistIssues':
-      return platform.dashChecklistIssues;
-    case 'platform_admin.dashConfig':
-      return platform.dashConfig;
-    case 'platform_admin.dashControlRoom':
-      return platform.dashControlRoom;
-    case 'platform_admin.dashCreatedInRange':
-      return platform.dashCreatedInRange;
-    case 'platform_admin.dashFlow':
-      return platform.dashFlow;
-    case 'platform_admin.dashJobs':
-      return platform.dashJobs;
-    case 'platform_admin.dashJustNow':
-      return platform.dashJustNow;
-    case 'platform_admin.dashLanguagesLive':
-      return platform.dashLanguagesLive;
-    case 'platform_admin.dashLanguagesLiveCaption':
-      return platform.dashLanguagesLiveCaption;
-    case 'platform_admin.dashNoData':
-      return platform.dashNoData;
-    case 'platform_admin.dashOther':
-      return platform.dashOther;
-    case 'platform_admin.dashPendingReviews':
-      return platform.dashPendingReviews;
-    case 'platform_admin.dashPendingReviewsCaption':
-      return platform.dashPendingReviewsCaption;
-    case 'platform_admin.dashPublishedReports':
-      return platform.dashPublishedReports;
-    case 'platform_admin.dashPublishedReportsCaption':
-      return platform.dashPublishedReportsCaption;
-    case 'platform_admin.dashQuality':
-      return platform.dashQuality;
-    case 'platform_admin.dashRange14d':
-      return platform.dashRange14d;
-    case 'platform_admin.dashRange30d':
-      return platform.dashRange30d;
-    case 'platform_admin.dashRange7d':
-      return platform.dashRange7d;
-    case 'platform_admin.dashReports':
-      return platform.dashReports;
-    case 'platform_admin.dashStaff':
-      return platform.dashStaff;
-    case 'platform_admin.dashTechnicians':
-      return platform.dashTechnicians;
-    case 'platform_admin.dashTechniciansCaption':
-      return platform.dashTechniciansCaption;
-    case 'platform_admin.dashTemplates':
-      return platform.dashTemplates;
-    case 'platform_admin.dashTurnaround':
-      return platform.dashTurnaround;
-    case 'platform_admin.dashWatchlist':
-      return platform.dashWatchlist;
-    case 'platform_admin.dashWorkshops':
-      return platform.dashWorkshops;
     case 'platform_admin.dialog.category.edit.title':
       return platform.dialogCategoryEditTitle;
     case 'platform_admin.dialog.category.retire.title':
@@ -4373,14 +4373,6 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.emptyWorkshopPendingInvitationsBody;
     case 'platform_admin.empty.workshopPendingInvitations.title':
       return platform.emptyWorkshopPendingInvitationsTitle;
-    case 'platform_admin.empty.workshops.body':
-      return platform.emptyWorkshopsBody;
-    case 'platform_admin.empty.workshops.filteredBody':
-      return platform.emptyWorkshopsFilteredBody;
-    case 'platform_admin.empty.workshops.filteredTitle':
-      return platform.emptyWorkshopsFilteredTitle;
-    case 'platform_admin.empty.workshops.title':
-      return platform.emptyWorkshopsTitle;
     case 'platform_admin.empty.workshopTechnicians.body':
       return platform.emptyWorkshopTechniciansBody;
     case 'platform_admin.empty.workshopTechnicians.title':
@@ -4391,6 +4383,14 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.emptyWorkshopTemplatesCreateFirst;
     case 'platform_admin.empty.workshopTemplates.title':
       return platform.emptyWorkshopTemplatesTitle;
+    case 'platform_admin.empty.workshops.body':
+      return platform.emptyWorkshopsBody;
+    case 'platform_admin.empty.workshops.filteredBody':
+      return platform.emptyWorkshopsFilteredBody;
+    case 'platform_admin.empty.workshops.filteredTitle':
+      return platform.emptyWorkshopsFilteredTitle;
+    case 'platform_admin.empty.workshops.title':
+      return platform.emptyWorkshopsTitle;
     case 'platform_admin.error.categoryRetired':
       return platform.errorCategoryRetired;
     case 'platform_admin.error.emailExists':
@@ -4435,10 +4435,10 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.fieldEvidenceMinVideos;
     case 'platform_admin.field.evidence.requiredEvidenceType':
       return platform.fieldEvidenceRequiredEvidenceType;
-    case 'platform_admin.field.issue.allowedValues':
-      return platform.fieldIssueAllowedValues;
     case 'platform_admin.field.issue.allowMultiple':
       return platform.fieldIssueAllowMultiple;
+    case 'platform_admin.field.issue.allowedValues':
+      return platform.fieldIssueAllowedValues;
     case 'platform_admin.field.issue.code':
       return platform.fieldIssueCode;
     case 'platform_admin.field.issue.decimalPlaces':
@@ -4751,90 +4751,6 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.labelResultCodeNoIssueObserved;
     case 'platform_admin.label.uiMessages':
       return platform.labelUiMessages;
-    case 'platform_admin.languages.add.button':
-      return platform.languagesAddButton;
-    case 'platform_admin.languages.add.error.codeDefault':
-      return platform.languagesAddErrorCodeDefault;
-    case 'platform_admin.languages.add.error.codeInvalid':
-      return platform.languagesAddErrorCodeInvalid;
-    case 'platform_admin.languages.add.error.codeRequired':
-      return platform.languagesAddErrorCodeRequired;
-    case 'platform_admin.languages.add.error.default':
-      return platform.languagesAddErrorDefault;
-    case 'platform_admin.languages.add.error.exists':
-      return platform.languagesAddErrorExists;
-    case 'platform_admin.languages.add.error.generic':
-      return platform.languagesAddErrorGeneric;
-    case 'platform_admin.languages.add.error.nameRequired':
-      return platform.languagesAddErrorNameRequired;
-    case 'platform_admin.languages.add.field.code':
-      return platform.languagesAddFieldCode;
-    case 'platform_admin.languages.add.field.codeHelper':
-      return platform.languagesAddFieldCodeHelper;
-    case 'platform_admin.languages.add.field.codeHint':
-      return platform.languagesAddFieldCodeHint;
-    case 'platform_admin.languages.add.field.direction':
-      return platform.languagesAddFieldDirection;
-    case 'platform_admin.languages.add.field.nativeName':
-      return platform.languagesAddFieldNativeName;
-    case 'platform_admin.languages.add.field.nativeNameHint':
-      return platform.languagesAddFieldNativeNameHint;
-    case 'platform_admin.languages.add.search':
-      return platform.languagesAddSearch;
-    case 'platform_admin.languages.add.searchEmpty':
-      return platform.languagesAddSearchEmpty;
-    case 'platform_admin.languages.add.searchHint':
-      return platform.languagesAddSearchHint;
-    case 'platform_admin.languages.add.submit':
-      return platform.languagesAddSubmit;
-    case 'platform_admin.languages.add.toast.ready':
-      return platform.languagesAddToastReady;
-    case 'platform_admin.languages.card.noContent':
-      return platform.languagesCardNoContent;
-    case 'platform_admin.languages.registry.noCatalog':
-      return platform.languagesRegistryNoCatalog;
-    case 'platform_admin.languages.registry.notice':
-      return platform.languagesRegistryNotice;
-    case 'platform_admin.languages.registry.status':
-      return platform.languagesRegistryStatus;
-    case 'platform_admin.languages.registry.subtitle':
-      return platform.languagesRegistrySubtitle;
-    case 'platform_admin.languages.registry.title':
-      return platform.languagesRegistryTitle;
-    case 'platform_admin.languages.retire.action':
-      return platform.languagesRetireAction;
-    case 'platform_admin.languages.retire.body':
-      return platform.languagesRetireBody;
-    case 'platform_admin.languages.retire.confirm':
-      return platform.languagesRetireConfirm;
-    case 'platform_admin.languages.retire.error.default':
-      return platform.languagesRetireErrorDefault;
-    case 'platform_admin.languages.retire.error.generic':
-      return platform.languagesRetireErrorGeneric;
-    case 'platform_admin.languages.retire.error.notFound':
-      return platform.languagesRetireErrorNotFound;
-    case 'platform_admin.languages.retire.title':
-      return platform.languagesRetireTitle;
-    case 'platform_admin.languages.retire.toast':
-      return platform.languagesRetireToast;
-    case 'platform_admin.languages.sourceLanguage':
-      return platform.languagesSourceLanguage;
-    case 'platform_admin.languagesBlockersLabel':
-      return platform.languagesBlockersLabel;
-    case 'platform_admin.languagesContentDetails':
-      return platform.languagesContentDetails;
-    case 'platform_admin.languagesCoverageDetails':
-      return platform.languagesCoverageDetails;
-    case 'platform_admin.languagesEmptyTargetBody':
-      return platform.languagesEmptyTargetBody;
-    case 'platform_admin.languagesEmptyTargetTitle':
-      return platform.languagesEmptyTargetTitle;
-    case 'platform_admin.languagesOpenReviewDesk':
-      return platform.languagesOpenReviewDesk;
-    case 'platform_admin.languagesOverallReadiness':
-      return platform.languagesOverallReadiness;
-    case 'platform_admin.languagesReviewAction':
-      return platform.languagesReviewAction;
     case 'platform_admin.languageWorkspace.button.activate':
       return platform.languageWorkspaceButtonActivate;
     case 'platform_admin.languageWorkspace.button.approve':
@@ -5031,6 +4947,90 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.languageWorkspaceUiTextSubtitle;
     case 'platform_admin.languageWorkspace.uiText.title':
       return platform.languageWorkspaceUiTextTitle;
+    case 'platform_admin.languages.add.button':
+      return platform.languagesAddButton;
+    case 'platform_admin.languages.add.error.codeDefault':
+      return platform.languagesAddErrorCodeDefault;
+    case 'platform_admin.languages.add.error.codeInvalid':
+      return platform.languagesAddErrorCodeInvalid;
+    case 'platform_admin.languages.add.error.codeRequired':
+      return platform.languagesAddErrorCodeRequired;
+    case 'platform_admin.languages.add.error.default':
+      return platform.languagesAddErrorDefault;
+    case 'platform_admin.languages.add.error.exists':
+      return platform.languagesAddErrorExists;
+    case 'platform_admin.languages.add.error.generic':
+      return platform.languagesAddErrorGeneric;
+    case 'platform_admin.languages.add.error.nameRequired':
+      return platform.languagesAddErrorNameRequired;
+    case 'platform_admin.languages.add.field.code':
+      return platform.languagesAddFieldCode;
+    case 'platform_admin.languages.add.field.codeHelper':
+      return platform.languagesAddFieldCodeHelper;
+    case 'platform_admin.languages.add.field.codeHint':
+      return platform.languagesAddFieldCodeHint;
+    case 'platform_admin.languages.add.field.direction':
+      return platform.languagesAddFieldDirection;
+    case 'platform_admin.languages.add.field.nativeName':
+      return platform.languagesAddFieldNativeName;
+    case 'platform_admin.languages.add.field.nativeNameHint':
+      return platform.languagesAddFieldNativeNameHint;
+    case 'platform_admin.languages.add.search':
+      return platform.languagesAddSearch;
+    case 'platform_admin.languages.add.searchEmpty':
+      return platform.languagesAddSearchEmpty;
+    case 'platform_admin.languages.add.searchHint':
+      return platform.languagesAddSearchHint;
+    case 'platform_admin.languages.add.submit':
+      return platform.languagesAddSubmit;
+    case 'platform_admin.languages.add.toast.ready':
+      return platform.languagesAddToastReady;
+    case 'platform_admin.languages.card.noContent':
+      return platform.languagesCardNoContent;
+    case 'platform_admin.languages.registry.noCatalog':
+      return platform.languagesRegistryNoCatalog;
+    case 'platform_admin.languages.registry.notice':
+      return platform.languagesRegistryNotice;
+    case 'platform_admin.languages.registry.status':
+      return platform.languagesRegistryStatus;
+    case 'platform_admin.languages.registry.subtitle':
+      return platform.languagesRegistrySubtitle;
+    case 'platform_admin.languages.registry.title':
+      return platform.languagesRegistryTitle;
+    case 'platform_admin.languages.retire.action':
+      return platform.languagesRetireAction;
+    case 'platform_admin.languages.retire.body':
+      return platform.languagesRetireBody;
+    case 'platform_admin.languages.retire.confirm':
+      return platform.languagesRetireConfirm;
+    case 'platform_admin.languages.retire.error.default':
+      return platform.languagesRetireErrorDefault;
+    case 'platform_admin.languages.retire.error.generic':
+      return platform.languagesRetireErrorGeneric;
+    case 'platform_admin.languages.retire.error.notFound':
+      return platform.languagesRetireErrorNotFound;
+    case 'platform_admin.languages.retire.title':
+      return platform.languagesRetireTitle;
+    case 'platform_admin.languages.retire.toast':
+      return platform.languagesRetireToast;
+    case 'platform_admin.languages.sourceLanguage':
+      return platform.languagesSourceLanguage;
+    case 'platform_admin.languagesBlockersLabel':
+      return platform.languagesBlockersLabel;
+    case 'platform_admin.languagesContentDetails':
+      return platform.languagesContentDetails;
+    case 'platform_admin.languagesCoverageDetails':
+      return platform.languagesCoverageDetails;
+    case 'platform_admin.languagesEmptyTargetBody':
+      return platform.languagesEmptyTargetBody;
+    case 'platform_admin.languagesEmptyTargetTitle':
+      return platform.languagesEmptyTargetTitle;
+    case 'platform_admin.languagesOpenReviewDesk':
+      return platform.languagesOpenReviewDesk;
+    case 'platform_admin.languagesOverallReadiness':
+      return platform.languagesOverallReadiness;
+    case 'platform_admin.languagesReviewAction':
+      return platform.languagesReviewAction;
     case 'platform_admin.legacyStandard':
       return platform.legacyStandard;
     case 'platform_admin.legacyToolPickFromList':
@@ -5475,6 +5475,8 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.pageUiMessagesReviewSubtitle;
     case 'platform_admin.page.uiMessagesReview.title':
       return platform.pageUiMessagesReviewTitle;
+    case 'platform_admin.page.workshopTemplates.helper':
+      return platform.pageWorkshopTemplatesHelper;
     case 'platform_admin.page.workshops.add':
       return platform.pageWorkshopsAdd;
     case 'platform_admin.page.workshops.edit':
@@ -5483,14 +5485,12 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.pageWorkshopsRegister;
     case 'platform_admin.page.workshops.subtitle':
       return platform.pageWorkshopsSubtitle;
-    case 'platform_admin.page.workshopTemplates.helper':
-      return platform.pageWorkshopTemplatesHelper;
     case 'platform_admin.pagination.of':
       return platform.paginationOf;
-    case 'platform_admin.platformAdmins.disabledToast':
-      return platform.platformAdminsDisabledToast;
     case 'platform_admin.platformAdmins.disableTitle':
       return platform.platformAdminsDisableTitle;
+    case 'platform_admin.platformAdmins.disabledToast':
+      return platform.platformAdminsDisabledToast;
     case 'platform_admin.platformAdmins.emptyBody':
       return platform.platformAdminsEmptyBody;
     case 'platform_admin.platformAdmins.emptyTitle':
@@ -5499,10 +5499,10 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.platformAdminsHelper;
     case 'platform_admin.platformAdmins.invite':
       return platform.platformAdminsInvite;
-    case 'platform_admin.platformAdmins.invitedToast':
-      return platform.platformAdminsInvitedToast;
     case 'platform_admin.platformAdmins.inviteTitle':
       return platform.platformAdminsInviteTitle;
+    case 'platform_admin.platformAdmins.invitedToast':
+      return platform.platformAdminsInvitedToast;
     case 'platform_admin.platformAdmins.subtitle':
       return platform.platformAdminsSubtitle;
     case 'platform_admin.platformAdmins.title':
@@ -5929,12 +5929,12 @@ String? platformBridgeResolveNoArgs(CommonLocalizations common, PlatformAdminLoc
       return platform.taxonomySelectable;
     case 'platform_admin.taxonomy.setCode':
       return platform.taxonomySetCode;
+    case 'platform_admin.taxonomy.statusType':
+      return platform.taxonomyStatusType;
     case 'platform_admin.taxonomy.statusesSubtitle':
       return platform.taxonomyStatusesSubtitle;
     case 'platform_admin.taxonomy.statusesTitle':
       return platform.taxonomyStatusesTitle;
-    case 'platform_admin.taxonomy.statusType':
-      return platform.taxonomyStatusType;
     case 'platform_admin.taxonomy.tone':
       return platform.taxonomyTone;
     case 'platform_admin.taxonomy.version':
@@ -6481,14 +6481,18 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.affectedTemplates;
     case 'workshop_admin.allCategories':
       return workshop.allCategories;
-    case 'workshop_admin.allowedValues':
-      return workshop.allowedValues;
     case 'workshop_admin.allowFreeText':
       return workshop.allowFreeText;
     case 'workshop_admin.allowMultiple':
       return workshop.allowMultiple;
+    case 'workshop_admin.allowedValues':
+      return workshop.allowedValues;
     case 'workshop_admin.alreadyHaveAccount':
       return workshop.alreadyHaveAccount;
+    case 'workshop_admin.appTitle':
+      return workshop.appTitle;
+    case 'workshop_admin.appTitleAdmin':
+      return workshop.appTitleAdmin;
     case 'workshop_admin.applicability':
       return workshop.applicability;
     case 'workshop_admin.approveAndGenerateReport':
@@ -6497,10 +6501,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.approveChange;
     case 'workshop_admin.approveTemplate':
       return workshop.approveTemplate;
-    case 'workshop_admin.appTitle':
-      return workshop.appTitle;
-    case 'workshop_admin.appTitleAdmin':
-      return workshop.appTitleAdmin;
     case 'workshop_admin.arabic':
       return workshop.arabic;
     case 'workshop_admin.arabicContent':
@@ -6509,14 +6509,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.assessmentRequired;
     case 'workshop_admin.assign':
       return workshop.assign;
-    case 'workshop_admin.assignedJobs':
-      return workshop.assignedJobs;
     case 'workshop_admin.assignReasonOptional':
       return workshop.assignReasonOptional;
     case 'workshop_admin.assignTechnicianSubtitle':
       return workshop.assignTechnicianSubtitle;
     case 'workshop_admin.assignTechnicianTitle':
       return workshop.assignTechnicianTitle;
+    case 'workshop_admin.assignedJobs':
+      return workshop.assignedJobs;
     case 'workshop_admin.attachments':
       return workshop.attachments;
     case 'workshop_admin.attentionRecommended':
@@ -6751,38 +6751,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.dashAlerts;
     case 'workshop_admin.dashAtlasLabel':
       return workshop.dashAtlasLabel;
-    case 'workshop_admin.dashboardGreeting':
-      return workshop.dashboardGreeting(_s(args, 'name'));
-    case 'workshop_admin.dashboardKpis':
-      return workshop.dashboardKpis;
-    case 'workshop_admin.dashboardNextUp':
-      return workshop.dashboardNextUp;
-    case 'workshop_admin.dashboardNoRecentJobs':
-      return workshop.dashboardNoRecentJobs;
-    case 'workshop_admin.dashboardNoUpcoming':
-      return workshop.dashboardNoUpcoming;
-    case 'workshop_admin.dashboardNoUpcomingBody':
-      return workshop.dashboardNoUpcomingBody;
-    case 'workshop_admin.dashboardPipeline':
-      return workshop.dashboardPipeline;
-    case 'workshop_admin.dashboardRecentJobs':
-      return workshop.dashboardRecentJobs;
-    case 'workshop_admin.dashboardStatActive':
-      return workshop.dashboardStatActive;
-    case 'workshop_admin.dashboardStatFinalizedToday':
-      return workshop.dashboardStatFinalizedToday;
-    case 'workshop_admin.dashboardStatNewScheduled':
-      return workshop.dashboardStatNewScheduled;
-    case 'workshop_admin.dashboardSubtitle':
-      return workshop.dashboardSubtitle;
-    case 'workshop_admin.dashboardTab':
-      return workshop.dashboardTab;
-    case 'workshop_admin.dashboardTitle':
-      return workshop.dashboardTitle;
-    case 'workshop_admin.dashboardToday':
-      return workshop.dashboardToday(_s(args, 'date'));
-    case 'workshop_admin.dashboardViewAll':
-      return workshop.dashboardViewAll;
     case 'workshop_admin.dashChecklistHealth':
       return workshop.dashChecklistHealth;
     case 'workshop_admin.dashCustomersEmpty':
@@ -6867,10 +6835,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.dashPendingReviews;
     case 'workshop_admin.dashPreviousPeriod':
       return workshop.dashPreviousPeriod(_s(args, 'count'));
-    case 'workshop_admin.dashPublishedReports':
-      return workshop.dashPublishedReports;
     case 'workshop_admin.dashPublishVerb':
       return workshop.dashPublishVerb;
+    case 'workshop_admin.dashPublishedReports':
+      return workshop.dashPublishedReports;
     case 'workshop_admin.dashQuality':
       return workshop.dashQuality;
     case 'workshop_admin.dashQualityValue':
@@ -6885,12 +6853,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.dashRange7;
     case 'workshop_admin.dashRecentActivity':
       return workshop.dashRecentActivity;
+    case 'workshop_admin.dashReportVersions':
+      return workshop.dashReportVersions;
     case 'workshop_admin.dashReportsByMonth':
       return workshop.dashReportsByMonth;
     case 'workshop_admin.dashReportsTitle':
       return workshop.dashReportsTitle;
-    case 'workshop_admin.dashReportVersions':
-      return workshop.dashReportVersions;
     case 'workshop_admin.dashReviewVerb':
       return workshop.dashReviewVerb;
     case 'workshop_admin.dashRevokedLinks':
@@ -6927,6 +6895,38 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.dashViewAll;
     case 'workshop_admin.dashWithOpenJobs':
       return workshop.dashWithOpenJobs(_s(args, 'count'));
+    case 'workshop_admin.dashboardGreeting':
+      return workshop.dashboardGreeting(_s(args, 'name'));
+    case 'workshop_admin.dashboardKpis':
+      return workshop.dashboardKpis;
+    case 'workshop_admin.dashboardNextUp':
+      return workshop.dashboardNextUp;
+    case 'workshop_admin.dashboardNoRecentJobs':
+      return workshop.dashboardNoRecentJobs;
+    case 'workshop_admin.dashboardNoUpcoming':
+      return workshop.dashboardNoUpcoming;
+    case 'workshop_admin.dashboardNoUpcomingBody':
+      return workshop.dashboardNoUpcomingBody;
+    case 'workshop_admin.dashboardPipeline':
+      return workshop.dashboardPipeline;
+    case 'workshop_admin.dashboardRecentJobs':
+      return workshop.dashboardRecentJobs;
+    case 'workshop_admin.dashboardStatActive':
+      return workshop.dashboardStatActive;
+    case 'workshop_admin.dashboardStatFinalizedToday':
+      return workshop.dashboardStatFinalizedToday;
+    case 'workshop_admin.dashboardStatNewScheduled':
+      return workshop.dashboardStatNewScheduled;
+    case 'workshop_admin.dashboardSubtitle':
+      return workshop.dashboardSubtitle;
+    case 'workshop_admin.dashboardTab':
+      return workshop.dashboardTab;
+    case 'workshop_admin.dashboardTitle':
+      return workshop.dashboardTitle;
+    case 'workshop_admin.dashboardToday':
+      return workshop.dashboardToday(_s(args, 'date'));
+    case 'workshop_admin.dashboardViewAll':
+      return workshop.dashboardViewAll;
     case 'workshop_admin.dataCatalogues':
       return workshop.dataCatalogues;
     case 'workshop_admin.deactivate':
@@ -7099,14 +7099,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.finalize;
     case 'workshop_admin.finalizeConfirm':
       return workshop.finalizeConfirm;
+    case 'workshop_admin.finalizeIrreversible':
+      return workshop.finalizeIrreversible;
     case 'workshop_admin.finalized':
       return workshop.finalized;
     case 'workshop_admin.finalizedReadOnly':
       return workshop.finalizedReadOnly;
     case 'workshop_admin.finalizedSuccessfully':
       return workshop.finalizedSuccessfully;
-    case 'workshop_admin.finalizeIrreversible':
-      return workshop.finalizeIrreversible;
     case 'workshop_admin.findings':
       return workshop.findings;
     case 'workshop_admin.fluidSpecifications':
@@ -7197,12 +7197,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.itemPublished;
     case 'workshop_admin.itemRetired':
       return workshop.itemRetired;
-    case 'workshop_admin.items':
-      return workshop.items;
-    case 'workshop_admin.itemSaved':
-      return workshop.itemSaved;
     case 'workshop_admin.itemSaveDraft':
       return workshop.itemSaveDraft;
+    case 'workshop_admin.itemSaved':
+      return workshop.itemSaved;
+    case 'workshop_admin.items':
+      return workshop.items;
     case 'workshop_admin.itemsSelected':
       return workshop.itemsSelected;
     case 'workshop_admin.itemsTab':
@@ -7229,6 +7229,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobDetailReviewPublication;
     case 'workshop_admin.jobDetails':
       return workshop.jobDetails;
+    case 'workshop_admin.jobSearch':
+      return workshop.jobSearch;
     case 'workshop_admin.jobsAcknowledge':
       return workshop.jobsAcknowledge;
     case 'workshop_admin.jobsActivatedAt':
@@ -7239,16 +7241,16 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsAlreadyCancelled;
     case 'workshop_admin.jobsApprove':
       return workshop.jobsApprove;
-    case 'workshop_admin.jobsApproved':
-      return workshop.jobsApproved;
     case 'workshop_admin.jobsApproveReasonOptional':
       return workshop.jobsApproveReasonOptional;
-    case 'workshop_admin.jobsApproverIsTechnician':
-      return workshop.jobsApproverIsTechnician;
     case 'workshop_admin.jobsApproveSubtitle':
       return workshop.jobsApproveSubtitle;
     case 'workshop_admin.jobsApproveTitle':
       return workshop.jobsApproveTitle;
+    case 'workshop_admin.jobsApproved':
+      return workshop.jobsApproved;
+    case 'workshop_admin.jobsApproverIsTechnician':
+      return workshop.jobsApproverIsTechnician;
     case 'workshop_admin.jobsArchiveBanner':
       return workshop.jobsArchiveBanner;
     case 'workshop_admin.jobsArchiveEmpty':
@@ -7257,18 +7259,18 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsArchiveOpen;
     case 'workshop_admin.jobsArchiveTitle':
       return workshop.jobsArchiveTitle;
-    case 'workshop_admin.jobsAssignedTechnician':
-      return workshop.jobsAssignedTechnician;
     case 'workshop_admin.jobsAssignLater':
       return workshop.jobsAssignLater;
+    case 'workshop_admin.jobsAssignTechnician':
+      return workshop.jobsAssignTechnician;
+    case 'workshop_admin.jobsAssignedTechnician':
+      return workshop.jobsAssignedTechnician;
     case 'workshop_admin.jobsAssignmentReason':
       return workshop.jobsAssignmentReason;
     case 'workshop_admin.jobsAssignmentsEmpty':
       return workshop.jobsAssignmentsEmpty;
     case 'workshop_admin.jobsAssignmentsTitle':
       return workshop.jobsAssignmentsTitle;
-    case 'workshop_admin.jobsAssignTechnician':
-      return workshop.jobsAssignTechnician;
     case 'workshop_admin.jobsAwaitingSubmission':
       return workshop.jobsAwaitingSubmission;
     case 'workshop_admin.jobsAwaitingSubmissionBody':
@@ -7329,16 +7331,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsCountRejected;
     case 'workshop_admin.jobsCountScheduled':
       return workshop.jobsCountScheduled;
-    case 'workshop_admin.jobsCountsTitle':
-      return workshop.jobsCountsTitle;
     case 'workshop_admin.jobsCountSummary':
       return workshop.jobsCountSummary(_s(args, 'total'), _s(args, 'review'));
     case 'workshop_admin.jobsCountTotal':
       return workshop.jobsCountTotal;
+    case 'workshop_admin.jobsCountsTitle':
+      return workshop.jobsCountsTitle;
     case 'workshop_admin.jobsCreateCta':
       return workshop.jobsCreateCta;
-    case 'workshop_admin.jobsCreated':
-      return workshop.jobsCreated;
     case 'workshop_admin.jobsCreateStepCustomer':
       return workshop.jobsCreateStepCustomer;
     case 'workshop_admin.jobsCreateStepTechnician':
@@ -7349,6 +7349,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsCreateStepVehicle;
     case 'workshop_admin.jobsCreateTitle':
       return workshop.jobsCreateTitle;
+    case 'workshop_admin.jobsCreated':
+      return workshop.jobsCreated;
     case 'workshop_admin.jobsCustomer':
       return workshop.jobsCustomer;
     case 'workshop_admin.jobsDetailTitle':
@@ -7363,20 +7365,20 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsDocumentLanguage;
     case 'workshop_admin.jobsDocumentRetried':
       return workshop.jobsDocumentRetried;
-    case 'workshop_admin.jobsDocumentsEmpty':
-      return workshop.jobsDocumentsEmpty;
     case 'workshop_admin.jobsDocumentSize':
       return workshop.jobsDocumentSize;
+    case 'workshop_admin.jobsDocumentStatus':
+      return workshop.jobsDocumentStatus;
+    case 'workshop_admin.jobsDocumentType':
+      return workshop.jobsDocumentType;
+    case 'workshop_admin.jobsDocumentsEmpty':
+      return workshop.jobsDocumentsEmpty;
     case 'workshop_admin.jobsDocumentsNotReady':
       return workshop.jobsDocumentsNotReady;
     case 'workshop_admin.jobsDocumentsReady':
       return workshop.jobsDocumentsReady;
-    case 'workshop_admin.jobsDocumentStatus':
-      return workshop.jobsDocumentStatus;
     case 'workshop_admin.jobsDocumentsTitle':
       return workshop.jobsDocumentsTitle;
-    case 'workshop_admin.jobsDocumentType':
-      return workshop.jobsDocumentType;
     case 'workshop_admin.jobsDuplicateVinWarning':
       return workshop.jobsDuplicateVinWarning;
     case 'workshop_admin.jobsDurationInvalid':
@@ -7385,8 +7387,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsDurationMinutes;
     case 'workshop_admin.jobsDurationUnknown':
       return workshop.jobsDurationUnknown;
-    case 'workshop_admin.jobSearch':
-      return workshop.jobSearch;
     case 'workshop_admin.jobsEdit':
       return workshop.jobsEdit;
     case 'workshop_admin.jobsEmpty':
@@ -7469,6 +7469,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsNoJobsInView;
     case 'workshop_admin.jobsNoSelection':
       return workshop.jobsNoSelection;
+    case 'workshop_admin.jobsNoVersion':
+      return workshop.jobsNoVersion;
     case 'workshop_admin.jobsNotAssignable':
       return workshop.jobsNotAssignable;
     case 'workshop_admin.jobsNotCancellable':
@@ -7477,16 +7479,18 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsNotEditable;
     case 'workshop_admin.jobsNotFound':
       return workshop.jobsNotFound;
+    case 'workshop_admin.jobsNotScored':
+      return workshop.jobsNotScored;
     case 'workshop_admin.jobsNotificationNoPayload':
       return workshop.jobsNotificationNoPayload;
     case 'workshop_admin.jobsNotificationPayload':
       return workshop.jobsNotificationPayload;
     case 'workshop_admin.jobsNotificationsEmpty':
       return workshop.jobsNotificationsEmpty;
-    case 'workshop_admin.jobsNotificationsMarkedRead':
-      return workshop.jobsNotificationsMarkedRead;
     case 'workshop_admin.jobsNotificationsMarkRead':
       return workshop.jobsNotificationsMarkRead;
+    case 'workshop_admin.jobsNotificationsMarkedRead':
+      return workshop.jobsNotificationsMarkedRead;
     case 'workshop_admin.jobsNotificationsRead':
       return workshop.jobsNotificationsRead;
     case 'workshop_admin.jobsNotificationsTab':
@@ -7497,10 +7501,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsNotificationsUnread;
     case 'workshop_admin.jobsNotificationsUnreadOnly':
       return workshop.jobsNotificationsUnreadOnly;
-    case 'workshop_admin.jobsNotScored':
-      return workshop.jobsNotScored;
-    case 'workshop_admin.jobsNoVersion':
-      return workshop.jobsNoVersion;
     case 'workshop_admin.jobsOpenJob':
       return workshop.jobsOpenJob;
     case 'workshop_admin.jobsOpenJobBoard':
@@ -7521,18 +7521,18 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsPickDateTime;
     case 'workshop_admin.jobsPlayVideo':
       return workshop.jobsPlayVideo;
-    case 'workshop_admin.jobsPublicationBlocked':
-      return workshop.jobsPublicationBlocked;
-    case 'workshop_admin.jobsPublicationBlockedBody':
-      return workshop.jobsPublicationBlockedBody;
-    case 'workshop_admin.jobsPublicationStatus':
-      return workshop.jobsPublicationStatus;
     case 'workshop_admin.jobsPublicLinkTitle':
       return workshop.jobsPublicLinkTitle;
     case 'workshop_admin.jobsPublicToken':
       return workshop.jobsPublicToken;
     case 'workshop_admin.jobsPublicUrl':
       return workshop.jobsPublicUrl;
+    case 'workshop_admin.jobsPublicationBlocked':
+      return workshop.jobsPublicationBlocked;
+    case 'workshop_admin.jobsPublicationBlockedBody':
+      return workshop.jobsPublicationBlockedBody;
+    case 'workshop_admin.jobsPublicationStatus':
+      return workshop.jobsPublicationStatus;
     case 'workshop_admin.jobsPublishBlocked':
       return workshop.jobsPublishBlocked;
     case 'workshop_admin.jobsPublishChecklist':
@@ -7541,8 +7541,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsPublishCopyLink;
     case 'workshop_admin.jobsPublishDocuments':
       return workshop.jobsPublishDocuments;
-    case 'workshop_admin.jobsPublished':
-      return workshop.jobsPublished;
     case 'workshop_admin.jobsPublishFailed':
       return workshop.jobsPublishFailed;
     case 'workshop_admin.jobsPublishNow':
@@ -7559,6 +7557,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsPublishScanHint;
     case 'workshop_admin.jobsPublishTitle':
       return workshop.jobsPublishTitle;
+    case 'workshop_admin.jobsPublished':
+      return workshop.jobsPublished;
     case 'workshop_admin.jobsQrTitle':
       return workshop.jobsQrTitle;
     case 'workshop_admin.jobsQrUnavailable':
@@ -7607,12 +7607,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsReference;
     case 'workshop_admin.jobsReject':
       return workshop.jobsReject;
-    case 'workshop_admin.jobsRejected':
-      return workshop.jobsRejected;
     case 'workshop_admin.jobsRejectHint':
       return workshop.jobsRejectHint;
     case 'workshop_admin.jobsRejectReason':
       return workshop.jobsRejectReason;
+    case 'workshop_admin.jobsRejected':
+      return workshop.jobsRejected;
     case 'workshop_admin.jobsReopen':
       return workshop.jobsReopen;
     case 'workshop_admin.jobsReportAttempts':
@@ -7669,10 +7669,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsRevocationReason;
     case 'workshop_admin.jobsRevoke':
       return workshop.jobsRevoke;
-    case 'workshop_admin.jobsRevokedAt':
-      return workshop.jobsRevokedAt;
     case 'workshop_admin.jobsRevokeReason':
       return workshop.jobsRevokeReason;
+    case 'workshop_admin.jobsRevokedAt':
+      return workshop.jobsRevokedAt;
     case 'workshop_admin.jobsRotateToken':
       return workshop.jobsRotateToken;
     case 'workshop_admin.jobsSafetyCapApplied':
@@ -7685,14 +7685,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsSafetyCapReason;
     case 'workshop_admin.jobsSafetyCritical':
       return workshop.jobsSafetyCritical;
-    case 'workshop_admin.jobsScheduled':
-      return workshop.jobsScheduled;
     case 'workshop_admin.jobsScheduleLater':
       return workshop.jobsScheduleLater;
     case 'workshop_admin.jobsScheduleLaterBody':
       return workshop.jobsScheduleLaterBody;
     case 'workshop_admin.jobsScheduleRequired':
       return workshop.jobsScheduleRequired;
+    case 'workshop_admin.jobsScheduled':
+      return workshop.jobsScheduled;
     case 'workshop_admin.jobsScore':
       return workshop.jobsScore;
     case 'workshop_admin.jobsScorePreview':
@@ -7799,10 +7799,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.jobsWhenTitle;
     case 'workshop_admin.jobsWorkshopTotals':
       return workshop.jobsWorkshopTotals;
-    case 'workshop_admin.keyboardHelp':
-      return workshop.keyboardHelp;
     case 'workshop_admin.keyFindings':
       return workshop.keyFindings;
+    case 'workshop_admin.keyboardHelp':
+      return workshop.keyboardHelp;
     case 'workshop_admin.labelAr':
       return workshop.labelAr;
     case 'workshop_admin.labelEn':
@@ -7875,14 +7875,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.members;
     case 'workshop_admin.minNotes':
       return workshop.minNotes;
-    case 'workshop_admin.minor':
-      return workshop.minor;
     case 'workshop_admin.minPhotos':
       return workshop.minPhotos;
     case 'workshop_admin.minValue':
       return workshop.minValue;
     case 'workshop_admin.minVideos':
       return workshop.minVideos;
+    case 'workshop_admin.minor':
+      return workshop.minor;
     case 'workshop_admin.missingItems':
       return workshop.missingItems;
     case 'workshop_admin.missingTranslations':
@@ -7947,6 +7947,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.noPendingSync;
     case 'workshop_admin.noResults':
       return workshop.noResults;
+    case 'workshop_admin.noTechnicians':
+      return workshop.noTechnicians;
     case 'workshop_admin.normalizedWeight':
       return workshop.normalizedWeight;
     case 'workshop_admin.notApplicable':
@@ -7959,14 +7961,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.notChecked;
     case 'workshop_admin.notCheckedReasons':
       return workshop.notCheckedReasons;
+    case 'workshop_admin.notPublished':
+      return workshop.notPublished;
+    case 'workshop_admin.notStarted':
+      return workshop.notStarted;
     case 'workshop_admin.note':
       return workshop.note;
-    case 'workshop_admin.noTechnicians':
-      return workshop.noTechnicians;
     case 'workshop_admin.noteRequirement':
       return workshop.noteRequirement;
-    case 'workshop_admin.notificationsEmptyUnread':
-      return workshop.notificationsEmptyUnread;
     case 'workshop_admin.notifJobAccepted':
       return workshop.notifJobAccepted;
     case 'workshop_admin.notifJobApproved':
@@ -8003,10 +8005,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.notifJobUpdated;
     case 'workshop_admin.notifJobVehiclePhoto':
       return workshop.notifJobVehiclePhoto;
-    case 'workshop_admin.notPublished':
-      return workshop.notPublished;
-    case 'workshop_admin.notStarted':
-      return workshop.notStarted;
+    case 'workshop_admin.notificationsEmptyUnread':
+      return workshop.notificationsEmptyUnread;
     case 'workshop_admin.occurredAt':
       return workshop.occurredAt;
     case 'workshop_admin.odometer':
@@ -8023,10 +8023,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.optHelper;
     case 'workshop_admin.optInlineHint':
       return workshop.optInlineHint;
-    case 'workshop_admin.optionSet':
-      return workshop.optionSet;
-    case 'workshop_admin.optionSetsTab':
-      return workshop.optionSetsTab;
     case 'workshop_admin.optSearchSets':
       return workshop.optSearchSets;
     case 'workshop_admin.optSearchValues':
@@ -8035,6 +8031,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.optUsedBy;
     case 'workshop_admin.optValues':
       return workshop.optValues;
+    case 'workshop_admin.optionSet':
+      return workshop.optionSet;
+    case 'workshop_admin.optionSetsTab':
+      return workshop.optionSetsTab;
     case 'workshop_admin.passwordCurrentInvalid':
       return workshop.passwordCurrentInvalid;
     case 'workshop_admin.passwordLabel':
@@ -8135,16 +8135,16 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.publicLink;
     case 'workshop_admin.publish':
       return workshop.publish;
-    case 'workshop_admin.published':
-      return workshop.published;
     case 'workshop_admin.publishItem':
       return workshop.publishItem;
     case 'workshop_admin.publishTemplate':
       return workshop.publishTemplate;
-    case 'workshop_admin.queueApproved':
-      return workshop.queueApproved;
+    case 'workshop_admin.published':
+      return workshop.published;
     case 'workshop_admin.queueApproveSelected':
       return workshop.queueApproveSelected;
+    case 'workshop_admin.queueApproved':
+      return workshop.queueApproved;
     case 'workshop_admin.queueDefaultText':
       return workshop.queueDefaultText;
     case 'workshop_admin.queueDraft':
@@ -8197,10 +8197,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.registerAndProvision;
     case 'workshop_admin.registerWorkshop':
       return workshop.registerWorkshop;
-    case 'workshop_admin.rejected':
-      return workshop.rejected;
     case 'workshop_admin.rejectTemplate':
       return workshop.rejectTemplate;
+    case 'workshop_admin.rejected':
+      return workshop.rejected;
     case 'workshop_admin.releaseApprove':
       return workshop.releaseApprove;
     case 'workshop_admin.releaseDeprecate':
@@ -8245,10 +8245,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.reportFailed;
     case 'workshop_admin.reportFindingsByCategory':
       return workshop.reportFindingsByCategory;
-    case 'workshop_admin.reportInspectedBy':
-      return workshop.reportInspectedBy;
     case 'workshop_admin.reportInUse':
       return workshop.reportInUse;
+    case 'workshop_admin.reportInspectedBy':
+      return workshop.reportInspectedBy;
     case 'workshop_admin.reportLabels':
       return workshop.reportLabels;
     case 'workshop_admin.reportNoCategoryFindings':
@@ -8279,8 +8279,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.reportScoreScale;
     case 'workshop_admin.reportStatus':
       return workshop.reportStatus;
-    case 'workshop_admin.reportsTitle':
-      return workshop.reportsTitle;
     case 'workshop_admin.reportTitle':
       return workshop.reportTitle;
     case 'workshop_admin.reportUnavailable':
@@ -8291,6 +8289,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.reportVin;
     case 'workshop_admin.reportWorkshop':
       return workshop.reportWorkshop;
+    case 'workshop_admin.reportsTitle':
+      return workshop.reportsTitle;
     case 'workshop_admin.required':
       return workshop.kRequired;
     case 'workshop_admin.requiredEvidenceType':
@@ -8311,10 +8311,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.retireCategory;
     case 'workshop_admin.retireConfirm':
       return workshop.retireConfirm;
-    case 'workshop_admin.retired':
-      return workshop.retired;
     case 'workshop_admin.retireItem':
       return workshop.retireItem;
+    case 'workshop_admin.retired':
+      return workshop.retired;
     case 'workshop_admin.retry':
       return workshop.retry;
     case 'workshop_admin.retryAction':
@@ -8349,16 +8349,16 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.save;
     case 'workshop_admin.saveAnswer':
       return workshop.saveAnswer;
-    case 'workshop_admin.savedOnPhone':
-      return workshop.savedOnPhone;
     case 'workshop_admin.saveDraft':
       return workshop.saveDraft;
-    case 'workshop_admin.scheduledAt':
-      return workshop.scheduledAt;
+    case 'workshop_admin.savedOnPhone':
+      return workshop.savedOnPhone;
     case 'workshop_admin.scheduleJobSubtitle':
       return workshop.scheduleJobSubtitle;
     case 'workshop_admin.scheduleJobTitle':
       return workshop.scheduleJobTitle;
+    case 'workshop_admin.scheduledAt':
+      return workshop.scheduledAt;
     case 'workshop_admin.scope':
       return workshop.scope;
     case 'workshop_admin.scoreBands':
@@ -8379,10 +8379,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.seedSuccess(_s(args, 'created'), _s(args, 'skipped'));
     case 'workshop_admin.select':
       return workshop.select;
-    case 'workshop_admin.selectedItems':
-      return workshop.selectedItems;
     case 'workshop_admin.selectTemplate':
       return workshop.selectTemplate;
+    case 'workshop_admin.selectedItems':
+      return workshop.selectedItems;
     case 'workshop_admin.sendReport':
       return workshop.sendReport;
     case 'workshop_admin.sendReportTitle':
@@ -8419,10 +8419,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.signInBrandLine;
     case 'workshop_admin.signInButton':
       return workshop.signInButton;
-    case 'workshop_admin.signinCheckFields':
-      return workshop.signinCheckFields;
-    case 'workshop_admin.signinEmailHint':
-      return workshop.signinEmailHint;
     case 'workshop_admin.signInExampleChecklist':
       return workshop.signInExampleChecklist;
     case 'workshop_admin.signInExampleLabel':
@@ -8431,12 +8427,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.signInExampleProgress(_s(args, 'done'), _s(args, 'total'), _s(args, 'percent'));
     case 'workshop_admin.signInExampleStarted':
       return workshop.signInExampleStarted(_s(args, 'minutes'));
-    case 'workshop_admin.signingIn':
-      return workshop.signingIn;
     case 'workshop_admin.signInHelp':
       return workshop.signInHelp;
-    case 'workshop_admin.signinPasswordHint':
-      return workshop.signinPasswordHint;
     case 'workshop_admin.signInPortalLabel':
       return workshop.signInPortalLabel;
     case 'workshop_admin.signInSubtitle':
@@ -8451,6 +8443,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.signUpButton;
     case 'workshop_admin.signUpSubtitle':
       return workshop.signUpSubtitle;
+    case 'workshop_admin.signinCheckFields':
+      return workshop.signinCheckFields;
+    case 'workshop_admin.signinEmailHint':
+      return workshop.signinEmailHint;
+    case 'workshop_admin.signinPasswordHint':
+      return workshop.signinPasswordHint;
+    case 'workshop_admin.signingIn':
+      return workshop.signingIn;
     case 'workshop_admin.slug':
       return workshop.slug;
     case 'workshop_admin.snapshotHash':
@@ -8621,12 +8621,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianClientPayload;
     case 'workshop_admin.technicianComplete':
       return workshop.technicianComplete;
+    case 'workshop_admin.technicianCompleteInspection':
+      return workshop.technicianCompleteInspection;
     case 'workshop_admin.technicianCompletedPendingReview':
       return workshop.technicianCompletedPendingReview;
     case 'workshop_admin.technicianCompletedToday':
       return workshop.technicianCompletedToday(_s(args, 'count'));
-    case 'workshop_admin.technicianCompleteInspection':
-      return workshop.technicianCompleteInspection;
     case 'workshop_admin.technicianConfirmExteriorMarkup':
       return workshop.technicianConfirmExteriorMarkup;
     case 'workshop_admin.technicianConflictCompare':
@@ -8649,8 +8649,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianConflictReloaded;
     case 'workshop_admin.technicianConflictRevalidate':
       return workshop.technicianConflictRevalidate;
-    case 'workshop_admin.technicianConflicts':
-      return workshop.technicianConflicts;
     case 'workshop_admin.technicianConflictServer':
       return workshop.technicianConflictServer;
     case 'workshop_admin.technicianConflictServerRev':
@@ -8659,6 +8657,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianConflictUnavailable;
     case 'workshop_admin.technicianConflictUseServer':
       return workshop.technicianConflictUseServer;
+    case 'workshop_admin.technicianConflicts':
+      return workshop.technicianConflicts;
     case 'workshop_admin.technicianConsentDecision':
       return workshop.technicianConsentDecision;
     case 'workshop_admin.technicianConsentHint':
@@ -8779,10 +8779,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianIssueDetailsHint;
     case 'workshop_admin.technicianIssueFieldRequired':
       return workshop.technicianIssueFieldRequired;
-    case 'workshop_admin.technicianItemsAssessed':
-      return workshop.technicianItemsAssessed(_s(args, 'done'), _s(args, 'total'));
     case 'workshop_admin.technicianItemSaved':
       return workshop.technicianItemSaved;
+    case 'workshop_admin.technicianItemsAssessed':
+      return workshop.technicianItemsAssessed(_s(args, 'done'), _s(args, 'total'));
     case 'workshop_admin.technicianItemsChecked':
       return workshop.technicianItemsChecked;
     case 'workshop_admin.technicianItemsCount':
@@ -8797,12 +8797,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianJobListEmpty;
     case 'workshop_admin.technicianJobQueue':
       return workshop.technicianJobQueue;
-    case 'workshop_admin.technicianJobsCount':
-      return workshop.technicianJobsCount(_s(args, 'count'));
     case 'workshop_admin.technicianJobSearch':
       return workshop.technicianJobSearch;
     case 'workshop_admin.technicianJobSearchHint':
       return workshop.technicianJobSearchHint;
+    case 'workshop_admin.technicianJobsCount':
+      return workshop.technicianJobsCount(_s(args, 'count'));
     case 'workshop_admin.technicianJobsInQueue':
       return workshop.technicianJobsInQueue(_s(args, 'count'));
     case 'workshop_admin.technicianJobsTitle':
@@ -8863,20 +8863,20 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianNoSearchResults;
     case 'workshop_admin.technicianNoSignature':
       return workshop.technicianNoSignature;
+    case 'workshop_admin.technicianNotProvided':
+      return workshop.technicianNotProvided;
     case 'workshop_admin.technicianNotes':
       return workshop.technicianNotes;
     case 'workshop_admin.technicianNotesHint':
       return workshop.technicianNotesHint(_s(args, 'count'));
-    case 'workshop_admin.technicianNotProvided':
-      return workshop.technicianNotProvided;
     case 'workshop_admin.technicianOdometer':
       return workshop.technicianOdometer;
+    case 'workshop_admin.technicianOfTotal':
+      return workshop.technicianOfTotal(_s(args, 'total'));
     case 'workshop_admin.technicianOfflineQueued':
       return workshop.technicianOfflineQueued;
     case 'workshop_admin.technicianOfflineSync':
       return workshop.technicianOfflineSync;
-    case 'workshop_admin.technicianOfTotal':
-      return workshop.technicianOfTotal(_s(args, 'total'));
     case 'workshop_admin.technicianOnlineSync':
       return workshop.technicianOnlineSync;
     case 'workshop_admin.technicianOpAssessment':
@@ -8885,14 +8885,14 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianOpConsent;
     case 'workshop_admin.technicianOpCustomer':
       return workshop.technicianOpCustomer;
-    case 'workshop_admin.technicianOpenSummary':
-      return workshop.technicianOpenSummary;
     case 'workshop_admin.technicianOpEvidence':
       return workshop.technicianOpEvidence;
-    case 'workshop_admin.technicianOptional':
-      return workshop.technicianOptional;
     case 'workshop_admin.technicianOpVehicle':
       return workshop.technicianOpVehicle;
+    case 'workshop_admin.technicianOpenSummary':
+      return workshop.technicianOpenSummary;
+    case 'workshop_admin.technicianOptional':
+      return workshop.technicianOptional;
     case 'workshop_admin.technicianPageOf':
       return workshop.technicianPageOf(_s(args, 'page'), _s(args, 'totalPages'));
     case 'workshop_admin.technicianPasswordHelp':
@@ -8937,12 +8937,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianProfileTitle;
     case 'workshop_admin.technicianQueueCurrent':
       return workshop.technicianQueueCurrent;
-    case 'workshop_admin.technicianQueued':
-      return workshop.technicianQueued;
     case 'workshop_admin.technicianQueueEmpty':
       return workshop.technicianQueueEmpty;
     case 'workshop_admin.technicianQueueRefreshed':
       return workshop.technicianQueueRefreshed;
+    case 'workshop_admin.technicianQueued':
+      return workshop.technicianQueued;
     case 'workshop_admin.technicianRefresh':
       return workshop.technicianRefresh;
     case 'workshop_admin.technicianRefreshQueue':
@@ -8965,8 +8965,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianRetryUpload;
     case 'workshop_admin.technicianReview':
       return workshop.technicianReview;
-    case 'workshop_admin.technicians':
-      return workshop.technicians;
     case 'workshop_admin.technicianSafetyCap':
       return workshop.technicianSafetyCap;
     case 'workshop_admin.technicianSafetyCritical':
@@ -9009,6 +9007,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianShiftActive;
     case 'workshop_admin.technicianShiftToday':
       return workshop.technicianShiftToday(_s(args, 'count'));
+    case 'workshop_admin.technicianSignInTagline':
+      return workshop.technicianSignInTagline;
     case 'workshop_admin.technicianSignature':
       return workshop.technicianSignature;
     case 'workshop_admin.technicianSignatureHint':
@@ -9023,14 +9023,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianSignedInAs;
     case 'workshop_admin.technicianSignerName':
       return workshop.technicianSignerName;
-    case 'workshop_admin.technicianSignInTagline':
-      return workshop.technicianSignInTagline;
     case 'workshop_admin.technicianStandardSpec':
       return workshop.technicianStandardSpec;
-    case 'workshop_admin.technicianStartedAt':
-      return workshop.technicianStartedAt;
     case 'workshop_admin.technicianStartHint':
       return workshop.technicianStartHint;
+    case 'workshop_admin.technicianStartedAt':
+      return workshop.technicianStartedAt;
     case 'workshop_admin.technicianSuggestedResult':
       return workshop.technicianSuggestedResult;
     case 'workshop_admin.technicianSummaryTitle':
@@ -9045,10 +9043,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianSyncChangesOnPhone(_n(args, 'count'));
     case 'workshop_admin.technicianSyncConflictHint':
       return workshop.technicianSyncConflictHint;
-    case 'workshop_admin.technicianSyncConflictsCount':
-      return workshop.technicianSyncConflictsCount(_s(args, 'count'));
     case 'workshop_admin.technicianSyncConflictTitle':
       return workshop.technicianSyncConflictTitle;
+    case 'workshop_admin.technicianSyncConflictsCount':
+      return workshop.technicianSyncConflictsCount(_s(args, 'count'));
     case 'workshop_admin.technicianSyncLastError':
       return workshop.technicianSyncLastError;
     case 'workshop_admin.technicianSyncNothing':
@@ -9137,6 +9135,8 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.technicianWelcomeBack;
     case 'workshop_admin.technicianYear':
       return workshop.technicianYear;
+    case 'workshop_admin.technicians':
+      return workshop.technicians;
     case 'workshop_admin.telemetryIngestionKey':
       return workshop.telemetryIngestionKey;
     case 'workshop_admin.template':
@@ -9187,6 +9187,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.templateNameEn;
     case 'workshop_admin.templatePublished':
       return workshop.templatePublished;
+    case 'workshop_admin.templateTotalCheckpoints':
+      return workshop.templateTotalCheckpoints;
+    case 'workshop_admin.templateViewGrid':
+      return workshop.templateViewGrid;
+    case 'workshop_admin.templateViewList':
+      return workshop.templateViewList;
     case 'workshop_admin.templates':
       return workshop.templates;
     case 'workshop_admin.templatesAllStatuses':
@@ -9249,12 +9255,6 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.templatesVersionItems(_s(args, 'categories'), _s(args, 'items'));
     case 'workshop_admin.templatesVersionTitle':
       return workshop.templatesVersionTitle(_s(args, 'version'));
-    case 'workshop_admin.templateTotalCheckpoints':
-      return workshop.templateTotalCheckpoints;
-    case 'workshop_admin.templateViewGrid':
-      return workshop.templateViewGrid;
-    case 'workshop_admin.templateViewList':
-      return workshop.templateViewList;
     case 'workshop_admin.temporaryPassword':
       return workshop.temporaryPassword;
     case 'workshop_admin.termsAgreement':
@@ -9383,12 +9383,12 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.walkInJob;
     case 'workshop_admin.weightPreview':
       return workshop.weightPreview;
+    case 'workshop_admin.weightTotal':
+      return workshop.weightTotal;
     case 'workshop_admin.weightsInvalid':
       return workshop.weightsInvalid;
     case 'workshop_admin.weightsValid':
       return workshop.weightsValid;
-    case 'workshop_admin.weightTotal':
-      return workshop.weightTotal;
     case 'workshop_admin.welcomeBack':
       return workshop.welcomeBack;
     case 'workshop_admin.workshop':
@@ -9397,10 +9397,10 @@ String? workshopBridgeResolve(CommonLocalizations common, WorkshopAdminLocalizat
       return workshop.workshopAdminName;
     case 'workshop_admin.workshopAdminTitle':
       return workshop.workshopAdminTitle;
-    case 'workshop_admin.workshops':
-      return workshop.workshops;
     case 'workshop_admin.workshopStaffTitle':
       return workshop.workshopStaffTitle;
+    case 'workshop_admin.workshops':
+      return workshop.workshops;
     case 'workshop_admin.wsActivity':
       return workshop.wsActivity;
     case 'workshop_admin.wsAdd':
@@ -9849,14 +9849,18 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.affectedTemplates;
     case 'workshop_admin.allCategories':
       return workshop.allCategories;
-    case 'workshop_admin.allowedValues':
-      return workshop.allowedValues;
     case 'workshop_admin.allowFreeText':
       return workshop.allowFreeText;
     case 'workshop_admin.allowMultiple':
       return workshop.allowMultiple;
+    case 'workshop_admin.allowedValues':
+      return workshop.allowedValues;
     case 'workshop_admin.alreadyHaveAccount':
       return workshop.alreadyHaveAccount;
+    case 'workshop_admin.appTitle':
+      return workshop.appTitle;
+    case 'workshop_admin.appTitleAdmin':
+      return workshop.appTitleAdmin;
     case 'workshop_admin.applicability':
       return workshop.applicability;
     case 'workshop_admin.approveAndGenerateReport':
@@ -9865,10 +9869,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.approveChange;
     case 'workshop_admin.approveTemplate':
       return workshop.approveTemplate;
-    case 'workshop_admin.appTitle':
-      return workshop.appTitle;
-    case 'workshop_admin.appTitleAdmin':
-      return workshop.appTitleAdmin;
     case 'workshop_admin.arabic':
       return workshop.arabic;
     case 'workshop_admin.arabicContent':
@@ -9877,14 +9877,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.assessmentRequired;
     case 'workshop_admin.assign':
       return workshop.assign;
-    case 'workshop_admin.assignedJobs':
-      return workshop.assignedJobs;
     case 'workshop_admin.assignReasonOptional':
       return workshop.assignReasonOptional;
     case 'workshop_admin.assignTechnicianSubtitle':
       return workshop.assignTechnicianSubtitle;
     case 'workshop_admin.assignTechnicianTitle':
       return workshop.assignTechnicianTitle;
+    case 'workshop_admin.assignedJobs':
+      return workshop.assignedJobs;
     case 'workshop_admin.attachments':
       return workshop.attachments;
     case 'workshop_admin.attentionRecommended':
@@ -10111,34 +10111,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.dashAlerts;
     case 'workshop_admin.dashAtlasLabel':
       return workshop.dashAtlasLabel;
-    case 'workshop_admin.dashboardKpis':
-      return workshop.dashboardKpis;
-    case 'workshop_admin.dashboardNextUp':
-      return workshop.dashboardNextUp;
-    case 'workshop_admin.dashboardNoRecentJobs':
-      return workshop.dashboardNoRecentJobs;
-    case 'workshop_admin.dashboardNoUpcoming':
-      return workshop.dashboardNoUpcoming;
-    case 'workshop_admin.dashboardNoUpcomingBody':
-      return workshop.dashboardNoUpcomingBody;
-    case 'workshop_admin.dashboardPipeline':
-      return workshop.dashboardPipeline;
-    case 'workshop_admin.dashboardRecentJobs':
-      return workshop.dashboardRecentJobs;
-    case 'workshop_admin.dashboardStatActive':
-      return workshop.dashboardStatActive;
-    case 'workshop_admin.dashboardStatFinalizedToday':
-      return workshop.dashboardStatFinalizedToday;
-    case 'workshop_admin.dashboardStatNewScheduled':
-      return workshop.dashboardStatNewScheduled;
-    case 'workshop_admin.dashboardSubtitle':
-      return workshop.dashboardSubtitle;
-    case 'workshop_admin.dashboardTab':
-      return workshop.dashboardTab;
-    case 'workshop_admin.dashboardTitle':
-      return workshop.dashboardTitle;
-    case 'workshop_admin.dashboardViewAll':
-      return workshop.dashboardViewAll;
     case 'workshop_admin.dashChecklistHealth':
       return workshop.dashChecklistHealth;
     case 'workshop_admin.dashCustomersEmpty':
@@ -10201,10 +10173,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.dashOpenVerb;
     case 'workshop_admin.dashPendingReviews':
       return workshop.dashPendingReviews;
-    case 'workshop_admin.dashPublishedReports':
-      return workshop.dashPublishedReports;
     case 'workshop_admin.dashPublishVerb':
       return workshop.dashPublishVerb;
+    case 'workshop_admin.dashPublishedReports':
+      return workshop.dashPublishedReports;
     case 'workshop_admin.dashQuality':
       return workshop.dashQuality;
     case 'workshop_admin.dashQuickActions':
@@ -10217,12 +10189,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.dashRange7;
     case 'workshop_admin.dashRecentActivity':
       return workshop.dashRecentActivity;
+    case 'workshop_admin.dashReportVersions':
+      return workshop.dashReportVersions;
     case 'workshop_admin.dashReportsByMonth':
       return workshop.dashReportsByMonth;
     case 'workshop_admin.dashReportsTitle':
       return workshop.dashReportsTitle;
-    case 'workshop_admin.dashReportVersions':
-      return workshop.dashReportVersions;
     case 'workshop_admin.dashReviewVerb':
       return workshop.dashReviewVerb;
     case 'workshop_admin.dashRevokedLinks':
@@ -10241,6 +10213,34 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.dashTurnaround;
     case 'workshop_admin.dashViewAll':
       return workshop.dashViewAll;
+    case 'workshop_admin.dashboardKpis':
+      return workshop.dashboardKpis;
+    case 'workshop_admin.dashboardNextUp':
+      return workshop.dashboardNextUp;
+    case 'workshop_admin.dashboardNoRecentJobs':
+      return workshop.dashboardNoRecentJobs;
+    case 'workshop_admin.dashboardNoUpcoming':
+      return workshop.dashboardNoUpcoming;
+    case 'workshop_admin.dashboardNoUpcomingBody':
+      return workshop.dashboardNoUpcomingBody;
+    case 'workshop_admin.dashboardPipeline':
+      return workshop.dashboardPipeline;
+    case 'workshop_admin.dashboardRecentJobs':
+      return workshop.dashboardRecentJobs;
+    case 'workshop_admin.dashboardStatActive':
+      return workshop.dashboardStatActive;
+    case 'workshop_admin.dashboardStatFinalizedToday':
+      return workshop.dashboardStatFinalizedToday;
+    case 'workshop_admin.dashboardStatNewScheduled':
+      return workshop.dashboardStatNewScheduled;
+    case 'workshop_admin.dashboardSubtitle':
+      return workshop.dashboardSubtitle;
+    case 'workshop_admin.dashboardTab':
+      return workshop.dashboardTab;
+    case 'workshop_admin.dashboardTitle':
+      return workshop.dashboardTitle;
+    case 'workshop_admin.dashboardViewAll':
+      return workshop.dashboardViewAll;
     case 'workshop_admin.dataCatalogues':
       return workshop.dataCatalogues;
     case 'workshop_admin.deactivate':
@@ -10409,14 +10409,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.finalize;
     case 'workshop_admin.finalizeConfirm':
       return workshop.finalizeConfirm;
+    case 'workshop_admin.finalizeIrreversible':
+      return workshop.finalizeIrreversible;
     case 'workshop_admin.finalized':
       return workshop.finalized;
     case 'workshop_admin.finalizedReadOnly':
       return workshop.finalizedReadOnly;
     case 'workshop_admin.finalizedSuccessfully':
       return workshop.finalizedSuccessfully;
-    case 'workshop_admin.finalizeIrreversible':
-      return workshop.finalizeIrreversible;
     case 'workshop_admin.findings':
       return workshop.findings;
     case 'workshop_admin.fluidSpecifications':
@@ -10507,12 +10507,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.itemPublished;
     case 'workshop_admin.itemRetired':
       return workshop.itemRetired;
-    case 'workshop_admin.items':
-      return workshop.items;
-    case 'workshop_admin.itemSaved':
-      return workshop.itemSaved;
     case 'workshop_admin.itemSaveDraft':
       return workshop.itemSaveDraft;
+    case 'workshop_admin.itemSaved':
+      return workshop.itemSaved;
+    case 'workshop_admin.items':
+      return workshop.items;
     case 'workshop_admin.itemsSelected':
       return workshop.itemsSelected;
     case 'workshop_admin.itemsTab':
@@ -10539,6 +10539,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobDetailReviewPublication;
     case 'workshop_admin.jobDetails':
       return workshop.jobDetails;
+    case 'workshop_admin.jobSearch':
+      return workshop.jobSearch;
     case 'workshop_admin.jobsAcknowledge':
       return workshop.jobsAcknowledge;
     case 'workshop_admin.jobsActivatedAt':
@@ -10549,16 +10551,16 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsAlreadyCancelled;
     case 'workshop_admin.jobsApprove':
       return workshop.jobsApprove;
-    case 'workshop_admin.jobsApproved':
-      return workshop.jobsApproved;
     case 'workshop_admin.jobsApproveReasonOptional':
       return workshop.jobsApproveReasonOptional;
-    case 'workshop_admin.jobsApproverIsTechnician':
-      return workshop.jobsApproverIsTechnician;
     case 'workshop_admin.jobsApproveSubtitle':
       return workshop.jobsApproveSubtitle;
     case 'workshop_admin.jobsApproveTitle':
       return workshop.jobsApproveTitle;
+    case 'workshop_admin.jobsApproved':
+      return workshop.jobsApproved;
+    case 'workshop_admin.jobsApproverIsTechnician':
+      return workshop.jobsApproverIsTechnician;
     case 'workshop_admin.jobsArchiveBanner':
       return workshop.jobsArchiveBanner;
     case 'workshop_admin.jobsArchiveEmpty':
@@ -10567,18 +10569,18 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsArchiveOpen;
     case 'workshop_admin.jobsArchiveTitle':
       return workshop.jobsArchiveTitle;
-    case 'workshop_admin.jobsAssignedTechnician':
-      return workshop.jobsAssignedTechnician;
     case 'workshop_admin.jobsAssignLater':
       return workshop.jobsAssignLater;
+    case 'workshop_admin.jobsAssignTechnician':
+      return workshop.jobsAssignTechnician;
+    case 'workshop_admin.jobsAssignedTechnician':
+      return workshop.jobsAssignedTechnician;
     case 'workshop_admin.jobsAssignmentReason':
       return workshop.jobsAssignmentReason;
     case 'workshop_admin.jobsAssignmentsEmpty':
       return workshop.jobsAssignmentsEmpty;
     case 'workshop_admin.jobsAssignmentsTitle':
       return workshop.jobsAssignmentsTitle;
-    case 'workshop_admin.jobsAssignTechnician':
-      return workshop.jobsAssignTechnician;
     case 'workshop_admin.jobsAwaitingSubmission':
       return workshop.jobsAwaitingSubmission;
     case 'workshop_admin.jobsAwaitingSubmissionBody':
@@ -10639,14 +10641,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsCountRejected;
     case 'workshop_admin.jobsCountScheduled':
       return workshop.jobsCountScheduled;
-    case 'workshop_admin.jobsCountsTitle':
-      return workshop.jobsCountsTitle;
     case 'workshop_admin.jobsCountTotal':
       return workshop.jobsCountTotal;
+    case 'workshop_admin.jobsCountsTitle':
+      return workshop.jobsCountsTitle;
     case 'workshop_admin.jobsCreateCta':
       return workshop.jobsCreateCta;
-    case 'workshop_admin.jobsCreated':
-      return workshop.jobsCreated;
     case 'workshop_admin.jobsCreateStepCustomer':
       return workshop.jobsCreateStepCustomer;
     case 'workshop_admin.jobsCreateStepTechnician':
@@ -10657,6 +10657,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsCreateStepVehicle;
     case 'workshop_admin.jobsCreateTitle':
       return workshop.jobsCreateTitle;
+    case 'workshop_admin.jobsCreated':
+      return workshop.jobsCreated;
     case 'workshop_admin.jobsCustomer':
       return workshop.jobsCustomer;
     case 'workshop_admin.jobsDetailTitle':
@@ -10671,20 +10673,20 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsDocumentLanguage;
     case 'workshop_admin.jobsDocumentRetried':
       return workshop.jobsDocumentRetried;
-    case 'workshop_admin.jobsDocumentsEmpty':
-      return workshop.jobsDocumentsEmpty;
     case 'workshop_admin.jobsDocumentSize':
       return workshop.jobsDocumentSize;
+    case 'workshop_admin.jobsDocumentStatus':
+      return workshop.jobsDocumentStatus;
+    case 'workshop_admin.jobsDocumentType':
+      return workshop.jobsDocumentType;
+    case 'workshop_admin.jobsDocumentsEmpty':
+      return workshop.jobsDocumentsEmpty;
     case 'workshop_admin.jobsDocumentsNotReady':
       return workshop.jobsDocumentsNotReady;
     case 'workshop_admin.jobsDocumentsReady':
       return workshop.jobsDocumentsReady;
-    case 'workshop_admin.jobsDocumentStatus':
-      return workshop.jobsDocumentStatus;
     case 'workshop_admin.jobsDocumentsTitle':
       return workshop.jobsDocumentsTitle;
-    case 'workshop_admin.jobsDocumentType':
-      return workshop.jobsDocumentType;
     case 'workshop_admin.jobsDuplicateVinWarning':
       return workshop.jobsDuplicateVinWarning;
     case 'workshop_admin.jobsDurationInvalid':
@@ -10693,8 +10695,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsDurationMinutes;
     case 'workshop_admin.jobsDurationUnknown':
       return workshop.jobsDurationUnknown;
-    case 'workshop_admin.jobSearch':
-      return workshop.jobSearch;
     case 'workshop_admin.jobsEdit':
       return workshop.jobsEdit;
     case 'workshop_admin.jobsEmpty':
@@ -10777,6 +10777,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsNoJobsInView;
     case 'workshop_admin.jobsNoSelection':
       return workshop.jobsNoSelection;
+    case 'workshop_admin.jobsNoVersion':
+      return workshop.jobsNoVersion;
     case 'workshop_admin.jobsNotAssignable':
       return workshop.jobsNotAssignable;
     case 'workshop_admin.jobsNotCancellable':
@@ -10785,16 +10787,18 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsNotEditable;
     case 'workshop_admin.jobsNotFound':
       return workshop.jobsNotFound;
+    case 'workshop_admin.jobsNotScored':
+      return workshop.jobsNotScored;
     case 'workshop_admin.jobsNotificationNoPayload':
       return workshop.jobsNotificationNoPayload;
     case 'workshop_admin.jobsNotificationPayload':
       return workshop.jobsNotificationPayload;
     case 'workshop_admin.jobsNotificationsEmpty':
       return workshop.jobsNotificationsEmpty;
-    case 'workshop_admin.jobsNotificationsMarkedRead':
-      return workshop.jobsNotificationsMarkedRead;
     case 'workshop_admin.jobsNotificationsMarkRead':
       return workshop.jobsNotificationsMarkRead;
+    case 'workshop_admin.jobsNotificationsMarkedRead':
+      return workshop.jobsNotificationsMarkedRead;
     case 'workshop_admin.jobsNotificationsRead':
       return workshop.jobsNotificationsRead;
     case 'workshop_admin.jobsNotificationsTab':
@@ -10805,10 +10809,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsNotificationsUnread;
     case 'workshop_admin.jobsNotificationsUnreadOnly':
       return workshop.jobsNotificationsUnreadOnly;
-    case 'workshop_admin.jobsNotScored':
-      return workshop.jobsNotScored;
-    case 'workshop_admin.jobsNoVersion':
-      return workshop.jobsNoVersion;
     case 'workshop_admin.jobsOpenJob':
       return workshop.jobsOpenJob;
     case 'workshop_admin.jobsOpenJobBoard':
@@ -10827,18 +10827,18 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsPickDateTime;
     case 'workshop_admin.jobsPlayVideo':
       return workshop.jobsPlayVideo;
-    case 'workshop_admin.jobsPublicationBlocked':
-      return workshop.jobsPublicationBlocked;
-    case 'workshop_admin.jobsPublicationBlockedBody':
-      return workshop.jobsPublicationBlockedBody;
-    case 'workshop_admin.jobsPublicationStatus':
-      return workshop.jobsPublicationStatus;
     case 'workshop_admin.jobsPublicLinkTitle':
       return workshop.jobsPublicLinkTitle;
     case 'workshop_admin.jobsPublicToken':
       return workshop.jobsPublicToken;
     case 'workshop_admin.jobsPublicUrl':
       return workshop.jobsPublicUrl;
+    case 'workshop_admin.jobsPublicationBlocked':
+      return workshop.jobsPublicationBlocked;
+    case 'workshop_admin.jobsPublicationBlockedBody':
+      return workshop.jobsPublicationBlockedBody;
+    case 'workshop_admin.jobsPublicationStatus':
+      return workshop.jobsPublicationStatus;
     case 'workshop_admin.jobsPublishBlocked':
       return workshop.jobsPublishBlocked;
     case 'workshop_admin.jobsPublishChecklist':
@@ -10847,8 +10847,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsPublishCopyLink;
     case 'workshop_admin.jobsPublishDocuments':
       return workshop.jobsPublishDocuments;
-    case 'workshop_admin.jobsPublished':
-      return workshop.jobsPublished;
     case 'workshop_admin.jobsPublishFailed':
       return workshop.jobsPublishFailed;
     case 'workshop_admin.jobsPublishNow':
@@ -10865,6 +10863,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsPublishScanHint;
     case 'workshop_admin.jobsPublishTitle':
       return workshop.jobsPublishTitle;
+    case 'workshop_admin.jobsPublished':
+      return workshop.jobsPublished;
     case 'workshop_admin.jobsQrTitle':
       return workshop.jobsQrTitle;
     case 'workshop_admin.jobsQrUnavailable':
@@ -10895,12 +10895,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsReference;
     case 'workshop_admin.jobsReject':
       return workshop.jobsReject;
-    case 'workshop_admin.jobsRejected':
-      return workshop.jobsRejected;
     case 'workshop_admin.jobsRejectHint':
       return workshop.jobsRejectHint;
     case 'workshop_admin.jobsRejectReason':
       return workshop.jobsRejectReason;
+    case 'workshop_admin.jobsRejected':
+      return workshop.jobsRejected;
     case 'workshop_admin.jobsReopen':
       return workshop.jobsReopen;
     case 'workshop_admin.jobsReportAttempts':
@@ -10955,10 +10955,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsRevocationReason;
     case 'workshop_admin.jobsRevoke':
       return workshop.jobsRevoke;
-    case 'workshop_admin.jobsRevokedAt':
-      return workshop.jobsRevokedAt;
     case 'workshop_admin.jobsRevokeReason':
       return workshop.jobsRevokeReason;
+    case 'workshop_admin.jobsRevokedAt':
+      return workshop.jobsRevokedAt;
     case 'workshop_admin.jobsRotateToken':
       return workshop.jobsRotateToken;
     case 'workshop_admin.jobsSafetyCapApplied':
@@ -10971,14 +10971,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsSafetyCapReason;
     case 'workshop_admin.jobsSafetyCritical':
       return workshop.jobsSafetyCritical;
-    case 'workshop_admin.jobsScheduled':
-      return workshop.jobsScheduled;
     case 'workshop_admin.jobsScheduleLater':
       return workshop.jobsScheduleLater;
     case 'workshop_admin.jobsScheduleLaterBody':
       return workshop.jobsScheduleLaterBody;
     case 'workshop_admin.jobsScheduleRequired':
       return workshop.jobsScheduleRequired;
+    case 'workshop_admin.jobsScheduled':
+      return workshop.jobsScheduled;
     case 'workshop_admin.jobsScore':
       return workshop.jobsScore;
     case 'workshop_admin.jobsScorePreview':
@@ -11083,10 +11083,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.jobsWhenTitle;
     case 'workshop_admin.jobsWorkshopTotals':
       return workshop.jobsWorkshopTotals;
-    case 'workshop_admin.keyboardHelp':
-      return workshop.keyboardHelp;
     case 'workshop_admin.keyFindings':
       return workshop.keyFindings;
+    case 'workshop_admin.keyboardHelp':
+      return workshop.keyboardHelp;
     case 'workshop_admin.labelAr':
       return workshop.labelAr;
     case 'workshop_admin.labelEn':
@@ -11159,14 +11159,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.members;
     case 'workshop_admin.minNotes':
       return workshop.minNotes;
-    case 'workshop_admin.minor':
-      return workshop.minor;
     case 'workshop_admin.minPhotos':
       return workshop.minPhotos;
     case 'workshop_admin.minValue':
       return workshop.minValue;
     case 'workshop_admin.minVideos':
       return workshop.minVideos;
+    case 'workshop_admin.minor':
+      return workshop.minor;
     case 'workshop_admin.missingItems':
       return workshop.missingItems;
     case 'workshop_admin.missingTranslations':
@@ -11231,6 +11231,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.noPendingSync;
     case 'workshop_admin.noResults':
       return workshop.noResults;
+    case 'workshop_admin.noTechnicians':
+      return workshop.noTechnicians;
     case 'workshop_admin.normalizedWeight':
       return workshop.normalizedWeight;
     case 'workshop_admin.notApplicable':
@@ -11243,14 +11245,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.notChecked;
     case 'workshop_admin.notCheckedReasons':
       return workshop.notCheckedReasons;
+    case 'workshop_admin.notPublished':
+      return workshop.notPublished;
+    case 'workshop_admin.notStarted':
+      return workshop.notStarted;
     case 'workshop_admin.note':
       return workshop.note;
-    case 'workshop_admin.noTechnicians':
-      return workshop.noTechnicians;
     case 'workshop_admin.noteRequirement':
       return workshop.noteRequirement;
-    case 'workshop_admin.notificationsEmptyUnread':
-      return workshop.notificationsEmptyUnread;
     case 'workshop_admin.notifJobAccepted':
       return workshop.notifJobAccepted;
     case 'workshop_admin.notifJobApproved':
@@ -11287,10 +11289,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.notifJobUpdated;
     case 'workshop_admin.notifJobVehiclePhoto':
       return workshop.notifJobVehiclePhoto;
-    case 'workshop_admin.notPublished':
-      return workshop.notPublished;
-    case 'workshop_admin.notStarted':
-      return workshop.notStarted;
+    case 'workshop_admin.notificationsEmptyUnread':
+      return workshop.notificationsEmptyUnread;
     case 'workshop_admin.occurredAt':
       return workshop.occurredAt;
     case 'workshop_admin.odometer':
@@ -11307,10 +11307,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.optHelper;
     case 'workshop_admin.optInlineHint':
       return workshop.optInlineHint;
-    case 'workshop_admin.optionSet':
-      return workshop.optionSet;
-    case 'workshop_admin.optionSetsTab':
-      return workshop.optionSetsTab;
     case 'workshop_admin.optSearchSets':
       return workshop.optSearchSets;
     case 'workshop_admin.optSearchValues':
@@ -11319,6 +11315,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.optUsedBy;
     case 'workshop_admin.optValues':
       return workshop.optValues;
+    case 'workshop_admin.optionSet':
+      return workshop.optionSet;
+    case 'workshop_admin.optionSetsTab':
+      return workshop.optionSetsTab;
     case 'workshop_admin.passwordCurrentInvalid':
       return workshop.passwordCurrentInvalid;
     case 'workshop_admin.passwordLabel':
@@ -11419,16 +11419,16 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.publicLink;
     case 'workshop_admin.publish':
       return workshop.publish;
-    case 'workshop_admin.published':
-      return workshop.published;
     case 'workshop_admin.publishItem':
       return workshop.publishItem;
     case 'workshop_admin.publishTemplate':
       return workshop.publishTemplate;
-    case 'workshop_admin.queueApproved':
-      return workshop.queueApproved;
+    case 'workshop_admin.published':
+      return workshop.published;
     case 'workshop_admin.queueApproveSelected':
       return workshop.queueApproveSelected;
+    case 'workshop_admin.queueApproved':
+      return workshop.queueApproved;
     case 'workshop_admin.queueDefaultText':
       return workshop.queueDefaultText;
     case 'workshop_admin.queueDraft':
@@ -11481,10 +11481,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.registerAndProvision;
     case 'workshop_admin.registerWorkshop':
       return workshop.registerWorkshop;
-    case 'workshop_admin.rejected':
-      return workshop.rejected;
     case 'workshop_admin.rejectTemplate':
       return workshop.rejectTemplate;
+    case 'workshop_admin.rejected':
+      return workshop.rejected;
     case 'workshop_admin.releaseApprove':
       return workshop.releaseApprove;
     case 'workshop_admin.releaseDeprecate':
@@ -11529,10 +11529,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.reportFailed;
     case 'workshop_admin.reportFindingsByCategory':
       return workshop.reportFindingsByCategory;
-    case 'workshop_admin.reportInspectedBy':
-      return workshop.reportInspectedBy;
     case 'workshop_admin.reportInUse':
       return workshop.reportInUse;
+    case 'workshop_admin.reportInspectedBy':
+      return workshop.reportInspectedBy;
     case 'workshop_admin.reportLabels':
       return workshop.reportLabels;
     case 'workshop_admin.reportNoCategoryFindings':
@@ -11563,8 +11563,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.reportScoreScale;
     case 'workshop_admin.reportStatus':
       return workshop.reportStatus;
-    case 'workshop_admin.reportsTitle':
-      return workshop.reportsTitle;
     case 'workshop_admin.reportTitle':
       return workshop.reportTitle;
     case 'workshop_admin.reportUnavailable':
@@ -11575,6 +11573,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.reportVin;
     case 'workshop_admin.reportWorkshop':
       return workshop.reportWorkshop;
+    case 'workshop_admin.reportsTitle':
+      return workshop.reportsTitle;
     case 'workshop_admin.required':
       return workshop.kRequired;
     case 'workshop_admin.requiredEvidenceType':
@@ -11595,10 +11595,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.retireCategory;
     case 'workshop_admin.retireConfirm':
       return workshop.retireConfirm;
-    case 'workshop_admin.retired':
-      return workshop.retired;
     case 'workshop_admin.retireItem':
       return workshop.retireItem;
+    case 'workshop_admin.retired':
+      return workshop.retired;
     case 'workshop_admin.retry':
       return workshop.retry;
     case 'workshop_admin.retryAction':
@@ -11633,16 +11633,16 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.save;
     case 'workshop_admin.saveAnswer':
       return workshop.saveAnswer;
-    case 'workshop_admin.savedOnPhone':
-      return workshop.savedOnPhone;
     case 'workshop_admin.saveDraft':
       return workshop.saveDraft;
-    case 'workshop_admin.scheduledAt':
-      return workshop.scheduledAt;
+    case 'workshop_admin.savedOnPhone':
+      return workshop.savedOnPhone;
     case 'workshop_admin.scheduleJobSubtitle':
       return workshop.scheduleJobSubtitle;
     case 'workshop_admin.scheduleJobTitle':
       return workshop.scheduleJobTitle;
+    case 'workshop_admin.scheduledAt':
+      return workshop.scheduledAt;
     case 'workshop_admin.scope':
       return workshop.scope;
     case 'workshop_admin.scoreBands':
@@ -11661,10 +11661,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.seedFailed;
     case 'workshop_admin.select':
       return workshop.select;
-    case 'workshop_admin.selectedItems':
-      return workshop.selectedItems;
     case 'workshop_admin.selectTemplate':
       return workshop.selectTemplate;
+    case 'workshop_admin.selectedItems':
+      return workshop.selectedItems;
     case 'workshop_admin.sendReport':
       return workshop.sendReport;
     case 'workshop_admin.sendReportTitle':
@@ -11701,20 +11701,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.signInBrandLine;
     case 'workshop_admin.signInButton':
       return workshop.signInButton;
-    case 'workshop_admin.signinCheckFields':
-      return workshop.signinCheckFields;
-    case 'workshop_admin.signinEmailHint':
-      return workshop.signinEmailHint;
     case 'workshop_admin.signInExampleChecklist':
       return workshop.signInExampleChecklist;
     case 'workshop_admin.signInExampleLabel':
       return workshop.signInExampleLabel;
-    case 'workshop_admin.signingIn':
-      return workshop.signingIn;
     case 'workshop_admin.signInHelp':
       return workshop.signInHelp;
-    case 'workshop_admin.signinPasswordHint':
-      return workshop.signinPasswordHint;
     case 'workshop_admin.signInPortalLabel':
       return workshop.signInPortalLabel;
     case 'workshop_admin.signInSubtitle':
@@ -11729,6 +11721,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.signUpButton;
     case 'workshop_admin.signUpSubtitle':
       return workshop.signUpSubtitle;
+    case 'workshop_admin.signinCheckFields':
+      return workshop.signinCheckFields;
+    case 'workshop_admin.signinEmailHint':
+      return workshop.signinEmailHint;
+    case 'workshop_admin.signinPasswordHint':
+      return workshop.signinPasswordHint;
+    case 'workshop_admin.signingIn':
+      return workshop.signingIn;
     case 'workshop_admin.slug':
       return workshop.slug;
     case 'workshop_admin.snapshotHash':
@@ -11889,10 +11889,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianClientPayload;
     case 'workshop_admin.technicianComplete':
       return workshop.technicianComplete;
-    case 'workshop_admin.technicianCompletedPendingReview':
-      return workshop.technicianCompletedPendingReview;
     case 'workshop_admin.technicianCompleteInspection':
       return workshop.technicianCompleteInspection;
+    case 'workshop_admin.technicianCompletedPendingReview':
+      return workshop.technicianCompletedPendingReview;
     case 'workshop_admin.technicianConfirmExteriorMarkup':
       return workshop.technicianConfirmExteriorMarkup;
     case 'workshop_admin.technicianConflictCompare':
@@ -11913,8 +11913,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianConflictReloaded;
     case 'workshop_admin.technicianConflictRevalidate':
       return workshop.technicianConflictRevalidate;
-    case 'workshop_admin.technicianConflicts':
-      return workshop.technicianConflicts;
     case 'workshop_admin.technicianConflictServer':
       return workshop.technicianConflictServer;
     case 'workshop_admin.technicianConflictServerRev':
@@ -11923,6 +11921,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianConflictUnavailable;
     case 'workshop_admin.technicianConflictUseServer':
       return workshop.technicianConflictUseServer;
+    case 'workshop_admin.technicianConflicts':
+      return workshop.technicianConflicts;
     case 'workshop_admin.technicianConsentDecision':
       return workshop.technicianConsentDecision;
     case 'workshop_admin.technicianConsentHint':
@@ -12101,10 +12101,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianNoSearchResults;
     case 'workshop_admin.technicianNoSignature':
       return workshop.technicianNoSignature;
-    case 'workshop_admin.technicianNotes':
-      return workshop.technicianNotes;
     case 'workshop_admin.technicianNotProvided':
       return workshop.technicianNotProvided;
+    case 'workshop_admin.technicianNotes':
+      return workshop.technicianNotes;
     case 'workshop_admin.technicianOdometer':
       return workshop.technicianOdometer;
     case 'workshop_admin.technicianOfflineQueued':
@@ -12119,14 +12119,14 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianOpConsent;
     case 'workshop_admin.technicianOpCustomer':
       return workshop.technicianOpCustomer;
-    case 'workshop_admin.technicianOpenSummary':
-      return workshop.technicianOpenSummary;
     case 'workshop_admin.technicianOpEvidence':
       return workshop.technicianOpEvidence;
-    case 'workshop_admin.technicianOptional':
-      return workshop.technicianOptional;
     case 'workshop_admin.technicianOpVehicle':
       return workshop.technicianOpVehicle;
+    case 'workshop_admin.technicianOpenSummary':
+      return workshop.technicianOpenSummary;
+    case 'workshop_admin.technicianOptional':
+      return workshop.technicianOptional;
     case 'workshop_admin.technicianPasswordHelp':
       return workshop.technicianPasswordHelp;
     case 'workshop_admin.technicianPasswordHint':
@@ -12169,12 +12169,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianProfileTitle;
     case 'workshop_admin.technicianQueueCurrent':
       return workshop.technicianQueueCurrent;
-    case 'workshop_admin.technicianQueued':
-      return workshop.technicianQueued;
     case 'workshop_admin.technicianQueueEmpty':
       return workshop.technicianQueueEmpty;
     case 'workshop_admin.technicianQueueRefreshed':
       return workshop.technicianQueueRefreshed;
+    case 'workshop_admin.technicianQueued':
+      return workshop.technicianQueued;
     case 'workshop_admin.technicianRefresh':
       return workshop.technicianRefresh;
     case 'workshop_admin.technicianRefreshQueue':
@@ -12197,8 +12197,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianRetryUpload;
     case 'workshop_admin.technicianReview':
       return workshop.technicianReview;
-    case 'workshop_admin.technicians':
-      return workshop.technicians;
     case 'workshop_admin.technicianSafetyCap':
       return workshop.technicianSafetyCap;
     case 'workshop_admin.technicianSafetyCritical':
@@ -12235,6 +12233,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianSeverity;
     case 'workshop_admin.technicianShiftActive':
       return workshop.technicianShiftActive;
+    case 'workshop_admin.technicianSignInTagline':
+      return workshop.technicianSignInTagline;
     case 'workshop_admin.technicianSignature':
       return workshop.technicianSignature;
     case 'workshop_admin.technicianSignatureHint':
@@ -12249,14 +12249,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianSignedInAs;
     case 'workshop_admin.technicianSignerName':
       return workshop.technicianSignerName;
-    case 'workshop_admin.technicianSignInTagline':
-      return workshop.technicianSignInTagline;
     case 'workshop_admin.technicianStandardSpec':
       return workshop.technicianStandardSpec;
-    case 'workshop_admin.technicianStartedAt':
-      return workshop.technicianStartedAt;
     case 'workshop_admin.technicianStartHint':
       return workshop.technicianStartHint;
+    case 'workshop_admin.technicianStartedAt':
+      return workshop.technicianStartedAt;
     case 'workshop_admin.technicianSuggestedResult':
       return workshop.technicianSuggestedResult;
     case 'workshop_admin.technicianSummaryTitle':
@@ -12353,6 +12351,8 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.technicianWelcomeBack;
     case 'workshop_admin.technicianYear':
       return workshop.technicianYear;
+    case 'workshop_admin.technicians':
+      return workshop.technicians;
     case 'workshop_admin.telemetryIngestionKey':
       return workshop.telemetryIngestionKey;
     case 'workshop_admin.template':
@@ -12401,6 +12401,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.templateNameEn;
     case 'workshop_admin.templatePublished':
       return workshop.templatePublished;
+    case 'workshop_admin.templateTotalCheckpoints':
+      return workshop.templateTotalCheckpoints;
+    case 'workshop_admin.templateViewGrid':
+      return workshop.templateViewGrid;
+    case 'workshop_admin.templateViewList':
+      return workshop.templateViewList;
     case 'workshop_admin.templates':
       return workshop.templates;
     case 'workshop_admin.templatesAllStatuses':
@@ -12439,12 +12445,6 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.templatesTitle;
     case 'workshop_admin.templatesVersionCurrent':
       return workshop.templatesVersionCurrent;
-    case 'workshop_admin.templateTotalCheckpoints':
-      return workshop.templateTotalCheckpoints;
-    case 'workshop_admin.templateViewGrid':
-      return workshop.templateViewGrid;
-    case 'workshop_admin.templateViewList':
-      return workshop.templateViewList;
     case 'workshop_admin.temporaryPassword':
       return workshop.temporaryPassword;
     case 'workshop_admin.termsAgreement':
@@ -12567,12 +12567,12 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.walkInJob;
     case 'workshop_admin.weightPreview':
       return workshop.weightPreview;
+    case 'workshop_admin.weightTotal':
+      return workshop.weightTotal;
     case 'workshop_admin.weightsInvalid':
       return workshop.weightsInvalid;
     case 'workshop_admin.weightsValid':
       return workshop.weightsValid;
-    case 'workshop_admin.weightTotal':
-      return workshop.weightTotal;
     case 'workshop_admin.welcomeBack':
       return workshop.welcomeBack;
     case 'workshop_admin.workshop':
@@ -12581,10 +12581,10 @@ String? workshopBridgeResolveNoArgs(CommonLocalizations common, WorkshopAdminLoc
       return workshop.workshopAdminName;
     case 'workshop_admin.workshopAdminTitle':
       return workshop.workshopAdminTitle;
-    case 'workshop_admin.workshops':
-      return workshop.workshops;
     case 'workshop_admin.workshopStaffTitle':
       return workshop.workshopStaffTitle;
+    case 'workshop_admin.workshops':
+      return workshop.workshops;
     case 'workshop_admin.wsActivity':
       return workshop.wsActivity;
     case 'workshop_admin.wsAdd':
@@ -13071,12 +13071,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.affectedTemplates;
     case 'technician.allCategories':
       return technician.allCategories;
-    case 'technician.allowedValues':
-      return technician.allowedValues;
     case 'technician.allowFreeText':
       return technician.allowFreeText;
     case 'technician.allowMultiple':
       return technician.allowMultiple;
+    case 'technician.allowedValues':
+      return technician.allowedValues;
     case 'technician.alreadyHaveAccount':
       return technician.alreadyHaveAccount;
     case 'technician.annotationDefectCount':
@@ -13087,6 +13087,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.annotationMarkupActive;
     case 'technician.annotationTools':
       return technician.annotationTools;
+    case 'technician.appTitle':
+      return technician.appTitle;
+    case 'technician.appTitleTechnician':
+      return technician.appTitleTechnician;
     case 'technician.applicability':
       return technician.applicability;
     case 'technician.approveAndGenerateReport':
@@ -13095,10 +13099,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.approveChange;
     case 'technician.approveTemplate':
       return technician.approveTemplate;
-    case 'technician.appTitle':
-      return technician.appTitle;
-    case 'technician.appTitleTechnician':
-      return technician.appTitleTechnician;
     case 'technician.arabic':
       return technician.arabic;
     case 'technician.arabicContent':
@@ -13107,6 +13107,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.assessmentRequired;
     case 'technician.assign':
       return technician.assign;
+    case 'technician.assignReasonOptional':
+      return technician.assignReasonOptional;
+    case 'technician.assignTechnicianSubtitle':
+      return technician.assignTechnicianSubtitle;
+    case 'technician.assignTechnicianTitle':
+      return technician.assignTechnicianTitle;
     case 'technician.assignedJobs':
       return technician.assignedJobs;
     case 'technician.assignmentAccept':
@@ -13117,12 +13123,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.assignmentDeclineReason;
     case 'technician.assignmentInvitation':
       return technician.assignmentInvitation;
-    case 'technician.assignReasonOptional':
-      return technician.assignReasonOptional;
-    case 'technician.assignTechnicianSubtitle':
-      return technician.assignTechnicianSubtitle;
-    case 'technician.assignTechnicianTitle':
-      return technician.assignTechnicianTitle;
     case 'technician.attachments':
       return technician.attachments;
     case 'technician.attentionRecommended':
@@ -13339,38 +13339,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.dashAlerts;
     case 'technician.dashAtlasLabel':
       return technician.dashAtlasLabel;
-    case 'technician.dashboardGreeting':
-      return technician.dashboardGreeting(_s(args, 'name'));
-    case 'technician.dashboardKpis':
-      return technician.dashboardKpis;
-    case 'technician.dashboardNextUp':
-      return technician.dashboardNextUp;
-    case 'technician.dashboardNoRecentJobs':
-      return technician.dashboardNoRecentJobs;
-    case 'technician.dashboardNoUpcoming':
-      return technician.dashboardNoUpcoming;
-    case 'technician.dashboardNoUpcomingBody':
-      return technician.dashboardNoUpcomingBody;
-    case 'technician.dashboardPipeline':
-      return technician.dashboardPipeline;
-    case 'technician.dashboardRecentJobs':
-      return technician.dashboardRecentJobs;
-    case 'technician.dashboardStatActive':
-      return technician.dashboardStatActive;
-    case 'technician.dashboardStatFinalizedToday':
-      return technician.dashboardStatFinalizedToday;
-    case 'technician.dashboardStatNewScheduled':
-      return technician.dashboardStatNewScheduled;
-    case 'technician.dashboardSubtitle':
-      return technician.dashboardSubtitle;
-    case 'technician.dashboardTab':
-      return technician.dashboardTab;
-    case 'technician.dashboardTitle':
-      return technician.dashboardTitle;
-    case 'technician.dashboardToday':
-      return technician.dashboardToday(_s(args, 'date'));
-    case 'technician.dashboardViewAll':
-      return technician.dashboardViewAll;
     case 'technician.dashChecklistHealth':
       return technician.dashChecklistHealth;
     case 'technician.dashDecisionWaiting':
@@ -13415,10 +13383,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.dashOpenVerb;
     case 'technician.dashPendingReviews':
       return technician.dashPendingReviews;
-    case 'technician.dashPublishedReports':
-      return technician.dashPublishedReports;
     case 'technician.dashPublishVerb':
       return technician.dashPublishVerb;
+    case 'technician.dashPublishedReports':
+      return technician.dashPublishedReports;
     case 'technician.dashQuickActions':
       return technician.dashQuickActions;
     case 'technician.dashRecentActivity':
@@ -13437,6 +13405,38 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.dashTranslationIncomplete(_s(args, 'language'));
     case 'technician.dashViewAll':
       return technician.dashViewAll;
+    case 'technician.dashboardGreeting':
+      return technician.dashboardGreeting(_s(args, 'name'));
+    case 'technician.dashboardKpis':
+      return technician.dashboardKpis;
+    case 'technician.dashboardNextUp':
+      return technician.dashboardNextUp;
+    case 'technician.dashboardNoRecentJobs':
+      return technician.dashboardNoRecentJobs;
+    case 'technician.dashboardNoUpcoming':
+      return technician.dashboardNoUpcoming;
+    case 'technician.dashboardNoUpcomingBody':
+      return technician.dashboardNoUpcomingBody;
+    case 'technician.dashboardPipeline':
+      return technician.dashboardPipeline;
+    case 'technician.dashboardRecentJobs':
+      return technician.dashboardRecentJobs;
+    case 'technician.dashboardStatActive':
+      return technician.dashboardStatActive;
+    case 'technician.dashboardStatFinalizedToday':
+      return technician.dashboardStatFinalizedToday;
+    case 'technician.dashboardStatNewScheduled':
+      return technician.dashboardStatNewScheduled;
+    case 'technician.dashboardSubtitle':
+      return technician.dashboardSubtitle;
+    case 'technician.dashboardTab':
+      return technician.dashboardTab;
+    case 'technician.dashboardTitle':
+      return technician.dashboardTitle;
+    case 'technician.dashboardToday':
+      return technician.dashboardToday(_s(args, 'date'));
+    case 'technician.dashboardViewAll':
+      return technician.dashboardViewAll;
     case 'technician.dataCatalogues':
       return technician.dataCatalogues;
     case 'technician.deactivate':
@@ -13585,20 +13585,20 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.filterActive;
     case 'technician.filterAll':
       return technician.filterAll;
+    case 'technician.finalReviewStep':
+      return technician.finalReviewStep;
     case 'technician.finalize':
       return technician.finalize;
     case 'technician.finalizeConfirm':
       return technician.finalizeConfirm;
+    case 'technician.finalizeIrreversible':
+      return technician.finalizeIrreversible;
     case 'technician.finalized':
       return technician.finalized;
     case 'technician.finalizedReadOnly':
       return technician.finalizedReadOnly;
     case 'technician.finalizedSuccessfully':
       return technician.finalizedSuccessfully;
-    case 'technician.finalizeIrreversible':
-      return technician.finalizeIrreversible;
-    case 'technician.finalReviewStep':
-      return technician.finalReviewStep;
     case 'technician.findings':
       return technician.findings;
     case 'technician.fluidSpecifications':
@@ -13689,12 +13689,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.itemPublished;
     case 'technician.itemRetired':
       return technician.itemRetired;
-    case 'technician.items':
-      return technician.items;
-    case 'technician.itemSaved':
-      return technician.itemSaved;
     case 'technician.itemSaveDraft':
       return technician.itemSaveDraft;
+    case 'technician.itemSaved':
+      return technician.itemSaved;
+    case 'technician.items':
+      return technician.items;
     case 'technician.itemsSelected':
       return technician.itemsSelected;
     case 'technician.itemsTab':
@@ -13723,6 +13723,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobDetails;
     case 'technician.jobReferenceLabel':
       return technician.jobReferenceLabel;
+    case 'technician.jobSearch':
+      return technician.jobSearch;
     case 'technician.jobsAcknowledge':
       return technician.jobsAcknowledge;
     case 'technician.jobsActivatedAt':
@@ -13733,16 +13735,16 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsAlreadyCancelled;
     case 'technician.jobsApprove':
       return technician.jobsApprove;
-    case 'technician.jobsApproved':
-      return technician.jobsApproved;
     case 'technician.jobsApproveReasonOptional':
       return technician.jobsApproveReasonOptional;
-    case 'technician.jobsApproverIsTechnician':
-      return technician.jobsApproverIsTechnician;
     case 'technician.jobsApproveSubtitle':
       return technician.jobsApproveSubtitle;
     case 'technician.jobsApproveTitle':
       return technician.jobsApproveTitle;
+    case 'technician.jobsApproved':
+      return technician.jobsApproved;
+    case 'technician.jobsApproverIsTechnician':
+      return technician.jobsApproverIsTechnician;
     case 'technician.jobsArchiveBanner':
       return technician.jobsArchiveBanner;
     case 'technician.jobsArchiveEmpty':
@@ -13751,18 +13753,18 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsArchiveOpen;
     case 'technician.jobsArchiveTitle':
       return technician.jobsArchiveTitle;
-    case 'technician.jobsAssignedTechnician':
-      return technician.jobsAssignedTechnician;
     case 'technician.jobsAssignLater':
       return technician.jobsAssignLater;
+    case 'technician.jobsAssignTechnician':
+      return technician.jobsAssignTechnician;
+    case 'technician.jobsAssignedTechnician':
+      return technician.jobsAssignedTechnician;
     case 'technician.jobsAssignmentReason':
       return technician.jobsAssignmentReason;
     case 'technician.jobsAssignmentsEmpty':
       return technician.jobsAssignmentsEmpty;
     case 'technician.jobsAssignmentsTitle':
       return technician.jobsAssignmentsTitle;
-    case 'technician.jobsAssignTechnician':
-      return technician.jobsAssignTechnician;
     case 'technician.jobsBoardTab':
       return technician.jobsBoardTab;
     case 'technician.jobsCancelReason':
@@ -13813,14 +13815,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsCountRejected;
     case 'technician.jobsCountScheduled':
       return technician.jobsCountScheduled;
-    case 'technician.jobsCountsTitle':
-      return technician.jobsCountsTitle;
     case 'technician.jobsCountTotal':
       return technician.jobsCountTotal;
+    case 'technician.jobsCountsTitle':
+      return technician.jobsCountsTitle;
     case 'technician.jobsCreateCta':
       return technician.jobsCreateCta;
-    case 'technician.jobsCreated':
-      return technician.jobsCreated;
     case 'technician.jobsCreateStepCustomer':
       return technician.jobsCreateStepCustomer;
     case 'technician.jobsCreateStepTechnician':
@@ -13831,6 +13831,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsCreateStepVehicle;
     case 'technician.jobsCreateTitle':
       return technician.jobsCreateTitle;
+    case 'technician.jobsCreated':
+      return technician.jobsCreated;
     case 'technician.jobsCustomer':
       return technician.jobsCustomer;
     case 'technician.jobsDetailTitle':
@@ -13845,22 +13847,20 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsDocumentLanguage;
     case 'technician.jobsDocumentRetried':
       return technician.jobsDocumentRetried;
-    case 'technician.jobsDocumentsEmpty':
-      return technician.jobsDocumentsEmpty;
     case 'technician.jobsDocumentSize':
       return technician.jobsDocumentSize;
+    case 'technician.jobsDocumentStatus':
+      return technician.jobsDocumentStatus;
+    case 'technician.jobsDocumentType':
+      return technician.jobsDocumentType;
+    case 'technician.jobsDocumentsEmpty':
+      return technician.jobsDocumentsEmpty;
     case 'technician.jobsDocumentsNotReady':
       return technician.jobsDocumentsNotReady;
     case 'technician.jobsDocumentsReady':
       return technician.jobsDocumentsReady;
-    case 'technician.jobsDocumentStatus':
-      return technician.jobsDocumentStatus;
     case 'technician.jobsDocumentsTitle':
       return technician.jobsDocumentsTitle;
-    case 'technician.jobsDocumentType':
-      return technician.jobsDocumentType;
-    case 'technician.jobSearch':
-      return technician.jobSearch;
     case 'technician.jobsEmpty':
       return technician.jobsEmpty;
     case 'technician.jobsEmptyFirstUseBody':
@@ -13937,6 +13937,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsNoJobsInView;
     case 'technician.jobsNoSelection':
       return technician.jobsNoSelection;
+    case 'technician.jobsNoVersion':
+      return technician.jobsNoVersion;
     case 'technician.jobsNotAssignable':
       return technician.jobsNotAssignable;
     case 'technician.jobsNotCancellable':
@@ -13951,10 +13953,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsNotificationPayload;
     case 'technician.jobsNotificationsEmpty':
       return technician.jobsNotificationsEmpty;
-    case 'technician.jobsNotificationsMarkedRead':
-      return technician.jobsNotificationsMarkedRead;
     case 'technician.jobsNotificationsMarkRead':
       return technician.jobsNotificationsMarkRead;
+    case 'technician.jobsNotificationsMarkedRead':
+      return technician.jobsNotificationsMarkedRead;
     case 'technician.jobsNotificationsRead':
       return technician.jobsNotificationsRead;
     case 'technician.jobsNotificationsTab':
@@ -13965,8 +13967,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsNotificationsUnread;
     case 'technician.jobsNotificationsUnreadOnly':
       return technician.jobsNotificationsUnreadOnly;
-    case 'technician.jobsNoVersion':
-      return technician.jobsNoVersion;
     case 'technician.jobsOpenJob':
       return technician.jobsOpenJob;
     case 'technician.jobsOpenJobBoard':
@@ -13981,26 +13981,26 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsPagePrev;
     case 'technician.jobsPickDateTime':
       return technician.jobsPickDateTime;
-    case 'technician.jobsPublicationBlocked':
-      return technician.jobsPublicationBlocked;
-    case 'technician.jobsPublicationBlockedBody':
-      return technician.jobsPublicationBlockedBody;
-    case 'technician.jobsPublicationStatus':
-      return technician.jobsPublicationStatus;
     case 'technician.jobsPublicLinkTitle':
       return technician.jobsPublicLinkTitle;
     case 'technician.jobsPublicToken':
       return technician.jobsPublicToken;
     case 'technician.jobsPublicUrl':
       return technician.jobsPublicUrl;
+    case 'technician.jobsPublicationBlocked':
+      return technician.jobsPublicationBlocked;
+    case 'technician.jobsPublicationBlockedBody':
+      return technician.jobsPublicationBlockedBody;
+    case 'technician.jobsPublicationStatus':
+      return technician.jobsPublicationStatus;
     case 'technician.jobsPublishChecklist':
       return technician.jobsPublishChecklist;
-    case 'technician.jobsPublished':
-      return technician.jobsPublished;
     case 'technician.jobsPublishFailed':
       return technician.jobsPublishFailed;
     case 'technician.jobsPublishNow':
       return technician.jobsPublishNow;
+    case 'technician.jobsPublished':
+      return technician.jobsPublished;
     case 'technician.jobsQrTitle':
       return technician.jobsQrTitle;
     case 'technician.jobsQrUnavailable':
@@ -14015,12 +14015,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsReference;
     case 'technician.jobsReject':
       return technician.jobsReject;
-    case 'technician.jobsRejected':
-      return technician.jobsRejected;
     case 'technician.jobsRejectHint':
       return technician.jobsRejectHint;
     case 'technician.jobsRejectReason':
       return technician.jobsRejectReason;
+    case 'technician.jobsRejected':
+      return technician.jobsRejected;
     case 'technician.jobsRetryDocument':
       return technician.jobsRetryDocument;
     case 'technician.jobsReviewStatus':
@@ -14031,10 +14031,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsRevocationReason;
     case 'technician.jobsRevoke':
       return technician.jobsRevoke;
-    case 'technician.jobsRevokedAt':
-      return technician.jobsRevokedAt;
     case 'technician.jobsRevokeReason':
       return technician.jobsRevokeReason;
+    case 'technician.jobsRevokedAt':
+      return technician.jobsRevokedAt;
     case 'technician.jobsRotateToken':
       return technician.jobsRotateToken;
     case 'technician.jobsSafetyCapApplied':
@@ -14047,14 +14047,14 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsSafetyCapReason;
     case 'technician.jobsSafetyCritical':
       return technician.jobsSafetyCritical;
-    case 'technician.jobsScheduled':
-      return technician.jobsScheduled;
     case 'technician.jobsScheduleLater':
       return technician.jobsScheduleLater;
     case 'technician.jobsScheduleLaterBody':
       return technician.jobsScheduleLaterBody;
     case 'technician.jobsScheduleRequired':
       return technician.jobsScheduleRequired;
+    case 'technician.jobsScheduled':
+      return technician.jobsScheduled;
     case 'technician.jobsScore':
       return technician.jobsScore;
     case 'technician.jobsScorePreview':
@@ -14131,10 +14131,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.jobsWhenTitle;
     case 'technician.jobsWorkshopTotals':
       return technician.jobsWorkshopTotals;
-    case 'technician.keyboardHelp':
-      return technician.keyboardHelp;
     case 'technician.keyFindings':
       return technician.keyFindings;
+    case 'technician.keyboardHelp':
+      return technician.keyboardHelp;
     case 'technician.labelAr':
       return technician.labelAr;
     case 'technician.labelEn':
@@ -14207,14 +14207,14 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.members;
     case 'technician.minNotes':
       return technician.minNotes;
-    case 'technician.minor':
-      return technician.minor;
     case 'technician.minPhotos':
       return technician.minPhotos;
     case 'technician.minValue':
       return technician.minValue;
     case 'technician.minVideos':
       return technician.minVideos;
+    case 'technician.minor':
+      return technician.minor;
     case 'technician.missingItems':
       return technician.missingItems;
     case 'technician.missingTranslations':
@@ -14277,6 +14277,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.noPendingSync;
     case 'technician.noResults':
       return technician.noResults;
+    case 'technician.noTechnicians':
+      return technician.noTechnicians;
     case 'technician.normalizedWeight':
       return technician.normalizedWeight;
     case 'technician.notApplicable':
@@ -14289,14 +14291,14 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.notChecked;
     case 'technician.notCheckedReasons':
       return technician.notCheckedReasons;
+    case 'technician.notPublished':
+      return technician.notPublished;
+    case 'technician.notStarted':
+      return technician.notStarted;
     case 'technician.note':
       return technician.note;
-    case 'technician.noTechnicians':
-      return technician.noTechnicians;
     case 'technician.noteRequirement':
       return technician.noteRequirement;
-    case 'technician.notification.assignment':
-      return technician.notificationAssignment;
     case 'technician.notification.JOB_ASSIGNED':
       return technician.notificationJOBASSIGNED;
     case 'technician.notification.JOB_CANCELLED':
@@ -14313,16 +14315,14 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.notificationJOBREOPENED;
     case 'technician.notification.JOB_UNASSIGNED':
       return technician.notificationJOBUNASSIGNED;
+    case 'technician.notification.assignment':
+      return technician.notificationAssignment;
     case 'technician.notification.reminder':
       return technician.notificationReminder;
     case 'technician.notification.review':
       return technician.notificationReview;
     case 'technician.notification.system':
       return technician.notificationSystem;
-    case 'technician.notPublished':
-      return technician.notPublished;
-    case 'technician.notStarted':
-      return technician.notStarted;
     case 'technician.occurredAt':
       return technician.occurredAt;
     case 'technician.odometer':
@@ -14339,10 +14339,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.optHelper;
     case 'technician.optInlineHint':
       return technician.optInlineHint;
-    case 'technician.optionSet':
-      return technician.optionSet;
-    case 'technician.optionSetsTab':
-      return technician.optionSetsTab;
     case 'technician.optSearchSets':
       return technician.optSearchSets;
     case 'technician.optSearchValues':
@@ -14351,6 +14347,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.optUsedBy;
     case 'technician.optValues':
       return technician.optValues;
+    case 'technician.optionSet':
+      return technician.optionSet;
+    case 'technician.optionSetsTab':
+      return technician.optionSetsTab;
     case 'technician.passwordLabel':
       return technician.passwordLabel;
     case 'technician.passwordMismatch':
@@ -14441,16 +14441,16 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.publicLink;
     case 'technician.publish':
       return technician.publish;
-    case 'technician.published':
-      return technician.published;
     case 'technician.publishItem':
       return technician.publishItem;
     case 'technician.publishTemplate':
       return technician.publishTemplate;
-    case 'technician.queueApproved':
-      return technician.queueApproved;
+    case 'technician.published':
+      return technician.published;
     case 'technician.queueApproveSelected':
       return technician.queueApproveSelected;
+    case 'technician.queueApproved':
+      return technician.queueApproved;
     case 'technician.queueCurrentSynced':
       return technician.queueCurrentSynced;
     case 'technician.queueDefaultText':
@@ -14505,10 +14505,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.registerAndProvision;
     case 'technician.registerWorkshop':
       return technician.registerWorkshop;
-    case 'technician.rejected':
-      return technician.rejected;
     case 'technician.rejectTemplate':
       return technician.rejectTemplate;
+    case 'technician.rejected':
+      return technician.rejected;
     case 'technician.releaseApprove':
       return technician.releaseApprove;
     case 'technician.releaseDeprecate':
@@ -14549,12 +14549,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.reportReady;
     case 'technician.reportStatus':
       return technician.reportStatus;
-    case 'technician.reportsTitle':
-      return technician.reportsTitle;
     case 'technician.reportUnavailable':
       return technician.reportUnavailable;
     case 'technician.reportVersionLabel':
       return technician.reportVersionLabel;
+    case 'technician.reportsTitle':
+      return technician.reportsTitle;
     case 'technician.required':
       return technician.kRequired;
     case 'technician.requiredEvidenceType':
@@ -14575,10 +14575,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.retireCategory;
     case 'technician.retireConfirm':
       return technician.retireConfirm;
-    case 'technician.retired':
-      return technician.retired;
     case 'technician.retireItem':
       return technician.retireItem;
+    case 'technician.retired':
+      return technician.retired;
     case 'technician.retry':
       return technician.retry;
     case 'technician.retryAction':
@@ -14613,16 +14613,16 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.save;
     case 'technician.saveAnswer':
       return technician.saveAnswer;
-    case 'technician.savedOnPhone':
-      return technician.savedOnPhone;
     case 'technician.saveDraft':
       return technician.saveDraft;
-    case 'technician.scheduledAt':
-      return technician.scheduledAt;
+    case 'technician.savedOnPhone':
+      return technician.savedOnPhone;
     case 'technician.scheduleJobSubtitle':
       return technician.scheduleJobSubtitle;
     case 'technician.scheduleJobTitle':
       return technician.scheduleJobTitle;
+    case 'technician.scheduledAt':
+      return technician.scheduledAt;
     case 'technician.scope':
       return technician.scope;
     case 'technician.scoreBands':
@@ -14643,10 +14643,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.seedSuccess(_s(args, 'created'), _s(args, 'skipped'));
     case 'technician.select':
       return technician.select;
-    case 'technician.selectedItems':
-      return technician.selectedItems;
     case 'technician.selectTemplate':
       return technician.selectTemplate;
+    case 'technician.selectedItems':
+      return technician.selectedItems;
     case 'technician.sendReport':
       return technician.sendReport;
     case 'technician.sendReportTitle':
@@ -14681,10 +14681,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.signInBrandLine;
     case 'technician.signInButton':
       return technician.signInButton;
-    case 'technician.signinCheckFields':
-      return technician.signinCheckFields;
-    case 'technician.signinEmailHint':
-      return technician.signinEmailHint;
     case 'technician.signInExampleChecklist':
       return technician.signInExampleChecklist;
     case 'technician.signInExampleLabel':
@@ -14693,12 +14689,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.signInExampleProgress(_s(args, 'done'), _s(args, 'total'), _s(args, 'percent'));
     case 'technician.signInExampleStarted':
       return technician.signInExampleStarted(_s(args, 'minutes'));
-    case 'technician.signingIn':
-      return technician.signingIn;
     case 'technician.signInHelp':
       return technician.signInHelp;
-    case 'technician.signinPasswordHint':
-      return technician.signinPasswordHint;
     case 'technician.signInPortalLabel':
       return technician.signInPortalLabel;
     case 'technician.signInSubtitle':
@@ -14713,6 +14705,14 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.signUpButton;
     case 'technician.signUpSubtitle':
       return technician.signUpSubtitle;
+    case 'technician.signinCheckFields':
+      return technician.signinCheckFields;
+    case 'technician.signinEmailHint':
+      return technician.signinEmailHint;
+    case 'technician.signinPasswordHint':
+      return technician.signinPasswordHint;
+    case 'technician.signingIn':
+      return technician.signingIn;
     case 'technician.slug':
       return technician.slug;
     case 'technician.snapshotHash':
@@ -14983,6 +14983,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianComplete;
     case 'technician.technicianCompleteBlocked':
       return technician.technicianCompleteBlocked;
+    case 'technician.technicianCompleteInspection':
+      return technician.technicianCompleteInspection;
     case 'technician.technicianCompletedBody':
       return technician.technicianCompletedBody;
     case 'technician.technicianCompletedErrorBody':
@@ -14993,8 +14995,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianCompletedTitle;
     case 'technician.technicianCompletedToday':
       return technician.technicianCompletedToday(_s(args, 'count'));
-    case 'technician.technicianCompleteInspection':
-      return technician.technicianCompleteInspection;
     case 'technician.technicianConfirmExteriorMarkup':
       return technician.technicianConfirmExteriorMarkup;
     case 'technician.technicianConfirmSignature':
@@ -15047,8 +15047,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianConflictResolvedServer;
     case 'technician.technicianConflictRevalidate':
       return technician.technicianConflictRevalidate;
-    case 'technician.technicianConflicts':
-      return technician.technicianConflicts;
     case 'technician.technicianConflictServer':
       return technician.technicianConflictServer;
     case 'technician.technicianConflictServerNote':
@@ -15071,6 +15069,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianConflictWorkshopNote;
     case 'technician.technicianConflictYours':
       return technician.technicianConflictYours;
+    case 'technician.technicianConflicts':
+      return technician.technicianConflicts;
     case 'technician.technicianConsentDecision':
       return technician.technicianConsentDecision;
     case 'technician.technicianConsentHint':
@@ -15341,26 +15341,26 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianItemPassCriteria;
     case 'technician.technicianItemRequiredCount':
       return technician.technicianItemRequiredCount(_s(args, 'count'));
-    case 'technician.technicianItems':
-      return technician.technicianItems;
-    case 'technician.technicianItemsAssessed':
-      return technician.technicianItemsAssessed(_s(args, 'done'), _s(args, 'total'));
+    case 'technician.technicianItemSaveNext':
+      return technician.technicianItemSaveNext;
     case 'technician.technicianItemSaved':
       return technician.technicianItemSaved;
     case 'technician.technicianItemSavedInline':
       return technician.technicianItemSavedInline;
-    case 'technician.technicianItemSaveNext':
-      return technician.technicianItemSaveNext;
-    case 'technician.technicianItemsChecked':
-      return technician.technicianItemsChecked;
     case 'technician.technicianItemScore':
       return technician.technicianItemScore;
-    case 'technician.technicianItemsCount':
-      return technician.technicianItemsCount(_s(args, 'count'));
     case 'technician.technicianItemSkip':
       return technician.technicianItemSkip;
     case 'technician.technicianItemUseSuggestion':
       return technician.technicianItemUseSuggestion;
+    case 'technician.technicianItems':
+      return technician.technicianItems;
+    case 'technician.technicianItemsAssessed':
+      return technician.technicianItemsAssessed(_s(args, 'done'), _s(args, 'total'));
+    case 'technician.technicianItemsChecked':
+      return technician.technicianItemsChecked;
+    case 'technician.technicianItemsCount':
+      return technician.technicianItemsCount(_s(args, 'count'));
     case 'technician.technicianJobAccept':
       return technician.technicianJobAccept;
     case 'technician.technicianJobAddPhoto':
@@ -15413,24 +15413,24 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianJobReadOnly;
     case 'technician.technicianJobReviewSignOff':
       return technician.technicianJobReviewSignOff;
-    case 'technician.technicianJobsCount':
-      return technician.technicianJobsCount(_s(args, 'count'));
     case 'technician.technicianJobSearch':
       return technician.technicianJobSearch;
     case 'technician.technicianJobSearchHint':
       return technician.technicianJobSearchHint;
     case 'technician.technicianJobSections':
       return technician.technicianJobSections;
-    case 'technician.technicianJobsInQueue':
-      return technician.technicianJobsInQueue(_s(args, 'count'));
-    case 'technician.technicianJobsTitle':
-      return technician.technicianJobsTitle;
     case 'technician.technicianJobSummary':
       return technician.technicianJobSummary;
     case 'technician.technicianJobView':
       return technician.technicianJobView;
     case 'technician.technicianJobViewSummary':
       return technician.technicianJobViewSummary;
+    case 'technician.technicianJobsCount':
+      return technician.technicianJobsCount(_s(args, 'count'));
+    case 'technician.technicianJobsInQueue':
+      return technician.technicianJobsInQueue(_s(args, 'count'));
+    case 'technician.technicianJobsTitle':
+      return technician.technicianJobsTitle;
     case 'technician.technicianLanguage':
       return technician.technicianLanguage;
     case 'technician.technicianLanguagePrompt':
@@ -15527,20 +15527,20 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianNoSearchResults;
     case 'technician.technicianNoSignature':
       return technician.technicianNoSignature;
+    case 'technician.technicianNotProvided':
+      return technician.technicianNotProvided;
     case 'technician.technicianNotes':
       return technician.technicianNotes;
     case 'technician.technicianNotesHint':
       return technician.technicianNotesHint(_s(args, 'count'));
-    case 'technician.technicianNotProvided':
-      return technician.technicianNotProvided;
     case 'technician.technicianOdometer':
       return technician.technicianOdometer;
+    case 'technician.technicianOfTotal':
+      return technician.technicianOfTotal(_s(args, 'total'));
     case 'technician.technicianOfflineQueued':
       return technician.technicianOfflineQueued;
     case 'technician.technicianOfflineSync':
       return technician.technicianOfflineSync;
-    case 'technician.technicianOfTotal':
-      return technician.technicianOfTotal(_s(args, 'total'));
     case 'technician.technicianOnlineSync':
       return technician.technicianOnlineSync;
     case 'technician.technicianOpAssessment':
@@ -15549,18 +15549,18 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianOpConsent;
     case 'technician.technicianOpCustomer':
       return technician.technicianOpCustomer;
+    case 'technician.technicianOpEvidence':
+      return technician.technicianOpEvidence;
+    case 'technician.technicianOpVehicle':
+      return technician.technicianOpVehicle;
     case 'technician.technicianOpenBoard':
       return technician.technicianOpenBoard;
     case 'technician.technicianOpenItem':
       return technician.technicianOpenItem;
     case 'technician.technicianOpenSummary':
       return technician.technicianOpenSummary;
-    case 'technician.technicianOpEvidence':
-      return technician.technicianOpEvidence;
     case 'technician.technicianOptional':
       return technician.technicianOptional;
-    case 'technician.technicianOpVehicle':
-      return technician.technicianOpVehicle;
     case 'technician.technicianOverallProgress':
       return technician.technicianOverallProgress(_s(args, 'done'), _s(args, 'total'));
     case 'technician.technicianPageOf':
@@ -15623,8 +15623,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianQueueClearFilters;
     case 'technician.technicianQueueCurrent':
       return technician.technicianQueueCurrent;
-    case 'technician.technicianQueued':
-      return technician.technicianQueued;
     case 'technician.technicianQueueEmpty':
       return technician.technicianQueueEmpty;
     case 'technician.technicianQueueFilterAllDates':
@@ -15663,6 +15661,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianQueueShowing(_s(args, 'label'));
     case 'technician.technicianQueueSummary':
       return technician.technicianQueueSummary(_s(args, 'toStart'), _s(args, 'inProgress'));
+    case 'technician.technicianQueued':
+      return technician.technicianQueued;
     case 'technician.technicianRampAllJobs':
       return technician.technicianRampAllJobs;
     case 'technician.technicianRampLater':
@@ -15715,8 +15715,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianRetryUpload;
     case 'technician.technicianReview':
       return technician.technicianReview;
-    case 'technician.technicians':
-      return technician.technicians;
     case 'technician.technicianSafetyCap':
       return technician.technicianSafetyCap;
     case 'technician.technicianSafetyCritical':
@@ -15837,34 +15835,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianShiftActive;
     case 'technician.technicianShiftToday':
       return technician.technicianShiftToday(_s(args, 'count'));
-    case 'technician.technicianSignature':
-      return technician.technicianSignature;
-    case 'technician.technicianSignatureCaptured':
-      return technician.technicianSignatureCaptured;
-    case 'technician.technicianSignatureFailed':
-      return technician.technicianSignatureFailed;
-    case 'technician.technicianSignatureHint':
-      return technician.technicianSignatureHint;
-    case 'technician.technicianSignatureReadOnly':
-      return technician.technicianSignatureReadOnly;
-    case 'technician.technicianSignatureRequired':
-      return technician.technicianSignatureRequired;
-    case 'technician.technicianSignatureRequiredHelper':
-      return technician.technicianSignatureRequiredHelper;
-    case 'technician.technicianSignatureSuccess':
-      return technician.technicianSignatureSuccess;
-    case 'technician.technicianSignatureTitle':
-      return technician.technicianSignatureTitle;
-    case 'technician.technicianSigned':
-      return technician.technicianSigned;
-    case 'technician.technicianSignedInAs':
-      return technician.technicianSignedInAs;
-    case 'technician.technicianSignerHelper':
-      return technician.technicianSignerHelper;
-    case 'technician.technicianSignerName':
-      return technician.technicianSignerName;
-    case 'technician.technicianSignerNameRequired':
-      return technician.technicianSignerNameRequired;
     case 'technician.technicianSignHere':
       return technician.technicianSignHere;
     case 'technician.technicianSignInAccessLine':
@@ -15895,14 +15865,42 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianSignOutBody;
     case 'technician.technicianSignToContinue':
       return technician.technicianSignToContinue;
+    case 'technician.technicianSignature':
+      return technician.technicianSignature;
+    case 'technician.technicianSignatureCaptured':
+      return technician.technicianSignatureCaptured;
+    case 'technician.technicianSignatureFailed':
+      return technician.technicianSignatureFailed;
+    case 'technician.technicianSignatureHint':
+      return technician.technicianSignatureHint;
+    case 'technician.technicianSignatureReadOnly':
+      return technician.technicianSignatureReadOnly;
+    case 'technician.technicianSignatureRequired':
+      return technician.technicianSignatureRequired;
+    case 'technician.technicianSignatureRequiredHelper':
+      return technician.technicianSignatureRequiredHelper;
+    case 'technician.technicianSignatureSuccess':
+      return technician.technicianSignatureSuccess;
+    case 'technician.technicianSignatureTitle':
+      return technician.technicianSignatureTitle;
+    case 'technician.technicianSigned':
+      return technician.technicianSigned;
+    case 'technician.technicianSignedInAs':
+      return technician.technicianSignedInAs;
+    case 'technician.technicianSignerHelper':
+      return technician.technicianSignerHelper;
+    case 'technician.technicianSignerName':
+      return technician.technicianSignerName;
+    case 'technician.technicianSignerNameRequired':
+      return technician.technicianSignerNameRequired;
     case 'technician.technicianSourceFiles':
       return technician.technicianSourceFiles;
     case 'technician.technicianStandardSpec':
       return technician.technicianStandardSpec;
-    case 'technician.technicianStartedAt':
-      return technician.technicianStartedAt;
     case 'technician.technicianStartHint':
       return technician.technicianStartHint;
+    case 'technician.technicianStartedAt':
+      return technician.technicianStartedAt;
     case 'technician.technicianStatusUnavailable':
       return technician.technicianStatusUnavailable;
     case 'technician.technicianStepComplete':
@@ -15977,14 +15975,14 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianSyncChangesOnPhone(_n(args, 'count'));
     case 'technician.technicianSyncConflictHint':
       return technician.technicianSyncConflictHint;
+    case 'technician.technicianSyncConflictTitle':
+      return technician.technicianSyncConflictTitle;
     case 'technician.technicianSyncConflicts':
       return technician.technicianSyncConflicts(_s(args, 'count'));
     case 'technician.technicianSyncConflictsCount':
       return technician.technicianSyncConflictsCount(_s(args, 'count'));
     case 'technician.technicianSyncConflictsLabel':
       return technician.technicianSyncConflictsLabel;
-    case 'technician.technicianSyncConflictTitle':
-      return technician.technicianSyncConflictTitle;
     case 'technician.technicianSyncConnectToSync':
       return technician.technicianSyncConnectToSync;
     case 'technician.technicianSyncFailedBody':
@@ -15993,10 +15991,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianSyncFailedOpen;
     case 'technician.technicianSyncFailedRetry':
       return technician.technicianSyncFailedRetry;
-    case 'technician.technicianSyncJobsCount':
-      return technician.technicianSyncJobsCount(_s(args, 'count'));
     case 'technician.technicianSyncJobSingle':
       return technician.technicianSyncJobSingle(_s(args, 'count'));
+    case 'technician.technicianSyncJobsCount':
+      return technician.technicianSyncJobsCount(_s(args, 'count'));
     case 'technician.technicianSyncLastError':
       return technician.technicianSyncLastError;
     case 'technician.technicianSyncNothing':
@@ -16125,6 +16123,8 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.technicianWelcomeBack;
     case 'technician.technicianYear':
       return technician.technicianYear;
+    case 'technician.technicians':
+      return technician.technicians;
     case 'technician.telemetryIngestionKey':
       return technician.telemetryIngestionKey;
     case 'technician.template':
@@ -16155,6 +16155,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.templateNameEn;
     case 'technician.templatePublished':
       return technician.templatePublished;
+    case 'technician.templateTotalCheckpoints':
+      return technician.templateTotalCheckpoints;
+    case 'technician.templateViewGrid':
+      return technician.templateViewGrid;
+    case 'technician.templateViewList':
+      return technician.templateViewList;
     case 'technician.templates':
       return technician.templates;
     case 'technician.templatesEmptyBody':
@@ -16167,12 +16173,6 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.templatesTab;
     case 'technician.templatesUpdatedOn':
       return technician.templatesUpdatedOn(_s(args, 'date'));
-    case 'technician.templateTotalCheckpoints':
-      return technician.templateTotalCheckpoints;
-    case 'technician.templateViewGrid':
-      return technician.templateViewGrid;
-    case 'technician.templateViewList':
-      return technician.templateViewList;
     case 'technician.temporaryPassword':
       return technician.temporaryPassword;
     case 'technician.termsAgreement':
@@ -16345,12 +16345,12 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.walkInJob;
     case 'technician.weightPreview':
       return technician.weightPreview;
+    case 'technician.weightTotal':
+      return technician.weightTotal;
     case 'technician.weightsInvalid':
       return technician.weightsInvalid;
     case 'technician.weightsValid':
       return technician.weightsValid;
-    case 'technician.weightTotal':
-      return technician.weightTotal;
     case 'technician.welcomeBack':
       return technician.welcomeBack;
     case 'technician.workshop':
@@ -16359,10 +16359,10 @@ String? technicianBridgeResolve(CommonLocalizations common, TechnicianLocalizati
       return technician.workshopAdminName;
     case 'technician.workshopAdminTitle':
       return technician.workshopAdminTitle;
-    case 'technician.workshops':
-      return technician.workshops;
     case 'technician.workshopStaffTitle':
       return technician.workshopStaffTitle;
+    case 'technician.workshops':
+      return technician.workshops;
     case 'technician.wsActivity':
       return technician.wsActivity;
     case 'technician.wsAdd':
@@ -16813,12 +16813,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.affectedTemplates;
     case 'technician.allCategories':
       return technician.allCategories;
-    case 'technician.allowedValues':
-      return technician.allowedValues;
     case 'technician.allowFreeText':
       return technician.allowFreeText;
     case 'technician.allowMultiple':
       return technician.allowMultiple;
+    case 'technician.allowedValues':
+      return technician.allowedValues;
     case 'technician.alreadyHaveAccount':
       return technician.alreadyHaveAccount;
     case 'technician.annotationDrawHint':
@@ -16827,6 +16827,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.annotationMarkupActive;
     case 'technician.annotationTools':
       return technician.annotationTools;
+    case 'technician.appTitle':
+      return technician.appTitle;
+    case 'technician.appTitleTechnician':
+      return technician.appTitleTechnician;
     case 'technician.applicability':
       return technician.applicability;
     case 'technician.approveAndGenerateReport':
@@ -16835,10 +16839,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.approveChange;
     case 'technician.approveTemplate':
       return technician.approveTemplate;
-    case 'technician.appTitle':
-      return technician.appTitle;
-    case 'technician.appTitleTechnician':
-      return technician.appTitleTechnician;
     case 'technician.arabic':
       return technician.arabic;
     case 'technician.arabicContent':
@@ -16847,6 +16847,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.assessmentRequired;
     case 'technician.assign':
       return technician.assign;
+    case 'technician.assignReasonOptional':
+      return technician.assignReasonOptional;
+    case 'technician.assignTechnicianSubtitle':
+      return technician.assignTechnicianSubtitle;
+    case 'technician.assignTechnicianTitle':
+      return technician.assignTechnicianTitle;
     case 'technician.assignedJobs':
       return technician.assignedJobs;
     case 'technician.assignmentAccept':
@@ -16857,12 +16863,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.assignmentDeclineReason;
     case 'technician.assignmentInvitation':
       return technician.assignmentInvitation;
-    case 'technician.assignReasonOptional':
-      return technician.assignReasonOptional;
-    case 'technician.assignTechnicianSubtitle':
-      return technician.assignTechnicianSubtitle;
-    case 'technician.assignTechnicianTitle':
-      return technician.assignTechnicianTitle;
     case 'technician.attachments':
       return technician.attachments;
     case 'technician.attentionRecommended':
@@ -17077,34 +17077,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.dashAlerts;
     case 'technician.dashAtlasLabel':
       return technician.dashAtlasLabel;
-    case 'technician.dashboardKpis':
-      return technician.dashboardKpis;
-    case 'technician.dashboardNextUp':
-      return technician.dashboardNextUp;
-    case 'technician.dashboardNoRecentJobs':
-      return technician.dashboardNoRecentJobs;
-    case 'technician.dashboardNoUpcoming':
-      return technician.dashboardNoUpcoming;
-    case 'technician.dashboardNoUpcomingBody':
-      return technician.dashboardNoUpcomingBody;
-    case 'technician.dashboardPipeline':
-      return technician.dashboardPipeline;
-    case 'technician.dashboardRecentJobs':
-      return technician.dashboardRecentJobs;
-    case 'technician.dashboardStatActive':
-      return technician.dashboardStatActive;
-    case 'technician.dashboardStatFinalizedToday':
-      return technician.dashboardStatFinalizedToday;
-    case 'technician.dashboardStatNewScheduled':
-      return technician.dashboardStatNewScheduled;
-    case 'technician.dashboardSubtitle':
-      return technician.dashboardSubtitle;
-    case 'technician.dashboardTab':
-      return technician.dashboardTab;
-    case 'technician.dashboardTitle':
-      return technician.dashboardTitle;
-    case 'technician.dashboardViewAll':
-      return technician.dashboardViewAll;
     case 'technician.dashChecklistHealth':
       return technician.dashChecklistHealth;
     case 'technician.dashEmpty':
@@ -17137,10 +17109,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.dashOpenVerb;
     case 'technician.dashPendingReviews':
       return technician.dashPendingReviews;
-    case 'technician.dashPublishedReports':
-      return technician.dashPublishedReports;
     case 'technician.dashPublishVerb':
       return technician.dashPublishVerb;
+    case 'technician.dashPublishedReports':
+      return technician.dashPublishedReports;
     case 'technician.dashQuickActions':
       return technician.dashQuickActions;
     case 'technician.dashRecentActivity':
@@ -17157,6 +17129,34 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.dashTotalWorkshops;
     case 'technician.dashViewAll':
       return technician.dashViewAll;
+    case 'technician.dashboardKpis':
+      return technician.dashboardKpis;
+    case 'technician.dashboardNextUp':
+      return technician.dashboardNextUp;
+    case 'technician.dashboardNoRecentJobs':
+      return technician.dashboardNoRecentJobs;
+    case 'technician.dashboardNoUpcoming':
+      return technician.dashboardNoUpcoming;
+    case 'technician.dashboardNoUpcomingBody':
+      return technician.dashboardNoUpcomingBody;
+    case 'technician.dashboardPipeline':
+      return technician.dashboardPipeline;
+    case 'technician.dashboardRecentJobs':
+      return technician.dashboardRecentJobs;
+    case 'technician.dashboardStatActive':
+      return technician.dashboardStatActive;
+    case 'technician.dashboardStatFinalizedToday':
+      return technician.dashboardStatFinalizedToday;
+    case 'technician.dashboardStatNewScheduled':
+      return technician.dashboardStatNewScheduled;
+    case 'technician.dashboardSubtitle':
+      return technician.dashboardSubtitle;
+    case 'technician.dashboardTab':
+      return technician.dashboardTab;
+    case 'technician.dashboardTitle':
+      return technician.dashboardTitle;
+    case 'technician.dashboardViewAll':
+      return technician.dashboardViewAll;
     case 'technician.dataCatalogues':
       return technician.dataCatalogues;
     case 'technician.deactivate':
@@ -17303,20 +17303,20 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.filterActive;
     case 'technician.filterAll':
       return technician.filterAll;
+    case 'technician.finalReviewStep':
+      return technician.finalReviewStep;
     case 'technician.finalize':
       return technician.finalize;
     case 'technician.finalizeConfirm':
       return technician.finalizeConfirm;
+    case 'technician.finalizeIrreversible':
+      return technician.finalizeIrreversible;
     case 'technician.finalized':
       return technician.finalized;
     case 'technician.finalizedReadOnly':
       return technician.finalizedReadOnly;
     case 'technician.finalizedSuccessfully':
       return technician.finalizedSuccessfully;
-    case 'technician.finalizeIrreversible':
-      return technician.finalizeIrreversible;
-    case 'technician.finalReviewStep':
-      return technician.finalReviewStep;
     case 'technician.findings':
       return technician.findings;
     case 'technician.fluidSpecifications':
@@ -17407,12 +17407,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.itemPublished;
     case 'technician.itemRetired':
       return technician.itemRetired;
-    case 'technician.items':
-      return technician.items;
-    case 'technician.itemSaved':
-      return technician.itemSaved;
     case 'technician.itemSaveDraft':
       return technician.itemSaveDraft;
+    case 'technician.itemSaved':
+      return technician.itemSaved;
+    case 'technician.items':
+      return technician.items;
     case 'technician.itemsSelected':
       return technician.itemsSelected;
     case 'technician.itemsTab':
@@ -17441,6 +17441,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobDetails;
     case 'technician.jobReferenceLabel':
       return technician.jobReferenceLabel;
+    case 'technician.jobSearch':
+      return technician.jobSearch;
     case 'technician.jobsAcknowledge':
       return technician.jobsAcknowledge;
     case 'technician.jobsActivatedAt':
@@ -17451,16 +17453,16 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsAlreadyCancelled;
     case 'technician.jobsApprove':
       return technician.jobsApprove;
-    case 'technician.jobsApproved':
-      return technician.jobsApproved;
     case 'technician.jobsApproveReasonOptional':
       return technician.jobsApproveReasonOptional;
-    case 'technician.jobsApproverIsTechnician':
-      return technician.jobsApproverIsTechnician;
     case 'technician.jobsApproveSubtitle':
       return technician.jobsApproveSubtitle;
     case 'technician.jobsApproveTitle':
       return technician.jobsApproveTitle;
+    case 'technician.jobsApproved':
+      return technician.jobsApproved;
+    case 'technician.jobsApproverIsTechnician':
+      return technician.jobsApproverIsTechnician;
     case 'technician.jobsArchiveBanner':
       return technician.jobsArchiveBanner;
     case 'technician.jobsArchiveEmpty':
@@ -17469,18 +17471,18 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsArchiveOpen;
     case 'technician.jobsArchiveTitle':
       return technician.jobsArchiveTitle;
-    case 'technician.jobsAssignedTechnician':
-      return technician.jobsAssignedTechnician;
     case 'technician.jobsAssignLater':
       return technician.jobsAssignLater;
+    case 'technician.jobsAssignTechnician':
+      return technician.jobsAssignTechnician;
+    case 'technician.jobsAssignedTechnician':
+      return technician.jobsAssignedTechnician;
     case 'technician.jobsAssignmentReason':
       return technician.jobsAssignmentReason;
     case 'technician.jobsAssignmentsEmpty':
       return technician.jobsAssignmentsEmpty;
     case 'technician.jobsAssignmentsTitle':
       return technician.jobsAssignmentsTitle;
-    case 'technician.jobsAssignTechnician':
-      return technician.jobsAssignTechnician;
     case 'technician.jobsBoardTab':
       return technician.jobsBoardTab;
     case 'technician.jobsCancelReason':
@@ -17531,14 +17533,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsCountRejected;
     case 'technician.jobsCountScheduled':
       return technician.jobsCountScheduled;
-    case 'technician.jobsCountsTitle':
-      return technician.jobsCountsTitle;
     case 'technician.jobsCountTotal':
       return technician.jobsCountTotal;
+    case 'technician.jobsCountsTitle':
+      return technician.jobsCountsTitle;
     case 'technician.jobsCreateCta':
       return technician.jobsCreateCta;
-    case 'technician.jobsCreated':
-      return technician.jobsCreated;
     case 'technician.jobsCreateStepCustomer':
       return technician.jobsCreateStepCustomer;
     case 'technician.jobsCreateStepTechnician':
@@ -17549,6 +17549,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsCreateStepVehicle;
     case 'technician.jobsCreateTitle':
       return technician.jobsCreateTitle;
+    case 'technician.jobsCreated':
+      return technician.jobsCreated;
     case 'technician.jobsCustomer':
       return technician.jobsCustomer;
     case 'technician.jobsDetailTitle':
@@ -17563,22 +17565,20 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsDocumentLanguage;
     case 'technician.jobsDocumentRetried':
       return technician.jobsDocumentRetried;
-    case 'technician.jobsDocumentsEmpty':
-      return technician.jobsDocumentsEmpty;
     case 'technician.jobsDocumentSize':
       return technician.jobsDocumentSize;
+    case 'technician.jobsDocumentStatus':
+      return technician.jobsDocumentStatus;
+    case 'technician.jobsDocumentType':
+      return technician.jobsDocumentType;
+    case 'technician.jobsDocumentsEmpty':
+      return technician.jobsDocumentsEmpty;
     case 'technician.jobsDocumentsNotReady':
       return technician.jobsDocumentsNotReady;
     case 'technician.jobsDocumentsReady':
       return technician.jobsDocumentsReady;
-    case 'technician.jobsDocumentStatus':
-      return technician.jobsDocumentStatus;
     case 'technician.jobsDocumentsTitle':
       return technician.jobsDocumentsTitle;
-    case 'technician.jobsDocumentType':
-      return technician.jobsDocumentType;
-    case 'technician.jobSearch':
-      return technician.jobSearch;
     case 'technician.jobsEmpty':
       return technician.jobsEmpty;
     case 'technician.jobsEmptyFirstUseBody':
@@ -17655,6 +17655,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsNoJobsInView;
     case 'technician.jobsNoSelection':
       return technician.jobsNoSelection;
+    case 'technician.jobsNoVersion':
+      return technician.jobsNoVersion;
     case 'technician.jobsNotAssignable':
       return technician.jobsNotAssignable;
     case 'technician.jobsNotCancellable':
@@ -17669,10 +17671,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsNotificationPayload;
     case 'technician.jobsNotificationsEmpty':
       return technician.jobsNotificationsEmpty;
-    case 'technician.jobsNotificationsMarkedRead':
-      return technician.jobsNotificationsMarkedRead;
     case 'technician.jobsNotificationsMarkRead':
       return technician.jobsNotificationsMarkRead;
+    case 'technician.jobsNotificationsMarkedRead':
+      return technician.jobsNotificationsMarkedRead;
     case 'technician.jobsNotificationsRead':
       return technician.jobsNotificationsRead;
     case 'technician.jobsNotificationsTab':
@@ -17683,8 +17685,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsNotificationsUnread;
     case 'technician.jobsNotificationsUnreadOnly':
       return technician.jobsNotificationsUnreadOnly;
-    case 'technician.jobsNoVersion':
-      return technician.jobsNoVersion;
     case 'technician.jobsOpenJob':
       return technician.jobsOpenJob;
     case 'technician.jobsOpenJobBoard':
@@ -17699,26 +17699,26 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsPagePrev;
     case 'technician.jobsPickDateTime':
       return technician.jobsPickDateTime;
-    case 'technician.jobsPublicationBlocked':
-      return technician.jobsPublicationBlocked;
-    case 'technician.jobsPublicationBlockedBody':
-      return technician.jobsPublicationBlockedBody;
-    case 'technician.jobsPublicationStatus':
-      return technician.jobsPublicationStatus;
     case 'technician.jobsPublicLinkTitle':
       return technician.jobsPublicLinkTitle;
     case 'technician.jobsPublicToken':
       return technician.jobsPublicToken;
     case 'technician.jobsPublicUrl':
       return technician.jobsPublicUrl;
+    case 'technician.jobsPublicationBlocked':
+      return technician.jobsPublicationBlocked;
+    case 'technician.jobsPublicationBlockedBody':
+      return technician.jobsPublicationBlockedBody;
+    case 'technician.jobsPublicationStatus':
+      return technician.jobsPublicationStatus;
     case 'technician.jobsPublishChecklist':
       return technician.jobsPublishChecklist;
-    case 'technician.jobsPublished':
-      return technician.jobsPublished;
     case 'technician.jobsPublishFailed':
       return technician.jobsPublishFailed;
     case 'technician.jobsPublishNow':
       return technician.jobsPublishNow;
+    case 'technician.jobsPublished':
+      return technician.jobsPublished;
     case 'technician.jobsQrTitle':
       return technician.jobsQrTitle;
     case 'technician.jobsQrUnavailable':
@@ -17733,12 +17733,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsReference;
     case 'technician.jobsReject':
       return technician.jobsReject;
-    case 'technician.jobsRejected':
-      return technician.jobsRejected;
     case 'technician.jobsRejectHint':
       return technician.jobsRejectHint;
     case 'technician.jobsRejectReason':
       return technician.jobsRejectReason;
+    case 'technician.jobsRejected':
+      return technician.jobsRejected;
     case 'technician.jobsRetryDocument':
       return technician.jobsRetryDocument;
     case 'technician.jobsReviewStatus':
@@ -17749,10 +17749,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsRevocationReason;
     case 'technician.jobsRevoke':
       return technician.jobsRevoke;
-    case 'technician.jobsRevokedAt':
-      return technician.jobsRevokedAt;
     case 'technician.jobsRevokeReason':
       return technician.jobsRevokeReason;
+    case 'technician.jobsRevokedAt':
+      return technician.jobsRevokedAt;
     case 'technician.jobsRotateToken':
       return technician.jobsRotateToken;
     case 'technician.jobsSafetyCapApplied':
@@ -17765,14 +17765,14 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsSafetyCapReason;
     case 'technician.jobsSafetyCritical':
       return technician.jobsSafetyCritical;
-    case 'technician.jobsScheduled':
-      return technician.jobsScheduled;
     case 'technician.jobsScheduleLater':
       return technician.jobsScheduleLater;
     case 'technician.jobsScheduleLaterBody':
       return technician.jobsScheduleLaterBody;
     case 'technician.jobsScheduleRequired':
       return technician.jobsScheduleRequired;
+    case 'technician.jobsScheduled':
+      return technician.jobsScheduled;
     case 'technician.jobsScore':
       return technician.jobsScore;
     case 'technician.jobsScorePreview':
@@ -17847,10 +17847,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.jobsWhenTitle;
     case 'technician.jobsWorkshopTotals':
       return technician.jobsWorkshopTotals;
-    case 'technician.keyboardHelp':
-      return technician.keyboardHelp;
     case 'technician.keyFindings':
       return technician.keyFindings;
+    case 'technician.keyboardHelp':
+      return technician.keyboardHelp;
     case 'technician.labelAr':
       return technician.labelAr;
     case 'technician.labelEn':
@@ -17923,14 +17923,14 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.members;
     case 'technician.minNotes':
       return technician.minNotes;
-    case 'technician.minor':
-      return technician.minor;
     case 'technician.minPhotos':
       return technician.minPhotos;
     case 'technician.minValue':
       return technician.minValue;
     case 'technician.minVideos':
       return technician.minVideos;
+    case 'technician.minor':
+      return technician.minor;
     case 'technician.missingItems':
       return technician.missingItems;
     case 'technician.missingTranslations':
@@ -17993,6 +17993,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.noPendingSync;
     case 'technician.noResults':
       return technician.noResults;
+    case 'technician.noTechnicians':
+      return technician.noTechnicians;
     case 'technician.normalizedWeight':
       return technician.normalizedWeight;
     case 'technician.notApplicable':
@@ -18005,14 +18007,14 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.notChecked;
     case 'technician.notCheckedReasons':
       return technician.notCheckedReasons;
+    case 'technician.notPublished':
+      return technician.notPublished;
+    case 'technician.notStarted':
+      return technician.notStarted;
     case 'technician.note':
       return technician.note;
-    case 'technician.noTechnicians':
-      return technician.noTechnicians;
     case 'technician.noteRequirement':
       return technician.noteRequirement;
-    case 'technician.notification.assignment':
-      return technician.notificationAssignment;
     case 'technician.notification.JOB_ASSIGNED':
       return technician.notificationJOBASSIGNED;
     case 'technician.notification.JOB_CANCELLED':
@@ -18029,16 +18031,14 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.notificationJOBREOPENED;
     case 'technician.notification.JOB_UNASSIGNED':
       return technician.notificationJOBUNASSIGNED;
+    case 'technician.notification.assignment':
+      return technician.notificationAssignment;
     case 'technician.notification.reminder':
       return technician.notificationReminder;
     case 'technician.notification.review':
       return technician.notificationReview;
     case 'technician.notification.system':
       return technician.notificationSystem;
-    case 'technician.notPublished':
-      return technician.notPublished;
-    case 'technician.notStarted':
-      return technician.notStarted;
     case 'technician.occurredAt':
       return technician.occurredAt;
     case 'technician.odometer':
@@ -18055,10 +18055,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.optHelper;
     case 'technician.optInlineHint':
       return technician.optInlineHint;
-    case 'technician.optionSet':
-      return technician.optionSet;
-    case 'technician.optionSetsTab':
-      return technician.optionSetsTab;
     case 'technician.optSearchSets':
       return technician.optSearchSets;
     case 'technician.optSearchValues':
@@ -18067,6 +18063,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.optUsedBy;
     case 'technician.optValues':
       return technician.optValues;
+    case 'technician.optionSet':
+      return technician.optionSet;
+    case 'technician.optionSetsTab':
+      return technician.optionSetsTab;
     case 'technician.passwordLabel':
       return technician.passwordLabel;
     case 'technician.passwordMismatch':
@@ -18157,16 +18157,16 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.publicLink;
     case 'technician.publish':
       return technician.publish;
-    case 'technician.published':
-      return technician.published;
     case 'technician.publishItem':
       return technician.publishItem;
     case 'technician.publishTemplate':
       return technician.publishTemplate;
-    case 'technician.queueApproved':
-      return technician.queueApproved;
+    case 'technician.published':
+      return technician.published;
     case 'technician.queueApproveSelected':
       return technician.queueApproveSelected;
+    case 'technician.queueApproved':
+      return technician.queueApproved;
     case 'technician.queueCurrentSynced':
       return technician.queueCurrentSynced;
     case 'technician.queueDefaultText':
@@ -18221,10 +18221,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.registerAndProvision;
     case 'technician.registerWorkshop':
       return technician.registerWorkshop;
-    case 'technician.rejected':
-      return technician.rejected;
     case 'technician.rejectTemplate':
       return technician.rejectTemplate;
+    case 'technician.rejected':
+      return technician.rejected;
     case 'technician.releaseApprove':
       return technician.releaseApprove;
     case 'technician.releaseDeprecate':
@@ -18265,12 +18265,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.reportReady;
     case 'technician.reportStatus':
       return technician.reportStatus;
-    case 'technician.reportsTitle':
-      return technician.reportsTitle;
     case 'technician.reportUnavailable':
       return technician.reportUnavailable;
     case 'technician.reportVersionLabel':
       return technician.reportVersionLabel;
+    case 'technician.reportsTitle':
+      return technician.reportsTitle;
     case 'technician.required':
       return technician.kRequired;
     case 'technician.requiredEvidenceType':
@@ -18291,10 +18291,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.retireCategory;
     case 'technician.retireConfirm':
       return technician.retireConfirm;
-    case 'technician.retired':
-      return technician.retired;
     case 'technician.retireItem':
       return technician.retireItem;
+    case 'technician.retired':
+      return technician.retired;
     case 'technician.retry':
       return technician.retry;
     case 'technician.retryAction':
@@ -18329,16 +18329,16 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.save;
     case 'technician.saveAnswer':
       return technician.saveAnswer;
-    case 'technician.savedOnPhone':
-      return technician.savedOnPhone;
     case 'technician.saveDraft':
       return technician.saveDraft;
-    case 'technician.scheduledAt':
-      return technician.scheduledAt;
+    case 'technician.savedOnPhone':
+      return technician.savedOnPhone;
     case 'technician.scheduleJobSubtitle':
       return technician.scheduleJobSubtitle;
     case 'technician.scheduleJobTitle':
       return technician.scheduleJobTitle;
+    case 'technician.scheduledAt':
+      return technician.scheduledAt;
     case 'technician.scope':
       return technician.scope;
     case 'technician.scoreBands':
@@ -18357,10 +18357,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.seedFailed;
     case 'technician.select':
       return technician.select;
-    case 'technician.selectedItems':
-      return technician.selectedItems;
     case 'technician.selectTemplate':
       return technician.selectTemplate;
+    case 'technician.selectedItems':
+      return technician.selectedItems;
     case 'technician.sendReport':
       return technician.sendReport;
     case 'technician.sendReportTitle':
@@ -18395,20 +18395,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.signInBrandLine;
     case 'technician.signInButton':
       return technician.signInButton;
-    case 'technician.signinCheckFields':
-      return technician.signinCheckFields;
-    case 'technician.signinEmailHint':
-      return technician.signinEmailHint;
     case 'technician.signInExampleChecklist':
       return technician.signInExampleChecklist;
     case 'technician.signInExampleLabel':
       return technician.signInExampleLabel;
-    case 'technician.signingIn':
-      return technician.signingIn;
     case 'technician.signInHelp':
       return technician.signInHelp;
-    case 'technician.signinPasswordHint':
-      return technician.signinPasswordHint;
     case 'technician.signInPortalLabel':
       return technician.signInPortalLabel;
     case 'technician.signInSubtitle':
@@ -18423,6 +18415,14 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.signUpButton;
     case 'technician.signUpSubtitle':
       return technician.signUpSubtitle;
+    case 'technician.signinCheckFields':
+      return technician.signinCheckFields;
+    case 'technician.signinEmailHint':
+      return technician.signinEmailHint;
+    case 'technician.signinPasswordHint':
+      return technician.signinPasswordHint;
+    case 'technician.signingIn':
+      return technician.signingIn;
     case 'technician.slug':
       return technician.slug;
     case 'technician.snapshotHash':
@@ -18657,6 +18657,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianComplete;
     case 'technician.technicianCompleteBlocked':
       return technician.technicianCompleteBlocked;
+    case 'technician.technicianCompleteInspection':
+      return technician.technicianCompleteInspection;
     case 'technician.technicianCompletedBody':
       return technician.technicianCompletedBody;
     case 'technician.technicianCompletedErrorBody':
@@ -18665,8 +18667,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianCompletedPendingReview;
     case 'technician.technicianCompletedTitle':
       return technician.technicianCompletedTitle;
-    case 'technician.technicianCompleteInspection':
-      return technician.technicianCompleteInspection;
     case 'technician.technicianConfirmExteriorMarkup':
       return technician.technicianConfirmExteriorMarkup;
     case 'technician.technicianConfirmSignature':
@@ -18713,8 +18713,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianConflictResolvedServer;
     case 'technician.technicianConflictRevalidate':
       return technician.technicianConflictRevalidate;
-    case 'technician.technicianConflicts':
-      return technician.technicianConflicts;
     case 'technician.technicianConflictServer':
       return technician.technicianConflictServer;
     case 'technician.technicianConflictServerNote':
@@ -18735,6 +18733,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianConflictWorkshopNote;
     case 'technician.technicianConflictYours':
       return technician.technicianConflictYours;
+    case 'technician.technicianConflicts':
+      return technician.technicianConflicts;
     case 'technician.technicianConsentDecision':
       return technician.technicianConsentDecision;
     case 'technician.technicianConsentHint':
@@ -18951,22 +18951,22 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianItemOfflineSaved;
     case 'technician.technicianItemPassCriteria':
       return technician.technicianItemPassCriteria;
-    case 'technician.technicianItems':
-      return technician.technicianItems;
+    case 'technician.technicianItemSaveNext':
+      return technician.technicianItemSaveNext;
     case 'technician.technicianItemSaved':
       return technician.technicianItemSaved;
     case 'technician.technicianItemSavedInline':
       return technician.technicianItemSavedInline;
-    case 'technician.technicianItemSaveNext':
-      return technician.technicianItemSaveNext;
-    case 'technician.technicianItemsChecked':
-      return technician.technicianItemsChecked;
     case 'technician.technicianItemScore':
       return technician.technicianItemScore;
     case 'technician.technicianItemSkip':
       return technician.technicianItemSkip;
     case 'technician.technicianItemUseSuggestion':
       return technician.technicianItemUseSuggestion;
+    case 'technician.technicianItems':
+      return technician.technicianItems;
+    case 'technician.technicianItemsChecked':
+      return technician.technicianItemsChecked;
     case 'technician.technicianJobAccept':
       return technician.technicianJobAccept;
     case 'technician.technicianJobAddPhoto':
@@ -19023,14 +19023,14 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianJobSearchHint;
     case 'technician.technicianJobSections':
       return technician.technicianJobSections;
-    case 'technician.technicianJobsTitle':
-      return technician.technicianJobsTitle;
     case 'technician.technicianJobSummary':
       return technician.technicianJobSummary;
     case 'technician.technicianJobView':
       return technician.technicianJobView;
     case 'technician.technicianJobViewSummary':
       return technician.technicianJobViewSummary;
+    case 'technician.technicianJobsTitle':
+      return technician.technicianJobsTitle;
     case 'technician.technicianLanguage':
       return technician.technicianLanguage;
     case 'technician.technicianLanguagePrompt':
@@ -19125,10 +19125,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianNoSearchResults;
     case 'technician.technicianNoSignature':
       return technician.technicianNoSignature;
-    case 'technician.technicianNotes':
-      return technician.technicianNotes;
     case 'technician.technicianNotProvided':
       return technician.technicianNotProvided;
+    case 'technician.technicianNotes':
+      return technician.technicianNotes;
     case 'technician.technicianOdometer':
       return technician.technicianOdometer;
     case 'technician.technicianOfflineQueued':
@@ -19143,18 +19143,18 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianOpConsent;
     case 'technician.technicianOpCustomer':
       return technician.technicianOpCustomer;
+    case 'technician.technicianOpEvidence':
+      return technician.technicianOpEvidence;
+    case 'technician.technicianOpVehicle':
+      return technician.technicianOpVehicle;
     case 'technician.technicianOpenBoard':
       return technician.technicianOpenBoard;
     case 'technician.technicianOpenItem':
       return technician.technicianOpenItem;
     case 'technician.technicianOpenSummary':
       return technician.technicianOpenSummary;
-    case 'technician.technicianOpEvidence':
-      return technician.technicianOpEvidence;
     case 'technician.technicianOptional':
       return technician.technicianOptional;
-    case 'technician.technicianOpVehicle':
-      return technician.technicianOpVehicle;
     case 'technician.technicianPasswordHelp':
       return technician.technicianPasswordHelp;
     case 'technician.technicianPasswordHint':
@@ -19213,8 +19213,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianQueueClearFilters;
     case 'technician.technicianQueueCurrent':
       return technician.technicianQueueCurrent;
-    case 'technician.technicianQueued':
-      return technician.technicianQueued;
     case 'technician.technicianQueueEmpty':
       return technician.technicianQueueEmpty;
     case 'technician.technicianQueueFilterAllDates':
@@ -19237,6 +19235,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianQueueSectionUnfinished;
     case 'technician.technicianQueueSectionUpcoming':
       return technician.technicianQueueSectionUpcoming;
+    case 'technician.technicianQueued':
+      return technician.technicianQueued;
     case 'technician.technicianRampAllJobs':
       return technician.technicianRampAllJobs;
     case 'technician.technicianRampLater':
@@ -19283,8 +19283,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianRetryUpload;
     case 'technician.technicianReview':
       return technician.technicianReview;
-    case 'technician.technicians':
-      return technician.technicians;
     case 'technician.technicianSafetyCap':
       return technician.technicianSafetyCap;
     case 'technician.technicianSafetyCritical':
@@ -19385,34 +19383,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianSeverity;
     case 'technician.technicianShiftActive':
       return technician.technicianShiftActive;
-    case 'technician.technicianSignature':
-      return technician.technicianSignature;
-    case 'technician.technicianSignatureCaptured':
-      return technician.technicianSignatureCaptured;
-    case 'technician.technicianSignatureFailed':
-      return technician.technicianSignatureFailed;
-    case 'technician.technicianSignatureHint':
-      return technician.technicianSignatureHint;
-    case 'technician.technicianSignatureReadOnly':
-      return technician.technicianSignatureReadOnly;
-    case 'technician.technicianSignatureRequired':
-      return technician.technicianSignatureRequired;
-    case 'technician.technicianSignatureRequiredHelper':
-      return technician.technicianSignatureRequiredHelper;
-    case 'technician.technicianSignatureSuccess':
-      return technician.technicianSignatureSuccess;
-    case 'technician.technicianSignatureTitle':
-      return technician.technicianSignatureTitle;
-    case 'technician.technicianSigned':
-      return technician.technicianSigned;
-    case 'technician.technicianSignedInAs':
-      return technician.technicianSignedInAs;
-    case 'technician.technicianSignerHelper':
-      return technician.technicianSignerHelper;
-    case 'technician.technicianSignerName':
-      return technician.technicianSignerName;
-    case 'technician.technicianSignerNameRequired':
-      return technician.technicianSignerNameRequired;
     case 'technician.technicianSignHere':
       return technician.technicianSignHere;
     case 'technician.technicianSignInAccessLine':
@@ -19443,14 +19413,42 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianSignOutBody;
     case 'technician.technicianSignToContinue':
       return technician.technicianSignToContinue;
+    case 'technician.technicianSignature':
+      return technician.technicianSignature;
+    case 'technician.technicianSignatureCaptured':
+      return technician.technicianSignatureCaptured;
+    case 'technician.technicianSignatureFailed':
+      return technician.technicianSignatureFailed;
+    case 'technician.technicianSignatureHint':
+      return technician.technicianSignatureHint;
+    case 'technician.technicianSignatureReadOnly':
+      return technician.technicianSignatureReadOnly;
+    case 'technician.technicianSignatureRequired':
+      return technician.technicianSignatureRequired;
+    case 'technician.technicianSignatureRequiredHelper':
+      return technician.technicianSignatureRequiredHelper;
+    case 'technician.technicianSignatureSuccess':
+      return technician.technicianSignatureSuccess;
+    case 'technician.technicianSignatureTitle':
+      return technician.technicianSignatureTitle;
+    case 'technician.technicianSigned':
+      return technician.technicianSigned;
+    case 'technician.technicianSignedInAs':
+      return technician.technicianSignedInAs;
+    case 'technician.technicianSignerHelper':
+      return technician.technicianSignerHelper;
+    case 'technician.technicianSignerName':
+      return technician.technicianSignerName;
+    case 'technician.technicianSignerNameRequired':
+      return technician.technicianSignerNameRequired;
     case 'technician.technicianSourceFiles':
       return technician.technicianSourceFiles;
     case 'technician.technicianStandardSpec':
       return technician.technicianStandardSpec;
-    case 'technician.technicianStartedAt':
-      return technician.technicianStartedAt;
     case 'technician.technicianStartHint':
       return technician.technicianStartHint;
+    case 'technician.technicianStartedAt':
+      return technician.technicianStartedAt;
     case 'technician.technicianStatusUnavailable':
       return technician.technicianStatusUnavailable;
     case 'technician.technicianStepComplete':
@@ -19505,10 +19503,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianSyncAppliedOne;
     case 'technician.technicianSyncConflictHint':
       return technician.technicianSyncConflictHint;
-    case 'technician.technicianSyncConflictsLabel':
-      return technician.technicianSyncConflictsLabel;
     case 'technician.technicianSyncConflictTitle':
       return technician.technicianSyncConflictTitle;
+    case 'technician.technicianSyncConflictsLabel':
+      return technician.technicianSyncConflictsLabel;
     case 'technician.technicianSyncConnectToSync':
       return technician.technicianSyncConnectToSync;
     case 'technician.technicianSyncFailedBody':
@@ -19639,6 +19637,8 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.technicianWelcomeBack;
     case 'technician.technicianYear':
       return technician.technicianYear;
+    case 'technician.technicians':
+      return technician.technicians;
     case 'technician.telemetryIngestionKey':
       return technician.telemetryIngestionKey;
     case 'technician.template':
@@ -19667,6 +19667,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.templateNameEn;
     case 'technician.templatePublished':
       return technician.templatePublished;
+    case 'technician.templateTotalCheckpoints':
+      return technician.templateTotalCheckpoints;
+    case 'technician.templateViewGrid':
+      return technician.templateViewGrid;
+    case 'technician.templateViewList':
+      return technician.templateViewList;
     case 'technician.templates':
       return technician.templates;
     case 'technician.templatesEmptyBody':
@@ -19677,12 +19683,6 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.templatesSubtitle;
     case 'technician.templatesTab':
       return technician.templatesTab;
-    case 'technician.templateTotalCheckpoints':
-      return technician.templateTotalCheckpoints;
-    case 'technician.templateViewGrid':
-      return technician.templateViewGrid;
-    case 'technician.templateViewList':
-      return technician.templateViewList;
     case 'technician.temporaryPassword':
       return technician.temporaryPassword;
     case 'technician.termsAgreement':
@@ -19843,12 +19843,12 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.walkInJob;
     case 'technician.weightPreview':
       return technician.weightPreview;
+    case 'technician.weightTotal':
+      return technician.weightTotal;
     case 'technician.weightsInvalid':
       return technician.weightsInvalid;
     case 'technician.weightsValid':
       return technician.weightsValid;
-    case 'technician.weightTotal':
-      return technician.weightTotal;
     case 'technician.welcomeBack':
       return technician.welcomeBack;
     case 'technician.workshop':
@@ -19857,10 +19857,10 @@ String? technicianBridgeResolveNoArgs(CommonLocalizations common, TechnicianLoca
       return technician.workshopAdminName;
     case 'technician.workshopAdminTitle':
       return technician.workshopAdminTitle;
-    case 'technician.workshops':
-      return technician.workshops;
     case 'technician.workshopStaffTitle':
       return technician.workshopStaffTitle;
+    case 'technician.workshops':
+      return technician.workshops;
     case 'technician.wsActivity':
       return technician.wsActivity;
     case 'technician.wsAdd':

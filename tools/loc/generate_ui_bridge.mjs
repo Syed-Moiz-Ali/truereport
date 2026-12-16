@@ -137,8 +137,11 @@ for (const ns of Object.keys(NAMESPACES)) {
     if (!seen.has(arbKey)) errors.push(`${ns}: generated ${arbKey} has no key-map entry`);
   }
 }
-cases.sort((a, b) => a.qualified.localeCompare(b.qualified));
-noArgCases.sort((a, b) => a.qualified.localeCompare(b.qualified));
+// Code-unit ordering only: localeCompare is ICU-version-dependent and made
+// CI (Node 20) regenerate a differently ordered bridge than local (Node 24).
+const byQualified = (a, b) => (a.qualified < b.qualified ? -1 : a.qualified > b.qualified ? 1 : 0);
+cases.sort(byQualified);
+noArgCases.sort(byQualified);
 
 // Per-app sections: common + the app's own namespace. The platform lists
 // are exactly the L2-01 output (common + platform_admin, same order).

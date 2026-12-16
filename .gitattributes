@@ -1,0 +1,10 @@
+# Generated localization sources must stay LF on every platform: CI (Windows
+# runners, autocrlf=true by default) regenerates them and diffs against the
+# committed bytes — CRLF checkout would make --check/gen-l10n steps fail.
+client/packages/l10n/arb/**/*.arb text eol=lf
+client/packages/l10n/arb/*.json text eol=lf
+client/packages/l10n/lib/src/generated/*.dart text eol=lf
+client/packages/l10n/l10n.yaml text eol=lf
+tools/loc/*.mjs text eol=lf
+docs/qa/loc-simplification/keys-frozen.json text eol=lf
+docs/qa/loc-simplification/L1-CONVERSION-REPORT.md text eol=lf
