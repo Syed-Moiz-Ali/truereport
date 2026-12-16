@@ -94,39 +94,6 @@ Session platformSessionWithSubRole(String roleClaim) => Session(
   memberships: const <Membership>[],
 );
 
-final UiMessageManifest fixtureUiManifest = UiMessageManifest.fromJson(
-  const <String, dynamic>{
-    'defaultLanguage': 'en',
-    'namespaceVersions': <String, int>{'platform_admin': 1, 'common': 1},
-    'languages': <Map<String, dynamic>>[
-      <String, dynamic>{
-        'code': 'en',
-        'name': 'English',
-        'nativeName': 'English',
-        'direction': 'LTR',
-      },
-      <String, dynamic>{
-        'code': 'ar',
-        'name': 'Arabic',
-        'nativeName': 'العربية',
-        'direction': 'RTL',
-      },
-      <String, dynamic>{
-        'code': 'es',
-        'name': 'Spanish',
-        'nativeName': 'Español',
-        'direction': 'LTR',
-      },
-      <String, dynamic>{
-        'code': 'fr',
-        'name': 'French',
-        'nativeName': 'Français',
-        'direction': 'LTR',
-      },
-    ],
-  },
-);
-
 /// Deterministic served zone catalog for widget/shots tests (M0-05).
 const List<String> fixtureTimezones = <String>[
   'Asia/Dubai',
@@ -423,9 +390,6 @@ List<Override> platformBaseOverrides({
       final api = ref.read(platformConfigApiProvider);
       return (String code) async => api.setMeLanguage(code);
     }),
-    platformUiReadyProvider.overrideWithValue(true),
-    platformUiManifestProvider.overrideWithValue(fixtureUiManifest),
-    platformUiDefaultLanguageProvider.overrideWithValue('en'),
     statusesProvider.overrideWith((ref, domain) async {
       switch (domain) {
         case 'workshop':
@@ -827,28 +791,6 @@ final List<PlatformLanguage> fixturePlatformLanguages = <PlatformLanguage>[
   }),
 ];
 
-final List<LanguageCatalogEntry> fixtureLanguageCatalog =
-    <LanguageCatalogEntry>[
-      LanguageCatalogEntry.fromJson(const <String, dynamic>{
-        'code': 'es',
-        'name': 'Spanish',
-        'nativeName': 'Español',
-        'direction': 'LTR',
-      }),
-      LanguageCatalogEntry.fromJson(const <String, dynamic>{
-        'code': 'fr',
-        'name': 'French',
-        'nativeName': 'Français',
-        'direction': 'LTR',
-      }),
-    ];
-
-final TranslationCoverage fixtureTranslationCoverage =
-    TranslationCoverage.fromJson(const <String, dynamic>{
-      'languages': <Map<String, dynamic>>[],
-      'namespaces': <Map<String, dynamic>>[],
-    });
-
 final List<ReportDocumentType> fixtureDocumentTypes = <ReportDocumentType>[
   ReportDocumentType.fromJson(const <String, dynamic>{
     'id': 'doc-1',
@@ -964,32 +906,6 @@ final List<TranslationReviewItem> fixtureTranslationReviewItems =
         'safetyCritical': false,
         'reviewNote': 'Source changed after translation',
       }),
-      TranslationReviewItem.fromJson(const <String, dynamic>{
-        'entityType': 'UI_MESSAGE',
-        'entityId': 'nav.workshops',
-        'field': 'value',
-        'lang': 'ar',
-        'body': 'الورش',
-        'origin': 'MACHINE',
-        'status': 'PENDING_REVIEW',
-        'provider': 'GEMINI',
-        'sourceText': 'Workshops',
-        'safetyCritical': false,
-        'reviewNote': '',
-      }),
-      TranslationReviewItem.fromJson(const <String, dynamic>{
-        'entityType': 'UI_MESSAGE',
-        'entityId': 'nav.dashboard',
-        'field': 'value',
-        'lang': 'ar',
-        'body': 'لوحة التحكم',
-        'origin': 'MANUAL',
-        'status': 'REVIEWED',
-        'provider': '',
-        'sourceText': 'Dashboard',
-        'safetyCritical': false,
-        'reviewNote': '',
-      }),
     ];
 
 // Targets (420) exceed the state total (417) so `missing` is 3 and the
@@ -1095,22 +1011,6 @@ List<Override> platformScreenOverrides({List<Override> extra = const []}) {
         (ref) async => const <ConfigRelease>[],
       ),
       documentTypesProvider.overrideWith((ref) async => fixtureDocumentTypes),
-      platformLanguagesProvider.overrideWith(
-        (ref) async => fixturePlatformLanguages,
-      ),
-      languageCatalogProvider.overrideWith(
-        (ref) async => fixtureLanguageCatalog,
-      ),
-      translationCoverageProvider.overrideWith(
-        (ref) async => fixtureTranslationCoverage,
-      ),
-      appCoverageProvider.overrideWith(
-        (ref, code) async => const <AppCoverageRow>[],
-      ),
-      readinessProvider.overrideWith(
-        (ref, code) async =>
-            LanguageReadiness.fromJson(<String, dynamic>{'code': code}),
-      ),
       auditEventsProvider.overrideWith(
         (ref) async => fixtureAuditEventPage.items,
       ),

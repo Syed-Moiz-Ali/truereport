@@ -8,7 +8,6 @@ import 'package:platform_admin_app/src/features/audit/audit_page.dart';
 import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
 import 'package:platform_admin_app/src/features/documents/document_types_page.dart';
 import 'package:platform_admin_app/src/features/governance/config_health_page.dart';
-import 'package:platform_admin_app/src/features/languages/languages_page.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_page.dart';
 import 'package:platform_admin_app/src/features/master_library/categories_screen.dart';
 import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
@@ -96,7 +95,6 @@ void main() {
       '/configuration/translations': find.byType(TranslationReviewPage),
       '/reports/document-types': find.byType(DocumentTypesPage),
       '/profile': find.byType(ProfilePage),
-      '/profile/languages': find.byType(LanguagesPage),
       '/audit-log': find.byType(AuditLogPage),
       '/no-such-route-404': find.text('404'),
     };

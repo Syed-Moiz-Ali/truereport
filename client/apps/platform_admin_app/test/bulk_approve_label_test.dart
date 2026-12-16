@@ -8,24 +8,16 @@ UiStrings stringsWith(Map<String, String> flat) {
 
 void main() {
   group('bulkApproveCountLabel (QB-8)', () {
-    test('uses WithSkipped copy when skipped > 0 and keys exist', () {
+    test('uses WithSkipped copy when skipped > 0 and the key exists', () {
       final strings = stringsWith({
         'page.translationReview.bulkApproveCountWithSkipped':
             '{eligible} eligible, {skipped} safety-critical skipped',
-        'page.translationReview.bulkApproveCountUiWithSkipped':
-            '{eligible} eligible, {skipped} safety-critical skipped',
         'page.translationReview.bulkApproveCount':
             'Approve all {count} pending',
-        'page.translationReview.bulkApproveCountUi':
-            'Approve all {count} strings',
       });
 
       expect(
-        bulkApproveCountLabel(strings, uiText: false, eligible: 3, skipped: 2),
-        '3 eligible, 2 safety-critical skipped',
-      );
-      expect(
-        bulkApproveCountLabel(strings, uiText: true, eligible: 3, skipped: 2),
+        bulkApproveCountLabel(strings, eligible: 3, skipped: 2),
         '3 eligible, 2 safety-critical skipped',
       );
     });
@@ -36,26 +28,22 @@ void main() {
             '{eligible} eligible, {skipped} safety-critical skipped',
         'page.translationReview.bulkApproveCount':
             'Approve all {count} pending',
-        'page.translationReview.bulkApproveCountUi':
-            'Approve all {count} strings',
       });
 
       expect(
-        bulkApproveCountLabel(strings, uiText: false, eligible: 3, skipped: 0),
+        bulkApproveCountLabel(strings, eligible: 3, skipped: 0),
         'Approve all 3 pending',
       );
     });
 
-    test('falls back when the bundle predates the new keys', () {
+    test('falls back when the bundle predates the new key', () {
       final strings = stringsWith({
         'page.translationReview.bulkApproveCount':
             'Approve all {count} pending',
-        'page.translationReview.bulkApproveCountUi':
-            'Approve all {count} strings',
       });
 
       expect(
-        bulkApproveCountLabel(strings, uiText: false, eligible: 3, skipped: 2),
+        bulkApproveCountLabel(strings, eligible: 3, skipped: 2),
         'Approve all 3 pending',
       );
     });

@@ -151,7 +151,6 @@ void main() {
       child: const TranslationReviewPage(initialLanguage: 'ar'),
     );
     expect(find.text('مراجعة الترجمة'), findsWidgets);
-    expect(find.text('المضمون'), findsWidgets);
     expect(find.textContaining('اعتماد'), findsWidgets);
     expect(find.textContaining('قديمة'), findsWidgets);
     // W11.1: panel identity field label is localized (review.field.label).

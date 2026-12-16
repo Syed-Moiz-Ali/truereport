@@ -1,7 +1,7 @@
 import 'package:api_client/api_client.dart';
 
 import 'platform_catalogue_models.dart';
-import 'features/languages/manual_translation_models.dart';
+import 'features/localization/manual_translation_models.dart';
 import 'features/localization/translation_review_models.dart';
 import 'platform_config_models.dart';
 import 'platform_dashboard_models.dart';
@@ -21,63 +21,8 @@ class PlatformConfigApi {
 
   // -------------------------------------------------------------- languages
 
-  Future<List<PlatformLanguage>> platformLanguages() async {
-    final data = await _api.getDynamic(_endpoints.platformLanguages);
-    return _list(data)
-        .map((item) => PlatformLanguage.fromJson(item as Map<String, dynamic>))
-        .toList(growable: false);
-  }
-
-  /// The closed list the Add-language picker offers (code, name, direction).
-  Future<List<LanguageCatalogEntry>> languageCatalog() async {
-    final data = await _api.getDynamic(_endpoints.platformLanguageCatalog);
-    return _list(data)
-        .map(
-          (item) => LanguageCatalogEntry.fromJson(item as Map<String, dynamic>),
-        )
-        .toList(growable: false);
-  }
-
-  /// Interface-text coverage of one language per app namespace.
-  Future<List<AppCoverageRow>> appCoverage(String code) async {
-    final data = await _api.getDynamic(_endpoints.platformLanguageApps(code));
-    return _list(data)
-        .map((item) => AppCoverageRow.fromJson(item as Map<String, dynamic>))
-        .toList(growable: false);
-  }
-
-  /// Registers a language in the backend registry.
-  ///
-  /// The server answers 201 for a new language and 200 when a retired one is
-  /// reactivated; both return the stored [PlatformLanguage]. 409
-  /// `LANGUAGE_EXISTS` means the language is already live, 422
-  /// `LANGUAGE_INVALID` / `LANGUAGE_DEFAULT` reject the body.
-  Future<PlatformLanguage> createLanguage({
-    required String code,
-    required String nativeName,
-    required String direction,
-  }) async {
-    final data = await _api.postDynamic(
-      _endpoints.platformLanguages,
-      body: <String, dynamic>{
-        'code': code,
-        'nativeName': nativeName,
-        'direction': direction,
-      },
-    );
-    return PlatformLanguage.fromJson(_map(data));
-  }
-
-  /// Retires a language (status RETIRED, inactive) without deleting content.
-  ///
-  /// 422 rejects the default language, 404 an unknown code.
-  Future<PlatformLanguage> retireLanguage(String code) async {
-    final data = await _api.deleteDynamic(_endpoints.platformLanguage(code));
-    return PlatformLanguage.fromJson(_map(data));
-  }
-
   /// Languages that actually carry content translations. This is deliberately
-  /// not [platformLanguages]: that is the UI-message registry and can be
+  /// not the public `/i18n/languages` list: the platform registry can be
   /// English-only while content exists in other languages.
   Future<List<PlatformLanguage>> contentLanguages() async {
     final data = await _api.getDynamic(_endpoints.platformContentLanguages);
@@ -104,18 +49,6 @@ class PlatformConfigApi {
       body: {'language': code},
     );
     return MeLanguage.fromJson(_map(data));
-  }
-
-  Future<TranslationCoverage> translationCoverage() async {
-    final data = await _api.getDynamic(_endpoints.platformLanguageCoverage);
-    return TranslationCoverage.fromJson(_map(data));
-  }
-
-  Future<LanguageReadiness> readiness(String code) async {
-    final data = await _api.getDynamic(
-      _endpoints.platformLanguageReadiness(code),
-    );
-    return LanguageReadiness.fromJson(_map(data));
   }
 
   // -------------------------------------------------------- content review

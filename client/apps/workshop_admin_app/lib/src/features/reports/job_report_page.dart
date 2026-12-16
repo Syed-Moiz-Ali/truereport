@@ -144,12 +144,10 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
     }
     if (!mounted) return;
 
-    final manifest = bundledUiManifest();
     final preferred = (report.preferredLanguage ?? '').trim();
     final languageOptions = reportLanguageOptions(
       registry,
       preferred: preferred,
-      manifest: manifest,
     );
     final initialLang = reportDeliveryLanguage(
       languageOptions,
@@ -158,29 +156,31 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
 
     DeliveryReadiness? readiness;
     try {
-      readiness = await ref
-          .read(deliveryJobReadinessProvider(widget.jobId).future);
+      readiness = await ref.read(
+        deliveryJobReadinessProvider(widget.jobId).future,
+      );
     } on Object {
       readiness = null;
     }
     if (!mounted) return;
 
-    final selection = await showModalBottomSheet<({String channel, String language})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _SendDeliverySheet(
-        channels: channelCodes,
-        languages: languageOptions,
-        initialChannel: channelCodes.first,
-        initialLanguage: initialLang,
-        allowlistEnforced: readiness?.allowlistEnforced ?? false,
-        emailRecipientAllowed: readiness?.emailRecipientAllowed,
-        phoneRecipientAllowed: readiness?.phoneRecipientAllowed,
-        emailRecipientCount: readiness?.emailRecipientCount ?? 0,
-        phoneRecipientCount: readiness?.phoneRecipientCount ?? 0,
-      ),
-    );
+    final selection =
+        await showModalBottomSheet<({String channel, String language})>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => _SendDeliverySheet(
+            channels: channelCodes,
+            languages: languageOptions,
+            initialChannel: channelCodes.first,
+            initialLanguage: initialLang,
+            allowlistEnforced: readiness?.allowlistEnforced ?? false,
+            emailRecipientAllowed: readiness?.emailRecipientAllowed,
+            phoneRecipientAllowed: readiness?.phoneRecipientAllowed,
+            emailRecipientCount: readiness?.emailRecipientCount ?? 0,
+            phoneRecipientCount: readiness?.phoneRecipientCount ?? 0,
+          ),
+        );
     if (selection == null || !mounted) return;
 
     setState(() {
@@ -188,12 +188,15 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
       _error = null;
     });
     try {
-      await ref.read(adminApiProvider).sendDelivery(
-        widget.jobId,
-        channel: selection.channel,
-        language: selection.language,
-        idempotencyKey: 'admin-send-${DateTime.now().microsecondsSinceEpoch}',
-      );
+      await ref
+          .read(adminApiProvider)
+          .sendDelivery(
+            widget.jobId,
+            channel: selection.channel,
+            language: selection.language,
+            idempotencyKey:
+                'admin-send-${DateTime.now().microsecondsSinceEpoch}',
+          );
       if (!mounted) return;
       ref.invalidate(reportDeliveriesProvider(widget.jobId));
       _toast(t(WorkshopAdminKeys.deliveryQueued));
@@ -214,12 +217,14 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
       _error = null;
     });
     try {
-      await ref.read(adminApiProvider).retryDelivery(
-        widget.jobId,
-        item.id,
-        idempotencyKey:
-            'admin-retry-${item.id}-${DateTime.now().microsecondsSinceEpoch}',
-      );
+      await ref
+          .read(adminApiProvider)
+          .retryDelivery(
+            widget.jobId,
+            item.id,
+            idempotencyKey:
+                'admin-retry-${item.id}-${DateTime.now().microsecondsSinceEpoch}',
+          );
       if (!mounted) return;
       ref.invalidate(reportDeliveriesProvider(widget.jobId));
       _toast(t(WorkshopAdminKeys.deliveryQueued));
@@ -437,7 +442,11 @@ class _ReportBody extends ConsumerWidget {
     final genCode = report.generationStatus.trim().toUpperCase();
     final isFailed = genCode == 'FAILED';
     final isGenerating =
-        !report.pdfReady && !isFailed && (genCode == 'PENDING' || genCode == 'GENERATING' || !report.reportReady);
+        !report.pdfReady &&
+        !isFailed &&
+        (genCode == 'PENDING' ||
+            genCode == 'GENERATING' ||
+            !report.reportReady);
 
     final previewCard = ReportPreviewCard(
       report: report,
@@ -451,13 +460,8 @@ class _ReportBody extends ConsumerWidget {
       onManageLink: onManageLink,
       onRetryGeneration: onRetryGeneration,
     );
-    final pdfCard = _PdfCard(
-      report: report,
-    );
-    final languageCard = _LanguageCard(
-      report: report,
-      languages: languages,
-    );
+    final pdfCard = _PdfCard(report: report);
+    final languageCard = _LanguageCard(report: report, languages: languages);
     final deliveriesCard = _DeliveriesCard(
       jobId: report.jobId,
       deliveriesAsync: deliveriesAsync,
@@ -667,10 +671,7 @@ class _StatusCard extends ConsumerWidget {
             label: t(WorkshopAdminKeys.reportVersionLabel),
             value: wsLtr('v${report.version}'),
           ),
-          _FactRow(
-            label: t(WorkshopAdminKeys.status),
-            value: genLabel,
-          ),
+          _FactRow(label: t(WorkshopAdminKeys.status), value: genLabel),
           _FactRow(
             label: t(WorkshopAdminKeys.jobsReportAttempts),
             value: wsLtr('${report.attempts}'),
@@ -723,9 +724,7 @@ class _StatusCard extends ConsumerWidget {
 }
 
 class _PdfCard extends StatelessWidget {
-  const _PdfCard({
-    required this.report,
-  });
+  const _PdfCard({required this.report});
 
   final ReportAdmin report;
 
@@ -818,9 +817,7 @@ class _DeliveriesCard extends ConsumerWidget {
 
     return WsSurface(
       key: const Key('report-deliveries-card'),
-      header: WsSectionHeader(
-        title: t(WorkshopAdminKeys.jobsReportDeliveries),
-      ),
+      header: WsSectionHeader(title: t(WorkshopAdminKeys.jobsReportDeliveries)),
       trailing: WsButton(
         key: const Key('report-send-button'),
         label: t(WorkshopAdminKeys.jobsReportSend),
@@ -935,18 +932,12 @@ class _DeliveryRow extends StatelessWidget {
                 tone: WsTone.neutral,
               ),
             if (nextRel != null)
-              Text(
-                nextRel,
-                style: type.meta.copyWith(color: WsPalette.muted),
-              ),
+              Text(nextRel, style: type.meta.copyWith(color: WsPalette.muted)),
           ],
         ),
         if (lastError.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(
-            lastError,
-            style: type.meta.copyWith(color: WsPalette.danger),
-          ),
+          Text(lastError, style: type.meta.copyWith(color: WsPalette.danger)),
         ],
         if (item.retryable) ...[
           const SizedBox(height: 8),
@@ -1100,9 +1091,9 @@ class _SendDeliverySheetState extends State<_SendDeliverySheet> {
               variant: WsButtonVariant.primary,
               onPressed: blocked
                   ? null
-                  : () => Navigator.of(context).pop(
-                      (channel: _channel, language: _language),
-                    ),
+                  : () =>
+                        Navigator.of(context)
+                            .pop((channel: _channel, language: _language)),
             ),
           ),
         ],
@@ -1125,7 +1116,10 @@ class _FactRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(label, style: type.meta.copyWith(color: WsPalette.muted)),
+            child: Text(
+              label,
+              style: type.meta.copyWith(color: WsPalette.muted),
+            ),
           ),
           const SizedBox(width: 8),
           Text(value, style: type.bodyStrong.copyWith(color: WsPalette.ink)),
@@ -1179,7 +1173,8 @@ String _channelLabel(UiStrings t, String code) {
 ) {
   final record = referenceRecordFor(statuses, code);
   if (record != null) {
-    final label = referenceLabelFor(record, strings: t) ??
+    final label =
+        referenceLabelFor(record, strings: t) ??
         humanizeReferenceCode(record.code);
     return (label: label, tone: wsToneFromString(record.tone));
   }

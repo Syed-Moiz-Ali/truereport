@@ -249,9 +249,6 @@ class RecordingTranslationReviewApi implements PlatformConfigApi {
 
   bool _inScope(String itemEntityType, String? entityType) {
     if (entityType == null || entityType.isEmpty) return true;
-    if (entityType == contentScopeType) {
-      return itemEntityType != interfaceTextScopeType;
-    }
     return itemEntityType == entityType;
   }
 
@@ -502,7 +499,6 @@ Future<void> _pumpDesk(
   double textScale = 1.0,
   List<Override> extra = const <Override>[],
   String? initialLanguage = 'ar',
-  String? initialScope,
   String? initialState,
   String? initialEntity,
   String? initialPage,
@@ -517,7 +513,6 @@ Future<void> _pumpDesk(
     overrides: w7bOverrides(api: api, extra: extra),
     child: TranslationReviewPage(
       initialLanguage: initialLanguage,
-      initialScope: initialScope,
       initialState: initialState,
       initialEntity: initialEntity,
       initialPage: initialPage,
@@ -545,7 +540,6 @@ Future<GoRouter> _pumpDeskRouter(
         path: '/configuration/translations',
         builder: (context, state) => TranslationReviewPage(
           initialLanguage: state.uri.queryParameters['lang'],
-          initialScope: state.uri.queryParameters['scope'],
           initialState: state.uri.queryParameters['state'],
           initialEntity: state.uri.queryParameters['entity'],
           initialPage: state.uri.queryParameters['page'],
@@ -595,32 +589,8 @@ Future<void> _pumpSheetFrames(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 350));
 }
 
-Finder _scopeTab(String label) => find.descendant(
-  of: find.byType(PtTabBar<ReviewScope>),
-  matching: find.text(label),
-);
-
 void main() {
-  testWidgets('deep link ?lang=ar&scope=ui lands on Interface text in Arabic', (
-    tester,
-  ) async {
-    final api = RecordingTranslationReviewApi();
-    await _pumpDeskRouter(
-      tester,
-      api: api,
-      initialUri: '/configuration/translations?lang=ar&scope=ui',
-    );
-
-    expect(find.text('Translation review'), findsOneWidget);
-    expect(find.text('العربية'), findsWidgets);
-    expect(find.text('Workshops'), findsWidgets);
-    expect(find.text('الورش'), findsOneWidget);
-    expect(api.reviewCalls.last.lang, 'ar');
-    expect(api.reviewCalls.last.entityType, interfaceTextScopeType);
-    expect(_scopeTab('Interface text'), findsOneWidget);
-  });
-
-  testWidgets('changing language, scope, state and page rewrites the URL', (
+  testWidgets('changing language, state and page rewrites the URL', (
     tester,
   ) async {
     final api = RecordingTranslationReviewApi();
@@ -638,15 +608,6 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('picker-option-es')));
     await tester.pumpAndSettle();
     expect(_uri(router), contains('lang=es'));
-
-    await tester.tap(_scopeTab('Interface text'));
-    await tester.pumpAndSettle();
-    expect(_uri(router), contains('scope=ui'));
-
-    // Back to content scope via the tab, then Reviewed state + next page.
-    await tester.tap(_scopeTab('Content'));
-    await tester.pumpAndSettle();
-    expect(_uri(router), isNot(contains('scope=')));
 
     await tester.tap(
       find.byKey(const Key('translation-review-filter-REVIEWED')),
@@ -670,7 +631,7 @@ void main() {
     final router = await _pumpDeskRouter(
       tester,
       api: api,
-      initialUri: '/configuration/translations?lang=ar&scope=ui',
+      initialUri: '/configuration/translations?lang=ar',
     );
     expect(find.text('Workshops'), findsWidgets);
 
@@ -682,7 +643,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_uri(router), contains('lang=es'));
 
-    router.go('/configuration/translations?lang=ar&scope=ui');
+    router.go('/configuration/translations?lang=ar');
     await tester.pumpAndSettle();
     expect(find.text('العربية'), findsWidgets);
     expect(find.text('Workshops'), findsWidgets);
@@ -695,29 +656,28 @@ void main() {
     expect(api.reviewCalls.last.state, TranslationReviewState.reviewed);
   });
 
-  testWidgets(
-    'unknown lang/scope/state/entity/page fall back to served defaults',
-    (tester) async {
-      final api = RecordingTranslationReviewApi();
-      final router = await _pumpDeskRouter(
-        tester,
-        api: api,
-        initialUri: '/configuration/translations?lang=xx&scope=bogus&state=NOPE&entity=BOGUS&page=-3',
-      );
-      // Desk still shows real content-scope pending rows, never an empty queue.
-      expect(find.text('Engine oil leak check'), findsWidgets);
-      expect(api.reviewCalls.last.lang, isNot('xx'));
-      expect(api.reviewCalls.last.entityType, contentScopeType);
-      expect(api.reviewCalls.last.state, TranslationReviewState.pending);
-      expect(_uri(router), contains('lang=${api.reviewCalls.last.lang}'));
-      expect(_uri(router), isNot(contains('scope=bogus')));
-      expect(_uri(router), isNot(contains('state=NOPE')));
-      expect(
-        find.byKey(const Key('translation-review-clear-filters')),
-        findsNothing,
-      );
-    },
-  );
+  testWidgets('unknown lang/state/entity/page fall back to served defaults', (
+    tester,
+  ) async {
+    final api = RecordingTranslationReviewApi();
+    final router = await _pumpDeskRouter(
+      tester,
+      api: api,
+      initialUri:
+          '/configuration/translations?lang=xx&state=NOPE&entity=BOGUS&page=-3',
+    );
+    // Desk still shows real content-scope pending rows, never an empty queue.
+    expect(find.text('Engine oil leak check'), findsWidgets);
+    expect(api.reviewCalls.last.lang, isNot('xx'));
+    expect(api.reviewCalls.last.entityType, isNull);
+    expect(api.reviewCalls.last.state, TranslationReviewState.pending);
+    expect(_uri(router), contains('lang=${api.reviewCalls.last.lang}'));
+    expect(_uri(router), isNot(contains('state=NOPE')));
+    expect(
+      find.byKey(const Key('translation-review-clear-filters')),
+      findsNothing,
+    );
+  });
 
   testWidgets('subtitle is clamped and chips carry live counts', (
     tester,
@@ -968,25 +928,12 @@ void main() {
 
     await tester.tap(find.byKey(const Key('translation-review-clear-filters')));
     await tester.pumpAndSettle();
-    expect(api.reviewCalls.last.entityType, contentScopeType);
+    expect(api.reviewCalls.last.entityType, isNull);
     expect(find.text('Engine & Drivetrain'), findsWidgets);
     expect(
       find.byKey(const Key('translation-review-clear-filters')),
       findsNothing,
     );
-  });
-
-  testWidgets('scope switch resets the state filter to pending', (
-    tester,
-  ) async {
-    final api = RecordingTranslationReviewApi();
-    await _pumpDesk(tester, api: api, initialState: 'REVIEWED');
-    expect(api.reviewCalls.last.state, TranslationReviewState.reviewed);
-
-    await tester.tap(_scopeTab('Interface text'));
-    await tester.pumpAndSettle();
-    expect(api.reviewCalls.last.state, TranslationReviewState.pending);
-    expect(api.reviewCalls.last.entityType, interfaceTextScopeType);
   });
 
   testWidgets('pagination boundaries disable prev/next at the ends', (

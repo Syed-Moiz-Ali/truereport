@@ -3,8 +3,6 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'ui_messages/ui_message_manifest.dart';
-
 /// The single definition of UI languages (localization §3, Q110):
 /// bundled ARB exists for en/ar/es/fr only — `de` stays out until a catalog
 /// exists. Apps derive `supportedLocales`, date-locale initialization and
@@ -271,8 +269,7 @@ final bundledLanguageSyncProvider = Provider<Future<void> Function(String)>((
   return (String code) async {};
 });
 
-/// Persisted bundled selection, keyed by client like the remote selection
-/// was (`languageSelectionProvider`): one controller per app.
+/// Persisted bundled selection, keyed by client: one controller per app.
 final bundledLocaleProvider =
     NotifierProvider.family<BundledLocaleController, String, String>(
       (client) => BundledLocaleController(client),
@@ -341,23 +338,4 @@ class BundledLocaleController extends Notifier<String> {
       return '';
     }
   }
-}
-
-/// A manifest-shaped view of [bundledLanguages] for frozen screens that
-/// still read `platformUiManifestProvider` (languages desk, coverage).
-/// The platform app no longer fetches a real manifest (L2-01).
-UiMessageManifest bundledUiManifest() {
-  return UiMessageManifest.fromJson(<String, dynamic>{
-    'defaultLanguage': 'en',
-    'namespaceVersions': <String, int>{},
-    'languages': <Map<String, dynamic>>[
-      for (final language in bundledLanguages)
-        <String, dynamic>{
-          'code': language.code,
-          'name': language.name,
-          'nativeName': language.nativeName,
-          'direction': language.isRtl ? 'RTL' : 'LTR',
-        },
-    ],
-  });
 }

@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../languages/languages_test.dart';
 import '../localization/translation_review_test.dart';
 import '../profile/profile_test.dart';
 import '../support/overrides.dart';
@@ -316,7 +315,6 @@ void main() {
   test('test message maps match the en bundles exactly', () {
     final maps = <String, Map<String, String>>{
       'platformShellMessages': platformShellMessages,
-      'w7aTestMessages': w7aTestMessages,
       'w7bTestMessages': w7bTestMessages,
       'w8aTestMessages': w8aTestMessages,
     };

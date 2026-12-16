@@ -17,7 +17,7 @@ import java.util.UUID;
 @Component
 public class ContentSourceCatalog {
 
-    /** Pseudo scope for "every business content entity, excluding UI text". */
+    /** Pseudo scope for every business content entity. */
     public static final String CONTENT_SCOPE = "CONTENT";
 
     public record Source(String entityId, String text) {
@@ -263,10 +263,6 @@ public class ContentSourceCatalog {
     }
 
     public static Optional<String> canonicalEntityId(String entityType, String value) {
-        if (entityType != null && "UI_MESSAGE".equals(canonicalEntityType(entityType))) {
-            return value == null || value.isBlank()
-                    ? Optional.empty() : Optional.of(value.trim());
-        }
         return canonicalEntityId(value);
     }
 

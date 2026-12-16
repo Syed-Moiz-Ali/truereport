@@ -38,19 +38,14 @@ class _RecordingAdminApi implements AdminApi {
 Future<void> _pumpApp(
   WidgetTester tester, {
   required String bundledLocale,
-  List<String>? fetchCalls,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         ...workshopOverrides(activeLanguage: bundledLocale, signedOut: true),
-        uiMessageFetcherProvider.overrideWithValue((path, query) async {
-          fetchCalls?.add(path);
-          throw StateError('manifest/bundle fetch must not happen');
-        }),
       ],
       child: const AdminApp(),
-    ),
+    )
   );
   await tester.pumpAndSettle();
 }
@@ -67,7 +62,7 @@ ProviderContainer _container({String locale = 'en', _RecordingAdminApi? api}) {
           return (String code) async => adminApi.setMeLanguage(code);
         }),
       ],
-    ],
+    ]
   );
 }
 
@@ -75,22 +70,19 @@ void main() {
   testWidgets('boot renders sign-in with zero manifest/bundle fetches', (
     tester,
   ) async {
-    final fetchCalls = <String>[];
-    await _pumpApp(tester, bundledLocale: 'en', fetchCalls: fetchCalls);
+    await _pumpApp(tester, bundledLocale: 'en');
     expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
     expect(
       find.text(
         lookupWorkshopAdminLocalizations(const Locale('en')).signInTitle,
       ),
-      findsWidgets,
+      findsWidgets
     );
-    expect(fetchCalls, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('ar boot is RTL with Arabic sign-in copy', (tester) async {
-    final fetchCalls = <String>[];
-    await _pumpApp(tester, bundledLocale: 'ar', fetchCalls: fetchCalls);
+    await _pumpApp(tester, bundledLocale: 'ar');
     expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
     final element = tester.element(find.byKey(const Key('sign-in-email')));
     expect(Directionality.of(element), TextDirection.rtl);
@@ -98,9 +90,8 @@ void main() {
       find.text(
         lookupWorkshopAdminLocalizations(const Locale('ar')).signInTitle,
       ),
-      findsWidgets,
+      findsWidgets
     );
-    expect(fetchCalls, isEmpty);
   });
 
   for (final code in bundledSupportedLanguageCodes) {
@@ -110,12 +101,12 @@ void main() {
         bundled: true,
         locale: Locale(code),
         overrides: workshopOverrides(activeLanguage: code, signedOut: true),
-        child: const WorkshopLoginPage(),
+        child: const WorkshopLoginPage()
       );
       expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
       expect(
         find.text(lookupWorkshopAdminLocalizations(Locale(code)).signInTitle),
-        findsWidgets,
+        findsWidgets
       );
       expect(tester.takeException(), isNull);
     });
@@ -128,13 +119,13 @@ void main() {
       locale: const Locale('es'),
       size: const Size(1440, 960),
       overrides: workshopOverrides(activeLanguage: 'es'),
-      child: const WorkshopAdminHomePage(section: WorkshopSection.overview),
+      child: const WorkshopAdminHomePage(section: WorkshopSection.overview)
     );
     expect(
       find.text(
         lookupWorkshopAdminLocalizations(const Locale('es')).dashNeedsYou,
       ),
-      findsWidgets,
+      findsWidgets
     );
     expect(tester.takeException(), isNull);
   });
@@ -146,11 +137,11 @@ void main() {
       locale: const Locale('fr'),
       size: const Size(1440, 960),
       overrides: workshopOverrides(activeLanguage: 'fr'),
-      child: const WorkshopAdminHomePage(section: WorkshopSection.jobs),
+      child: const WorkshopAdminHomePage(section: WorkshopSection.jobs)
     );
     expect(
       find.text(lookupWorkshopAdminLocalizations(const Locale('fr')).jobsTab),
-      findsWidgets,
+      findsWidgets
     );
     expect(find.text('TR-2026-0412'), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -165,7 +156,7 @@ void main() {
       // dashJobsCount ar is omitted from the ARB (waived, l10n-waivers.json).
       expect(
         strings(WorkshopAdminKeys.dashJobsCount, <String, Object?>{'count': 5}),
-        '5 jobs',
+        '5 jobs'
       );
       // Num-param key through the app provider in ar (en plural text carried
       // by the generated ar class for the waived key).
@@ -174,13 +165,13 @@ void main() {
           'count': 3,
         }),
         lookupWorkshopAdminLocalizations(const Locale('ar'))
-            .templateItemsCount(3),
+            .templateItemsCount(3)
       );
       expect(
         strings(CommonKeys.authForgotPasswordTitle),
-        lookupCommonLocalizations(const Locale('ar')).authForgotPasswordTitle,
+        lookupCommonLocalizations(const Locale('ar')).authForgotPasswordTitle
       );
-    },
+    }
   );
 
   test('SignInKeys flat names resolve via the workshop catalog', () {
@@ -217,7 +208,7 @@ void main() {
     expect(bundledSupportedLanguageCodes, <String>['en', 'ar', 'es', 'fr']);
     expect(
       bundledSupportedLocales.map((locale) => locale.languageCode).toList(),
-      bundledSupportedLanguageCodes,
+      bundledSupportedLanguageCodes
     );
     expect(bundledSupportedLanguageCodes, isNot(contains('de')));
     final container = _container(locale: 'de');

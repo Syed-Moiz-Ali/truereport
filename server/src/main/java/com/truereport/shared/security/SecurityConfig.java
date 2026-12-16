@@ -111,10 +111,6 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/prometheus").hasRole("PLATFORM_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/r/**", "/report/**", "/reset-password").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/manifest").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/bundle").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/*/bundle").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/*/manifest").permitAll()
                         // M2-01 matcher split (first-match wins; billing sub-path FIRST):
                         // writes are OWNER-only, reads open to all sub-roles,
                         // /platform/billing/** reserved for OWNER+BILLING (M3 endpoints).

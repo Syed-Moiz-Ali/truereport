@@ -4,7 +4,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:platform_admin_app/src/features/languages/manual_translation_models.dart';
+import 'package:platform_admin_app/src/features/localization/manual_translation_models.dart';
 import 'package:platform_admin_app/src/features/localization/translation_issue_dialog.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 

@@ -97,17 +97,6 @@ ProviderScope platformAppScope({
   );
 }
 
-/// Compat providers for frozen screens/tests that still read the remote
-/// selection shape. Bundled strings are synchronous, so the platform app
-/// is always ready; the manifest is the bundled constant's view.
-final platformUiReadyProvider = Provider<bool>((ref) => true);
-
-final platformUiManifestProvider = Provider<UiMessageManifest?>((ref) {
-  return bundledUiManifest();
-});
-
-final platformUiDefaultLanguageProvider = Provider<String>((ref) => 'en');
-
 const UiMessageKey _platformAppTitleKey = PlatformAdminKeys.headerTitle;
 
 const String _platformAppIdTitle = 'truereport';
@@ -283,34 +272,6 @@ final documentTypesProvider =
       (ref) => ref.watch(platformConfigApiProvider).documentTypes(),
     );
 
-final platformLanguagesProvider =
-    FutureProvider.autoDispose<List<PlatformLanguage>>(
-      (ref) => ref.watch(platformConfigApiProvider).platformLanguages(),
-    );
-
-/// The closed list of addable languages (code, name, native name, direction).
-final languageCatalogProvider =
-    FutureProvider.autoDispose<List<LanguageCatalogEntry>>(
-      (ref) => ref.watch(platformConfigApiProvider).languageCatalog(),
-    );
-
-/// Interface-text coverage per app namespace for one language.
-final appCoverageProvider = FutureProvider.autoDispose
-    .family<List<AppCoverageRow>, String>(
-      (ref, code) => ref.watch(platformConfigApiProvider).appCoverage(code),
-    );
-
-final translationCoverageProvider =
-    FutureProvider.autoDispose<TranslationCoverage>(
-      (ref) => ref.watch(platformConfigApiProvider).translationCoverage(),
-    );
-
-/// Per-language publish readiness (UI text + dynamic content + blockers).
-final readinessProvider = FutureProvider.autoDispose
-    .family<LanguageReadiness, String>(
-      (ref, code) => ref.watch(platformConfigApiProvider).readiness(code),
-    );
-
 final configHealthProvider = FutureProvider.autoDispose<ConfigHealth>(
   (ref) => ref.watch(platformConfigApiProvider).configHealth(),
 );
@@ -368,9 +329,6 @@ class PlatformConfigActions {
     _ref.invalidate(optionSetsProvider);
     _ref.invalidate(optionSetValuesProvider);
     _ref.invalidate(documentTypesProvider);
-    _ref.invalidate(platformLanguagesProvider);
-    _ref.invalidate(translationCoverageProvider);
-    _ref.invalidate(readinessProvider);
     _ref.invalidate(configHealthProvider);
     _ref.invalidate(configReleasesProvider);
     _ref.invalidate(impactProvider);
@@ -378,37 +336,6 @@ class PlatformConfigActions {
     _ref.invalidate(masterTemplateDetailProvider);
     _ref.invalidate(masterTemplateVersionProvider);
     _ref.invalidate(overviewProvider);
-  }
-
-  /// Registry + coverage + readiness after a language registry write.
-  ///
-  /// The UI-message manifest is file-backed and cannot gain a language here,
-  /// so the list must be refreshed from the registry, not the manifest.
-  void _invalidateLanguages() {
-    _ref.invalidate(platformLanguagesProvider);
-    _ref.invalidate(translationCoverageProvider);
-    _ref.invalidate(readinessProvider);
-    _ref.invalidate(overviewProvider);
-  }
-
-  Future<PlatformLanguage> createLanguage({
-    required String code,
-    required String nativeName,
-    required String direction,
-  }) async {
-    final result = await _api.createLanguage(
-      code: code,
-      nativeName: nativeName,
-      direction: direction,
-    );
-    _invalidateLanguages();
-    return result;
-  }
-
-  Future<PlatformLanguage> retireLanguage(String code) async {
-    final result = await _api.retireLanguage(code);
-    _invalidateLanguages();
-    return result;
   }
 
   Future<SeedResult> seed() async {

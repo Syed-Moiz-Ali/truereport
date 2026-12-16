@@ -717,14 +717,6 @@ class _AccountPopupMenu extends ConsumerWidget {
             ),
           ),
           PopupMenuItem<String>(
-            key: const Key('account-menu-languages'),
-            value: 'languages',
-            child: Text(
-              strings(PlatformAdminKeys.pageLanguagesTitle),
-              style: type.body,
-            ),
-          ),
-          PopupMenuItem<String>(
             key: const Key('account-menu-audit'),
             value: 'audit',
             child: Text(
@@ -749,8 +741,6 @@ class _AccountPopupMenu extends ConsumerWidget {
           switch (value) {
             case 'profile':
               onNavigate('/profile');
-            case 'languages':
-              onNavigate('/profile/languages');
             case 'audit':
               onNavigate('/audit-log');
             case 'signout':

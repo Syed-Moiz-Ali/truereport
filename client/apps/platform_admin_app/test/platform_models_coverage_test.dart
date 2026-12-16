@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:platform_admin_app/src/features/languages/manual_translation_models.dart';
+import 'package:platform_admin_app/src/features/localization/manual_translation_models.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_models.dart';
 import 'package:platform_admin_app/src/platform_catalogue_models.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
@@ -433,51 +433,6 @@ void main() {
   });
 
   group('language and coverage models', () {
-    test('app coverage row missing clamps at zero', () {
-      final row = AppCoverageRow.fromJson({
-        'app': 'technician',
-        'translated': 8,
-        'total': 10.0,
-        'catalog': true,
-      });
-      expect(row.missing, 2);
-      expect(
-        AppCoverageRow.fromJson({'translated': 9, 'total': 10}).missing,
-        1,
-      );
-      expect(
-        const AppCoverageRow(
-          app: 'x',
-          translated: 5,
-          total: 3,
-          catalog: false,
-        ).missing,
-        0,
-      );
-      expect(AppCoverageRow.fromJson({'app': 'x'}).translated, 0);
-    });
-
-    test('catalog entry defaults and rtl detection', () {
-      final entry = LanguageCatalogEntry.fromJson({
-        'code': 'ar',
-        'name': 'Arabic',
-        'nativeName': 'العربية',
-        'direction': 'RTL',
-        'added': true,
-      });
-      expect(entry.isRtl, isTrue);
-      expect(entry.displayName, 'العربية');
-
-      final bare = LanguageCatalogEntry.fromJson({
-        'code': 'es',
-        'name': 'Spanish',
-      });
-      expect(bare.direction, 'ltr');
-      expect(bare.isRtl, isFalse);
-      expect(bare.displayName, 'Spanish');
-      expect(bare.added, isFalse);
-    });
-
     test('platform language flags and status getters', () {
       final live = PlatformLanguage.fromJson({
         'code': 'es',
@@ -517,64 +472,7 @@ void main() {
       expect(retired.isRetired, isTrue);
     });
 
-    test('ui coverage ratio, entity readiness and language readiness', () {
-      expect(
-        UiMessageCoverage.fromJson({
-          'total': '4',
-          'approved': 3,
-          'changedKeys': 1,
-        }).ratio,
-        0.75,
-      );
-      expect(UiMessageCoverage.fromJson({}).ratio, 1);
-      expect(UiMessageCoverage.fromJson({'total': 2, 'approved': 9}).ratio, 1);
-      expect(UiMessageCoverage.fromJson({'changed': 2}).changed, 2);
-
-      expect(EntityReadiness.fromJson({'total': 2, 'approved': 5}).missing, 0);
-      expect(EntityReadiness.fromJson({'total': 5, 'approved': 2}).missing, 3);
-
-      final readiness = LanguageReadiness.fromJson({
-        'code': 'es',
-        'nativeName': 'Español',
-        'readinessPercent': 100,
-        'isDefault': true,
-        'uiMessages': {'total': 4, 'approved': 4},
-        'content': {
-          'ITEM': {'total': 3, 'approved': 2},
-          'CATEGORY': {'total': 2, 'approved': 2},
-        },
-        'blockers': [
-          {'code': 'UI_GAP', 'tab': 'ui', 'count': 1, 'message': 'm'},
-        ],
-      });
-      expect(readiness.language, 'es', reason: 'language falls back to code');
-      expect(readiness.ready, isFalse, reason: 'blocker present');
-      expect(readiness.contentTotal, 5);
-      expect(readiness.contentApproved, 4);
-      expect(readiness.blockers.single.code, 'UI_GAP');
-
-      final ready = LanguageReadiness.fromJson({
-        'language': 'en',
-        'readinessPercent': 100,
-      });
-      expect(ready.ready, isTrue);
-      expect(ready.displayName, 'en');
-    });
-
-    test('translation coverage namespaces and me language', () {
-      final coverage = TranslationCoverage.fromJson({
-        'languages': ['es', 'fr'],
-        'namespaces': {
-          'common': {
-            'total': 10,
-            'missing': ['a', 'b'],
-          },
-        },
-      });
-      expect(coverage.languages, ['es', 'fr']);
-      expect(coverage.namespaces['common']?.missing, ['a', 'b']);
-      expect(TranslationCoverage.fromJson({}).namespaces, isEmpty);
-
+    test('me language', () {
       final me = MeLanguage.fromJson({
         'language': 'ar',
         'direction': 'rtl',

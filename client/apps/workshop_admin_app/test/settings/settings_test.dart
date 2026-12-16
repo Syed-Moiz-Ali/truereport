@@ -94,38 +94,8 @@ class _TrackingAuthController extends TestAuthController {
   }
 }
 
-class _TrackingLanguageController extends TestLanguageController {
-  _TrackingLanguageController()
-    : super(
-        const UiMessageState(
-          activeLanguage: 'en',
-          ready: true,
-          manifest: UiMessageManifest(
-            defaultLanguage: 'en',
-            languages: <UiMessageLanguage>[
-              UiMessageLanguage(
-                code: 'en',
-                nativeName: 'English',
-                direction: 'ltr',
-              ),
-              UiMessageLanguage(
-                code: 'ar',
-                nativeName: 'العربية',
-                direction: 'rtl',
-              ),
-            ],
-            namespaceVersions: <String, int>{},
-          ),
-        ),
-      );
-
+class _LanguageSelectionTracker {
   final List<String> selectedHistory = <String>[];
-
-  @override
-  Future<bool> useLanguage(String languageCode) async {
-    selectedHistory.add(languageCode);
-    return super.useLanguage(languageCode);
-  }
 }
 
 /// Fixed L4-01 scope so the language card can be tested without a server.
@@ -141,7 +111,7 @@ class _ScopedLanguageScopeController extends BundledLanguageScopeController {
 Future<void> _pumpSettings(
   WidgetTester tester, {
   required _TrackingAuthController auth,
-  required _TrackingLanguageController lang,
+  required _LanguageSelectionTracker lang,
   Size size = const Size(1280, 900),
   DeliveryReadiness? readiness,
   List<Override> extra = const <Override>[],
@@ -196,7 +166,7 @@ void main() {
     tester,
   ) async {
     final auth = _TrackingAuthController();
-    final lang = _TrackingLanguageController();
+    final lang = _LanguageSelectionTracker();
     await _pumpSettings(tester, auth: auth, lang: lang);
 
     expect(find.text('Al Rashid Motors — Dubai'), findsOneWidget);
@@ -216,7 +186,7 @@ void main() {
     tester,
   ) async {
     final auth = _TrackingAuthController();
-    final lang = _TrackingLanguageController();
+    final lang = _LanguageSelectionTracker();
     await _pumpSettings(
       tester,
       auth: auth,
@@ -244,7 +214,7 @@ void main() {
   ) async {
     // No /i18n/me scope (offline or failed read): never lock users out.
     final auth = _TrackingAuthController();
-    final lang = _TrackingLanguageController();
+    final lang = _LanguageSelectionTracker();
     await _pumpSettings(tester, auth: auth, lang: lang);
 
     for (final code in bundledSupportedLanguageCodes) {
@@ -256,7 +226,7 @@ void main() {
     'delivery card shows channels, restriction counts, last outcome; hides when unconfigured',
     (tester) async {
       final auth = _TrackingAuthController();
-      final lang = _TrackingLanguageController();
+      final lang = _LanguageSelectionTracker();
       await _pumpSettings(
         tester,
         auth: auth,
@@ -306,7 +276,7 @@ void main() {
     tester,
   ) async {
     final auth = _TrackingAuthController();
-    final lang = _TrackingLanguageController();
+    final lang = _LanguageSelectionTracker();
     await _pumpSettings(tester, auth: auth, lang: lang);
 
     expect(find.byKey(const Key('settings-delivery-card')), findsNothing);
@@ -322,7 +292,7 @@ void main() {
         statusCode: 400,
       ),
     );
-    final lang = _TrackingLanguageController();
+    final lang = _LanguageSelectionTracker();
     await _pumpSettings(tester, auth: auth, lang: lang);
 
     // Empty submit shows Required.
@@ -370,7 +340,7 @@ void main() {
 
   testWidgets('sign out opens confirm sheet and calls signOut', (tester) async {
     final auth = _TrackingAuthController();
-    final lang = _TrackingLanguageController();
+    final lang = _LanguageSelectionTracker();
     await _pumpSettings(tester, auth: auth, lang: lang);
 
     // L2-02: the language card now lists all 4 bundled languages, pushing

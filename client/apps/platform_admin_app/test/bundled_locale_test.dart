@@ -41,7 +41,6 @@ class _RecordingConfigApi implements PlatformConfigApi {
 Future<void> _pumpApp(
   WidgetTester tester, {
   required String bundledLocale,
-  List<String>? fetchCalls,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -51,10 +50,6 @@ Future<void> _pumpApp(
           bundledStrings: true,
           bundledLocale: bundledLocale,
         ),
-        uiMessageFetcherProvider.overrideWithValue((path, query) async {
-          fetchCalls?.add(path);
-          throw StateError('manifest/bundle fetch must not happen');
-        }),
       ],
       child: const PlatformAdminApp(),
     ),
@@ -66,8 +61,7 @@ void main() {
   testWidgets('boot renders sign-in with zero manifest/bundle fetches', (
     tester,
   ) async {
-    final fetchCalls = <String>[];
-    await _pumpApp(tester, bundledLocale: 'en', fetchCalls: fetchCalls);
+    await _pumpApp(tester, bundledLocale: 'en');
     expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
     expect(
       find.text(
@@ -75,13 +69,11 @@ void main() {
       ),
       findsWidgets,
     );
-    expect(fetchCalls, isEmpty);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('ar boot is RTL with Arabic sign-in copy', (tester) async {
-    final fetchCalls = <String>[];
-    await _pumpApp(tester, bundledLocale: 'ar', fetchCalls: fetchCalls);
+    await _pumpApp(tester, bundledLocale: 'ar');
     expect(find.byKey(const Key('sign-in-email')), findsOneWidget);
     final element = tester.element(find.byKey(const Key('sign-in-email')));
     expect(Directionality.of(element), TextDirection.rtl);
@@ -91,7 +83,6 @@ void main() {
       ),
       findsWidgets,
     );
-    expect(fetchCalls, isEmpty);
   });
 
   testWidgets('fr boot renders French sign-in copy', (tester) async {

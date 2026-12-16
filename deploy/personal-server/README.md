@@ -115,32 +115,13 @@ nssm start TrueReportAPI
 
 ---
 
-## Interface text catalogs
+## Interface text
 
-Approved **interface text** translations are written back to `UI_MESSAGES_DIR`.
-The API needs a writable copy of the shipped catalogs:
-
-```bash
-sudo mkdir -p /opt/truereport/i18n
-sudo cp -r server/src/main/resources/i18n/* /opt/truereport/i18n/
-sudo chown -R truereport:truereport /opt/truereport/i18n
-```
-
-Set `UI_MESSAGES_DIR=/opt/truereport/i18n` in `api.env`. Without a writable
-directory, Content Review still approves rows but logs a warning and cannot
-publish the JSON catalogs.
-
-### Adding a language's interface text
-
-1. Open **Content review → Interface text → language**.
-2. **Generate interface text** (queues the English keys).
-3. Review / **Approve all interface text**.
-4. The backend writes `common/<lang>.json` and `<client>/<lang>.json` under
-   `UI_MESSAGES_DIR`; reload the app to pick up the new manifest and bundle.
-
-This is how the **platform admin console** can gain Spanish/French even though
-it has no `platform_admin/<lang>.json` in source: the catalog is generated
-through the same pipeline.
+Interface text ships **bundled** with the Flutter apps (generated ARB in
+`client/packages/l10n`). The API no longer serves a UI-message manifest/bundle
+and needs no writable catalog directory (L5-01 removed `UI_MESSAGES_DIR`).
+Business-content translation keeps running through the API's content review
+desk; see `docs/enterprise-plan/localization-simplification.md`.
 
 ## Verify the whole chain
 

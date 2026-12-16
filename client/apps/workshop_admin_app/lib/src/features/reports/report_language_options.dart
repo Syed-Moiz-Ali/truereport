@@ -40,13 +40,13 @@ String reportLanguageLabel(Iterable<WorkshopLanguage>? registry, String code) =>
 /// Delivery language choices built from the LIVE registry.
 ///
 /// [registry] is the provider's filtered list. When it is unavailable (null or
-/// empty) the current UI manifest is the best remaining evidence, and `en` is
+/// empty) the bundled UI languages are the best remaining evidence, and `en` is
 /// the final fallback. The job language is only kept when the registry lists it
 /// as live; a retired/dead code must not become selectable again.
 List<ReportLanguageOption> reportLanguageOptions(
   List<WorkshopLanguage>? registry, {
   required String preferred,
-  UiMessageManifest? manifest,
+  Iterable<BundledLanguage>? bundled,
 }) {
   final options = <ReportLanguageOption>[];
   final seen = <String>{};
@@ -69,7 +69,7 @@ List<ReportLanguageOption> reportLanguageOptions(
     return List<ReportLanguageOption>.unmodifiable(options);
   }
 
-  final languages = manifest?.languages ?? const <UiMessageLanguage>[];
+  final languages = bundled ?? bundledLanguages;
   for (final language in languages) {
     final code = language.code.trim();
     if (code.isEmpty) continue;

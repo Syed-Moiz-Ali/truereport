@@ -57,26 +57,6 @@ class _LongSignedIn extends AuthController {
   );
 }
 
-class _FourLanguages extends UiMessageController {
-  _FourLanguages(super.client);
-
-  @override
-  UiMessageState build() => const UiMessageState(
-    manifest: UiMessageManifest(
-      defaultLanguage: 'en',
-      namespaceVersions: <String, int>{},
-      languages: <UiMessageLanguage>[
-        UiMessageLanguage(code: 'en', direction: 'ltr', nativeName: 'English'),
-        UiMessageLanguage(code: 'ar', direction: 'rtl', nativeName: 'العربية'),
-        UiMessageLanguage(code: 'es', direction: 'ltr', nativeName: 'Español'),
-        UiMessageLanguage(code: 'fr', direction: 'ltr', nativeName: 'Français'),
-      ],
-    ),
-    activeLanguage: 'en',
-    ready: true,
-  );
-}
-
 const Map<String, String> _enBundle = <String, String>{
   'technicianProfileTitle': 'Profile',
   'roleTechnician': 'Technician',
@@ -160,8 +140,6 @@ Future<void> _shot(
         technicianUnreadNotificationsCountProvider.overrideWithValue(
           unreadCount,
         ),
-        languageSelectionProvider(technicianUiMessageClient)
-            .overrideWith(() => _FourLanguages(technicianUiMessageClient)),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

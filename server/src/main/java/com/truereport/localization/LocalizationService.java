@@ -18,151 +18,34 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
- * Language registry plus per-user language preference.
+ * Content-language registry reads plus per-user language preference.
  *
- * <p>The registry is the {@code platform_languages} table. Static manifest
- * languages are seeded at startup; Platform Admin can add a code at runtime,
- * which immediately registers it in {@link LanguageCatalog}. Retiring a language
- * is always a soft update so existing content translations are preserved and a
- * later re-create can reactivate them.</p>
+ * <p>The registry is the {@code platform_languages} table (L5-01: the static
+ * UI-message manifest and its lifecycle endpoints were removed; the table is
+ * now only the content-language list, seeded by migrations).</p>
  */
 @Service
 public class LocalizationService {
 
-    /** Language tag accepted by the writer: {@code de}, {@code pt-BR}, {@code zh-Hant-TW}. */
-    private static final Pattern LANGUAGE_CODE = Pattern.compile("^[a-z]{2,3}(-[a-z0-9]{2,8})*$");
-    private static final int MAX_CODE_LENGTH = 16;
-
     private final LanguageRepository languages;
     private final TranslationBacklogService backlog;
     private final LanguageCatalog languageCatalog;
-    private final com.truereport.shared.i18n.TranslationReviewGate reviewGate;
-    private final com.truereport.uimessages.LanguageRegistryWriter registryWriter;
-    private final WellKnownLanguages knownLanguages;
     private final OrganisationLanguageService organisationLanguages;
 
     public LocalizationService(LanguageRepository languages, TranslationBacklogService backlog,
                                LanguageCatalog languageCatalog,
-                               com.truereport.shared.i18n.TranslationReviewGate reviewGate,
-                               com.truereport.uimessages.LanguageRegistryWriter registryWriter,
-                               WellKnownLanguages knownLanguages,
                                OrganisationLanguageService organisationLanguages) {
         this.languages = languages;
         this.backlog = backlog;
         this.languageCatalog = languageCatalog;
-        this.reviewGate = reviewGate;
-        this.registryWriter = registryWriter;
-        this.knownLanguages = knownLanguages;
         this.organisationLanguages = organisationLanguages;
-    }
-
-    /** Outcome of a create call: 201 for a new code, 200 for a reactivated row. */
-    public record LanguageCreationResult(LanguageDto language, boolean created) {
-    }
-
-    @Transactional
-    public LanguageDto goLive(String code) {
-        String target = normalize(code);
-        LanguageDto language = languages.find(target).orElseThrow(ApiException::notFound);
-        reviewGate.assertLanguageReady(target);
-        if (languages.updateStatus(target, "LIVE", true) == 0) {
-            throw ApiException.notFound();
-        }
-        languageCatalog.register(target);
-        registryWriter.register(target,
-                knownLanguages.find(target).map(WellKnownLanguages.KnownLanguage::name)
-                        .orElse(language.nativeName()),
-                language.nativeName(), language.direction());
-        return languages.find(target).orElseThrow(ApiException::notFound);
-    }
-
-    /**
-     * Creates a language in SETUP (or reactivates a retired row into SETUP)
-     * with the supplied metadata. The code is registered in the runtime
-     * catalog immediately so content authoring accepts it, but it is NOT
-     * offered in live pickers and NOT written to the UI registry until
-     * {@link #goLive(String)} passes the readiness gate (FIX.1/A2-NEW-03:
-     * previously every created language went straight to LIVE, which is how
-     * German shipped LIVE with ~99.8% English-identical bundles).
-     */
-    @Transactional
-    public LanguageCreationResult createLanguage(String code, String nativeName,
-                                                 String direction) {
-        String target = normalize(code);
-        if (target.isEmpty() || target.length() > MAX_CODE_LENGTH
-                || !LANGUAGE_CODE.matcher(target).matches()) {
-            throw validation("code", "LANGUAGE_INVALID",
-                    "Language code must match ^[a-z]{2,3}(-[a-z0-9]{2,8})*$");
-        }
-        if (target.equals(canonicalCode())) {
-            throw validation("code", "LANGUAGE_DEFAULT",
-                    "The default language cannot be created or replaced");
-        }
-        String resolvedDirection = direction(direction);
-        String resolvedName = nativeName == null || nativeName.isBlank()
-                ? target : nativeName.trim();
-        if (resolvedName.length() > 80) {
-            throw validation("nativeName", "LANGUAGE_INVALID",
-                    "Native name must be at most 80 characters");
-        }
-
-        LanguageDto existing = languages.find(target).orElse(null);
-        if (existing != null && existing.active() && "LIVE".equals(existing.status())) {
-            throw ApiException.conflict("LANGUAGE_EXISTS",
-                    "Language '" + target + "' is already live");
-        }
-
-        int sortOrder = languages.maxSortOrder() + 1;
-        if (existing == null) {
-            languages.insert(target, resolvedName, resolvedDirection, sortOrder);
-        } else {
-            languages.reactivate(target, resolvedName, resolvedDirection, sortOrder);
-        }
-        languageCatalog.register(target);
-        // Deliberately NOT written to the UI registry (languages.json) here:
-        // SETUP languages must stay out of the live pickers/manifest until
-        // goLive() passes the readiness gate and registers them there.
-        return new LanguageCreationResult(
-                languages.find(target).orElseThrow(ApiException::notFound), existing == null);
-    }
-
-    /**
-     * Soft-retires a language: the row and every content translation remain, but
-     * the language disappears from live lists and the runtime catalog.
-     */
-    @Transactional
-    public LanguageDto retireLanguage(String code) {
-        String target = normalize(code);
-        if (target.isEmpty()) {
-            throw ApiException.notFound();
-        }
-        if (target.equals(canonicalCode())) {
-            throw validation("code", "LANGUAGE_DEFAULT",
-                    "The default language cannot be retired");
-        }
-        LanguageDto existing = languages.find(target).orElseThrow(ApiException::notFound);
-        if (existing.active() || !"RETIRED".equals(existing.status())) {
-            if (languages.retire(target) == 0) {
-                throw ApiException.notFound();
-            }
-        }
-        languageCatalog.unregister(target);
-        registryWriter.unregister(target);
-        return languages.find(target).orElseThrow(ApiException::notFound);
     }
 
     @Transactional(readOnly = true)
     public List<LanguageDto> activeLanguages() {
-        // Every live registry row is user-selectable. The manifest is only a seed.
-        return languages.findLive();
-    }
-
-    /** Platform Admin registry view: every live language, in registry order. */
-    @Transactional(readOnly = true)
-    public List<LanguageDto> allLanguages() {
+        // Every live registry row is user-selectable.
         return languages.findLive();
     }
 
@@ -275,18 +158,6 @@ public class LocalizationService {
 
     private static boolean isActive(LanguageDto language) {
         return language.active() && "LIVE".equals(language.status());
-    }
-
-    private static String direction(String direction) {
-        if (direction == null || direction.isBlank()) {
-            return "ltr";
-        }
-        String normalized = direction.trim().toLowerCase(Locale.ROOT);
-        if (!"ltr".equals(normalized) && !"rtl".equals(normalized)) {
-            throw validation("direction", "LANGUAGE_INVALID",
-                    "Direction must be ltr or rtl");
-        }
-        return normalized;
     }
 
     private static String normalize(String code) {

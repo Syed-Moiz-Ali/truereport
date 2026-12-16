@@ -26,8 +26,8 @@ typedef BundledNoArgsResolver = String? Function(String flatKey);
 ///
 /// Bundled mode ([UiStrings.fromBundled], L2-01) resolves the same API
 /// synchronously from generated ARB localizations instead of the remote
-/// map; the map mode above stays for the workshop/technician apps and for
-/// tests that seed hand-written message maps.
+/// map; the map mode above stays for tests and the UI gallery that seed
+/// hand-written message maps.
 @immutable
 class UiStrings {
   const UiStrings._(

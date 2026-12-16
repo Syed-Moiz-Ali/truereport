@@ -194,7 +194,7 @@ jobs:
           # Scopes measured >=60% locally (MUTATION.md). jobs/technician are
           # excluded: their minions TIMED_OUT / hit MEMORY_ERROR under the 2 GB
           # heap, so they need a bigger heap before they can gate.
-          for scope in reference uimessages templates masterdata tenancy; do
+          for scope in reference templates masterdata tenancy; do
             mvn -B -Pmutation pitest:mutationCoverage \
               "-DtargetClasses=com.truereport.$scope.*" \
               "-DtargetTests=com.truereport.$scope.*" > "pit-$scope.log" 2>&1 || {

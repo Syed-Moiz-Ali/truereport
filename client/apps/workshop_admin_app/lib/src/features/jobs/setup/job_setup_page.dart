@@ -290,7 +290,9 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
     });
     try {
       final request = _form.toRequest();
-      await ref.read(adminApiProvider).updateCleanJob(
+      await ref
+          .read(adminApiProvider)
+          .updateCleanJob(
             job.id,
             UpdateCleanJob(
               customerName: request.customerName,
@@ -349,16 +351,17 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
   }
 
   Future<void> _openScheduleSheet() async {
-    final result = await showModalBottomSheet<({DateTime? scheduledAt, bool clear})>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _SchedulePickerSheet(
-        initial: _form.scheduledAt,
-        durationController: _form.durationMinutes,
-        now: widget.now,
-      ),
-    );
+    final result =
+        await showModalBottomSheet<({DateTime? scheduledAt, bool clear})>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (_) => _SchedulePickerSheet(
+            initial: _form.scheduledAt,
+            durationController: _form.durationMinutes,
+            now: widget.now,
+          ),
+        );
     if (result == null || !mounted) return;
     setState(() {
       if (result.clear || result.scheduledAt == null) {
@@ -387,7 +390,9 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
     if (result == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await ref.read(adminApiProvider).rescheduleCleanJob(
+      await ref
+          .read(adminApiProvider)
+          .rescheduleCleanJob(
             job.id,
             result.start.toUtc().toIso8601String(),
             result.reason,
@@ -428,7 +433,10 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
 
     final jobAsync = ref.watch(cleanJobProvider(widget.jobId!));
     return jobAsync.when(
-      loading: () => _SetupSkeleton(onBack: _back, title: t(WorkshopAdminKeys.jobsSetupEditTitle)),
+      loading: () => _SetupSkeleton(
+        onBack: _back,
+        title: t(WorkshopAdminKeys.jobsSetupEditTitle),
+      ),
       error: (error, _) {
         final notFound = error is AppFailure && error.statusCode == 404;
         return CustomScrollView(
@@ -596,10 +604,7 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
           selectedTech: selectedTech,
           languages: languagesAsync.asData?.value,
         ),
-        if (!wide) ...[
-          const SizedBox(height: 16),
-          summaryCard,
-        ],
+        if (!wide) ...[const SizedBox(height: 16), summaryCard],
       ],
     );
 
@@ -638,8 +643,9 @@ class _JobSetupPageState extends ConsumerState<JobSetupPage> {
                     key: const Key('setup-error-banner'),
                     message: _error!,
                     tone: WsTone.danger,
-                    actionLabel:
-                        _conflict ? t(WorkshopAdminKeys.retryAction) : null,
+                    actionLabel: _conflict
+                        ? t(WorkshopAdminKeys.retryAction)
+                        : null,
                     onAction: _conflict ? _reload : null,
                   ),
                 ],
@@ -749,10 +755,7 @@ class _SetupHeader extends StatelessWidget {
                         ),
                       ),
                     if (statusInfo != null)
-                      WsPill(
-                        label: statusInfo!.label,
-                        tone: statusInfo!.tone,
-                      ),
+                      WsPill(label: statusInfo!.label, tone: statusInfo!.tone),
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -1026,7 +1029,9 @@ class _InspectionCard extends StatelessWidget {
     if (isEdit && job != null) {
       return WsSurface(
         key: const Key('setup-inspection-card'),
-        header: WsSectionHeader(title: t(WorkshopAdminKeys.jobsSetupInspection)),
+        header: WsSectionHeader(
+          title: t(WorkshopAdminKeys.jobsSetupInspection),
+        ),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -1058,7 +1063,10 @@ class _InspectionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              WsPill(label: t(WorkshopAdminKeys.commonYes), tone: WsTone.neutral),
+              WsPill(
+                label: t(WorkshopAdminKeys.commonYes),
+                tone: WsTone.neutral,
+              ),
             ],
           ),
         ),
@@ -1250,7 +1258,9 @@ class _AssignmentCard extends ConsumerWidget {
 
       return WsSurface(
         key: const Key('setup-assignment-card'),
-        header: WsSectionHeader(title: t(WorkshopAdminKeys.jobsSetupAssignment)),
+        header: WsSectionHeader(
+          title: t(WorkshopAdminKeys.jobsSetupAssignment),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -1479,7 +1489,9 @@ class _ReviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final vehicle = '${form.vehicleMake.text.trim()} ${form.vehicleModel.text.trim()}'.trim();
+    final vehicle =
+        '${form.vehicleMake.text.trim()} ${form.vehicleModel.text.trim()}'
+            .trim();
     final langLabel = reportLanguageLabel(languages, form.preferredLanguage);
 
     return WsSurface(
@@ -1508,7 +1520,8 @@ class _ReviewCard extends StatelessWidget {
           if (!isEdit)
             _SummaryRow(
               label: t(WorkshopAdminKeys.jobsTechnician),
-              value: selectedTech?.displayName ??
+              value:
+                  selectedTech?.displayName ??
                   t(WorkshopAdminKeys.jobsAssignLater),
             ),
           _SummaryRow(
@@ -1553,7 +1566,9 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final vehicle = '${form.vehicleMake.text.trim()} ${form.vehicleModel.text.trim()}'.trim();
+    final vehicle =
+        '${form.vehicleMake.text.trim()} ${form.vehicleModel.text.trim()}'
+            .trim();
     final customer = form.customerName.text.trim();
 
     return WsSurface(
@@ -1563,7 +1578,9 @@ class _SummaryCard extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: WsSectionHeader(title: t(WorkshopAdminKeys.jobsSetupSummary)),
+              child: WsSectionHeader(
+                title: t(WorkshopAdminKeys.jobsSetupSummary),
+              ),
             ),
             if (!showPrimaryInCard)
               Icon(
@@ -1596,7 +1613,8 @@ class _SummaryCard extends StatelessWidget {
                 if (!isEdit)
                   _SummaryRow(
                     label: t(WorkshopAdminKeys.jobsTechnician),
-                    value: selectedTech?.displayName ??
+                    value:
+                        selectedTech?.displayName ??
                         t(WorkshopAdminKeys.jobsAssignLater),
                   ),
                 _SummaryRow(
@@ -1635,7 +1653,10 @@ class _SummaryRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(label, style: type.meta.copyWith(color: WsPalette.muted)),
+            child: Text(
+              label,
+              style: type.meta.copyWith(color: WsPalette.muted),
+            ),
           ),
           const SizedBox(width: 12),
           Flexible(
@@ -1668,12 +1689,7 @@ class _LanguageChoiceRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
-    final manifest = bundledUiManifest();
-    final options = reportLanguageOptions(
-      languages,
-      preferred: selected,
-      manifest: manifest,
-    );
+    final options = reportLanguageOptions(languages, preferred: selected);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1723,10 +1739,7 @@ class _ChoiceRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          label,
-          style: context.wsType.meta.copyWith(color: WsPalette.ink),
-        ),
+        Text(label, style: context.wsType.meta.copyWith(color: WsPalette.ink)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -1814,10 +1827,12 @@ class _TemplatePickerSheetState extends State<_TemplatePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final filtered = widget.templates.where((item) {
-      if (_query.isEmpty) return true;
-      return item.name.toLowerCase().contains(_query.toLowerCase());
-    }).toList(growable: false);
+    final filtered = widget.templates
+        .where((item) {
+          if (_query.isEmpty) return true;
+          return item.name.toLowerCase().contains(_query.toLowerCase());
+        })
+        .toList(growable: false);
 
     return WsSheet(
       key: const Key('setup-template-sheet'),
@@ -1870,9 +1885,7 @@ class _SchedulePickerSheetState extends State<_SchedulePickerSheet> {
   void initState() {
     super.initState();
     final current = (widget.now ?? DateTime.now)();
-    final now = WorkshopClock.wallTime(
-      current.toUtc().toIso8601String(),
-    )!;
+    final now = WorkshopClock.wallTime(current.toUtc().toIso8601String())!;
     _wall = widget.initial == null
         ? now.add(const Duration(hours: 1))
         : WorkshopClock.wallTime(widget.initial!.toIso8601String())!;
@@ -1880,9 +1893,7 @@ class _SchedulePickerSheetState extends State<_SchedulePickerSheet> {
 
   Future<void> _pickDate() async {
     final current = (widget.now ?? DateTime.now)();
-    final now = WorkshopClock.wallTime(
-      current.toUtc().toIso8601String(),
-    )!;
+    final now = WorkshopClock.wallTime(current.toUtc().toIso8601String())!;
     final date = await showDatePicker(
       context: context,
       initialDate: _wall,
@@ -1891,7 +1902,13 @@ class _SchedulePickerSheetState extends State<_SchedulePickerSheet> {
     );
     if (date != null && mounted) {
       setState(() {
-        _wall = DateTime(date.year, date.month, date.day, _wall.hour, _wall.minute);
+        _wall = DateTime(
+          date.year,
+          date.month,
+          date.day,
+          _wall.hour,
+          _wall.minute,
+        );
       });
     }
   }
@@ -1903,7 +1920,13 @@ class _SchedulePickerSheetState extends State<_SchedulePickerSheet> {
     );
     if (time != null && mounted) {
       setState(() {
-        _wall = DateTime(_wall.year, _wall.month, _wall.day, time.hour, time.minute);
+        _wall = DateTime(
+          _wall.year,
+          _wall.month,
+          _wall.day,
+          time.hour,
+          time.minute,
+        );
       });
     }
   }
@@ -1942,7 +1965,8 @@ class _SchedulePickerSheetState extends State<_SchedulePickerSheet> {
               Expanded(
                 child: WsButton(
                   key: const Key('setup-schedule-pick-time'),
-                  label: '${_wall.hour.toString().padLeft(2, '0')}:${_wall.minute.toString().padLeft(2, '0')}',
+                  label:
+                      '${_wall.hour.toString().padLeft(2, '0')}:${_wall.minute.toString().padLeft(2, '0')}',
                   variant: WsButtonVariant.tonal,
                   onPressed: _pickTime,
                 ),
@@ -1972,9 +1996,9 @@ class _SchedulePickerSheetState extends State<_SchedulePickerSheet> {
               key: const Key('setup-schedule-apply'),
               label: t(WorkshopAdminKeys.save),
               variant: WsButtonVariant.primary,
-              onPressed: () => Navigator.of(
-                context,
-              ).pop((scheduledAt: instant, clear: false)),
+              onPressed: () =>
+                  Navigator.of(context)
+                      .pop((scheduledAt: instant, clear: false)),
             ),
           ),
         ],
@@ -2044,7 +2068,8 @@ StaffMember? _findTech(List<StaffMember>? list, String? id) {
   final record = referenceRecordFor(statuses, code);
   if (record != null) {
     final label =
-        referenceLabelFor(record, strings: t) ?? humanizeReferenceCode(record.code);
+        referenceLabelFor(record, strings: t) ??
+        humanizeReferenceCode(record.code);
     return (label: label, tone: wsToneFromString(record.tone));
   }
   return (label: humanizeReferenceCode(code), tone: WsTone.neutral);

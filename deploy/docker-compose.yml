@@ -94,7 +94,6 @@ services:
       I18N_TRANSLATION_PROVIDER: libretranslate
       LIBRETRANSLATE_URL: http://libretranslate:5000
       LIBRETRANSLATE_TIMEOUT: 30s
-      UI_MESSAGES_DIR: /app/i18n
       DEV_SEED_ENABLED: "false"
       MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in deploy/.env to the public HTTPS origin}
@@ -103,8 +102,9 @@ services:
       - "${API_PORT:-8080}:8080"
     volumes:
       - truereport-storage:/app/.truereport-storage
-      # Approved interface translations are written here as JSON catalogs.
-      - truereport-i18n:/app/i18n
+      # The legacy truereport-i18n volume is no longer mounted (L5-01): UI
+      # strings ship bundled in the Flutter apps. Its data was exported to
+      # docs/qa/loc-simplification/exports/l5-final (rollback = L0 tag).
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
       interval: 30s
@@ -118,7 +118,6 @@ volumes:
   mysql-data:
   libretranslate-models:
   truereport-storage:
-  truereport-i18n:
 
 networks:
   internal:

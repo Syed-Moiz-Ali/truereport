@@ -164,28 +164,26 @@ public class GovernanceService {
 
     private HealthCheckDto translationCheck() {
         // Counts the current pipeline only: for every live non-default language,
-        // UI strings and content values that have neither a translation row nor
-        // an approved one. The retired platform_translations backlog is not a
-        // source of truth any more and used to report ~900 phantom misses.
+        // content values that have neither a translation row nor an approved
+        // one. The retired platform_translations backlog is not a source of
+        // truth any more and used to report ~900 phantom misses. UI-message
+        // rows were removed with the legacy localization system (L5-01).
         int missing = 0;
         List<String> references = new ArrayList<>();
         for (String language : languageCatalog.languages()) {
             if (language.equals(languageCatalog.defaultLanguage())) {
                 continue;
             }
-            for (String scope : List.of(
-                    com.truereport.uimessages.UiMessageSourceCatalog.ENTITY_TYPE,
-                    com.truereport.shared.i18n.ContentSourceCatalog.CONTENT_SCOPE)) {
-                var summary = reviewService.summary(language, scope);
-                int rows = summary.states().values().stream()
-                        .mapToInt(Integer::intValue).sum();
-                int gap = Math.max(0, summary.targets() - rows);
-                if (gap <= 0) {
-                    continue;
-                }
-                missing += gap;
-                references.add(language + ":" + scope.toLowerCase() + "=" + gap);
+            String scope = com.truereport.shared.i18n.ContentSourceCatalog.CONTENT_SCOPE;
+            var summary = reviewService.summary(language, scope);
+            int rows = summary.states().values().stream()
+                    .mapToInt(Integer::intValue).sum();
+            int gap = Math.max(0, summary.targets() - rows);
+            if (gap <= 0) {
+                continue;
             }
+            missing += gap;
+            references.add(language + ":" + scope.toLowerCase() + "=" + gap);
         }
         String message = missing == 0
                 ? "Every string has a translation"

@@ -59,11 +59,10 @@ layout: `client/` Flutter workspace (SDK >=3.13.0 <4.0.0, Flutter 3.47.9 in CI) 
 | PlatformSeedController | /api/v1/platform/seed | POST /default-checklist |
 | PlatformDashboardController | /api/v1/platform/dashboard | GET |
 | PlatformOverviewController | /api/v1/platform/overview | GET |
-| PlatformLanguageController | /api/v1/platform/i18n | GET /languages, /languages/{code}/apps, /languages/catalog, /coverage, /languages/{code}/{backlog,readiness}; POST /languages, /languages/{code}/go-live; PUT /translations; DELETE /languages/{code} |
+| PlatformLanguageController | /api/v1/platform/i18n | GET /coverage, /languages/{code}/backlog; PUT /translations |
 | PlatformContentTranslationController | /api/v1/platform/i18n/content | GET /languages, /review, /review/summary, /jobs/failed, /units, /coverage; POST /backfill, /jobs/retry, /{entityType}/{entityId}/{field}/review, /review/bulk-approve, /review/approve-selected; PUT /{entityType}/{entityId}/{field}; DELETE /{entityType}/{entityId}/{field} |
 | TranslationGlossaryController | /api/v1/platform/i18n/glossary | GET; POST; PUT /{id}; DELETE /{id} |
 | I18nController | /api/v1/i18n | GET /languages, /me; PUT /me |
-| UiMessageController | /api/v1/i18n/ui-messages | GET /{client}/manifest, /{client}/bundle, /manifest, /bundle |
 | WorkshopReportController | /api/v1/workshop/jobs/{jobId}/report | GET; GET /pdf; POST /retry, /link, /link/revoke; PUT /pdf-download |
 | PublicReportController | /r/*, /report/* | GET /r/unavailable, /r/{token}, /r/{token}/photo/{derivativeId}, /r/{token}/video/{derivativeId}, /r/{token}/pdf, /r/{token}/vehicle-photo (each has /report/ alias) |
 | WorkshopDeliveryController | /api/v1/workshop/jobs/{jobId}/deliveries | POST; GET; POST /{deliveryId}/retry |
@@ -137,7 +136,7 @@ layout: `client/` Flutter workspace (SDK >=3.13.0 <4.0.0, Flutter 3.47.9 in CI) 
 | OpenAPI document (generated, not checked in) | /v3/api-docs · /swagger-ui.html from application.yml | springdoc 3.2.0 | dev only; disabled in application-prod.yml |
 | Dart API surface | client/packages/api_client/lib/src/api_endpoints.dart, api_config.dart, problem_details.dart | ? | platform_admin_app, technician_app, workshop_admin_app, auth, reference_data |
 | Flyway migration contract | server/src/main/resources/db/migration + db/migration-mysql | V1–V141 (SQL + Java) | truereport-server at startup; ddl-auto=validate |
-| UI message catalogs | server/src/main/resources/i18n/{common,platform_admin,technician,workshop_admin} | ? | served by /api/v1/i18n/ui-messages/{client}/bundle |
+| English UI catalogs (reference labels only) | server/src/main/resources/i18n/{common,platform_admin,technician,workshop_admin} | ? | read by reference/EnglishUiCatalog for option label keys; NOT served to clients since L5-01 |
 | Delivery webhook | DeliveryWebhookController.java + DeliveryWebhookService.java | v1 | external delivery providers; header X-Delivery-Signature |
 
 ## Backend services
@@ -157,7 +156,7 @@ layout: `client/` Flutter workspace (SDK >=3.13.0 <4.0.0, Flutter 3.47.9 in CI) 
 | Inspection completion | technician_app via /api/v1/technician jobs endpoints | ? | OutboxService.publish → platform_outbox_events type JOB_COMPLETED |
 | Report creation on finalization | server/jobs InspectionFinalizedEvent | server/reports ReportFinalizationListener | @EventListener → ReportService.createForFinalized; publisher not found in code |
 | Delivery dispatch and callbacks | workshop_admin_app via /api/v1/workshop/jobs/{jobId}/deliveries | external email/webhook providers | @Scheduled DeliveryScheduler + DeliveryService → POST /api/v1/delivery/webhooks/{provider} → delivery_webhook_events dedupe |
-| Content translation | platform_admin_app via /api/v1/platform/i18n/content | technician_app, workshop_admin_app, platform_admin_app | ContentTranslationWorker (@Scheduled) → content_translation* tables → LibreTranslate → /api/v1/i18n/ui-messages/{client}/bundle |
+| Content translation | platform_admin_app via /api/v1/platform/i18n/content | technician_app, workshop_admin_app, platform_admin_app | ContentTranslationWorker (@Scheduled) → content_translation* tables → LibreTranslate → served localized content (UI text ships bundled in the apps, L5-01) |
 | Shared job/checklist state | technician_app, workshop_admin_app, platform_admin_app | same 3 apps | shared tables platform_jobs, platform_assessments, platform_job_media accessed over REST |
 
 ## Commands and scripts

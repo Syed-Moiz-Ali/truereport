@@ -34,9 +34,6 @@ public class ContentTranslationStore {
     public record StateCount(String state, int count) {
     }
 
-    public record UiMessageRow(String entityId, String body) {
-    }
-
     /** Background machine-translation progress for one language and scope. */
     public record JobProgress(int pending, int running, int done, int failed) {
 
@@ -261,14 +258,6 @@ public class ContentTranslationStore {
         return jdbc.update(sql.toString(), args.toArray());
     }
 
-    public List<UiMessageRow> reviewedUiMessages(String lang) {
-        return jdbc.query("""
-                SELECT entity_id, body FROM content_translation
-                WHERE entity_type = 'UI_MESSAGE' AND field_name = 'value'
-                  AND lang = ? AND status = 'REVIEWED'
-                """, (rs, i) -> new UiMessageRow(rs.getString(1), rs.getString(2)), lang);
-    }
-
     public int countByStatus(String lang, String state) {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM content_translation WHERE lang = ? AND status = ?
@@ -343,21 +332,17 @@ public class ContentTranslationStore {
         args.add(state);
         args.add(safetyCritical);
         if (entityType != null && !entityType.isBlank()) {
-            if (ContentSourceCatalog.CONTENT_SCOPE.equals(entityType)) {
-                sql.append(" AND t.entity_type <> ?");
-                args.add("UI_MESSAGE");
-            } else {
-                sql.append(" AND t.entity_type = ?");
-                args.add(entityType);
-            }
+            sql.append(" AND t.entity_type = ?");
+            args.add(entityType);
         }
         Integer count = jdbc.queryForObject(sql.toString(), Integer.class, args.toArray());
         return count == null ? 0 : count;
     }
 
     /**
-     * Restricts a query to one entity type, or to every business content type
-     * when the caller asks for the {@code CONTENT} scope.
+     * Restricts a query to one entity type. The {@code CONTENT} pseudo scope
+     * adds no filter: after L5-01 every remaining entity type is business
+     * content.
      */
     private static void appendEntityScope(StringBuilder sql, List<Object> args,
                                           String column, String entityType) {
@@ -365,8 +350,6 @@ public class ContentTranslationStore {
             return;
         }
         if (ContentSourceCatalog.CONTENT_SCOPE.equals(entityType)) {
-            sql.append(" AND ").append(column).append(" <> ?");
-            args.add("UI_MESSAGE");
             return;
         }
         sql.append(" AND ").append(column).append(" = ?");

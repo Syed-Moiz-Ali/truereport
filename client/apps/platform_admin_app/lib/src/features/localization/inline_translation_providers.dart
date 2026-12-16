@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../platform_providers.dart';
-import '../languages/manual_translation_models.dart';
+import 'manual_translation_models.dart';
 import 'inline_translation_models.dart';
 
 /// Pages scanned when resolving one unit by its English source text. The

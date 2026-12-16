@@ -1,15 +1,9 @@
 package com.truereport.shared.i18n;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -17,97 +11,76 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Supported languages come from the static manifest ({@code i18n/languages.json})
- * and from the live database registry.
+ * Supported content languages, read once from the {@code platform_languages}
+ * registry (L5-01: the JSON manifest was removed; the database is the single
+ * source of truth for content languages).
  *
- * <p>The manifest remains the boot-time seed. Platform Admin language creation
- * registers the new code at runtime, and {@code StaticLanguageSync} re-registers
- * every active LIVE row on startup, so an admin-added language survives a
- * restart without editing the manifest.</p>
- *
- * <p>The runtime set is thread-safe: request threads may read while the Platform
- * Admin endpoints register or retire a language.</p>
+ * <p>The registry table is seeded by migrations and edited only by operations
+ * SQL, so the set is loaded lazily on first use and then served from memory.
+ * The runtime set is thread-safe: request threads may read it concurrently.</p>
  */
 @Component
 public class LanguageCatalog {
 
-    private static final String MANIFEST = "i18n/languages.json";
-
-    private final String defaultLanguage;
+    private final JdbcTemplate jdbc;
+    private final String configuredDefault;
     private final List<String> languages = new CopyOnWriteArrayList<>();
     private final Set<String> supported = ConcurrentHashMap.newKeySet();
+    private final Object loadLock = new Object();
+    private volatile String defaultLanguage = "en";
+    private volatile boolean loaded;
 
-    public LanguageCatalog(ObjectMapper objectMapper,
-                           @Value("${truereport.i18n.default-language:}") String configuredDefault)
-            throws IOException {
-        JsonNode root;
-        try (InputStream input = new ClassPathResource(MANIFEST).getInputStream()) {
-            root = objectMapper.readTree(input);
+    public LanguageCatalog(JdbcTemplate jdbc,
+                           @Value("${truereport.i18n.default-language:}") String configuredDefault) {
+        this.jdbc = jdbc;
+        this.configuredDefault = normalize(configuredDefault);
+    }
+
+    private void ensureLoaded() {
+        if (loaded) {
+            return;
         }
-        LinkedHashSet<String> codes = new LinkedHashSet<>();
-        for (JsonNode language : root.path("languages")) {
-            String code = language.path("code").asText("");
-            if (!code.isBlank()) {
-                codes.add(normalize(code));
+        synchronized (loadLock) {
+            if (loaded) {
+                return;
             }
+            List<String> codes = jdbc.queryForList("""
+                    SELECT code FROM platform_languages
+                    WHERE active = TRUE AND status = 'LIVE'
+                    ORDER BY sort_order, code
+                    """, String.class);
+            for (String code : codes) {
+                String normalized = normalize(code);
+                if (!normalized.isBlank() && supported.add(normalized)) {
+                    languages.add(normalized);
+                }
+            }
+            String storedDefault = jdbc.query("""
+                    SELECT code FROM platform_languages WHERE is_default = TRUE
+                    """, rs -> rs.next() ? rs.getString(1) : null);
+            String normalizedDefault = normalize(storedDefault);
+            if (!normalizedDefault.isBlank()) {
+                defaultLanguage = normalizedDefault;
+            } else if (!configuredDefault.isBlank()) {
+                defaultLanguage = configuredDefault;
+            }
+            loaded = true;
         }
-        if (codes.isEmpty()) {
-            throw new IllegalStateException(MANIFEST + " must declare at least one language");
-        }
-        String manifestDefault = normalize(root.path("defaultLanguage").asText(codes.iterator().next()));
-        String effectiveDefault = configuredDefault == null || configuredDefault.isBlank()
-                ? manifestDefault : normalize(configuredDefault);
-        if (!codes.contains(effectiveDefault)) {
-            effectiveDefault = manifestDefault;
-        }
-        this.defaultLanguage = effectiveDefault;
-        this.languages.addAll(codes);
-        this.supported.addAll(codes);
     }
 
     public String defaultLanguage() {
+        ensureLoaded();
         return defaultLanguage;
     }
 
     public List<String> languages() {
+        ensureLoaded();
         return List.copyOf(languages);
     }
 
     public boolean isSupported(String code) {
+        ensureLoaded();
         return code != null && supported.contains(normalize(code));
-    }
-
-    /** Makes an admin-created or reactivated code usable without a restart. */
-    public void register(String code) {
-        String normalized = normalize(code);
-        if (normalized.isBlank() || !supported.add(normalized)) {
-            return;
-        }
-        languages.add(normalized);
-    }
-
-    /**
-     * Removes a retired code from every runtime lookup. The default language is
-     * never removed; the admin write path rejects retiring it before reaching
-     * here.
-     */
-    public void unregister(String code) {
-        String normalized = normalize(code);
-        if (normalized.isBlank() || normalized.equals(defaultLanguage)) {
-            return;
-        }
-        supported.remove(normalized);
-        languages.remove(normalized);
-    }
-
-    /** Registers every code in order, skipping blanks and duplicates. */
-    public void registerAll(Collection<String> codes) {
-        if (codes == null) {
-            return;
-        }
-        for (String code : codes) {
-            register(code);
-        }
     }
 
     public String normalize(String code) {
@@ -130,6 +103,7 @@ public class LanguageCatalog {
         } catch (IllegalArgumentException exception) {
             return null;
         }
+        ensureLoaded();
         for (Locale.LanguageRange range : ranges) {
             String candidate = normalize(range.getRange());
             if (candidate.isBlank()) {
@@ -151,6 +125,6 @@ public class LanguageCatalog {
 
     public String fromAcceptLanguage(String header) {
         String supported = firstSupported(header);
-        return supported == null ? defaultLanguage : supported;
+        return supported == null ? defaultLanguage() : supported;
     }
 }

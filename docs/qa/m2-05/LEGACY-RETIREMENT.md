@@ -16,10 +16,10 @@ workshop archive screen.
 | GET | `/api/v1/workshop/legacy/jobs` (list, `search`/`status` filters) | `inspection_jobs` |
 | GET | `/api/v1/workshop/legacy/jobs/{id}/assignments` | `inspection_jobs` + `job_assignments` |
 
-Searched the whole server for other `legacy` route aliases: the only other hit is
-`UiMessageController`'s `/manifest` and `/bundle` legacy aliases
-(`/api/v1/i18n/ui-messages`, thin delegates to the `platform_admin` client). Those
-are active contract aliases, not the `inspection_jobs` bridge, and are **not**
+Searched the whole server for other `legacy` route aliases: none remain. The
+`UiMessageController` `/manifest` and `/bundle` legacy aliases
+(`/api/v1/i18n/ui-messages`) were removed in L5-01 together with the whole
+static UI-message pipeline; only the `inspection_jobs` bridge above is
 metered or retired by M2-05 (no other endpoints touched).
 
 ## 2. Counters

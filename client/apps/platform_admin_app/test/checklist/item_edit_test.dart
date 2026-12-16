@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
-import 'package:platform_admin_app/src/features/languages/manual_translation_models.dart';
+import 'package:platform_admin_app/src/features/localization/manual_translation_models.dart';
 import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';

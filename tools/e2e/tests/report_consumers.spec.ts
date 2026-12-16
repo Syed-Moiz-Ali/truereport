@@ -28,13 +28,6 @@ test('unknown report token pdf is a dead end', async ({ request }) => {
   expect(response.status()).toBe(404);
 });
 
-test('pre-auth ui message manifest answers', async ({ request }) => {
-  const response = await request.get('/api/v1/i18n/ui-messages/technician/manifest');
-  expect(response.status()).toBe(200);
-  const body = await response.json();
-  expect(body).toBeTruthy();
-});
-
 test('pre-auth language list answers', async ({ request }) => {
   const response = await request.get('/api/v1/i18n/languages');
   expect(response.status()).toBe(200);

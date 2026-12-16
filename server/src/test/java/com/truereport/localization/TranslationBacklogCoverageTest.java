@@ -122,9 +122,15 @@ class TranslationBacklogCoverageTest {
     void freshLanguageBacklogIsAllMissingAcrossGroups() {
         String plat = tokenOf("platform@truereport.test");
         jdbc.update("DELETE FROM platform_languages WHERE code = ?", FRESH_CODE);
-        ResponseEntity<String> created = raw("POST", BASE + "/languages", plat,
-                Map.of("code", FRESH_CODE, "nativeName", "Zytest", "direction", "ltr"));
-        assertEquals(201, created.getStatusCode().value(), created.getBody());
+        // L5-01 removed the language create endpoint; the registry row is the
+        // only thing this backlog read needs.
+        jdbc.update("""
+                INSERT INTO platform_languages
+                    (code, native_name, direction, active, is_default, sort_order,
+                     status, created_at, updated_at, version)
+                VALUES (?, 'Zytest', 'ltr', TRUE, FALSE, 99, 'LIVE',
+                        UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                """, FRESH_CODE);
 
         JsonNode backlog = json("GET", BASE + "/languages/" + FRESH_CODE + "/backlog", plat, null);
         assertEquals(FRESH_CODE, backlog.path("language").path("code").asText());

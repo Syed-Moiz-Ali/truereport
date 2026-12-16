@@ -1,10 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// Backend wire scope for "every business content entity, no UI text".
+/// Backend wire scope for "every business content entity".
 const String contentScopeType = 'CONTENT';
-
-/// Backend wire entity type for static interface strings.
-const String interfaceTextScopeType = 'UI_MESSAGE';
 
 /// One row of the content-translation review queue.
 @immutable

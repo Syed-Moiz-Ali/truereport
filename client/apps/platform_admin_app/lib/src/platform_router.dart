@@ -8,7 +8,6 @@ import 'features/auth/platform_login_page.dart';
 import 'features/audit/audit_page.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_page.dart';
-import 'features/languages/languages_page.dart';
 import 'features/localization/translation_review_page.dart';
 import 'features/master_library/item_create_page.dart';
 import 'features/master_library/item_edit_page.dart';
@@ -177,7 +176,6 @@ List<RouteBase> _buildRoutes() {
       path: '/configuration/translations',
       builder: (context, state) => TranslationReviewPage(
         initialLanguage: state.uri.queryParameters['lang'],
-        initialScope: state.uri.queryParameters['scope'],
         initialState: state.uri.queryParameters['state'],
         initialEntity: state.uri.queryParameters['entity'],
         initialPage: state.uri.queryParameters['page'],
@@ -191,20 +189,13 @@ List<RouteBase> _buildRoutes() {
     ),
     GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
     GoRoute(
-      path: '/profile/languages',
-      builder: (context, state) => const LanguagesPage(),
-    ),
-    GoRoute(
       path: '/profile/admins',
       builder: (context, state) => const PlatformAdminsPage(),
     ),
     // The screen lives at /profile now; keep the old settings URLs working so
     // bookmarks and shared links do not 404.
     GoRoute(path: '/settings', redirect: (_, _) => '/profile'),
-    GoRoute(
-      path: '/settings/languages',
-      redirect: (_, _) => '/profile/languages',
-    ),
+    GoRoute(path: '/settings/languages', redirect: (_, _) => '/profile'),
     GoRoute(
       path: '/audit-log',
       builder: (context, state) => AuditLogPage(
@@ -242,7 +233,7 @@ List<RouteBase> _buildRoutes() {
       path: '/document-types',
       redirect: (_, _) => '/reports/document-types',
     ),
-    GoRoute(path: '/languages', redirect: (_, _) => '/profile/languages'),
+    GoRoute(path: '/languages', redirect: (_, _) => '/profile'),
     GoRoute(
       path: '/data-catalogues',
       redirect: (_, _) => '/checklist/option-sets',

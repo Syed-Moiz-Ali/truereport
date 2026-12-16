@@ -9,7 +9,7 @@ import '../../platform_providers.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
-import '../languages/manual_translation_models.dart';
+import 'manual_translation_models.dart';
 import 'translation_review_providers.dart';
 
 /// Per-string machine generation for one blocker row (FIX.4/IMP-03).
@@ -53,7 +53,6 @@ Future<bool> showTranslationIssuesDialog(
         );
     container.invalidate(translationReviewQueueProvider);
     container.invalidate(translationReviewSummaryProvider);
-    container.invalidate(readinessProvider(issue.lang));
     return unit;
   }
 
@@ -72,7 +71,6 @@ Future<bool> showTranslationIssuesDialog(
         );
     container.invalidate(translationReviewQueueProvider);
     container.invalidate(translationReviewSummaryProvider);
-    container.invalidate(readinessProvider(issue.lang));
     return unit;
   }
 

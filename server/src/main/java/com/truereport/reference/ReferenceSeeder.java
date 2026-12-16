@@ -5,7 +5,6 @@ import com.truereport.reference.ReferenceTaxonomy.DomainSeed;
 import com.truereport.reference.ReferenceTaxonomy.SetSeed;
 import com.truereport.reference.ReferenceTaxonomy.TransitionSeed;
 import com.truereport.shared.uuid.UuidV7;
-import com.truereport.uimessages.PlatformUiMessageCatalog;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -30,14 +29,12 @@ import java.util.UUID;
 public class ReferenceSeeder {
 
     private static final Logger log = LoggerFactory.getLogger(ReferenceSeeder.class);
-    private static final List<String> CATALOG_NAMESPACES =
-            List.of("common", "workshop_admin", "technician", "platform_admin");
 
     private final JdbcTemplate jdbc;
-    private final PlatformUiMessageCatalog uiMessages;
+    private final EnglishUiCatalog uiMessages;
     private final ObjectMapper objectMapper;
 
-    public ReferenceSeeder(JdbcTemplate jdbc, PlatformUiMessageCatalog uiMessages,
+    public ReferenceSeeder(JdbcTemplate jdbc, EnglishUiCatalog uiMessages,
                            ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.uiMessages = uiMessages;
@@ -151,11 +148,9 @@ public class ReferenceSeeder {
 
     private String label(String labelKey, String code) {
         if (labelKey != null && !labelKey.isBlank()) {
-            for (String namespace : CATALOG_NAMESPACES) {
-                String value = uiMessages.namespace(namespace, "en").values().get(labelKey);
-                if (value != null && !value.isBlank()) {
-                    return value;
-                }
+            String value = uiMessages.find(labelKey);
+            if (value != null && !value.isBlank()) {
+                return value;
             }
         }
         return humanize(code);

@@ -18,37 +18,7 @@ import '../../ui/pt_tokens.dart';
 import 'translation_review_models.dart';
 import 'translation_review_providers.dart';
 
-/// The two translation scopes shown as tabs on the review desk.
-enum ReviewScope {
-  content(
-    contentScopeType,
-    PlatformAdminKeys.pageTranslationReviewScopeContent,
-    'content',
-  ),
-  interfaceText(
-    interfaceTextScopeType,
-    PlatformAdminKeys.pageTranslationReviewScopeInterfaceText,
-    'ui',
-  );
-
-  const ReviewScope(this.entityType, this.labelKey, this.slug);
-
-  final String entityType;
-  final UiMessageKey labelKey;
-
-  /// URL value (`?scope=content|ui`).
-  final String slug;
-
-  static ReviewScope fromSlug(String? slug) {
-    final normalized = (slug ?? '').trim().toLowerCase();
-    for (final scope in values) {
-      if (scope.slug == normalized) return scope;
-    }
-    return ReviewScope.content;
-  }
-}
-
-/// Dynamic business content types (the old content scope).
+/// Dynamic business content types shown by the review desk.
 // gate-allow: codes - backend wire values, not a UI taxonomy.
 const List<String> _contentEntityTypes = <String>[
   'CATEGORY',
@@ -59,8 +29,6 @@ const List<String> _contentEntityTypes = <String>[
   'DOCUMENT_TYPE',
   'ISSUE_FIELD',
 ];
-
-const List<String> _uiEntityTypes = <String>[interfaceTextScopeType];
 
 /// Queue page size; must match the API call in the queue provider.
 const int _kReviewPageSize = 50;
@@ -118,18 +86,16 @@ String reviewFieldLabel(UiStrings strings, String field) {
 
 /// Bulk-approve button copy (QB-8): "{eligible} eligible, {skipped}
 /// safety-critical skipped" via the additive
-/// `bulkApproveCount[Ui]WithSkipped` keys. Falls back to the legacy
-/// "Approve all {count}" copy when the bundle predates the new keys.
+/// `bulkApproveCountWithSkipped` key. Falls back to the legacy
+/// "Approve all {count}" copy when the bundle predates the new key.
 String bulkApproveCountLabel(
   UiStrings strings, {
-  required bool uiText,
   required int eligible,
   required int skipped,
 }) {
   if (skipped > 0) {
-    final withSkipped = uiText
-        ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUiWithSkipped
-        : PlatformAdminKeys.pageTranslationReviewBulkApproveCountWithSkipped;
+    const withSkipped =
+        PlatformAdminKeys.pageTranslationReviewBulkApproveCountWithSkipped;
     if (strings.resolveFlatKey(withSkipped.key) != null) {
       return strings(withSkipped, <String, Object?>{
         'eligible': eligible,
@@ -138,9 +104,7 @@ String bulkApproveCountLabel(
     }
   }
   return strings(
-    uiText
-        ? PlatformAdminKeys.pageTranslationReviewBulkApproveCountUi
-        : PlatformAdminKeys.pageTranslationReviewBulkApproveCount,
+    PlatformAdminKeys.pageTranslationReviewBulkApproveCount,
     <String, Object?>{'count': eligible},
   );
 }
@@ -158,13 +122,8 @@ String _panelIdentityLine(
   int position,
   int totalOnPage,
 ) {
-  final isUiMessage = item.entityType == interfaceTextScopeType;
-  final entity = isUiMessage
-      ? strings(PlatformAdminKeys.pageTranslationReviewScopeInterfaceText)
-      : referenceCodeLabel(strings, types, item.entityType);
-  final field = isUiMessage
-      ? item.entityId
-      : reviewFieldLabel(strings, item.field);
+  final entity = referenceCodeLabel(strings, types, item.entityType);
+  final field = reviewFieldLabel(strings, item.field);
   return strings(
     PlatformAdminKeys.translationReviewPanelIdentity,
     <String, Object?>{
@@ -216,15 +175,14 @@ String? _cleanParam(String? raw) {
   return trimmed.isEmpty ? null : trimmed;
 }
 
-String? _entityFromParam(String? raw, ReviewScope scope) {
-  if (scope == ReviewScope.interfaceText) return null;
+String? _entityFromParam(String? raw) {
   final normalized = (raw ?? '').trim().toUpperCase();
   return _contentEntityTypes.contains(normalized) ? normalized : null;
 }
 
 /// Translation review desk at `/configuration/translations`.
 ///
-/// URL-backed (`?lang=&scope=&state=&entity=&page=&item=`): the route query
+/// URL-backed (`?lang=&state=&entity=&page=&item=`): the route query
 /// seeds the desk, every change is written back with `context.replace`, and
 /// external URL changes (deep links, back/forward delivery) re-seed local
 /// state through `didUpdateWidget`. Unknown values fall back to the first
@@ -235,7 +193,6 @@ class TranslationReviewPage extends ConsumerStatefulWidget {
   const TranslationReviewPage({
     super.key,
     this.initialLanguage,
-    this.initialScope,
     this.initialState,
     this.initialEntity,
     this.initialPage,
@@ -243,7 +200,6 @@ class TranslationReviewPage extends ConsumerStatefulWidget {
   });
 
   final String? initialLanguage;
-  final String? initialScope;
   final String? initialState;
   final String? initialEntity;
   final String? initialPage;
@@ -255,7 +211,6 @@ class TranslationReviewPage extends ConsumerStatefulWidget {
 }
 
 class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
-  ReviewScope _scope = ReviewScope.content;
   String _stateFilter = TranslationReviewState.pending;
   String? _entityType;
   int _page = 0;
@@ -272,9 +227,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   @override
   void initState() {
     super.initState();
-    _scope = ReviewScope.fromSlug(widget.initialScope);
     _stateFilter = _stateFromParam(widget.initialState);
-    _entityType = _entityFromParam(widget.initialEntity, _scope);
+    _entityType = _entityFromParam(widget.initialEntity);
     _page = _pageFromParam(widget.initialPage);
     _selectedId = _cleanParam(widget.initialItem);
     _lastKnownLang = _cleanParam(widget.initialLanguage);
@@ -293,13 +247,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   void didUpdateWidget(covariant TranslationReviewPage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    final nextScope = ReviewScope.fromSlug(widget.initialScope);
-    final scopeChanged =
-        ReviewScope.fromSlug(oldWidget.initialScope) != nextScope;
-    if (scopeChanged) {
-      _scope = nextScope;
-    }
-
     final nextState = _stateFromParam(widget.initialState);
     if (_stateFromParam(oldWidget.initialState) != nextState) {
       _stateFilter = nextState;
@@ -310,9 +257,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       });
     }
 
-    final nextEntity = _entityFromParam(widget.initialEntity, nextScope);
-    if (scopeChanged ||
-        _entityFromParam(oldWidget.initialEntity, _scope) != nextEntity) {
+    final nextEntity = _entityFromParam(widget.initialEntity);
+    if (_entityFromParam(oldWidget.initialEntity) != nextEntity) {
       _entityType = nextEntity;
     }
 
@@ -349,7 +295,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
         _lastKnownLang;
     final params = <String, String>{
       if (lang != null && lang.isNotEmpty) 'lang': lang,
-      if (_scope == ReviewScope.interfaceText) 'scope': _scope.slug,
       if (_stateFilter != TranslationReviewState.pending) 'state': _stateFilter,
       'entity': ?_entityType,
       if (_page > 0) 'page': '$_page',
@@ -429,14 +374,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   List<String> get _actionEntityTypes {
     final entity = _entityType;
     if (entity != null) return <String>[entity];
-    return _scope == ReviewScope.interfaceText
-        ? _uiEntityTypes
-        : _contentEntityTypes;
-  }
-
-  bool get _actionIsUiText {
-    final types = _actionEntityTypes;
-    return types.length == 1 && types.first == interfaceTextScopeType;
+    return _contentEntityTypes;
   }
 
   // ------------------------------------------------------------ URL handlers
@@ -444,21 +382,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   void _resetSelection() {
     _selectedId = null;
     _selectedIds.clear();
-  }
-
-  void _selectScope(ReviewScope scope) {
-    if (_scope == scope) return;
-    setState(() {
-      _scope = scope;
-      _entityType = null;
-      _page = 0;
-      _resetSelection();
-      _stateFilter = TranslationReviewState.pending;
-    });
-    ref
-        .read(translationReviewStateProvider.notifier)
-        .select(TranslationReviewState.pending);
-    _replaceUrl();
   }
 
   void _selectLanguage(String value) {
@@ -561,7 +484,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   void _schedulePageReconcile(int stateTotal) {
     if (stateTotal <= 0 || _page == 0) return;
     if (_page * _kReviewPageSize < stateTotal) return;
-    final key = '$_page/$stateTotal/${_scope.slug}/$_stateFilter/$_entityType';
+    final key = '$_page/$stateTotal/$_stateFilter/$_entityType';
     if (_reconciledPageKey == key) return;
     _reconciledPageKey = key;
     final lastPage = (stateTotal - 1) ~/ _kReviewPageSize;
@@ -677,7 +600,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   }) async {
     if (_bulkBusy) return;
     final entityTypes = _actionEntityTypes;
-    final uiText = _actionIsUiText;
     setState(() => _bulkBusy = true);
     try {
       final preview = await ref
@@ -691,9 +613,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
         return;
       }
       final baseBody = strings(
-        uiText
-            ? PlatformAdminKeys.pageTranslationReviewBulkApproveBodyUi
-            : PlatformAdminKeys.pageTranslationReviewBulkApproveBody,
+        PlatformAdminKeys.pageTranslationReviewBulkApproveBody,
         <String, Object?>{
           'count': preview.approved,
           'language': _isolate(languageName),
@@ -720,9 +640,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       if (!mounted) return;
       _toast(
         strings(
-          uiText
-              ? PlatformAdminKeys.pageTranslationReviewBulkApproveToastUi
-              : PlatformAdminKeys.pageTranslationReviewBulkApproveToast,
+          PlatformAdminKeys.pageTranslationReviewBulkApproveToast,
           <String, Object?>{'count': result.approved},
         ),
       );
@@ -747,7 +665,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
         )
         .toList(growable: false);
     if (selected.isEmpty) return;
-    final uiText = _actionIsUiText;
     setState(() => _selectionBusy = true);
     try {
       final confirmed = await _showConfirmSheet(
@@ -756,9 +673,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           PlatformAdminKeys.pageTranslationReviewApproveSelectedTitle,
         ),
         body: strings(
-          uiText
-              ? PlatformAdminKeys.pageTranslationReviewApproveSelectedBodyUi
-              : PlatformAdminKeys.pageTranslationReviewApproveSelectedBody,
+          PlatformAdminKeys.pageTranslationReviewApproveSelectedBody,
           <String, Object?>{
             'count': selected.length,
             'language': _isolate(languageName),
@@ -799,7 +714,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
   ) async {
     if (_generatingTranslations) return;
     final entityTypes = _actionEntityTypes;
-    final uiText = _actionIsUiText;
     setState(() => _generatingTranslations = true);
     try {
       final api = ref.read(platformConfigApiProvider);
@@ -815,15 +729,9 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       }
       final confirmed = await _showConfirmSheet(
         context,
-        title: strings(
-          uiText
-              ? PlatformAdminKeys.pageTranslationReviewGenerateTitleUi
-              : PlatformAdminKeys.pageTranslationReviewGenerateTitle,
-        ),
+        title: strings(PlatformAdminKeys.pageTranslationReviewGenerateTitle),
         body: strings(
-          uiText
-              ? PlatformAdminKeys.pageTranslationReviewGenerateBodyUi
-              : PlatformAdminKeys.pageTranslationReviewGenerateBody,
+          PlatformAdminKeys.pageTranslationReviewGenerateBody,
           <String, Object?>{
             'count': preview.enqueued,
             'language': _isolate(languageName),
@@ -845,9 +753,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       if (!mounted) return;
       _toast(
         strings(
-          uiText
-              ? PlatformAdminKeys.pageTranslationReviewGenerateToastUi
-              : PlatformAdminKeys.pageTranslationReviewGenerateToast,
+          PlatformAdminKeys.pageTranslationReviewGenerateToast,
           <String, Object?>{'count': result.enqueued},
         ),
       );
@@ -975,7 +881,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
         .map((item) => item.direction)
         .firstWhere((value) => value.isNotEmpty, orElse: () => 'LTR');
 
-    final effectiveEntity = _entityType ?? _scope.entityType;
+    final effectiveEntity = _entityType ?? '';
     final queue = ref.watch(
       translationReviewQueueProvider((
         lang: active,
@@ -1010,11 +916,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
             PlatformAdminKeys.pageTranslationReviewGenerateCount,
             <String, Object?>{'count': missing},
           )
-        : strings(
-            _scope == ReviewScope.interfaceText
-                ? PlatformAdminKeys.pageTranslationReviewGenerateUi
-                : PlatformAdminKeys.pageTranslationReviewGenerate,
-          );
+        : strings(PlatformAdminKeys.pageTranslationReviewGenerate);
     final showBulk = summary != null && pendingNonSafety > 0;
     final selectedCount = _selectedIds.length;
 
@@ -1361,26 +1263,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       );
     }
 
-    final tabBar = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        PtTabBar<ReviewScope>(
-          values: ReviewScope.values,
-          selected: _scope,
-          labelOf: (scope) => strings(scope.labelKey),
-          onChanged: _selectScope,
-        ),
-        if (width >= 700) ...[
-          const SizedBox(height: 8),
-          Text(
-            strings(PlatformAdminKeys.pageTranslationReviewScopeHelp),
-            style: type.meta,
-          ),
-        ],
-      ],
-    );
-
     final Widget layout;
     if (isDesktop) {
       layout = Padding(
@@ -1391,8 +1273,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            const SizedBox(height: 16),
-            tabBar,
             const SizedBox(height: 16),
             controls,
             if (jobsVisible) ...[const SizedBox(height: 16), jobsSlot],
@@ -1410,8 +1290,6 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             header,
-            const SizedBox(height: 16),
-            tabBar,
             const SizedBox(height: 16),
             controls,
             if (jobsVisible) ...[const SizedBox(height: 16), jobsSlot],
@@ -1538,38 +1416,35 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       ),
     );
 
-    Widget? entityPicker;
-    if (_scope == ReviewScope.content) {
-      final entityLabel = _entityType == null
-          ? strings(PlatformAdminKeys.translationReviewEntityAll)
-          : referenceCodeLabel(strings, types, _entityType!);
-      entityPicker = _PickerTrigger(
-        key: const Key('translation-review-entity-select'),
-        label: strings(PlatformAdminKeys.pageTranslationReviewColumnEntity),
-        onTap: () async {
-          final picked = await _showPickerSheet<String?>(
-            context: context,
-            title: strings(PlatformAdminKeys.pageTranslationReviewColumnEntity),
-            options: <({String? value, String label, String? pillLabel})>[
+    final entityLabel = _entityType == null
+        ? strings(PlatformAdminKeys.translationReviewEntityAll)
+        : referenceCodeLabel(strings, types, _entityType!);
+    final Widget entityPicker = _PickerTrigger(
+      key: const Key('translation-review-entity-select'),
+      label: strings(PlatformAdminKeys.pageTranslationReviewColumnEntity),
+      onTap: () async {
+        final picked = await _showPickerSheet<String?>(
+          context: context,
+          title: strings(PlatformAdminKeys.pageTranslationReviewColumnEntity),
+          options: <({String? value, String label, String? pillLabel})>[
+            (
+              value: null,
+              label: strings(PlatformAdminKeys.translationReviewEntityAll),
+              pillLabel: null,
+            ),
+            for (final entity in _contentEntityTypes)
               (
-                value: null,
-                label: strings(PlatformAdminKeys.translationReviewEntityAll),
+                value: entity,
+                label: referenceCodeLabel(strings, types, entity),
                 pillLabel: null,
               ),
-              for (final entity in _contentEntityTypes)
-                (
-                  value: entity,
-                  label: referenceCodeLabel(strings, types, entity),
-                  pillLabel: null,
-                ),
-            ],
-            selected: _entityType,
-          );
-          if (picked != _entityType && mounted) _selectEntity(picked);
-        },
-        child: Text(entityLabel, style: context.ptType.body),
-      );
-    }
+          ],
+          selected: _entityType,
+        );
+        if (picked != _entityType && mounted) _selectEntity(picked);
+      },
+      child: Text(entityLabel, style: context.ptType.body),
+    );
 
     final hasFilters =
         _stateFilter != TranslationReviewState.pending || _entityType != null;
@@ -1697,10 +1572,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SizedBox(width: 280, child: languagePicker),
-              if (entityPicker != null) ...[
-                const SizedBox(width: 12),
-                SizedBox(width: 240, child: entityPicker),
-              ],
+              const SizedBox(width: 12),
+              SizedBox(width: 240, child: entityPicker),
               const SizedBox(width: 12),
               Expanded(child: chips),
             ],
@@ -1714,10 +1587,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: languagePicker),
-                  if (entityPicker != null) ...[
-                    const SizedBox(width: 12),
-                    Expanded(child: entityPicker),
-                  ],
+                  const SizedBox(width: 12),
+                  Expanded(child: entityPicker),
                 ],
               ),
               const SizedBox(height: 12),
@@ -1729,10 +1600,8 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             languagePicker,
-            if (entityPicker != null) ...[
-              const SizedBox(height: 12),
-              entityPicker,
-            ],
+            const SizedBox(height: 12),
+            entityPicker,
             const SizedBox(height: 12),
             chips,
           ],
@@ -1763,7 +1632,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
             languages: languages,
             initialLang: activeLang,
             initialEntity: _entityType,
-            showEntity: _scope == ReviewScope.content,
+            showEntity: true,
             types: types,
           ),
         ),
@@ -2479,12 +2348,8 @@ class _QueueSurface extends StatelessWidget {
     _ => PtTone.warning,
   };
 
-  String _entityLabel(TranslationReviewItem item) {
-    if (item.entityType == interfaceTextScopeType) {
-      return strings(PlatformAdminKeys.pageTranslationReviewScopeInterfaceText);
-    }
-    return referenceCodeLabel(strings, types, item.entityType);
-  }
+  String _entityLabel(TranslationReviewItem item) =>
+      referenceCodeLabel(strings, types, item.entityType);
 
   @override
   Widget build(BuildContext context) {
@@ -2546,7 +2411,7 @@ class _QueueSurface extends StatelessWidget {
       statusTone: _stateTone(items[i].status),
       entityLine:
           '${_entityLabel(items[i])} · '
-          '${items[i].entityType == interfaceTextScopeType ? items[i].entityId : reviewFieldLabel(strings, items[i].field)}',
+          '${reviewFieldLabel(strings, items[i].field)}',
       onTap: () => onRowTap(items[i], i),
       onToggle: _isBulkSelectable(items[i]) ? () => onToggle(items[i]) : null,
     );

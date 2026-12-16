@@ -25,9 +25,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * FULLTEST F2 (translations+gate): TranslationBacklogService upsert guards
- * and backlog/coverage aggregation, LocalizationService language
- * lifecycle (create SETUP → go-live gate refusal → retire), readiness
- * shapes, and role enforcement on the platform i18n surface.
+ * and backlog/coverage aggregation, plus role enforcement on the platform
+ * i18n surface. L5-01 removed the language lifecycle and readiness reads.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
@@ -39,7 +38,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 class LocalizationCoverageTest {
 
     private static final String RUN = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
-    private static final String TEST_CODE = "zz";
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -160,7 +158,7 @@ class LocalizationCoverageTest {
     }
 
     @Test
-    void backlogCoverageAndReadinessReads() {
+    void backlogAndCoverageReads() {
         String plat = tokenOf("platform@truereport.test");
         String cat = createCategory(plat);
         json("PUT", "/api/v1/platform/i18n/translations", plat,
@@ -181,80 +179,10 @@ class LocalizationCoverageTest {
         assertTrue(allCoverage.path("languages").isArray(), allCoverage.toString());
         assertTrue(allCoverage.path("namespaces").isObject(), allCoverage.toString());
 
-        JsonNode readiness = json("GET", "/api/v1/platform/i18n/languages/es/readiness", plat, null);
-        assertEquals("es", readiness.path("language").asText());
-        assertTrue(readiness.path("readinessPercent").isNumber(), readiness.toString());
-        assertTrue(readiness.path("content").isObject(), readiness.toString());
-        assertTrue(readiness.path("blockers").isArray(), readiness.toString());
-
         expectFail("LANGUAGE_UNKNOWN", 422,
                 () -> raw("GET", "/api/v1/platform/i18n/languages/xx/backlog", plat, null));
         expectFail("LANGUAGE_UNKNOWN", 422,
-                () -> raw("GET", "/api/v1/platform/i18n/languages/xx/readiness", plat, null));
-        expectFail("LANGUAGE_UNKNOWN", 422,
                 () -> raw("GET", "/api/v1/platform/i18n/coverage?language=xx", plat, null));
-    }
-
-    @Test
-    void languageLifecycleCreateGoLiveRefusalAndRetire() {
-        // Deterministic starting state regardless of DB history: zz absent,
-        // es present (the exists-conflict below needs it).
-        jdbc.update("DELETE FROM platform_languages WHERE code = ?", TEST_CODE);
-        jdbc.update("""
-                INSERT INTO platform_languages
-                    (code, native_name, direction, active, is_default,
-                     sort_order, status, created_at, updated_at, version)
-                VALUES ('es', 'Español', 'ltr', TRUE, FALSE, 2,
-                        'LIVE', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
-                ON DUPLICATE KEY UPDATE status = 'LIVE', active = TRUE
-                """);
-        String plat = tokenOf("platform@truereport.test");
-        String wsA = tokenOf("admin.a@truereport.test");
-
-        // Invalid code shape → 422 LANGUAGE_INVALID.
-        expectFail("LANGUAGE_INVALID", 422, () -> raw("POST", "/api/v1/platform/i18n/languages",
-                plat, Map.of("code", "TOOLONGCODE", "nativeName", "Nope", "direction", "ltr")));
-        // Default language cannot be created.
-        expectFail("LANGUAGE_DEFAULT", 422, () -> raw("POST", "/api/v1/platform/i18n/languages",
-                plat, Map.of("code", "en", "nativeName", "English", "direction", "ltr")));
-        // Workshop admins cannot create languages.
-        expectFail("FORBIDDEN", 403, () -> raw("POST", "/api/v1/platform/i18n/languages",
-                wsA, Map.of("code", TEST_CODE, "nativeName", "Zztest", "direction", "ltr")));
-
-        ResponseEntity<String> created = raw("POST", "/api/v1/platform/i18n/languages", plat,
-                Map.of("code", TEST_CODE, "nativeName", "Zztest", "direction", "ltr"));
-        assertEquals(201, created.getStatusCode().value());
-        JsonNode createdBody = read(created.getBody());
-        assertEquals("SETUP", createdBody.path("status").asText(), createdBody.toString());
-
-        // Already-live language creation conflicts.
-        expectFail("LANGUAGE_EXISTS", 409, () -> raw("POST", "/api/v1/platform/i18n/languages",
-                plat, Map.of("code", "es", "nativeName", "Español", "direction", "ltr")));
-
-        // Go-live is refused while readiness blockers remain.
-        try {
-            raw("POST", "/api/v1/platform/i18n/languages/" + TEST_CODE + "/go-live", plat, null);
-            fail("go-live with blockers must be refused");
-        } catch (HttpClientErrorException e) {
-            assertTrue(e.getStatusCode().value() == 409 || e.getStatusCode().value() == 422,
-                    e.getResponseBodyAsString());
-        }
-
-        JsonNode retired = json("DELETE", "/api/v1/platform/i18n/languages/" + TEST_CODE, plat, null);
-        assertEquals("RETIRED", retired.path("status").asText());
-        expectFail("LANGUAGE_DEFAULT", 422,
-                () -> raw("DELETE", "/api/v1/platform/i18n/languages/en", plat, null));
-        expectFail("NOT_FOUND", 404,
-                () -> raw("DELETE", "/api/v1/platform/i18n/languages/qq", plat, null));
-
-        JsonNode catalog = json("GET", "/api/v1/platform/i18n/languages/catalog", plat, null);
-        assertTrue(catalog.isArray() && catalog.size() > 0, catalog.toString());
-        assertTrue(catalog.toString().contains("\"code\":\"es\"")
-                || catalog.toString().contains("\"code\": \"es\""), catalog.toString().substring(0, 300));
-
-        JsonNode languages = json("GET", "/api/v1/platform/i18n/languages", plat, null);
-        assertTrue(languages.toString().contains("\"es\""), languages.toString());
-        assertNotNull(languages);
     }
 
     @AfterEach
@@ -267,9 +195,6 @@ class LocalizationCoverageTest {
                     jdbc.update("DELETE FROM platform_audit_events WHERE entity_id = ?", categoryId);
                     jdbc.update("DELETE FROM platform_categories WHERE id = ?", categoryId);
                 }
-                jdbc.update("DELETE FROM platform_languages WHERE code = ?", TEST_CODE);
-                jdbc.update("DELETE FROM platform_translations WHERE lang = ? AND entity_id NOT IN "
-                        + "(SELECT id FROM platform_categories)", TEST_CODE);
             } finally {
                 jdbc.execute("SET FOREIGN_KEY_CHECKS=1");
             }

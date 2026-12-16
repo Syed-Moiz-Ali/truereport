@@ -19,7 +19,7 @@ inspect on mobile. Spring Boot modular monolith + Flutter workspace.
 | Technician app | `client/apps/technician_app` | Flutter, Torque kit |
 | UI gallery | `client/apps/ui_gallery` | workspace member, not a product app |
 | Shared packages | `client/packages/` (`api_client`, `auth`, `core`, `design_system`, `domain`, `l10n`, `offline_sync`, `reference_data`, `video_compress`) | `client/pubspec.yaml` is the workspace root (melos) |
-| Backend | `server/` | Spring Boot / Java 25; packages under `com.truereport`: identity, tenancy, jobs, technician, inspections, masterdata, templates, reports, delivery, localization, uimessages, reference, documents, media, governance, audit, shared, dev, seed |
+| Backend | `server/` | Spring Boot / Java 25; packages under `com.truereport`: identity, tenancy, jobs, technician, inspections, masterdata, templates, reports, delivery, localization, reference, documents, media, governance, audit, shared, dev, seed |
 | Flyway migrations | `server/src/main/resources/db/migration/` | sorted listing is truth for numbering |
 | Repo gates | `tools/gate_*.js`, `tools/gate_baseline.json` | via root `package.json` (`npm run gate`) |
 | QA / CI | `.github/workflows/ci.yml`, `nightly.yml`; `tools/ci/`, `tools/e2e/` | |

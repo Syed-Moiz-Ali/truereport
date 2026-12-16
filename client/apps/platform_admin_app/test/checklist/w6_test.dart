@@ -401,7 +401,11 @@ void main() {
       expect(healthEntityRoute('ITEM'), '/checklist/items');
       expect(healthEntityRoute('OPTION_SET'), '/checklist/option-sets');
       expect(healthEntityRoute('TEMPLATE'), '/checklist/templates');
-      expect(healthEntityRoute('LANGUAGE'), '/profile/languages');
+      expect(
+        healthEntityRoute('LANGUAGE'),
+        isNull,
+        reason: 'the Languages module was removed (L5-01)',
+      );
       expect(healthEntityRoute('DOCUMENT_TYPE'), '/reports/document-types');
       expect(healthEntityRoute('CATEGORY'), '/checklist/categories');
       expect(healthEntityRoute('UNKNOWN'), isNull);

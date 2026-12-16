@@ -17,7 +17,6 @@ String? healthEntityRoute(String entityType) =>
       'ITEM' => '/checklist/items',
       'OPTION_SET' => '/checklist/option-sets',
       'TEMPLATE' => '/checklist/templates',
-      'LANGUAGE' => '/profile/languages',
       'DOCUMENT_TYPE' => '/reports/document-types',
       'CATEGORY' => '/checklist/categories',
       _ => null,

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -131,8 +129,6 @@ List<Override> w8aOverrides({
   RecordingProfileApi? api,
   TestPlatformAuthController? authController,
   Session? session,
-  List<PlatformLanguage>? languages,
-  Future<List<PlatformLanguage>>? languagesFuture,
   List<PlatformAuditEvent>? auditEvents,
   ConfigHealth? health,
   List<Override> extra = const <Override>[],
@@ -143,13 +139,6 @@ List<Override> w8aOverrides({
     messages: w8aTestMessages,
     extra: <Override>[
       platformConfigApiProvider.overrideWithValue(api ?? RecordingProfileApi()),
-      platformLanguagesProvider.overrideWith(
-        (ref) =>
-            languagesFuture ??
-            Future<List<PlatformLanguage>>.value(
-              languages ?? fixturePlatformLanguages,
-            ),
-      ),
       auditEventsProvider.overrideWith(
         (ref) async => auditEvents ?? fixtureAuditEventPage.items,
       ),
@@ -169,8 +158,6 @@ Future<void> _pumpProfile(
   Size size = const Size(1440, 900),
   Locale locale = const Locale('en'),
   double textScale = 1.0,
-  List<PlatformLanguage>? languages,
-  Future<List<PlatformLanguage>>? languagesFuture,
   List<PlatformAuditEvent>? auditEvents,
   ConfigHealth? health,
   List<Override> extra = const <Override>[],
@@ -185,8 +172,6 @@ Future<void> _pumpProfile(
       api: api,
       authController: authController,
       session: session,
-      languages: languages,
-      languagesFuture: languagesFuture,
       auditEvents: auditEvents,
       health: health,
       extra: extra,
@@ -393,8 +378,6 @@ void main() {
   ) async {
     await _pumpProfile(tester);
 
-    expect(find.text('2 live · 0 in setup'), findsOneWidget);
-    expect(find.text('English · العربية'), findsOneWidget);
     expect(find.text('1 audit events'), findsOneWidget);
     expect(find.textContaining('Workshop created'), findsOneWidget);
     expect(find.text('Healthy'), findsOneWidget);
@@ -427,20 +410,6 @@ void main() {
       expect(find.text('Broken thing'), findsOneWidget);
     },
   );
-
-  testWidgets('loading languages shows the admin row without a chip', (
-    tester,
-  ) async {
-    await _pumpProfile(
-      tester,
-      languagesFuture: Completer<List<PlatformLanguage>>().future,
-    );
-
-    expect(find.byKey(const Key('profile-nav-languages')), findsOneWidget);
-    expect(find.textContaining('live ·'), findsNothing);
-    // Other rows still render their chips.
-    expect(find.text('1 audit events'), findsOneWidget);
-  });
 
   testWidgets('seed confirm calls the API and toasts created/skipped', (
     tester,

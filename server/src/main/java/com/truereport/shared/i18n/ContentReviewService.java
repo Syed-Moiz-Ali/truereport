@@ -48,18 +48,15 @@ public class ContentReviewService {
     private final ContentSourceCatalog sources;
     private final LanguageCatalog languages;
     private final ContentTranslationService resolver;
-    private final List<ContentReviewListener> listeners;
 
     public ContentReviewService(ContentTranslationStore translations,
                                 ContentSourceCatalog sources,
                                 LanguageCatalog languages,
-                                ContentTranslationService resolver,
-                                List<ContentReviewListener> listeners) {
+                                ContentTranslationService resolver) {
         this.translations = translations;
         this.sources = sources;
         this.languages = languages;
         this.resolver = resolver;
-        this.listeners = listeners;
     }
 
     @Transactional(readOnly = true)
@@ -178,9 +175,6 @@ public class ContentReviewService {
         resolver.invalidate(type, id);
         TranslationRow updated = translations.find(type, id, field, target)
                 .orElseThrow(ApiException::notFound);
-        for (ContentReviewListener listener : listeners) {
-            listener.reviewed(type, id, target, updated.status(), updated.body());
-        }
         String source = sources.source(type, id, field, languages.defaultLanguage());
         boolean safety = translations.field(type, field)
                 .map(RegistryField::safetyCritical).orElse(false);
@@ -216,19 +210,6 @@ public class ContentReviewService {
         }
         if (approved > 0) {
             resolver.invalidateAll();
-            List<String> types = new ArrayList<>();
-            for (BulkSelectionItem item : items) {
-                if (item == null || item.entityType() == null) {
-                    continue;
-                }
-                String type = ContentSourceCatalog.canonicalEntityType(item.entityType());
-                if (!types.contains(type)) {
-                    types.add(type);
-                }
-            }
-            for (ContentReviewListener listener : listeners) {
-                listener.bulkApproved(target, List.copyOf(types));
-            }
         }
         return new BulkSelectionResult(approved, target);
     }
@@ -261,9 +242,6 @@ public class ContentReviewService {
                 "Bulk approved (non-safety)", dryRun);
         if (!dryRun && approved > 0) {
             resolver.invalidateAll();
-            for (ContentReviewListener listener : listeners) {
-                listener.bulkApproved(target, List.copyOf(types));
-            }
         }
         return new BulkResult(approved, target, List.copyOf(types), dryRun);
     }

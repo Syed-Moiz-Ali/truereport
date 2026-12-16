@@ -7,10 +7,8 @@ import com.truereport.localization.api.LanguageDtos.LanguageRefDto;
 import com.truereport.localization.api.LanguageDtos.TranslationItemDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.i18n.LanguageCatalog;
-import com.truereport.shared.i18n.TranslationReviewGate;
 import com.truereport.tenancy.OrganisationLanguageService;
 import com.truereport.tenancy.OrganisationLanguageService.OrgLanguageConfig;
-import com.truereport.uimessages.LanguageRegistryWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -20,25 +18,20 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 
 /**
  * FULLTEST F2 (localization): LocalizationService branches the HTTP-level
- * suite never reaches — the whole goLive() lifecycle (gate refusal, lost
- * update, known-language naming), me()/setMyLanguage preference resolution
- * incl. inactive fallbacks, long native-name and bad-direction validation,
- * retire races, and the catalog-default canonical fallback.
+ * suite never reaches - me()/setMyLanguage preference resolution incl.
+ * inactive fallbacks, the catalog-default canonical fallback and the content
+ * coverage aggregation. L5-01 removed the language create/retire/go-live
+ * lifecycle this suite used to cover.
  */
 class LocalizationServiceBranchesTest {
 
     private LanguageRepository languages;
     private TranslationBacklogService backlog;
     private LanguageCatalog languageCatalog;
-    private TranslationReviewGate reviewGate;
-    private LanguageRegistryWriter registryWriter;
-    private WellKnownLanguages knownLanguages;
     private OrganisationLanguageService organisationLanguages;
     private LocalizationService service;
 
@@ -51,9 +44,6 @@ class LocalizationServiceBranchesTest {
         languages = Mockito.mock(LanguageRepository.class);
         backlog = Mockito.mock(TranslationBacklogService.class);
         languageCatalog = Mockito.mock(LanguageCatalog.class);
-        reviewGate = Mockito.mock(TranslationReviewGate.class);
-        registryWriter = Mockito.mock(LanguageRegistryWriter.class);
-        knownLanguages = Mockito.mock(WellKnownLanguages.class);
         organisationLanguages = Mockito.mock(OrganisationLanguageService.class);
         Mockito.when(languages.defaultCode()).thenReturn("en");
         Mockito.when(organisationLanguages.config(Mockito.any())).thenReturn(
@@ -63,125 +53,8 @@ class LocalizationServiceBranchesTest {
                     String preference = invocation.getArgument(0);
                     return preference == null || preference.isBlank() ? "en" : preference;
                 });
-        service = new LocalizationService(languages, backlog, languageCatalog, reviewGate,
-                registryWriter, knownLanguages, organisationLanguages);
-    }
-
-    // ------------------------------------------------------------- goLive
-
-    @Test
-    void goLiveUnknownLanguageIsNotFound() {
-        Mockito.when(languages.find("qq")).thenReturn(Optional.empty());
-        ApiException error = assertThrows(ApiException.class, () -> service.goLive("qq"));
-        assertEquals(404, error.status().value());
-    }
-
-    @Test
-    void goLiveGateRefusalPropagatesBeforeAnyWrite() {
-        Mockito.when(languages.find("qq")).thenReturn(Optional.of(dto("qq", true, false, "DRAFT")));
-        Mockito.doThrow(ApiException.unprocessable("LANGUAGE_NOT_READY", "not ready"))
-                .when(reviewGate).assertLanguageReady("qq");
-
-        ApiException error = assertThrows(ApiException.class, () -> service.goLive(" QQ "));
-        assertEquals("LANGUAGE_NOT_READY", error.code());
-        Mockito.verify(languages, Mockito.never()).updateStatus(anyString(), anyString(), Mockito.anyBoolean());
-        Mockito.verify(languageCatalog, Mockito.never()).register(anyString());
-    }
-
-    @Test
-    void goLiveLostUpdateIsNotFound() {
-        Mockito.when(languages.find("qq")).thenReturn(Optional.of(dto("qq", true, false, "DRAFT")));
-        Mockito.when(languages.updateStatus("qq", "LIVE", true)).thenReturn(0);
-
-        ApiException error = assertThrows(ApiException.class, () -> service.goLive("qq"));
-        assertEquals(404, error.status().value());
-        Mockito.verify(languageCatalog, Mockito.never()).register(anyString());
-    }
-
-    @Test
-    void goLiveRegistersWithKnownLanguageNameWhenAvailable() {
-        LanguageDto setup = dto("qq", true, false, "DRAFT");
-        LanguageDto live = dto("qq", true, false, "LIVE");
-        Mockito.when(languages.find("qq")).thenReturn(Optional.of(setup), Optional.of(live));
-        Mockito.when(languages.updateStatus("qq", "LIVE", true)).thenReturn(1);
-        Mockito.when(knownLanguages.find("qq")).thenReturn(Optional.of(
-                new WellKnownLanguages.KnownLanguage("qq", "Qqish", "Qq-native", "ltr")));
-
-        LanguageDto result = service.goLive("qq");
-        assertEquals("LIVE", result.status());
-        Mockito.verify(languageCatalog).register("qq");
-        Mockito.verify(registryWriter).register("qq", "Qqish", "Native-qq", "ltr");
-    }
-
-    @Test
-    void goLiveFallsBackToNativeNameWhenLanguageUnknown() {
-        LanguageDto setup = dto("zz", true, false, "DRAFT");
-        Mockito.when(languages.find("zz")).thenReturn(Optional.of(setup), Optional.of(setup));
-        Mockito.when(languages.updateStatus("zz", "LIVE", true)).thenReturn(1);
-        Mockito.when(knownLanguages.find("zz")).thenReturn(Optional.empty());
-
-        service.goLive("zz");
-        Mockito.verify(registryWriter).register("zz", "Native-zz", "Native-zz", "ltr");
-    }
-
-    // ------------------------------------------------------- create guards
-
-    @Test
-    void createRejectsOverlongNativeNameAndBadDirection() {
-        ApiException nameError = assertThrows(ApiException.class,
-                () -> service.createLanguage("qq", "x".repeat(81), "ltr"));
-        assertEquals(422, nameError.status().value());
-        assertEquals("LANGUAGE_INVALID", nameError.code());
-
-        ApiException directionError = assertThrows(ApiException.class,
-                () -> service.createLanguage("qq", "Qq", "sideways"));
-        assertEquals("LANGUAGE_INVALID", directionError.code());
-    }
-
-    @Test
-    void createDefaultsBlankDirectionToLtrAndBlankNameToCode() {
-        Mockito.when(languages.find("qq")).thenReturn(Optional.empty(),
-                Optional.of(dto("qq", true, false, "DRAFT")));
-        Mockito.when(languages.maxSortOrder()).thenReturn(4);
-
-        var result = service.createLanguage("qq", " ", null);
-        assertTrue(result.created());
-        Mockito.verify(languages).insert(eq("qq"), eq("qq"), eq("ltr"), eq(5));
-        Mockito.verify(languageCatalog).register("qq");
-        Mockito.verify(registryWriter, Mockito.never()).register(Mockito.anyString(), Mockito.anyString(),
-                Mockito.anyString(), Mockito.anyString());
-    }
-
-    // ------------------------------------------------------------- retire
-
-    @Test
-    void retireBlankCodeIsNotFound() {
-        ApiException error = assertThrows(ApiException.class, () -> service.retireLanguage("  "));
-        assertEquals(404, error.status().value());
-        ApiException nullError = assertThrows(ApiException.class, () -> service.retireLanguage(null));
-        assertEquals(404, nullError.status().value());
-    }
-
-    @Test
-    void retireLostRaceIsNotFound() {
-        Mockito.when(languages.find("qq")).thenReturn(Optional.of(dto("qq", true, false, "LIVE")));
-        Mockito.when(languages.retire("qq")).thenReturn(0);
-
-        ApiException error = assertThrows(ApiException.class, () -> service.retireLanguage("qq"));
-        assertEquals(404, error.status().value());
-        Mockito.verify(languageCatalog, Mockito.never()).unregister(anyString());
-    }
-
-    @Test
-    void retireAlreadyRetiredSkipsUpdateButStillUnregisters() {
-        LanguageDto retired = dto("qq", false, false, "RETIRED");
-        Mockito.when(languages.find("qq")).thenReturn(Optional.of(retired));
-
-        LanguageDto result = service.retireLanguage("qq");
-        assertEquals("RETIRED", result.status());
-        Mockito.verify(languages, Mockito.never()).retire(anyString());
-        Mockito.verify(languageCatalog).unregister("qq");
-        Mockito.verify(registryWriter).unregister("qq");
+        service = new LocalizationService(languages, backlog, languageCatalog,
+                organisationLanguages);
     }
 
     // ------------------------------------------------------------ me()

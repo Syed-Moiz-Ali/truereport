@@ -204,22 +204,10 @@ class ApiEndpoints {
   // ---------------------------------------------------------------- i18n
   String get i18nLanguages => '$_root/i18n/languages';
   String get i18nMe => '$_root/i18n/me';
-  String get platformLanguages => '$_root/platform/i18n/languages';
-  String get platformLanguageCatalog =>
-      '$_root/platform/i18n/languages/catalog';
-  String platformLanguageApps(String code) =>
-      '$_root/platform/i18n/languages/$code/apps';
-  String platformLanguage(String code) =>
-      '$_root/platform/i18n/languages/$code';
-  String get platformLanguageCoverage => '$_root/platform/i18n/coverage';
   String get platformContentLanguages =>
       '$_root/platform/i18n/content/languages';
-  String platformLanguageReadiness(String code) =>
-      '$_root/platform/i18n/languages/$code/readiness';
   String platformLanguageBacklog(String code) =>
       '$_root/platform/i18n/languages/$code/backlog';
-  String platformLanguageCoverageFor(String code) =>
-      '$_root/platform/i18n/coverage?language=$code';
   String get platformTranslations => '$_root/platform/i18n/translations';
   String get platformContentUnits => '$_root/platform/i18n/content/units';
   String platformContentTranslation(

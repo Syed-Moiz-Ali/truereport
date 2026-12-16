@@ -29,13 +29,6 @@ public final class LanguageDtos {
     public record SetLanguageRequest(String language) {
     }
 
-    /**
-     * Platform Admin language creation. {@code code} is normalized to lower
-     * case; {@code direction} defaults to {@code ltr}.
-     */
-    public record CreateLanguageRequest(String code, String nativeName, String direction) {
-    }
-
     public record UpsertTranslationRequest(
             String entityType,
             String entityId,
@@ -117,41 +110,5 @@ public final class LanguageDtos {
 
     public record TranslationCoverageDto(List<String> languages,
                                          Map<String, CoverageNamespace> namespaces) {
-    }
-
-    public record UiMessageCoverageDto(
-            int total,
-            int approved,
-            int missing,
-            int changed,
-            String path,
-            String generationStatus
-    ) {
-    }
-
-    public record ReadinessBlockerDto(String code, String tab, int count, String message) {
-    }
-
-    /** One selectable entry in the Add-language picker. */
-    public record LanguageCatalogEntryDto(String code, String name, String nativeName,
-                                          String direction, boolean added) {
-    }
-
-    /** Interface-text coverage for one app namespace (common, platform_admin, …). */
-    public record AppCoverageDto(String app, int translated, int total, boolean catalog) {
-    }
-
-    public record LanguageReadinessDto(
-            String language,
-            String status,
-            String nativeName,
-            String direction,
-            boolean isDefault,
-            String uiMessagesPath,
-            int readinessPercent,
-            UiMessageCoverageDto uiMessages,
-            Map<String, EntityCoverageDto> content,
-            List<ReadinessBlockerDto> blockers
-    ) {
     }
 }

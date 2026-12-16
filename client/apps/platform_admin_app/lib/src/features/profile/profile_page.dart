@@ -717,7 +717,6 @@ class _AdministrationCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
-    final languages = ref.watch(platformLanguagesProvider);
     final audit = ref.watch(auditEventsProvider);
     final health = ref.watch(configHealthProvider);
     final pendingApprovals = ref.watch(
@@ -754,38 +753,6 @@ class _AdministrationCard extends ConsumerWidget {
               orElse: () => null,
             ),
             chipTone: PtTone.warning,
-          ),
-          _hairline,
-          _NavRow(
-            navKey: const Key('profile-nav-languages'),
-            icon: Icons.translate_rounded,
-            title: strings(PlatformAdminKeys.sectionLanguagesCoverage),
-            route: '/profile/languages',
-            onNavigate: onNavigate,
-            meta: languages.maybeWhen(
-              data: (list) {
-                final names = list
-                    .where((item) => item.isLive)
-                    .map((item) => item.nativeName)
-                    .where((name) => name.isNotEmpty)
-                    .join(' · ');
-                return names.isEmpty ? null : names;
-              },
-              orElse: () => null,
-            ),
-            chipLabel: languages.maybeWhen(
-              data: (list) {
-                if (list.isEmpty) return null;
-                final live = list.where((item) => item.isLive).length;
-                final setup = list.where((item) => item.isInSetup).length;
-                return strings(
-                  PlatformAdminKeys.sidebarLanguagesStatus,
-                  <String, Object?>{'live': '$live', 'setup': '$setup'},
-                );
-              },
-              orElse: () => null,
-            ),
-            chipTone: PtTone.success,
           ),
         ],
         if (canWrite) ...[

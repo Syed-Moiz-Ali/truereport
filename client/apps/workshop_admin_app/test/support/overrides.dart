@@ -42,22 +42,6 @@ class TestSignedOutController extends AuthController {
   Future<Session?> build() async => null;
 }
 
-class TestLanguageController extends UiMessageController {
-  TestLanguageController(this._selection)
-    : super(UiMessageClients.workshopAdmin);
-
-  final UiMessageState _selection;
-
-  @override
-  UiMessageState build() => _selection;
-
-  @override
-  Future<bool> useLanguage(String languageCode) async {
-    state = state.copyWith(activeLanguage: languageCode);
-    return true;
-  }
-}
-
 const Session fixtureSession = Session(
   accessToken: 'test-token',
   refreshToken: 'test-refresh',
@@ -428,30 +412,6 @@ List<Override> workshopOverrides({
       () => BundledLocaleController(
         adminUiMessageClient,
         initialCode: activeLanguage,
-      ),
-    ),
-    languageSelectionProvider(adminUiMessageClient).overrideWith(
-      () => TestLanguageController(
-        UiMessageState(
-          activeLanguage: activeLanguage,
-          ready: true,
-          manifest: const UiMessageManifest(
-            defaultLanguage: 'en',
-            namespaceVersions: <String, int>{'workshop_admin': 1},
-            languages: <UiMessageLanguage>[
-              UiMessageLanguage(
-                code: 'en',
-                direction: 'ltr',
-                nativeName: 'English',
-              ),
-              UiMessageLanguage(
-                code: 'ar',
-                direction: 'rtl',
-                nativeName: 'العربية',
-              ),
-            ],
-          ),
-        ),
       ),
     ),
   ];

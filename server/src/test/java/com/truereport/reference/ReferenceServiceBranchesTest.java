@@ -10,8 +10,6 @@ import com.truereport.reference.api.ReferenceWriteDtos.ReferenceWriteRequest;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
-import com.truereport.uimessages.PlatformUiMessageCatalog;
-import com.truereport.uimessages.PlatformUiMessageCatalog.NamespaceCatalog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -45,10 +43,10 @@ import static org.mockito.ArgumentMatchers.eq;
 class ReferenceServiceBranchesTest {
 
     private ReferenceRepository repository;
-    private PlatformUiMessageCatalog uiMessages;
+    private EnglishUiCatalog uiMessages;
     private FieldAuditService audit;
     private ReferenceService service;
-    private Map<String, Map<String, String>> catalogByNamespace = Map.of();
+    private Map<String, String> catalogByNamespace = Map.of();
 
     private static ReferenceRow row(String code, String status, String metadataJson) {
         return new ReferenceRow("job-status", code, "k." + code, 1, metadataJson, status, 3);
@@ -63,13 +61,12 @@ class ReferenceServiceBranchesTest {
     @BeforeEach
     void setUp() {
         repository = Mockito.mock(ReferenceRepository.class);
-        uiMessages = Mockito.mock(PlatformUiMessageCatalog.class);
+        uiMessages = Mockito.mock(EnglishUiCatalog.class);
         audit = Mockito.mock(FieldAuditService.class);
-        Mockito.when(uiMessages.namespace(Mockito.anyString(), Mockito.anyString())).thenAnswer(invocation -> {
-            String namespace = invocation.getArgument(0);
-            return new NamespaceCatalog(namespace, "en",
-                    catalogByNamespace.getOrDefault(namespace, Map.of()), 1);
-        });
+        Mockito.when(uiMessages.find(Mockito.anyString())).thenAnswer(invocation ->
+                catalogByNamespace.get(invocation.getArgument(0)));
+        Mockito.when(uiMessages.contains(Mockito.anyString())).thenAnswer(invocation ->
+                catalogByNamespace.containsKey(invocation.getArgument(0)));
         service = new ReferenceService(repository, uiMessages, audit, new ObjectMapper());
     }
 
@@ -85,7 +82,7 @@ class ReferenceServiceBranchesTest {
 
     @Test
     void dropdownsMapCatalogKeysParentsAndInactive() {
-        catalogByNamespace = Map.of("common", Map.of("unit.mm", "Millimetre"));
+        catalogByNamespace = Map.of("unit.mm", "Millimetre");
         Mockito.when(repository.findOptionSet("UNIT"))
                 .thenReturn(Optional.of(new OptionSetRow("s1", "UNIT", "ACTIVE")));
         Mockito.when(repository.findOptionValues("s1")).thenReturn(List.of(
@@ -111,7 +108,7 @@ class ReferenceServiceBranchesTest {
 
     @Test
     void updateEnumHappyPathAuditsEnumFamily() {
-        catalogByNamespace = Map.of("common", Map.of("option.severity.high", "High"));
+        catalogByNamespace = Map.of("option.severity.high", "High");
         ReferenceRow before = new ReferenceRow("severity", "HIGH", "option.severity.high", 1, "{}", "ACTIVE", 2);
         ReferenceRow after = new ReferenceRow("severity", "HIGH", "option.severity.high", 2, "{}", "ACTIVE", 3);
         Mockito.when(repository.find("severity", "HIGH")).thenReturn(Optional.of(before), Optional.of(after));
@@ -136,7 +133,7 @@ class ReferenceServiceBranchesTest {
 
     @Test
     void updateWithBlankCatalogValuesStoresNullLabel() {
-        catalogByNamespace = Map.of("common", Map.of("k.blank", " "));
+        catalogByNamespace = Map.of("k.blank", " ");
         Mockito.when(repository.find("job-status", "OPEN"))
                 .thenReturn(Optional.of(row("OPEN", "ACTIVE", "{}")));
 
@@ -229,7 +226,7 @@ class ReferenceServiceBranchesTest {
 
     @Test
     void updateJsonFailureIsContained() throws Exception {
-        catalogByNamespace = Map.of("common", Map.of("k.open", "Open"));
+        catalogByNamespace = Map.of("k.open", "Open");
         ObjectMapper broken = Mockito.mock(ObjectMapper.class);
         Mockito.when(broken.writeValueAsString(Mockito.any())).thenThrow(new JsonProcessingException("boom") {
         });

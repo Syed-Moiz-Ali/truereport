@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 
+import 'technician_providers.dart';
+
 /// Reference-backed status labels and tones for the technician app.
 ///
 /// The taxonomy endpoint is the only source of truth. There is deliberately no
@@ -50,10 +52,11 @@ String referenceStatusCodeLabel(
 }) {
   final record = referenceRecordForStatus(records, code);
   if (record != null && record.labelKey.isNotEmpty) {
-    final label = (strings != null
-            ? strings.raw(record.labelKey)
-            : remoteEnglish(record.labelKey))
-        .trim();
+    final label =
+        (strings != null
+                ? strings.raw(record.labelKey)
+                : remoteEnglish(record.labelKey))
+            .trim();
     if (label.isNotEmpty) {
       return label;
     }
@@ -72,7 +75,7 @@ StatusTone referenceStatusCodeTone(
 String jobStatusLabel(WidgetRef ref, String code) => referenceStatusCodeLabel(
   ref.watch(statusesProvider('job')).value,
   code,
-  strings: ref.watch(clientUiStringsProvider(UiMessageClients.technician)),
+  strings: ref.watch(uiStringsProvider),
 );
 
 StatusTone jobStatusTone(WidgetRef ref, String code) =>
@@ -81,7 +84,7 @@ StatusTone jobStatusTone(WidgetRef ref, String code) =>
 String syncStatusLabel(WidgetRef ref, String code) => referenceStatusCodeLabel(
   ref.watch(statusesProvider('sync')).value,
   code,
-  strings: ref.watch(clientUiStringsProvider(UiMessageClients.technician)),
+  strings: ref.watch(uiStringsProvider),
 );
 
 StatusTone syncStatusTone(WidgetRef ref, String code) =>
@@ -91,7 +94,7 @@ String evidenceStatusLabel(WidgetRef ref, String code) =>
     referenceStatusCodeLabel(
       ref.watch(statusesProvider('evidence')).value,
       code,
-      strings: ref.watch(clientUiStringsProvider(UiMessageClients.technician)),
+      strings: ref.watch(uiStringsProvider),
     );
 
 StatusTone evidenceStatusTone(WidgetRef ref, String code) =>

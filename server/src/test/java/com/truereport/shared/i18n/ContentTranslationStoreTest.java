@@ -22,7 +22,7 @@ import static org.mockito.ArgumentMatchers.eq;
  * FULLTEST F2 (shared/i18n): ContentTranslationStore survivors — JobProgress
  * arithmetic, distinctLanguages, findMany empty guards and findManyForLang
  * dedupe, countReview incl. CONTENT-scope SQL and null counts, summary
- * delegate, jobProgress state bucketing, reviewedUiMessages, status counts,
+ * delegate, jobProgress state bucketing, status counts,
  * safety-count delegate, canonical/machine stale marks, machinePendingIds
  * guards, and deleteAll. JdbcTemplate is doubled.
  */
@@ -78,8 +78,6 @@ class ContentTranslationStoreTest {
             List<Map<String, Object>> rows;
             if (sql.contains("GROUP BY status")) {
                 rows = List.of(rowCols("ignored", "es", "x"));
-            } else if (sql.contains("entity_type = 'UI_MESSAGE'")) {
-                rows = List.of(rowCols("ns.key", "es", "Hola"));
             } else {
                 rows = List.of(
                         rowCols("i1", "es", "first"),
@@ -148,8 +146,8 @@ class ContentTranslationStoreTest {
                 ContentSourceCatalog.CONTENT_SCOPE), "null count reads as zero");
         ArgumentCaptor<String> scopedSql = ArgumentCaptor.forClass(String.class);
         Mockito.verify(jdbc, Mockito.times(2)).queryForObject(scopedSql.capture(), eq(Integer.class), any(Object[].class));
-        assertTrue(scopedSql.getAllValues().get(1).contains("entity_type <> ?"),
-                "CONTENT scope excludes UI_MESSAGE rows");
+        assertTrue(!scopedSql.getAllValues().get(1).contains("entity_type"),
+                "CONTENT scope adds no entity filter: every remaining type is content");
     }
 
     @Test
@@ -180,14 +178,6 @@ class ContentTranslationStoreTest {
         assertEquals(1, progress.failed());
         assertEquals(16, progress.total(), "unknown states are ignored");
         assertEquals(5, progress.active());
-    }
-
-    @Test
-    void reviewedUiMessagesMapRows() {
-        var rows = store.reviewedUiMessages("es");
-        assertEquals(1, rows.size());
-        assertEquals("ns.key", rows.get(0).entityId());
-        assertEquals("Hola", rows.get(0).body());
     }
 
     @Test

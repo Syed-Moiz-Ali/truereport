@@ -97,49 +97,7 @@ void main() {
     api = PlatformConfigApi(fake, const ApiEndpoints(baseUrl: 'http://test'));
   });
 
-  test('language registry endpoints parse lists and singles', () async {
-    fake.response = <dynamic>[
-      _m({
-        'code': 'es',
-        'nativeName': 'Español',
-        'direction': 'ltr',
-        'status': 'LIVE',
-      }),
-    ];
-    final languages = await api.platformLanguages();
-    expect(languages.single.code, 'es');
-    expect(fake.last.method, 'GET');
-    expect(fake.last.path, contains('platform/i18n/languages'));
-
-    fake.response = <dynamic>[
-      _m({'code': 'fr', 'name': 'French', 'direction': ''}),
-    ];
-    final catalog = await api.languageCatalog();
-    expect(catalog.single.direction, 'ltr', reason: 'empty direction defaults');
-
-    fake.response = <dynamic>[
-      _m({'app': 'technician', 'translated': 3, 'total': 5}),
-    ];
-    expect((await api.appCoverage('es')).single.missing, 2);
-
-    fake.response = _m({
-      'code': 'zz',
-      'nativeName': 'Zed',
-      'direction': 'ltr',
-      'status': 'DRAFT',
-    });
-    final created = await api.createLanguage(
-      code: 'zz',
-      nativeName: 'Zed',
-      direction: 'ltr',
-    );
-    expect(created.isInSetup, isTrue);
-    expect(fake.last.method, 'POST');
-    expect((fake.last.body as Map)['code'], 'zz');
-
-    expect((await api.retireLanguage('zz')).code, 'zz');
-    expect(fake.last.method, 'DELETE');
-
+  test('language endpoints parse lists and singles', () async {
     fake.response = <dynamic>[
       _m({'code': 'es'}),
     ];
@@ -154,19 +112,6 @@ void main() {
     expect((await api.meLanguage()).direction, 'rtl');
     expect((await api.setMeLanguage('es')).language, 'ar');
     expect((fake.last.body as Map)['language'], 'es');
-
-    fake.response = _m({
-      'languages': ['es'],
-      'namespaces': {
-        'common': {'total': 2, 'missing': <dynamic>[]},
-      },
-    });
-    expect((await api.translationCoverage()).languages, ['es']);
-
-    fake.response = _m({'language': 'es', 'readinessPercent': 50});
-    final readiness = await api.readiness('es');
-    expect(readiness.language, 'es');
-    expect(fake.last.path, contains('es'));
   });
 
   test('content review queue query and action branches', () async {

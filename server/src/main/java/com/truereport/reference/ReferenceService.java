@@ -15,7 +15,6 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
-import com.truereport.uimessages.PlatformUiMessageCatalog;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,12 +37,12 @@ public class ReferenceService {
             "PLATFORM_ADMIN", "WORKSHOP_ADMIN", "TECHNICIAN");
 
     private final ReferenceRepository repository;
-    private final PlatformUiMessageCatalog uiMessages;
+    private final EnglishUiCatalog uiMessages;
     private final FieldAuditService audit;
     private final ObjectMapper objectMapper;
 
     public ReferenceService(ReferenceRepository repository,
-                            PlatformUiMessageCatalog uiMessages,
+                            EnglishUiCatalog uiMessages,
                             FieldAuditService audit,
                             ObjectMapper objectMapper) {
         this.repository = repository;
@@ -434,24 +433,15 @@ public class ReferenceService {
     }
 
     private String catalogLabel(String labelKey) {
-        for (String namespace : List.of("common", "workshop_admin", "technician",
-                "platform_admin")) {
-            String value = uiMessages.namespace(namespace, "en").values().get(labelKey);
-            if (value != null && !value.isBlank()) {
-                return value;
-            }
-        }
-        return null;
+        String value = uiMessages.find(labelKey);
+        return value == null || value.isBlank() ? null : value;
     }
 
     private boolean isCatalogKey(String label) {
         if (label == null || label.isBlank() || label.indexOf(' ') >= 0) {
             return false;
         }
-        return uiMessages.namespace("common", "en").values().containsKey(label)
-                || uiMessages.namespace("workshop_admin", "en").values().containsKey(label)
-                || uiMessages.namespace("technician", "en").values().containsKey(label)
-                || uiMessages.namespace("platform_admin", "en").values().containsKey(label);
+        return uiMessages.contains(label);
     }
 
     private String parentCode(String metadataJson) {

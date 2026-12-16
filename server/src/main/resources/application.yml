@@ -69,7 +69,6 @@ springdoc:
 
 truereport:
   i18n:
-    ui-messages-dir: ${UI_MESSAGES_DIR:src/main/resources/i18n}
     translation:
       provider: ${I18N_TRANSLATION_PROVIDER:fake}
       worker-enabled: ${I18N_WORKER_ENABLED:true}
