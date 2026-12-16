@@ -33,6 +33,9 @@ public class Workshop extends BaseEntity {
     @Column(name = "contact_email", length = 320)
     private String contactEmail;
 
+    @Column(name = "organisation_id", columnDefinition = "BINARY(16)")
+    private UUID organisationId;
+
     protected Workshop() {
     }
 
@@ -89,5 +92,13 @@ public class Workshop extends BaseEntity {
 
     public void setContactEmail(String contactEmail) {
         this.contactEmail = contactEmail;
+    }
+
+    public UUID getOrganisationId() {
+        return organisationId;
+    }
+
+    public void setOrganisationId(UUID organisationId) {
+        this.organisationId = organisationId;
     }
 }
