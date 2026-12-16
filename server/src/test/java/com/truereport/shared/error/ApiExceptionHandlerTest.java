@@ -196,4 +196,28 @@ class ApiExceptionHandlerTest {
         assertEquals("ITEM", issues.get(0).get("entityType"));
         assertEquals(issues, detail.getProperties().get("translationIssues"));
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void translationCoverageIssuesCarryCoveredAndRequiredAdditively() {
+        ApiExceptionHandler handler = new ApiExceptionHandler();
+        TranslationReviewRequiredException exception = new TranslationReviewRequiredException(List.of(
+                new TranslationReviewRequiredException.Issue("CATEGORY", "c1", "name", "es",
+                        "MISSING", 0, 1)));
+
+        ResponseEntity<ProblemDetail> response = handler.handleTranslationReviewRequired(
+                exception, request("/api/v1/platform/master/categories"));
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        ProblemDetail detail = response.getBody();
+        assertEquals("TRANSLATION_REVIEW_REQUIRED", detail.getProperties().get("code"));
+        List<Map<String, Object>> issues =
+                (List<Map<String, Object>>) detail.getProperties().get("errors");
+        assertEquals(1, issues.size());
+        // Old keys unchanged; coverage keys are additive.
+        assertEquals("CATEGORY", issues.get(0).get("entityType"));
+        assertEquals("MISSING", issues.get(0).get("state"));
+        assertEquals(0, issues.get(0).get("covered"));
+        assertEquals(1, issues.get(0).get("required"));
+        assertEquals(issues, detail.getProperties().get("translationIssues"));
+    }
 }

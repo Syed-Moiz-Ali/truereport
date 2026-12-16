@@ -53,10 +53,10 @@ public class ApiExceptionHandler {
         String messageEn = "Safety-critical translations must be reviewed before publishing";
         ProblemDetail detail = problem(HttpStatus.CONFLICT, "TRANSLATION_REVIEW_REQUIRED",
                 "error.translation.reviewRequired", messageEn, messageEn, request);
-        List<Map<String, String>> issues = new ArrayList<>();
+        List<Map<String, Object>> issues = new ArrayList<>();
         for (com.truereport.shared.i18n.TranslationReviewRequiredException.Issue issue
                 : exception.issues()) {
-            Map<String, String> mapped = new LinkedHashMap<>();
+            Map<String, Object> mapped = new LinkedHashMap<>();
             mapped.put("entityType", issue.entityType());
             mapped.put("entityId", issue.entityId());
             mapped.put("field", issue.field());
@@ -65,6 +65,12 @@ public class ApiExceptionHandler {
             // FIX.3/D-FF-04: aggregate blockers carry their state explicitly
             // (MISSING / PENDING_REVIEW / STALE) alongside the legacy reason.
             mapped.put("state", issue.reason());
+            // L3-02: publish coverage blockers add that language's reviewed
+            // coverage; older entries keep exactly their previous keys.
+            if (issue.covered() != null && issue.required() != null) {
+                mapped.put("covered", issue.covered());
+                mapped.put("required", issue.required());
+            }
             issues.add(mapped);
         }
         detail.setProperty("translationIssues", issues);

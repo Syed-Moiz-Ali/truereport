@@ -84,6 +84,12 @@ truereport:
         api-key: ${LIBRETRANSLATE_API_KEY:}
         batch-size: 20
         format: text
+  translation:
+    # L3-02 publish coverage gate: percent of a language's gate fields that
+    # must be REVIEWED and hash-matching before master content can be
+    # published/activated. 0 disables the gate; safety-critical review is
+    # enforced separately and is never disabled by this value.
+    publish-coverage-threshold: ${TRANSLATION_PUBLISH_COVERAGE:100}
   jwt:
     issuer: truereport
     audience: truereport-api
