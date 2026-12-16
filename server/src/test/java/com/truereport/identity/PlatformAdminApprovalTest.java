@@ -127,7 +127,8 @@ class PlatformAdminApprovalTest {
         assertFalse(createdResp.getBody().contains(B_PW), "response must never contain the password");
         JsonNode created = read(createdResp.getBody());
         createdAdminId = created.get("userId").asText();
-        assertEquals("PLATFORM_ADMIN", created.get("role").asText());
+        assertEquals("PLATFORM_OWNER", created.get("role").asText());
+        assertEquals("OWNER", created.get("platformRole").asText());
         assertEquals("ACTIVE", created.get("status").asText());
         assertEquals(1, jdbc.queryForObject(
                 "SELECT platform_admin FROM users WHERE email_normalized = ?",
@@ -184,7 +185,7 @@ class PlatformAdminApprovalTest {
             assertEquals(403, e.getStatusCode().value());
         }
 
-        // --- B signs in as PLATFORM_ADMIN and sees the list ----------------
+        // --- B signs in as platform OWNER (M2-01 claim) and sees the list --
         JsonNode loginB = loginJson(B_EMAIL, B_PW);
         String tokenB = loginB.get("accessToken").asText();
         assertTrue(loginB.get("user").get("platformAdmin").asBoolean());
@@ -194,7 +195,8 @@ class PlatformAdminApprovalTest {
         for (JsonNode admin : admins) {
             if (B_EMAIL.equals(admin.get("email").asText())) {
                 sawB = true;
-                assertEquals("PLATFORM_ADMIN", admin.get("role").asText());
+                assertEquals("PLATFORM_OWNER", admin.get("role").asText());
+                assertEquals("OWNER", admin.get("platformRole").asText());
             }
         }
         assertTrue(sawB, "B must appear in the platform admins list");

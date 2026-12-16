@@ -67,7 +67,16 @@ public class SecurityConfig {
         authorities.setAuthoritiesClaimName("role");
         authorities.setAuthorityPrefix("ROLE_");
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authorities);
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            var granted = new java.util.ArrayList<>(authorities.convert(jwt));
+            // M2-01 legacy grace: pre-sub-role tokens carry PLATFORM_ADMIN and
+            // must satisfy the new PLATFORM_OWNER matchers until they expire.
+            if (granted.stream().anyMatch(a -> "ROLE_PLATFORM_ADMIN".equals(a.getAuthority()))) {
+                granted.add(new org.springframework.security.core.authority.SimpleGrantedAuthority(
+                        "ROLE_PLATFORM_OWNER"));
+            }
+            return granted;
+        });
         return converter;
     }
 
@@ -106,7 +115,16 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/bundle").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/*/bundle").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/i18n/ui-messages/*/manifest").permitAll()
-                        .requestMatchers("/api/v1/platform/**").hasRole("PLATFORM_ADMIN")
+                        // M2-01 matcher split (first-match wins; billing sub-path FIRST):
+                        // writes are OWNER-only, reads open to all sub-roles,
+                        // /platform/billing/** reserved for OWNER+BILLING (M3 endpoints).
+                        // NOTE: /actuator/prometheus above stays hasRole(PLATFORM_ADMIN)
+                        // (legacy-token-only) until a follow-up widens it.
+                        .requestMatchers("/api/v1/platform/billing/**")
+                                .hasAnyRole("PLATFORM_OWNER", "PLATFORM_BILLING")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/platform/**")
+                                .hasAnyRole("PLATFORM_OWNER", "PLATFORM_BILLING", "PLATFORM_SUPPORT_RO")
+                        .requestMatchers("/api/v1/platform/**").hasRole("PLATFORM_OWNER")
                         .requestMatchers("/api/v1/workshop/**").hasRole("WORKSHOP_ADMIN")
                         .requestMatchers("/api/v1/technician/**").hasRole("TECHNICIAN")
                         .anyRequest().authenticated())

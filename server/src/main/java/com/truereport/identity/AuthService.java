@@ -538,7 +538,9 @@ public class AuthService {
      */
     private Selection resolveLoginSelection(User user) {
         if (user.isPlatformAdmin()) {
-            return new Selection("PLATFORM", null, null, "PLATFORM_ADMIN", null);
+            // M2-01: emit the effective sub-role claim (defensive NULL+true -> OWNER).
+            return new Selection("PLATFORM", null, null,
+                    "PLATFORM_" + user.effectivePlatformRole(), null);
         }
         List<CurrentUserService.AccessibleBranch> accessible =
                 currentUserService.accessibleBranches(user.getId());
@@ -596,7 +598,8 @@ public class AuthService {
         }
         if ("PLATFORM".equals(stored.getScope())) {
             if (!user.isPlatformAdmin()) throw sessionInactive();
-            return new Selection("PLATFORM", null, null, "PLATFORM_ADMIN", null);
+            return new Selection("PLATFORM", null, null,
+                    "PLATFORM_" + user.effectivePlatformRole(), null);
         }
         List<CurrentUserService.AccessibleBranch> accessible =
                 currentUserService.accessibleBranches(user.getId());

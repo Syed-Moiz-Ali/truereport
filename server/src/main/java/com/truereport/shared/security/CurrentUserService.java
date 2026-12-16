@@ -106,9 +106,11 @@ public class CurrentUserService {
             boolean legacy = scopeClaim == null;
             String scope;
             if (legacy) {
-                if ("PLATFORM_ADMIN".equals(role) && workshopId == null) {
+                // M2-01: legacy tokens carry PLATFORM_ADMIN (or a sub-role claim
+                // issued via the 5-arg shim); any PLATFORM_* claim is platform.
+                if (CurrentUser.platformRoleOf(role) != null && workshopId == null) {
                     scope = "PLATFORM";
-                } else if (workshopId != null && !"PLATFORM_ADMIN".equals(role)) {
+                } else if (workshopId != null && CurrentUser.platformRoleOf(role) == null) {
                     scope = "WORKSHOP";
                 } else {
                     throw invalid();
@@ -135,9 +137,15 @@ public class CurrentUserService {
             }
 
             if ("PLATFORM".equals(scope)) {
-                if (!user.isPlatformAdmin() || !"PLATFORM_ADMIN".equals(role)) throw invalid();
-                return new CurrentUser(userId, jwt.getSubject(), role, null, sessionId,
-                        null, "PLATFORM", null, Set.of());
+                // M2-01: claim must match the user's EFFECTIVE sub-role; the
+                // legacy PLATFORM_ADMIN claim is accepted only for OWNER
+                // (grace) and normalized below so downstream sees OWNER.
+                String effective = user.effectivePlatformRole();
+                if (effective == null || !effective.equals(CurrentUser.platformRoleOf(role))) {
+                    throw invalid();
+                }
+                return new CurrentUser(userId, jwt.getSubject(), "PLATFORM_" + effective,
+                        null, sessionId, null, "PLATFORM", null, Set.of());
             }
 
             List<AccessibleBranch> accessible = accessibleBranches(userId);
@@ -145,7 +153,7 @@ public class CurrentUserService {
                     .map(AccessibleBranch::workshopId).collect(Collectors.toSet());
 
             if ("ORG".equals(scope)) {
-                if (workshopId != null || user.isPlatformAdmin()) throw invalid();
+                if (workshopId != null || user.effectivePlatformRole() != null) throw invalid();
                 List<OrganisationMembership> activeOrgs = activeOrgMemberships(userId);
                 Set<UUID> accessibleOrgs = new java.util.LinkedHashSet<>();
                 accessible.forEach(branch -> {
@@ -197,7 +205,7 @@ public class CurrentUserService {
      */
     @Transactional(readOnly = true)
     public List<AccessibleBranch> accessibleBranches(UUID userId) {
-        if (users.findById(userId).map(User::isPlatformAdmin).orElse(false)) {
+        if (users.findById(userId).map(u -> u.effectivePlatformRole() != null).orElse(false)) {
             return List.of();
         }
         Map<UUID, boolean[]> orgActiveCache = new HashMap<>();
@@ -245,7 +253,7 @@ public class CurrentUserService {
     /** ACTIVE org memberships in ACTIVE organisations (none for platform admins). */
     @Transactional(readOnly = true)
     public List<OrganisationMembership> activeOrgMemberships(UUID userId) {
-        if (users.findById(userId).map(User::isPlatformAdmin).orElse(false)) {
+        if (users.findById(userId).map(u -> u.effectivePlatformRole() != null).orElse(false)) {
             return List.of();
         }
         Map<UUID, boolean[]> orgActiveCache = new HashMap<>();
@@ -260,7 +268,7 @@ public class CurrentUserService {
      */
     @Transactional(readOnly = true)
     public boolean rawOrgAccess(UUID userId, UUID organisationId) {
-        if (users.findById(userId).map(User::isPlatformAdmin).orElse(false)) {
+        if (users.findById(userId).map(u -> u.effectivePlatformRole() != null).orElse(false)) {
             return false;
         }
         if (orgMemberships.findByOrganisationIdAndUserId(organisationId, userId)
@@ -277,7 +285,7 @@ public class CurrentUserService {
     /** Raw branch coverage ignoring org status (select-endpoint 404 vs 403 split). */
     @Transactional(readOnly = true)
     public boolean rawBranchAccess(UUID userId, UUID workshopId) {
-        if (users.findById(userId).map(User::isPlatformAdmin).orElse(false)) {
+        if (users.findById(userId).map(u -> u.effectivePlatformRole() != null).orElse(false)) {
             return false;
         }
         Workshop workshop = workshops.findById(workshopId).orElse(null);

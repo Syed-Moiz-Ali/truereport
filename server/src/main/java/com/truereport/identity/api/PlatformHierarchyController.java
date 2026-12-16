@@ -35,7 +35,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/platform")
-@PreAuthorize("hasRole('PLATFORM_ADMIN')")
+@PreAuthorize("hasAnyRole('PLATFORM_OWNER','PLATFORM_BILLING','PLATFORM_SUPPORT_RO')")
 public class PlatformHierarchyController {
 
     private final HierarchyService hierarchyService;
@@ -80,7 +80,8 @@ public class PlatformHierarchyController {
             @Valid @RequestBody CreatePlatformAdminRequest request) {
         CurrentUser actor = currentUserService.require(authentication);
         PlatformAdminDto created = hierarchyService.createPlatformAdmin(actor, request.email(),
-                request.displayName(), request.temporaryPassword(), idempotencyKey);
+                request.displayName(), request.temporaryPassword(), idempotencyKey,
+                request.platformRole());
         return ResponseEntity.status(201)
                 .header("Cache-Control", "no-store")
                 .body(created);

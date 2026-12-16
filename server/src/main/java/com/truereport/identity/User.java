@@ -40,6 +40,10 @@ public class User extends BaseEntity {
     @Column(name = "platform_admin", nullable = false)
     private boolean platformAdmin;
 
+    // M2-01 sub-role: OWNER | BILLING | SUPPORT_RO, null for non-platform users.
+    @Column(name = "platform_role", length = 32)
+    private String platformRole;
+
     @Column(name = "totp_enabled", nullable = false)
     private boolean totpEnabled;
 
@@ -107,6 +111,24 @@ public class User extends BaseEntity {
         return platformAdmin;
     }
 
+    public String getPlatformRole() {
+        return platformRole;
+    }
+
+    /**
+     * M2-01 defensive legacy rule: a NULL sub-role with the boolean set is a
+     * pre-sub-role platform admin and resolves to OWNER everywhere (login
+     * claim emission, CurrentUserService acceptance, last-owner guard).
+     * The V165 backfill sets OWNER explicitly; this covers rows written by
+     * older code paths that only set the boolean.
+     */
+    public String effectivePlatformRole() {
+        if (platformRole != null) {
+            return platformRole;
+        }
+        return platformAdmin ? "OWNER" : null;
+    }
+
     public boolean isTotpEnabled() {
         return totpEnabled;
     }
@@ -129,6 +151,12 @@ public class User extends BaseEntity {
 
     public void setPlatformAdmin(boolean platformAdmin) {
         this.platformAdmin = platformAdmin;
+    }
+
+    /** Sets the sub-role and syncs the transition boolean (role != null). */
+    public void setPlatformRole(String platformRole) {
+        this.platformRole = platformRole;
+        this.platformAdmin = platformRole != null;
     }
 
     public void setTotpSecretEnc(byte[] totpSecretEnc) {

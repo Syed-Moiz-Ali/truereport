@@ -7,6 +7,7 @@ import com.truereport.shared.error.ApiException;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequest;
@@ -87,6 +88,7 @@ public class PlatformTemplateService {
 
     @Transactional
     public TemplateSummaryDto create(CurrentUser actor, CreateTemplateRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         translationGate.requireNewContentAllowed("Template");
         String code = trimToNull(request.code());
         String name = trimToNull(request.name());
@@ -112,6 +114,7 @@ public class PlatformTemplateService {
 
     @Transactional
     public TemplateSummaryDto update(CurrentUser actor, String id, UpdateTemplateRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         TemplateSummaryDto before = detail(id);
         if ("RETIRED".equals(before.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_RETIRED",
@@ -146,6 +149,7 @@ public class PlatformTemplateService {
 
     @Transactional
     public TemplateSummaryDto createDraft(CurrentUser actor, String templateId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         TemplateSummaryDto template = detail(templateId);
         if ("RETIRED".equals(template.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_RETIRED",
@@ -168,6 +172,7 @@ public class PlatformTemplateService {
     @Transactional
     public TemplateVersionDto replaceCategories(CurrentUser actor, String templateId, String versionId,
                                                 List<TemplateCategoryRequest> categories) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         VersionRow version = requireVersion(templateId, versionId);
         if (!"DRAFT".equals(version.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "VERSION_IMMUTABLE",
@@ -185,6 +190,7 @@ public class PlatformTemplateService {
     @Transactional
     public TemplateVersionDto replaceItems(CurrentUser actor, String templateId, String versionId,
                                            List<TemplateItemRequest> items) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         VersionRow version = requireVersion(templateId, versionId);
         if (!"DRAFT".equals(version.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "VERSION_IMMUTABLE",
@@ -201,6 +207,7 @@ public class PlatformTemplateService {
 
     @Transactional
     public TemplateSummaryDto publish(CurrentUser actor, String templateId, String versionId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         TemplateSummaryDto template = detail(templateId);
         VersionRow version = requireVersion(templateId, versionId);
         if (!"DRAFT".equals(version.status())) {
@@ -241,6 +248,7 @@ public class PlatformTemplateService {
 
     @Transactional
     public TemplateSummaryDto approve(CurrentUser actor, String templateId, String versionId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         TemplateSummaryDto template = detail(templateId);
         VersionRow version = requireVersion(templateId, versionId);
         ChangeRequestDto request = requirePendingPublishRequest(versionId);
@@ -266,6 +274,7 @@ public class PlatformTemplateService {
     @Transactional
     public TemplateSummaryDto reject(CurrentUser actor, String templateId, String versionId,
                                      String reason) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         detail(templateId);
         requireVersion(templateId, versionId);
         ChangeRequestDto request = requirePendingPublishRequest(versionId);
@@ -278,6 +287,7 @@ public class PlatformTemplateService {
 
     @Transactional
     public TemplateSummaryDto retire(CurrentUser actor, String templateId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         TemplateSummaryDto before = detail(templateId);
         if ("RETIRED".equals(before.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "TEMPLATE_RETIRED",

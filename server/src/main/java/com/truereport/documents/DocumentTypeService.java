@@ -9,6 +9,7 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -72,6 +73,7 @@ public class DocumentTypeService {
     @Transactional
     public DocumentTypeDto create(CurrentUser actor, CreateDocumentTypeRequest request,
                                   HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         translationGate.requireNewContentAllowed("Document type");
         if (request == null) {
             throw ApiException.validation("CODE_REQUIRED", "Code is required",
@@ -103,6 +105,7 @@ public class DocumentTypeService {
     @Transactional
     public DocumentTypeDto update(CurrentUser actor, String id, UpdateDocumentTypeRequest request,
                                   HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         DocumentTypeDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
         String name = request == null ? null : translations.source(
                 request.translations(), "name",
@@ -133,6 +136,7 @@ public class DocumentTypeService {
 
     @Transactional
     public DocumentTypeDto retire(CurrentUser actor, String id, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         DocumentTypeDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
         repository.retire(id);
         DocumentTypeDto updated = repository.findById(id).orElse(existing);
@@ -149,6 +153,7 @@ public class DocumentTypeService {
     @Transactional
     public List<DocumentTypeDto> reorder(CurrentUser actor, List<String> orderedIds,
                                          HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         repository.reorder(orderedIds == null ? List.of() : orderedIds);
         List<DocumentTypeDto> updated = repository.findAllOrdered();
         audit.record(actor, "DOCUMENT_TYPE_REORDERED", "DOCUMENT_TYPE", null,

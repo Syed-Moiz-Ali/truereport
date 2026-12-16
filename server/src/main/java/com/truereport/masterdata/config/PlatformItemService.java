@@ -12,6 +12,7 @@ import com.truereport.masterdata.config.PlatformContentStore.VersionRow;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -52,6 +53,7 @@ public class PlatformItemService {
     @Transactional
     public ItemMetadataDto updateMetadata(CurrentUser actor, UUID itemId,
                                           ItemMetadataRequest request, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
         VersionRow current = content.latestVersion(itemId.toString())
                 .orElseThrow(ApiException::notFound);
@@ -102,6 +104,7 @@ public class PlatformItemService {
     public List<EvidenceRuleDto> replaceEvidenceRules(CurrentUser actor, UUID itemId,
                                                      UUID versionId, List<EvidenceRuleDto> rules,
                                                      HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         requireDraft(itemId, versionId);
         for (EvidenceRuleDto rule : rules) {
             if (!ConfigValidators.RESULT_CODES.contains(rule.resultCode())) {
@@ -133,6 +136,7 @@ public class PlatformItemService {
     public List<IssueFieldDto> replaceIssueFields(CurrentUser actor, UUID itemId,
                                                  UUID versionId, List<IssueFieldDto> fields,
                                                  HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         requireDraft(itemId, versionId);
         ConfigValidators.validateIssueFields(fields, optionSets.optionSetCodes());
         itemConfig.replaceIssueFields(versionId.toString(), fields);
@@ -146,6 +150,7 @@ public class PlatformItemService {
                                                            UUID versionId,
                                                            List<MeasurementBandDto> bands,
                                                            HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         requireDraft(itemId, versionId);
         ConfigValidators.validateMeasurementBands(bands);
         itemConfig.replaceMeasurementBands(versionId.toString(), bands);

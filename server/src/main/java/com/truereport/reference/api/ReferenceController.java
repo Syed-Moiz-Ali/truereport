@@ -40,7 +40,9 @@ import java.util.List;
 public class ReferenceController {
 
     private static final String CACHE_CONTROL = "private, max-age=60, must-revalidate";
-    private static final String PLATFORM_ADMIN = "hasRole('PLATFORM_ADMIN')";
+    // M2-01: reference writes are OWNER-only (REFERENCE_WRITE row, §J). This
+    // controller lives outside /platform/** so the matcher does not gate it.
+    private static final String PLATFORM_ADMIN = "hasRole('PLATFORM_OWNER')";
 
     private final ReferenceService service;
     private final CurrentUserService currentUserService;

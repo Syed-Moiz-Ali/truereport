@@ -31,6 +31,7 @@ import com.truereport.localization.TranslationGate;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import com.truereport.shared.storage.ObjectStorage;
 import com.truereport.shared.uuid.UuidV7;
 import org.springframework.http.HttpStatus;
@@ -130,6 +131,7 @@ public class MasterContentService {
 
     @Transactional
     public CategoryDto createCategory(CurrentUser actor, CategoryRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         translationGate.requireNewContentAllowed("Category");
         String code = resolveCode(request);
         String name = firstNonBlank(request.name(), source(request.translations(), "name", resolveLabelEn(request)));
@@ -159,6 +161,7 @@ public class MasterContentService {
 
     @Transactional
     public CategoryDto updateCategory(CurrentUser actor, UUID id, CategoryRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
         String status = request.status();
         if (request.active() != null) {
@@ -187,6 +190,7 @@ public class MasterContentService {
 
     @Transactional
     public CategoryDto retireCategory(CurrentUser actor, UUID id) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         CategoryRow category = content.category(id.toString()).orElseThrow(ApiException::notFound);
         long itemCount = content.countItems(id.toString());
         if (itemCount > 0) {
@@ -205,6 +209,7 @@ public class MasterContentService {
 
     @Transactional
     public List<CategoryDto> reorderCategories(CurrentUser actor, List<String> orderedIds) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         if (orderedIds != null && !orderedIds.isEmpty()) {
             content.reorderCategories(orderedIds);
         }
@@ -267,6 +272,7 @@ public class MasterContentService {
 
     @Transactional
     public ItemDetailDto createItem(CurrentUser actor, ItemCreateRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         translationGate.requireNewContentAllowed("Item");
         CategoryRow category = content.category(request.categoryId().toString())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
@@ -328,6 +334,7 @@ public class MasterContentService {
 
     @Transactional
     public ItemDetailDto createDraft(CurrentUser actor, UUID itemId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         ItemDetailDto detail = content.createDraft(itemId);
         VersionRow draft = content.latestVersion(itemId.toString()).orElseThrow();
         itemConfig.copyVersionConfig(
@@ -346,6 +353,7 @@ public class MasterContentService {
     @Transactional
     public ItemVersionDto updateTranslation(CurrentUser actor, UUID itemId, UUID versionId,
                                             String locale, TranslationRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.TRANSLATION_WRITE);
         content.requireDraft(itemId, versionId);
         content.updateTranslation(itemId, versionId, locale, request.label(), request.instruction());
         authoring.publish("ITEM", versionId.toString(),
@@ -358,6 +366,7 @@ public class MasterContentService {
     @Transactional
     public ItemVersionDto updateRules(CurrentUser actor, UUID itemId, UUID versionId,
                                       RulesRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         validateRules(request);
         content.updateRules(itemId, versionId, request.resultOptions(), request.severityPolicy(),
                 request.applicability(), request.reasonCodes(), request.noteRequirement(),
@@ -369,6 +378,7 @@ public class MasterContentService {
 
     @Transactional
     public ItemVersionDto publish(CurrentUser actor, UUID itemId, UUID versionId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         VersionRow version = content.requireDraft(itemId, versionId);
         requirePublishedTranslation(version);
         List<String> requiredFields = new java.util.ArrayList<>();
@@ -408,6 +418,7 @@ public class MasterContentService {
 
     @Transactional
     public ItemSummaryDto retireItem(CurrentUser actor, UUID itemId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         ItemRow item = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
         ItemSummaryDto retired = content.retireItem(itemId);
         audit(actor, "MASTER_ITEM_RETIRED", "MASTER_ITEM", itemId,
@@ -428,6 +439,7 @@ public class MasterContentService {
 
     @Transactional
     public ReasonDto createReason(CurrentUser actor, CatalogItemRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         if (reasons.findByCode(request.code()).isPresent()) {
             throw ApiException.conflict("REASON_EXISTS", "Reason code already exists");
         }
@@ -463,6 +475,7 @@ public class MasterContentService {
 
     @Transactional
     public EquipmentDto createEquipment(CurrentUser actor, CatalogItemRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         Equipment item = equipment.save(new Equipment(request.code().trim(),
                 request.sortOrder() == null ? 0 : request.sortOrder()));
         putText(EQUIPMENT, item.getId(), "en", "label", request.labelEn());
@@ -496,6 +509,7 @@ public class MasterContentService {
 
     @Transactional
     public DropdownDto createDropdown(CurrentUser actor, CatalogItemRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         MasterDropdown dropdown = dropdowns.save(new MasterDropdown(request.code().trim(),
                 request.sortOrder() == null ? 0 : request.sortOrder()));
         putText(DROPDOWN, dropdown.getId(), "en", "label", request.labelEn());
@@ -510,6 +524,7 @@ public class MasterContentService {
     @Transactional
     public DropdownValueDto addDropdownValue(CurrentUser actor, UUID dropdownId,
                                              CatalogItemRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         MasterDropdown dropdown = dropdowns.findById(dropdownId).orElseThrow(ApiException::notFound);
         MasterDropdownValue value = dropdownValues.save(new MasterDropdownValue(dropdown.getId(),
                 request.code().trim(), request.sortOrder() == null ? 0 : request.sortOrder()));
@@ -532,6 +547,7 @@ public class MasterContentService {
     @Transactional
     public GuideImageDto uploadGuideImage(CurrentUser actor, MultipartFile file, String altEn,
                                           String licenceNote) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         if (file == null || file.isEmpty()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "FILE_REQUIRED",
                     "error.file.required", "A guide image file is required");
@@ -565,6 +581,7 @@ public class MasterContentService {
 
     @Transactional
     public GuideImageDto retireGuideImage(CurrentUser actor, UUID id) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         GuideImageRow image = content.guideImage(id.toString()).orElseThrow(ApiException::notFound);
         content.retireGuideImage(id.toString());
         audit(actor, "MASTER_GUIDE_IMAGE_RETIRED", "GUIDE_IMAGE", id, Map.of());

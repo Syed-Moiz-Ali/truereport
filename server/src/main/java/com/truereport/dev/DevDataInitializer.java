@@ -80,7 +80,7 @@ public class DevDataInitializer implements ApplicationRunner {
         User adminB = findOrCreateUser("admin.b@truereport.test", "Workshop Admin B");
         User platform = findOrCreateUser("platform@truereport.test", "Platform Admin");
         if (!platform.isPlatformAdmin()) {
-            platform.setPlatformAdmin(true);
+            platform.setPlatformRole("OWNER");
             users.save(platform);
         }
         // Second platform admin (FIX.2/D-FF-02): maker-checker template
@@ -88,7 +88,7 @@ public class DevDataInitializer implements ApplicationRunner {
         // locally without first using the invite UI.
         User platformB = findOrCreateUser("platform.b@truereport.test", "Platform Admin B");
         if (!platformB.isPlatformAdmin()) {
-            platformB.setPlatformAdmin(true);
+            platformB.setPlatformRole("OWNER");
             users.save(platformB);
         }
 

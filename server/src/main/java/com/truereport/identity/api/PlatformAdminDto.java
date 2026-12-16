@@ -8,6 +8,8 @@ public record PlatformAdminDto(
         String email,
         String emailMasked,
         String role,
-        String status
+        String status,
+        // M2-01 additive: effective sub-role (OWNER | BILLING | SUPPORT_RO).
+        String platformRole
 ) {
 }

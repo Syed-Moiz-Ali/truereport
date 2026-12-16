@@ -22,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * Unauthenticated -> 401, wrong role -> 403, platform admin -> 200;
  * /actuator/health stays public. Statuses pinned to
  * SecurityProblemWriter (401 UNAUTHENTICATED / 403 FORBIDDEN).
+ *
+ * M2-01 consequence (pinned deliberately): login now emits PLATFORM_OWNER,
+ * and the prometheus matcher intentionally still requires the legacy
+ * PLATFORM_ADMIN authority — new-claim OWNER tokens get 403 there until a
+ * follow-up widens the matcher. Legacy-claim tokens keep 200 (grace).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
@@ -37,6 +42,9 @@ class ActuatorPrometheusSecurityTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JwtService jwtService;
 
     @LocalServerPort
     private int port;
@@ -76,9 +84,20 @@ class ActuatorPrometheusSecurityTest {
         String workshopAdmin = login("admin.a@truereport.test");
         String technician = login("tech.a@truereport.test");
 
-        ResponseEntity<String> ok = get("/actuator/prometheus", platform);
+        // M2-01: fresh login claims PLATFORM_OWNER; prometheus matcher is
+        // intentionally unchanged, so this is 403 until the follow-up widens it.
+        assertEquals(403, get("/actuator/prometheus", platform).getStatusCode().value(),
+                "PLATFORM_OWNER prometheus is 403 (matcher unchanged in M2-01)");
+
+        // Legacy-claim grace: hand-issued PLATFORM_ADMIN token keeps 200.
+        var loginJwt = jwtService.decode(platform);
+        String legacy = jwtService.issueAccess(
+                java.util.UUID.fromString(loginJwt.getClaimAsString("uid")),
+                loginJwt.getSubject(), "PLATFORM_ADMIN", null,
+                java.util.UUID.fromString(loginJwt.getClaimAsString("sid")));
+        ResponseEntity<String> ok = get("/actuator/prometheus", legacy);
         assertEquals(200, ok.getStatusCode().value(),
-                "PLATFORM_ADMIN prometheus must be 200");
+                "legacy PLATFORM_ADMIN prometheus must be 200");
         assertNotNull(ok.getBody());
         assertEquals(403, get("/actuator/prometheus", workshopAdmin).getStatusCode().value(),
                 "WORKSHOP_ADMIN prometheus must be 403");
