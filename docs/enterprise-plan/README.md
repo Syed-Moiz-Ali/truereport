@@ -203,7 +203,7 @@ All modules M0–M7 are now specced. Implementation order and gates: readiness f
 Next on founder go: **M7 specification** (go-to-market readiness).
 
 Next on founder go: **M6 specification** (scale/security/observability incl. wildcard-TLS proxy card Q86).
-| `localization-simplification.md` | APPROVED v2 (2026-12-16) — initiative L0–L6: ARB static UI + kept dynamic content localization; supersedes M1-09 scope; cards L0-01..L6-01 TODO in PROGRESS.md (L0-01 DONE 2026-12-16, L1-01 IN PROGRESS); M-track halted behind L0–L6 per founder instruction (see `00-decisions.md` 2026-12-16 (v2), L-D1..L-D5) |
+| `localization-simplification.md` | APPROVED v2 (2026-12-16) — initiative L0–L6: ARB static UI + kept dynamic content localization; supersedes M1-09 scope; L0-01..L2-03 DONE (static-UI objective complete), L3-01+ blocked on M-chain; M-track UNHALTED at M1-04 per founder 2026-12-16 to unblock L3-01/L4-01 (see `00-decisions.md` 2026-12-16 entries, L-D1..L-D5) |
 
 Next on founder go: **M4 specification** (white-label).
 

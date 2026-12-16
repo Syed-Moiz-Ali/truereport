@@ -172,3 +172,18 @@ architecture. The L-D defaults in its §17 are adopted:
 Q125 (outdated-translation marking verification on dynamic source edits) is an
 L3-01/L0 follow-up, not L1 scope. This entry records approval of the v2 defaults;
 the PROPOSED blocks above remain unchanged as history.
+
+## DECISION 2026-12-16 — M-track UNHALTED at M1-04 (founder)
+
+The localization static-UI objective is complete (L0-01, L1-01, L1-02, L2-01,
+L2-02, L2-03 DONE; all three apps render UI text from bundled ARB with English
+fallback and no backend dependency for UI strings). The M-track halt recorded
+above is lifted.
+
+**Sequence resumed:** M1-04 first (organisations schema expand → Java backfill →
+founder review of the backfill report → enforce) to unblock the localization
+dependencies L3-01 (needs M2-03) and L4-01 (needs M1-04), then M1-03 → M2-01 →
+M2-02 → M2-03 → L3-01/L3-02; L4-01 after M1-04's enforce step; L5-01 (legacy
+localization removal) after L3-01 + pilot soak; L6-01 after L5-01. M1-04's
+enforce migration (NOT NULL organisation_id) is a separate step after founder
+sign-off on the backfill report — expand/backfill alone does not enforce.
