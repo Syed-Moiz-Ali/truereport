@@ -258,7 +258,15 @@ class _RecordingTemplatesApi implements PlatformConfigApi {
   final Object? publishError;
 
   final List<({String code, String name, String description})> createCalls = [];
-  final List<({String id, String name, String description})> updateCalls = [];
+  final List<
+    ({
+      String id,
+      String name,
+      String description,
+      Map<String, Map<String, String>> translations,
+    })
+  >
+  updateCalls = [];
   final List<List<Map<String, dynamic>>> categoriesCalls = [];
   final List<List<Map<String, dynamic>>> itemsCalls = [];
   final List<String> draftCalls = [];
@@ -360,8 +368,14 @@ class _RecordingTemplatesApi implements PlatformConfigApi {
     String id, {
     required String name,
     String? description,
+    Map<String, Map<String, String>> translations = const {},
   }) async {
-    updateCalls.add((id: id, name: name, description: description ?? ''));
+    updateCalls.add((
+      id: id,
+      name: name,
+      description: description ?? '',
+      translations: translations,
+    ));
     return detail;
   }
 
@@ -583,6 +597,10 @@ void main() {
     );
 
     // Save details
+    expect(
+      find.byKey(const Key('template-builder-translation-tabs')),
+      findsOneWidget,
+    );
     await tester.enterText(
       find.descendant(
         of: find.byKey(const Key('template-builder-name')),
@@ -590,14 +608,29 @@ void main() {
       ),
       '120-Point Updated',
     );
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('inline-translation-input-ar-name')),
+        matching: find.byType(TextField),
+      ),
+      'اسم محدث',
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('template-builder-save-details')));
     await tester.pumpAndSettle();
     expect(api.updateCalls.length, 1);
     expect(api.updateCalls.first.name, '120-Point Updated');
+    expect(api.updateCalls.first.translations['name']?['ar'], 'اسم محدث');
 
     expect(find.byKey(const Key('template-cat-add-item-ENGINE_BAY')), findsOneWidget);
 
     // Add item from picker and save structure
+    await tester.ensureVisible(
+      find.byKey(const Key('template-cat-add-item-ENGINE_BAY')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('template-cat-add-item-ENGINE_BAY')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('template-picker-item-COOLANT_LEVEL')));
@@ -611,6 +644,10 @@ void main() {
     expect(api.itemsCalls.first.length, 2);
 
     // Publish confirm
+    await tester.ensureVisible(
+      find.byKey(const Key('template-builder-primary')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('template-builder-primary')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('template-publish-sheet')), findsOneWidget);

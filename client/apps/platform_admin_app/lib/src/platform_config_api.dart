@@ -576,12 +576,14 @@ class PlatformConfigApi {
     String id, {
     required String name,
     String? description,
+    Map<String, Map<String, String>> translations = const {},
   }) async {
     final data = await _api.putDynamic(
       _endpoints.masterTemplate(id),
       body: {
         'name': name,
         'description': description?.trim() ?? '',
+        if (translations.isNotEmpty) 'translations': translations,
       },
     );
     return PlatformTemplateSummary.fromJson(_map(data));
@@ -643,12 +645,16 @@ class PlatformConfigApi {
   }) async {
     final data = await _api.postDynamic(
       _endpoints.rejectMasterTemplate(templateId, versionId),
-      body: {if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim()},
+      body: {
+        if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
+      },
     );
     return PlatformTemplateSummary.fromJson(_map(data));
   }
 
-  Future<PlatformTemplateSummary> retireMasterTemplate(String templateId) async {
+  Future<PlatformTemplateSummary> retireMasterTemplate(
+    String templateId,
+  ) async {
     final data = await _api.postDynamic(
       _endpoints.retireMasterTemplate(templateId),
     );

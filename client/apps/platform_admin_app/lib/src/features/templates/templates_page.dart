@@ -14,6 +14,7 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
+import '../localization/translation_row_badge.dart';
 import 'template_diff.dart';
 
 /// Auto-slugs an authored template name into an uppercase `A-Z0-9_` code.
@@ -381,7 +382,8 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
                       return _TemplatesGrid(
                         templates: filtered,
                         checklistRecords: checklistRecords,
-                        onOpen: (t) => _navigate('/checklist/templates/${t.id}'),
+                        onOpen: (t) =>
+                            _navigate('/checklist/templates/${t.id}'),
                       );
                     }
                     return _TemplatesList(
@@ -444,10 +446,9 @@ class _StatusChip extends StatelessWidget {
 }
 
 String _submittedLine(UiStrings strings, PlatformTemplateSummary template) {
-  final by = strings(
-    PlatformAdminKeys.approvalsSubmittedBy,
-    <String, Object?>{'name': template.submittedBy ?? ''},
-  );
+  final by = strings(PlatformAdminKeys.approvalsSubmittedBy, <String, Object?>{
+    'name': template.submittedBy ?? '',
+  });
   final at = template.submittedAt;
   if (at == null || at.isEmpty) return by;
   try {
@@ -530,6 +531,12 @@ class _TemplatesList extends ConsumerWidget {
                             template.code,
                             style: type.micro.copyWith(color: PtPalette.muted),
                           ),
+                        ),
+                        const SizedBox(height: 4),
+                        TranslationRowBadge(
+                          strings: strings,
+                          translations: template.translations,
+                          fields: const <String>['name', 'description'],
                         ),
                         if (template.pendingApprovalVersion != null) ...[
                           const SizedBox(height: 4),

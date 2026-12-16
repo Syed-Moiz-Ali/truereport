@@ -234,4 +234,37 @@ class DynamicContentTranslationsTest {
         assertEquals("", service.source(null, "name", null));
         assertEquals("fallback", service.source(Map.of("name", Map.of("en", " ")), "name", "fallback"));
     }
+
+    @Test
+    void markSourceChangedMarksEveryFieldAgainstItsNewSourceHash() {
+        when(contentStore.markStaleWhereSourceChanged(any(), any(), any(), any()))
+                .thenReturn(2, 0);
+        DynamicContentTranslations service = service();
+        int marked = service.markSourceChanged("ITEM", "iv-1",
+                Map.of("label", "Brake pad", "instruction", "Check the pad"));
+
+        verify(contentStore).markStaleWhereSourceChanged(eq("ITEM"), eq("iv-1"),
+                eq("label"), any(String.class));
+        verify(contentStore).markStaleWhereSourceChanged(eq("ITEM"), eq("iv-1"),
+                eq("instruction"), any(String.class));
+        assertEquals(2, marked, "returns the rows the store reported as newly stale");
+
+        assertEquals(0, service.markSourceChanged("ITEM", "iv-1", null));
+        assertEquals(0, service.markSourceChanged("ITEM", "iv-1", Map.of()));
+        verify(contentStore, times(2)).markStaleWhereSourceChanged(any(), any(), any(), any());
+    }
+
+    @Test
+    void markSourceChangedHashesExactlyLikeTheTranslationService() {
+        when(contentStore.markStaleWhereSourceChanged(any(), any(), any(), any())).thenReturn(0);
+        service().markSourceChanged("ITEM", "iv-1", Map.of("label", "Brake pad"));
+        ArgumentCaptor<String> hash = ArgumentCaptor.forClass(String.class);
+        verify(contentStore).markStaleWhereSourceChanged(eq("ITEM"), eq("iv-1"),
+                eq("label"), hash.capture());
+        assertEquals(new com.truereport.shared.i18n.ContentTranslationService(
+                Mockito.mock(ContentTranslationStore.class),
+                Mockito.mock(ContentSourceCatalog.class),
+                Mockito.mock(com.truereport.shared.i18n.LanguageCatalog.class))
+                .hash("Brake pad"), hash.getValue());
+    }
 }

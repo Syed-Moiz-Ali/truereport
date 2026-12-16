@@ -15,6 +15,8 @@ import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
+import '../localization/inline_translation_models.dart';
+import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'template_diff.dart';
 
@@ -44,6 +46,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
   String? _hydratedVersionId;
   String? _nameError;
   bool _saving = false;
+  Map<String, Map<String, String>> _dirtyTranslations =
+      const <String, Map<String, String>>{};
 
   List<_EditableCategory> _categories = <_EditableCategory>[];
   List<_EditableItem> _items = <_EditableItem>[];
@@ -115,9 +119,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     if (_hydratedVersionId == versionKey) return;
     _hydratedVersionId = versionKey;
 
-    final existingById = {
-      for (final c in version.categories) c.categoryId: c,
-    };
+    final existingById = {for (final c in version.categories) c.categoryId: c};
     _categories = <_EditableCategory>[
       for (final c in version.categories)
         _EditableCategory(
@@ -171,7 +173,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             template.id,
             name: _nameController.text.trim(),
             description: _descController.text.trim(),
+            translations: _dirtyTranslations,
           );
+      _dirtyTranslations = const <String, Map<String, String>>{};
       if (mounted) {
         _toast(strings(PlatformAdminKeys.activityActionTemplateUpdated));
       }
@@ -257,11 +261,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     });
   }
 
-  void _moveItemInCategory(
-    String categoryId,
-    String itemVersionId,
-    int delta,
-  ) {
+  void _moveItemInCategory(String categoryId, String itemVersionId, int delta) {
     final inCat = _items
         .asMap()
         .entries
@@ -392,7 +392,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
           children: [
             PtField(
               key: const Key('template-reject-reason'),
-              label: strings(PlatformAdminKeys.pageTranslationReviewIssueReason),
+              label: strings(
+                PlatformAdminKeys.pageTranslationReviewIssueReason,
+              ),
               controller: reasonController,
             ),
             const SizedBox(height: 16),
@@ -495,10 +497,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _ItemPickerSheet(
-        categoryName: category.name,
-        available: available,
-      ),
+      builder: (_) =>
+          _ItemPickerSheet(categoryName: category.name, available: available),
     );
     if (picked == null || !mounted) return;
     await _addItem(strings, picked, category.categoryId);
@@ -586,9 +586,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             key: const Key('template-builder-error'),
             message: strings(CommonKeys.stateError),
             retryLabel: strings(CommonKeys.buttonRetry),
-            onRetry: () => ref.invalidate(
-              masterTemplateDetailProvider(widget.templateId),
-            ),
+            onRetry: () =>
+                ref.invalidate(masterTemplateDetailProvider(widget.templateId)),
           ),
         ),
       ),
@@ -646,11 +645,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             busy: _saving,
             onPressed: _saving
                 ? null
-                : () => _publishWithConfirm(
-                    strings,
-                    template,
-                    loadedVersion.id,
-                  ),
+                : () =>
+                      _publishWithConfirm(strings, template, loadedVersion.id),
           );
         } else if (canApprove) {
           primaryKind = 'approve';
@@ -683,7 +679,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                       : strings(CommonKeys.buttonCreateDraft)),
             icon: canPublish
                 ? Icons.publish_rounded
-                : (canApprove ? Icons.verified_outlined : Icons.edit_note_rounded),
+                : (canApprove
+                      ? Icons.verified_outlined
+                      : Icons.edit_note_rounded),
             loading: _saving,
             onPressed: _saving
                 ? null
@@ -736,7 +734,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             ),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: PtLayout.maxContent),
+                constraints: const BoxConstraints(
+                  maxWidth: PtLayout.maxContent,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -781,7 +781,9 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                       PtBanner(
                         key: const Key('template-builder-self-approval'),
                         tone: PtTone.warning,
-                        message: strings(PlatformAdminKeys.approvalsSelfSubmitted),
+                        message: strings(
+                          PlatformAdminKeys.approvalsSelfSubmitted,
+                        ),
                       ),
                       const SizedBox(height: 16),
                     ],
@@ -929,10 +931,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
               child: Icon(Icons.more_horiz_rounded),
             ),
           ),
-        if (primaryAction != null) ...[
-          const SizedBox(width: 8),
-          primaryAction,
-        ],
+        if (primaryAction != null) ...[const SizedBox(width: 8), primaryAction],
       ],
     );
 
@@ -983,24 +982,47 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PtField(
-            key: const Key('template-builder-name'),
-            label: '${strings(PlatformAdminKeys.fieldTemplateName)} *',
-            controller: _nameController,
-            focusNode: _nameFocus,
-            errorText: _nameError,
-            onChanged: (_) => setState(() => _nameError = null),
+      child: InlineTranslationTabs(
+        key: const Key('template-builder-translation-tabs'),
+        entityType: 'TEMPLATE',
+        entityId: template.id,
+        initialTranslations: template.translations,
+        fields: [
+          TranslationFieldSpec(
+            field: 'name',
+            label: strings(PlatformAdminKeys.reviewFieldName),
+            sourceText: _nameController.text.trim(),
           ),
-          const SizedBox(height: 14),
-          PtField(
-            key: const Key('template-builder-description'),
-            label: strings(PlatformAdminKeys.fieldTemplateDescription),
-            controller: _descController,
+          TranslationFieldSpec(
+            field: 'description',
+            label: strings(PlatformAdminKeys.reviewFieldDescription),
+            sourceText: _descController.text.trim(),
+            multiline: true,
           ),
         ],
+        onTranslationsChanged: (value) => _dirtyTranslations = value,
+        onChanged: () =>
+            ref.invalidate(masterTemplateDetailProvider(template.id)),
+        sourceContent: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PtField(
+              key: const Key('template-builder-name'),
+              label: '${strings(PlatformAdminKeys.fieldTemplateName)} *',
+              controller: _nameController,
+              focusNode: _nameFocus,
+              errorText: _nameError,
+              onChanged: (_) => setState(() => _nameError = null),
+            ),
+            const SizedBox(height: 14),
+            PtField(
+              key: const Key('template-builder-description'),
+              label: strings(PlatformAdminKeys.fieldTemplateDescription),
+              controller: _descController,
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1140,9 +1162,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             value: cat.included,
             onChanged: editable
                 ? (v) => setState(
-                    () => _categories[index] = cat.copyWith(
-                      included: v ?? false,
-                    ),
+                    () =>
+                        _categories[index] = cat.copyWith(included: v ?? false),
                   )
                 : null,
           ),
@@ -1215,7 +1236,8 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                 key: Key('template-cat-add-item-${category.code}'),
                 label: strings(PlatformAdminKeys.buttonTemplateAddItem),
                 variant: PtButtonVariant.tonal,
-                onPressed: () => _openAddItemPicker(strings, category, available),
+                onPressed: () =>
+                    _openAddItemPicker(strings, category, available),
               ),
           ],
         ),
@@ -1372,10 +1394,7 @@ class _VersionStrip extends ConsumerWidget {
 }
 
 class _ItemPickerSheet extends ConsumerWidget {
-  const _ItemPickerSheet({
-    required this.categoryName,
-    required this.available,
-  });
+  const _ItemPickerSheet({required this.categoryName, required this.available});
 
   final String categoryName;
   final List<PlatformItem> available;

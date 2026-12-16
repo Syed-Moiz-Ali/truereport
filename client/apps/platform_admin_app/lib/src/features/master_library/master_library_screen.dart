@@ -15,6 +15,7 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
+import '../localization/translation_row_badge.dart';
 
 /// Checklist items index (`/checklist/items?q=&category=&status=`) built from
 /// Control Room primitives inside [PtShell].
@@ -160,8 +161,9 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     );
 
     final statusCodes = <String>[
-      for (final rec in [...statusCatalog]
-        ..sort((a, b) => a.order.compareTo(b.order)))
+      for (final rec in [
+        ...statusCatalog,
+      ]..sort((a, b) => a.order.compareTo(b.order)))
         rec.code.toUpperCase(),
     ];
 
@@ -268,7 +270,8 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                   categoryById: categoryById,
                   languageCode: languageCode,
                   statusCatalog: statusCatalog,
-                  onOpen: (item) => _navigate('/checklist/items/${item.id}/edit'),
+                  onOpen: (item) =>
+                      _navigate('/checklist/items/${item.id}/edit'),
                 );
               }
 
@@ -665,7 +668,9 @@ class _ItemDesktopRow extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      item.labelFor(Localizations.localeOf(context).languageCode),
+                      item.labelFor(
+                        Localizations.localeOf(context).languageCode,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: type.cardTitle,
@@ -678,6 +683,16 @@ class _ItemDesktopRow extends ConsumerWidget {
                         overflow: TextOverflow.ellipsis,
                         style: type.micro,
                       ),
+                    ),
+                    const SizedBox(height: 4),
+                    TranslationRowBadge(
+                      strings: strings,
+                      translations: item.translations,
+                      fields: const <String>[
+                        'label',
+                        'instruction',
+                        'standardSpec',
+                      ],
                     ),
                   ],
                 ),
@@ -727,7 +742,9 @@ class _ItemDesktopRow extends ConsumerWidget {
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
                           child: PtPill(
-                            label: strings(PlatformAdminKeys.badgeSafetyCritical),
+                            label: strings(
+                              PlatformAdminKeys.badgeSafetyCritical,
+                            ),
                             tone: PtTone.warning,
                           ),
                         ),
@@ -874,6 +891,15 @@ class _ItemPhoneRow extends ConsumerWidget {
               children: [
                 PtPill(label: statusLabel, tone: statusTone),
                 PtPill(label: 'v${item.currentVersion}', showDot: false),
+                TranslationRowBadge(
+                  strings: strings,
+                  translations: item.translations,
+                  fields: const <String>[
+                    'label',
+                    'instruction',
+                    'standardSpec',
+                  ],
+                ),
                 if (item.safetyCritical)
                   PtPill(
                     label: strings(PlatformAdminKeys.badgeSafetyCritical),

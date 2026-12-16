@@ -388,7 +388,13 @@ public class PlatformContentStore {
                         version = version + 1
                     WHERE id = ?
                     """, blankTo(label, ""), blankTo(instruction, ""), versionId.toString());
-            translations.deleteAll("ITEM", versionId.toString());
+            // Q125: a source edit outdated the overlays instead of deleting
+            // them; MasterContentService then runs the canonical-change
+            // publisher, which enqueues regeneration and keeps the audit trail.
+            Map<String, String> changed = new LinkedHashMap<>();
+            changed.put("label", blankTo(label, ""));
+            changed.put("instruction", blankTo(instruction, ""));
+            translations.markSourceChanged("ITEM", versionId.toString(), changed);
         } else {
             Map<String, Map<String, String>> overlays = new LinkedHashMap<>();
             overlays.put("label", Map.of(language, label == null ? "" : label));
@@ -437,6 +443,10 @@ public class PlatformContentStore {
                 multiPoint, maxTyreAgeYears, allowFreeTextNote,
                 guideImageId == null || guideImageId.isBlank() ? null : guideImageId,
                 versionId.toString());
+        // Q125: the standard spec is a source column too; mark its overlays
+        // stale before the request translations are upserted with the new hash.
+        translations.markSourceChanged("ITEM", versionId.toString(),
+                Map.of("standardSpec", standardSpec == null ? "" : standardSpec));
         translations.saveOverlays("ITEM", versionId.toString(), fieldTranslations, "APPROVED");
         return version(versionId.toString()).orElseThrow();
     }

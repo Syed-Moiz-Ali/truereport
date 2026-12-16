@@ -183,6 +183,29 @@ public class DynamicContentTranslations {
         }
     }
 
+    /**
+     * Q125: marks stored translations {@code STALE} after a source
+     * (default-language) edit, per field whose {@code source_hash} no longer
+     * matches the new source text. Reuses the same hash as
+     * {@link #saveOverlays} and {@code ContentTranslationService}, so a row
+     * stays servable only while its hash matches.
+     *
+     * @return the number of rows newly marked stale
+     */
+    public int markSourceChanged(String entityType, String entityId,
+                                 Map<String, String> sources) {
+        if (sources == null || sources.isEmpty()) {
+            return 0;
+        }
+        int marked = 0;
+        for (Map.Entry<String, String> entry : sources.entrySet()) {
+            String text = entry.getValue() == null ? "" : entry.getValue();
+            marked += contentStore.markStaleWhereSourceChanged(
+                    entityType, entityId, entry.getKey(), hash(text));
+        }
+        return marked;
+    }
+
     /** SHA-256 hex of the source text; must match {@code ContentTranslationService.hash}. */
     private static String hash(String value) {
         try {

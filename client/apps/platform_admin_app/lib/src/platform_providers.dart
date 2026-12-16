@@ -409,12 +409,14 @@ class PlatformConfigActions {
     required String name,
     required int sortOrder,
     bool active = true,
+    Map<String, Map<String, String>> translations = const {},
   }) async {
     final body = <String, dynamic>{
       'code': code,
       'name': name,
       'sortOrder': sortOrder,
       'active': active,
+      if (translations.isNotEmpty) 'translations': translations,
     };
     final result = id == null
         ? await _api.createCategory(body)
@@ -618,11 +620,13 @@ class PlatformConfigActions {
     String id, {
     required String name,
     String? description,
+    Map<String, Map<String, String>> translations = const {},
   }) async {
     final result = await _api.updateMasterTemplate(
       id,
       name: name,
       description: description,
+      translations: translations,
     );
     _invalidateAll();
     return result;

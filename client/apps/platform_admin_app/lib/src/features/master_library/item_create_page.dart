@@ -11,6 +11,8 @@ import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
+import '../localization/inline_translation_models.dart';
+import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'item_parameter_pickers.dart';
 import 'master_item_error_messages.dart';
@@ -43,6 +45,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   bool _multiPoint = false;
   late bool _advancedOpen;
   bool _saving = false;
+  Map<String, Map<String, String>> _translations = const {};
 
   String? _codeError;
   String? _categoryError;
@@ -184,6 +187,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
           'maxTyreAgeYears': null,
           'allowFreeTextNote': false,
           'sortOrder': 0,
+          if (_translations.isNotEmpty) 'translations': _translations,
         });
       } catch (error) {
         if (!mounted) return;
@@ -201,10 +205,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
               error.code == 'TRANSLATION_REVIEW_REQUIRED') {
             await showTranslationIssuesDialog(context, error);
           } else {
-            _showSnack(
-              itemCreateFailureMessage(strings, error),
-              isError: true,
-            );
+            _showSnack(itemCreateFailureMessage(strings, error), isError: true);
           }
           if (!mounted) return;
           _navigate('/checklist/items/${detail.item.id}/edit');
@@ -377,42 +378,61 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PtField(
-            key: const Key('item-new-label'),
-            label: '${strings(PlatformAdminKeys.fieldItemLabelEn)} *',
-            controller: _labelController,
-            focusNode: _labelFocus,
-            errorText: _labelError,
-            onChanged: (_) {
-              if (_labelError != null) setState(() => _labelError = null);
-            },
+      child: InlineTranslationTabs(
+        key: const Key('item-new-translation-tabs'),
+        entityType: 'ITEM',
+        fields: [
+          TranslationFieldSpec(
+            field: 'label',
+            label: strings(PlatformAdminKeys.reviewFieldLabel),
+            sourceText: _labelController.text.trim(),
           ),
-          const SizedBox(height: 16),
-          PtField(
-            key: const Key('item-new-instruction'),
-            label: strings(PlatformAdminKeys.fieldItemInstructionEn),
-            helperText: strings(PlatformAdminKeys.fieldItemInstructionHelper),
-            controller: _instructionController,
+          TranslationFieldSpec(
+            field: 'instruction',
+            label: strings(PlatformAdminKeys.reviewFieldInstruction),
+            sourceText: _instructionController.text.trim(),
+            multiline: true,
           ),
-          const SizedBox(height: 16),
-          if (isTabletUp)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: unitField),
-                const SizedBox(width: 12),
-                Expanded(child: sensorField),
-              ],
-            )
-          else ...[
-            unitField,
-            const SizedBox(height: 16),
-            sensorField,
-          ],
         ],
+        onTranslationsChanged: (translations) =>
+            setState(() => _translations = translations),
+        sourceContent: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PtField(
+              key: const Key('item-new-label'),
+              label: '${strings(PlatformAdminKeys.fieldItemLabelEn)} *',
+              controller: _labelController,
+              focusNode: _labelFocus,
+              errorText: _labelError,
+              onChanged: (_) {
+                if (_labelError != null) setState(() => _labelError = null);
+              },
+            ),
+            const SizedBox(height: 16),
+            PtField(
+              key: const Key('item-new-instruction'),
+              label: strings(PlatformAdminKeys.fieldItemInstructionEn),
+              helperText: strings(PlatformAdminKeys.fieldItemInstructionHelper),
+              controller: _instructionController,
+            ),
+            const SizedBox(height: 16),
+            if (isTabletUp)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: unitField),
+                  const SizedBox(width: 12),
+                  Expanded(child: sensorField),
+                ],
+              )
+            else ...[
+              unitField,
+              const SizedBox(height: 16),
+              sensorField,
+            ],
+          ],
+        ),
       ),
     );
 
@@ -508,10 +528,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
         ],
       ),
       child: !hasPreviewContent
-          ? Text(
-              strings(PlatformAdminKeys.previewItemEmpty),
-              style: type.meta,
-            )
+          ? Text(strings(PlatformAdminKeys.previewItemEmpty), style: type.meta)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -537,15 +554,9 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
                         tone: PtTone.warning,
                       ),
                     if (_measurementUnit.isNotEmpty)
-                      PtPill(
-                        label: _measurementUnit,
-                        showDot: false,
-                      ),
+                      PtPill(label: _measurementUnit, showDot: false),
                     if (_sensorTool.isNotEmpty)
-                      PtPill(
-                        label: _sensorTool,
-                        showDot: false,
-                      ),
+                      PtPill(label: _sensorTool, showDot: false),
                   ],
                 ),
               ],
@@ -567,7 +578,10 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
           ),
           if (!isDesktop) ...[
             const SizedBox(height: 16),
-            Align(alignment: AlignmentDirectional.centerStart, child: draftButton),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: draftButton,
+            ),
           ],
         ],
       ),
@@ -586,11 +600,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
 
     final sideColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        previewCard,
-        const SizedBox(height: 16),
-        nextCard,
-      ],
+      children: [previewCard, const SizedBox(height: 16), nextCard],
     );
 
     return PtShell(
@@ -619,7 +629,9 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
                   key: const Key('item-new-back'),
                   icon: Icons.arrow_back_rounded,
                   semanticLabel: strings(CommonKeys.buttonBack),
-                  onPressed: _saving ? null : () => _navigate('/checklist/items'),
+                  onPressed: _saving
+                      ? null
+                      : () => _navigate('/checklist/items'),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

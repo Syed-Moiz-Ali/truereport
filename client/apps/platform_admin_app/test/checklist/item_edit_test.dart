@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
+import 'package:platform_admin_app/src/features/languages/manual_translation_models.dart';
 import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
@@ -428,6 +429,54 @@ class _RecordingEditApi implements PlatformConfigApi {
   final List<List<EvidenceRule>> evidenceRulesCalls = [];
   final List<List<IssueField>> issueFieldsCalls = [];
   final List<List<MeasurementBand>> measurementBandsCalls = [];
+  final List<
+    ({String entityType, String entityId, String field, String lang, String text})
+  >
+  contentWriteCalls = [];
+
+  @override
+  Future<ManualTranslationPage> contentUnits({
+    required String lang,
+    String? entityType,
+    String filter = ManualTranslationFilter.all,
+    String query = '',
+    int page = 0,
+    int size = 50,
+  }) async {
+    return ManualTranslationPage(
+      lang: lang,
+      total: 0,
+      page: page,
+      size: size,
+      items: const <ManualTranslationUnit>[],
+    );
+  }
+
+  @override
+  Future<ManualTranslationUnit> writeContentTranslation({
+    required String entityType,
+    required String entityId,
+    required String field,
+    required String lang,
+    required String text,
+  }) async {
+    contentWriteCalls.add((
+      entityType: entityType,
+      entityId: entityId,
+      field: field,
+      lang: lang,
+      text: text,
+    ));
+    return ManualTranslationUnit(
+      entityType: entityType,
+      entityId: entityId,
+      field: field,
+      sourceText: '',
+      text: text,
+      status: 'REVIEWED',
+      origin: 'AUTHORED',
+    );
+  }
 
   @override
   Future<List<PlatformCategory>> categories() async => w4aCategoriesFixture;
@@ -1334,5 +1383,55 @@ void main() {
       initialLocation: '/checklist/items/item-1/edit?step=review',
     );
     expect(find.text('Ready to publish'), findsNWidgets(2));
+  });
+
+  testWidgets('content step exposes inline language tabs with per-field state', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi();
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=content',
+    );
+
+    expect(find.byKey(const Key('item-edit-translation-tabs')), findsOneWidget);
+    expect(find.text('العربية'), findsOneWidget);
+    expect(find.text('Español'), findsOneWidget);
+    expect(find.text('Français'), findsOneWidget);
+
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('inline-translation-panel-ar')), findsOneWidget);
+    expect(find.text('Not translated yet'), findsWidgets);
+    expect(
+      Directionality.of(
+        tester.element(
+          find.byKey(const Key('inline-translation-input-ar-label')),
+        ),
+      ),
+      TextDirection.rtl,
+    );
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('inline-translation-input-ar-label')),
+        matching: find.byType(TextField),
+      ),
+      'فحص تسرب الزيت',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('inline-translation-save-ar-label')));
+    await tester.pumpAndSettle();
+
+    expect(api.contentWriteCalls.length, 1);
+    expect(api.contentWriteCalls.first.entityType, 'ITEM');
+    expect(api.contentWriteCalls.first.entityId, 'iv-1');
+    expect(api.contentWriteCalls.first.field, 'label');
+    expect(api.contentWriteCalls.first.lang, 'ar');
+    expect(api.contentWriteCalls.first.text, 'فحص تسرب الزيت');
+    expect(find.text('Reviewed'), findsWidgets);
   });
 }

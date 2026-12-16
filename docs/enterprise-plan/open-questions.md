@@ -239,7 +239,7 @@ technical items are resolved by the architect/developer with evidence
 | Q96 | Demo org identification: proposed `organisations.is_demo` column (V182) vs slug-only check | M7-04 | Architect (column proposed) |
 | Q97 | Marketing apex domain name (host for landing/pricing; org subdomains hang under it) | M7-05, M6-01 | **Founder** |
 | Q98 | Support mailbox address + published response target (1 business day proposed) | M7-07 | **Founder** (address choice) |
-| Q125 | Outdated-translation marking on dynamic source edits: verify per-entity mechanics in DynamicContentTranslations/TG gates during L0; add if absent | L3-01 | Dev (L0-01 inventory) |
+| Q125 | Outdated-translation marking on dynamic source edits: verify per-entity mechanics in DynamicContentTranslations/TG gates during L0; add if absent | L3-01 | Dev (L0-01 inventory) | RESOLVED L3-01 2026-12-16: canonical-write stale marking already exists for ContentAuthoring-routed entities (`ContentChangePublisher.fieldChanged` marks STALE on source_hash mismatch; pinned by `ContentChangePublisherTest`), but the platform item source paths did not use it (en edit deleted overlays; standardSpec edits left rows REVIEWED while stale). Added `ContentTranslationStore.markStaleWhereSourceChanged` + `DynamicContentTranslations.markSourceChanged`, called from `PlatformContentStore.updateTranslation`/`updateMetadata`; `TranslationGate` reads the stored status, so stale rows now block publish instead of silently serving English. |
 
 ## DECISION CHANGE 2026-12-16 (founder): Management-controlled technician assignment
 

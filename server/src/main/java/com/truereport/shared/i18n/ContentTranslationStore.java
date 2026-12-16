@@ -413,6 +413,24 @@ public class ContentTranslationStore {
                 """, entityType, entityId, field, excludeLang);
     }
 
+    /**
+     * Source (English) text changed: every stored translation whose
+     * {@code source_hash} no longer matches the new source is outdated.
+     * Q125: one-row-per-entity/field update, no provider call.
+     *
+     * @return the number of rows newly marked {@code STALE}
+     */
+    public int markStaleWhereSourceChanged(String entityType, String entityId,
+                                           String field, String sourceHash) {
+        return jdbc.update("""
+                UPDATE content_translation
+                SET status = 'STALE', updated_at = CURRENT_TIMESTAMP
+                WHERE entity_type = ? AND entity_id = ? AND field_name = ?
+                  AND (source_hash IS NULL OR source_hash <> ?)
+                  AND status <> 'STALE'
+                """, entityType, entityId, field, sourceHash);
+    }
+
     public List<TranslationRow> findForField(String entityType, String entityId, String field) {
         return jdbc.query("""
                 SELECT entity_id, field_name, lang, body, origin, status, source_lang,

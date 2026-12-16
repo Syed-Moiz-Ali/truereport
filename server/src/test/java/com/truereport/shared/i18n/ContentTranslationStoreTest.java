@@ -215,6 +215,12 @@ class ContentTranslationStoreTest {
         Mockito.when(jdbc.update(anyString(), any(Object[].class))).thenReturn(4);
         assertEquals(4, store.markMachineStale("ITEM", "i1", "label", "es"));
 
+        Mockito.when(jdbc.update(anyString(), any(Object[].class))).thenReturn(3);
+        assertEquals(3, store.markStaleWhereSourceChanged("ITEM", "i1", "label", "new-hash"),
+                "Q125: only rows whose source_hash differs from the new source are marked");
+        Mockito.verify(jdbc).update(Mockito.contains("source_hash <> ?"),
+                eq("ITEM"), eq("i1"), eq("label"), eq("new-hash"));
+
         store.deleteAll("ITEM", "i1");
         Mockito.verify(jdbc).update(Mockito.contains("DELETE FROM content_translation WHERE entity_type = ?"),
                 eq("ITEM"), eq("i1"));

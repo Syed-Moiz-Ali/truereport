@@ -437,10 +437,31 @@ void main() {
       ),
       'Tires & Wheels',
     );
+    await tester.pumpAndSettle();
+
+    // L3-01: the sheet carries per-language tabs; the ar tab is a create-mode
+    // field, and its text travels in the create payload.
+    expect(find.byKey(const Key('category-translation-tabs')), findsOneWidget);
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('inline-translation-input-ar-name')),
+        matching: find.byType(TextField),
+      ),
+      'إطارات وعجلات',
+    );
+    await tester.pumpAndSettle();
+
     await tester.tap(find.byKey(const Key('category-sheet-save')));
     await tester.pumpAndSettle();
     expect(api.createCategoryCalls.length, 1);
     expect(api.createCategoryCalls.first['code'], 'TIRES');
+    expect(
+      ((api.createCategoryCalls.first['translations'] as Map)['name']
+          as Map)['ar'],
+      'إطارات وعجلات',
+    );
 
     // Edit category
     await tester.tap(find.byKey(const Key('category-edit-cat-1')));

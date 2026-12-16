@@ -14,7 +14,10 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
+import '../localization/inline_translation_models.dart';
+import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
+import '../localization/translation_row_badge.dart';
 
 /// Checklist categories index (`/checklist/categories`) built from Control Room
 /// primitives inside [PtShell].
@@ -63,12 +66,15 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
         strings: strings,
         category: category,
         onSave: (draft) async {
-          await ref.read(platformConfigActionsProvider).saveCategory(
+          await ref
+              .read(platformConfigActionsProvider)
+              .saveCategory(
                 id: category?.id,
                 code: draft.code,
                 name: draft.name,
                 sortOrder: draft.order,
                 active: true,
+                translations: draft.translations,
               );
           ref.invalidate(categoriesProvider);
         },
@@ -135,7 +141,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      await ref.read(platformConfigActionsProvider).saveCategory(
+      await ref
+          .read(platformConfigActionsProvider)
+          .saveCategory(
             id: category.id,
             code: category.code,
             name: category.nameEn,
@@ -309,10 +317,9 @@ class _CategoryRow extends ConsumerWidget {
         referenceStatusLabelFrom(strings, statusRecord) ??
         checklistStatusLabel(ref, statusCode);
     final statusTone = ptToneFromString(statusRecord?.tone);
-    final countLabel = strings(
-      PlatformAdminKeys.checklistCategoriesItemCount,
-      {'count': '${category.itemCount}'},
-    );
+    final countLabel = strings(PlatformAdminKeys.checklistCategoriesItemCount, {
+      'count': '${category.itemCount}',
+    });
 
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,6 +344,11 @@ class _CategoryRow extends ConsumerWidget {
           children: [
             PtPill(label: statusLabel, tone: statusTone),
             PtPill(label: countLabel, showDot: false),
+            TranslationRowBadge(
+              strings: strings,
+              translations: category.translations,
+              fields: const <String>['name'],
+            ),
           ],
         ),
       ],
@@ -418,11 +430,13 @@ class _CategoryDraft {
     required this.code,
     required this.name,
     required this.order,
+    this.translations = const <String, Map<String, String>>{},
   });
 
   final String code;
   final String name;
   final int order;
+  final Map<String, Map<String, String>> translations;
 }
 
 class _CategoryFormSheet extends StatefulWidget {
@@ -451,15 +465,15 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
   bool _busy = false;
   String? _codeError;
   String? _nameError;
+  Map<String, Map<String, String>> _translations =
+      const <String, Map<String, String>>{};
 
   @override
   void initState() {
     super.initState();
     _code = TextEditingController(text: widget.category?.code ?? '');
     _name = TextEditingController(text: widget.category?.nameEn ?? '');
-    _order = TextEditingController(
-      text: '${widget.category?.sortOrder ?? 10}',
-    );
+    _order = TextEditingController(text: '${widget.category?.sortOrder ?? 10}');
   }
 
   @override
@@ -499,6 +513,7 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
           code: code,
           name: name,
           order: int.tryParse(_order.text.trim()) ?? 10,
+          translations: _translations,
         ),
       );
       if (!mounted) return;
@@ -538,15 +553,29 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
                 },
               ),
               const SizedBox(height: 12),
-              PtField(
-                key: const Key('category-field-name'),
-                label: '${s(PlatformAdminKeys.fieldCategoryNameEn)} *',
-                controller: _name,
-                focusNode: _nameFocus,
-                errorText: _nameError,
-                onChanged: (_) {
-                  if (_nameError != null) setState(() => _nameError = null);
-                },
+              InlineTranslationTabs(
+                key: const Key('category-translation-tabs'),
+                entityType: 'CATEGORY',
+                entityId: widget.category?.id,
+                initialTranslations:
+                    widget.category?.translations ??
+                    const <String, Map<String, String>>{},
+                fields: [
+                  TranslationFieldSpec(
+                    field: 'name',
+                    label: s(PlatformAdminKeys.reviewFieldName),
+                    sourceText: _name.text.trim(),
+                  ),
+                ],
+                onTranslationsChanged: (value) => _translations = value,
+                sourceContent: PtField(
+                  key: const Key('category-field-name'),
+                  label: '${s(PlatformAdminKeys.fieldCategoryNameEn)} *',
+                  controller: _name,
+                  focusNode: _nameFocus,
+                  errorText: _nameError,
+                  onChanged: (_) => setState(() => _nameError = null),
+                ),
               ),
               const SizedBox(height: 12),
               PtField(

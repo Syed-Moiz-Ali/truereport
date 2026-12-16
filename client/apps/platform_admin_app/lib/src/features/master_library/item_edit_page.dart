@@ -13,6 +13,8 @@ import '../../ui/pt_primitives.dart';
 import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
+import '../localization/inline_translation_models.dart';
+import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'item_bands_section.dart';
 import 'item_evidence_section.dart';
@@ -707,21 +709,49 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
           ),
         );
       case ItemEditStep.content:
-        return _SourceContentSection(
-          key: _contentKey,
-          label: version.label,
-          instruction: version.instruction,
-          editable: editable,
-          onOpenTranslations: () =>
-              _navigate('/configuration/translations?scope=ITEM'),
-          onSave: (label, instruction) => ref
-              .read(platformConfigActionsProvider)
-              .saveSourceContent(
-                widget.itemId,
-                version.id,
-                label: label,
-                instruction: instruction,
-              ),
+        final config = configAsync.asData?.value;
+        return InlineTranslationTabs(
+          key: const Key('item-edit-translation-tabs'),
+          entityType: 'ITEM',
+          entityId: version.id,
+          initialTranslations: version.fieldTranslations,
+          fields: [
+            TranslationFieldSpec(
+              field: 'label',
+              label: strings(PlatformAdminKeys.reviewFieldLabel),
+              sourceText: version.label,
+            ),
+            TranslationFieldSpec(
+              field: 'instruction',
+              label: strings(PlatformAdminKeys.reviewFieldInstruction),
+              sourceText: version.instruction,
+              multiline: true,
+            ),
+            TranslationFieldSpec(
+              field: 'standardSpec',
+              label: strings(PlatformAdminKeys.fieldItemStandardSpecEn),
+              sourceText: config?.metadata.standardSpec ?? version.standardSpec,
+              multiline: true,
+            ),
+          ],
+          onChanged: () {
+            ref.invalidate(itemDetailProvider(widget.itemId));
+            ref.invalidate(itemConfigProvider(key));
+          },
+          sourceContent: _SourceContentSection(
+            key: _contentKey,
+            label: version.label,
+            instruction: version.instruction,
+            editable: editable,
+            onSave: (label, instruction) => ref
+                .read(platformConfigActionsProvider)
+                .saveSourceContent(
+                  widget.itemId,
+                  version.id,
+                  label: label,
+                  instruction: instruction,
+                ),
+          ),
         );
       case ItemEditStep.evidence:
         return configAsync.when(
@@ -1421,14 +1451,12 @@ class _SourceContentSection extends ConsumerStatefulWidget {
     required this.label,
     required this.instruction,
     required this.editable,
-    required this.onOpenTranslations,
     required this.onSave,
   });
 
   final String label;
   final String instruction;
   final bool editable;
-  final VoidCallback onOpenTranslations;
   final Future<void> Function(String label, String instruction) onSave;
 
   @override
@@ -1562,18 +1590,6 @@ class _SourceContentSectionState extends ConsumerState<_SourceContentSection> {
                 ],
               ),
             ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        PtBanner(
-          key: const Key('item-edit-translations-note'),
-          tone: PtTone.info,
-          message: strings(PlatformAdminKeys.pageTranslationReviewSubtitle),
-          action: PtButton(
-            key: const Key('item-edit-open-translations'),
-            label: strings(PlatformAdminKeys.pageTranslationReviewTitle),
-            variant: PtButtonVariant.tonal,
-            onPressed: widget.onOpenTranslations,
           ),
         ),
       ],
