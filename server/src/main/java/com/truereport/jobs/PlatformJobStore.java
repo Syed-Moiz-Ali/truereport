@@ -652,16 +652,20 @@ public class PlatformJobStore {
 
     public String insertJob(JobRow job) {
         String id = job.id() == null ? UuidV7.generate().toString() : job.id();
+        // M1-04b: organisation_id is NOT NULL post-V164; derive from the workshop
+        // (dashed-string form, the platform_jobs representation) and fail loud
+        // when the workshop has no organisation.
+        String organisationId = organisationIdForWorkshop(job.workshopId());
         jdbc.update("""
                 INSERT INTO platform_jobs
-                    (id, workshop_id, reference, status, review_status, publication_status,
+                    (id, workshop_id, organisation_id, reference, status, review_status, publication_status,
                      template_version_id, assigned_technician_id, customer_name, customer_phone,
                      customer_email, vehicle_vin, vehicle_make, vehicle_model, vehicle_year,
                      vehicle_plate, odometer_value, odometer_unit, transmission, fuel_type,
                      preferred_language, scheduled_at, consent_granted, signature_present,
                      created_by, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
-                """, id, job.workshopId(), job.reference(), job.status(), job.reviewStatus(),
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+                """, id, job.workshopId(), organisationId, job.reference(), job.status(), job.reviewStatus(),
                 job.publicationStatus(), job.templateVersionId(), job.assignedTechnicianId(),
                 pii.encrypt(job.customerName()), pii.encrypt(job.customerPhone()),
                 encryptNullable(job.customerEmail()), pii.encrypt(job.vehicleVin()),
@@ -683,6 +687,20 @@ public class PlatformJobStore {
                 job.customerPhone(),
                 job.customerEmail());
         return id;
+    }
+
+    private String organisationIdForWorkshop(String workshopId) {
+        var rows = jdbc.queryForList(
+                "SELECT HEX(organisation_id) FROM workshops WHERE id = UNHEX(REPLACE(?, '-', ''))"
+                        + " AND organisation_id IS NOT NULL",
+                String.class, workshopId);
+        if (rows.isEmpty() || rows.get(0) == null) {
+            throw new IllegalStateException(
+                    "Workshop has no organisation (post-V164 enforce): " + workshopId);
+        }
+        String hex = rows.get(0).toLowerCase(java.util.Locale.ROOT);
+        return hex.substring(0, 8) + "-" + hex.substring(8, 12) + "-" + hex.substring(12, 16)
+                + "-" + hex.substring(16, 20) + "-" + hex.substring(20);
     }
 
     public String assignmentStatus(String jobId) {

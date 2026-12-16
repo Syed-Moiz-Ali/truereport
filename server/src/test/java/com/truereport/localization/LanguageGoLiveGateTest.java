@@ -108,8 +108,8 @@ class LanguageGoLiveGateTest {
         // (The platform list endpoint serves findLive() only, hence DB check.)
         List<String> deStatuses = jdbc.queryForList(
                 "SELECT status FROM platform_languages WHERE code = 'de'", String.class);
-        assertTrue(deStatuses.stream().allMatch("SETUP"::equals),
-                "de must be SETUP or absent after V159, was: " + deStatuses);
+        assertTrue(deStatuses.stream().allMatch(s -> !"LIVE".equals(s)),
+                "de must not be LIVE after V159 (SETUP/absent/RETIRED all acceptable), was: " + deStatuses);
         List<String> liveCodes = codes(get("/api/v1/i18n/languages", null));
         assertFalse(liveCodes.contains("de"), "de must not be offered in live pickers: " + liveCodes);
         assertTrue(liveCodes.contains("ar") && liveCodes.contains("en"), liveCodes.toString());

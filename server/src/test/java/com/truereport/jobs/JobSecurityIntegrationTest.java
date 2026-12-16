@@ -69,9 +69,9 @@ class JobSecurityIntegrationTest {
                 (id, workshop_id, reference, status, review_status, publication_status,
                  template_version_id, assigned_technician_id, customer_name, customer_phone,
                  vehicle_vin, vehicle_make, vehicle_model, vehicle_year, vehicle_plate,
-                 odometer_value, odometer_unit, transmission, fuel_type, created_by, created_at, updated_at)
+                 odometer_value, odometer_unit, transmission, fuel_type, created_by, created_at, updated_at, organisation_id)
                 VALUES (?, ?, ?, 'IN_PROGRESS', 'NOT_SUBMITTED', 'UNPUBLISHED', ?, ?, ?, ?, ?,
-                        'Toyota', 'Yaris', 2022, ?, 100, 'KM', 'AUTOMATIC', 'PETROL', ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                        'Toyota', 'Yaris', 2022, ?, 100, 'KM', 'AUTOMATIC', 'PETROL', ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 'qa-organisation')
                 """,
                 jobId,
                 workshop.toString(),
@@ -132,6 +132,7 @@ class JobSecurityIntegrationTest {
     @Autowired com.truereport.identity.StaffService staff;
     @Autowired com.truereport.identity.UserRepository users;
     @Autowired com.truereport.tenancy.WorkshopRepository workshops;
+    @Autowired com.truereport.tenancy.OrganisationRepository organisations;
     @Autowired com.truereport.tenancy.WorkshopMembershipRepository memberships;
     @Autowired com.truereport.identity.RefreshTokenRepository sessions;
     @Autowired com.truereport.shared.security.JwtService jwt;
@@ -139,8 +140,12 @@ class JobSecurityIntegrationTest {
 
     @Test
     void disablingTechnicianReleasesOpenWorkAndImmediatelyDeniesExistingAccess() {
-        var workshop =
-                workshops.saveAndFlush(new com.truereport.tenancy.Workshop("Staff safety test"));
+        var organisation = organisations.saveAndFlush(new com.truereport.tenancy.Organisation(
+                "Staff safety test",
+                "staff-safety-test-" + UUID.randomUUID().toString().substring(0, 8)));
+        var workshopToSave = new com.truereport.tenancy.Workshop("Staff safety test");
+        workshopToSave.setOrganisationId(organisation.getId());
+        var workshop = workshops.saveAndFlush(workshopToSave);
         var user =
                 users.saveAndFlush(
                         new com.truereport.identity.User(
@@ -554,10 +559,10 @@ class JobSecurityIntegrationTest {
                     """
                     INSERT INTO platform_jobs(id,workshop_id,reference,status,review_status,publication_status,template_version_id,
                       assigned_technician_id,customer_name,customer_phone,vehicle_vin,vehicle_make,vehicle_model,vehicle_year,vehicle_plate,
-                      odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at)
+                      odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at,organisation_id)
                     SELECT ?,workshop_id,?,'PUBLISHED','APPROVED','PUBLISHED',template_version_id,
                       assigned_technician_id,customer_name,customer_phone,vehicle_vin,vehicle_make,vehicle_model,vehicle_year,vehicle_plate,
-                      odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at FROM platform_jobs WHERE id=?
+                      odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at,organisation_id FROM platform_jobs WHERE id=?
                     """,
                     id,
                     "BATCH-" + id.substring(0, 8),
@@ -1006,10 +1011,10 @@ class JobSecurityIntegrationTest {
                 """
                 INSERT INTO platform_jobs (id,workshop_id,reference,status,review_status,publication_status,template_version_id,
                   customer_name,customer_phone,vehicle_vin,vehicle_make,vehicle_model,vehicle_year,vehicle_plate,
-                  odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at)
+                  odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at,organisation_id)
                 SELECT ?,workshop_id,?,'DRAFT','NOT_SUBMITTED','UNPUBLISHED',template_version_id,
                   customer_name,customer_phone,vehicle_vin,vehicle_make,vehicle_model,vehicle_year,vehicle_plate,
-                  odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at
+                  odometer_value,odometer_unit,transmission,fuel_type,created_by,created_at,updated_at,organisation_id
                 FROM platform_jobs WHERE id=?
                 """,
                 duplicate,

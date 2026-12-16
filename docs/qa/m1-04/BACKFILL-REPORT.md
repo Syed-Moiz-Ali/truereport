@@ -81,3 +81,15 @@ Founder: confirm (or correct) the org-per-workshop mapping, slug suffixes,
 owner assignments and warnings above. On sign-off, the next step is the V164
 enforce migration (NOT NULL + FK validation), then M1-03. No V164 exists yet.
 
+## Addendum 2026-12-16 (M1-04b, after founder sign-off)
+
+- Founder sign-off recorded in `00-decisions.md` (2026-12-16): report approved,
+  no-owner orgs accepted (owner via platform console, M2), slug rule confirmed,
+  `platform_jobs.organisation_id` stays VARCHAR(36) index-only (documented).
+- The 6 unlinked jobs listed in `cleanup-unlinked-jobs.sql` (same-minute
+  RDY-/FX4W-/JOB- fixture batches, orphaned workshop_ids) were deleted on the
+  dev DB (children first) before enforce; jobs are now 1182/1182 linked.
+- **V164 applied** (`V164__Enforce_org_not_null`): guard + derive-fix, then
+  `workshops.organisation_id` and `platform_jobs.organisation_id` NOT NULL.
+  No-owner orgs remain accepted (owner membership still assigned in M2).
+

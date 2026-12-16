@@ -3,11 +3,14 @@ package com.truereport.dev;
 import com.truereport.identity.User;
 import com.truereport.identity.UserRepository;
 import com.truereport.identity.UserStatus;
+import com.truereport.tenancy.Organisation;
+import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
 import com.truereport.tenancy.WorkshopRole;
+import db.migration.V163__Org_backfill;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,6 +31,7 @@ public class DevDataInitializer implements ApplicationRunner {
     private final WorkshopRepository workshops;
     private final UserRepository users;
     private final WorkshopMembershipRepository memberships;
+    private final OrganisationRepository organisations;
     private final PasswordEncoder passwordEncoder;
 
     public DevDataInitializer(@Value("${truereport.dev.seed-enabled:false}") boolean enabled,
@@ -35,12 +39,14 @@ public class DevDataInitializer implements ApplicationRunner {
                               WorkshopRepository workshops,
                               UserRepository users,
                               WorkshopMembershipRepository memberships,
+                              OrganisationRepository organisations,
                               PasswordEncoder passwordEncoder) {
         this.enabled = enabled;
         this.seedPassword = seedPassword;
         this.workshops = workshops;
         this.users = users;
         this.memberships = memberships;
+        this.organisations = organisations;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -93,7 +99,24 @@ public class DevDataInitializer implements ApplicationRunner {
         return workshops.findAllByOrderByNameAsc().stream()
                 .filter(w -> name.equals(w.getName()))
                 .findFirst()
-                .orElseGet(() -> workshops.save(new Workshop(name)));
+                .orElseGet(() -> {
+                    // M1-04b: workshops.organisation_id is NOT NULL post-V164.
+                    String base = V163__Org_backfill.slugify(name);
+                    String slug = base;
+                    int suffix = 2;
+                    while (organisations.existsBySlug(slug)) {
+                        String suf = "-" + suffix++;
+                        int maxBase = 120 - suf.length();
+                        String b = base.length() > maxBase
+                                ? base.substring(0, maxBase).replaceAll("-+$", "")
+                                : base;
+                        slug = b + suf;
+                    }
+                    Organisation organisation = organisations.save(new Organisation(name, slug));
+                    Workshop workshop = new Workshop(name);
+                    workshop.setOrganisationId(organisation.getId());
+                    return workshops.save(workshop);
+                });
     }
 
     private User findOrCreateUser(String email, String displayName) {

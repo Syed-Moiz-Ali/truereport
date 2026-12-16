@@ -153,12 +153,12 @@ class PlatformReadModelsCoverageTest {
                  customer_phone, vehicle_vin, vehicle_make, vehicle_model, vehicle_year,
                  vehicle_plate, odometer_value, odometer_unit, transmission, fuel_type,
                  consent_granted, created_by, created_at, updated_at,
-                 started_at, completed_at, published_at, score, grade_code, safety_cap_applied)
+                 started_at, completed_at, published_at, score, grade_code, safety_cap_applied, organisation_id)
                 VALUES (?, ?, ?, 'PUBLISHED', 'APPROVED', 'PUBLISHED', ?, ?, ?, ?, ?, ?,
                         'Toyota', 'Yaris', 2022, ?, 100, 'KM', 'AUTOMATIC', 'PETROL', TRUE,
                         ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6),
                         DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 90 MINUTE), UTC_TIMESTAMP(6),
-                        UTC_TIMESTAMP(6), 82, 'b', TRUE)
+                        UTC_TIMESTAMP(6), 82, 'b', TRUE, 'qa-organisation')
                 """,
                 job,
                 workshopUuid,
