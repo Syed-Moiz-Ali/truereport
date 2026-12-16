@@ -99,6 +99,10 @@ public class ApiExceptionHandler {
                 mapped.put("field", issue.field());
                 mapped.put("code", issue.code());
                 mapped.put("messageKey", issue.messageKey());
+                if (issue.detail() != null) {
+                    // M1-05: machine-usable hint (e.g. suggested free slug) - additive.
+                    mapped.put("detail", issue.detail());
+                }
                 if (!platformAdmin) {
                     mapped.put("messageEn", issueEn);
                 }

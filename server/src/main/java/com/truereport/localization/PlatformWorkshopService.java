@@ -8,10 +8,10 @@ import com.truereport.shared.security.PlatformPermission;
 import com.truereport.tenancy.Organisation;
 import com.truereport.tenancy.OrganisationLanguageService;
 import com.truereport.tenancy.OrganisationRepository;
+import com.truereport.tenancy.OrganisationSlugs;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
-import db.migration.V163__Org_backfill;
 import com.truereport.localization.api.WorkshopDtos.WorkshopDto;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
@@ -99,11 +99,14 @@ public class PlatformWorkshopService {
         if (timezone != null) {
             workshop.setTimezone(timezone);
         }
-        // M1-04b interim (replaced by atomic M1-05 endpoint): every workshop
-        // gets its own organisation in the same transaction; slug rule mirrors
-        // the V163 backfill. No admin is created here, so no ORG_OWNER yet.
+        // M1-04b interim workshop-first path: every workshop gets its own
+        // organisation in the same transaction. The atomic org+owner creation
+        // is OrganisationService.create (M1-05, POST /platform/organisations);
+        // this endpoint is kept for existing clients. No admin is created
+        // here, so no ORG_OWNER yet.
         Organisation organisation = new Organisation(
-                workshop.getName(), uniqueSlug(workshop.getName()));
+                workshop.getName(), OrganisationSlugs.unique(workshop.getName(),
+                        organisations::existsBySlug));
         organisation.setTimezone(workshop.getTimezone());
         if (contactEmail != null && !contactEmail.isBlank()) {
             organisation.setContactEmail(contactEmail);
@@ -232,21 +235,6 @@ public class PlatformWorkshopService {
             throw ApiException.conflict("WORKSHOP_EMAIL_EXISTS",
                     "Another workshop already uses this contact email");
         }
-    }
-
-    private String uniqueSlug(String name) {
-        String base = V163__Org_backfill.slugify(name);
-        String slug = base;
-        int suffix = 2;
-        while (organisations.existsBySlug(slug)) {
-            String suf = "-" + suffix++;
-            int maxBase = 120 - suf.length();
-            String b = base.length() > maxBase
-                    ? base.substring(0, maxBase).replaceAll("-+$", "")
-                    : base;
-            slug = b + suf;
-        }
-        return slug;
     }
 
     private WorkshopDto toDto(Workshop workshop) {

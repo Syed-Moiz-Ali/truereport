@@ -7,12 +7,12 @@ import com.truereport.tenancy.Organisation;
 import com.truereport.tenancy.OrganisationMembership;
 import com.truereport.tenancy.OrganisationMembershipRepository;
 import com.truereport.tenancy.OrganisationRepository;
+import com.truereport.tenancy.OrganisationSlugs;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
 import com.truereport.tenancy.WorkshopRole;
-import db.migration.V163__Org_backfill;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -106,18 +106,8 @@ public class DevDataInitializer implements ApplicationRunner {
                 .findFirst()
                 .orElseGet(() -> {
                     // M1-04b: workshops.organisation_id is NOT NULL post-V164.
-                    String base = V163__Org_backfill.slugify(name);
-                    String slug = base;
-                    int suffix = 2;
-                    while (organisations.existsBySlug(slug)) {
-                        String suf = "-" + suffix++;
-                        int maxBase = 120 - suf.length();
-                        String b = base.length() > maxBase
-                                ? base.substring(0, maxBase).replaceAll("-+$", "")
-                                : base;
-                        slug = b + suf;
-                    }
-                    Organisation organisation = organisations.save(new Organisation(name, slug));
+                    Organisation organisation = organisations.save(new Organisation(name,
+                            OrganisationSlugs.unique(name, organisations::existsBySlug)));
                     Workshop workshop = new Workshop(name);
                     workshop.setOrganisationId(organisation.getId());
                     return workshops.save(workshop);
