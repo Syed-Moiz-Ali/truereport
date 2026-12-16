@@ -32,13 +32,45 @@ public record CurrentUser(UUID userId, String email, String role, UUID workshopI
     /** Legacy constructor: scope derived from role/wid, no org context. */
     public CurrentUser(UUID userId, String email, String role, UUID workshopId, UUID sessionId) {
         this(userId, email, role, workshopId, sessionId, null,
-                "PLATFORM_ADMIN".equals(role) ? "PLATFORM" : (workshopId != null ? "WORKSHOP" : null),
+                platformRoleOf(role) != null ? "PLATFORM" : (workshopId != null ? "WORKSHOP" : null),
                 null,
                 workshopId != null ? Set.of(workshopId) : Set.of());
     }
 
+    /**
+     * M2-01 effective platform sub-role (OWNER | BILLING | SUPPORT_RO) or null
+     * for non-platform callers. The legacy {@code PLATFORM_ADMIN} claim maps
+     * to OWNER (grace window; CurrentUserService normalizes it on resolution).
+     */
+    public String platformRole() {
+        return platformRoleOf(role);
+    }
+
+    public static String platformRoleOf(String roleClaim) {
+        if (roleClaim == null) {
+            return null;
+        }
+        return switch (roleClaim) {
+            case "PLATFORM_OWNER", "PLATFORM_ADMIN" -> "OWNER";
+            case "PLATFORM_BILLING" -> "BILLING";
+            case "PLATFORM_SUPPORT_RO" -> "SUPPORT_RO";
+            default -> null;
+        };
+    }
+
+    /** Compat shim for read paths: any platform sub-role counts as platform admin. */
     public boolean isPlatformAdmin() {
-        return "PLATFORM_ADMIN".equals(role);
+        return platformRole() != null;
+    }
+
+    /**
+     * M2-01 fine-grained write gate (defence in depth behind the HTTP
+     * matcher). Throws the existing forbidden shape on denial.
+     */
+    public void requirePlatformPermission(PlatformPermission permission) {
+        if (!PlatformPermission.forRole(platformRole()).contains(permission)) {
+            throw ApiException.forbidden();
+        }
     }
 
     public boolean isWorkshopAdmin() {

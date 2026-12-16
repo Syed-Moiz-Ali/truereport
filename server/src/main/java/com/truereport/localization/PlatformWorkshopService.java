@@ -4,6 +4,7 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import com.truereport.tenancy.Organisation;
 import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.Workshop;
@@ -60,6 +61,7 @@ public class PlatformWorkshopService {
     @Transactional
     public WorkshopDto create(CurrentUser actor, WorkshopCreateRequest request,
                               HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.ORG_MANAGE);
         if (request == null || request.name() == null || request.name().isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "WORKSHOP_NAME_REQUIRED",
                     "error.workshop.nameRequired", "Workshop name is required");
@@ -110,6 +112,7 @@ public class PlatformWorkshopService {
     @Transactional
     public WorkshopDto update(CurrentUser actor, UUID workshopId, WorkshopUpdateRequest request,
                               HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.ORG_MANAGE);
         Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
         String before = workshop.getName() + "|" + workshop.getStatus();
         boolean changed = false;
@@ -148,6 +151,7 @@ public class PlatformWorkshopService {
     @Transactional
     public WorkshopDto deactivate(CurrentUser actor, UUID workshopId,
                                   WorkshopReasonRequest request, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.ORG_MANAGE);
         // FIX.1/A-FF-05: deactivation is destructive for every user in the
         // workshop; an empty body must never silently disable it.
         String reason = request == null ? null : request.reason();
@@ -167,6 +171,7 @@ public class PlatformWorkshopService {
     @Transactional
     public WorkshopDto reactivate(CurrentUser actor, UUID workshopId,
                                   WorkshopReasonRequest request, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.ORG_MANAGE);
         Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::notFound);
         workshop.setStatus("ACTIVE");
         workshops.save(workshop);
@@ -214,7 +219,7 @@ public class PlatformWorkshopService {
      * M0-05: null/blank means "omitted" (create: entity default Asia/Dubai;
      * update: keep stored zone). Non-blank must parse as a {@link ZoneId};
      * the canonical id is stored. Invalid values are a 400 validation
-     * problem naming the field — callers validate before mutating anything.
+     * problem naming the field â€” callers validate before mutating anything.
      */
     private String validatedTimezone(String raw) {
         if (raw == null || raw.isBlank()) {

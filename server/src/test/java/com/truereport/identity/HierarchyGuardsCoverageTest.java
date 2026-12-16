@@ -208,7 +208,8 @@ class HierarchyGuardsCoverageTest {
                 "hierfx4-padmin-" + RUN);
         String userId = created.path("userId").asText();
         createdUserIds.add(userId);
-        assertEquals("PLATFORM_ADMIN", created.path("role").asText());
+        assertEquals("PLATFORM_OWNER", created.path("role").asText());
+        assertEquals("OWNER", created.path("platformRole").asText());
 
         JsonNode replay = json("POST", "/api/v1/platform/admins", plat, body,
                 "hierfx4-padmin-" + RUN);

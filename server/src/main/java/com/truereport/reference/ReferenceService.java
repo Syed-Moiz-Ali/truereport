@@ -14,6 +14,7 @@ import com.truereport.reference.api.ReferenceWriteDtos.TransitionEntry;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import com.truereport.uimessages.PlatformUiMessageCatalog;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -123,6 +124,7 @@ public class ReferenceService {
     @Transactional
     public ReferenceRecordDto createStatus(String statusType, ReferenceWriteRequest request,
                                            CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         requireDomain(statusType);
         throw backendDefinedCodes();
     }
@@ -130,12 +132,14 @@ public class ReferenceService {
     @Transactional
     public ReferenceRecordDto updateStatus(String statusType, String code,
                                            ReferenceWriteRequest request, CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         String domainKey = requireDomain(statusType);
         return update(domainKey, code, request, actor);
     }
 
     @Transactional
     public ReferenceRecordDto publishStatus(String statusType, String code, CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         String domainKey = requireDomain(statusType);
         return publish(domainKey, code, actor);
     }
@@ -146,6 +150,7 @@ public class ReferenceService {
      */
     @Transactional
     public ReferenceRecordDto retireStatus(String statusType, String code, CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         requireDomain(statusType);
         throw backendDefinedCodes();
     }
@@ -153,6 +158,7 @@ public class ReferenceService {
     @Transactional
     public List<ReferenceRecordDto> reorderStatuses(String statusType, List<ReorderEntry> entries,
                                                     CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         String domainKey = requireDomain(statusType);
         return reorder(domainKey, entries, actor);
     }
@@ -160,6 +166,7 @@ public class ReferenceService {
     @Transactional
     public List<ReferenceRecordDto> reorderEnums(String enumCode, List<ReorderEntry> entries,
                                                  CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         String domainKey = requireEnum(enumCode);
         return reorder(domainKey, entries, actor);
     }
@@ -167,6 +174,7 @@ public class ReferenceService {
     @Transactional
     public ReferenceRecordDto createEnum(String enumCode, ReferenceWriteRequest request,
                                          CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         requireEnum(enumCode);
         throw backendDefinedCodes();
     }
@@ -174,18 +182,21 @@ public class ReferenceService {
     @Transactional
     public ReferenceRecordDto updateEnum(String enumCode, String code,
                                          ReferenceWriteRequest request, CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         String domainKey = requireEnum(enumCode);
         return update(domainKey, code, request, actor);
     }
 
     @Transactional
     public ReferenceRecordDto publishEnum(String enumCode, String code, CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         String domainKey = requireEnum(enumCode);
         return publish(domainKey, code, actor);
     }
 
     @Transactional
     public ReferenceRecordDto retireEnum(String enumCode, String code, CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         requireEnum(enumCode);
         throw backendDefinedCodes();
     }
@@ -193,6 +204,7 @@ public class ReferenceService {
     @Transactional
     public List<TransitionDto> replaceTransitions(String entity, List<TransitionEntry> entries,
                                                   CurrentUser actor) {
+        actor.requirePlatformPermission(PlatformPermission.REFERENCE_WRITE);
         if (!ReferenceTaxonomy.TRANSITION_ENTITIES.containsKey(entity)) {
             throw ApiException.notFound();
         }
@@ -547,7 +559,8 @@ public class ReferenceService {
 
     private static String clientName(CurrentUser caller) {
         return switch (caller.role()) {
-            case "PLATFORM_ADMIN" -> "platform_admin";
+            case "PLATFORM_ADMIN", "PLATFORM_OWNER", "PLATFORM_BILLING", "PLATFORM_SUPPORT_RO" ->
+                    "platform_admin";
             case "WORKSHOP_ADMIN" -> "workshop_admin";
             case "TECHNICIAN" -> "technician";
             default -> "";

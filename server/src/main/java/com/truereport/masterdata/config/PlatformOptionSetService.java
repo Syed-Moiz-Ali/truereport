@@ -12,6 +12,7 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.i18n.OptionLabelKeys;
 import com.truereport.localization.TranslationGate;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +67,7 @@ public class PlatformOptionSetService {
 
     @Transactional
     public OptionSetDto create(CurrentUser actor, OptionSetRequest request, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         // Option sets (including catalogue sets) are backend-defined. The route
         // stays for contract compatibility but never writes a set.
         throw ApiException.unprocessable("OPTION_SET_BACKEND_DEFINED",
@@ -75,6 +77,7 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionSetDto update(CurrentUser actor, String id, OptionSetRequest request,
                                HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
         String name = request.translations() == null || request.translations().get("name") == null
                 ? firstNonBlank(request.name(), request.nameEn()) : source(request.translations(), "name", firstNonBlank(request.name(), request.nameEn()));
@@ -97,6 +100,7 @@ public class PlatformOptionSetService {
 
     @Transactional
     public OptionSetDto retire(CurrentUser actor, String id, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         repository.findById(id).orElseThrow(ApiException::notFound);
         throw ApiException.unprocessable("OPTION_SET_BACKEND_DEFINED",
                 "Option sets are backend-defined and cannot be retired by clients");
@@ -105,6 +109,7 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionValueDto addValue(CurrentUser actor, String setId, OptionValueRequest request,
                                    HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
         if (set.codeLocked()) {
             throw codesLocked();
@@ -133,6 +138,7 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionValueDto updateValue(CurrentUser actor, String setId, String valueId,
                                       OptionValueUpdateRequest request, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
         OptionValueDto existing = repository.findValue(valueId).orElseThrow(ApiException::notFound);
         if (set.codeLocked() && request.status() != null && !request.status().isBlank()
@@ -160,6 +166,7 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionValueDto retireValue(CurrentUser actor, String setId, String valueId,
                                       String replacementCode, HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
         if (set.codeLocked()) {
             throw codesLocked();

@@ -14,6 +14,7 @@ import com.truereport.masterdata.config.PlatformMasterDtos.EvidenceRuleDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.MeasurementBandDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import com.truereport.shared.uuid.UuidV7;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -109,6 +110,7 @@ public class GovernanceService {
 
     @Transactional
     public ReleaseDto createRelease(CurrentUser actor, CreateReleaseRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.GOVERNANCE_WRITE);
         if (request == null || request.entityType() == null || request.entityId() == null) {
             throw ApiException.unprocessable("RELEASE_INVALID", "Entity type and id are required");
         }
@@ -126,6 +128,7 @@ public class GovernanceService {
 
     @Transactional
     public ReleaseDto transition(CurrentUser actor, String id, String targetStatus, String reason) {
+        actor.requirePlatformPermission(PlatformPermission.GOVERNANCE_WRITE);
         ReleaseDto existing = releases().stream().filter(r -> r.id().equals(id)).findFirst()
                 .orElseThrow(ApiException::notFound);
         String status = targetStatus == null ? "" : targetStatus.toUpperCase();

@@ -73,14 +73,14 @@ public class AuthController {
     }
 
     @PostMapping("/2fa/enroll")
-    @PreAuthorize("hasAnyRole('WORKSHOP_ADMIN','PLATFORM_ADMIN')")
+    @PreAuthorize("hasAnyRole('WORKSHOP_ADMIN','PLATFORM_OWNER','PLATFORM_BILLING','PLATFORM_SUPPORT_RO','PLATFORM_ADMIN')")
     public ResponseEntity<TotpEnrollmentResponse> enroll(JwtAuthenticationToken authentication) {
         CurrentUser user = currentUserService.require(authentication);
         return ResponseEntity.ok(authService.enrollTotp(user.userId()));
     }
 
     @PostMapping("/2fa/confirm")
-    @PreAuthorize("hasAnyRole('WORKSHOP_ADMIN','PLATFORM_ADMIN')")
+    @PreAuthorize("hasAnyRole('WORKSHOP_ADMIN','PLATFORM_OWNER','PLATFORM_BILLING','PLATFORM_SUPPORT_RO','PLATFORM_ADMIN')")
     public ResponseEntity<RecoveryCodesResponse> confirm(JwtAuthenticationToken authentication,
                                                          @Valid @RequestBody TwoFactorConfirmRequest request) {
         CurrentUser user = currentUserService.require(authentication);
@@ -88,7 +88,7 @@ public class AuthController {
     }
 
     @PostMapping("/2fa/recovery-codes")
-    @PreAuthorize("hasAnyRole('WORKSHOP_ADMIN','PLATFORM_ADMIN')")
+    @PreAuthorize("hasAnyRole('WORKSHOP_ADMIN','PLATFORM_OWNER','PLATFORM_BILLING','PLATFORM_SUPPORT_RO','PLATFORM_ADMIN')")
     public ResponseEntity<RecoveryCodesResponse> recoveryCodes(JwtAuthenticationToken authentication) {
         CurrentUser user = currentUserService.require(authentication);
         return ResponseEntity.ok(authService.regenerateRecoveryCodes(user.userId()));

@@ -7,6 +7,7 @@ import com.truereport.audit.AuditEventRepository;
 import com.truereport.audit.AuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.PlatformPermission;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -121,7 +122,7 @@ public class HierarchyService {
     public PlatformAccountDto createUser(CurrentUser actor, String email, String displayName,
                                          String temporaryPassword, String role, UUID workshopId,
                                          String idempotencyKey) {
-        requirePlatformAdmin(actor);
+        requireOrgManage(actor);
         WorkshopRole workshopRole = parseRole(role);
         if (workshopRole != WorkshopRole.WORKSHOP_ADMIN) {
             throw new ApiException(HttpStatus.FORBIDDEN, "ROLE_NOT_PERMITTED",
@@ -161,10 +162,23 @@ public class HierarchyService {
     @Transactional
     public PlatformAdminDto createPlatformAdmin(CurrentUser actor, String email, String displayName,
                                                 String temporaryPassword, String idempotencyKey) {
-        requirePlatformAdmin(actor);
+        return createPlatformAdmin(actor, email, displayName, temporaryPassword, idempotencyKey, null);
+    }
+
+    /**
+     * M2-01: creates a platform account with an optional sub-role
+     * (OWNER | BILLING | SUPPORT_RO, default OWNER). No role-change endpoint
+     * exists; {@code platform_admin} is synced from the role.
+     */
+    @Transactional
+    public PlatformAdminDto createPlatformAdmin(CurrentUser actor, String email, String displayName,
+                                                String temporaryPassword, String idempotencyKey,
+                                                String platformRole) {
+        requireOrgManage(actor);
+        String role = parsePlatformRole(platformRole);
         PasswordPolicy.requireValid(temporaryPassword);
         String normalized = User.normalizeEmail(email);
-        String canonical = "CREATE|PLATFORM_ADMIN|" + normalized + "|" + displayName;
+        String canonical = "CREATE|PLATFORM_ADMIN|" + role + "|" + normalized + "|" + displayName;
         String key = idempotencyKey == null || idempotencyKey.isBlank() ? null : idempotencyKey.trim();
         if (key != null) {
             UUID replayed = checkIdempotency(key, actor.userId(), IDEMPOTENCY_CREATE_PLATFORM_ADMIN, canonical);
@@ -176,7 +190,7 @@ public class HierarchyService {
             throw ApiException.conflict("EMAIL_EXISTS", "Unable to create account with this email address");
         }
         User user = new User(email, passwordEncoder.encode(temporaryPassword), displayName);
-        user.setPlatformAdmin(true);
+        user.setPlatformRole(role);
         user.setStatus(UserStatus.ACTIVE);
         try {
             user = users.save(user);
@@ -184,11 +198,23 @@ public class HierarchyService {
             throw ApiException.conflict("EMAIL_EXISTS", "Unable to create account with this email address");
         }
         audit(actor, null, user.getId(), "PLATFORM_ADMIN_CREATED", null,
-                Map.of("role", "PLATFORM_ADMIN"));
+                Map.of("role", "PLATFORM_" + role, "platformRole", role));
         if (key != null) {
             rememberIdempotency(key, actor.userId(), IDEMPOTENCY_CREATE_PLATFORM_ADMIN, canonical, user.getId());
         }
         return platformAdmin(user);
+    }
+
+    private static String parsePlatformRole(String platformRole) {
+        if (platformRole == null || platformRole.isBlank()) {
+            return "OWNER";
+        }
+        String role = platformRole.trim().toUpperCase();
+        if (!List.of("OWNER", "BILLING", "SUPPORT_RO").contains(role)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PLATFORM_ROLE",
+                    "error.role.invalid", "Invalid platform role");
+        }
+        return role;
     }
 
     @Transactional(readOnly = true)
@@ -206,7 +232,7 @@ public class HierarchyService {
      */
     @Transactional
     public PlatformAdminDto disablePlatformAdmin(CurrentUser actor, UUID userId, String reason) {
-        requirePlatformAdmin(actor);
+        requireOrgManage(actor);
         User user = requireUser(userId);
         if (!user.isPlatformAdmin()) {
             throw ApiException.notFound();
@@ -216,8 +242,10 @@ public class HierarchyService {
     }
 
     private PlatformAdminDto platformAdmin(User user) {
+        String effective = user.effectivePlatformRole();
         return new PlatformAdminDto(user.getId(), user.getDisplayName(), user.getEmail(),
-                maskEmail(user.getEmail()), "PLATFORM_ADMIN", user.getStatus().name());
+                maskEmail(user.getEmail()), "PLATFORM_" + effective, user.getStatus().name(),
+                effective);
     }
 
     /**
@@ -259,7 +287,7 @@ public class HierarchyService {
     @Transactional
     public PlatformAccountDto resetPasswordByPlatform(CurrentUser actor, UUID userId,
                                                       String newPassword, String idempotencyKey) {
-        requirePlatformAdmin(actor);
+        requireOrgManage(actor);
         User user = requireUser(userId);
         PasswordPolicy.requireValid(newPassword);
         String key = requireIdempotencyKey(idempotencyKey);
@@ -322,12 +350,16 @@ public class HierarchyService {
 
     @Transactional
     public PlatformAccountDto disableUser(CurrentUser actor, UUID userId, String reason) {
-        if (!actor.isPlatformAdmin()) throw ApiException.forbidden();
+        requireOrgManage(actor);
         User user = requireUser(userId);
         if (user.getStatus() != UserStatus.ACTIVE) {
             throw ApiException.conflict("ACCOUNT_NOT_ACTIVE", "Account is not active");
         }
-        if (user.isPlatformAdmin() && users.countByPlatformAdminTrueAndStatus(UserStatus.ACTIVE) <= 1) {
+        // M2-01: guard re-pointed to the last ACTIVE effective OWNER
+        // (defensive NULL+true rows count as OWNER). Disabling a BILLING /
+        // SUPPORT_RO account is allowed even when it is the last non-owner.
+        if ("OWNER".equals(user.effectivePlatformRole())
+                && users.countActiveEffectiveOwners(UserStatus.ACTIVE) <= 1) {
             throw ApiException.conflict("LAST_PLATFORM_ADMIN", "Cannot disable the last Platform Admin");
         }
         WorkshopMembership primary = memberships.findFirstByUserIdAndStatusAndPrimaryTrue(userId, "ACTIVE")
@@ -534,10 +566,19 @@ public class HierarchyService {
         }
     }
 
+    /** Read paths only (e.g. admin list): any platform sub-role passes (shim). */
     private void requirePlatformAdmin(CurrentUser actor) {
         if (actor == null || !actor.isPlatformAdmin()) {
             throw ApiException.forbidden();
         }
+    }
+
+    /** Write paths (M2-01): fine-grained ORG_MANAGE permission. */
+    private void requireOrgManage(CurrentUser actor) {
+        if (actor == null) {
+            throw ApiException.forbidden();
+        }
+        actor.requirePlatformPermission(PlatformPermission.ORG_MANAGE);
     }
 
     private UUID requireWorkshopAdmin(CurrentUser caller) {
