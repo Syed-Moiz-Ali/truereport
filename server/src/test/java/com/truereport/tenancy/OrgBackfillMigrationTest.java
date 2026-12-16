@@ -262,6 +262,74 @@ class OrgBackfillMigrationTest {
         });
     }
 
+    @Test
+    void enforceAppliesAfterBackfillAndRejectsNullOrganisationInserts() throws Exception {
+        isolated(url -> {
+            flyway(url, "160").migrate();
+            try (Connection conn = DriverManager.getConnection(url, user, password);
+                    Statement sql = conn.createStatement()) {
+                seed(sql);
+                seedJobTemplates(sql);
+                job(sql, "job-a1", WS_A);
+            }
+            flyway(url, null).migrate();
+            flyway(url, null).validate();
+            try (Connection conn = DriverManager.getConnection(url, user, password);
+                    Statement sql = conn.createStatement()) {
+                assertEquals(6, count(sql, "SELECT COUNT(*) FROM organisations"));
+                assertEquals(0, count(sql, "SELECT COUNT(*) FROM workshops WHERE organisation_id IS NULL"));
+                assertEquals(0, count(sql, "SELECT COUNT(*) FROM platform_jobs WHERE organisation_id IS NULL"));
+                // NOT NULL enforced on both tables.
+                assertThrows(java.sql.SQLException.class, () -> {
+                    try (var ps = conn.prepareStatement(
+                            "INSERT INTO workshops(id,name,status,timezone,created_at,updated_at,version)"
+                                    + " VALUES (?,?,?,?,UTC_TIMESTAMP(),UTC_TIMESTAMP(),0)")) {
+                        ps.setBytes(1, bytes(UUID.randomUUID()));
+                        ps.setString(2, "No Org Workshop");
+                        ps.setString(3, "ACTIVE");
+                        ps.setString(4, "Asia/Dubai");
+                        ps.executeUpdate();
+                    }
+                });
+                assertThrows(java.sql.SQLException.class, () -> job(sql, "job-no-org", WS_A));
+            }
+        });
+    }
+
+    @Test
+    void enforceGuardAbortsAndListsOrphanJobs() throws Exception {
+        isolated(url -> {
+            flyway(url, "160").migrate();
+            try (Connection conn = DriverManager.getConnection(url, user, password);
+                    Statement sql = conn.createStatement()) {
+                seed(sql);
+                seedJobTemplates(sql);
+            }
+            flyway(url, "163").migrate();
+            try (Connection conn = DriverManager.getConnection(url, user, password);
+                    Statement sql = conn.createStatement()) {
+                job(sql, "job-orphan", UUID.fromString("99999999-9999-7999-8999-999999999999"));
+            }
+            var ex = assertThrows(org.flywaydb.core.api.FlywayException.class,
+                    () -> flyway(url, null).migrate());
+            StringBuilder chain = new StringBuilder();
+            for (Throwable t = ex; t != null; t = t.getCause()) {
+                chain.append(t.getMessage()).append(" | ");
+            }
+            assertTrue(chain.toString().contains("job-orphan"),
+                    "guard must list the orphan job id, was: " + chain);
+            assertTrue(chain.toString().contains("orphan platform_jobs"),
+                    "guard must name the violation, was: " + chain);
+        });
+    }
+
+    private void seedJobTemplates(Statement sql) throws Exception {
+        sql.executeUpdate(
+                "INSERT INTO platform_templates(id,code,name,status,scope,created_at,updated_at) VALUES ('template','MIGRATION-QA','Migration QA','ACTIVE','PLATFORM',UTC_TIMESTAMP(),UTC_TIMESTAMP())");
+        sql.executeUpdate(
+                "INSERT INTO platform_template_versions(id,template_id,version_no,status,created_at,updated_at) VALUES ('template-version','template',1,'PUBLISHED',UTC_TIMESTAMP(),UTC_TIMESTAMP())");
+    }
+
     private static String hex(UUID id) {
         StringBuilder sb = new StringBuilder();
         for (byte b : bytes(id)) sb.append(String.format("%02x", b));

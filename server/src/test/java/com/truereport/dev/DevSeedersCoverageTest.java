@@ -6,6 +6,7 @@ import com.truereport.jobs.WorkshopJobAdminService;
 import com.truereport.jobs.api.WorkshopJobDtos.AvailableTemplateDto;
 import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
 import com.truereport.seed.DefaultChecklistSeeder;
+import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -45,6 +46,8 @@ class DevSeedersCoverageTest {
     private final UserRepository users = Mockito.mock(UserRepository.class);
     private final WorkshopMembershipRepository memberships =
             Mockito.mock(WorkshopMembershipRepository.class);
+    private final OrganisationRepository organisations =
+            Mockito.mock(OrganisationRepository.class);
     private final PasswordEncoder passwordEncoder = Mockito.mock(PasswordEncoder.class);
     private final DefaultChecklistSeeder checklist = Mockito.mock(DefaultChecklistSeeder.class);
     private final WorkshopJobAdminService jobs = Mockito.mock(WorkshopJobAdminService.class);
@@ -52,7 +55,7 @@ class DevSeedersCoverageTest {
 
     private DevDataInitializer initializer(boolean enabled, String password) {
         return new DevDataInitializer(enabled, password, workshops, users, memberships,
-                passwordEncoder);
+                organisations, passwordEncoder);
     }
 
     private DemoDataSeeder demoSeeder(boolean enabled) {

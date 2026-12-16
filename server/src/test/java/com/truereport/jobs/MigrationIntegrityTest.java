@@ -101,11 +101,15 @@ class MigrationIntegrityTest {
                         "INSERT INTO platform_templates(id,code,name,status,scope,created_at,updated_at) VALUES ('template','MIGRATION-QA','Migration QA','ACTIVE','PLATFORM',UTC_TIMESTAMP(),UTC_TIMESTAMP())");
                 sql.executeUpdate(
                         "INSERT INTO platform_template_versions(id,template_id,version_no,status,created_at,updated_at) VALUES ('template-version','template',1,'PUBLISHED',UTC_TIMESTAMP(),UTC_TIMESTAMP())");
+                // M1-04b: fixture jobs need a real workshop row so the V163 backfill
+                // can link them and the V164 enforce guard passes on migrate-to-latest.
+                sql.executeUpdate(
+                        "INSERT INTO workshops(id,name,status,timezone,created_at,updated_at,version) VALUES (UNHEX('aaaaaaaaaaaa7aaa8aaaaaaaaaaaaaaa'),'QA Workshop','ACTIVE','Asia/Dubai',UTC_TIMESTAMP(),UTC_TIMESTAMP(),0)");
                 for (String job : new String[] {"approved", "unsafe"}) {
                     sql.executeUpdate(
                             "INSERT INTO platform_jobs(id,workshop_id,reference,status,review_status,publication_status,template_version_id,customer_name,customer_phone,vehicle_vin,vehicle_make,vehicle_model,vehicle_year,vehicle_plate,odometer_value,odometer_unit,transmission,fuel_type,consent_granted,created_by,created_at,updated_at) VALUES ('"
                                     + job
-                                    + "','qa-workshop','"
+                                    + "','aaaaaaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa','"
                                     + job
                                     + "','"
                                     + (job.equals("approved") ? "PUBLISHED" : "DRAFT")

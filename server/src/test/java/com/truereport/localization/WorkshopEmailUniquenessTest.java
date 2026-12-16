@@ -34,6 +34,8 @@ class WorkshopEmailUniquenessTest {
     private PlatformWorkshopService workshops;
     @Autowired
     private com.truereport.tenancy.WorkshopRepository workshopRepository;
+    @Autowired
+    private com.truereport.tenancy.OrganisationRepository organisationRepository;
 
     private final List<UUID> created = new ArrayList<>();
     private static final String RUN = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
@@ -82,6 +84,33 @@ class WorkshopEmailUniquenessTest {
                 new PlatformWorkshopService.WorkshopCreateRequest(
                         "B5 Shared Name", null, "Branch Two", uniqueEmail("qb5.two"), "Asia/Dubai");
         created.add(workshops.create(platformAdmin(), second, null).id());
+    }
+
+    @Test
+    void createMakesLinkedOrganisationWithSlugTimezoneAndContact() {
+        String name = "M1-04B " + RUN + " Motors";
+        String email = uniqueEmail("org.create");
+        WorkshopDtos.WorkshopDto createdWorkshop = workshops.create(platformAdmin(),
+                new PlatformWorkshopService.WorkshopCreateRequest(
+                        name, null, "Main Branch", email, "Europe/Berlin"), null);
+        created.add(createdWorkshop.id());
+
+        var workshop = workshopRepository.findById(createdWorkshop.id()).orElseThrow();
+        assertNotNull(workshop.getOrganisationId(), "created workshop must link an organisation");
+        var organisation = organisationRepository.findById(workshop.getOrganisationId()).orElseThrow();
+        assertEquals("m1-04b-" + RUN + "-motors", organisation.getSlug());
+        assertEquals("ACTIVE", organisation.getStatus());
+        assertEquals("Europe/Berlin", organisation.getTimezone());
+        assertEquals(email, organisation.getContactEmail());
+
+        // Same name again -> suffixed slug, distinct organisation.
+        WorkshopDtos.WorkshopDto second = workshops.create(platformAdmin(),
+                new PlatformWorkshopService.WorkshopCreateRequest(
+                        name, null, "Second Branch", uniqueEmail("org.create2"), "Europe/Berlin"), null);
+        created.add(second.id());
+        var secondWorkshop = workshopRepository.findById(second.id()).orElseThrow();
+        var secondOrg = organisationRepository.findById(secondWorkshop.getOrganisationId()).orElseThrow();
+        assertEquals("m1-04b-" + RUN + "-motors-2", secondOrg.getSlug());
     }
 
     @Test

@@ -452,10 +452,10 @@ class PublicReportServiceCoverageTest {
                  template_version_id, assigned_technician_id, customer_name, customer_email,
                  customer_phone, vehicle_vin, vehicle_make, vehicle_model, vehicle_year,
                  vehicle_plate, odometer_value, odometer_unit, transmission, fuel_type,
-                 consent_granted, created_by, created_at, updated_at)
+                 consent_granted, created_by, created_at, updated_at, organisation_id)
                 VALUES (?, ?, ?, 'PUBLISHED', 'APPROVED', 'PUBLISHED', ?, ?, ?, ?, ?, ?,
                         'Toyota', 'Yaris', 2022, ?, 100, 'KM', 'AUTOMATIC', 'PETROL', TRUE,
-                        ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                        ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 'qa-organisation')
                 """,
                 jobId.toString(),
                 workshopAId().toString(),
@@ -484,10 +484,10 @@ class PublicReportServiceCoverageTest {
                  template_version_id, assigned_technician_id, customer_name, customer_email,
                  customer_phone, vehicle_vin, vehicle_make, vehicle_model, vehicle_year,
                  vehicle_plate, odometer_value, odometer_unit, transmission, fuel_type,
-                 consent_granted, created_by, created_at, updated_at)
+                 consent_granted, created_by, created_at, updated_at, organisation_id)
                 VALUES (?, ?, ?, 'PUBLISHED', 'APPROVED', 'PUBLISHED', ?, ?, ?, ?, ?, ?,
                         'Toyota', 'Yaris', 2022, ?, 100, 'KM', 'AUTOMATIC', 'PETROL', TRUE,
-                        ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                        ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 'qa-organisation')
                 """,
                 job,
                 workshopUuid,

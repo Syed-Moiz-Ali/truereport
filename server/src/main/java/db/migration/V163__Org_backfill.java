@@ -217,7 +217,7 @@ public class V163__Org_backfill extends BaseJavaMigration {
         return null;
     }
 
-    static String slugify(String name) {
+    public static String slugify(String name) {
         String stripped = Normalizer.normalize(name, Normalizer.Form.NFD)
                 .replaceAll("\\p{Mn}+", "");
         String slug = stripped.toLowerCase(Locale.ROOT)
