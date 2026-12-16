@@ -152,6 +152,11 @@ Expected translation:
 | `LIBRETRANSLATE_URL` | `http://127.0.0.1:5000` |
 | `LIBRETRANSLATE_TIMEOUT` | `30s` |
 | `LIBRETRANSLATE_LANGUAGES` / `--load-only` | `en,es,fr,ar,de` (must cover LIVE languages) |
+| `EVIDENCE_MAX_BYTES` | `52428800` (optional; 50MB cap for binary evidence uploads) |
+
+If you run a reverse proxy in front of the API, allow at least 50MB request
+bodies (nginx: `client_max_body_size 50m;`) or evidence uploads are rejected by
+the proxy before they reach the API.
 
 If `fr` is not actually live in the product, remove it from the load list so the
 worker does not queue French jobs.

@@ -110,6 +110,22 @@ DB_PASSWORD: ...
 
 Remove the `depends_on: db` entry and the `db` health condition too.
 
+## Upload limits and reverse proxy
+
+The API accepts evidence uploads up to 50MB: prod multipart is 50MB per file /
+55MB per request (`MULTIPART_MAX_FILE_SIZE` / `MULTIPART_MAX_REQUEST_SIZE`) and
+the binary evidence PUTs are capped by `EVIDENCE_MAX_BYTES` (default 50MB).
+
+This stack ships **no reverse proxy**. If you put one (or a tunnel) in front of
+the API, it MUST allow a request body of at least 50MB or evidence uploads fail
+before they reach the API:
+
+- nginx: `client_max_body_size 50m;` (raise `proxy_read_timeout` too — mobile
+  uploads of a 15MB video can be slow)
+- any other proxy/tunnel: equivalent body-limit and timeout settings
+
+The proxy is added in M6-01; this limit stays a pre-pilot checklist item.
+
 ## Security notes
 
 - LibreTranslate has **no authentication** in this setup. It is intentionally

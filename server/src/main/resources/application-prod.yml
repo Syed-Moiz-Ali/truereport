@@ -6,8 +6,10 @@ spring:
     timeout-per-shutdown-phase: 30s
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 12MB
+      # M1-08 (decision #10): evidence files go up to 50MB; the request limit
+      # adds multipart boundary overhead on top of the file itself.
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:50MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:55MB}
 server:
   shutdown: graceful
   max-http-request-header-size: 16KB
