@@ -45,16 +45,36 @@ public class RefreshToken {
     @Column(name = "user_agent_hash", columnDefinition = "BINARY(32)")
     private byte[] userAgentHash;
 
+    // M1-03: stored selection (columns added by V161). Null scope on rows
+    // issued before M1-03 = legacy session, selection derived at refresh.
+    @Column(name = "organisation_id", columnDefinition = "BINARY(16)")
+    private UUID organisationId;
+
+    @Column(name = "workshop_id", columnDefinition = "BINARY(16)")
+    private UUID workshopId;
+
+    @Column(name = "scope", length = 16)
+    private String scope;
+
     protected RefreshToken() {
     }
 
     public RefreshToken(UUID userId, UUID familyId, byte[] tokenHash,
                         LocalDateTime issuedAt, LocalDateTime expiresAt) {
+        this(userId, familyId, tokenHash, issuedAt, expiresAt, null, null, null);
+    }
+
+    public RefreshToken(UUID userId, UUID familyId, byte[] tokenHash,
+                        LocalDateTime issuedAt, LocalDateTime expiresAt,
+                        UUID organisationId, UUID workshopId, String scope) {
         this.userId = userId;
         this.familyId = familyId;
         this.tokenHash = tokenHash;
         this.issuedAt = issuedAt;
         this.expiresAt = expiresAt;
+        this.organisationId = organisationId;
+        this.workshopId = workshopId;
+        this.scope = scope;
     }
 
     @PrePersist
@@ -94,6 +114,24 @@ public class RefreshToken {
 
     public UUID getReplacedBy() {
         return replacedBy;
+    }
+
+    public UUID getOrganisationId() {
+        return organisationId;
+    }
+
+    public UUID getWorkshopId() {
+        return workshopId;
+    }
+
+    public String getScope() {
+        return scope;
+    }
+
+    public void setSelection(UUID organisationId, UUID workshopId, String scope) {
+        this.organisationId = organisationId;
+        this.workshopId = workshopId;
+        this.scope = scope;
     }
 
     public void revoke(LocalDateTime at, UUID replacement) {
