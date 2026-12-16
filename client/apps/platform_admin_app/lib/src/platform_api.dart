@@ -30,6 +30,11 @@ abstract class PlatformAdminApi {
   Future<List<String>> timezones();
   Future<PlatformAccount> disableUser(String userId, String reason);
   Future<PlatformAccount> reactivateUser(String userId, String reason);
+  Future<PlatformAccount> transferUser(
+    String userId,
+    String workshopId,
+    String reason,
+  );
   Future<PlatformAccount> resetUserPassword(String userId, String newPassword);
   Future<HierarchyWorkshop> updateWorkshop(
     String id, {
@@ -173,6 +178,19 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
     final data = await _api.postDynamic(
       _endpoints.reactivateUser(userId),
       body: {'reason': reason},
+    );
+    return PlatformAccount.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformAccount> transferUser(
+    String userId,
+    String workshopId,
+    String reason,
+  ) async {
+    final data = await _api.postDynamic(
+      _endpoints.transferUser(userId),
+      body: {'workshopId': workshopId, 'reason': reason},
     );
     return PlatformAccount.fromJson(data as Map<String, dynamic>);
   }

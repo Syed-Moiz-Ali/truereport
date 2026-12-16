@@ -1,3 +1,4 @@
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
@@ -87,4 +88,24 @@ class PlatformNavData {
   ];
 
   static List<PlatformNavEntry> get allItems => [...primaryItems];
+
+  /// Destinations visible to [subRole] (M2-04, §J matrix).
+  ///
+  /// Non-owners keep the read destinations (dashboard, workshops, profile);
+  /// the master-data and governance tabs are OWNER-only because their screens
+  /// are write surfaces. Unknown sub-roles get the same narrow view: the
+  /// server remains the real gate.
+  static List<PlatformNavEntry> visibleItems(PlatformSubRole? subRole) {
+    return primaryItems
+        .where((entry) => navEntryVisible(entry, subRole))
+        .toList(growable: false);
+  }
+}
+
+/// Whether [entry] is shown for [subRole] (OWNER sees everything).
+bool navEntryVisible(PlatformNavEntry entry, PlatformSubRole? subRole) {
+  if (subRole != null && subRole.canWritePlatform) return true;
+  return entry.id == 'dashboard' ||
+      entry.id == 'workshops' ||
+      entry.id == 'settings';
 }

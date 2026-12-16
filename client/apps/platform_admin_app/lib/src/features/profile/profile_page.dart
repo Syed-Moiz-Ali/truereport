@@ -103,6 +103,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
+    final canWrite =
+        ref.watch(platformSubRoleProvider)?.canWritePlatform ?? false;
     final width = MediaQuery.sizeOf(context).width;
     final horizontalPad = width < PtBreakpoints.phone ? 16.0 : 24.0;
 
@@ -144,12 +146,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 ),
                 const SizedBox(height: 10),
                 _AdministrationCard(onNavigate: _navigate),
-                const SizedBox(height: 24),
-                _SectionLabel(
-                  label: strings(PlatformAdminKeys.pageProfileAdvanced),
-                ),
-                const SizedBox(height: 10),
-                _AdvancedCard(seeding: _seeding, onSeed: _seedChecklist),
+                if (canWrite) ...[
+                  const SizedBox(height: 24),
+                  _SectionLabel(
+                    label: strings(PlatformAdminKeys.pageProfileAdvanced),
+                  ),
+                  const SizedBox(height: 10),
+                  _AdvancedCard(seeding: _seeding, onSeed: _seedChecklist),
+                ],
               ],
             ),
           ),
@@ -713,16 +717,12 @@ class _AdministrationCard extends ConsumerWidget {
       masterTemplatesByStatusProvider('PENDING_APPROVAL'),
     );
     final localeName = Localizations.localeOf(context).toString();
-    final isPlatformAdmin = ref
-        .watch(authControllerProvider)
-        .maybeWhen(
-          data: (session) => session?.user.platformAdmin == true,
-          orElse: () => false,
-        );
+    final canWrite =
+        ref.watch(platformSubRoleProvider)?.canWritePlatform ?? false;
 
     return _ProfileCard(
       children: [
-        if (isPlatformAdmin) ...[
+        if (canWrite) ...[
           _NavRow(
             navKey: const Key('profile-nav-platform-admins'),
             icon: Icons.admin_panel_settings_outlined,
@@ -749,54 +749,56 @@ class _AdministrationCard extends ConsumerWidget {
             chipTone: PtTone.warning,
           ),
           _hairline,
+          _NavRow(
+            navKey: const Key('profile-nav-languages'),
+            icon: Icons.translate_rounded,
+            title: strings(PlatformAdminKeys.sectionLanguagesCoverage),
+            route: '/profile/languages',
+            onNavigate: onNavigate,
+            meta: languages.maybeWhen(
+              data: (list) {
+                final names = list
+                    .where((item) => item.isLive)
+                    .map((item) => item.nativeName)
+                    .where((name) => name.isNotEmpty)
+                    .join(' · ');
+                return names.isEmpty ? null : names;
+              },
+              orElse: () => null,
+            ),
+            chipLabel: languages.maybeWhen(
+              data: (list) {
+                if (list.isEmpty) return null;
+                final live = list.where((item) => item.isLive).length;
+                final setup = list.where((item) => item.isInSetup).length;
+                return strings(
+                  PlatformAdminKeys.sidebarLanguagesStatus,
+                  <String, Object?>{'live': '$live', 'setup': '$setup'},
+                );
+              },
+              orElse: () => null,
+            ),
+            chipTone: PtTone.success,
+          ),
         ],
-        _NavRow(
-          navKey: const Key('profile-nav-languages'),
-          icon: Icons.translate_rounded,
-          title: strings(PlatformAdminKeys.sectionLanguagesCoverage),
-          route: '/profile/languages',
-          onNavigate: onNavigate,
-          meta: languages.maybeWhen(
-            data: (list) {
-              final names = list
-                  .where((item) => item.isLive)
-                  .map((item) => item.nativeName)
-                  .where((name) => name.isNotEmpty)
-                  .join(' · ');
-              return names.isEmpty ? null : names;
-            },
-            orElse: () => null,
+        if (canWrite) ...[
+          _hairline,
+          _NavRow(
+            navKey: const Key('profile-nav-translations'),
+            icon: Icons.rate_review_outlined,
+            title: strings(PlatformAdminKeys.translationReviewDeskTitle),
+            route: '/configuration/translations',
+            onNavigate: onNavigate,
           ),
-          chipLabel: languages.maybeWhen(
-            data: (list) {
-              if (list.isEmpty) return null;
-              final live = list.where((item) => item.isLive).length;
-              final setup = list.where((item) => item.isInSetup).length;
-              return strings(
-                PlatformAdminKeys.sidebarLanguagesStatus,
-                <String, Object?>{'live': '$live', 'setup': '$setup'},
-              );
-            },
-            orElse: () => null,
+          _hairline,
+          _NavRow(
+            navKey: const Key('profile-nav-option-sets'),
+            icon: Icons.account_tree_outlined,
+            title: strings(PlatformAdminKeys.tabChecklistOptionSets),
+            route: '/checklist/option-sets',
+            onNavigate: onNavigate,
           ),
-          chipTone: PtTone.success,
-        ),
-        _hairline,
-        _NavRow(
-          navKey: const Key('profile-nav-translations'),
-          icon: Icons.rate_review_outlined,
-          title: strings(PlatformAdminKeys.translationReviewDeskTitle),
-          route: '/configuration/translations',
-          onNavigate: onNavigate,
-        ),
-        _hairline,
-        _NavRow(
-          navKey: const Key('profile-nav-option-sets'),
-          icon: Icons.account_tree_outlined,
-          title: strings(PlatformAdminKeys.tabChecklistOptionSets),
-          route: '/checklist/option-sets',
-          onNavigate: onNavigate,
-        ),
+        ],
         _hairline,
         _NavRow(
           navKey: const Key('profile-nav-audit'),

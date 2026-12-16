@@ -3,8 +3,17 @@
 /// harness of its own (and this card adds no dependencies).
 library;
 
+import 'dart:convert';
+
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// Builds an unsigned JWT-shaped token carrying [payload] (M2-04 tests).
+String _jwt(Map<String, dynamic> payload) {
+  String segment(Map<String, dynamic> value) =>
+      base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+  return '${segment({'alg': 'none', 'typ': 'JWT'})}.${segment(payload)}.sig';
+}
 
 Session _sessionJson(Map<String, dynamic> json) => Session.fromJson({
   'accessToken': 'a',
@@ -36,6 +45,16 @@ void main() {
       expect(Role.fromApi('PLATFORM_ADMIN'), Role.platformAdmin);
     });
 
+    test('fromApi maps platform sub-roles to platformAdmin (M2-04)', () {
+      expect(Role.fromApi('PLATFORM_OWNER'), Role.platformAdmin);
+      expect(Role.fromApi('PLATFORM_BILLING'), Role.platformAdmin);
+      expect(Role.fromApi('PLATFORM_SUPPORT_RO'), Role.platformAdmin);
+      // Case/space tolerant like the server claim handling.
+      expect(Role.fromApi(' platform_owner '), Role.platformAdmin);
+      // Legacy claim stays accepted.
+      expect(Role.fromApi('PLATFORM_ADMIN'), Role.platformAdmin);
+    });
+
     test('fromApi unknown/null degrades to leastPrivilege', () {
       expect(Role.fromApi('SUPERUSER'), Role.leastPrivilege);
       expect(Role.fromApi(null), Role.leastPrivilege);
@@ -64,6 +83,64 @@ void main() {
       expect(Role.areaManager.isAdmin, isFalse);
       expect(Role.orgAdmin.isAdmin, isFalse);
       expect(Role.orgOwner.isAdmin, isFalse);
+    });
+  });
+
+  group('PlatformSubRole (M2-04)', () {
+    test('role claim maps sub-roles; legacy PLATFORM_ADMIN is OWNER', () {
+      expect(
+        PlatformSubRole.fromRoleClaim('PLATFORM_OWNER'),
+        PlatformSubRole.owner,
+      );
+      expect(
+        PlatformSubRole.fromRoleClaim('PLATFORM_ADMIN'),
+        PlatformSubRole.owner,
+      );
+      expect(
+        PlatformSubRole.fromRoleClaim('PLATFORM_BILLING'),
+        PlatformSubRole.billing,
+      );
+      expect(
+        PlatformSubRole.fromRoleClaim('PLATFORM_SUPPORT_RO'),
+        PlatformSubRole.supportRo,
+      );
+    });
+
+    test('unknown/missing claim grants nothing (least privilege)', () {
+      expect(PlatformSubRole.fromRoleClaim(null), isNull);
+      expect(PlatformSubRole.fromRoleClaim(''), isNull);
+      expect(PlatformSubRole.fromRoleClaim('SUPERUSER'), isNull);
+      expect(PlatformSubRole.fromRoleClaim('PLATFORM_OWNER_EXTRA'), isNull);
+    });
+
+    test('permissions mirror the §J matrix', () {
+      expect(PlatformSubRole.owner.canWritePlatform, isTrue);
+      expect(PlatformSubRole.owner.canSuspendOrganisation, isTrue);
+      expect(PlatformSubRole.billing.canWritePlatform, isFalse);
+      expect(PlatformSubRole.billing.canSuspendOrganisation, isTrue);
+      expect(PlatformSubRole.supportRo.canWritePlatform, isFalse);
+      expect(PlatformSubRole.supportRo.canSuspendOrganisation, isFalse);
+      expect(PlatformSubRole.supportRo.isReadOnly, isTrue);
+    });
+
+    test('access token role claim is decoded without verification', () {
+      final token = _jwt({'role': 'PLATFORM_BILLING', 'uid': 'u-1'});
+      expect(PlatformSubRole.fromAccessToken(token), PlatformSubRole.billing);
+      expect(readJwtClaim(token, 'uid'), 'u-1');
+    });
+
+    test('malformed tokens degrade to null, never to a role', () {
+      expect(PlatformSubRole.fromAccessToken(null), isNull);
+      expect(PlatformSubRole.fromAccessToken('test-token'), isNull);
+      expect(PlatformSubRole.fromAccessToken('a.!!!.c'), isNull);
+      expect(
+        PlatformSubRole.fromAccessToken(
+          'a.${base64Url.encode(utf8.encode('[]'))}.c',
+        ),
+        isNull,
+      );
+      final noRole = _jwt({'uid': 'u-1'});
+      expect(PlatformSubRole.fromAccessToken(noRole), isNull);
     });
   });
 
@@ -102,6 +179,28 @@ void main() {
       expect(session.role, Role.platformAdmin);
       expect(session.effectiveScope, AuthScope.platform);
       expect(session.workshopId, isNull);
+    });
+
+    test('platform sub-role comes from the token; non-platform is null', () {
+      final platform = Session.fromJson({
+        'accessToken': _jwt({'role': 'PLATFORM_SUPPORT_RO'}),
+        'refreshToken': 'r',
+        'user': <String, dynamic>{
+          'id': 'u-9',
+          'email': 'p@truereport.test',
+          'displayName': 'Platform',
+          'platformAdmin': true,
+          'totpEnabled': false,
+        },
+        'memberships': <dynamic>[],
+      });
+      expect(platform.platformSubRole, PlatformSubRole.supportRo);
+
+      final workshop = _sessionJson({
+        'accessToken': _jwt({'role': 'WORKSHOP_ADMIN'}),
+        'memberships': [_membership('ws-1', 'WORKSHOP_ADMIN')],
+      });
+      expect(workshop.platformSubRole, isNull);
     });
   });
 

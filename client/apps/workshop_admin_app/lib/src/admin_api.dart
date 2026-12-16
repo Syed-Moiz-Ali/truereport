@@ -5,28 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
 
 abstract class AdminApi {
-  Future<HierarchyResponse> hierarchy({String search = '', String status = ''});
-
-  Future<HierarchyWorkshop> workshopDetail(String workshopId);
-
-  Future<PlatformAccount> createUser({
-    required String email,
-    required String displayName,
-    required String temporaryPassword,
-    required String role,
-    required String workshopId,
-  });
-
   Future<PlatformAccount> createTechnician({
     required String email,
     required String displayName,
     required String initialPassword,
   });
-
-  Future<PlatformAccount> resetPlatformPassword(
-    String userId,
-    String newPassword,
-  );
 
   Future<PlatformAccount> resetTechnicianPassword(
     String userId,
@@ -38,18 +21,6 @@ abstract class AdminApi {
     bool enabled,
     String reason,
   );
-
-  Future<PlatformAccount> disableUser(String userId, String reason);
-
-  Future<PlatformAccount> reactivateUser(String userId, String reason);
-
-  Future<PlatformAccount> transferUser(
-    String userId,
-    String workshopId,
-    String reason,
-  );
-
-  Future<List<AuditEvent>> auditEvents();
 
   Future<List<Category>> categories();
 
@@ -452,51 +423,6 @@ class HttpAdminApi implements AdminApi {
   final Map<String, String> _publishRetryKeys = {};
 
   @override
-  Future<HierarchyResponse> hierarchy({
-    String search = '',
-    String status = '',
-  }) async {
-    final data = await _api.getDynamic(
-      _endpoints.hierarchy,
-      query: {
-        if (search.trim().isNotEmpty) 'search': search.trim(),
-        if (status.isNotEmpty) 'status': status,
-      },
-    );
-    return HierarchyResponse.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<HierarchyWorkshop> workshopDetail(String workshopId) async {
-    final data = await _api.getDynamic(
-      _endpoints.workshopHierarchy(workshopId),
-    );
-    return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<PlatformAccount> createUser({
-    required String email,
-    required String displayName,
-    required String temporaryPassword,
-    required String role,
-    required String workshopId,
-  }) async {
-    final data = await _api.postDynamic(
-      _endpoints.platformUsers,
-      headers: {'Idempotency-Key': const Uuid().v7()},
-      body: {
-        'email': email,
-        'displayName': displayName,
-        'temporaryPassword': temporaryPassword,
-        'role': role,
-        'workshopId': workshopId,
-      },
-    );
-    return PlatformAccount.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
   Future<PlatformAccount> createTechnician({
     required String email,
     required String displayName,
@@ -510,19 +436,6 @@ class HttpAdminApi implements AdminApi {
         'displayName': displayName,
         'initialPassword': initialPassword,
       },
-    );
-    return PlatformAccount.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<PlatformAccount> resetPlatformPassword(
-    String userId,
-    String newPassword,
-  ) async {
-    final data = await _api.postDynamic(
-      _endpoints.platformPasswordReset(userId),
-      headers: {'Idempotency-Key': const Uuid().v7()},
-      body: {'newPassword': newPassword},
     );
     return PlatformAccount.fromJson(data as Map<String, dynamic>);
   }
@@ -552,45 +465,6 @@ class HttpAdminApi implements AdminApi {
       body: {'reason': reason},
     );
     return StaffMember.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<PlatformAccount> disableUser(String userId, String reason) async {
-    final data = await _api.postDynamic(
-      _endpoints.disableUser(userId),
-      body: {'reason': reason},
-    );
-    return PlatformAccount.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<PlatformAccount> reactivateUser(String userId, String reason) async {
-    final data = await _api.postDynamic(
-      _endpoints.reactivateUser(userId),
-      body: {'reason': reason},
-    );
-    return PlatformAccount.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<PlatformAccount> transferUser(
-    String userId,
-    String workshopId,
-    String reason,
-  ) async {
-    final data = await _api.postDynamic(
-      _endpoints.transferUser(userId),
-      body: {'workshopId': workshopId, 'reason': reason},
-    );
-    return PlatformAccount.fromJson(data as Map<String, dynamic>);
-  }
-
-  @override
-  Future<List<AuditEvent>> auditEvents() async {
-    final data = await _api.getDynamic(_endpoints.auditEvents);
-    return (data as List<dynamic>)
-        .map((item) => AuditEvent.fromJson(item as Map<String, dynamic>))
-        .toList(growable: false);
   }
 
   @override

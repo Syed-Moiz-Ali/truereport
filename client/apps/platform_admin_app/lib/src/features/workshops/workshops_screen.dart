@@ -146,6 +146,8 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
     final hierarchy = ref.watch(hierarchyStateProvider);
+    final canWrite =
+        ref.watch(platformSubRoleProvider)?.canWritePlatform ?? false;
     final statusCatalog =
         ref.watch(statusesProvider('workshop')).value ??
         const <ReferenceRecord>[];
@@ -157,7 +159,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
     return PtShell(
       currentRoute: '/workshops',
       onNavigate: _navigate,
-      floatingAction: !isDesktop && hasData
+      floatingAction: !isDesktop && hasData && canWrite
           ? PtFloatingAction(
               key: const Key('workshops-new-btn'),
               label: strings(PlatformAdminKeys.workshopsNew),
@@ -191,8 +193,9 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
               _query.trim().isNotEmpty || _statusFilter.isNotEmpty;
 
           final catalogCodes = <String>[
-            for (final rec in [...statusCatalog]
-              ..sort((a, b) => a.order.compareTo(b.order)))
+            for (final rec in [
+              ...statusCatalog,
+            ]..sort((a, b) => a.order.compareTo(b.order)))
               rec.code.toUpperCase(),
           ];
           final extraCodes = (<String>{
@@ -218,7 +221,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                     total: workshops.length,
                     active: activeCount,
                   ),
-                  primaryAction: isDesktop
+                  primaryAction: isDesktop && canWrite
                       ? PtButton(
                           key: const Key('workshops-new-btn'),
                           label: strings(PlatformAdminKeys.workshopsNew),
@@ -251,7 +254,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
                     icon: Icons.storefront_outlined,
                     title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
                     message: strings(PlatformAdminKeys.emptyWorkshopsBody),
-                    action: isDesktop
+                    action: isDesktop && canWrite
                         ? PtButton(
                             key: const Key('workshops-empty-new-btn'),
                             label: strings(PlatformAdminKeys.workshopsNew),
@@ -660,7 +663,10 @@ class _WorkshopDesktopRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final type = context.ptType;
-    final statusRecord = referenceRecordForStatus(statusCatalog, workshop.status);
+    final statusRecord = referenceRecordForStatus(
+      statusCatalog,
+      workshop.status,
+    );
     final statusLabel =
         referenceStatusLabelFrom(strings, statusRecord) ??
         workshopStatusLabel(ref, workshop.status);
@@ -801,7 +807,10 @@ class _WorkshopPhoneRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final type = context.ptType;
-    final statusRecord = referenceRecordForStatus(statusCatalog, workshop.status);
+    final statusRecord = referenceRecordForStatus(
+      statusCatalog,
+      workshop.status,
+    );
     final statusLabel =
         referenceStatusLabelFrom(strings, statusRecord) ??
         workshopStatusLabel(ref, workshop.status);
@@ -939,7 +948,10 @@ class _WorkshopGridCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final type = context.ptType;
-    final statusRecord = referenceRecordForStatus(statusCatalog, workshop.status);
+    final statusRecord = referenceRecordForStatus(
+      statusCatalog,
+      workshop.status,
+    );
     final statusLabel =
         referenceStatusLabelFrom(strings, statusRecord) ??
         workshopStatusLabel(ref, workshop.status);

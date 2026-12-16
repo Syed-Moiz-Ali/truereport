@@ -18,10 +18,19 @@ import 'shell/platform_identity_strip.dart';
 
 const _sheetMaxWidth = 544.0;
 
-String platformRoleLabel(UiStrings strings, Session? session) {
+String platformRoleLabel(
+  UiStrings strings,
+  Session? session, {
+  bool compact = false,
+}) {
   if (session == null) return '';
   if (session.user.platformAdmin) {
-    return strings(CommonKeys.rolePlatformAdmin);
+    final base = strings(CommonKeys.rolePlatformAdmin);
+    // M2-04: name the operator's platform sub-role when the token carries it.
+    // [compact] is for the narrow rail, where the full label ellipsizes.
+    final subRole = session.platformSubRole;
+    if (subRole == null) return base;
+    return compact ? subRole.label : '$base · ${subRole.label}';
   }
   switch (session.role) {
     case Role.platformAdmin:
@@ -508,7 +517,9 @@ void showPlatformMobileNavSheet(
               ],
             ),
             const SizedBox(height: 16),
-            for (final entry in PlatformNavData.primaryItems)
+            for (final entry in PlatformNavData.visibleItems(
+              ref.watch(platformSubRoleProvider),
+            ))
               _NavSheetRow(
                 key: Key('mobile-nav-${entry.id}'),
                 icon: entry.icon,

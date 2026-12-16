@@ -97,26 +97,6 @@ final adminShowcaseProvider = Provider<bool>((ref) {
   return const bool.fromEnvironment('ADMIN_FIGMA_SHOWCASE');
 });
 
-final hierarchyProvider = FutureProvider.autoDispose
-    .family<HierarchyResponse, String>((ref, key) {
-      final parts = key.split('\u0001');
-      return ref
-          .watch(adminApiProvider)
-          .hierarchy(
-            search: parts.isEmpty ? '' : parts[0],
-            status: parts.length > 1 ? parts[1] : '',
-          );
-    });
-
-final workshopDetailProvider = FutureProvider.autoDispose
-    .family<HierarchyWorkshop, String>((ref, id) {
-      return ref.watch(adminApiProvider).workshopDetail(id);
-    });
-
-final auditProvider = FutureProvider.autoDispose<List<AuditEvent>>((ref) {
-  return ref.watch(adminApiProvider).auditEvents();
-});
-
 final categoriesProvider = FutureProvider.autoDispose<List<Category>>((ref) {
   return ref.watch(adminApiProvider).categories();
 });

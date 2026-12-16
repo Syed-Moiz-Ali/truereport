@@ -270,10 +270,12 @@ final platformRouterProvider = Provider<GoRouter>((ref) {
       // A failed restore is signed out. Riverpod keeps the previous value on
       // an error state; trusting it left the app on a protected screen while
       // every request 401'd instead of returning to sign-in.
+      final session = auth.hasError ? null : auth.value;
       return platformRedirect(
         loading: auth.isLoading && !auth.hasError,
-        session: auth.hasError ? null : auth.value,
+        session: session,
         location: state.matchedLocation,
+        subRole: session?.platformSubRole,
       );
     },
     routes: _buildRoutes(),

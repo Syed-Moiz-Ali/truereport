@@ -26,6 +26,16 @@ enum Role {
   /// must never crash a sign-in either (that would lock out every user of a
   /// newer server build). So it degrades to the weakest role.
   static Role fromApi(String? value) {
+    // M2-04: platform sub-roles (M2-01 server claims) are all the platform
+    // console role; the sub-role itself is read from the JWT role claim
+    // (PlatformSubRole). Legacy PLATFORM_ADMIN stays accepted.
+    switch (value?.trim().toUpperCase()) {
+      case 'PLATFORM_OWNER':
+      case 'PLATFORM_BILLING':
+      case 'PLATFORM_SUPPORT_RO':
+      case 'PLATFORM_ADMIN':
+        return platformAdmin;
+    }
     for (final role in Role.values) {
       if (role.apiValue == value) {
         return role;

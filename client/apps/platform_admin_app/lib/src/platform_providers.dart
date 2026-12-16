@@ -1,4 +1,5 @@
 import 'package:auth/auth.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/generated_localizations.dart';
@@ -17,6 +18,15 @@ final platformApiProvider = Provider<PlatformAdminApi>((ref) {
     ref.watch(apiClientProvider),
     ref.watch(apiEndpointsProvider),
   );
+});
+
+/// Platform sub-role of the signed-in operator (M2-04).
+///
+/// Read from the access-token `role` claim (PLATFORM_OWNER/BILLING/
+/// SUPPORT_RO, legacy PLATFORM_ADMIN = OWNER). Null means the client cannot
+/// prove a sub-role: callers treat it as least privilege, never as OWNER.
+final platformSubRoleProvider = Provider<PlatformSubRole?>((ref) {
+  return ref.watch(authControllerProvider).value?.platformSubRole;
 });
 
 final platformConfigApiProvider = Provider<PlatformConfigApi>((ref) {

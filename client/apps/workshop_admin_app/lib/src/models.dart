@@ -1,76 +1,5 @@
 import 'package:domain/domain.dart';
 
-class HierarchyResponse {
-  const HierarchyResponse({
-    required this.workshops,
-    required this.totalWorkshops,
-    required this.totalAccounts,
-  });
-
-  final List<HierarchyWorkshop> workshops;
-  final int totalWorkshops;
-  final int totalAccounts;
-
-  factory HierarchyResponse.fromJson(Map<String, dynamic> json) {
-    return HierarchyResponse(
-      workshops: (json['workshops'] as List<dynamic>? ?? <dynamic>[])
-          .map(
-            (item) => HierarchyWorkshop.fromJson(item as Map<String, dynamic>),
-          )
-          .toList(growable: false),
-      totalWorkshops: json['totalWorkshops'] as int? ?? 0,
-      totalAccounts: json['totalAccounts'] as int? ?? 0,
-    );
-  }
-}
-
-class HierarchyWorkshop {
-  const HierarchyWorkshop({
-    required this.id,
-    required this.name,
-    required this.branchName,
-    required this.status,
-    required this.memberCount,
-    required this.admins,
-    required this.technicians,
-    required this.pendingInvitations,
-  });
-
-  final String id;
-  final String name;
-  final String? branchName;
-  final String status;
-  final int memberCount;
-  final List<PlatformAccount> admins;
-  final List<PlatformAccount> technicians;
-  final List<PlatformAccount> pendingInvitations;
-
-  List<PlatformAccount> get allAccounts => [
-    ...admins,
-    ...technicians,
-    ...pendingInvitations,
-  ];
-
-  factory HierarchyWorkshop.fromJson(Map<String, dynamic> json) {
-    List<PlatformAccount> parse(String key) =>
-        (json[key] as List<dynamic>? ?? <dynamic>[])
-            .map(
-              (item) => PlatformAccount.fromJson(item as Map<String, dynamic>),
-            )
-            .toList(growable: false);
-    return HierarchyWorkshop(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      branchName: json['branchName'] as String?,
-      status: json['status'] as String? ?? 'ACTIVE',
-      memberCount: json['memberCount'] as int? ?? 0,
-      admins: parse('admins'),
-      technicians: parse('technicians'),
-      pendingInvitations: parse('pendingInvitations'),
-    );
-  }
-}
-
 class PlatformAccount {
   const PlatformAccount({
     required this.userId,
@@ -478,36 +407,6 @@ class GuideImage {
     altEn: json['altEn'] as String? ?? '',
     altAr: json['altAr'] as String? ?? '',
     contentUrl: json['contentUrl'] as String? ?? '',
-  );
-}
-
-class AuditEvent {
-  const AuditEvent({
-    required this.id,
-    required this.action,
-    required this.actorRole,
-    required this.entityType,
-    required this.occurredAt,
-    required this.reasonCode,
-    required this.metadataJson,
-  });
-
-  final String id;
-  final String action;
-  final String? actorRole;
-  final String? entityType;
-  final String occurredAt;
-  final String? reasonCode;
-  final String? metadataJson;
-
-  factory AuditEvent.fromJson(Map<String, dynamic> json) => AuditEvent(
-    id: json['id'] as String,
-    action: json['action'] as String,
-    actorRole: json['actorRole'] as String?,
-    entityType: json['entityType'] as String?,
-    occurredAt: json['occurredAt'] as String? ?? '',
-    reasonCode: json['reasonCode'] as String?,
-    metadataJson: json['metadataJson'] as String?,
   );
 }
 
@@ -1087,22 +986,23 @@ class DeliveryReadiness {
   final bool? emailRecipientAllowed;
   final bool? phoneRecipientAllowed;
 
-  factory DeliveryReadiness.fromJson(Map<String, dynamic> json) =>
-      DeliveryReadiness(
-        emailEnabled: json['emailEnabled'] as bool? ?? false,
-        smsEnabled: json['smsEnabled'] as bool? ?? false,
-        whatsappEnabled: json['whatsappEnabled'] as bool? ?? false,
-        allowlistEnforced: json['allowlistEnforced'] as bool? ?? false,
-        emailRecipientCount: (json['emailRecipientCount'] as num?)?.toInt() ?? 0,
-        phoneRecipientCount: (json['phoneRecipientCount'] as num?)?.toInt() ?? 0,
-        lastOutcome: json['lastOutcome'] is Map<String, dynamic>
-            ? DeliveryLastOutcome.fromJson(
-                json['lastOutcome'] as Map<String, dynamic>,
-              )
-            : null,
-        emailRecipientAllowed: json['emailRecipientAllowed'] as bool?,
-        phoneRecipientAllowed: json['phoneRecipientAllowed'] as bool?,
-      );
+  factory DeliveryReadiness.fromJson(
+    Map<String, dynamic> json,
+  ) => DeliveryReadiness(
+    emailEnabled: json['emailEnabled'] as bool? ?? false,
+    smsEnabled: json['smsEnabled'] as bool? ?? false,
+    whatsappEnabled: json['whatsappEnabled'] as bool? ?? false,
+    allowlistEnforced: json['allowlistEnforced'] as bool? ?? false,
+    emailRecipientCount: (json['emailRecipientCount'] as num?)?.toInt() ?? 0,
+    phoneRecipientCount: (json['phoneRecipientCount'] as num?)?.toInt() ?? 0,
+    lastOutcome: json['lastOutcome'] is Map<String, dynamic>
+        ? DeliveryLastOutcome.fromJson(
+            json['lastOutcome'] as Map<String, dynamic>,
+          )
+        : null,
+    emailRecipientAllowed: json['emailRecipientAllowed'] as bool?,
+    phoneRecipientAllowed: json['phoneRecipientAllowed'] as bool?,
+  );
 }
 
 class DeliveryLastOutcome {

@@ -1,6 +1,7 @@
 import 'package:domain/src/auth_scope.dart';
 import 'package:domain/src/membership.dart';
 import 'package:domain/src/organisation_membership.dart';
+import 'package:domain/src/platform_sub_role.dart';
 import 'package:domain/src/role.dart';
 import 'package:domain/src/user.dart';
 
@@ -78,6 +79,13 @@ class Session {
   String? get workshopId =>
       activeWorkshopId ??
       (memberships.isEmpty ? null : memberships.first.workshopId);
+
+  /// Platform console sub-role from the access-token role claim (M2-04).
+  ///
+  /// Null for non-platform sessions and for tokens the client cannot read;
+  /// callers must treat null as least privilege, never as OWNER.
+  PlatformSubRole? get platformSubRole =>
+      user.platformAdmin ? PlatformSubRole.fromAccessToken(accessToken) : null;
 
   factory Session.fromJson(Map<String, dynamic> json) => Session(
     accessToken: json['accessToken'] as String,

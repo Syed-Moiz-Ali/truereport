@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -113,10 +114,8 @@ final List<PlatformAuditEvent> w3bAuditFixture = <PlatformAuditEvent>[
 ];
 
 class _RecordingRecordApi implements PlatformAdminApi {
-  _RecordingRecordApi({
-    HierarchyWorkshop? initial,
-    this.detailError,
-  }) : current = initial ?? w3aHierarchyFixture.workshops.first;
+  _RecordingRecordApi({HierarchyWorkshop? initial, this.detailError})
+    : current = initial ?? w3aHierarchyFixture.workshops.first;
 
   HierarchyWorkshop current;
   final Object? detailError;
@@ -124,16 +123,20 @@ class _RecordingRecordApi implements PlatformAdminApi {
   final List<({String id, String reason})> deactivateCalls = [];
   final List<({String id, String reason})> reactivateCalls = [];
   final List<
-      ({
-        String email,
-        String displayName,
-        String temporaryPassword,
-        String role,
-        String workshopId,
-      })> createUserCalls = [];
+    ({
+      String email,
+      String displayName,
+      String temporaryPassword,
+      String role,
+      String workshopId,
+    })
+  >
+  createUserCalls = [];
   final List<({String userId, String newPassword})> resetPasswordCalls = [];
   final List<({String userId, String reason})> disableUserCalls = [];
   final List<({String userId, String reason})> reactivateUserCalls = [];
+  final List<({String userId, String workshopId, String reason})>
+  transferCalls = [];
 
   @override
   Future<HierarchyWorkshop> workshopDetail(String workshopId) async {
@@ -231,6 +234,16 @@ class _RecordingRecordApi implements PlatformAdminApi {
   }
 
   @override
+  Future<PlatformAccount> transferUser(
+    String userId,
+    String workshopId,
+    String reason,
+  ) async {
+    transferCalls.add((userId: userId, workshopId: workshopId, reason: reason));
+    return current.admins.first;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
@@ -241,6 +254,7 @@ Future<GoRouter> _pumpRecordRouter(
   required _RecordingRecordApi api,
   String initialLocation = '/workshops/ws-1',
   List<PlatformAuditEvent>? events,
+  Session? session,
 }) async {
   final resolvedEvents = events ?? w3bAuditFixture;
   tester.view.physicalSize = size;
@@ -278,10 +292,12 @@ Future<GoRouter> _pumpRecordRouter(
     ProviderScope(
       retry: (_, _) => null,
       overrides: platformBaseOverrides(
+        session: session ?? fixturePlatformSession,
         messages: workshopRecordTestMessages,
         extra: [
           platformApiProvider.overrideWithValue(api),
           auditEventsProvider.overrideWith((ref) async => resolvedEvents),
+          hierarchyStateProvider.overrideWith((ref) async => fixtureHierarchy),
         ],
       ),
       child: UiStringsScope(
@@ -305,57 +321,54 @@ Future<GoRouter> _pumpRecordRouter(
 }
 
 void main() {
-  testWidgets('tabs sync ?tab= URL state and overview renders facts and counts', (
-    tester,
-  ) async {
-    final api = _RecordingRecordApi();
-    await _pumpRecordRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-    );
+  testWidgets(
+    'tabs sync ?tab= URL state and overview renders facts and counts',
+    (tester) async {
+      final api = _RecordingRecordApi();
+      await _pumpRecordRouter(tester, size: const Size(1440, 900), api: api);
 
-    expect(find.text('Al Rashid Motors'), findsOneWidget);
-    expect(find.text('Al Quoz Branch'), findsOneWidget);
-    expect(find.text('ops@alrashidmotors.ae'), findsWidgets);
-    expect(find.byKey(const Key('workshop-overview-counts')), findsOneWidget);
-    expect(find.byKey(const Key('workshop-overview-facts')), findsOneWidget);
-    expect(find.text('Tariq Al Rashid'), findsOneWidget);
+      expect(find.text('Al Rashid Motors'), findsOneWidget);
+      expect(find.text('Al Quoz Branch'), findsOneWidget);
+      expect(find.text('ops@alrashidmotors.ae'), findsWidgets);
+      expect(find.byKey(const Key('workshop-overview-counts')), findsOneWidget);
+      expect(find.byKey(const Key('workshop-overview-facts')), findsOneWidget);
+      expect(find.text('Tariq Al Rashid'), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('workshop-record-tabs')),
-        matching: find.text('Staff'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('workshop-add-admin-btn')), findsOneWidget);
-    expect(
-      GoRouterState.of(
-        tester.element(find.byType(WorkshopRecordPage)),
-      ).uri.queryParameters['tab'],
-      'staff',
-    );
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('workshop-record-tabs')),
+          matching: find.text('Staff'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('workshop-add-admin-btn')), findsOneWidget);
+      expect(
+        GoRouterState.of(tester.element(find.byType(WorkshopRecordPage)))
+            .uri
+            .queryParameters['tab'],
+        'staff',
+      );
 
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const Key('workshop-record-tabs')),
-        matching: find.text('Activity'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      GoRouterState.of(
-        tester.element(find.byType(WorkshopRecordPage)),
-      ).uri.queryParameters['tab'],
-      'activity',
-    );
-    expect(find.text('Workshop registered'), findsOneWidget);
-    expect(find.text('User created'), findsOneWidget);
-    expect(find.text('WORKSHOP_REGISTERED'), findsNothing);
-    // Unrelated workshop event is filtered out
-    expect(find.text('Workshop updated'), findsNothing);
-  });
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('workshop-record-tabs')),
+          matching: find.text('Activity'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        GoRouterState.of(tester.element(find.byType(WorkshopRecordPage)))
+            .uri
+            .queryParameters['tab'],
+        'activity',
+      );
+      expect(find.text('Workshop registered'), findsOneWidget);
+      expect(find.text('User created'), findsOneWidget);
+      expect(find.text('WORKSHOP_REGISTERED'), findsNothing);
+      // Unrelated workshop event is filtered out
+      expect(find.text('Workshop updated'), findsNothing);
+    },
+  );
 
   testWidgets('add administrator sheet calls createUser with WORKSHOP_ADMIN', (
     tester,
@@ -499,11 +512,7 @@ void main() {
     tester,
   ) async {
     final api = _RecordingRecordApi();
-    await _pumpRecordRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-    );
+    await _pumpRecordRouter(tester, size: const Size(1440, 900), api: api);
 
     expect(find.text('Active'), findsWidgets);
     await tester.tap(find.byKey(const Key('workshop-record-toggle-status')));
@@ -585,5 +594,105 @@ void main() {
       child: const WorkshopRecordPage(workshopId: 'ws-1'),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('OWNER sees every write action on the record', (tester) async {
+    final api = _RecordingRecordApi();
+    await _pumpRecordRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/workshops/ws-1?tab=staff',
+    );
+
+    expect(find.byKey(const Key('workshop-record-edit')), findsOneWidget);
+    expect(
+      find.byKey(const Key('workshop-record-toggle-status')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('workshop-add-admin-btn')), findsOneWidget);
+    expect(find.byKey(const Key('staff-reset-u-1')), findsOneWidget);
+    expect(find.byKey(const Key('staff-toggle-u-1')), findsOneWidget);
+    expect(find.byKey(const Key('staff-transfer-u-1')), findsOneWidget);
+  });
+
+  testWidgets('BILLING keeps suspend/reactivate only', (tester) async {
+    final api = _RecordingRecordApi();
+    await _pumpRecordRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/workshops/ws-1?tab=staff',
+      session: platformSessionWithSubRole('PLATFORM_BILLING'),
+    );
+
+    expect(
+      find.byKey(const Key('workshop-record-toggle-status')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('workshop-record-edit')), findsNothing);
+    expect(find.byKey(const Key('workshop-add-admin-btn')), findsNothing);
+    expect(find.byKey(const Key('staff-reset-u-1')), findsNothing);
+    expect(find.byKey(const Key('staff-toggle-u-1')), findsNothing);
+    expect(find.byKey(const Key('staff-transfer-u-1')), findsNothing);
+  });
+
+  testWidgets('SUPPORT_RO is read-only on the record', (tester) async {
+    final api = _RecordingRecordApi();
+    await _pumpRecordRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/workshops/ws-1?tab=staff',
+      session: platformSessionWithSubRole('PLATFORM_SUPPORT_RO'),
+    );
+
+    expect(find.byKey(const Key('workshop-record-edit')), findsNothing);
+    expect(
+      find.byKey(const Key('workshop-record-toggle-status')),
+      findsNothing,
+    );
+    expect(find.byKey(const Key('workshop-add-admin-btn')), findsNothing);
+    expect(find.byKey(const Key('staff-reset-u-1')), findsNothing);
+    expect(find.byKey(const Key('staff-toggle-u-1')), findsNothing);
+    expect(find.byKey(const Key('staff-transfer-u-1')), findsNothing);
+    // The record itself still renders for support.
+    expect(find.text('Al Rashid Motors'), findsOneWidget);
+  });
+
+  testWidgets('transfer moves a member to another workshop (P-G8)', (
+    tester,
+  ) async {
+    final api = _RecordingRecordApi();
+    await _pumpRecordRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/workshops/ws-1?tab=staff',
+    );
+
+    await tester.tap(find.byKey(const Key('staff-transfer-u-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('workshop-transfer-sheet')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('transfer-target')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gulf Star Auto').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('transfer-reason')),
+        matching: find.byType(TextField),
+      ),
+      'Rebalance staff',
+    );
+    await tester.tap(find.byKey(const Key('transfer-submit')));
+    await tester.pumpAndSettle();
+
+    expect(api.transferCalls, [
+      (userId: 'u-1', workshopId: 'ws-2', reason: 'Rebalance staff'),
+    ]);
+    expect(find.byKey(const Key('workshop-transfer-sheet')), findsNothing);
   });
 }

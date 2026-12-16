@@ -203,7 +203,7 @@ void main() {
 
     expect(find.text('Amina Al Mansoor'), findsWidgets);
     expect(find.text('platform.admin@truereport.test'), findsWidgets);
-    expect(find.text('Platform Admin'), findsWidgets);
+    expect(find.textContaining('Platform Admin'), findsWidgets);
     expect(find.text('Name'), findsOneWidget);
     expect(find.text('Email'), findsOneWidget);
     expect(find.text('Role'), findsOneWidget);

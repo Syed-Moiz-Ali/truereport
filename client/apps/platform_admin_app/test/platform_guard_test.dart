@@ -5,7 +5,25 @@ library;
 
 import 'package:domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:l10n/ui_strings.dart';
+import 'package:platform_admin_app/src/components/platform_nav.dart';
+import 'package:platform_admin_app/src/components/platform_shell_sheets.dart';
 import 'package:platform_admin_app/src/platform_guard.dart';
+
+Session _platformSessionWithToken(String accessToken) {
+  return Session(
+    accessToken: accessToken,
+    refreshToken: 'r',
+    user: const User(
+      id: 'u-1',
+      email: 'guard@truereport.test',
+      displayName: 'Guard',
+      platformAdmin: true,
+      totpEnabled: false,
+    ),
+    memberships: const <Membership>[],
+  );
+}
 
 Session _session({required bool platformAdmin, Role? membershipRole}) {
   return Session(
@@ -109,6 +127,110 @@ void main() {
           isNull,
         );
       }
+    });
+  });
+
+  group('sub-role route gate (M2-04)', () {
+    test('OWNER reaches every route', () {
+      for (final location in <String>[
+        '/dashboard',
+        '/workshops',
+        '/workshops/new',
+        '/workshops/ws-1/edit',
+        '/checklist/items',
+        '/reports/document-types',
+        '/profile/admins',
+        '/profile/languages',
+        '/audit-log',
+      ]) {
+        expect(
+          platformLocationAllowed(location, PlatformSubRole.owner),
+          isTrue,
+          reason: location,
+        );
+      }
+    });
+
+    test('BILLING and SUPPORT_RO keep read routes only', () {
+      for (final role in <PlatformSubRole>[
+        PlatformSubRole.billing,
+        PlatformSubRole.supportRo,
+      ]) {
+        expect(platformLocationAllowed('/workshops', role), isTrue);
+        expect(platformLocationAllowed('/workshops/ws-1', role), isTrue);
+        expect(platformLocationAllowed('/audit-log', role), isTrue);
+        expect(platformLocationAllowed('/workshops/new', role), isFalse);
+        expect(platformLocationAllowed('/workshops/ws-1/edit', role), isFalse);
+        expect(platformLocationAllowed('/checklist/items', role), isFalse);
+        expect(
+          platformLocationAllowed('/reports/document-types', role),
+          isFalse,
+        );
+        expect(platformLocationAllowed('/profile/admins', role), isFalse);
+        expect(platformLocationAllowed('/profile/languages', role), isFalse);
+      }
+    });
+
+    test('unknown sub-role is least privilege, never OWNER', () {
+      expect(platformLocationAllowed('/workshops', null), isTrue);
+      expect(platformLocationAllowed('/checklist/items', null), isFalse);
+      expect(platformLocationAllowed('/workshops/new', null), isFalse);
+    });
+
+    test('redirect sends a non-owner deep link to the dashboard', () {
+      final session = _platformSessionWithToken('unreadable');
+      expect(
+        platformRedirect(
+          loading: false,
+          session: session,
+          location: '/checklist/items',
+          subRole: PlatformSubRole.supportRo,
+        ),
+        '/dashboard',
+      );
+      expect(
+        platformRedirect(
+          loading: false,
+          session: session,
+          location: '/checklist/items',
+          subRole: PlatformSubRole.owner,
+        ),
+        isNull,
+      );
+    });
+
+    test('nav entries hide master-data tabs for non-owners', () {
+      final ownerIds = PlatformNavData.visibleItems(PlatformSubRole.owner)
+          .map((e) => e.id)
+          .toList();
+      expect(ownerIds, containsAll(<String>['checklist', 'reports']));
+
+      for (final role in <PlatformSubRole?>[
+        PlatformSubRole.billing,
+        PlatformSubRole.supportRo,
+        null,
+      ]) {
+        final ids = PlatformNavData.visibleItems(role)
+            .map((e) => e.id)
+            .toList();
+        expect(ids, <String>['dashboard', 'workshops', 'settings']);
+      }
+    });
+
+    test('role label names the platform sub-role', () {
+      final strings = UiStrings.fromRemoteEnglish(const <String, String>{
+        'role.platformAdmin': 'Platform Admin',
+      });
+      final owner = _platformSessionWithToken(
+        'eyJhbGciOiJub25lIn0.eyJyb2xlIjoiUExBVEZPUk1fT1dORVIifQ.sig',
+      );
+      expect(platformRoleLabel(strings, owner), 'Platform Admin · Owner');
+      expect(platformRoleLabel(strings, owner, compact: true), 'Owner');
+      expect(
+        platformRoleLabel(strings, _platformSessionWithToken('unreadable')),
+        'Platform Admin',
+      );
+      expect(platformRoleLabel(strings, null), '');
     });
   });
 }

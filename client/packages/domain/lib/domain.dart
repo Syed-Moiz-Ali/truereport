@@ -1,6 +1,7 @@
 export 'src/auth_scope.dart';
 export 'src/membership.dart';
 export 'src/organisation_membership.dart';
+export 'src/platform_sub_role.dart';
 export 'src/role.dart';
 export 'src/session.dart';
 export 'src/taxonomy.dart';

@@ -148,74 +148,21 @@ void main() {
   });
 
   group('account and hierarchy endpoints', () {
-    test('hierarchy passes trimmed search and status query', () async {
-      fake.response = {
-        'workshops': <dynamic>[],
-        'totalWorkshops': 0,
-        'totalAccounts': 0,
-      };
-      await api.hierarchy(search: '  workshop ', status: 'ACTIVE');
-      expect(fake.last.query, {'search': 'workshop', 'status': 'ACTIVE'});
-      await api.hierarchy();
-      expect(fake.last.query, isEmpty);
+    test('create/reset technician send expected bodies', () async {
+      fake.response = accountJson();
+      await api.createTechnician(
+        email: 't@test',
+        displayName: 'T',
+        initialPassword: 'pw',
+      );
+      expect((fake.last.body as Map)['initialPassword'], 'pw');
+
+      await api.resetTechnicianPassword('u9', 'NewPw#2026!');
+      expect(fake.last.path, contains('u9'));
+      expect((fake.last.body as Map)['newPassword'], 'NewPw#2026!');
     });
 
-    test('workshop detail parses nested accounts', () async {
-      fake.response = {
-        'id': 'w1',
-        'name': 'Workshop A',
-        'status': 'ACTIVE',
-        'memberCount': 1,
-        'admins': [accountJson()],
-        'technicians': <dynamic>[],
-        'pendingInvitations': <dynamic>[],
-      };
-      final detail = await api.workshopDetail('w1');
-      expect(detail.admins.single.userId, 'u1');
-      expect(fake.last.path, contains('w1'));
-    });
-
-    test(
-      'create/reset/disable/reactivate/transfer send expected bodies',
-      () async {
-        fake.response = accountJson();
-        await api.createUser(
-          email: 'x@test',
-          displayName: 'X',
-          temporaryPassword: 'pw',
-          role: 'WORKSHOP_ADMIN',
-          workshopId: 'w1',
-        );
-        expect((fake.last.body as Map)['role'], 'WORKSHOP_ADMIN');
-        expect(fake.last.headers?['Idempotency-Key'], isNotNull);
-
-        await api.createTechnician(
-          email: 't@test',
-          displayName: 'T',
-          initialPassword: 'pw',
-        );
-        expect((fake.last.body as Map)['initialPassword'], 'pw');
-
-        await api.resetPlatformPassword('u9', 'NewPw#2026!');
-        expect(fake.last.path, contains('u9'));
-        expect((fake.last.body as Map)['newPassword'], 'NewPw#2026!');
-
-        await api.resetTechnicianPassword('u9', 'NewPw#2026!');
-        await api.disableUser('u9', 'misconduct');
-        expect((fake.last.body as Map)['reason'], 'misconduct');
-        await api.reactivateUser('u9', 'back');
-        await api.transferUser('u9', 'w2', 'move');
-        expect((fake.last.body as Map)['workshopId'], 'w2');
-      },
-    );
-
-    test('audit events and staff lists parse', () async {
-      fake.response = [
-        {'id': 'a1', 'action': 'CREATED', 'occurredAt': '2026-01-01'},
-      ];
-      final events = await api.auditEvents();
-      expect(events.single.action, 'CREATED');
-
+    test('staff list parses', () async {
       fake.response = [
         {
           'userId': 'u2',

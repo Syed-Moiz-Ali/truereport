@@ -7,48 +7,8 @@ import 'package:workshop_admin_app/src/models.dart';
 /// and the small computed getters (retryable, isLive, displayName,
 /// preferredLanguage).
 void main() {
-  group('hierarchy models', () {
-    test('full payload parses nested accounts', () {
-      final response = HierarchyResponse.fromJson({
-        'workshops': [
-          {
-            'id': 'w1',
-            'name': 'Workshop A',
-            'branchName': 'Main',
-            'status': 'ACTIVE',
-            'memberCount': 3,
-            'admins': [
-              {
-                'userId': 'u1',
-                'displayName': 'Admin',
-                'email': 'a@test',
-                'emailMasked': 'a***@test',
-                'role': 'WORKSHOP_ADMIN',
-                'status': 'ACTIVE',
-                'workshopId': 'w1',
-                'primary': true,
-                'invitationExpiresAt': null,
-              },
-            ],
-            'technicians': [],
-            'pendingInvitations': [],
-          },
-        ],
-        'totalWorkshops': 1,
-        'totalAccounts': 1,
-      });
-      expect(response.totalWorkshops, 1);
-      expect(response.workshops.single.allAccounts.single.displayName, 'Admin');
-    });
-
-    test('minimal payloads default lists and scalars', () {
-      final response = HierarchyResponse.fromJson({});
-      expect(response.workshops, isEmpty);
-      expect(response.totalAccounts, 0);
-      final workshop = HierarchyWorkshop.fromJson({'id': 'w', 'name': 'W'});
-      expect(workshop.status, 'ACTIVE');
-      expect(workshop.memberCount, 0);
-      expect(workshop.branchName, isNull);
+  group('account models', () {
+    test('minimal payload defaults scalars', () {
       final account = PlatformAccount.fromJson({'userId': 'u'});
       expect(account.displayName, '');
       expect(account.emailMasked, '');
@@ -99,7 +59,7 @@ void main() {
       expect(DropdownValue.fromJson({'id': 'v', 'code': 'X'}).labelAr, '');
     });
 
-    test('guide image and audit event nullables', () {
+    test('guide image nullables', () {
       final image = GuideImage.fromJson({
         'id': 'g1',
         'mime': 'image/png',
@@ -110,12 +70,6 @@ void main() {
       expect(image.bytes, 123);
       expect(image.licenceNote, isNull);
       expect(image.altEn, '');
-
-      final event = AuditEvent.fromJson({'id': 'a1', 'action': 'CREATED'});
-      expect(event.actorRole, isNull);
-      expect(event.entityType, isNull);
-      expect(event.occurredAt, '');
-      expect(event.metadataJson, isNull);
 
       final staff = StaffMember.fromJson({'userId': 'u1'});
       expect(staff.role, '');

@@ -99,14 +99,14 @@ class PtShell extends ConsumerWidget {
     }
   }
 
-  String _sectionLabel(UiStrings strings) {
+  String _sectionLabel(UiStrings strings, List<PlatformNavEntry> entries) {
     if (currentRoute == '/audit-log') {
       return strings(PlatformAdminKeys.pageAuditTitle);
     }
     if (currentRoute.startsWith('/profile')) {
       return strings(PlatformAdminKeys.pageProfileTitle);
     }
-    for (final entry in PlatformNavData.primaryItems) {
+    for (final entry in entries) {
       if (entry.isActive(currentRoute)) {
         return strings(entry.labelKey);
       }
@@ -119,6 +119,9 @@ class PtShell extends ConsumerWidget {
     final width = MediaQuery.sizeOf(context).width;
     final useRail = width >= PtBreakpoints.tablet;
     final strings = ref.watch(uiStringsProvider);
+    final navItems = PlatformNavData.visibleItems(
+      ref.watch(platformSubRoleProvider),
+    );
 
     if (useRail) {
       final railWidth = width >= PtBreakpoints.wide ? 264.0 : 240.0;
@@ -150,7 +153,7 @@ class PtShell extends ConsumerWidget {
                         FocusTraversalOrder(
                           order: const NumericFocusOrder(2),
                           child: _DesktopTopStrip(
-                            sectionLabel: _sectionLabel(strings),
+                            sectionLabel: _sectionLabel(strings, navItems),
                             contextBar: contextBar,
                             onNavigate: (r) => _navigate(context, r),
                             onSignOut: () => _confirmSignOut(context, ref),
@@ -197,7 +200,7 @@ class PtShell extends ConsumerWidget {
                     FocusTraversalOrder(
                       order: const NumericFocusOrder(1),
                       child: _CompactTopStrip(
-                        sectionLabel: _sectionLabel(strings),
+                        sectionLabel: _sectionLabel(strings, navItems),
                         onNavigate: (r) => _navigate(context, r),
                         onSignOut: () => _confirmSignOut(context, ref),
                       ),
@@ -278,7 +281,10 @@ class _ControlRail extends ConsumerWidget {
     final name = session?.user.displayName.trim() ?? '';
     final email = session?.user.email.trim() ?? '';
     final initials = platformInitials(name);
-    final roleLabel = strings(CommonKeys.rolePlatformAdmin);
+    final roleLabel = platformRoleLabel(strings, session, compact: true);
+    final navItems = PlatformNavData.visibleItems(
+      ref.watch(platformSubRoleProvider),
+    );
 
     return Container(
       decoration: const BoxDecoration(
@@ -312,7 +318,7 @@ class _ControlRail extends ConsumerWidget {
               label: strings(PlatformAdminKeys.headerTitle),
               child: ListView(
                 children: [
-                  for (final entry in PlatformNavData.primaryItems) ...[
+                  for (final entry in navItems) ...[
                     _RailItem(
                       entry: entry,
                       label: strings(entry.labelKey),
@@ -844,7 +850,9 @@ class _FrostedDock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = ref.watch(uiStringsProvider);
     final type = context.ptType;
-    const items = PlatformNavData.primaryItems;
+    final items = PlatformNavData.visibleItems(
+      ref.watch(platformSubRoleProvider),
+    );
 
     return Semantics(
       container: true,

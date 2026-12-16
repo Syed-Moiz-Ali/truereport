@@ -17,6 +17,7 @@ import 'atlas/staff_error_messages.dart';
 import 'workshop_activity.dart';
 import 'workshop_record_sheets.dart';
 import 'workshop_status.dart';
+import 'workshop_transfer_sheet.dart';
 
 /// Workshop record (`/workshops/:id?tab=overview|staff|activity`) built from
 /// Control Room primitives inside [PtShell].
@@ -106,7 +107,9 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(strings(PlatformAdminKeys.workshopRecordCopied))),
+        SnackBar(
+          content: Text(strings(PlatformAdminKeys.workshopRecordCopied)),
+        ),
       );
   }
 
@@ -166,7 +169,10 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
     }
   }
 
-  Future<void> _openAddAdmin(UiStrings strings, HierarchyWorkshop workshop) async {
+  Future<void> _openAddAdmin(
+    UiStrings strings,
+    HierarchyWorkshop workshop,
+  ) async {
     final added = await showWorkshopAddAdminSheet(
       context: context,
       strings: strings,
@@ -196,6 +202,18 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
             content: Text(strings(PlatformAdminKeys.resetPasswordSuccess)),
           ),
         );
+    }
+  }
+
+  Future<void> _openTransfer(UiStrings strings, PlatformAccount account) async {
+    final moved = await showWorkshopTransferSheet(
+      context: context,
+      strings: strings,
+      account: account,
+    );
+    if (moved == true && mounted) {
+      ref.invalidate(hierarchyStateProvider);
+      _refresh();
     }
   }
 
@@ -243,6 +261,12 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
+    final subRole = ref.watch(platformSubRoleProvider);
+    // M2-04 (§J): OWNER writes everything; BILLING may only suspend or
+    // reactivate; SUPPORT_RO and unknown roles are read-only. The server is
+    // the real gate; this only keeps impossible actions off the screen.
+    final canWrite = subRole?.canWritePlatform ?? false;
+    final canSuspend = subRole?.canSuspendOrganisation ?? false;
     final statusCatalog =
         ref.watch(statusesProvider('workshop')).value ??
         const <ReferenceRecord>[];
@@ -305,7 +329,7 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
         return PtShell(
           currentRoute: '/workshops',
           onNavigate: _navigate,
-          floatingAction: !isDesktop && _tab == 'staff'
+          floatingAction: !isDesktop && _tab == 'staff' && canWrite
               ? PtFloatingAction(
                   key: const Key('workshop-add-admin-btn'),
                   label: strings(PlatformAdminKeys.workshopAddAdministrator),
@@ -325,6 +349,8 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
                   workshop: workshop,
                   statusCatalog: statusCatalog,
                   statusBusy: _statusBusy,
+                  canWrite: canWrite,
+                  canSuspend: canSuspend,
                   onBack: () => _navigate('/workshops'),
                   onEdit: () => _navigate('/workshops/${workshop.id}/edit'),
                   onToggleStatus: () =>
@@ -367,9 +393,11 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
                     strings: strings,
                     workshop: workshop,
                     busyUserId: _busyUserId,
+                    canWrite: canWrite,
                     onAddAdmin: () => _openAddAdmin(strings, workshop),
                     onResetPassword: (a) => _openResetPassword(strings, a),
                     onToggleStatus: (a) => _toggleStaffStatus(strings, a),
+                    onTransfer: (a) => _openTransfer(strings, a),
                   ),
                   'activity' => _ActivityTab(
                     strings: strings,
@@ -396,6 +424,8 @@ class _RecordHeader extends ConsumerWidget {
     required this.workshop,
     required this.statusCatalog,
     required this.statusBusy,
+    required this.canWrite,
+    required this.canSuspend,
     required this.onBack,
     required this.onEdit,
     required this.onToggleStatus,
@@ -406,6 +436,8 @@ class _RecordHeader extends ConsumerWidget {
   final HierarchyWorkshop workshop;
   final List<ReferenceRecord> statusCatalog;
   final bool statusBusy;
+  final bool canWrite;
+  final bool canSuspend;
   final VoidCallback onBack;
   final VoidCallback onEdit;
   final VoidCallback onToggleStatus;
@@ -492,35 +524,35 @@ class _RecordHeader extends ConsumerWidget {
       runSpacing: 10,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        PtButton(
-          key: const Key('workshop-record-edit'),
-          label: strings(PlatformAdminKeys.pageWorkshopsEdit),
-          icon: Icons.edit_outlined,
-          variant: PtButtonVariant.tonal,
-          onPressed: onEdit,
-        ),
-        PtButton(
-          key: const Key('workshop-record-toggle-status'),
-          label: strings(
-            isActive
-                ? PlatformAdminKeys.buttonWorkshopDeactivate
-                : PlatformAdminKeys.buttonWorkshopReactivate,
+        if (canWrite)
+          PtButton(
+            key: const Key('workshop-record-edit'),
+            label: strings(PlatformAdminKeys.pageWorkshopsEdit),
+            icon: Icons.edit_outlined,
+            variant: PtButtonVariant.tonal,
+            onPressed: onEdit,
           ),
-          variant: isActive ? PtButtonVariant.danger : PtButtonVariant.primary,
-          busy: statusBusy,
-          onPressed: statusBusy ? null : onToggleStatus,
-        ),
+        if (canSuspend)
+          PtButton(
+            key: const Key('workshop-record-toggle-status'),
+            label: strings(
+              isActive
+                  ? PlatformAdminKeys.buttonWorkshopDeactivate
+                  : PlatformAdminKeys.buttonWorkshopReactivate,
+            ),
+            variant: isActive
+                ? PtButtonVariant.danger
+                : PtButtonVariant.primary,
+            busy: statusBusy,
+            onPressed: statusBusy ? null : onToggleStatus,
+          ),
       ],
     );
 
     if (!isDesktop) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          identityBlock,
-          const SizedBox(height: 12),
-          actions,
-        ],
+        children: [identityBlock, const SizedBox(height: 12), actions],
       );
     }
 
@@ -725,11 +757,7 @@ class _CountMetric extends StatelessWidget {
 }
 
 class _FactLine extends StatelessWidget {
-  const _FactLine({
-    required this.label,
-    required this.value,
-    this.ltr = false,
-  });
+  const _FactLine({required this.label, required this.value, this.ltr = false});
 
   final String label;
   final String value;
@@ -801,15 +829,17 @@ class _OverviewPeopleCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < accounts.length; i++) ...[
-                  if (i > 0)
-                    const Divider(height: 20, color: PtPalette.border),
+                  if (i > 0) const Divider(height: 20, color: PtPalette.border),
                   Row(
                     children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(accounts[i].displayName, style: type.cardTitle),
+                            Text(
+                              accounts[i].displayName,
+                              style: type.cardTitle,
+                            ),
                             const SizedBox(height: 2),
                             Directionality(
                               textDirection: TextDirection.ltr,
@@ -841,17 +871,21 @@ class _StaffTab extends ConsumerWidget {
     required this.strings,
     required this.workshop,
     required this.busyUserId,
+    required this.canWrite,
     required this.onAddAdmin,
     required this.onResetPassword,
     required this.onToggleStatus,
+    required this.onTransfer,
   });
 
   final UiStrings strings;
   final HierarchyWorkshop workshop;
   final String? busyUserId;
+  final bool canWrite;
   final VoidCallback onAddAdmin;
   final ValueChanged<PlatformAccount> onResetPassword;
   final ValueChanged<PlatformAccount> onToggleStatus;
+  final ValueChanged<PlatformAccount> onTransfer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -860,7 +894,7 @@ class _StaffTab extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (isDesktop) ...[
+        if (isDesktop && canWrite) ...[
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: PtButton(
@@ -883,8 +917,9 @@ class _StaffTab extends ConsumerWidget {
           emptyTitle: strings(PlatformAdminKeys.emptyWorkshopAdminsTitle),
           emptyBody: strings(PlatformAdminKeys.emptyWorkshopAdminsBody),
           busyUserId: busyUserId,
-          onResetPassword: onResetPassword,
-          onToggleStatus: onToggleStatus,
+          onResetPassword: canWrite ? onResetPassword : null,
+          onToggleStatus: canWrite ? onToggleStatus : null,
+          onTransfer: canWrite ? onTransfer : null,
         ),
         const SizedBox(height: 16),
         _StaffGroupCard(
@@ -895,8 +930,9 @@ class _StaffTab extends ConsumerWidget {
           emptyTitle: strings(PlatformAdminKeys.emptyWorkshopTechniciansTitle),
           emptyBody: strings(PlatformAdminKeys.emptyWorkshopTechniciansBody),
           busyUserId: busyUserId,
-          onResetPassword: onResetPassword,
-          onToggleStatus: onToggleStatus,
+          onResetPassword: canWrite ? onResetPassword : null,
+          onToggleStatus: canWrite ? onToggleStatus : null,
+          onTransfer: canWrite ? onTransfer : null,
         ),
         const SizedBox(height: 16),
         _StaffGroupCard(
@@ -911,7 +947,7 @@ class _StaffTab extends ConsumerWidget {
             PlatformAdminKeys.emptyWorkshopPendingInvitationsBody,
           ),
           busyUserId: busyUserId,
-          onToggleStatus: onToggleStatus,
+          onToggleStatus: canWrite ? onToggleStatus : null,
         ),
       ],
     );
@@ -928,6 +964,7 @@ class _StaffGroupCard extends ConsumerWidget {
     required this.busyUserId,
     required this.onToggleStatus,
     this.onResetPassword,
+    this.onTransfer,
     super.key,
   });
 
@@ -937,8 +974,9 @@ class _StaffGroupCard extends ConsumerWidget {
   final String emptyTitle;
   final String emptyBody;
   final String? busyUserId;
-  final ValueChanged<PlatformAccount> onToggleStatus;
+  final ValueChanged<PlatformAccount>? onToggleStatus;
   final ValueChanged<PlatformAccount>? onResetPassword;
+  final ValueChanged<PlatformAccount>? onTransfer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -965,8 +1003,7 @@ class _StaffGroupCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < accounts.length; i++) ...[
-                  if (i > 0)
-                    const Divider(height: 24, color: PtPalette.border),
+                  if (i > 0) const Divider(height: 24, color: PtPalette.border),
                   _StaffMemberRow(
                     strings: strings,
                     account: accounts[i],
@@ -975,7 +1012,13 @@ class _StaffGroupCard extends ConsumerWidget {
                     onResetPassword: onResetPassword == null
                         ? null
                         : () => onResetPassword!(accounts[i]),
-                    onToggleStatus: () => onToggleStatus(accounts[i]),
+                    onToggleStatus: onToggleStatus == null
+                        ? null
+                        : () => onToggleStatus!(accounts[i]),
+                    onTransfer:
+                        onTransfer == null || accounts[i].workshopId == null
+                        ? null
+                        : () => onTransfer!(accounts[i]),
                   ),
                 ],
               ],
@@ -992,6 +1035,7 @@ class _StaffMemberRow extends ConsumerWidget {
     required this.busy,
     required this.onToggleStatus,
     this.onResetPassword,
+    this.onTransfer,
   });
 
   final UiStrings strings;
@@ -999,7 +1043,8 @@ class _StaffMemberRow extends ConsumerWidget {
   final List<ReferenceRecord> statusCatalog;
   final bool busy;
   final VoidCallback? onResetPassword;
-  final VoidCallback onToggleStatus;
+  final VoidCallback? onToggleStatus;
+  final VoidCallback? onTransfer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1071,15 +1116,23 @@ class _StaffMemberRow extends ConsumerWidget {
             variant: PtButtonVariant.ghost,
             onPressed: busy ? null : onResetPassword,
           ),
-        PtButton(
-          key: Key('staff-toggle-${account.userId}'),
-          label: strings(
-            isActive ? CommonKeys.buttonDisable : CommonKeys.buttonReactivate,
+        if (onTransfer != null)
+          PtButton(
+            key: Key('staff-transfer-${account.userId}'),
+            label: 'Transfer',
+            variant: PtButtonVariant.ghost,
+            onPressed: busy ? null : onTransfer,
           ),
-          variant: isActive ? PtButtonVariant.danger : PtButtonVariant.tonal,
-          busy: busy,
-          onPressed: busy ? null : onToggleStatus,
-        ),
+        if (onToggleStatus != null)
+          PtButton(
+            key: Key('staff-toggle-${account.userId}'),
+            label: strings(
+              isActive ? CommonKeys.buttonDisable : CommonKeys.buttonReactivate,
+            ),
+            variant: isActive ? PtButtonVariant.danger : PtButtonVariant.tonal,
+            busy: busy,
+            onPressed: busy ? null : onToggleStatus,
+          ),
       ],
     );
 
@@ -1173,7 +1226,11 @@ class _ActivityTab extends ConsumerWidget {
             children: [
               for (var i = 0; i < filtered.length; i++) ...[
                 if (i > 0)
-                  const Divider(height: 1, thickness: 1, color: PtPalette.border),
+                  const Divider(
+                    height: 1,
+                    thickness: 1,
+                    color: PtPalette.border,
+                  ),
                 Padding(
                   padding: const EdgeInsetsDirectional.symmetric(
                     horizontal: 20,

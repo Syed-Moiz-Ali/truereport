@@ -69,7 +69,9 @@ class TestPlatformAuthController extends AuthController {
 }
 
 const Session fixturePlatformSession = Session(
-  accessToken: 'test-token',
+  // Unsigned JWT-shaped token with role PLATFORM_OWNER: the client only
+  // reads claims for labels/gating (M2-04), the server verifies signatures.
+  accessToken: 'eyJhbGciOiJub25lIn0.eyJyb2xlIjoiUExBVEZPUk1fT1dORVIifQ.sig',
   refreshToken: 'test-refresh',
   user: User(
     id: 'platform-admin-1',
@@ -79,6 +81,17 @@ const Session fixturePlatformSession = Session(
     totpEnabled: false,
   ),
   memberships: <Membership>[],
+);
+
+/// Same platform operator with a different sub-role claim (M2-04 gating).
+Session platformSessionWithSubRole(String roleClaim) => Session(
+  accessToken:
+      'eyJhbGciOiJub25lIn0.'
+      '${base64Url.encode(utf8.encode(jsonEncode({'role': roleClaim}))).replaceAll('=', '')}'
+      '.sig',
+  refreshToken: 'test-refresh',
+  user: fixturePlatformSession.user,
+  memberships: const <Membership>[],
 );
 
 final UiMessageManifest fixtureUiManifest = UiMessageManifest.fromJson(
