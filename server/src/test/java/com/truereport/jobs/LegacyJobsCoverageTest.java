@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.security.PiiCipher;
 import com.truereport.support.TestCredentials;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -58,6 +60,8 @@ class LegacyJobsCoverageTest {
     private ObjectMapper objectMapper;
     @Autowired
     private PiiCipher pii;
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     @LocalServerPort
     private int port;
@@ -179,6 +183,35 @@ class LegacyJobsCoverageTest {
 
     private JsonNode counts(String wsA) {
         return json("GET", BASE + "/counts", wsA, null);
+    }
+
+    private double legacyCounter(String path, String outcome) {
+        var counter = meterRegistry.find("legacy.endpoint")
+                .tags("path", path, "outcome", outcome).counter();
+        return counter == null ? 0 : counter.count();
+    }
+
+    @Test
+    void legacyCallsAreMeteredWithNormalizedPathIncluding404s() {
+        String wsA = tokenOf("admin.a@truereport.test");
+        String countsPath = "/workshop/legacy/jobs/counts";
+        String assignmentsPath = "/workshop/legacy/jobs/{id}/assignments";
+        double countsBefore = legacyCounter(countsPath, "served");
+        double assignmentsBefore = legacyCounter(assignmentsPath, "served");
+
+        counts(wsA);
+        String missing = UUID.randomUUID().toString();
+        expectFail("NOT_FOUND", 404,
+                () -> raw("GET", BASE + "/" + missing + "/assignments", wsA, null));
+        // Refused before the controller, still traffic: the filter runs ahead of security.
+        expectFail("UNAUTHENTICATED", 401, () -> raw("GET", BASE + "/counts", null, null));
+
+        assertEquals(countsBefore + 2, legacyCounter(countsPath, "served"), 0.0);
+        assertEquals(assignmentsBefore + 1, legacyCounter(assignmentsPath, "served"), 0.0);
+        assertNull(meterRegistry.find("legacy.endpoint")
+                        .tag("path", "/workshop/legacy/jobs/" + missing + "/assignments")
+                        .counter(),
+                "raw ids must never become tag values");
     }
 
     @Test
