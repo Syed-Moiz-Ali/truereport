@@ -10,6 +10,11 @@ import jakarta.persistence.Table;
 
 import java.util.UUID;
 
+/**
+ * Frozen legacy taxonomy row (table {@code master_reasons}). Read-only since
+ * the M2-03 cutover: {@link PlatformReason} is the live model; this mapping is
+ * kept only until the M6 table retirement.
+ */
 @Entity
 @Table(name = "master_reasons")
 public class MasterReason extends BaseEntity {

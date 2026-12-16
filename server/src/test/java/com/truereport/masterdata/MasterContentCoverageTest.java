@@ -330,7 +330,15 @@ class MasterContentCoverageTest {
 
         JsonNode reason = json("POST", "/api/v1/platform/master/reasons", plat,
                 Map.of("code", code, "labelEn", "Fixture reason", "labelAr", "سبب", "sortOrder", 990));
-        reasonIds.add(reason.get("id").asText());
+        String reasonId = reason.get("id").asText();
+        reasonIds.add(reasonId);
+        // M2-03 cutover: writes land in the platform table, never the frozen legacy one.
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_reasons WHERE id = UNHEX(REPLACE(?, '-', ''))",
+                Integer.class, reasonId));
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM master_reasons WHERE id = UNHEX(REPLACE(?, '-', ''))",
+                Integer.class, reasonId));
         expectFail("REASON_EXISTS", 409, () -> raw("POST", "/api/v1/platform/master/reasons",
                 plat, Map.of("code", code, "labelEn", "Again", "labelAr", "سبب")));
         assertTrue(json("GET", "/api/v1/platform/master/reasons", plat, null)
@@ -342,6 +350,10 @@ class MasterContentCoverageTest {
         equipmentIds.add(equipment.get("id").asText());
         assertTrue(json("GET", "/api/v1/platform/master/equipment", plat, null)
                 .toString().contains(eqCode));
+        // Backfilled legacy rows stay readable through the clean tables.
+        assertTrue(json("GET", "/api/v1/platform/master/equipment", plat, null)
+                .toString().contains("OPTICAL_REFRACTOMETER_DIPSTICK"),
+                "legacy seeded equipment is readable via the V167 backfill");
 
         String ddCode = "FX4DD" + RUN;
         JsonNode dropdown = json("POST", "/api/v1/platform/master/dropdowns", plat,
@@ -523,18 +535,18 @@ class MasterContentCoverageTest {
                 for (String rid : reasonIds) {
                     jdbc.update("DELETE FROM content_translation WHERE entity_id = ?", rid);
                     jdbc.update("DELETE FROM localized_content WHERE entity_id = UNHEX(REPLACE(?, '-', ''))", rid);
-                    jdbc.update("DELETE FROM master_reasons WHERE id = UNHEX(REPLACE(?, '-', ''))", rid);
+                    jdbc.update("DELETE FROM platform_reasons WHERE id = UNHEX(REPLACE(?, '-', ''))", rid);
                 }
                 for (String eid : equipmentIds) {
                     jdbc.update("DELETE FROM content_translation WHERE entity_id = ?", eid);
                     jdbc.update("DELETE FROM localized_content WHERE entity_id = UNHEX(REPLACE(?, '-', ''))", eid);
-                    jdbc.update("DELETE FROM equipment WHERE id = UNHEX(REPLACE(?, '-', ''))", eid);
+                    jdbc.update("DELETE FROM platform_equipment WHERE id = UNHEX(REPLACE(?, '-', ''))", eid);
                 }
                 for (String did : dropdownIds) {
                     jdbc.update("DELETE FROM content_translation WHERE entity_id = ?", did);
                     jdbc.update("DELETE FROM localized_content WHERE entity_id = UNHEX(REPLACE(?, '-', ''))", did);
-                    jdbc.update("DELETE FROM master_dropdown_values WHERE dropdown_id = UNHEX(REPLACE(?, '-', ''))", did);
-                    jdbc.update("DELETE FROM master_dropdowns WHERE id = UNHEX(REPLACE(?, '-', ''))", did);
+                    jdbc.update("DELETE FROM platform_dropdown_values WHERE dropdown_id = UNHEX(REPLACE(?, '-', ''))", did);
+                    jdbc.update("DELETE FROM platform_dropdowns WHERE id = UNHEX(REPLACE(?, '-', ''))", did);
                 }
                 for (String gid : guideImageIds) {
                     jdbc.update("DELETE FROM platform_guide_images WHERE id = ?", gid);

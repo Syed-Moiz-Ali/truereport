@@ -10,10 +10,12 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Legacy catalog labels ({@code master_reasons}, {@code equipment},
- * {@code master_dropdowns}, {@code master_dropdown_values}) keep their English
- * text in {@code localized_content}. This adapter exposes that source to the
- * generic translation engine without a module cycle.
+ * Catalog labels for {@code REASON}, {@code EQUIPMENT}, {@code DROPDOWN} and
+ * {@code DROPDOWN_VALUE} keep their English text in the legacy
+ * {@code localized_content} table (until M4). Entity existence is read from the
+ * clean {@code platform_*} taxonomy tables since the M2-03 cutover. This
+ * adapter exposes that source to the generic translation engine without a
+ * module cycle.
  */
 @Component
 public class LegacyMasterContentSource implements LegacyContentSource {
@@ -22,16 +24,16 @@ public class LegacyMasterContentSource implements LegacyContentSource {
             Set.of("REASON", "EQUIPMENT", "DROPDOWN", "DROPDOWN_VALUE");
 
     private final LocalizedContentRepository localized;
-    private final MasterReasonRepository reasons;
-    private final EquipmentRepository equipment;
-    private final MasterDropdownRepository dropdowns;
-    private final MasterDropdownValueRepository dropdownValues;
+    private final PlatformReasonRepository reasons;
+    private final PlatformEquipmentRepository equipment;
+    private final PlatformDropdownRepository dropdowns;
+    private final PlatformDropdownValueRepository dropdownValues;
 
     public LegacyMasterContentSource(LocalizedContentRepository localized,
-                                     MasterReasonRepository reasons,
-                                     EquipmentRepository equipment,
-                                     MasterDropdownRepository dropdowns,
-                                     MasterDropdownValueRepository dropdownValues) {
+                                     PlatformReasonRepository reasons,
+                                     PlatformEquipmentRepository equipment,
+                                     PlatformDropdownRepository dropdowns,
+                                     PlatformDropdownValueRepository dropdownValues) {
         this.localized = localized;
         this.reasons = reasons;
         this.equipment = equipment;

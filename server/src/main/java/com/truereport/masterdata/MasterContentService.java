@@ -68,10 +68,10 @@ public class MasterContentService {
 
     private final PlatformContentStore content;
     private final LocalizedContentRepository localized;
-    private final MasterReasonRepository reasons;
-    private final EquipmentRepository equipment;
-    private final MasterDropdownRepository dropdowns;
-    private final MasterDropdownValueRepository dropdownValues;
+    private final PlatformReasonRepository reasons;
+    private final PlatformEquipmentRepository equipment;
+    private final PlatformDropdownRepository dropdowns;
+    private final PlatformDropdownValueRepository dropdownValues;
     private final ObjectStorage objectStorage;
     private final ObjectMapper objectMapper;
     private final ItemConfigRepository itemConfig;
@@ -85,10 +85,10 @@ public class MasterContentService {
 
     public MasterContentService(PlatformContentStore content,
                                 LocalizedContentRepository localized,
-                                MasterReasonRepository reasons,
-                                EquipmentRepository equipment,
-                                MasterDropdownRepository dropdowns,
-                                MasterDropdownValueRepository dropdownValues,
+                                PlatformReasonRepository reasons,
+                                PlatformEquipmentRepository equipment,
+                                PlatformDropdownRepository dropdowns,
+                                PlatformDropdownValueRepository dropdownValues,
                                 ObjectStorage objectStorage,
                                 ObjectMapper objectMapper,
                                 ItemConfigRepository itemConfig,
@@ -443,7 +443,7 @@ public class MasterContentService {
         if (reasons.findByCode(request.code()).isPresent()) {
             throw ApiException.conflict("REASON_EXISTS", "Reason code already exists");
         }
-        MasterReason reason = reasons.save(new MasterReason(request.code().trim(),
+        PlatformReason reason = reasons.save(new PlatformReason(request.code().trim(),
                 request.sortOrder() == null ? 0 : request.sortOrder()));
         putText(REASON, reason.getId(), "en", "label", request.labelEn());
         authoring.publish("REASON", reason.getId().toString(),
@@ -467,7 +467,7 @@ public class MasterContentService {
             return List.of();
         }
         List<EquipmentDto> dtos = equipment.findAllById(ids).stream()
-                .sorted(Comparator.comparingInt(Equipment::getSortOrder))
+                .sorted(Comparator.comparingInt(PlatformEquipment::getSortOrder))
                 .map(this::equipmentDto)
                 .toList();
         return localizer.equipment(dtos, languageContext.activeLanguage());
@@ -476,7 +476,7 @@ public class MasterContentService {
     @Transactional
     public EquipmentDto createEquipment(CurrentUser actor, CatalogItemRequest request) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        Equipment item = equipment.save(new Equipment(request.code().trim(),
+        PlatformEquipment item = equipment.save(new PlatformEquipment(request.code().trim(),
                 request.sortOrder() == null ? 0 : request.sortOrder()));
         putText(EQUIPMENT, item.getId(), "en", "label", request.labelEn());
         authoring.publish("EQUIPMENT", item.getId().toString(),
@@ -510,7 +510,7 @@ public class MasterContentService {
     @Transactional
     public DropdownDto createDropdown(CurrentUser actor, CatalogItemRequest request) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        MasterDropdown dropdown = dropdowns.save(new MasterDropdown(request.code().trim(),
+        PlatformDropdown dropdown = dropdowns.save(new PlatformDropdown(request.code().trim(),
                 request.sortOrder() == null ? 0 : request.sortOrder()));
         putText(DROPDOWN, dropdown.getId(), "en", "label", request.labelEn());
         authoring.publish("DROPDOWN", dropdown.getId().toString(),
@@ -525,8 +525,8 @@ public class MasterContentService {
     public DropdownValueDto addDropdownValue(CurrentUser actor, UUID dropdownId,
                                              CatalogItemRequest request) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        MasterDropdown dropdown = dropdowns.findById(dropdownId).orElseThrow(ApiException::notFound);
-        MasterDropdownValue value = dropdownValues.save(new MasterDropdownValue(dropdown.getId(),
+        PlatformDropdown dropdown = dropdowns.findById(dropdownId).orElseThrow(ApiException::notFound);
+        PlatformDropdownValue value = dropdownValues.save(new PlatformDropdownValue(dropdown.getId(),
                 request.code().trim(), request.sortOrder() == null ? 0 : request.sortOrder()));
         putText(DROPDOWN_VALUE, value.getId(), "en", "label", request.labelEn());
         authoring.publish("DROPDOWN_VALUE", value.getId().toString(),
@@ -689,6 +689,8 @@ public class MasterContentService {
     }
 
     private void putText(String entityType, UUID entityId, String locale, String field, String value) {
+        // M2-03: taxonomy rows live in platform_* tables now, but their text is
+        // still written to the legacy localized_content store until M4.
         String safe = value == null ? "" : value;
         LocalizedContent existing = localized
                 .findByEntityTypeAndEntityIdAndLocaleAndFieldKey(entityType, entityId, locale, field)
@@ -707,7 +709,7 @@ public class MasterContentService {
                 .map(LocalizedContent::getTextValue).orElse("");
     }
 
-    private EquipmentDto equipmentDto(Equipment item) {
+    private EquipmentDto equipmentDto(PlatformEquipment item) {
         return new EquipmentDto(item.getId(), item.getCode(), item.getStatus(), item.getSortOrder(),
                 text(EQUIPMENT, item.getId(), "en", "label"),
                 "", null);

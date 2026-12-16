@@ -10,6 +10,11 @@ import jakarta.persistence.Table;
 
 import java.util.UUID;
 
+/**
+ * Frozen legacy taxonomy row (table {@code master_dropdown_values}). Read-only
+ * since the M2-03 cutover: {@link PlatformDropdownValue} is the live model;
+ * this mapping is kept only until the M6 table retirement.
+ */
 @Entity
 @Table(name = "master_dropdown_values")
 public class MasterDropdownValue extends BaseEntity {

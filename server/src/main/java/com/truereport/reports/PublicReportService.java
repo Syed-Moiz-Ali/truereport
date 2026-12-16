@@ -90,6 +90,20 @@ public class PublicReportService {
         if (token == null || token.isBlank() || token.length() > 200) {
             return Resolution.unavailable();
         }
+        // Clean-first: platform_public_links is the live model; the legacy
+        // tables are only consulted when no clean row exists for the token.
+        Optional<CleanPublicReportReader.Row> clean = cleanReports.findByToken(token);
+        if (clean.isPresent()) {
+            return resolveClean(clean.get(), token, language);
+        }
+        return resolveLegacy(token, language);
+    }
+
+    /**
+     * Legacy path: public_share_links -> report_versions -> reports. Reached
+     * only when the clean reader has no row for the token.
+     */
+    private Resolution resolveLegacy(String token, String language) {
         Optional<PublicShareLink> link = links.findByTokenHash(tokenService.hash(token));
         if (link.isPresent() && !link.get().getStatus().equals("ACTIVE")) {
             // FIX.3/A-FF-01 follow-up: a known but revoked/rotated legacy link
@@ -97,16 +111,16 @@ public class PublicReportService {
             return Resolution.gone();
         }
         if (link.isEmpty()) {
-            return resolveClean(token, language);
+            return Resolution.unavailable();
         }
         PublicShareLink active = link.get();
         ReportVersion version = versions.findById(active.getReportVersionId()).orElse(null);
         if (version == null) {
-            return resolveClean(token, language);
+            return Resolution.unavailable();
         }
         Report report = reports.findById(version.getReportId()).orElse(null);
         if (report == null) {
-            return resolveClean(token, language);
+            return Resolution.unavailable();
         }
         ReportGenerationJob generation = jobs.findByReportVersionId(version.getId()).orElse(null);
         if (generation == null || !generation.getStatus().equals("READY")) {
@@ -134,17 +148,13 @@ public class PublicReportService {
      * There is no separate generation job; an ACTIVE link with a stored version
      * is renderable immediately.
      */
-    private Resolution resolveClean(String token, String language) {
-        Optional<CleanPublicReportReader.Row> found = cleanReports.findByToken(token);
-        if (found.isEmpty()) {
-            return Resolution.unavailable();
-        }
-        CleanPublicReportReader.Row row = found.get();
+    private Resolution resolveClean(CleanPublicReportReader.Row row, String token,
+                                    String language) {
         if (!"ACTIVE".equals(row.status())) {
             // Known clean link, no longer live (revoked/rotated/expired or the
             // job stopped being published/approved) -> GONE (410); a merely
             // pending generation stays TEMPORARY (503). Unknown tokens never
-            // reach here (found.isEmpty above) and stay 404.
+            // reach here (the reader returns no row) and stay 404.
             return "PENDING".equals(row.status()) ? Resolution.temporary() : Resolution.gone();
         }
         try {
