@@ -155,6 +155,7 @@ class PasswordResetIntegrationTest {
                 for (String id : createdUserIds) {
                     jdbc.update("DELETE FROM password_reset_tokens WHERE user_id = UNHEX(REPLACE(UPPER(?), '-', ''))", id);
                     jdbc.update("DELETE FROM refresh_tokens WHERE user_id = UNHEX(REPLACE(UPPER(?), '-', ''))", id);
+                    jdbc.update("DELETE FROM platform_audit_events WHERE actor_user_id = ?", id);
                     jdbc.update("DELETE FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(UPPER(?), '-', ''))", id);
                     jdbc.update("DELETE FROM workshops WHERE HEX(id) = REPLACE(UPPER(?), '-', '')", workshopIdOf(id));
                 }
@@ -260,18 +261,18 @@ class PasswordResetIntegrationTest {
 
         // Audit trail exists for this user and carries no token/email values.
         Integer requested = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(UPPER(?), '-', '')) AND action = 'PASSWORD_RESET_REQUESTED'",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE actor_user_id = ? AND action_code = 'PASSWORD_RESET_REQUESTED'",
                 Integer.class, userId);
         Integer completed = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(UPPER(?), '-', '')) AND action = 'PASSWORD_RESET_COMPLETED'",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE actor_user_id = ? AND action_code = 'PASSWORD_RESET_COMPLETED'",
                 Integer.class, userId);
         Integer failed = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(UPPER(?), '-', '')) AND action = 'PASSWORD_RESET_FAILED'",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE actor_user_id = ? AND action_code = 'PASSWORD_RESET_FAILED'",
                 Integer.class, userId);
         assertTrue(requested >= 1 && completed >= 1 && failed >= 1,
                 "requested=" + requested + " completed=" + completed + " failed=" + failed);
         Integer leaking = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(UPPER(?), '-', '')) AND (COALESCE(metadata_json, '') LIKE ? OR COALESCE(reason_code, '') LIKE ?)",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE actor_user_id = ? AND (COALESCE(after_json, '') LIKE ? OR COALESCE(reason, '') LIKE ?)",
                 Integer.class, userId, "%" + token + "%", "%" + email + "%");
         assertEquals(0, leaking);
     }

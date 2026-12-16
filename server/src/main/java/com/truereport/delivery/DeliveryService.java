@@ -1,7 +1,5 @@
 package com.truereport.delivery;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.truereport.audit.AuditService;
 import com.truereport.delivery.api.DeliveryAttemptDto;
 import com.truereport.delivery.api.DeliveryDto;
 import com.truereport.delivery.api.DeliveryReadinessDto;
@@ -14,6 +12,7 @@ import com.truereport.jobs.PlatformJobTokenService;
 import com.truereport.localization.LanguageRepository;
 import com.truereport.localization.api.LanguageDtos.LanguageDto;
 import com.truereport.reports.PlatformReportPdfRenderer;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -52,8 +51,7 @@ public class DeliveryService {
     private final LanguageRepository languages;
     private final PlatformJobTokenService tokens;
     private final PlatformReportPdfRenderer pdfRenderer;
-    private final AuditService auditService;
-    private final ObjectMapper objectMapper;
+    private final FieldAuditService auditService;
     private final MeterRegistry meterRegistry;
     private final int maxAttempts;
     private final int retryBaseSeconds;
@@ -69,8 +67,7 @@ public class DeliveryService {
                            LanguageRepository languages,
                            PlatformJobTokenService tokens,
                            PlatformReportPdfRenderer pdfRenderer,
-                           AuditService auditService,
-                           ObjectMapper objectMapper,
+                           FieldAuditService auditService,
                            MeterRegistry meterRegistry,
                            @Value("${truereport.delivery.max-attempts:3}") int maxAttempts,
                            @Value("${truereport.delivery.retry-base-seconds:30}") int retryBaseSeconds,
@@ -88,7 +85,6 @@ public class DeliveryService {
         this.tokens = tokens;
         this.pdfRenderer = pdfRenderer;
         this.auditService = auditService;
-        this.objectMapper = objectMapper;
         this.meterRegistry = meterRegistry;
         this.maxAttempts = maxAttempts;
         this.retryBaseSeconds = retryBaseSeconds;
@@ -448,10 +444,14 @@ public class DeliveryService {
 
     private void audit(CurrentUser caller, DeliveryRequestEntity request, String action,
                        String reasonCode) {
-        auditService.record(request.getWorkshopId(), caller == null ? request.getRequestedBy()
-                        : caller.userId(), caller == null ? "WORKSHOP_ADMIN" : caller.role(),
-                action, "DELIVERY", request.getId(), reasonCode,
-                json(Map.of("channel", request.getChannel(), "status", request.getStatus())));
+        auditService.recordActor(
+                caller == null ? request.getRequestedBy() : caller.userId(),
+                caller == null ? "WORKSHOP_ADMIN" : caller.role(),
+                action, "DELIVERY", request.getId(),
+                Map.of("channel", request.getChannel(), "status", request.getStatus()),
+                reasonCode,
+                caller == null ? null : caller.organisationId(),
+                request.getWorkshopId());
     }
 
     private byte[] hash(String value) {
@@ -460,14 +460,6 @@ public class DeliveryService {
                     .digest(value.getBytes(StandardCharsets.UTF_8));
         } catch (Exception exception) {
             throw new IllegalStateException("SHA-256 is unavailable", exception);
-        }
-    }
-
-    private String json(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception exception) {
-            return "{}";
         }
     }
 }

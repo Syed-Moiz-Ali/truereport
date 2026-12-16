@@ -134,8 +134,8 @@ class PlatformAdminApprovalTest {
                 "SELECT platform_admin FROM users WHERE email_normalized = ?",
                 Integer.class, B_EMAIL));
         Integer auditRows = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE action = 'PLATFORM_ADMIN_CREATED' "
-                        + "AND HEX(entity_id) = REPLACE(UPPER(?), '-', '')",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code = 'PLATFORM_ADMIN_CREATED' "
+                        + "AND entity_id = ?",
                 Integer.class, createdAdminId);
         assertTrue(auditRows != null && auditRows >= 1, "PLATFORM_ADMIN_CREATED audit event must exist");
 
@@ -340,6 +340,8 @@ class PlatformAdminApprovalTest {
                 if (createdAdminId != null) {
                     String hex = createdAdminId.replace("-", "").toUpperCase();
                     jdbc.update("DELETE FROM account_idempotency_keys WHERE HEX(actor_user_id) = ?", hex);
+                    jdbc.update("DELETE FROM platform_audit_events WHERE actor_user_id = ? OR entity_id = ?",
+                            createdAdminId, createdAdminId);
                     jdbc.update("DELETE FROM audit_events WHERE HEX(actor_user_id) = ? OR HEX(entity_id) = ?",
                             hex, hex);
                     jdbc.update("DELETE FROM refresh_tokens WHERE HEX(user_id) = ?", hex);

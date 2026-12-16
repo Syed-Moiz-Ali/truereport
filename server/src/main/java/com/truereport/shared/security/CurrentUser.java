@@ -73,6 +73,37 @@ public record CurrentUser(UUID userId, String email, String role, UUID workshopI
         }
     }
 
+    /**
+     * M2-02 effective org role (ORG_OWNER | ORG_ADMIN | AREA_MANAGER) or
+     * null. The resolved {@code orgRole} wins; legacy-constructed users
+     * (5-arg constructor) carry only the role claim, so an org-role claim
+     * is honoured as fallback. Branch and PLATFORM_* claims never count.
+     */
+    public String effectiveOrgRole() {
+        if (orgRole != null) {
+            return orgRole;
+        }
+        if ("ORG_OWNER".equals(role) || "ORG_ADMIN".equals(role) || "AREA_MANAGER".equals(role)) {
+            return role;
+        }
+        return null;
+    }
+
+    public boolean hasOrgPermission(OrgPermission permission) {
+        return OrgPermission.forRole(effectiveOrgRole()).contains(permission);
+    }
+
+    /**
+     * M2-02 fine-grained org gate. Throws the existing forbidden shape on
+     * denial. Note this is an org-role check only: branch scoping for
+     * AREA_MANAGER stays with {@link #requireBranch} / M1-03 resolution.
+     */
+    public void requireOrgPermission(OrgPermission permission) {
+        if (!hasOrgPermission(permission)) {
+            throw ApiException.forbidden();
+        }
+    }
+
     public boolean isWorkshopAdmin() {
         return "WORKSHOP_ADMIN".equals(role);
     }

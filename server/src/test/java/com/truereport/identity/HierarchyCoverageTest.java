@@ -252,7 +252,7 @@ class HierarchyCoverageTest {
         assertEquals(1, dupes == null ? 0 : dupes, "replay must not duplicate the account");
 
         Integer audits = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE action = 'ACCOUNT_CREATED' AND entity_id = UNHEX(REPLACE(?, '-', ''))",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code = 'ACCOUNT_CREATED' AND entity_id = ?",
                 Integer.class, created.get("userId").asText());
         assertEquals(1, audits == null ? 0 : audits);
     }
@@ -422,6 +422,8 @@ class HierarchyCoverageTest {
                     jdbc.update("DELETE FROM account_idempotency_keys "
                             + "WHERE actor_user_id = UNHEX(REPLACE(?, '-', '')) "
                             + "OR user_id = UNHEX(REPLACE(?, '-', ''))", id, id);
+                    jdbc.update("DELETE FROM platform_audit_events "
+                            + "WHERE actor_user_id = ? OR entity_id = ?", id, id);
                     jdbc.update("DELETE FROM audit_events "
                             + "WHERE actor_user_id = UNHEX(REPLACE(?, '-', '')) "
                             + "OR entity_id = UNHEX(REPLACE(?, '-', ''))", id, id);

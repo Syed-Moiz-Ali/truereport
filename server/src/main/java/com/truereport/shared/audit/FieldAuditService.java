@@ -13,6 +13,10 @@ import org.springframework.stereotype.Service;
 
 /**
  * Append-only, field-level audit trail for the rebuilt platform configuration.
+ * M2-02: the single audit writer — every mutation audited through this
+ * service lands exactly one row in {@code platform_audit_events}; the
+ * legacy {@code audit_events} table is a frozen archive and receives no
+ * new writes.
  */
 @Service
 public class FieldAuditService {
@@ -32,16 +36,72 @@ public class FieldAuditService {
 
     public void record(CurrentUser actor, String action, String entityType, String entityId,
                        Object before, Object after, String reason, HttpServletRequest request) {
+        record(actor, action, entityType, entityId, before, after, reason, request,
+                actor == null ? null : actor.organisationId(),
+                actor == null ? null : actor.workshopId());
+    }
+
+    /**
+     * M2-02: single-writer audit record with explicit org/workshop scope
+     * (V166 columns). Explicit scope wins as-is; the 8-arg overload derives
+     * scope from the actor.
+     */
+    public void record(CurrentUser actor, String action, String entityType, String entityId,
+                       Object before, Object after, String reason, HttpServletRequest request,
+                       java.util.UUID organisationId, java.util.UUID workshopId) {
+        insert(
+                actor == null || actor.userId() == null ? null : actor.userId().toString(),
+                actor == null ? null : actor.role(),
+                action, entityType, entityId, before, after, reason, request,
+                organisationId, workshopId);
+    }
+
+    /**
+     * M2-02 migration entry point for former legacy-AuditService callers
+     * that have actor ids but no {@link CurrentUser} (auth flows, provider
+     * webhooks, filters). {@code after} serializes to {@code after_json},
+     * which the read paths surface as the DTO metadata — same shape the
+     * legacy metadata_json carried.
+     */
+    public void recordActor(java.util.UUID actorUserId, String actorRole, String action,
+                            String entityType, java.util.UUID entityId, Object after,
+                            String reason, java.util.UUID organisationId,
+                            java.util.UUID workshopId) {
+        insert(
+                actorUserId == null ? null : actorUserId.toString(),
+                actorRole,
+                action, entityType, entityId == null ? null : entityId.toString(), null, after,
+                reason, null, organisationId, workshopId);
+    }
+
+    /**
+     * M2-02: former {@code AuditService.recordAuth} semantics, preserved.
+     * Auth audit events must commit independently of the caller's
+     * transaction: failed-login/lockout paths audit and then throw, and
+     * without REQUIRES_NEW the audit row would roll back with the login
+     * transaction (FULLTEST F2 defect fix).
+     */
+    @org.springframework.transaction.annotation.Transactional(
+            propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    public void recordAuth(java.util.UUID userId, String action, String reasonCode) {
+        recordActor(userId, null, action, "USER", userId, null, reasonCode, null, null);
+    }
+
+    private void insert(String actorUserId, String actorRole, String action, String entityType,
+                        String entityId, Object before, Object after, String reason,
+                        HttpServletRequest request, java.util.UUID organisationId,
+                        java.util.UUID workshopId) {
         jdbc.update(
                 """
                 INSERT INTO platform_audit_events
                     (id, actor_user_id, actor_role, action_code, entity_type, entity_id, reason,
-                     before_json, after_json, trace_id, ip_address, occurred_at, pii_protected)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, TRUE)
+                     before_json, after_json, trace_id, ip_address, occurred_at, pii_protected,
+                     organisation_id, workshop_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, TRUE, ?, ?)
                 """,
                 UuidV7.generate().toString(),
-                actor == null || actor.userId() == null ? null : actor.userId().toString(),
-                actor == null ? null : actor.role(),
+                actorUserId,
+                actorRole,
                 action,
                 entityType,
                 entityId,
@@ -49,7 +109,9 @@ public class FieldAuditService {
                 "JOB".equals(entityType) ? protectJobPii(toJson(before)) : toJson(before),
                 "JOB".equals(entityType) ? protectJobPii(toJson(after)) : toJson(after),
                 MDC.get(RequestIdFilter.MDC_KEY),
-                request == null ? null : trim(request.getRemoteAddr(), 64));
+                request == null ? null : trim(request.getRemoteAddr(), 64),
+                organisationId == null ? null : organisationId.toString(),
+                workshopId == null ? null : workshopId.toString());
     }
 
     @org.springframework.context.event.EventListener(

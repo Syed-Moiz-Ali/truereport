@@ -1,6 +1,6 @@
 package com.truereport.shared.security;
 
-import com.truereport.audit.AuditService;
+import com.truereport.shared.audit.FieldAuditService;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -44,7 +44,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private final ClientIpResolver clientIpResolver;
     private final SecurityProblemWriter problemWriter;
     private final MeterRegistry meterRegistry;
-    private final AuditService auditService;
+    private final FieldAuditService auditService;
     private final Clock clock;
     private final Duration window;
     private final int loginMax;
@@ -57,7 +57,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     public AuthRateLimitFilter(ClientIpResolver clientIpResolver,
                                SecurityProblemWriter problemWriter,
                                MeterRegistry meterRegistry,
-                               AuditService auditService,
+                               FieldAuditService auditService,
                                Clock clock,
                                @Value("${truereport.auth.rate-limit.window:PT10M}") Duration window,
                                @Value("${truereport.auth.rate-limit.login-max-attempts:30}") int loginMax,
@@ -153,8 +153,10 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         }
         String ipHash = sha256Hex(ip);
         meterRegistry.counter("truereport.auth.rate_limited", "path", bucket).increment();
-        auditService.record(null, null, null, "AUTH_RATE_LIMITED", "AUTH", null,
-                "RATE_LIMITED", "{\"ipHash\":\"" + ipHash + "\"}");
+        // ipHash only in metadata; request passed nowhere, so no raw IP is
+        // written to ip_address either (M0-07 invariant preserved).
+        auditService.recordActor(null, null, "AUTH_RATE_LIMITED", "AUTH", null,
+                Map.of("ipHash", ipHash), "RATE_LIMITED", null, null);
         log.warn("Auth rate limit exceeded path={} ipHash={}", bucket, ipHash);
         problemWriter.commenceRateLimited(request, response, retryAfterSeconds);
     }

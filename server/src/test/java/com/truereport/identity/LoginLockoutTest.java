@@ -77,7 +77,7 @@ class LoginLockoutTest {
         purgeFixture();
         User user = new User(EMAIL, passwordEncoder.encode(PASSWORD), "Lock IT");
         user.setStatus(UserStatus.ACTIVE);
-        user.setPlatformAdmin(true);
+        user.setPlatformRole("OWNER");
         fixtureId = users.save(user).getId();
 
         for (int i = 1; i <= 4; i++) {

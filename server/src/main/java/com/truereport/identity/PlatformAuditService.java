@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -37,10 +36,9 @@ public class PlatformAuditService {
                                      String dateFrom, String dateTo, String search,
                                      String sort) {
         flushPendingAuditWrites();
-        List<AuditEventDto> merged = new ArrayList<>();
-        merged.addAll(platformEvents());
-        merged.addAll(legacyEvents());
-        List<AuditEventDto> filtered = merged.stream()
+        // M2-02: platform_audit_events only (unchanged response shape);
+        // the legacy audit_events archive is frozen and no longer read.
+        List<AuditEventDto> filtered = platformEvents().stream()
                 .filter(event -> matches(event, action, entityType, actor,
                         dateFrom, dateTo, search))
                 .sorted(comparator(sort))
@@ -92,10 +90,11 @@ public class PlatformAuditService {
     }
 
     /**
-     * AuditService writes legacy audit rows through JPA. Inside a transaction,
-     * flush preserves same-request read-your-writes. Outside a transaction there
-     * is no pending persistence context, and flushing would throw
-     * TransactionRequiredException.
+     * Same-request read-your-writes: inside a transaction, flush pending
+     * JPA state before the JDBC read. Outside a transaction there is no
+     * pending persistence context, and flushing would throw
+     * TransactionRequiredException. (Audit writes themselves now go
+     * through JdbcTemplate, so they are visible without the flush.)
      */
     private void flushPendingAuditWrites() {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
@@ -106,13 +105,13 @@ public class PlatformAuditService {
     private List<AuditEventDto> platformEvents() {
         return jdbc.query("""
                 SELECT id, actor_user_id, actor_role, action_code, entity_type,
-                       entity_id, occurred_at, reason, after_json
+                       entity_id, occurred_at, reason, after_json, workshop_id
                 FROM platform_audit_events
                 ORDER BY occurred_at DESC
                 LIMIT %d
                 """.formatted(MAX_FETCH), (rs, i) -> new AuditEventDto(
                 parseUuid(rs.getString("id")),
-                null,
+                parseUuid(rs.getString("workshop_id")),
                 parseUuid(rs.getString("actor_user_id")),
                 rs.getString("actor_role"),
                 rs.getString("action_code"),
@@ -121,27 +120,6 @@ public class PlatformAuditService {
                 time(rs.getObject("occurred_at", LocalDateTime.class)),
                 rs.getString("reason"),
                 rs.getString("after_json")));
-    }
-
-    private List<AuditEventDto> legacyEvents() {
-        return jdbc.query("""
-                SELECT id, workshop_id, actor_user_id, actor_role, action,
-                       entity_type, entity_id, occurred_at, reason_code,
-                       metadata_json
-                FROM audit_events
-                ORDER BY occurred_at DESC
-                LIMIT %d
-                """.formatted(MAX_FETCH), (rs, i) -> new AuditEventDto(
-                rs.getObject("id", UUID.class),
-                rs.getObject("workshop_id", UUID.class),
-                rs.getObject("actor_user_id", UUID.class),
-                rs.getString("actor_role"),
-                rs.getString("action"),
-                rs.getString("entity_type"),
-                rs.getObject("entity_id", UUID.class),
-                time(rs.getObject("occurred_at", LocalDateTime.class)),
-                rs.getString("reason_code"),
-                rs.getString("metadata_json")));
     }
 
     private boolean matches(AuditEventDto event, String action, String entityType,

@@ -1,10 +1,6 @@
 package com.truereport.identity;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.truereport.audit.AuditEvent;
-import com.truereport.audit.AuditEventRepository;
-import com.truereport.audit.AuditService;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
@@ -49,10 +45,8 @@ public class HierarchyService {
     private final UserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final AccountIdempotencyKeyRepository idempotencyKeys;
-    private final AuditEventRepository auditEvents;
-    private final AuditService auditService;
+    private final FieldAuditService auditService;
     private final PasswordEncoder passwordEncoder;
-    private final ObjectMapper objectMapper;
     private final JdbcTemplate jdbc;
     private final com.truereport.jobs.WorkshopJobAdminService workshopJobs;
 
@@ -62,10 +56,8 @@ public class HierarchyService {
             UserRepository users,
             RefreshTokenRepository refreshTokens,
             AccountIdempotencyKeyRepository idempotencyKeys,
-            AuditEventRepository auditEvents,
-            AuditService auditService,
+            FieldAuditService auditService,
             PasswordEncoder passwordEncoder,
-            ObjectMapper objectMapper,
             JdbcTemplate jdbc,
             com.truereport.jobs.WorkshopJobAdminService workshopJobs) {
         this.workshops = workshops;
@@ -73,10 +65,8 @@ public class HierarchyService {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.idempotencyKeys = idempotencyKeys;
-        this.auditEvents = auditEvents;
         this.auditService = auditService;
         this.passwordEncoder = passwordEncoder;
-        this.objectMapper = objectMapper;
         this.jdbc = jdbc;
         this.workshopJobs = workshopJobs;
     }
@@ -445,25 +435,21 @@ public class HierarchyService {
 
     @Transactional(readOnly = true)
     public List<AuditEventDto> auditEvents(int limit) {
+        // M2-02: platform_audit_events only (legacy audit_events frozen).
         int bounded = Math.max(1, Math.min(limit, 200));
-        List<AuditEventDto> merged = new ArrayList<>();
-        auditEvents.findTop100ByOrderByOccurredAtDesc().stream()
-                .limit(bounded)
-                .map(this::toAuditDto)
-                .forEach(merged::add);
-        merged.addAll(platformAuditEvents(bounded));
-        merged.sort((left, right) -> right.occurredAt().compareTo(left.occurredAt()));
-        return merged.stream().limit(bounded).toList();
+        List<AuditEventDto> events = new ArrayList<>(platformAuditEvents(bounded));
+        events.sort((left, right) -> right.occurredAt().compareTo(left.occurredAt()));
+        return events.stream().limit(bounded).toList();
     }
 
     private List<AuditEventDto> platformAuditEvents(int limit) {
         return jdbc.query("""
                 SELECT id, actor_user_id, actor_role, action_code, entity_type, entity_id,
-                       occurred_at, reason, after_json
+                       occurred_at, reason, after_json, workshop_id
                 FROM platform_audit_events ORDER BY occurred_at DESC
                 """, (rs, i) -> new AuditEventDto(
                 UUID.fromString(rs.getString("id")),
-                null,
+                parseUuidOrNull(rs.getString("workshop_id")),
                 parseUuidOrNull(rs.getString("actor_user_id")),
                 rs.getString("actor_role"),
                 rs.getString("action_code"),
@@ -526,24 +512,10 @@ public class HierarchyService {
         return account(user, primary);
     }
 
-    private AuditEventDto toAuditDto(AuditEvent event) {
-        return new AuditEventDto(event.getId(), event.getWorkshopId(), event.getActorUserId(),
-                event.getActorRole(), event.getAction(), event.getEntityType(), event.getEntityId(),
-                event.getOccurredAt().toString(), event.getReasonCode(), event.getMetadataJson());
-    }
-
     private void audit(CurrentUser actor, UUID workshopId, UUID entityId, String action,
                        String reason, Map<String, String> metadata) {
-        auditService.record(workshopId, actor.userId(), actor.role(), action, "USER", entityId, reason,
-                json(metadata));
-    }
-
-    private String json(Map<String, String> metadata) {
-        try {
-            return objectMapper.writeValueAsString(metadata);
-        } catch (JsonProcessingException e) {
-            return "{}";
-        }
+        auditService.record(actor, action, "USER", entityId.toString(), null, metadata,
+                reason, null, actor.organisationId(), workshopId);
     }
 
     private Workshop requireWorkshop(UUID workshopId) {

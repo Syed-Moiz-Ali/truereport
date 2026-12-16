@@ -1,7 +1,7 @@
 package com.truereport.shared.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.truereport.audit.AuditService;
+import com.truereport.shared.audit.FieldAuditService;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.FilterChain;
@@ -39,7 +39,7 @@ class AuthRateLimitFilterTest {
     private final AtomicReference<Instant> now = new AtomicReference<>(START);
     private final List<HttpServletRequest> passed = new ArrayList<>();
     private MeterRegistry meterRegistry;
-    private AuditService auditService;
+    private FieldAuditService auditService;
     private AuthRateLimitFilter filter;
 
     private final Clock clock = new Clock() {
@@ -62,7 +62,7 @@ class AuthRateLimitFilterTest {
     @BeforeEach
     void setup() {
         meterRegistry = new SimpleMeterRegistry();
-        auditService = Mockito.mock(AuditService.class);
+        auditService = Mockito.mock(FieldAuditService.class);
         passed.clear();
         filter = new AuthRateLimitFilter(
                 new ClientIpResolver(0),
@@ -169,10 +169,11 @@ class AuthRateLimitFilterTest {
         assertEquals(1.0, meterRegistry.get("truereport.auth.rate_limited")
                 .tag("path", "login").counter().count());
         var invocation = Mockito.mockingDetails(auditService).getInvocations().stream()
-                .filter(call -> call.getMethod().getName().equals("record"))
+                .filter(call -> call.getMethod().getName().equals("recordActor"))
                 .findFirst().orElseThrow();
-        String metadata = (String) invocation.getArgument(7);
-        assertTrue(metadata.contains("\"ipHash\""), metadata);
+        Object metadataArg = invocation.getArgument(5);
+        String metadata = String.valueOf(metadataArg);
+        assertTrue(metadata.contains("ipHash"), metadata);
         assertTrue(!metadata.contains("203.0.113.9"), metadata);
     }
 

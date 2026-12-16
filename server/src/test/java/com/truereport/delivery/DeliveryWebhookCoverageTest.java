@@ -227,8 +227,8 @@ class DeliveryWebhookCoverageTest {
                 Integer.class, "evt-dlv-" + RUN);
         assertEquals(1, events == null ? 0 : events);
         Integer audits = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERY_WEBHOOK_DELIVERED' "
-                        + "AND entity_id = UNHEX(REPLACE(?, '-', ''))",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code = 'DELIVERY_WEBHOOK_DELIVERED' "
+                        + "AND entity_id = ?",
                 Integer.class, request.getId().toString());
         assertTrue(audits != null && audits >= 1);
 

@@ -1,6 +1,7 @@
 package com.truereport.identity;
 
 import com.truereport.identity.api.StaffDto;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -16,13 +17,13 @@ public class StaffService {
     private final WorkshopMembershipRepository memberships;
     private final UserRepository users;
     private final com.truereport.jobs.WorkshopJobAdminService jobs;
-    private final com.truereport.audit.AuditService audit;
+    private final FieldAuditService audit;
 
     public StaffService(
             WorkshopMembershipRepository memberships,
             UserRepository users,
             com.truereport.jobs.WorkshopJobAdminService jobs,
-            com.truereport.audit.AuditService audit) {
+            FieldAuditService audit) {
         this.memberships = memberships;
         this.users = users;
         this.jobs = jobs;
@@ -88,14 +89,16 @@ public class StaffService {
             jobs.releaseDisabledAssignments(
                     caller, caller.workshopId().toString(), technicianId.toString(), reason.trim());
         audit.record(
-                caller.workshopId(),
-                caller.userId(),
-                caller.role(),
+                caller,
                 enabled ? "TECHNICIAN_REACTIVATED" : "TECHNICIAN_DEACTIVATED",
                 "USER",
-                technicianId,
+                technicianId.toString(),
+                null,
+                java.util.Map.of("previousStatus", previous),
                 reason.trim(),
-                "{\"previousStatus\":\"" + previous + "\"}");
+                null,
+                caller.organisationId(),
+                caller.workshopId());
         return new StaffDto(
                 user.getId(),
                 user.getDisplayName(),

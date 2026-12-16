@@ -8,6 +8,7 @@ import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
+import com.truereport.shared.taxonomy.TemplateStatuses;
 import com.truereport.templates.config.PlatformTemplateDtos.ChangeRequestDto;
 import com.truereport.templates.config.PlatformTemplateDtos.CreateTemplateRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequest;
@@ -67,7 +68,7 @@ public class PlatformTemplateService {
     public List<TemplateSummaryDto> list(boolean publishedOnly, String status) {
         String normalized = status == null || status.isBlank()
                 ? null : status.trim().toUpperCase(java.util.Locale.ROOT);
-        if (normalized != null && !"PENDING_APPROVAL".equals(normalized)) {
+        if (normalized != null && !TemplateStatuses.PENDING_APPROVAL.equals(normalized)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_STATUS_FILTER",
                     "error.filter.invalid", "Invalid status filter");
         }

@@ -120,10 +120,16 @@ class PlatformSubRolesIntegrationTest {
         if (platformRole != null) {
             user.setPlatformRole(platformRole);
         } else {
-            // Defensive legacy shape: boolean only, sub-role stays NULL.
-            user.setPlatformAdmin(true);
+            // Defensive legacy shape: boolean only, sub-role NULL. M2-02
+            // removed User.setPlatformAdmin, so simulate the pre-sub-role
+            // row directly in SQL after saving a synced OWNER.
+            user.setPlatformRole("OWNER");
         }
         userIds.add(users.save(user).getId());
+        if (platformRole == null) {
+            jdbc.update("UPDATE users SET platform_role = NULL "
+                    + "WHERE id = UNHEX(REPLACE(?, '-', ''))", user.getId().toString());
+        }
         return user;
     }
 
@@ -313,6 +319,9 @@ class PlatformSubRolesIntegrationTest {
                             + "WHERE user_id = UNHEX(REPLACE(?, '-', ''))", userId.toString());
                     jdbc.update("DELETE FROM account_idempotency_keys "
                             + "WHERE user_id = UNHEX(REPLACE(?, '-', ''))", userId.toString());
+                    jdbc.update("DELETE FROM platform_audit_events "
+                            + "WHERE actor_user_id = ? OR entity_id = ?",
+                            userId.toString(), userId.toString());
                     jdbc.update("DELETE FROM audit_events "
                             + "WHERE actor_user_id = UNHEX(REPLACE(?, '-', '')) "
                             + "OR entity_id = UNHEX(REPLACE(?, '-', ''))",

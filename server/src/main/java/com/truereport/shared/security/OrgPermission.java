@@ -1,0 +1,40 @@
+package com.truereport.shared.security;
+
+import java.util.Set;
+
+/**
+ * M2-02 org permission catalogue (module §J matrix + FIXES.1, normative).
+ * No DB permission tables: roles are few and change means a release.
+ * Services call {@link CurrentUser#requireOrgPermission} for fine grain;
+ * permission alone never widens branch access — AREA_MANAGER coverage is
+ * still limited to assigned branches by the M1-03 resolution in
+ * {@code CurrentUserService} / {@code CurrentUser#requireBranch}.
+ *
+ * <p>Role keys are org-role strings ({@code ORG_OWNER | ORG_ADMIN |
+ * AREA_MANAGER}). Branch roles (TECHNICIAN, WORKSHOP_ADMIN) and every
+ * {@code PLATFORM_*} role get no org permissions — platform authority
+ * goes through {@link PlatformPermission} instead.
+ */
+public enum OrgPermission {
+    BRANCH_OPERATE,
+    ORG_USERS,
+    ORG_TEMPLATES,
+    ORG_REPORTS,
+    BILLING_VIEW;
+
+    private static final Set<OrgPermission> OWNER_ADMIN_PERMISSIONS = Set.of(values());
+
+    private static final Set<OrgPermission> AREA_MANAGER_PERMISSIONS = Set.of(
+            BRANCH_OPERATE, ORG_REPORTS);
+
+    public static Set<OrgPermission> forRole(String orgRole) {
+        if (orgRole == null) {
+            return Set.of();
+        }
+        return switch (orgRole) {
+            case "ORG_OWNER", "ORG_ADMIN" -> OWNER_ADMIN_PERMISSIONS;
+            case "AREA_MANAGER" -> AREA_MANAGER_PERMISSIONS;
+            default -> Set.of();
+        };
+    }
+}

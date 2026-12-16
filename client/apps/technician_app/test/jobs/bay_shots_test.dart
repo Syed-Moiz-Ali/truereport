@@ -191,7 +191,8 @@ List<JobSummary> _sampleJobs() => [
   fixtures.jobSummary(
     id: 'job-done',
     reference: 'JOB-10480',
-    status: 'COMPLETED',
+    // M2-02/X-G2: COMPLETED is not a server job status; use PENDING_REVIEW.
+    status: 'PENDING_REVIEW',
     vehicleMake: 'Toyota',
     vehicleModel: 'Camry',
     vehicleYear: 2022,
@@ -216,8 +217,8 @@ List<ReferenceRecord> _statuses() => const [
     order: 2,
   ),
   ReferenceRecord(
-    code: 'COMPLETED',
-    labelKey: 'statusCompleted',
+    code: 'PENDING_REVIEW',
+    labelKey: 'statusPendingReview',
     selectable: false,
     order: 3,
   ),

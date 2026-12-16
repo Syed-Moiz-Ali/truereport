@@ -555,6 +555,9 @@ class JwtV2ScopeIntegrationTest {
                             + "WHERE user_id = UNHEX(REPLACE(?, '-', ''))", userId.toString());
                     jdbc.update("DELETE FROM refresh_tokens "
                             + "WHERE user_id = UNHEX(REPLACE(?, '-', ''))", userId.toString());
+                    jdbc.update("DELETE FROM platform_audit_events "
+                            + "WHERE actor_user_id = ? OR entity_id = ?",
+                            userId.toString(), userId.toString());
                     jdbc.update("DELETE FROM audit_events "
                             + "WHERE actor_user_id = UNHEX(REPLACE(?, '-', ''))", userId.toString());
                     jdbc.update("DELETE FROM users WHERE id = UNHEX(REPLACE(?, '-', ''))",

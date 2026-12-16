@@ -263,9 +263,9 @@ class HierarchyGuardsCoverageTest {
         JsonNode tech = createTechnician(wsA, "audit");
         String techId = tech.get("userId").asText();
         Integer audits = jdbc.queryForObject("""
-                SELECT COUNT(*) FROM audit_events
-                WHERE actor_user_id IS NOT NULL AND action = 'ACCOUNT_CREATED'
-                  AND entity_id = UNHEX(REPLACE(?, '-', ''))
+                SELECT COUNT(*) FROM platform_audit_events
+                WHERE actor_user_id IS NOT NULL AND action_code = 'ACCOUNT_CREATED'
+                  AND entity_id = ?
                 """, Integer.class, techId);
         assertTrue(audits != null && audits >= 1,
                 "ACCOUNT_CREATED audit written for technician (was " + audits + ")");

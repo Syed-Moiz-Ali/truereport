@@ -1,6 +1,6 @@
 package com.truereport.identity;
 
-import com.truereport.audit.AuditService;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.mail.MessagingException;
@@ -51,7 +51,7 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository resetTokens;
     private final RefreshTokenRepository refreshTokens;
     private final PasswordEncoder passwordEncoder;
-    private final AuditService auditService;
+    private final FieldAuditService auditService;
     private final MeterRegistry meterRegistry;
     private final JavaMailSender mailSender;
     private final String publicBaseUrl;
@@ -62,7 +62,7 @@ public class PasswordResetService {
                                 PasswordResetTokenRepository resetTokens,
                                 RefreshTokenRepository refreshTokens,
                                 PasswordEncoder passwordEncoder,
-                                AuditService auditService,
+                                FieldAuditService auditService,
                                 MeterRegistry meterRegistry,
                                 JavaMailSender mailSender,
                                 @Value("${truereport.report.public-base-url:}") String publicBaseUrl,

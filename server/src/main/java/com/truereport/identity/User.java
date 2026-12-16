@@ -149,11 +149,14 @@ public class User extends BaseEntity {
         this.status = status;
     }
 
-    public void setPlatformAdmin(boolean platformAdmin) {
-        this.platformAdmin = platformAdmin;
-    }
-
-    /** Sets the sub-role and syncs the transition boolean (role != null). */
+    /**
+     * Sets the sub-role and syncs the transition boolean (role != null).
+     * M2-02: the former public {@code setPlatformAdmin(boolean)} setter was
+     * removed — it could desync the boolean from the sub-role (e.g. revoke
+     * the boolean while a stale OWNER sub-role remained, or set the boolean
+     * with no sub-role outside the defensive legacy read path in
+     * {@link #effectivePlatformRole()}). No production caller used it.
+     */
     public void setPlatformRole(String platformRole) {
         this.platformRole = platformRole;
         this.platformAdmin = platformRole != null;

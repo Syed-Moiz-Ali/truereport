@@ -1,7 +1,6 @@
 package com.truereport.reports;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.truereport.audit.AuditService;
 import com.truereport.inspections.ConsentRecord;
 import com.truereport.inspections.ConsentRecordRepository;
 import com.truereport.inspections.InspectionFinalSnapshot;
@@ -21,6 +20,7 @@ import com.truereport.reports.api.ReportAdminDto;
 import com.truereport.reports.api.ReportLinkResponse;
 import com.truereport.reports.api.ReportStatusDto;
 import com.truereport.reports.api.RevokeLinkRequest;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
@@ -64,7 +64,7 @@ public class ReportService {
     private final PlatformReportPdfRenderer platformPdf;
     private final WorkshopJobAdminService workshopJobs;
     private final ObjectStorage storage;
-    private final AuditService auditService;
+    private final FieldAuditService auditService;
     private final ObjectMapper objectMapper;
     private final String publicBaseUrl;
 
@@ -85,7 +85,7 @@ public class ReportService {
                          PlatformReportPdfRenderer platformPdf,
                          WorkshopJobAdminService workshopJobs,
                          ObjectStorage storage,
-                         AuditService auditService,
+                         FieldAuditService auditService,
                          ObjectMapper objectMapper,
                          @Value("${truereport.report.public-base-url:}") String publicBaseUrl) {
         this.reports = reports;
@@ -491,8 +491,8 @@ public class ReportService {
     }
 
     private void audit(CurrentUser caller, Report report, String action, String reason) {
-        auditService.record(report.getWorkshopId(), caller.userId(), caller.role(), action,
-                "REPORT", report.getId(), reason, null);
+        auditService.record(caller, action, "REPORT", report.getId().toString(), null, null,
+                reason, null, caller.organisationId(), report.getWorkshopId());
     }
 
     private ReportSnapshot parseSnapshot(ReportVersion version) {

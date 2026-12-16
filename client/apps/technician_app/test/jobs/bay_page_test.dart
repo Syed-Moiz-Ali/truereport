@@ -124,7 +124,9 @@ List<JobSummary> _sampleJobs() => [
   fixtures.jobSummary(
     id: 'job-done',
     reference: 'JOB-10480',
-    status: 'COMPLETED',
+    // M2-02/X-G2: COMPLETED is not a server job status; finished work
+    // waiting on review arrives as PENDING_REVIEW.
+    status: 'PENDING_REVIEW',
     vehicleMake: 'Toyota',
     vehicleModel: 'Camry',
     vehicleYear: 2022,
@@ -166,8 +168,8 @@ Future<void> _pumpBay(
       order: 2,
     ),
     const ReferenceRecord(
-      code: 'COMPLETED',
-      labelKey: 'statusCompleted',
+      code: 'PENDING_REVIEW',
+      labelKey: 'statusPendingReview',
       selectable: false,
       order: 3,
     ),
@@ -366,7 +368,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('bay_done_job-done')), findsOneWidget);
-    expect(find.text('Completed'), findsWidgets);
+    expect(find.text('Pending review'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 

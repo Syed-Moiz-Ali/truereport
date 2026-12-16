@@ -112,8 +112,8 @@ class AuthTotpCoverageTest {
 
     private int auditCount(UUID userId, String action) {
         Integer count = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(?, '-', '')) "
-                        + "AND action = ?", Integer.class, userId.toString(), action);
+                "SELECT COUNT(*) FROM platform_audit_events WHERE actor_user_id = ? "
+                        + "AND action_code = ?", Integer.class, userId.toString(), action);
         return count == null ? 0 : count;
     }
 
@@ -290,6 +290,11 @@ class AuthTotpCoverageTest {
         for (String email : java.util.List.of("platform.b@truereport.test",
                 "admin.a@truereport.test", "admin.b@truereport.test")) {
             try {
+                jdbc.update("DELETE FROM platform_audit_events WHERE actor_user_id = ? "
+                        + "AND action_code LIKE '%TOTP%'", dashed(userIdOf(email)));
+                jdbc.update("DELETE FROM platform_audit_events WHERE actor_user_id = ? "
+                        + "AND action_code = 'LOGIN_2FA_REQUIRED'",
+                        dashed(userIdOf(email)));
                 jdbc.update("DELETE FROM audit_events WHERE actor_user_id = "
                         + "UNHEX(REPLACE(?, '-', '')) AND action LIKE '%TOTP%'", userIdOf(email));
                 jdbc.update("DELETE FROM audit_events WHERE actor_user_id = "

@@ -146,11 +146,6 @@ public class DocumentTypeService {
     }
 
     @Transactional
-    public List<DocumentTypeDto> reorder(List<String> orderedIds) {
-        return reorder(null, orderedIds, null);
-    }
-
-    @Transactional
     public List<DocumentTypeDto> reorder(CurrentUser actor, List<String> orderedIds,
                                          HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);

@@ -1,7 +1,7 @@
 package com.truereport.identity;
 
-import com.truereport.audit.AuditService;
 import com.truereport.identity.api.AuthResponse;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.identity.api.MeResponse;
 import com.truereport.identity.api.MembershipDto;
 import com.truereport.identity.api.OrganisationDto;
@@ -59,7 +59,7 @@ public class AuthService {
     private final JwtProperties jwtProperties;
     private final TotpService totpService;
     private final SecretCipher secretCipher;
-    private final AuditService auditService;
+    private final FieldAuditService auditService;
     private final RefreshTokenRevoker refreshTokenRevoker;
     private final LoginFailureRecorder failureRecorder;
     private final CurrentUserService currentUserService;
@@ -78,7 +78,7 @@ public class AuthService {
                        JwtProperties jwtProperties,
                        TotpService totpService,
                        SecretCipher secretCipher,
-                       AuditService auditService,
+                       FieldAuditService auditService,
                        RefreshTokenRevoker refreshTokenRevoker,
                        LoginFailureRecorder failureRecorder,
                        CurrentUserService currentUserService,
@@ -361,16 +361,14 @@ public class AuthService {
         refreshTokens.save(current);
         String access = issueAccess(user, selection, current.getId());
         meterRegistry.counter("truereport.auth.scope_selected", "scope", selection.scope()).increment();
-        auditService.record(selection.workshopId(), user.getId(), selection.role(),
-                "AUTH_SCOPE_SELECTED", "USER", user.getId(), null,
-                "{\"organisationId\":" + jsonValue(selection.organisationId())
-                        + ",\"workshopId\":" + jsonValue(selection.workshopId()) + ",\"scope\":"
-                        + jsonValue(selection.scope()) + "}");
+        Map<String, Object> scopeMetadata = new java.util.LinkedHashMap<>();
+        scopeMetadata.put("organisationId", selection.organisationId());
+        scopeMetadata.put("workshopId", selection.workshopId());
+        scopeMetadata.put("scope", selection.scope());
+        auditService.recordActor(user.getId(), selection.role(),
+                "AUTH_SCOPE_SELECTED", "USER", user.getId(), scopeMetadata, null,
+                selection.organisationId(), selection.workshopId());
         return authResponse(access, null, user, selection);
-    }
-
-    private static String jsonValue(Object value) {
-        return value == null ? "null" : "\"" + value + "\"";
     }
 
     private List<OrganisationDto> organisations(UUID userId) {
@@ -501,8 +499,9 @@ public class AuthService {
         Selection selection = resolveLoginSelection(user);
         IssuedRefreshToken refresh = newRefreshToken(user, UuidV7.generate(), selection);
         String access = issueAccess(user, selection, refresh.token().getId());
-        auditService.record(selection.workshopId(), user.getId(), selection.role(),
-                "LOGIN_SUCCEEDED", "USER", user.getId(), null, null);
+        auditService.recordActor(user.getId(), selection.role(),
+                "LOGIN_SUCCEEDED", "USER", user.getId(), null, null,
+                selection.organisationId(), selection.workshopId());
         return authResponse(access, refresh.rawToken(), user, selection);
     }
 

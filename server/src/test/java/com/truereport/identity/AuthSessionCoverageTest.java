@@ -66,7 +66,7 @@ class AuthSessionCoverageTest {
         User user = new User("qa.sess" + suffix + "." + RUN + "@truereport.test",
                 encoder.encode(PASSWORD), "Session Fixture " + suffix);
         user.setStatus(UserStatus.ACTIVE);
-        user.setPlatformAdmin(true);
+        user.setPlatformRole("OWNER");
         fixtureIds.add(users.save(user).getId());
         return user;
     }
@@ -91,7 +91,7 @@ class AuthSessionCoverageTest {
 
     private int auditCount(UUID userId, String action) {
         Integer n = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(?, '-', '')) AND action = ?",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE actor_user_id = ? AND action_code = ?",
                 Integer.class, userId.toString(), action);
         return n == null ? 0 : n;
     }
@@ -245,6 +245,8 @@ class AuthSessionCoverageTest {
         for (UUID id : fixtureIds) {
             try {
                 jdbc.update("DELETE FROM refresh_tokens WHERE user_id = UNHEX(REPLACE(?, '-', ''))",
+                        id.toString());
+                jdbc.update("DELETE FROM platform_audit_events WHERE actor_user_id = ?",
                         id.toString());
                 jdbc.update("DELETE FROM audit_events WHERE actor_user_id = UNHEX(REPLACE(?, '-', ''))",
                         id.toString());

@@ -1,12 +1,10 @@
 package com.truereport.templates;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.truereport.audit.AuditService;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.MasterContentService;
 import com.truereport.masterdata.api.ItemVersionDto;
 import com.truereport.masterdata.api.PublishedItemDto;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.i18n.RequestLanguageContext;
 import com.truereport.shared.i18n.TranslationReviewGate;
@@ -49,23 +47,20 @@ public class WorkshopTemplateService {
     private final JdbcTemplate jdbc;
     private final MasterContentService masterContent;
     private final DynamicContentTranslations translations;
-    private final AuditService auditService;
-    private final ObjectMapper objectMapper;
+    private final FieldAuditService auditService;
     private final TranslationReviewGate reviewGate;
     private final RequestLanguageContext languageContext;
 
     public WorkshopTemplateService(JdbcTemplate jdbc,
                                    MasterContentService masterContent,
                                    DynamicContentTranslations translations,
-                                   AuditService auditService,
-                                   ObjectMapper objectMapper,
+                                   FieldAuditService auditService,
                                    TranslationReviewGate reviewGate,
                                    RequestLanguageContext languageContext) {
         this.jdbc = jdbc;
         this.masterContent = masterContent;
         this.translations = translations;
         this.auditService = auditService;
-        this.objectMapper = objectMapper;
         this.reviewGate = reviewGate;
         this.languageContext = languageContext;
     }
@@ -764,22 +759,14 @@ public class WorkshopTemplateService {
         return caller.workshopId();
     }
 
-    private String json(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Unable to serialize template metadata", exception);
-        }
-    }
-
     private String trimToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
     private void audit(CurrentUser actor, UUID workshopId, String action, UUID entityId,
                        Map<String, String> metadata) {
-        auditService.record(workshopId, actor.userId(), actor.role(), action, "TEMPLATE", entityId,
-                null, json(metadata));
+        auditService.record(actor, action, "TEMPLATE", entityId.toString(), null, metadata,
+                null, null, actor.organisationId(), workshopId);
     }
 
     private static final RowMapper<TemplateRow> TEMPLATE_MAPPER = (rs, i) -> {

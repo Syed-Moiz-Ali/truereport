@@ -1,6 +1,6 @@
 package com.truereport.identity;
 
-import com.truereport.audit.AuditService;
+import com.truereport.shared.audit.FieldAuditService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +21,10 @@ import java.util.UUID;
 public class RefreshTokenRevoker {
 
     private final RefreshTokenRepository refreshTokens;
-    private final AuditService auditService;
+    private final FieldAuditService auditService;
 
     public RefreshTokenRevoker(RefreshTokenRepository refreshTokens,
-                               AuditService auditService) {
+                               FieldAuditService auditService) {
         this.refreshTokens = refreshTokens;
         this.auditService = auditService;
     }

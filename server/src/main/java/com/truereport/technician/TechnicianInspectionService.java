@@ -11,6 +11,7 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.idempotency.IdempotencyService;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
+import com.truereport.shared.taxonomy.JobStatuses;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.time.WallClockTimes;
 import com.truereport.shared.web.PageValidator;
@@ -107,18 +108,7 @@ public class TechnicianInspectionService {
             "ATTENTION_RECOMMENDED", 4,
             "DEFECT_FOUND", 5);
 
-    private static final Set<String> JOB_STATUSES =
-            Set.of(
-                    "DRAFT",
-                    "SCHEDULED",
-                    "ASSIGNED",
-                    "IN_PROGRESS",
-                    "PENDING_REVIEW",
-                    "APPROVED",
-                    "PUBLISHED",
-                    "REJECTED",
-                    "CANCELLED",
-                    "CLOSED");
+    private static final Set<String> JOB_STATUSES = Set.copyOf(JobStatuses.ALL);
     private static final Set<String> EDITABLE_STATUSES = Set.of("ASSIGNED", "IN_PROGRESS");
     private static final Set<String> PHOTO_MIMES = Set.of(
             "image/jpeg", "image/heic", "image/heif", "image/webp");

@@ -283,13 +283,13 @@ class DeliveryLifecycleCoverageTest {
         assertTrue(attempt0.path("deliveredAt").asText().isEmpty(),
                 "fake provider accepts but does not deliver: " + attempt0);
         Integer requested = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERY_REQUESTED' "
-                        + "AND entity_id = UNHEX(REPLACE(?, '-', ''))",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code = 'DELIVERY_REQUESTED' "
+                        + "AND entity_id = ?",
                 Integer.class, requestId.toString());
         assertEquals(1, requested == null ? 0 : requested);
         Integer sentAudits = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERY_SENT' "
-                        + "AND entity_id = UNHEX(REPLACE(?, '-', ''))",
+                "SELECT COUNT(*) FROM platform_audit_events WHERE action_code = 'DELIVERY_SENT' "
+                        + "AND entity_id = ?",
                 Integer.class, requestId.toString());
         assertEquals(1, sentAudits == null ? 0 : sentAudits);
         assertNotEquals(null, fakeProvider.lastMessage());

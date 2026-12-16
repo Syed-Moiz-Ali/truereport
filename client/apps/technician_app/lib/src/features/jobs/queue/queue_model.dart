@@ -92,7 +92,9 @@ bool isCancelledJob(JobSummary job) => job.status == 'CANCELLED';
 ///
 /// Item completion alone does not make a job done: an `IN_PROGRESS` job whose
 /// items are all assessed still needs its summary/signature, so it stays
-/// actionable until the status itself moves on.
+/// actionable until the status itself moves on. `COMPLETED` is not a job
+/// status server-side (M2-02/X-G2: it is the assessment_state) — finished
+/// work arrives as PENDING_REVIEW (review queue) or later canonical states.
 bool isDoneJob(JobSummary job) {
   switch (job.status) {
     case 'PENDING_REVIEW':
@@ -100,7 +102,6 @@ bool isDoneJob(JobSummary job) {
     case 'PUBLISHED':
     case 'CLOSED':
     case 'CANCELLED':
-    case 'COMPLETED':
     case 'REJECTED':
       return true;
     default:
