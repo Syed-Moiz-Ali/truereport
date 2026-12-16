@@ -16,6 +16,11 @@ class ApiEndpoints {
   String get authPasswordRequest => '$_root/auth/password/request';
   String get authPasswordReset => '$_root/auth/password/reset';
 
+  // M1-06 switch protocol (M1-03 server endpoints): re-bind the session's
+  // active scope on the current refresh family.
+  String get authSelectOrganisation => '$_root/auth/select-organisation';
+  String get authSelectWorkshop => '$_root/auth/select-workshop';
+
   String get hierarchy => '$_root/platform/hierarchy';
   String get platformWorkshops => '$_root/platform/workshops';
   String get platformTimezones => '$_root/platform/timezones';

@@ -152,6 +152,28 @@ class AuthController extends AsyncNotifier<Session?> {
     return _repository.resetPassword(token, newPassword);
   }
 
+  /// M1-06 switch protocol: swaps this session's active scope through the
+  /// server select endpoints. [authControllerProvider] stays the single
+  /// source of truth for the active (oid,wid) tenant key, so tenant-keyed
+  /// providers see the change as a dependency update.
+  Future<Session?> selectOrganisation(String organisationId) async {
+    final session = await _repository.selectOrganisation(organisationId);
+    state = AsyncData(session);
+    return session;
+  }
+
+  Future<Session?> selectWorkshop(
+    String workshopId, {
+    String? organisationId,
+  }) async {
+    final session = await _repository.selectWorkshop(
+      workshopId,
+      organisationId: organisationId,
+    );
+    state = AsyncData(session);
+    return session;
+  }
+
   Future<void> signOut() async {
     // Leave protected screens immediately. The router listens to this state and
     // must not wait for the logout round-trip (which can hang or be offline).

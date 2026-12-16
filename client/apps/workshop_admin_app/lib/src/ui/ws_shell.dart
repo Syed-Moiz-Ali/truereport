@@ -46,6 +46,7 @@ class WsShell extends StatelessWidget {
     required this.child,
     this.searchLabel = '',
     this.notificationsAction,
+    this.identitySwitcher,
     super.key,
   });
 
@@ -65,6 +66,9 @@ class WsShell extends StatelessWidget {
   final String navigationLabel;
   final String searchLabel;
   final Widget? notificationsAction;
+
+  /// Management org/branch switcher (M1-06); null/empty for workshop admins.
+  final Widget? identitySwitcher;
   final Widget child;
 
   @override
@@ -97,6 +101,7 @@ class WsShell extends StatelessWidget {
                       accountEmail: accountEmail,
                       signOutLabel: signOutLabel,
                       onSignOut: onSignOut,
+                      identitySwitcher: identitySwitcher,
                     ),
                   ),
                 ),
@@ -161,6 +166,7 @@ class WsShell extends StatelessWidget {
                       onToggleLanguage: onToggleLanguage,
                       onSettings: onSettings,
                       onSignOut: onSignOut,
+                      identitySwitcher: identitySwitcher,
                     ),
                   ),
                   Expanded(
@@ -230,6 +236,7 @@ class _IdentityRail extends StatelessWidget {
     required this.accountEmail,
     required this.signOutLabel,
     required this.onSignOut,
+    this.identitySwitcher,
   });
 
   final String workshopName;
@@ -242,6 +249,7 @@ class _IdentityRail extends StatelessWidget {
   final String accountEmail;
   final String signOutLabel;
   final VoidCallback onSignOut;
+  final Widget? identitySwitcher;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +296,7 @@ class _IdentityRail extends StatelessWidget {
                 ],
               ),
             ),
+            ?identitySwitcher,
             const SizedBox(height: 20),
             Expanded(
               child: ListView.separated(
@@ -415,8 +424,8 @@ class _RailItemState extends State<_RailItem> {
                     color: _focused
                         ? WsPalette.focus
                         : (widget.selected
-                            ? WsPalette.border
-                            : Colors.transparent),
+                              ? WsPalette.border
+                              : Colors.transparent),
                     width: _focused ? 2 : 1,
                   ),
                 ),
@@ -435,9 +444,8 @@ class _RailItemState extends State<_RailItem> {
                         widget.destination.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style:
-                            (widget.selected ? type.bodyStrong : type.body)
-                                .copyWith(color: labelColor),
+                        style: (widget.selected ? type.bodyStrong : type.body)
+                            .copyWith(color: labelColor),
                       ),
                     ),
                   ],
@@ -528,6 +536,7 @@ class _MobileIdentityStrip extends StatelessWidget {
     required this.onToggleLanguage,
     required this.onSettings,
     required this.onSignOut,
+    this.identitySwitcher,
   });
 
   final String workshopName;
@@ -541,14 +550,20 @@ class _MobileIdentityStrip extends StatelessWidget {
   final VoidCallback onToggleLanguage;
   final VoidCallback onSettings;
   final VoidCallback onSignOut;
+  final Widget? identitySwitcher;
 
   @override
   Widget build(BuildContext context) {
     final compact = context.isPhone;
+    final hasSwitcher = identitySwitcher != null;
     return Container(
-      height: 56,
+      // Exact legacy height when there is no switcher, so the strip and every
+      // screen below it stay pixel-identical; grows only for management users.
+      height: hasSwitcher ? null : 56,
+      constraints: hasSwitcher ? const BoxConstraints(minHeight: 56) : null,
       padding: EdgeInsetsDirectional.symmetric(
         horizontal: compact ? 16 : 24,
+        vertical: hasSwitcher ? 6 : 0,
       ),
       decoration: const BoxDecoration(
         color: WsPalette.page,
@@ -568,11 +583,19 @@ class _MobileIdentityStrip extends StatelessWidget {
             const SizedBox(width: 12),
           ],
           Expanded(
-            child: Text(
-              workshopName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: context.wsType.meta.copyWith(color: WsPalette.muted),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  workshopName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.wsType.meta.copyWith(color: WsPalette.muted),
+                ),
+                ?identitySwitcher,
+              ],
             ),
           ),
           if (notificationsAction != null) ...[
@@ -721,8 +744,9 @@ class _DockItemState extends State<_DockItem> {
                   vertical: 10,
                 ),
                 decoration: BoxDecoration(
-                  color:
-                      widget.selected ? WsPalette.accent : Colors.transparent,
+                  color: widget.selected
+                      ? WsPalette.accent
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(WsShape.control),
                   border: Border.all(
                     color: _focused ? WsPalette.focus : Colors.transparent,

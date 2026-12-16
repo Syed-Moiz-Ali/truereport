@@ -1,9 +1,9 @@
 import 'package:auth/auth.dart';
-import 'package:domain/domain.dart' show Membership;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/assigned_scope.dart';
 import 'package:technician_app/src/features/profile/language_sheet.dart';
 import 'package:technician_app/src/features/profile/profile_header.dart';
 import 'package:technician_app/src/features/profile/profile_rows.dart';
@@ -29,13 +29,11 @@ class TechnicianProfilePage extends ConsumerWidget {
     final email = (session?.user.email ?? '').trim();
     // Never fall back to the role label ("Technician") as a name.
     final name = rawName.isNotEmpty ? rawName : email;
-    final memberships = session?.memberships ?? const <Membership>[];
-    final workshop = memberships.isEmpty
-        ? ''
-        : memberships.first.workshopName.trim();
-    final roleLabel = memberships.isEmpty
+    final assigned = assignedMembership(session);
+    final workshop = assigned?.workshopName.trim() ?? '';
+    final roleLabel = assigned == null
         ? t(TechnicianKeys.roleTechnician)
-        : humanizeServedWords(memberships.first.role.name);
+        : humanizeServedWords(assigned.role.name);
 
     // Bundled languages (L2-03/L4-01): the row offers the organisation
     // subset (all bundled when no scope is known) and the active name comes

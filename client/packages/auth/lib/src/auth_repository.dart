@@ -187,6 +187,58 @@ class AuthRepository {
     return _handleAuthJson(json);
   }
 
+  /// M1-06 switch protocol: re-binds this session to ORG scope for
+  /// [organisationId] on the current refresh family (M1-03 server endpoint).
+  Future<Session> selectOrganisation(String organisationId) {
+    return _select(_endpoints.authSelectOrganisation, <String, dynamic>{
+      'organisationId': organisationId,
+    });
+  }
+
+  /// M1-06 switch protocol: re-binds this session to WORKSHOP scope for
+  /// [workshopId] (optionally guarded by [organisationId]).
+  Future<Session> selectWorkshop(String workshopId, {String? organisationId}) {
+    return _select(_endpoints.authSelectWorkshop, <String, dynamic>{
+      'workshopId': workshopId,
+      'organisationId': ?organisationId,
+    });
+  }
+
+  /// Posts a selection change and persists the returned scope.
+  ///
+  /// The server keeps the refresh-token family and only stores the new
+  /// selection on it, so the select response carries `refreshToken: null`
+  /// (the raw token is hash-only at rest and stays on the device). The
+  /// stored token is merged back in, otherwise the switched session would
+  /// no longer be renewable.
+  Future<Session> _select(String target, Map<String, dynamic> body) async {
+    Map<String, dynamic> stored;
+    try {
+      stored = await _store.read() ?? const <String, dynamic>{};
+    } on Object {
+      stored = const <String, dynamic>{};
+    }
+    if (stored['refreshToken'] is! String) {
+      // The caller is signed out; a select cannot re-bind anything.
+      throw StateError('select: no stored refresh token');
+    }
+    final json = await _api.post(target, body: body);
+    final merged = <String, dynamic>{...stored, ...json};
+    if (merged['refreshToken'] == null) {
+      merged['refreshToken'] = stored['refreshToken'];
+    }
+    final session = Session.fromJson(merged);
+    _epoch++;
+    _api.accessToken = session.accessToken;
+    try {
+      await _store.save(merged);
+    } on Object {
+      // The switch is valid in memory even if it cannot be persisted.
+      _log('select: could not persist the new scope');
+    }
+    return session;
+  }
+
   Future<Session> refresh(String refreshToken) async {
     final json = await _api.post(
       _endpoints.authRefresh,

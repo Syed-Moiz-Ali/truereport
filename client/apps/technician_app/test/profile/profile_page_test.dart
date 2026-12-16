@@ -472,6 +472,27 @@ void main() {
     expect(find.text('Omar Haddad'), findsOneWidget);
   });
 
+  testWidgets('assigned workshop is a read-only chip (no switcher)', (
+    tester,
+  ) async {
+    await _pumpProfile(tester, auth: _SignedIn.new);
+    expect(find.byKey(const Key('profile-assigned-workshop')), findsOneWidget);
+    expect(find.text('Al Quoz Auto Care'), findsOneWidget);
+    // 2026-12-16: technicians never switch; the surface has no selector.
+    expect(
+      find.byWidgetPredicate((widget) => widget is PopupMenuButton),
+      findsNothing,
+    );
+    expect(
+      find.byWidgetPredicate((widget) => widget is DropdownButton),
+      findsNothing,
+    );
+    await tester.tap(find.byKey(const Key('profile-assigned-workshop')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-assigned-workshop')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('RTL 200% renders without overflow', (tester) async {
     await _pumpProfile(
       tester,

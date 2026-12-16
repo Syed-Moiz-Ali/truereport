@@ -8,7 +8,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
 
-Session _session(Role role) {
+Session _session(
+  Role role, {
+  String? activeOrganisationId,
+  String? activeWorkshopId,
+  AuthScope? scope,
+  List<OrganisationMembership> organisations = const <OrganisationMembership>[],
+}) {
   return Session(
     accessToken: 't',
     refreshToken: 'r',
@@ -26,8 +32,13 @@ Session _session(Role role) {
               workshopId: 'ws-1',
               workshopName: 'Workshop',
               role: role,
+              organisationId: activeOrganisationId,
             ),
           ],
+    organisations: organisations,
+    activeOrganisationId: activeOrganisationId,
+    activeWorkshopId: activeWorkshopId,
+    scope: scope,
   );
 }
 
@@ -104,6 +115,90 @@ void main() {
           isNull,
         );
       }
+    });
+
+    test('org management roles are admitted into the workshop shell', () {
+      for (final role in [Role.orgOwner, Role.orgAdmin, Role.areaManager]) {
+        final session = _session(
+          role,
+          activeOrganisationId: 'org-1',
+          activeWorkshopId: 'ws-1',
+          scope: AuthScope.workshop,
+        );
+        expect(
+          workshopRedirect(
+            loading: false,
+            session: session,
+            location: '/workshop/jobs',
+          ),
+          isNull,
+          reason: role.name,
+        );
+        expect(
+          workshopRedirect(
+            loading: false,
+            session: session,
+            location: '/signin',
+          ),
+          WorkshopSection.overview.location,
+          reason: role.name,
+        );
+      }
+    });
+
+    test('ORG scope without a branch goes to the branch chooser first', () {
+      final session = _session(
+        Role.orgOwner,
+        activeOrganisationId: 'org-1',
+        scope: AuthScope.org,
+      );
+      expect(
+        workshopRedirect(
+          loading: false,
+          session: session,
+          location: '/workshop/jobs',
+        ),
+        selectBranchLocation,
+      );
+      expect(
+        workshopRedirect(
+          loading: false,
+          session: session,
+          location: selectBranchLocation,
+        ),
+        isNull,
+      );
+      // Choosing a branch leaves the chooser for the shell landing.
+      final branchSession = _session(
+        Role.orgOwner,
+        activeOrganisationId: 'org-1',
+        activeWorkshopId: 'ws-1',
+        scope: AuthScope.workshop,
+      );
+      expect(
+        workshopRedirect(
+          loading: false,
+          session: branchSession,
+          location: selectBranchLocation,
+        ),
+        WorkshopSection.overview.location,
+      );
+    });
+
+    test('legacy session without active ids keeps the old landing', () {
+      final legacy = _session(Role.workshopAdmin);
+      expect(
+        workshopRedirect(loading: false, session: legacy, location: '/signin'),
+        WorkshopSection.overview.location,
+      );
+      expect(
+        workshopRedirect(
+          loading: false,
+          session: legacy,
+          location: '/workshop/jobs',
+        ),
+        isNull,
+      );
     });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/models.dart';
+import 'package:workshop_admin_app/src/tenant_scope.dart';
 import 'package:auth/auth.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -144,17 +145,20 @@ final guideImagesProvider = FutureProvider.autoDispose<List<GuideImage>>((ref) {
 });
 
 final staffProvider = FutureProvider.autoDispose<List<StaffMember>>((ref) {
+  ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).staff();
 });
 
 final workshopCategoriesProvider = FutureProvider.autoDispose<List<Category>>((
   ref,
 ) {
+  ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).workshopCategories();
 });
 
 final publishedItemsProvider = FutureProvider.autoDispose
     .family<List<PublishedItem>, String>((ref, key) {
+      ref.watch(tenantKeyProvider);
       final parts = key.split('\u0001');
       return ref
           .watch(adminApiProvider)
@@ -167,21 +171,25 @@ final publishedItemsProvider = FutureProvider.autoDispose
 final templatesProvider = FutureProvider.autoDispose<List<TemplateSummary>>((
   ref,
 ) {
+  ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).templates();
 });
 
 final templateDetailProvider = FutureProvider.autoDispose
     .family<TemplateDetail, String>((ref, id) {
+      ref.watch(tenantKeyProvider);
       return ref.watch(adminApiProvider).templateDetail(id);
     });
 
 final templateVersionOptionsProvider =
     FutureProvider.autoDispose<List<TemplateVersionOption>>((ref) {
+      ref.watch(tenantKeyProvider);
       return ref.watch(adminApiProvider).templateVersionOptions();
     });
 
 final templateVersionProvider = FutureProvider.autoDispose
     .family<TemplateVersionView, String>((ref, key) {
+      ref.watch(tenantKeyProvider);
       final parts = key.split('\u0001');
       return ref
           .watch(adminApiProvider)
@@ -192,11 +200,13 @@ final reportProvider = FutureProvider.autoDispose.family<ReportAdmin, String>((
   ref,
   jobId,
 ) {
+  ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).report(jobId);
 });
 
 final reportDeliveriesProvider = FutureProvider.autoDispose
     .family<List<ReportDelivery>, String>((ref, jobId) {
+      ref.watch(tenantKeyProvider);
       return ref.watch(adminApiProvider).deliveries(jobId);
     });
 
@@ -212,12 +222,14 @@ final deliveryChannelsProvider = FutureProvider<List<DeliveryChannelOption>>((
 
 /// FIX.4/IMP-47 readiness for Settings (no job verdicts).
 final deliveryReadinessProvider = FutureProvider<DeliveryReadiness>((ref) {
+  ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).deliveryReadiness();
 });
 
 /// FIX.4/IMP-47 readiness scoped to one job's recorded recipients.
 final deliveryJobReadinessProvider = FutureProvider.autoDispose
     .family<DeliveryReadiness, String>((ref, jobId) {
+      ref.watch(tenantKeyProvider);
       return ref.watch(adminApiProvider).deliveryReadiness(jobId: jobId);
     });
 

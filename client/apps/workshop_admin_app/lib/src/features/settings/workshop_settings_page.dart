@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/features/home/tenant_switcher.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
+import 'package:workshop_admin_app/src/tenant_scope.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
@@ -25,19 +27,29 @@ class WorkshopSettingsPage extends ConsumerWidget {
 
     final displayName = session?.user.displayName.trim() ?? '';
     final email = session?.user.email.trim() ?? '';
-    final workshopName = session != null && session.memberships.isNotEmpty
-        ? session.memberships.first.workshopName
-        : t(WorkshopAdminKeys.workshopAdminTitle);
+    // Active branch, never the first membership (M1-06 tenant key).
+    final workshopName = activeWorkshopName(session).isEmpty
+        ? t(WorkshopAdminKeys.workshopAdminTitle)
+        : activeWorkshopName(session);
     final accountName = displayName.isEmpty
         ? t(WorkshopAdminKeys.roleWorkshopAdmin)
         : displayName;
-    final roleLabel = t(WorkshopAdminKeys.roleWorkshopAdmin);
+    final roleLabel = session == null
+        ? t(CommonKeys.roleWorkshopAdmin)
+        : workshopRoleLabel(t, session.role);
 
-    final recordPlate = _SettingsRecordPlate(
-      workshopName: workshopName,
-      personName: accountName,
-      email: email,
-      roleLabel: roleLabel,
+    final recordPlate = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _SettingsRecordPlate(
+          workshopName: workshopName,
+          personName: accountName,
+          email: email,
+          roleLabel: roleLabel,
+        ),
+        const TenantSwitcher(),
+      ],
     );
 
     final workingColumn = Column(

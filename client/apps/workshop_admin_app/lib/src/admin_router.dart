@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:workshop_admin_app/src/features/auth/branch_selection_page.dart';
 import 'package:workshop_admin_app/src/features/auth/workshop_login_page.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
 import 'package:workshop_admin_app/src/features/jobs/jobs_tab.dart';
@@ -22,6 +23,29 @@ import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
 import 'package:workshop_admin_app/src/features/templates/template_builder_page.dart';
 import 'package:workshop_admin_app/src/features/templates/template_version_view_page.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
+import 'package:workshop_admin_app/src/tenant_scope.dart';
+
+/// ORG-scope landing: a branch must be chosen before branch screens
+/// (branch endpoints reject ORG tokens, M1 spec §G.2).
+const String selectBranchLocation = '/workshop/select-branch';
+
+/// Router-closure memory for the jobs query restore.
+///
+/// M1-06: resettable from the switch protocol so a filter/query from the
+/// previous branch cannot be replayed into the new one.
+class JobsQueryMemory {
+  String lastPath = '';
+  Map<String, String> lastJobsQuery = const <String, String>{};
+
+  void reset() {
+    lastPath = '';
+    lastJobsQuery = const <String, String>{};
+  }
+}
+
+final jobsQueryMemoryProvider = Provider<JobsQueryMemory>(
+  (ref) => JobsQueryMemory(),
+);
 
 /// Notifies GoRouter to re-run `redirect` when auth state changes.
 ///
@@ -34,11 +58,11 @@ class _AuthRefresh extends ChangeNotifier {
   }
 }
 
-/// Pure route guard for the workshop app (M1-01), extracted from the
-/// router closure so the role/landing decisions are unit-testable.
-/// The stateful jobs-query restore stays in the router (it needs the
-/// closure's lastPath/lastJobsQuery and runs only when this returns
-/// null for a workshop admin).
+/// Pure route guard for the workshop app (M1-01, widened in M1-06),
+/// extracted from the router closure so the role/landing decisions are
+/// unit-testable. The stateful jobs-query restore stays in the router (it
+/// needs the closure's [JobsQueryMemory] and runs only when this returns
+/// null for a workshop-app role).
 @visibleForTesting
 String? workshopRedirect({
   required bool loading,
@@ -51,22 +75,30 @@ String? workshopRedirect({
   if (session == null) {
     return location == '/signin' ? null : '/signin';
   }
-  if (session.role == Role.workshopAdmin) {
-    // Signed-in landing resolves to the routed Overview tab; unknown paths
-    // fall through to the 404 (QB-6) instead of being swallowed.
-    if (location == '/signin' || location == '/' || location == '/workshop') {
-      return WorkshopSection.overview.location;
-    }
-    return null;
+  if (!isWorkshopAppRole(session.role)) {
+    return location == '/unauthorized' ? null : '/unauthorized';
   }
-  return location == '/unauthorized' ? null : '/unauthorized';
+  // ORG scope has no active branch yet: every branch screen would 403
+  // server-side, so branch selection comes first.
+  if (session.effectiveScope == AuthScope.org) {
+    return location == selectBranchLocation ? null : selectBranchLocation;
+  }
+  // Signed-in landing resolves to the routed Overview tab; unknown paths
+  // fall through to the 404 (QB-6) instead of being swallowed.
+  if (location == '/signin' ||
+      location == '/' ||
+      location == '/workshop' ||
+      location == selectBranchLocation) {
+    return WorkshopSection.overview.location;
+  }
+  return null;
 }
 
 final adminRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRefresh(ref);
   ref.onDispose(refresh.dispose);
-  var lastPath = '';
-  var lastJobsQuery = const <String, String>{};
+  // Shared with the switch protocol (M1-06) so a branch switch can clear it.
+  final memory = ref.read(jobsQueryMemoryProvider);
   return GoRouter(
     initialLocation: '/signin',
     refreshListenable: refresh,
@@ -92,29 +124,32 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       );
       if (decision != null) {
         if (decision == WorkshopSection.overview.location) {
-          lastPath = decision;
+          memory.lastPath = decision;
         }
         return decision;
       }
-      // Only a workshop admin reaches here with a null decision (signed-out
-      // on /signin also returns null): preserve the jobs-query restore.
-      if (session?.role != Role.workshopAdmin) {
+      // Only a workshop-app role reaches here with a null decision
+      // (signed-out on /signin also returns null): preserve the jobs-query
+      // restore.
+      if (session == null || !isWorkshopAppRole(session.role)) {
         return null;
       }
-      final prevPath = lastPath;
-      lastPath = location;
+      final prevPath = memory.lastPath;
+      memory.lastPath = location;
       if (location == WorkshopSection.jobs.location) {
         if (prevPath.startsWith('${WorkshopSection.jobs.location}/') &&
             state.uri.queryParameters.isEmpty &&
-            lastJobsQuery.isNotEmpty) {
+            memory.lastJobsQuery.isNotEmpty) {
           return Uri(
             path: WorkshopSection.jobs.location,
-            queryParameters: lastJobsQuery,
+            queryParameters: memory.lastJobsQuery,
           ).toString();
         }
-        lastJobsQuery = Map<String, String>.from(state.uri.queryParameters);
+        memory.lastJobsQuery = Map<String, String>.from(
+          state.uri.queryParameters,
+        );
       } else if (!location.startsWith('${WorkshopSection.jobs.location}/')) {
-        lastJobsQuery = const <String, String>{};
+        memory.lastJobsQuery = const <String, String>{};
       }
       return null;
     },
@@ -151,14 +186,14 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) {
               var qp = state.uri.queryParameters;
               if (state.uri.path != WorkshopSection.jobs.location) {
-                qp = lastJobsQuery;
-              } else if (lastPath.startsWith(
+                qp = memory.lastJobsQuery;
+              } else if (memory.lastPath.startsWith(
                     '${WorkshopSection.jobs.location}/',
                   ) &&
                   qp.isEmpty &&
-                  lastJobsQuery.isNotEmpty) {
-                final restored = Map<String, String>.from(lastJobsQuery);
-                lastPath = WorkshopSection.jobs.location;
+                  memory.lastJobsQuery.isNotEmpty) {
+                final restored = Map<String, String>.from(memory.lastJobsQuery);
+                memory.lastPath = WorkshopSection.jobs.location;
                 qp = restored;
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (context.mounted) {
@@ -289,6 +324,10 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/unauthorized',
         builder: (context, state) => const _UnauthorizedPage(),
+      ),
+      GoRoute(
+        path: selectBranchLocation,
+        builder: (context, state) => const BranchSelectionPage(),
       ),
     ],
   );

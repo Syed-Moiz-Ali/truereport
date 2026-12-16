@@ -89,11 +89,40 @@ class ProfileIdentityCard extends StatelessWidget {
                   ),
                 ],
                 if (workshop.trim().isNotEmpty) ...[
-                  const SizedBox(height: TorqueTokens.s4),
-                  Text(
-                    workshop.trim(),
-                    style: type.meta.copyWith(color: TorquePalette.muted),
-                    maxLines: 2,
+                  const SizedBox(height: TorqueTokens.s8),
+                  // Read-only assignment (management controls it): the chip
+                  // has no selector or tap affordance.
+                  Container(
+                    key: const Key('profile-assigned-workshop'),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: TorqueTokens.s8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: TorquePalette.surfaceMuted,
+                      borderRadius: BorderRadius.circular(
+                        TorqueTokens.radiusPill,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.storefront_outlined,
+                          size: 14,
+                          color: TorquePalette.muted,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            workshop.trim(),
+                            style: type.meta,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ],

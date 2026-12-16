@@ -9,6 +9,8 @@ import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.
 import 'package:workshop_admin_app/src/features/staff/staff_tab.dart';
 import 'package:workshop_admin_app/src/features/templates/templates_tab.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/features/home/tenant_switcher.dart';
+import 'package:workshop_admin_app/src/tenant_scope.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
 import 'package:workshop_admin_app/src/ui/ws_shell.dart';
@@ -80,12 +82,14 @@ class WorkshopAdminShell extends ConsumerWidget {
     final session = ref.watch(authControllerProvider).value;
     final displayName = session?.user.displayName.trim() ?? '';
     final email = session?.user.email.trim() ?? '';
-    final workshopName = session != null && session.memberships.isNotEmpty
-        ? session.memberships.first.workshopName
-        : t(WorkshopAdminKeys.workshopAdminTitle);
-    final accountName = displayName.isEmpty
-        ? t(WorkshopAdminKeys.roleWorkshopAdmin)
-        : displayName;
+    // Active branch, never the first membership (M1-06 tenant key).
+    final workshopName = activeWorkshopName(session).isEmpty
+        ? t(WorkshopAdminKeys.workshopAdminTitle)
+        : activeWorkshopName(session);
+    final roleLabel = session == null
+        ? t(CommonKeys.roleWorkshopAdmin)
+        : workshopRoleLabel(t, session.role);
+    final accountName = displayName.isEmpty ? roleLabel : displayName;
     final activeSection = WorkshopSection.fromLocation(location);
 
     final destinations = <WsShellDestination>[
@@ -132,6 +136,9 @@ class WorkshopAdminShell extends ConsumerWidget {
 
     return WsShell(
       workshopName: workshopName,
+      identitySwitcher: tenantSwitcherVisible(session)
+          ? const TenantSwitcher()
+          : null,
       selectedIndex: activeSection?.index,
       onSelected: (index) => _open(context, WorkshopSection.values[index]),
       destinations: destinations,
