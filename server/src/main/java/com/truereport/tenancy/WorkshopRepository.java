@@ -9,4 +9,6 @@ public interface WorkshopRepository extends JpaRepository<Workshop, UUID> {
     List<Workshop> findAllByOrderByNameAsc();
 
     List<Workshop> findByContactEmailIgnoreCase(String contactEmail);
+
+    List<Workshop> findByOrganisationId(UUID organisationId);
 }

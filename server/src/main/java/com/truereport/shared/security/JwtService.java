@@ -26,7 +26,27 @@ public class JwtService {
         this.properties = properties;
     }
 
+    /**
+     * Legacy access-token shape (no {@code oid}/{@code scope} claims).
+     * Kept only for dual-accept compatibility/tests that hand-issue old
+     * tokens; production issuance uses the v2 overload below.
+     */
     public String issueAccess(UUID userId, String email, String role, UUID workshopId, UUID sessionId) {
+        return issueAccess(userId, email, role, workshopId, null, null, sessionId, false);
+    }
+
+    /**
+     * M1-03 v2: always carries {@code scope} (PLATFORM|ORG|WORKSHOP);
+     * {@code oid} when an organisation is selected/derivable; {@code wid}
+     * only for WORKSHOP scope (callers pass workshopId=null otherwise).
+     */
+    public String issueAccess(UUID userId, String email, String role, UUID workshopId,
+                              UUID organisationId, String scope, UUID sessionId) {
+        return issueAccess(userId, email, role, workshopId, organisationId, scope, sessionId, true);
+    }
+
+    private String issueAccess(UUID userId, String email, String role, UUID workshopId,
+                               UUID organisationId, String scope, UUID sessionId, boolean v2) {
         Instant now = Instant.now();
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(properties.issuer())
@@ -40,6 +60,12 @@ public class JwtService {
                 .claim("purpose", "access");
         if (workshopId != null) {
             claims.claim("wid", workshopId.toString());
+        }
+        if (v2) {
+            claims.claim("scope", scope);
+            if (organisationId != null) {
+                claims.claim("oid", organisationId.toString());
+            }
         }
         return encode(claims.build());
     }

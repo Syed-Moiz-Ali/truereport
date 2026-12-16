@@ -4,6 +4,8 @@ import com.truereport.identity.User;
 import com.truereport.identity.UserRepository;
 import com.truereport.identity.UserStatus;
 import com.truereport.tenancy.Organisation;
+import com.truereport.tenancy.OrganisationMembership;
+import com.truereport.tenancy.OrganisationMembershipRepository;
 import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
@@ -32,6 +34,7 @@ public class DevDataInitializer implements ApplicationRunner {
     private final UserRepository users;
     private final WorkshopMembershipRepository memberships;
     private final OrganisationRepository organisations;
+    private final OrganisationMembershipRepository orgMemberships;
     private final PasswordEncoder passwordEncoder;
 
     public DevDataInitializer(@Value("${truereport.dev.seed-enabled:false}") boolean enabled,
@@ -40,6 +43,7 @@ public class DevDataInitializer implements ApplicationRunner {
                               UserRepository users,
                               WorkshopMembershipRepository memberships,
                               OrganisationRepository organisations,
+                              OrganisationMembershipRepository orgMemberships,
                               PasswordEncoder passwordEncoder) {
         this.enabled = enabled;
         this.seedPassword = seedPassword;
@@ -47,6 +51,7 @@ public class DevDataInitializer implements ApplicationRunner {
         this.users = users;
         this.memberships = memberships;
         this.organisations = organisations;
+        this.orgMemberships = orgMemberships;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -126,6 +131,16 @@ public class DevDataInitializer implements ApplicationRunner {
     private void assign(java.util.UUID workshopId, java.util.UUID userId, WorkshopRole role) {
         if (memberships.findByWorkshopIdAndUserId(workshopId, userId).isEmpty()) {
             memberships.save(new WorkshopMembership(workshopId, userId, role, true));
+        }
+        // M1-03: primary branch admins also own the workshop's organisation
+        // (assign always creates primary memberships). Idempotent; seeded
+        // technicians and platform admins get no org membership.
+        if (role == WorkshopRole.WORKSHOP_ADMIN) {
+            workshops.findById(workshopId).map(Workshop::getOrganisationId).ifPresent(organisationId -> {
+                if (orgMemberships.findByOrganisationIdAndUserId(organisationId, userId).isEmpty()) {
+                    orgMemberships.save(new OrganisationMembership(organisationId, userId, "ORG_OWNER", true));
+                }
+            });
         }
     }
 

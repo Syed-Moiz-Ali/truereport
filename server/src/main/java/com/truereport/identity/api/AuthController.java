@@ -124,10 +124,25 @@ public class AuthController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<MeResponse> me(JwtAuthenticationToken authentication) {
         CurrentUser user = currentUserService.require(authentication);
-        return ResponseEntity.ok(new MeResponse(
-                authService.me(user.userId()),
-                authService.memberships(user.userId())
-        ));
+        return ResponseEntity.ok(authService.meResponse(user));
+    }
+
+    // M1-03: switch the current session's selection (same session family).
+    @PostMapping("/select-organisation")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<AuthResponse> selectOrganisation(JwtAuthenticationToken authentication,
+                                                           @Valid @RequestBody SelectOrganisationRequest request) {
+        CurrentUser user = currentUserService.require(authentication);
+        return ResponseEntity.ok(authService.selectOrganisation(user, request.organisationId()));
+    }
+
+    @PostMapping("/select-workshop")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<AuthResponse> selectWorkshop(JwtAuthenticationToken authentication,
+                                                       @Valid @RequestBody SelectWorkshopRequest request) {
+        CurrentUser user = currentUserService.require(authentication);
+        return ResponseEntity.ok(authService.selectWorkshop(user, request.workshopId(),
+                request.organisationId()));
     }
 
     // Remote-addr only (no X-Forwarded-For trust; M0-07 owns proxy-aware keying).
