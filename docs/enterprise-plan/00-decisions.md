@@ -187,3 +187,19 @@ M2-02 → M2-03 → L3-01/L3-02; L4-01 after M1-04's enforce step; L5-01 (legacy
 localization removal) after L3-01 + pilot soak; L6-01 after L5-01. M1-04's
 enforce migration (NOT NULL organisation_id) is a separate step after founder
 sign-off on the backfill report — expand/backfill alone does not enforce.
+
+## DECISION 2026-12-16 — M1-04 backfill report APPROVED; enforce authorised (founder)
+
+Founder sign-off on `docs/qa/m1-04/BACKFILL-REPORT.md` (57 workshops → 57
+organisations, 40 owners, 17 no-owner warnings, jobs 1182/1188 linked):
+
+- Backfill report **approved**; V164 enforce is authorised as the next step.
+- No-owner orgs accepted as-is (owner assigned later by the platform console, M2).
+- Slug rule confirmed (name-derived, `-2`/`-3` suffixes on collision, ≤120).
+- The 6 unlinked `platform_jobs` are QA fixture debris to be removed before
+  enforce (verify fixture signature first; never delete real-looking jobs).
+- `platform_jobs.organisation_id` stays VARCHAR(36) index-only — no FK is
+  possible across the VARCHAR/BINARY boundary (documented deviation accepted).
+
+Sequence continues: M1-04b (V164 enforce + creation-path adaptation) → M1-03 →
+M2-01 → M2-02 → M2-03 → L3-01/L3-02; L4-01 after M1-04 enforce; L5/L6 post-pilot.
