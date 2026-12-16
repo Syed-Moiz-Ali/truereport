@@ -562,33 +562,25 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     final isDesktop = width >= PtBreakpoints.tablet;
 
     return detailAsync.when(
-      loading: () => PtShell(
-        currentRoute: '/checklist/templates',
-        onNavigate: _navigate,
-        child: Padding(
-          padding: context.ptGutterInsets.add(
-            const EdgeInsets.symmetric(vertical: 24),
-          ),
-          child: const PtSkeleton(
-            key: Key('template-builder-loading'),
-            height: 360,
-          ),
+      loading: () => Padding(
+        padding: context.ptGutterInsets.add(
+          const EdgeInsets.symmetric(vertical: 24),
+        ),
+        child: const PtSkeleton(
+          key: Key('template-builder-loading'),
+          height: 360,
         ),
       ),
-      error: (_, _) => PtShell(
-        currentRoute: '/checklist/templates',
-        onNavigate: _navigate,
-        child: Padding(
-          padding: context.ptGutterInsets.add(
-            const EdgeInsets.symmetric(vertical: 24),
-          ),
-          child: PtError(
-            key: const Key('template-builder-error'),
-            message: strings(CommonKeys.stateError),
-            retryLabel: strings(CommonKeys.buttonRetry),
-            onRetry: () =>
-                ref.invalidate(masterTemplateDetailProvider(widget.templateId)),
-          ),
+      error: (_, _) => Padding(
+        padding: context.ptGutterInsets.add(
+          const EdgeInsets.symmetric(vertical: 24),
+        ),
+        child: PtError(
+          key: const Key('template-builder-error'),
+          message: strings(CommonKeys.stateError),
+          retryLabel: strings(CommonKeys.buttonRetry),
+          onRetry: () =>
+              ref.invalidate(masterTemplateDetailProvider(widget.templateId)),
         ),
       ),
       data: (template) {
@@ -724,9 +716,7 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             template.isRetired ||
             (selectedSummary != null && selectedSummary.status != 'DRAFT');
 
-        return PtShell(
-          currentRoute: '/checklist/templates',
-          onNavigate: _navigate,
+        return PtPageFrame(
           floatingAction: floatingAction,
           child: SingleChildScrollView(
             padding: context.ptGutterInsets.add(

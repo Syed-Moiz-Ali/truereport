@@ -266,9 +266,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     );
 
     if (widget.embedded) return content;
-    return PtShell(
-      currentRoute: '/checklist/categories',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: isDesktop
           ? null
           : PtFloatingAction(

@@ -213,12 +213,16 @@ Future<GoRouter> _pumpW6Router(
     routes: [
       GoRoute(
         path: '/reports/document-types',
-        builder: (_, _) => const DocumentTypesPage(),
+        builder: (_, _) =>
+            inShell('/reports/document-types', const DocumentTypesPage()),
       ),
       GoRoute(
         path: '/checklist/health',
-        builder: (_, state) => ConfigHealthPage(
-          initialEntity: state.uri.queryParameters['entity'] ?? '',
+        builder: (_, state) => inShell(
+          '/checklist/items',
+          ConfigHealthPage(
+            initialEntity: state.uri.queryParameters['entity'] ?? '',
+          ),
         ),
       ),
       GoRoute(

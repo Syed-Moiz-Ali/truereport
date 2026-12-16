@@ -951,11 +951,7 @@ class _AuditLogPageState extends ConsumerState<AuditLogPage> {
       ),
     );
 
-    return PtShell(
-      currentRoute: '/audit-log',
-      floatingAction: floatingAction,
-      child: layout,
-    );
+    return PtPageFrame(floatingAction: floatingAction, child: layout);
   }
 }
 

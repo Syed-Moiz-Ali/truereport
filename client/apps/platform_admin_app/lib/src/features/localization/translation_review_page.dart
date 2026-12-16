@@ -837,25 +837,19 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
     final types = ref.watch(enumsProvider(contentTypeEnum)).value;
 
     if (languagesAsync.isLoading && !languagesAsync.hasValue) {
-      return PtShell(
-        currentRoute: '/configuration/translations',
-        child: Padding(
-          padding: context.ptGutterInsets.add(const EdgeInsets.only(top: 24)),
-          child: const _DeskSkeleton(),
-        ),
+      return Padding(
+        padding: context.ptGutterInsets.add(const EdgeInsets.only(top: 24)),
+        child: const _DeskSkeleton(),
       );
     }
     if (languagesAsync.hasError && !languagesAsync.hasValue) {
-      return PtShell(
-        currentRoute: '/configuration/translations',
-        child: Padding(
-          padding: context.ptGutterInsets.add(const EdgeInsets.only(top: 24)),
-          child: PtError(
-            key: const Key('translation-review-languages-error'),
-            message: _failureCopy(strings, languagesAsync.error!),
-            retryLabel: strings(CommonKeys.buttonRetry),
-            onRetry: _refresh,
-          ),
+      return Padding(
+        padding: context.ptGutterInsets.add(const EdgeInsets.only(top: 24)),
+        child: PtError(
+          key: const Key('translation-review-languages-error'),
+          message: _failureCopy(strings, languagesAsync.error!),
+          retryLabel: strings(CommonKeys.buttonRetry),
+          onRetry: _refresh,
         ),
       );
     }
@@ -1300,11 +1294,7 @@ class _TranslationReviewPageState extends ConsumerState<TranslationReviewPage> {
       );
     }
 
-    return PtShell(
-      currentRoute: '/configuration/translations',
-      floatingAction: floatingAction,
-      child: layout,
-    );
+    return PtPageFrame(floatingAction: floatingAction, child: layout);
   }
 
   Widget _buildEmpty(

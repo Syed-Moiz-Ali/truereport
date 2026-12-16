@@ -309,7 +309,10 @@ void main() {
       final router = GoRouter(
         initialLocation: '/dashboard',
         routes: [
-          GoRoute(path: '/dashboard', builder: (_, _) => const DashboardPage()),
+          GoRoute(
+            path: '/dashboard',
+            builder: (_, _) => inShell('/dashboard', const DashboardPage()),
+          ),
           GoRoute(
             path: '/reports/document-types',
             builder: (_, state) {

@@ -198,7 +198,8 @@ Future<GoRouter> _pumpCreateRouter(
         routes: [
           GoRoute(
             path: 'new',
-            builder: (_, _) => const ItemCreatePage(),
+            builder: (_, _) =>
+                inShell('/checklist/items', const ItemCreatePage()),
           ),
           GoRoute(
             path: ':id/edit',

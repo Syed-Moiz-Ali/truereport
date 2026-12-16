@@ -290,9 +290,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     );
 
     if (widget.embedded) return content;
-    return PtShell(
-      currentRoute: '/checklist/items',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: isDesktop
           ? null
           : PtFloatingAction(

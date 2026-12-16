@@ -91,9 +91,7 @@ class _ConfigHealthPageState extends ConsumerState<ConfigHealthPage> {
           )
         : null;
 
-    return PtShell(
-      currentRoute: '/checklist/items',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: floatingAction,
       child: SingleChildScrollView(
         padding: context.ptGutterInsets.add(

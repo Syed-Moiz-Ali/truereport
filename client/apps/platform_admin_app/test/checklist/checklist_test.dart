@@ -259,10 +259,13 @@ Future<GoRouter> _pumpChecklistRouter(
     routes: [
       GoRoute(
         path: '/checklist/items',
-        builder: (context, state) => MasterLibraryScreen(
-          initialQuery: state.uri.queryParameters['q'] ?? '',
-          initialCategory: state.uri.queryParameters['category'] ?? '',
-          initialStatus: state.uri.queryParameters['status'] ?? '',
+        builder: (context, state) => inShell(
+          '/checklist/items',
+          MasterLibraryScreen(
+            initialQuery: state.uri.queryParameters['q'] ?? '',
+            initialCategory: state.uri.queryParameters['category'] ?? '',
+            initialStatus: state.uri.queryParameters['status'] ?? '',
+          ),
         ),
         routes: [
           GoRoute(
@@ -278,7 +281,8 @@ Future<GoRouter> _pumpChecklistRouter(
       ),
       GoRoute(
         path: '/checklist/categories',
-        builder: (_, _) => const CategoriesScreen(),
+        builder: (_, _) =>
+            inShell('/checklist/categories', const CategoriesScreen()),
       ),
       GoRoute(
         path: '/checklist/health',

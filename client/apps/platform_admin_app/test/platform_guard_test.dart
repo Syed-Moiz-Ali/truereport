@@ -217,6 +217,48 @@ void main() {
       }
     });
 
+    test('nav predicates and the route guard are one matrix (P-G4)', () {
+      List<String> ids(PlatformSubRole? role) =>
+          PlatformNavData.visibleItems(role).map((e) => e.id).toList();
+
+      expect(ids(PlatformSubRole.owner), <String>[
+        'dashboard',
+        'workshops',
+        'checklist',
+        'reports',
+        'settings',
+      ]);
+      expect(ids(PlatformSubRole.billing), <String>[
+        'dashboard',
+        'workshops',
+        'settings',
+      ]);
+      expect(ids(PlatformSubRole.supportRo), <String>[
+        'dashboard',
+        'workshops',
+        'settings',
+      ]);
+      expect(ids(null), <String>['dashboard', 'workshops', 'settings']);
+
+      // Every destination's visibility agrees with reachability for every
+      // sub-role: no entry shown that the guard blocks, none hidden that
+      // the guard admits.
+      for (final role in <PlatformSubRole?>[
+        PlatformSubRole.owner,
+        PlatformSubRole.billing,
+        PlatformSubRole.supportRo,
+        null,
+      ]) {
+        for (final entry in PlatformNavData.primaryItems) {
+          expect(
+            platformLocationAllowed(entry.route, role),
+            entry.isVisibleFor(role),
+            reason: '${entry.id} for $role',
+          );
+        }
+      }
+    });
+
     test('role label names the platform sub-role', () {
       final strings = UiStrings.fromRemoteEnglish(const <String, String>{
         'role.platformAdmin': 'Platform Admin',

@@ -209,9 +209,7 @@ class _TemplatesPageState extends ConsumerState<TemplatesPage> {
       else ...const <String>['ACTIVE', 'DRAFT', 'RETIRED'],
     ];
 
-    return PtShell(
-      currentRoute: '/checklist/templates',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: floatingAction,
       child: SingleChildScrollView(
         padding: context.ptGutterInsets.add(

@@ -351,15 +351,18 @@ Future<GoRouter> _pumpAuditRouter(
     routes: <RouteBase>[
       GoRoute(
         path: '/audit-log',
-        builder: (context, state) => AuditLogPage(
-          initialQuery: state.uri.queryParameters['q'],
-          initialAction: state.uri.queryParameters['action'],
-          initialEntity: state.uri.queryParameters['entity'],
-          initialRole: state.uri.queryParameters['role'],
-          initialFrom: state.uri.queryParameters['from'],
-          initialTo: state.uri.queryParameters['to'],
-          initialSort: state.uri.queryParameters['sort'],
-          initialPage: state.uri.queryParameters['page'],
+        builder: (context, state) => inShell(
+          '/audit-log',
+          AuditLogPage(
+            initialQuery: state.uri.queryParameters['q'],
+            initialAction: state.uri.queryParameters['action'],
+            initialEntity: state.uri.queryParameters['entity'],
+            initialRole: state.uri.queryParameters['role'],
+            initialFrom: state.uri.queryParameters['from'],
+            initialTo: state.uri.queryParameters['to'],
+            initialSort: state.uri.queryParameters['sort'],
+            initialPage: state.uri.queryParameters['page'],
+          ),
         ),
       ),
     ],

@@ -607,9 +607,12 @@ Future<GoRouter> _pumpEditRouter(
         routes: [
           GoRoute(
             path: ':id/edit',
-            builder: (_, state) => ItemEditPage(
-              itemId: state.pathParameters['id'] ?? '',
-              stepSlug: state.uri.queryParameters['step'],
+            builder: (_, state) => inShell(
+              '/checklist/items',
+              ItemEditPage(
+                itemId: state.pathParameters['id'] ?? '',
+                stepSlug: state.uri.queryParameters['step'],
+              ),
             ),
           ),
         ],

@@ -538,12 +538,15 @@ Future<GoRouter> _pumpDeskRouter(
     routes: <RouteBase>[
       GoRoute(
         path: '/configuration/translations',
-        builder: (context, state) => TranslationReviewPage(
-          initialLanguage: state.uri.queryParameters['lang'],
-          initialState: state.uri.queryParameters['state'],
-          initialEntity: state.uri.queryParameters['entity'],
-          initialPage: state.uri.queryParameters['page'],
-          initialItem: state.uri.queryParameters['item'],
+        builder: (context, state) => inShell(
+          '/configuration/translations',
+          TranslationReviewPage(
+            initialLanguage: state.uri.queryParameters['lang'],
+            initialState: state.uri.queryParameters['state'],
+            initialEntity: state.uri.queryParameters['entity'],
+            initialPage: state.uri.queryParameters['page'],
+            initialItem: state.uri.queryParameters['item'],
+          ),
         ),
       ),
     ],

@@ -24,6 +24,7 @@ import 'features/workshops/workshops_screen.dart';
 import 'features/workshops/workshop_form.dart';
 import 'platform_guard.dart';
 import 'ui/pt_primitives.dart';
+import 'ui/pt_shell.dart';
 
 /// Notifies GoRouter to re-run `redirect` when auth state changes.
 class _AuthRefresh extends ChangeNotifier {
@@ -55,6 +56,24 @@ List<RouteBase> _buildRoutes() {
       path: '/signin',
       builder: (context, state) => const PlatformLoginPage(),
     ),
+    // M1-07 (P-G3): one shell instance for every console route. The shell
+    // reads the location from route state, so deep links, redirects and
+    // query restore keep working exactly as before; navigating between
+    // console routes only swaps the child, never the rail/dock.
+    ShellRoute(
+      builder: (context, state, child) =>
+          PtShell(currentRoute: state.uri.path, child: child),
+      routes: _consoleRoutes(),
+    ),
+    GoRoute(
+      path: '/unauthorized',
+      builder: (context, state) => const _PlatformUnauthorizedPage(),
+    ),
+  ];
+}
+
+List<RouteBase> _consoleRoutes() {
+  return [
     GoRoute(
       path: '/dashboard',
       builder: (context, state) => const DashboardPage(),
@@ -239,10 +258,6 @@ List<RouteBase> _buildRoutes() {
       redirect: (_, _) => '/checklist/option-sets',
     ),
     GoRoute(path: '/equipment', redirect: (_, _) => '/checklist/items'),
-    GoRoute(
-      path: '/unauthorized',
-      builder: (context, state) => const _PlatformUnauthorizedPage(),
-    ),
   ];
 }
 

@@ -277,48 +277,36 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return PtShell(
-            currentRoute: '/workshops',
-            onNavigate: _navigate,
-            child: const _RecordLoadingView(),
-          );
+          return const _RecordLoadingView();
         }
         if (snapshot.hasError || !snapshot.hasData) {
           if (_isNotFoundError(snapshot.error)) {
-            return PtShell(
-              currentRoute: '/workshops',
-              onNavigate: _navigate,
-              child: Padding(
-                padding: context.ptGutterInsets.add(
-                  const EdgeInsets.symmetric(vertical: 24),
-                ),
-                child: PtEmpty(
-                  key: const Key('workshop-record-not-found'),
-                  icon: Icons.storefront_outlined,
-                  title: strings(PlatformAdminKeys.workshopRecordNotFound),
-                  message: strings(PlatformAdminKeys.emptyWorkshopsBody),
-                  action: PtButton(
-                    label: strings(CommonKeys.buttonBack),
-                    variant: PtButtonVariant.tonal,
-                    onPressed: () => _navigate('/workshops'),
-                  ),
+            return Padding(
+              padding: context.ptGutterInsets.add(
+                const EdgeInsets.symmetric(vertical: 24),
+              ),
+              child: PtEmpty(
+                key: const Key('workshop-record-not-found'),
+                icon: Icons.storefront_outlined,
+                title: strings(PlatformAdminKeys.workshopRecordNotFound),
+                message: strings(PlatformAdminKeys.emptyWorkshopsBody),
+                action: PtButton(
+                  label: strings(CommonKeys.buttonBack),
+                  variant: PtButtonVariant.tonal,
+                  onPressed: () => _navigate('/workshops'),
                 ),
               ),
             );
           }
-          return PtShell(
-            currentRoute: '/workshops',
-            onNavigate: _navigate,
-            child: Padding(
-              padding: context.ptGutterInsets.add(
-                const EdgeInsets.symmetric(vertical: 24),
-              ),
-              child: PtError(
-                key: const Key('workshop-record-error'),
-                message: strings(CommonKeys.stateError),
-                retryLabel: strings(CommonKeys.buttonRetry),
-                onRetry: _refresh,
-              ),
+          return Padding(
+            padding: context.ptGutterInsets.add(
+              const EdgeInsets.symmetric(vertical: 24),
+            ),
+            child: PtError(
+              key: const Key('workshop-record-error'),
+              message: strings(CommonKeys.stateError),
+              retryLabel: strings(CommonKeys.buttonRetry),
+              onRetry: _refresh,
             ),
           );
         }
@@ -326,9 +314,7 @@ class _WorkshopRecordPageState extends ConsumerState<WorkshopRecordPage> {
         final workshop = snapshot.data!;
         final bottomPad = isDesktop ? 32.0 : 96.0;
 
-        return PtShell(
-          currentRoute: '/workshops',
-          onNavigate: _navigate,
+        return PtPageFrame(
           floatingAction: !isDesktop && _tab == 'staff' && canWrite
               ? PtFloatingAction(
                   key: const Key('workshop-add-admin-btn'),

@@ -465,17 +465,23 @@ Future<GoRouter> _pumpTemplatesRouter(
     routes: [
       GoRoute(
         path: '/checklist/templates',
-        builder: (_, state) => TemplatesPage(
-          initialQuery: state.uri.queryParameters['q'] ?? '',
-          initialStatus: state.uri.queryParameters['status'] ?? '',
-          initialView: state.uri.queryParameters['view'] ?? '',
+        builder: (_, state) => inShell(
+          '/checklist/templates',
+          TemplatesPage(
+            initialQuery: state.uri.queryParameters['q'] ?? '',
+            initialStatus: state.uri.queryParameters['status'] ?? '',
+            initialView: state.uri.queryParameters['view'] ?? '',
+          ),
         ),
         routes: [
           GoRoute(
             path: ':id',
-            builder: (_, state) => TemplateBuilderPage(
-              templateId: state.pathParameters['id']!,
-              initialVersionId: state.uri.queryParameters['versionId'],
+            builder: (_, state) => inShell(
+              '/checklist/templates',
+              TemplateBuilderPage(
+                templateId: state.pathParameters['id']!,
+                initialVersionId: state.uri.queryParameters['versionId'],
+              ),
             ),
           ),
         ],

@@ -35,24 +35,16 @@ class WorkshopFormPage extends ConsumerWidget {
 
     final hierarchyAsync = ref.watch(hierarchyStateProvider);
     return hierarchyAsync.when(
-      loading: () => PtShell(
-        currentRoute: '/workshops',
-        onNavigate: (route) => _navigate(context, route),
-        child: const _WorkshopFormLoading(),
-      ),
-      error: (_, _) => PtShell(
-        currentRoute: '/workshops',
-        onNavigate: (route) => _navigate(context, route),
-        child: Padding(
-          padding: context.ptGutterInsets.add(
-            const EdgeInsets.symmetric(vertical: 24),
-          ),
-          child: PtError(
-            key: const Key('workshop-form-load-error'),
-            message: strings(CommonKeys.stateError),
-            retryLabel: strings(PlatformAdminKeys.dashboardInsightsRetry),
-            onRetry: () => ref.invalidate(hierarchyStateProvider),
-          ),
+      loading: () => const _WorkshopFormLoading(),
+      error: (_, _) => Padding(
+        padding: context.ptGutterInsets.add(
+          const EdgeInsets.symmetric(vertical: 24),
+        ),
+        child: PtError(
+          key: const Key('workshop-form-load-error'),
+          message: strings(CommonKeys.stateError),
+          retryLabel: strings(PlatformAdminKeys.dashboardInsightsRetry),
+          onRetry: () => ref.invalidate(hierarchyStateProvider),
         ),
       ),
       data: (response) {
@@ -60,23 +52,19 @@ class WorkshopFormPage extends ConsumerWidget {
             .where((w) => w.id == workshopId)
             .firstOrNull;
         if (match == null) {
-          return PtShell(
-            currentRoute: '/workshops',
-            onNavigate: (route) => _navigate(context, route),
-            child: Padding(
-              padding: context.ptGutterInsets.add(
-                const EdgeInsets.symmetric(vertical: 24),
-              ),
-              child: PtEmpty(
-                key: const Key('workshop-form-not-found'),
-                icon: Icons.storefront_outlined,
-                title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
-                message: strings(CommonKeys.stateError),
-                action: PtButton(
-                  label: strings(CommonKeys.buttonBack),
-                  variant: PtButtonVariant.tonal,
-                  onPressed: () => _navigate(context, '/workshops'),
-                ),
+          return Padding(
+            padding: context.ptGutterInsets.add(
+              const EdgeInsets.symmetric(vertical: 24),
+            ),
+            child: PtEmpty(
+              key: const Key('workshop-form-not-found'),
+              icon: Icons.storefront_outlined,
+              title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
+              message: strings(CommonKeys.stateError),
+              action: PtButton(
+                label: strings(CommonKeys.buttonBack),
+                variant: PtButtonVariant.tonal,
+                onPressed: () => _navigate(context, '/workshops'),
               ),
             ),
           );
@@ -608,9 +596,7 @@ class _WorkshopFormBodyState extends ConsumerState<_WorkshopFormBody> {
       ),
     );
 
-    return PtShell(
-      currentRoute: '/workshops',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: isDesktop
           ? null
           : PtFloatingAction(

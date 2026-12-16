@@ -8,7 +8,6 @@ import 'package:platform_admin_app/src/platform_dashboard_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
 import 'package:platform_admin_app/src/ui/pt_palette.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
-import 'package:platform_admin_app/src/ui/pt_shell.dart';
 import 'package:platform_admin_app/src/ui/pt_tokens.dart';
 import 'package:reference_data/reference_data.dart';
 
@@ -47,57 +46,53 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
       _lastDashboard = latest;
     }
 
-    return PtShell(
-      currentRoute: '/dashboard',
-      onNavigate: _navigate,
-      child: overviewAsync.when(
-        loading: () => const DashboardSkeleton(),
-        error: (_, _) => Padding(
-          padding: context.ptGutterInsets.add(
-            const EdgeInsets.symmetric(vertical: 24),
-          ),
-          child: PtError(
-            key: const Key('dash-error-card'),
-            message: strings(PlatformAdminKeys.dashboardInsightsError),
-            retryLabel: strings(PlatformAdminKeys.dashboardInsightsRetry),
-            onRetry: _refresh,
-          ),
+    return overviewAsync.when(
+      loading: () => const DashboardSkeleton(),
+      error: (_, _) => Padding(
+        padding: context.ptGutterInsets.add(
+          const EdgeInsets.symmetric(vertical: 24),
         ),
-        data: (summary) {
-          if (summary.isEmpty) {
-            return Padding(
-              padding: context.ptGutterInsets.add(
-                const EdgeInsets.symmetric(vertical: 24),
-              ),
-              child: PtEmpty(
-                key: const Key('dash-empty-card'),
-                icon: Icons.apartment_rounded,
-                title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
-                message: strings(PlatformAdminKeys.emptyWorkshopsBody),
-                action: PtButton(
-                  key: const Key('dash-empty-add-workshop'),
-                  label: strings(PlatformAdminKeys.pageWorkshopsAdd),
-                  onPressed: () => _navigate('/workshops/new'),
-                ),
-              ),
-            );
-          }
-
-          return _DashboardBody(
-            strings: strings,
-            summary: summary,
-            dashboard: _lastDashboard,
-            jobStatuses: jobStatuses,
-            dashboardFailed: dashboardAsync.hasError,
-            days: _days,
-            onDaysChanged: (value) => setState(() => _days = value),
-            onRefresh: _refresh,
-            onRetryDashboard: () =>
-                ref.invalidate(platformDashboardProvider(_days)),
-            onNavigate: _navigate,
-          );
-        },
+        child: PtError(
+          key: const Key('dash-error-card'),
+          message: strings(PlatformAdminKeys.dashboardInsightsError),
+          retryLabel: strings(PlatformAdminKeys.dashboardInsightsRetry),
+          onRetry: _refresh,
+        ),
       ),
+      data: (summary) {
+        if (summary.isEmpty) {
+          return Padding(
+            padding: context.ptGutterInsets.add(
+              const EdgeInsets.symmetric(vertical: 24),
+            ),
+            child: PtEmpty(
+              key: const Key('dash-empty-card'),
+              icon: Icons.apartment_rounded,
+              title: strings(PlatformAdminKeys.emptyWorkshopsTitle),
+              message: strings(PlatformAdminKeys.emptyWorkshopsBody),
+              action: PtButton(
+                key: const Key('dash-empty-add-workshop'),
+                label: strings(PlatformAdminKeys.pageWorkshopsAdd),
+                onPressed: () => _navigate('/workshops/new'),
+              ),
+            ),
+          );
+        }
+
+        return _DashboardBody(
+          strings: strings,
+          summary: summary,
+          dashboard: _lastDashboard,
+          jobStatuses: jobStatuses,
+          dashboardFailed: dashboardAsync.hasError,
+          days: _days,
+          onDaysChanged: (value) => setState(() => _days = value),
+          onRefresh: _refresh,
+          onRetryDashboard: () =>
+              ref.invalidate(platformDashboardProvider(_days)),
+          onNavigate: _navigate,
+        );
+      },
     );
   }
 }

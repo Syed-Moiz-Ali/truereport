@@ -14,8 +14,7 @@ import 'package:platform_admin_app/src/ui/pt_palette.dart';
 import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 import 'package:platform_admin_app/src/ui/pt_tokens.dart';
 
-export 'package:platform_admin_app/src/components/platform_shell.dart'
-    hide PlatformBrandMark, PlatformShell;
+export 'package:platform_admin_app/src/components/platform_shell.dart';
 
 /// Adaptive Control Room shell for Platform Admin.
 ///
@@ -258,6 +257,59 @@ class PtShell extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Page frame inside the router-level shell (M1-07).
+///
+/// Owns what used to belong to [PtShell.floatingAction]: the pill renders
+/// only at compact widths (the rail layout never showed it) at the exact
+/// former place, end 16 and 16 above the dock reserve, so the hoist is
+/// pixel-neutral. The shell's content area already reserves the dock
+/// height, which is why the offset is 16 here and was 100 on the screen.
+class PtPageFrame extends StatelessWidget {
+  const PtPageFrame({
+    super.key,
+    required this.child,
+    this.contextBar,
+    this.floatingAction,
+  });
+
+  final Widget child;
+  final Widget? contextBar;
+  final Widget? floatingAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final fab = floatingAction;
+    final showFab =
+        fab != null && MediaQuery.sizeOf(context).width < PtBreakpoints.tablet;
+    Widget body = child;
+    if (showFab) {
+      body = Stack(
+        children: [
+          Positioned.fill(child: child),
+          Positioned.directional(
+            textDirection: Directionality.of(context),
+            end: 16,
+            bottom: 16,
+            child: FocusTraversalOrder(
+              order: const NumericFocusOrder(2.5),
+              child: fab,
+            ),
+          ),
+        ],
+      );
+    }
+    final bar = contextBar;
+    if (bar == null) return body;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        bar,
+        Expanded(child: body),
+      ],
     );
   }
 }

@@ -2,12 +2,39 @@ import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:l10n/l10n.dart';
 
+/// Visibility predicate over the signed-in platform session (P-G4).
+///
+/// Entries carry a predicate instead of inline id checks, so the rail, the
+/// dock and the route guard all read the same rule for a sub-role (M2 §J
+/// matrix). The server matchers remain the real gate; this only hides what
+/// the server would reject.
+typedef PlatformNavVisible = bool Function(PlatformSubRole? subRole);
+
+/// Read destinations: every sub-role, and an unreadable token (null), may
+/// see them. Null is least privilege, never OWNER by default.
+bool platformReadVisible(PlatformSubRole? subRole) => true;
+
+/// MASTER_WRITE / GOVERNANCE_WRITE / TRANSLATION_WRITE (OWNER only).
+bool platformWriteVisible(PlatformSubRole? subRole) =>
+    subRole?.canWritePlatform ?? false;
+
+/// ORG_MANAGE: create/transfer/disable platform-managed accounts and
+/// create or edit organisations and branches.
+bool platformOrganisationWriteVisible(PlatformSubRole? subRole) =>
+    subRole?.canManageOrganisations ?? false;
+
+/// Suspend/reactivate an organisation or branch: OWNER + BILLING
+/// (billing endpoints themselves are M3).
+bool platformBillingVisible(PlatformSubRole? subRole) =>
+    subRole?.canSuspendOrganisation ?? false;
+
 class PlatformNavEntry {
   const PlatformNavEntry({
     required this.id,
     required this.route,
     required this.icon,
     required this.labelKey,
+    required this.visible,
     this.isConfiguration = false,
   });
 
@@ -15,7 +42,13 @@ class PlatformNavEntry {
   final String route;
   final IconData icon;
   final UiMessageKey labelKey;
+
+  /// Whether this destination is shown for a sub-role (P-G4).
+  final PlatformNavVisible visible;
+
   final bool isConfiguration;
+
+  bool isVisibleFor(PlatformSubRole? subRole) => visible(subRole);
 
   bool isActive(String currentRoute) {
     if (id == 'dashboard') {
@@ -53,37 +86,43 @@ class PlatformNavEntry {
 class PlatformNavData {
   const PlatformNavData._();
 
-  /// Primary navigation items, in rail / dock order.
+  /// Primary navigation items, in rail / dock order, each carrying the
+  /// sub-role predicate that decides whether it is shown (P-G4).
   static const primaryItems = <PlatformNavEntry>[
     PlatformNavEntry(
       id: 'dashboard',
       route: '/dashboard',
       icon: Icons.dashboard_outlined,
       labelKey: PlatformAdminKeys.navDashboard,
+      visible: platformReadVisible,
     ),
     PlatformNavEntry(
       id: 'workshops',
       route: '/workshops',
       icon: Icons.apartment_rounded,
       labelKey: PlatformAdminKeys.navWorkshops,
+      visible: platformReadVisible,
     ),
     PlatformNavEntry(
       id: 'checklist',
       route: '/checklist/items',
       icon: Icons.menu_book_rounded,
       labelKey: PlatformAdminKeys.navChecklist,
+      visible: platformWriteVisible,
     ),
     PlatformNavEntry(
       id: 'reports',
       route: '/reports/document-types',
       icon: Icons.description_outlined,
       labelKey: PlatformAdminKeys.navReports,
+      visible: platformWriteVisible,
     ),
     PlatformNavEntry(
       id: 'settings',
       route: '/profile',
       icon: Icons.settings_outlined,
       labelKey: PlatformAdminKeys.pageProfileTitle,
+      visible: platformReadVisible,
     ),
   ];
 
@@ -104,8 +143,5 @@ class PlatformNavData {
 
 /// Whether [entry] is shown for [subRole] (OWNER sees everything).
 bool navEntryVisible(PlatformNavEntry entry, PlatformSubRole? subRole) {
-  if (subRole != null && subRole.canWritePlatform) return true;
-  return entry.id == 'dashboard' ||
-      entry.id == 'workshops' ||
-      entry.id == 'settings';
+  return entry.isVisibleFor(subRole);
 }

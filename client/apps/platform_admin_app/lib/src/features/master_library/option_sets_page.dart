@@ -596,9 +596,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
           )
         : null;
 
-    return PtShell(
-      currentRoute: '/checklist/option-sets',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: floatingAction,
       child: SingleChildScrollView(
         padding: context.ptGutterInsets.add(

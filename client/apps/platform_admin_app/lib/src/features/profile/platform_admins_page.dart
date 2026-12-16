@@ -6,7 +6,6 @@ import '../../platform_models.dart';
 import '../../platform_providers.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
-import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../workshops/atlas/password_policy.dart';
 import '../workshops/atlas/staff_error_messages.dart';
@@ -78,102 +77,97 @@ class PlatformAdminsPage extends ConsumerWidget {
       }
     }
 
-    return PtShell(
-      currentRoute: '/profile/admins',
-      child: SingleChildScrollView(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          horizontalPad,
-          24,
-          horizontalPad,
-          32,
-        ),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 880),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  strings(PlatformAdminKeys.platformAdminsTitle),
-                  style: type.page,
+    return SingleChildScrollView(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        24,
+        horizontalPad,
+        32,
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 880),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                strings(PlatformAdminKeys.platformAdminsTitle),
+                style: type.page,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                strings(PlatformAdminKeys.platformAdminsSubtitle),
+                style: type.meta,
+              ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PtButton(
+                  key: const Key('platform-admins-invite'),
+                  label: strings(PlatformAdminKeys.platformAdminsInvite),
+                  icon: Icons.person_add_alt_rounded,
+                  onPressed: invite,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  strings(PlatformAdminKeys.platformAdminsSubtitle),
-                  style: type.meta,
+              ),
+              const SizedBox(height: 20),
+              adminsAsync.when(
+                loading: () => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < 3; i++) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      const PtSurface(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            PtSkeleton(height: 20),
+                            SizedBox(height: 8),
+                            PtSkeleton(height: 16, width: 220),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: PtButton(
-                    key: const Key('platform-admins-invite'),
-                    label: strings(PlatformAdminKeys.platformAdminsInvite),
-                    icon: Icons.person_add_alt_rounded,
-                    onPressed: invite,
-                  ),
+                error: (_, _) => PtError(
+                  message: strings(CommonKeys.stateError),
+                  retryLabel: strings(CommonKeys.buttonRetry),
+                  onRetry: () => ref.invalidate(platformAdminsProvider),
                 ),
-                const SizedBox(height: 20),
-                adminsAsync.when(
-                  loading: () => Column(
+                data: (admins) {
+                  if (admins.isEmpty) {
+                    return PtEmpty(
+                      title: strings(
+                        PlatformAdminKeys.platformAdminsEmptyTitle,
+                      ),
+                      message: strings(
+                        PlatformAdminKeys.platformAdminsEmptyBody,
+                      ),
+                      icon: Icons.admin_panel_settings_outlined,
+                      action: PtButton(
+                        label: strings(PlatformAdminKeys.platformAdminsInvite),
+                        icon: Icons.person_add_alt_rounded,
+                        onPressed: invite,
+                      ),
+                    );
+                  }
+                  return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (var i = 0; i < 3; i++) ...[
+                      for (var i = 0; i < admins.length; i++) ...[
                         if (i > 0) const SizedBox(height: 12),
-                        const PtSurface(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              PtSkeleton(height: 20),
-                              SizedBox(height: 8),
-                              PtSkeleton(height: 16, width: 220),
-                            ],
-                          ),
+                        _AdminRow(
+                          admin: admins[i],
+                          strings: strings,
+                          onDisable: () => disable(admins[i]),
                         ),
                       ],
                     ],
-                  ),
-                  error: (_, _) => PtError(
-                    message: strings(CommonKeys.stateError),
-                    retryLabel: strings(CommonKeys.buttonRetry),
-                    onRetry: () => ref.invalidate(platformAdminsProvider),
-                  ),
-                  data: (admins) {
-                    if (admins.isEmpty) {
-                      return PtEmpty(
-                        title: strings(
-                          PlatformAdminKeys.platformAdminsEmptyTitle,
-                        ),
-                        message: strings(
-                          PlatformAdminKeys.platformAdminsEmptyBody,
-                        ),
-                        icon: Icons.admin_panel_settings_outlined,
-                        action: PtButton(
-                          label: strings(
-                            PlatformAdminKeys.platformAdminsInvite,
-                          ),
-                          icon: Icons.person_add_alt_rounded,
-                          onPressed: invite,
-                        ),
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < admins.length; i++) ...[
-                          if (i > 0) const SizedBox(height: 12),
-                          _AdminRow(
-                            admin: admins[i],
-                            strings: strings,
-                            onDisable: () => disable(admins[i]),
-                          ),
-                        ],
-                      ],
-                    );
-                  },
-                ),
-              ],
-            ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),

@@ -352,20 +352,26 @@ Future<GoRouter> _pumpRouterApp(
     routes: [
       GoRoute(
         path: '/workshops',
-        builder: (context, state) => WorkshopsScreen(
-          initialQuery: state.uri.queryParameters['q'] ?? '',
-          initialStatus: state.uri.queryParameters['status'] ?? '',
-          initialView: state.uri.queryParameters['view'],
+        builder: (context, state) => inShell(
+          '/workshops',
+          WorkshopsScreen(
+            initialQuery: state.uri.queryParameters['q'] ?? '',
+            initialStatus: state.uri.queryParameters['status'] ?? '',
+            initialView: state.uri.queryParameters['view'],
+          ),
         ),
         routes: [
           GoRoute(
             path: 'new',
-            builder: (context, state) => const WorkshopFormPage(),
+            builder: (context, state) =>
+                inShell('/workshops', const WorkshopFormPage()),
           ),
           GoRoute(
             path: ':id/edit',
-            builder: (context, state) =>
-                WorkshopFormPage(workshopId: state.pathParameters['id']),
+            builder: (context, state) => inShell(
+              '/workshops',
+              WorkshopFormPage(workshopId: state.pathParameters['id']),
+            ),
           ),
           GoRoute(
             path: ':id',

@@ -603,9 +603,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
       children: [previewCard, const SizedBox(height: 16), nextCard],
     );
 
-    return PtShell(
-      currentRoute: '/checklist/items',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: isDesktop
           ? null
           : PtFloatingAction(

@@ -282,10 +282,13 @@ Future<GoRouter> _pumpOptionSetsRouter(
     routes: [
       GoRoute(
         path: '/checklist/option-sets',
-        builder: (_, state) => OptionSetsPage(
-          initialTab: state.uri.queryParameters['tab'],
-          initialSetId: state.uri.queryParameters['set'],
-          initialQuery: state.uri.queryParameters['q'] ?? '',
+        builder: (_, state) => inShell(
+          '/checklist/option-sets',
+          OptionSetsPage(
+            initialTab: state.uri.queryParameters['tab'],
+            initialSetId: state.uri.queryParameters['set'],
+            initialQuery: state.uri.queryParameters['q'] ?? '',
+          ),
         ),
       ),
       GoRoute(

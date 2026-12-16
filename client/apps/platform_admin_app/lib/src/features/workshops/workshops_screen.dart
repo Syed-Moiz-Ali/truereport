@@ -156,9 +156,7 @@ class _WorkshopsScreenState extends ConsumerState<WorkshopsScreen> {
     final isTablet = width >= PtBreakpoints.phone;
     final hasData = hierarchy.asData?.value != null;
 
-    return PtShell(
-      currentRoute: '/workshops',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: !isDesktop && hasData && canWrite
           ? PtFloatingAction(
               key: const Key('workshops-new-btn'),

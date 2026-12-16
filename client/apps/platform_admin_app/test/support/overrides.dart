@@ -430,6 +430,14 @@ List<Override> platformBaseOverrides({
   ];
 }
 
+/// Mounts [child] in the platform shell at [route].
+///
+/// Console pages used to render this chrome themselves; M1-07 hoisted the
+/// shell to the router, so mini-router tests in this app wrap the page to
+/// keep the exact tree they had before.
+Widget inShell(String route, Widget child) =>
+    PtShell(currentRoute: route, child: child);
+
 /// Mounts [child] inside [PtShell] at [route] using [pumpShot].
 Future<void> mountInShell(
   WidgetTester tester, {
@@ -977,8 +985,12 @@ final List<FailedTranslationJob> fixtureFailedTranslationJobs =
     ];
 
 /// Provider overrides for all screens in route matrix and baseline shots.
-List<Override> platformScreenOverrides({List<Override> extra = const []}) {
+List<Override> platformScreenOverrides({
+  Session? session = fixturePlatformSession,
+  List<Override> extra = const [],
+}) {
   return platformBaseOverrides(
+    session: session,
     extra: <Override>[
       timezonesProvider.overrideWith((ref) async => fixtureTimezones),
       hierarchyStateProvider.overrideWith((ref) async => fixtureHierarchy),

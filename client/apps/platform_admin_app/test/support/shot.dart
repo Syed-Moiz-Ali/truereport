@@ -6,9 +6,61 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
+import 'package:platform_admin_app/src/features/audit/audit_page.dart';
+import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
+import 'package:platform_admin_app/src/features/documents/document_types_page.dart';
+import 'package:platform_admin_app/src/features/governance/config_health_page.dart';
+import 'package:platform_admin_app/src/features/localization/translation_review_page.dart';
+import 'package:platform_admin_app/src/features/master_library/categories_screen.dart';
+import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
+import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
+import 'package:platform_admin_app/src/features/master_library/master_library_screen.dart';
+import 'package:platform_admin_app/src/features/master_library/option_sets_page.dart';
+import 'package:platform_admin_app/src/features/profile/platform_admins_page.dart';
+import 'package:platform_admin_app/src/features/profile/profile_page.dart';
+import 'package:platform_admin_app/src/features/templates/template_builder_page.dart';
+import 'package:platform_admin_app/src/features/templates/templates_page.dart';
+import 'package:platform_admin_app/src/features/workshops/workshop_form.dart';
+import 'package:platform_admin_app/src/features/workshops/workshop_record_page.dart';
+import 'package:platform_admin_app/src/features/workshops/workshops_screen.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
+import 'package:platform_admin_app/src/ui/pt_shell.dart';
 
 import 'overrides.dart';
+
+/// Section route each console page used to pass to its own shell.
+///
+/// M1-07 hoisted the shell to the router; direct page mounts (tests and
+/// shots) keep the exact chrome they rendered before by wrapping the page
+/// in [PtShell] at its former route. Dialogs, sheets, components and pages
+/// outside the console (sign-in) stay unwrapped.
+const Map<Type, String> _pageShellRoutes = <Type, String>{
+  DashboardPage: '/dashboard',
+  WorkshopsScreen: '/workshops',
+  WorkshopRecordPage: '/workshops',
+  WorkshopFormPage: '/workshops',
+  MasterLibraryScreen: '/checklist/items',
+  ItemCreatePage: '/checklist/items',
+  ItemEditPage: '/checklist/items',
+  CategoriesScreen: '/checklist/categories',
+  OptionSetsPage: '/checklist/option-sets',
+  TemplatesPage: '/checklist/templates',
+  TemplateBuilderPage: '/checklist/templates',
+  ConfigHealthPage: '/checklist/items',
+  TranslationReviewPage: '/configuration/translations',
+  DocumentTypesPage: '/reports/document-types',
+  ProfilePage: '/profile',
+  PlatformAdminsPage: '/profile/admins',
+  AuditLogPage: '/audit-log',
+};
+
+/// Wraps console pages in the shell they used to own; other children mount
+/// as-is. See [_pageShellRoutes].
+Widget shellHosted(Widget child) {
+  final route = _pageShellRoutes[child.runtimeType];
+  if (route == null) return child;
+  return PtShell(currentRoute: route, child: child);
+}
 
 /// Pumps [child] inside a real-font [MaterialApp] with [platformTheme()],
 /// [UiStringsScope], [ProviderScope], fixed DPR (1.0), [size], [locale], and
@@ -65,7 +117,7 @@ Future<void> pumpShot(
           .copyWith(textScaler: TextScaler.linear(textScale)),
       child: inner ?? const SizedBox.shrink(),
     ),
-    home: child,
+    home: shellHosted(child),
   );
 
   await tester.pumpWidget(

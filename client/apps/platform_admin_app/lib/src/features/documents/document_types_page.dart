@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:reference_data/reference_data.dart';
 
@@ -30,12 +29,6 @@ class DocumentTypesPage extends ConsumerStatefulWidget {
 
 class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
   bool _busy = false;
-
-  void _navigate(String route) {
-    try {
-      context.go(route);
-    } catch (_) {}
-  }
 
   String _localizedName(ReportDocumentType item, String languageCode) {
     final direct = item.translations['name']?[languageCode]?.trim() ?? '';
@@ -215,9 +208,7 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
           )
         : null;
 
-    return PtShell(
-      currentRoute: '/reports/document-types',
-      onNavigate: _navigate,
+    return PtPageFrame(
       floatingAction: floatingAction,
       child: SingleChildScrollView(
         padding: context.ptGutterInsets.add(

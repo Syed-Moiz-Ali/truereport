@@ -299,44 +299,36 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
     final isDesktop = width >= PtBreakpoints.tablet;
 
     return detailAsync.when(
-      loading: () => PtShell(
-        currentRoute: '/checklist/items',
-        onNavigate: _navigate,
-        child: Padding(
-          padding: context.ptGutterInsets.add(
-            const EdgeInsets.symmetric(vertical: 24),
-          ),
-          child: const PtSkeleton(height: 360),
+      loading: () => Padding(
+        padding: context.ptGutterInsets.add(
+          const EdgeInsets.symmetric(vertical: 24),
         ),
+        child: const PtSkeleton(height: 360),
       ),
       error: (error, _) {
         final isNotFound = error is AppFailure && error.statusCode == 404;
-        return PtShell(
-          currentRoute: '/checklist/items',
-          onNavigate: _navigate,
-          child: Padding(
-            padding: context.ptGutterInsets.add(
-              const EdgeInsets.symmetric(vertical: 24),
-            ),
-            child: isNotFound
-                ? PtEmpty(
-                    key: const Key('item-edit-not-found'),
-                    icon: Icons.search_off_rounded,
-                    title: strings(CommonKeys.emptyTitle),
-                    message: strings(CommonKeys.errorGeneric),
-                    action: PtButton(
-                      label: strings(CommonKeys.buttonBack),
-                      variant: PtButtonVariant.tonal,
-                      onPressed: () => _navigate('/checklist/items'),
-                    ),
-                  )
-                : PtError(
-                    message: itemCreateFailureMessage(strings, error),
-                    retryLabel: strings(CommonKeys.buttonRetry),
-                    onRetry: () =>
-                        ref.invalidate(itemDetailProvider(widget.itemId)),
-                  ),
+        return Padding(
+          padding: context.ptGutterInsets.add(
+            const EdgeInsets.symmetric(vertical: 24),
           ),
+          child: isNotFound
+              ? PtEmpty(
+                  key: const Key('item-edit-not-found'),
+                  icon: Icons.search_off_rounded,
+                  title: strings(CommonKeys.emptyTitle),
+                  message: strings(CommonKeys.errorGeneric),
+                  action: PtButton(
+                    label: strings(CommonKeys.buttonBack),
+                    variant: PtButtonVariant.tonal,
+                    onPressed: () => _navigate('/checklist/items'),
+                  ),
+                )
+              : PtError(
+                  message: itemCreateFailureMessage(strings, error),
+                  retryLabel: strings(CommonKeys.buttonRetry),
+                  onRetry: () =>
+                      ref.invalidate(itemDetailProvider(widget.itemId)),
+                ),
         );
       },
       data: (detail) {
@@ -410,9 +402,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
           }
         }
 
-        return PtShell(
-          currentRoute: '/checklist/items',
-          onNavigate: _navigate,
+        return PtPageFrame(
           floatingAction: floatingAction,
           child: SingleChildScrollView(
             padding: context.ptGutterInsets.add(

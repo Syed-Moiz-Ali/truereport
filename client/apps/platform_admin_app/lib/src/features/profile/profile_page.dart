@@ -9,7 +9,6 @@ import '../../components/platform_shell_sheets.dart';
 import '../../platform_providers.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
-import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../workshops/workshop_activity.dart';
 
@@ -108,54 +107,51 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final width = MediaQuery.sizeOf(context).width;
     final horizontalPad = width < PtBreakpoints.phone ? 16.0 : 24.0;
 
-    return PtShell(
-      currentRoute: '/profile',
-      child: SingleChildScrollView(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          horizontalPad,
-          24,
-          horizontalPad,
-          32,
-        ),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 880),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const _IdentityHero(),
+    return SingleChildScrollView(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        horizontalPad,
+        24,
+        horizontalPad,
+        32,
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 880),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _IdentityHero(),
+              const SizedBox(height: 24),
+              _SectionLabel(
+                label: strings(PlatformAdminKeys.pageProfileAccount),
+              ),
+              const SizedBox(height: 10),
+              _AccountCard(
+                onChangePassword: _changePassword,
+                onSignOut: _signOut,
+              ),
+              const SizedBox(height: 24),
+              _SectionLabel(
+                label: strings(PlatformAdminKeys.pageProfilePreferences),
+              ),
+              const SizedBox(height: 10),
+              const _PreferencesCard(),
+              const SizedBox(height: 24),
+              _SectionLabel(
+                label: strings(PlatformAdminKeys.pageProfileAdministration),
+              ),
+              const SizedBox(height: 10),
+              _AdministrationCard(onNavigate: _navigate),
+              if (canWrite) ...[
                 const SizedBox(height: 24),
                 _SectionLabel(
-                  label: strings(PlatformAdminKeys.pageProfileAccount),
+                  label: strings(PlatformAdminKeys.pageProfileAdvanced),
                 ),
                 const SizedBox(height: 10),
-                _AccountCard(
-                  onChangePassword: _changePassword,
-                  onSignOut: _signOut,
-                ),
-                const SizedBox(height: 24),
-                _SectionLabel(
-                  label: strings(PlatformAdminKeys.pageProfilePreferences),
-                ),
-                const SizedBox(height: 10),
-                const _PreferencesCard(),
-                const SizedBox(height: 24),
-                _SectionLabel(
-                  label: strings(PlatformAdminKeys.pageProfileAdministration),
-                ),
-                const SizedBox(height: 10),
-                _AdministrationCard(onNavigate: _navigate),
-                if (canWrite) ...[
-                  const SizedBox(height: 24),
-                  _SectionLabel(
-                    label: strings(PlatformAdminKeys.pageProfileAdvanced),
-                  ),
-                  const SizedBox(height: 10),
-                  _AdvancedCard(seeding: _seeding, onSeed: _seedChecklist),
-                ],
+                _AdvancedCard(seeding: _seeding, onSeed: _seedChecklist),
               ],
-            ),
+            ],
           ),
         ),
       ),
