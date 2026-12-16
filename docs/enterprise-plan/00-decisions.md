@@ -225,3 +225,12 @@ Ownership: PLATFORM (read-only to tenants) / ORGANISATION (all its branches) /
 WORKSHOP (own branch only), single server-side availability predicate.
 Stages optional; blocked road tests recorded, never shown as passed.
 Pilot subset ~8-10 cards. No code changes until founder approves.
+
+## DECISION 2026-12-16 (founder) - BLANKET APPROVAL of all PROPOSED initiatives
+
+Founder approved every PROPOSED plan document in this folder (categories-items-redesign,
+option-sets-redesign, templates-redesign, reports-documents-redesign, technician-redesign,
+M2-06 management-transfer cockpit and their card sets). Implementation proceeds in plan order
+after the M-track remainder; each initiative's cards move PROPOSED -> TODO as their turn starts.
+Constraints unchanged: no billing logic outside M3, no tenant-created languages, card-per-branch
+discipline, server is the authorization gate.
