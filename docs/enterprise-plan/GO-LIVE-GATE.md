@@ -1,4 +1,4 @@
-Status: DRAFT, last updated 2026-12-10
+Status: DRAFT, last updated 2026-12-16
 
 # GO-LIVE GATE — final end-to-end checklist across M0–M7
 
@@ -28,6 +28,16 @@ Evidence column must contain a link/command/test name — no bare ticks.
 | W1 | Branded demo org renders brand in sign-in/shell/PDF/email/public page | D | |
 | W2 | Unbranded org pixel-identical to pre-M4 goldens | D | |
 | W3 | Legacy-host links + QR codes still resolve after subdomain launch (R-3) | D | |
+| **Localization (L0–L6)** | | | |
+| LC1 | Static UI text is bundled ARB per app; no runtime manifest/bundle fetch (offline-first) | D | Per-app boot proofs with a throwing fetcher and zero calls: `client/apps/platform_admin_app/test/bundled_locale_test.dart:61`, workshop `:70`, technician `:278` (airplane-mode shell `:317`) |
+| LC2 | English fallback for a missing locale key, never blank | D | `client/packages/l10n/test/arb_fallback_test.dart:26`; `client/packages/l10n/test/ui_bridge_test.dart:103`; technician `bundled_locale_test.dart:479` |
+| LC3 | Exactly 4 UI locales (en/ar/es/fr, no de) from one shared constant | D | `client/packages/l10n/test/bundled_locale_test.dart:33`; de-excluded pins workshop `bundled_locale_test.dart:203`, technician `:552` |
+| LC4 | Arabic RTL layout verified | D | 55 `*_rtl.png` goldens (platform 19, workshop 19, technician 17) + ar RTL assertions in each app's bundled test (`:75` / `:84` / `:297`) |
+| LC5 | Report language is an explicit parameter independent of UI language | D | `server/…/reports/PublicReportCompletionTest.java:295` (es chrome over en content), `:320` (ar chrome flips RTL); `ReportServiceCoverageTest.java:269`; `PublicReportPdfRenderTest.java:134` |
+| LC6 | Tenant language subset/default isolated per organisation | D | `server/…/localization/OrganisationLanguageIntegrationTest.java:185`; client filter `client/packages/l10n/test/bundled_locale_test.dart:160` |
+| LC7 | Legacy localization system removed (no parallel permanent system) | D | `docs/qa/loc-simplification/L5-01-REPORT.md` (grep-zero + suites green); V170 removed the UI_MESSAGE rows |
+| LC8 | Rollback = `pre-loc-simplification` tag + `exports/l5-final` | D | `docs/qa/loc-simplification/L6-READINESS.md` §4 (restore procedure) + `exports/l5-final/README.md` |
+| LC9 | Playwright journeys on staging | D | **PENDING M6-03** (staging environment does not exist; harness `tools/e2e/README.md`) — see `L6-READINESS.md` §2 |
 | **Backups / restore** | | | |
 | O1 | Nightly encrypted backup running ≥14 consecutive days | D | |
 | O2 | Restore drill timed ≤ RTO 4h, recorded, by named restore owner | F+D | |

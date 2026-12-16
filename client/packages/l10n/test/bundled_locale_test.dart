@@ -58,6 +58,27 @@ void main() {
     }
   });
 
+  test('number + currency formatting is locale-aware for the same codes', () {
+    // L6-01 matrix row "date/number/currency formatting": dates are pinned
+    // above; this is the number/currency half. Currency is the AED billing
+    // default (M3) formatted per locale.
+    for (final code in bundledSupportedLanguageCodes) {
+      final number = NumberFormat.decimalPattern(code);
+      final formatted = number.format(1234567);
+      expect(formatted, isNotEmpty, reason: code);
+      expect(number.parse(formatted), 1234567, reason: code);
+      final currency = NumberFormat.currency(
+        locale: code,
+        name: 'AED',
+        symbol: 'AED',
+        decimalDigits: 2,
+      );
+      expect(currency.format(1234.5), contains('AED'), reason: code);
+    }
+    // The en grouping is stable and drives the default UI locale.
+    expect(NumberFormat.decimalPattern('en').format(1234567), '1,234,567');
+  });
+
   test(
     'restore defaults to en, then honors new persisted preference',
     () async {
