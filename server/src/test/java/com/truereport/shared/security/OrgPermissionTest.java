@@ -12,10 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * M2-02 org permission catalogue (module §J + FIXES.1): OWNER/ADMIN = all
- * five (incl. BILLING_VIEW read); AREA_MANAGER = BRANCH_OPERATE +
- * ORG_REPORTS only (assigned-branch scoping stays in M1-03 resolution);
- * branch roles and PLATFORM_* get no org permissions.
+ * M2-02 org permission catalogue (module §J + FIXES.1): OWNER/ADMIN = every
+ * permission (incl. BILLING_VIEW read; M4-02 adds BRANDING_VIEW +
+ * BRANDING_MANAGE); AREA_MANAGER = BRANCH_OPERATE + ORG_REPORTS + the
+ * read-only BRANDING_VIEW (assigned-branch scoping stays in M1-03
+ * resolution); branch roles and PLATFORM_* get no org permissions.
  */
 class OrgPermissionTest {
 
@@ -31,20 +32,23 @@ class OrgPermissionTest {
     }
 
     @Test
-    void ownerAndAdminGetAllFiveIncludingBillingView() {
+    void ownerAndAdminGetEveryOrgPermission() {
         assertEquals(Set.of(OrgPermission.values()), OrgPermission.forRole("ORG_OWNER"));
         assertEquals(Set.of(OrgPermission.values()), OrgPermission.forRole("ORG_ADMIN"));
         assertTrue(OrgPermission.forRole("ORG_ADMIN").contains(OrgPermission.BILLING_VIEW));
+        assertTrue(OrgPermission.forRole("ORG_ADMIN").contains(OrgPermission.BRANDING_MANAGE));
     }
 
     @Test
-    void areaManagerGetsBranchOperateAndOrgReportsOnly() {
+    void areaManagerGetsBranchOperateOrgReportsAndBrandingViewOnly() {
         assertEquals(
-                Set.of(OrgPermission.BRANCH_OPERATE, OrgPermission.ORG_REPORTS),
+                Set.of(OrgPermission.BRANCH_OPERATE, OrgPermission.ORG_REPORTS,
+                        OrgPermission.BRANDING_VIEW),
                 OrgPermission.forRole("AREA_MANAGER"));
         assertFalse(OrgPermission.forRole("AREA_MANAGER").contains(OrgPermission.BILLING_VIEW));
         assertFalse(OrgPermission.forRole("AREA_MANAGER").contains(OrgPermission.ORG_USERS));
         assertFalse(OrgPermission.forRole("AREA_MANAGER").contains(OrgPermission.ORG_TEMPLATES));
+        assertFalse(OrgPermission.forRole("AREA_MANAGER").contains(OrgPermission.BRANDING_MANAGE));
     }
 
     @Test

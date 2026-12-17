@@ -201,10 +201,10 @@ technical items are resolved by the architect/developer with evidence
 
 | ID | Question | Blocks | Who answers |
 |---|---|---|---|
-| Q81 | Logo serving mode: public-read org-prefix key vs signed URLs (spec defaults public-read + cache headers) | M4-01/M4-02 | Architect (default stands unless founder objects) |
+| Q81 | Logo serving mode: public-read org-prefix key vs signed URLs (spec defaults public-read + cache headers) | M4-01/M4-02 | Architect (default stands unless founder objects) — M4-02: authenticated org logo GET shipped; public serving deferred to M4-05, default (public-read key + 1-day cache) stands |
 | Q82 | SVG logos excluded v1 (png/jpg only) — confirm acceptable for pilot brands | M4-01 | Founder |
 | Q83 | Per-org PWA manifest (name/icons) deferred — confirm TrueReport install name acceptable v1 | M4-04 | Founder |
-| Q84 | Contrast minimums adopted (4.5 text / 3.0 large) — any brand needing lower for decorative-only accent? | M4-02 | Architect (WCAG defaults stand) |
+| Q84 | Contrast minimums adopted (4.5 text / 3.0 large) — any brand needing lower for decorative-only accent? | M4-02 | Architect (WCAG defaults stand) — M4-02: adopted 4.5 text / 3.0 UI (primary vs white; accent vs white and black); no decorative-accent exemption |
 | Q85 | Email From address stays platform relay v1 (org display-name only) — SPF/DKIM per-org domain later | M4-05 | Founder (M5+ candidate) |
 
 ## Appended 2026-12-10 (from M2 spec)

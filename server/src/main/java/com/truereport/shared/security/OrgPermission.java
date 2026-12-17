@@ -20,12 +20,22 @@ public enum OrgPermission {
     ORG_USERS,
     ORG_TEMPLATES,
     ORG_REPORTS,
-    BILLING_VIEW;
+    BILLING_VIEW,
+    /**
+     * M4-02: read the organisation brand profile (M4-white-label §F: OWNER and
+     * ADMIN read; AREA_MANAGER sees the inherited values read-only).
+     */
+    BRANDING_VIEW,
+    /**
+     * M4-02: edit the brand profile and logo. §F limits writes to ORG_OWNER
+     * and ORG_ADMIN, so AREA_MANAGER (and branch roles) never hold it.
+     */
+    BRANDING_MANAGE;
 
     private static final Set<OrgPermission> OWNER_ADMIN_PERMISSIONS = Set.of(values());
 
     private static final Set<OrgPermission> AREA_MANAGER_PERMISSIONS = Set.of(
-            BRANCH_OPERATE, ORG_REPORTS);
+            BRANCH_OPERATE, ORG_REPORTS, BRANDING_VIEW);
 
     public static Set<OrgPermission> forRole(String orgRole) {
         if (orgRole == null) {
