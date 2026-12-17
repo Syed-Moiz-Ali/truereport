@@ -34,6 +34,27 @@ bool isWorkshopAppRole(Role role) => switch (role) {
   Role.technician || Role.platformAdmin => false,
 };
 
+/// Whether this session may see the organisation billing console
+/// (M3-06, mirroring the server's M2-02 BILLING_VIEW): ORG_OWNER and
+/// ORG_ADMIN only - AREA_MANAGER, branch roles and platform admins never
+/// (spec M3-billing §J, decision D6).
+bool canViewBilling(Session? session) {
+  if (session == null) {
+    return false;
+  }
+  final activeOrg = session.activeOrganisationId;
+  for (final organisation in session.organisations) {
+    if (activeOrg != null && organisation.id != activeOrg) {
+      continue;
+    }
+    if (organisation.role == Role.orgOwner ||
+        organisation.role == Role.orgAdmin) {
+      return true;
+    }
+  }
+  return session.role == Role.orgOwner || session.role == Role.orgAdmin;
+}
+
 /// The branch membership the shell displays: the active branch, falling back
 /// to the first membership for old sessions without active ids.
 Membership? activeMembership(Session? session) {

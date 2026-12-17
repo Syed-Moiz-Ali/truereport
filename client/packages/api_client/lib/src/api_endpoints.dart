@@ -86,6 +86,13 @@ class ApiEndpoints {
 
   String get workshopStaff => '$_root/workshop/staff';
   String get workshopSettings => '$_root/workshop/settings';
+
+  // M3-06 customer billing console (§F) - read-only for ORG_OWNER/ORG_ADMIN.
+  String get orgBilling => '$_root/org/billing';
+  String get orgBillingInvoices => '$_root/org/billing/invoices';
+  String orgBillingInvoice(String id) => '$_root/org/billing/invoices/$id';
+  String orgBillingInvoicePdf(String id) =>
+      '$_root/org/billing/invoices/$id/pdf';
   String workshopTechnicianCreateJobs(String userId) =>
       '$_root/workshop/technicians/$userId/create-jobs';
   String get workshopAvailableTemplates =>

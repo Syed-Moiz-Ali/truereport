@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/home/tenant_switcher.dart';
+import 'package:workshop_admin_app/src/features/settings/billing/settings_billing_card.dart';
 import 'package:workshop_admin_app/src/features/settings/creation_settings_card.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
@@ -58,6 +59,7 @@ class WorkshopSettingsPage extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         const _SettingsLanguageCard(),
+        const SettingsBillingCard(),
         const CreationSettingsCard(),
         const SizedBox(height: 16),
         const _SettingsPasswordCard(),

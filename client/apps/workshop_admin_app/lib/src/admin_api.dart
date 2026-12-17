@@ -1,4 +1,5 @@
 import 'package:api_client/api_client.dart';
+import 'package:workshop_admin_app/src/features/settings/billing/billing_models.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:dio/dio.dart';
@@ -26,6 +27,15 @@ abstract class AdminApi {
   Future<WorkshopSettings> workshopSettings();
 
   Future<WorkshopSettings> updateTechnicianCreateJobs(bool enabled);
+
+  /// M3-06: the organisation's plan, state and meters (read-only).
+  Future<BillingSummary> billingSummary();
+
+  /// M3-06: the organisation's invoices, newest first (read-only).
+  Future<BillingInvoicePage> billingInvoices({int page = 0, int size = 20});
+
+  /// M3-06: authenticated invoice PDF bytes (org-scoped on the server).
+  Future<List<int>> billingInvoicePdf(String id);
 
   /// JC-04: per-technician override; null clears it (inherit the branch).
   Future<StaffMember> setTechnicianCanCreateJobs(
@@ -491,6 +501,29 @@ class HttpAdminApi implements AdminApi {
       body: {'technicianCreateJobs': enabled},
     );
     return WorkshopSettings.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<BillingSummary> billingSummary() async {
+    final data = await _api.getDynamic(_endpoints.orgBilling);
+    return BillingSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<BillingInvoicePage> billingInvoices({
+    int page = 0,
+    int size = 20,
+  }) async {
+    final data = await _api.getDynamic(
+      _endpoints.orgBillingInvoices,
+      query: {'page': page, 'size': size},
+    );
+    return BillingInvoicePage.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<int>> billingInvoicePdf(String id) {
+    return _api.getBytes(_endpoints.orgBillingInvoicePdf(id));
   }
 
   @override

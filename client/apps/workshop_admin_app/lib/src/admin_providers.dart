@@ -1,4 +1,5 @@
 import 'package:workshop_admin_app/src/admin_api.dart';
+import 'package:workshop_admin_app/src/features/settings/billing/billing_models.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/tenant_scope.dart';
 import 'package:auth/auth.dart';
@@ -169,6 +170,24 @@ final workshopCategoriesProvider = FutureProvider.autoDispose<List<Category>>((
 ) {
   ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).workshopCategories();
+});
+
+/// M3-06 customer billing console (read-only). Tenant-keyed like every other
+/// branch-scoped provider so a tenant switch cannot serve the previous org's
+/// numbers.
+final billingSummaryProvider = FutureProvider.autoDispose<BillingSummary>((
+  ref,
+) {
+  ref.watch(tenantKeyProvider);
+  return ref.watch(adminApiProvider).billingSummary();
+});
+
+/// M3-06 invoice list (first page; the customer console is view-only).
+final billingInvoicesProvider = FutureProvider.autoDispose<BillingInvoicePage>((
+  ref,
+) {
+  ref.watch(tenantKeyProvider);
+  return ref.watch(adminApiProvider).billingInvoices();
 });
 
 final publishedItemsProvider = FutureProvider.autoDispose

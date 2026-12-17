@@ -54,4 +54,32 @@ public final class BillingDtos {
 
     public record InvoicePageDto(List<InvoiceSummaryDto> items, long total, int page, int size) {
     }
+
+    // ---------------------------------------------------- M3-06 customer read
+
+    /** M3-06 §F: the customer's plan view - price excl. VAT, allowances. */
+    public record BillingPlanDto(UUID id, String code, String name, long priceMinor,
+                                 String currency, int vatRateBps, int includedSeats,
+                                 int includedBranches, int includedJobsMonthly,
+                                 long storageSoftBytes, int deliveriesSoftMonthly) {
+    }
+
+    /** M3-06 §F: included vs used meters; overage priced like invoicing. */
+    public record BillingUsageDto(long seatsUsed, int jobsUsed, int deliveriesSent,
+                                  long storageBytes, long jobsOverage,
+                                  long estimatedOverageMinor) {
+    }
+
+    /**
+     * M3-06 §F customer billing summary. {@code blocked} is the decision #9
+     * lock state (suspended/cancelled/grace expired/org disabled), so the
+     * screen shows exactly what the enforcement points would decide.
+     */
+    public record CustomerBillingSummaryDto(UUID organisationId, String status,
+                                            LocalDateTime currentPeriodStart,
+                                            LocalDateTime currentPeriodEnd,
+                                            LocalDateTime trialEndsAt,
+                                            LocalDateTime graceEndsAt, boolean blocked,
+                                            BillingPlanDto plan, BillingUsageDto usage) {
+    }
 }
