@@ -142,6 +142,7 @@ void main() {
         '/profile/admins',
         '/profile/languages',
         '/audit-log',
+        '/billing',
       ]) {
         expect(
           platformLocationAllowed(location, PlatformSubRole.owner),
@@ -175,6 +176,28 @@ void main() {
       expect(platformLocationAllowed('/workshops', null), isTrue);
       expect(platformLocationAllowed('/checklist/items', null), isFalse);
       expect(platformLocationAllowed('/workshops/new', null), isFalse);
+    });
+
+    test('billing console is OWNER+BILLING only (M3-07)', () {
+      expect(
+        platformLocationAllowed('/billing', PlatformSubRole.owner),
+        isTrue,
+      );
+      expect(
+        platformLocationAllowed('/billing', PlatformSubRole.billing),
+        isTrue,
+      );
+      expect(
+        platformLocationAllowed('/billing/org-1', PlatformSubRole.billing),
+        isTrue,
+      );
+      expect(
+        platformLocationAllowed('/billing', PlatformSubRole.supportRo),
+        isFalse,
+      );
+      expect(platformLocationAllowed('/billing', null), isFalse);
+      expect(platformBillingVisible(PlatformSubRole.billing), isTrue);
+      expect(platformBillingVisible(PlatformSubRole.supportRo), isFalse);
     });
 
     test('redirect sends a non-owner deep link to the dashboard', () {

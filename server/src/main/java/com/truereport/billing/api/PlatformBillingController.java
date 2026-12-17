@@ -1,9 +1,13 @@
 package com.truereport.billing.api;
 
 import com.truereport.billing.InvoiceService;
+import com.truereport.billing.PlatformBillingService;
+import com.truereport.billing.api.BillingDtos.BillingPlanDto;
 import com.truereport.billing.api.BillingDtos.CreateInvoiceRequest;
 import com.truereport.billing.api.BillingDtos.InvoiceDetailDto;
 import com.truereport.billing.api.BillingDtos.InvoicePageDto;
+import com.truereport.billing.api.BillingDtos.OrganisationBillingPageDto;
+import com.truereport.billing.api.BillingDtos.OrganisationBillingSummaryDto;
 import com.truereport.billing.api.BillingDtos.RecordPaymentRequest;
 import com.truereport.billing.api.BillingDtos.VoidInvoiceRequest;
 import com.truereport.shared.security.CurrentUserService;
@@ -21,15 +25,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
- * M3-03 platform billing API (spec M3-billing §F). Everything under
+ * Platform billing API (spec M3-billing §F). Everything under
  * {@code /api/v1/platform/billing/**} is OWNER+BILLING at the HTTP matcher
  * (M2-01); the class-level {@code @PreAuthorize} repeats it as defence in
- * depth, and the service re-checks {@code BILLING_WRITE}. SUPPORT_RO has no
- * access to this sub-path, even for reads. No customer-facing endpoint here -
- * the workshop app console is M3-07.
+ * depth, and the write services re-check {@code BILLING_WRITE}. SUPPORT_RO has
+ * no access to this sub-path, even for reads. No customer-facing endpoint here
+ * - the workshop app console is M3-06.
+ *
+ * <p>M3-03 added the manual-invoice surface; M3-07 adds the console's reads
+ * (subscription directory, per-organisation detail, plan catalogue) under the
+ * same reserved matcher.
  */
 @RestController
 @RequestMapping("/api/v1/platform/billing")
@@ -37,12 +46,40 @@ import java.util.UUID;
 public class PlatformBillingController {
 
     private final InvoiceService invoices;
+    private final PlatformBillingService billing;
     private final CurrentUserService currentUserService;
 
-    public PlatformBillingController(InvoiceService invoices, CurrentUserService currentUserService) {
+    public PlatformBillingController(InvoiceService invoices, PlatformBillingService billing,
+                                     CurrentUserService currentUserService) {
         this.invoices = invoices;
+        this.billing = billing;
         this.currentUserService = currentUserService;
     }
+
+    // ------------------------------------------------------- M3-07 console reads
+
+    /** §F/§I: seeded plan tiers (read-only in M3-07). */
+    @GetMapping("/plans")
+    public List<BillingPlanDto> plans() {
+        return billing.plans();
+    }
+
+    /** §F: paged organisation subscriptions with plan, status, period and meters. */
+    @GetMapping("/subscriptions")
+    public OrganisationBillingPageDto subscriptions(
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return billing.subscriptions(status, page, size);
+    }
+
+    /** §F: one organisation's subscription detail (neutral 404 when unknown). */
+    @GetMapping("/subscriptions/{organisationId}")
+    public OrganisationBillingSummaryDto subscription(@PathVariable UUID organisationId) {
+        return billing.subscription(organisationId);
+    }
+
+    // ------------------------------------------------------- M3-03 invoicing
 
     /** §F: generate a DRAFT invoice for an organisation period. */
     @PostMapping("/invoices")

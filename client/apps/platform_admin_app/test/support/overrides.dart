@@ -11,6 +11,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_models.dart';
 import 'package:platform_admin_app/src/features/localization/translation_review_providers.dart';
+import 'package:platform_admin_app/src/features/billing/billing_models.dart';
+import 'package:platform_admin_app/src/features/billing/billing_providers.dart';
 import 'package:platform_admin_app/src/platform_catalogue_models.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_dashboard_models.dart';
@@ -515,6 +517,184 @@ final HierarchyResponse fixtureHierarchy = HierarchyResponse(
   totalWorkshops: 2,
   totalAccounts: 6,
 );
+
+// ---------------------------------------------------------------------------
+// M3-07 billing console fixtures (fixed dates so goldens never drift)
+// ---------------------------------------------------------------------------
+
+const Map<String, dynamic> _starterPlanJson = <String, dynamic>{
+  'id': 'plan-starter',
+  'code': 'STARTER',
+  'name': 'Starter',
+  'priceMinor': 14900,
+  'currency': 'AED',
+  'vatRateBps': 500,
+  'includedSeats': 5,
+  'includedBranches': 1,
+  'includedJobsMonthly': 200,
+  'storageSoftBytes': 10737418240,
+  'deliveriesSoftMonthly': 500,
+};
+
+final PlatformBillingPlan fixtureBillingPlan = PlatformBillingPlan.fromJson(
+  _starterPlanJson,
+);
+
+final List<PlatformBillingPlan> fixtureBillingPlans = <PlatformBillingPlan>[
+  fixtureBillingPlan,
+  PlatformBillingPlan.fromJson(<String, dynamic>{
+    ..._starterPlanJson,
+    'id': 'plan-growth',
+    'code': 'GROWTH',
+    'name': 'Growth',
+    'priceMinor': 44900,
+    'includedSeats': 25,
+    'includedBranches': 5,
+    'includedJobsMonthly': 1000,
+    'storageSoftBytes': 53687091200,
+    'deliveriesSoftMonthly': 2500,
+  }),
+  PlatformBillingPlan.fromJson(<String, dynamic>{
+    ..._starterPlanJson,
+    'id': 'plan-enterprise',
+    'code': 'ENTERPRISE',
+    'name': 'Enterprise',
+    'priceMinor': 149900,
+    'includedSeats': 100,
+    'includedBranches': 999,
+    'includedJobsMonthly': 5000,
+    'storageSoftBytes': 268435456000,
+    'deliveriesSoftMonthly': 10000,
+  }),
+];
+
+final PlatformBillingSummary fixtureBillingSummary =
+    PlatformBillingSummary.fromJson(<String, dynamic>{
+      'organisationId': 'org-1',
+      'organisationName': 'Al Rashid Motors',
+      'status': 'TRIALING',
+      'currentPeriodStart': '2026-12-01T00:00:00',
+      'currentPeriodEnd': '2026-12-31T00:00:00',
+      'trialEndsAt': '2026-12-31T00:00:00',
+      'blocked': false,
+      'plan': _starterPlanJson,
+      'usage': <String, dynamic>{
+        'seatsUsed': 3,
+        'jobsUsed': 12,
+        'deliveriesSent': 4,
+        'storageBytes': 5242880,
+        'jobsOverage': 0,
+        'estimatedOverageMinor': 0,
+      },
+    });
+
+final PlatformBillingPage fixtureBillingPage = PlatformBillingPage.fromJson(
+  <String, dynamic>{
+    'items': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'organisationId': 'org-1',
+        'organisationName': 'Al Rashid Motors',
+        'status': 'TRIALING',
+        'currentPeriodStart': '2026-12-01T00:00:00',
+        'currentPeriodEnd': '2026-12-31T00:00:00',
+        'blocked': false,
+        'plan': _starterPlanJson,
+        'usage': <String, dynamic>{
+          'seatsUsed': 3,
+          'jobsUsed': 12,
+          'deliveriesSent': 4,
+          'storageBytes': 5242880,
+        },
+      },
+      <String, dynamic>{
+        'organisationId': 'org-2',
+        'organisationName': 'Gulf Star Auto',
+        'status': 'SUSPENDED',
+        'currentPeriodStart': '2026-11-01T00:00:00',
+        'currentPeriodEnd': '2026-11-30T00:00:00',
+        'graceEndsAt': '2026-12-14T00:00:00',
+        'blocked': true,
+        'plan': <String, dynamic>{
+          ..._starterPlanJson,
+          'id': 'plan-growth',
+          'code': 'GROWTH',
+          'name': 'Growth',
+          'priceMinor': 44900,
+        },
+        'usage': <String, dynamic>{
+          'seatsUsed': 7,
+          'jobsUsed': 240,
+          'deliveriesSent': 30,
+          'storageBytes': 104857600,
+        },
+      },
+    ],
+    'total': 2,
+    'page': 0,
+    'size': 20,
+  },
+);
+
+const Map<String, dynamic> _draftInvoiceJson = <String, dynamic>{
+  'id': 'inv-1',
+  'organisationId': 'org-1',
+  'subscriptionId': 'sub-1',
+  'buyerName': 'Al Rashid Motors',
+  'status': 'DRAFT',
+  'subtotalMinor': 14900,
+  'vatRateBps': 500,
+  'vatMinor': 745,
+  'totalMinor': 15645,
+  'currency': 'AED',
+  'periodStart': '2026-11-01',
+  'periodEnd': '2026-11-30',
+  'createdAt': '2026-12-01T08:00:00',
+};
+
+final Map<String, dynamic> _issuedInvoiceJson = <String, dynamic>{
+  ..._draftInvoiceJson,
+  'id': 'inv-2',
+  'number': 'INV-2026-000042',
+  'status': 'ISSUED',
+  'issuedAt': '2026-12-01T09:00:00',
+  'dueAt': '2026-12-31T09:00:00',
+};
+
+final PlatformInvoice fixtureDraftInvoice = PlatformInvoice.fromJson(
+  _draftInvoiceJson,
+);
+
+final PlatformInvoice fixtureIssuedInvoice = PlatformInvoice.fromJson(
+  _issuedInvoiceJson,
+);
+
+final PlatformInvoicePage fixtureInvoicePage = PlatformInvoicePage.fromJson(
+  <String, dynamic>{
+    'items': <Map<String, dynamic>>[_draftInvoiceJson, _issuedInvoiceJson],
+    'total': 2,
+    'page': 0,
+    'size': 50,
+  },
+);
+
+final PlatformInvoiceDetail fixtureInvoiceDetail =
+    PlatformInvoiceDetail.fromJson(<String, dynamic>{
+      'invoice': _issuedInvoiceJson,
+      'sellerName': 'TrueReport',
+      'paidMinor': 0,
+      'balanceMinor': 15645,
+      'lines': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'line-1',
+          'description': 'Starter plan - November 2026',
+          'quantity': 1,
+          'unitAmountMinor': 14900,
+          'lineTotalMinor': 14900,
+          'kind': 'PLAN',
+        },
+      ],
+      'payments': <Map<String, dynamic>>[],
+    });
 
 // Relative to now so goldens never drift.
 final PlatformDashboard fixtureDashboard = PlatformDashboard.fromJson(
@@ -1040,6 +1220,21 @@ List<Override> platformScreenOverrides({
       ),
       translationReviewSummaryProvider.overrideWith(
         (ref, key) async => fixtureTranslationReviewSummary,
+      ),
+      // M3-07 billing console (the API stub in billing tests overrides the
+      // write methods; these keep every screen render deterministic).
+      billingPlansProvider.overrideWith((ref) async => fixtureBillingPlans),
+      billingSubscriptionsProvider.overrideWith(
+        (ref, query) async => fixtureBillingPage,
+      ),
+      billingSubscriptionProvider.overrideWith(
+        (ref, organisationId) async => fixtureBillingSummary,
+      ),
+      billingInvoicesProvider.overrideWith(
+        (ref, organisationId) async => fixtureInvoicePage,
+      ),
+      billingInvoiceDetailProvider.overrideWith(
+        (ref, id) async => fixtureInvoiceDetail,
       ),
       ...extra,
     ],

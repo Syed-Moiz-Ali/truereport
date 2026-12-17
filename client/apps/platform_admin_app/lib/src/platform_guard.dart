@@ -41,6 +41,11 @@ final List<PlatformRouteRule> platformRouteRules = <PlatformRouteRule>[
     prefixes: <String>['/checklist', '/reports', '/configuration'],
     visible: platformWriteVisible,
   ),
+  // M3-07 billing console: OWNER+BILLING, exactly the server matcher.
+  const PlatformRouteRule(
+    prefixes: <String>['/billing'],
+    visible: platformBillingVisible,
+  ),
   const PlatformRouteRule(
     prefixes: <String>[
       '/profile/admins',

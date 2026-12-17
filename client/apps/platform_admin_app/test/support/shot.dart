@@ -7,6 +7,8 @@ import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
 import 'package:platform_admin_app/src/features/audit/audit_page.dart';
+import 'package:platform_admin_app/src/features/billing/billing_console_page.dart';
+import 'package:platform_admin_app/src/features/billing/billing_record_page.dart';
 import 'package:platform_admin_app/src/features/dashboard/dashboard_page.dart';
 import 'package:platform_admin_app/src/features/documents/document_types_page.dart';
 import 'package:platform_admin_app/src/features/governance/config_health_page.dart';
@@ -52,6 +54,8 @@ const Map<Type, String> _pageShellRoutes = <Type, String>{
   ProfilePage: '/profile',
   PlatformAdminsPage: '/profile/admins',
   AuditLogPage: '/audit-log',
+  BillingConsolePage: '/billing',
+  BillingRecordPage: '/billing',
 };
 
 /// Wraps console pages in the shell they used to own; other children mount

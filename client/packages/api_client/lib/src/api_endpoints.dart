@@ -93,6 +93,24 @@ class ApiEndpoints {
   String orgBillingInvoice(String id) => '$_root/org/billing/invoices/$id';
   String orgBillingInvoicePdf(String id) =>
       '$_root/org/billing/invoices/$id/pdf';
+
+  // M3-07 platform billing console (§F) - OWNER+BILLING at the billing matcher.
+  String get platformBillingPlans => '$_root/platform/billing/plans';
+  String get platformBillingSubscriptions =>
+      '$_root/platform/billing/subscriptions';
+  String platformBillingSubscription(String organisationId) =>
+      '$_root/platform/billing/subscriptions/$organisationId';
+  String get platformBillingInvoices => '$_root/platform/billing/invoices';
+  String platformBillingInvoice(String id) =>
+      '$_root/platform/billing/invoices/$id';
+  String platformBillingInvoicePdf(String id) =>
+      '$_root/platform/billing/invoices/$id/pdf';
+  String platformBillingInvoiceIssue(String id) =>
+      '$_root/platform/billing/invoices/$id/issue';
+  String platformBillingInvoicePayments(String id) =>
+      '$_root/platform/billing/invoices/$id/payments';
+  String platformBillingInvoiceVoid(String id) =>
+      '$_root/platform/billing/invoices/$id/void';
   String workshopTechnicianCreateJobs(String userId) =>
       '$_root/workshop/technicians/$userId/create-jobs';
   String get workshopAvailableTemplates =>

@@ -6,6 +6,8 @@ import 'package:l10n/ui_strings.dart';
 
 import 'features/auth/platform_login_page.dart';
 import 'features/audit/audit_page.dart';
+import 'features/billing/billing_console_page.dart';
+import 'features/billing/billing_record_page.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/documents/document_types_page.dart';
 import 'features/localization/translation_review_page.dart';
@@ -207,6 +209,19 @@ List<RouteBase> _consoleRoutes() {
       builder: (context, state) => const DocumentTypesPage(),
     ),
     GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
+    // M3-07 billing console: OWNER+BILLING only (same predicate as the server
+    // billing matcher); the organisation record nests under the console route.
+    GoRoute(
+      path: '/billing',
+      builder: (context, state) => const BillingConsolePage(),
+      routes: [
+        GoRoute(
+          path: ':id',
+          builder: (context, state) =>
+              BillingRecordPage(organisationId: state.pathParameters['id']!),
+        ),
+      ],
+    ),
     GoRoute(
       path: '/profile/admins',
       builder: (context, state) => const PlatformAdminsPage(),

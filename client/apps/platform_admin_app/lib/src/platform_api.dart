@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:uuid/uuid.dart';
 
+import 'features/billing/billing_models.dart';
 import 'platform_models.dart';
 
 abstract class PlatformAdminApi {
@@ -47,6 +48,30 @@ abstract class PlatformAdminApi {
   });
   Future<HierarchyWorkshop> deactivateWorkshop(String id, String reason);
   Future<HierarchyWorkshop> reactivateWorkshop(String id, String reason);
+
+  // -------------------------------------------------- M3-07 billing console
+  Future<List<PlatformBillingPlan>> billingPlans();
+  Future<PlatformBillingPage> billingSubscriptions({
+    String status = '',
+    int page = 0,
+    int size = 20,
+  });
+  Future<PlatformBillingSummary> billingSubscription(String organisationId);
+  Future<PlatformInvoicePage> billingInvoices(
+    String organisationId, {
+    int page = 0,
+    int size = 20,
+  });
+  Future<PlatformInvoiceDetail> billingInvoice(String id);
+  Future<List<int>> billingInvoicePdf(String id);
+  Future<PlatformInvoiceDetail> issueInvoice(String id);
+  Future<PlatformInvoiceDetail> recordInvoicePayment(
+    String id, {
+    required int amountMinor,
+    required String method,
+    String? reference,
+  });
+  Future<PlatformInvoiceDetail> voidInvoice(String id, String reason);
 }
 
 class HttpPlatformAdminApi implements PlatformAdminApi {
@@ -251,5 +276,104 @@ class HttpPlatformAdminApi implements PlatformAdminApi {
       body: {'reason': reason},
     );
     return HierarchyWorkshop.fromJson(data as Map<String, dynamic>);
+  }
+
+  // -------------------------------------------------- M3-07 billing console
+
+  @override
+  Future<List<PlatformBillingPlan>> billingPlans() async {
+    final data = await _api.getDynamic(_endpoints.platformBillingPlans);
+    return (data as List<dynamic>? ?? <dynamic>[])
+        .whereType<Map<String, dynamic>>()
+        .map(PlatformBillingPlan.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<PlatformBillingPage> billingSubscriptions({
+    String status = '',
+    int page = 0,
+    int size = 20,
+  }) async {
+    final data = await _api.getDynamic(
+      _endpoints.platformBillingSubscriptions,
+      query: {
+        if (status.trim().isNotEmpty) 'status': status.trim().toUpperCase(),
+        'page': page,
+        'size': size,
+      },
+    );
+    return PlatformBillingPage.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformBillingSummary> billingSubscription(
+    String organisationId,
+  ) async {
+    final data = await _api.getDynamic(
+      _endpoints.platformBillingSubscription(organisationId),
+    );
+    return PlatformBillingSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformInvoicePage> billingInvoices(
+    String organisationId, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    final data = await _api.getDynamic(
+      _endpoints.platformBillingInvoices,
+      query: {'organisationId': organisationId, 'page': page, 'size': size},
+    );
+    return PlatformInvoicePage.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformInvoiceDetail> billingInvoice(String id) async {
+    final data = await _api.getDynamic(_endpoints.platformBillingInvoice(id));
+    return PlatformInvoiceDetail.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<int>> billingInvoicePdf(String id) {
+    return _api.getBytes(_endpoints.platformBillingInvoicePdf(id));
+  }
+
+  @override
+  Future<PlatformInvoiceDetail> issueInvoice(String id) async {
+    final data = await _api.postDynamic(
+      _endpoints.platformBillingInvoiceIssue(id),
+      headers: {'Idempotency-Key': const Uuid().v7()},
+    );
+    return PlatformInvoiceDetail.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformInvoiceDetail> recordInvoicePayment(
+    String id, {
+    required int amountMinor,
+    required String method,
+    String? reference,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.platformBillingInvoicePayments(id),
+      headers: {'Idempotency-Key': const Uuid().v7()},
+      body: {
+        'amountMinor': amountMinor,
+        'method': method,
+        'reference': ?reference,
+      },
+    );
+    return PlatformInvoiceDetail.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<PlatformInvoiceDetail> voidInvoice(String id, String reason) async {
+    final data = await _api.postDynamic(
+      _endpoints.platformBillingInvoiceVoid(id),
+      body: {'reason': reason},
+    );
+    return PlatformInvoiceDetail.fromJson(data as Map<String, dynamic>);
   }
 }

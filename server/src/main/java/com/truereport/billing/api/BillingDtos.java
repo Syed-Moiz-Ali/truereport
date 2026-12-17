@@ -82,4 +82,28 @@ public final class BillingDtos {
                                             LocalDateTime graceEndsAt, boolean blocked,
                                             BillingPlanDto plan, BillingUsageDto usage) {
     }
+
+    // ---------------------------------------------------- M3-07 platform read
+
+    /**
+     * M3-07 §F/§I: one organisation's subscription state for the platform
+     * billing console - the customer summary plus the organisation name the
+     * console lists, addressed by organisation id (never by session).
+     */
+    public record OrganisationBillingSummaryDto(UUID organisationId,
+                                                String organisationName,
+                                                String status,
+                                                LocalDateTime currentPeriodStart,
+                                                LocalDateTime currentPeriodEnd,
+                                                LocalDateTime trialEndsAt,
+                                                LocalDateTime graceEndsAt,
+                                                boolean blocked,
+                                                BillingPlanDto plan,
+                                                BillingUsageDto usage) {
+    }
+
+    /** M3-07 §F: paged subscription directory (same page shape as invoices). */
+    public record OrganisationBillingPageDto(List<OrganisationBillingSummaryDto> items,
+                                             long total, int page, int size) {
+    }
 }

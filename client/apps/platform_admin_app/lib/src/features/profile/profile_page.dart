@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 
+import '../../components/platform_nav.dart';
 import '../../components/platform_shell_sheets.dart';
 import '../../platform_providers.dart';
 import '../../ui/pt_palette.dart';
@@ -719,8 +720,9 @@ class _AdministrationCard extends ConsumerWidget {
       masterTemplatesByStatusProvider('PENDING_APPROVAL'),
     );
     final localeName = Localizations.localeOf(context).toString();
-    final canWrite =
-        ref.watch(platformSubRoleProvider)?.canWritePlatform ?? false;
+    final subRole = ref.watch(platformSubRoleProvider);
+    final canWrite = subRole?.canWritePlatform ?? false;
+    final canBill = platformBillingVisible(subRole);
 
     return _ProfileCard(
       children: [
@@ -766,6 +768,19 @@ class _AdministrationCard extends ConsumerWidget {
             icon: Icons.account_tree_outlined,
             title: strings(PlatformAdminKeys.tabChecklistOptionSets),
             route: '/checklist/option-sets',
+            onNavigate: onNavigate,
+          ),
+        ],
+        // M3-07: the billing console is OWNER+BILLING only (the same
+        // predicate the server billing matcher enforces), so SUPPORT_RO
+        // never sees the entry.
+        if (canBill) ...[
+          _hairline,
+          _NavRow(
+            navKey: const Key('profile-nav-billing'),
+            icon: Icons.receipt_long_outlined,
+            title: strings(PlatformAdminKeys.fieldWorkshopCapacity),
+            route: '/billing',
             onNavigate: onNavigate,
           ),
         ],
