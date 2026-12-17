@@ -49,6 +49,10 @@ public class EntitlementService {
         STORAGE
     }
 
+    /** M5-05 §G.6: the SMS channel's plan reasons, also stored as delivery error codes. */
+    public static final String SMS_BLOCK_FEATURE = "PLAN_FEATURE_DISABLED";
+    public static final String SMS_BLOCK_CAP = "PLAN_CAP";
+
     /** Machine-readable payload attached to a limit error (§F: {limit, used, planCode}). */
     public record Usage(long limit, long used, String planCode) {
     }
@@ -194,6 +198,33 @@ public class EntitlementService {
     }
 
     // ---------------------------------------------------------------- internal
+
+    /**
+     * M5-05 §G.6: SMS is available only when the plan includes it and the
+     * monthly delivery allowance is not used up. Returns null when the send
+     * may proceed, otherwise the reason code ({@link #SMS_BLOCK_FEATURE} or
+     * {@link #SMS_BLOCK_CAP}). Missing billing data fails open like every
+     * other check here; the operator kill switch disables the gate.
+     */
+    @Transactional(readOnly = true)
+    public String smsBlockReason(UUID organisationId) {
+        if (!enforcementEnabled || organisationId == null) {
+            return null;
+        }
+        Subscription subscription =
+                subscriptions.findByOrganisationId(organisationId).orElse(null);
+        Plan plan = plan(subscription).orElse(null);
+        if (plan == null) {
+            return null;
+        }
+        if (!plan.isSmsEnabled()) {
+            return SMS_BLOCK_FEATURE;
+        }
+        if (usage.deliveriesSent(organisationId) >= plan.getDeliveriesSoftMonthly()) {
+            return SMS_BLOCK_CAP;
+        }
+        return null;
+    }
 
     private static boolean blocked(Organisation organisation, Subscription subscription,
                                    LocalDateTime now) {

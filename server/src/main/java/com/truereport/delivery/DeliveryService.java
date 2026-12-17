@@ -1,5 +1,6 @@
 package com.truereport.delivery;
 
+import com.truereport.delivery.sms.E164;
 import com.truereport.delivery.api.DeliveryAttemptDto;
 import com.truereport.delivery.api.DeliveryDto;
 import com.truereport.delivery.api.DeliveryReadinessDto;
@@ -132,6 +133,14 @@ public class DeliveryService {
                     "error.delivery.channelUnavailable",
                     "This delivery channel is not configured");
         }
+        // M5-05 §G.6: SMS is plan-gated - a channel the organisation's plan
+        // does not include behaves exactly like an unconfigured one.
+        if (channel.equals("SMS") && EntitlementService.SMS_BLOCK_FEATURE.equals(
+                entitlements.smsBlockReason(organisationOf(caller.workshopId())))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CHANNEL_UNAVAILABLE",
+                    "error.delivery.channelUnavailable",
+                    "This delivery channel is not configured");
+        }
         String language = normalizeLanguage(body.language());
         if (language.isEmpty() || !isLiveLanguage(language)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "LANGUAGE_INVALID",
@@ -157,6 +166,11 @@ public class DeliveryService {
         if (recipient == null || recipient.isBlank()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "RECIPIENT_MISSING",
                     "error.delivery.recipientMissing", "The recorded customer recipient is missing");
+        }
+        if (channel.equals("SMS") && E164.normalize(recipient).isEmpty()) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "RECIPIENT_INVALID",
+                    "error.delivery.recipientInvalid",
+                    "The recorded customer phone is not a valid international number");
         }
         if (!recipientPolicy.allowed(channel, recipient)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "RECIPIENT_NOT_ALLOWED",
@@ -331,6 +345,22 @@ public class DeliveryService {
             fail(request, null, "RECIPIENT_MISSING", "The recorded customer recipient is missing");
             return;
         }
+        if (request.getChannel().equals("SMS")) {
+            if (E164.normalize(recipient).isEmpty()) {
+                failPermanently(request, "RECIPIENT_INVALID",
+                        "The recorded customer phone is not a valid international number");
+                return;
+            }
+            // §G.6: plan feature off or the monthly delivery allowance used up
+            // marks the SMS FAILED with the reason; email delivery still works.
+            String blockReason = entitlements.smsBlockReason(organisationOf(
+                    request.getWorkshopId()));
+            if (blockReason != null) {
+                failPermanently(request, blockReason,
+                        "SMS is not available on the current plan or its monthly cap is reached");
+                return;
+            }
+        }
         if (!recipientPolicy.allowed(request.getChannel(), recipient)) {
             fail(request, null, "RECIPIENT_NOT_ALLOWED", "Recipient is no longer allowed");
             return;
@@ -369,8 +399,7 @@ public class DeliveryService {
             recordDeliveryMeter(request.getWorkshopId());
             // M5-04 outbox writer (same tx as the sent attempt): DELIVERY_SENT
             // reuses the delivery request id as the aggregate.
-            UUID deliveryOrg = workshops.findById(request.getWorkshopId())
-                    .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
+            UUID deliveryOrg = organisationOf(request.getWorkshopId());
             if (deliveryOrg != null) {
                 outbox.publish("DELIVERY", request.getId().toString(),
                         WebhookEventType.DELIVERY_SENT, deliveryOrg,
@@ -388,13 +417,19 @@ public class DeliveryService {
      * once per period by the entitlement check.
      */
     private void recordDeliveryMeter(UUID workshopId) {
-        UUID organisationId = workshops.findById(workshopId)
-                .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
+        UUID organisationId = organisationOf(workshopId);
         if (organisationId == null) {
             return;
         }
         usage.incrementDeliveries(organisationId);
         entitlements.checkSoftMeter(organisationId, EntitlementService.Meter.DELIVERIES);
+    }
+
+    /** The organisation a branch belongs to (never client-supplied). */
+    private UUID organisationOf(UUID workshopId) {
+        return workshopId == null ? null
+                : workshops.findById(workshopId)
+                        .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
     }
 
     private DeliveryProvider.DeliveryMessage buildMessage(DeliveryRequestEntity request,
@@ -418,6 +453,12 @@ public class DeliveryService {
             return new DeliveryProvider.DeliveryMessage("EMAIL", recipient, language,
                     message.subject(), message.body(), reportNumber,
                     attach ? pdf : null, attach ? "inspection-report.pdf" : null);
+        }
+        if (request.getChannel().equals("SMS")) {
+            DeliveryMessages.Message message = DeliveryMessages.forSms(
+                    language, reportNumber, publicUrl(link), brand.name());
+            return new DeliveryProvider.DeliveryMessage("SMS", recipient, language,
+                    message.subject(), message.body(), reportNumber, null, null);
         }
         DeliveryMessages.Message message = DeliveryMessages.forLink(
                 language, reportNumber, publicUrl(link), brand.name());
@@ -451,6 +492,17 @@ public class DeliveryService {
         }
         audit(null, request, request.getStatus().equals("DEAD_LETTER")
                 ? "DELIVERY_DEAD_LETTER" : "DELIVERY_FAILED", code);
+    }
+
+    /**
+     * A failure retrying cannot fix (plan gate, unusable recipient): the
+     * request ends FAILED - the workshop can retry explicitly after fixing
+     * the cause (the retry endpoint accepts FAILED rows).
+     */
+    private void failPermanently(DeliveryRequestEntity request, String code, String message) {
+        request.markFailed(code, message);
+        requests.save(request);
+        audit(null, request, "DELIVERY_FAILED", code);
     }
 
     private DeliveryDto dto(DeliveryRequestEntity request) {

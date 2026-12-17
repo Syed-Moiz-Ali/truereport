@@ -206,6 +206,22 @@ truereport:
     rate-limit-per-hour: ${DELIVERY_RATE_LIMIT_PER_HOUR:10}
     email-max-attachment-bytes: ${DELIVERY_EMAIL_MAX_ATTACHMENT_BYTES:10485760}
     worker-delay-ms: ${DELIVERY_WORKER_DELAY_MS:2000}
+  sms:
+    # M5-05 SMS provider seam (M5-enterprise §E/§M). The vendor is Q88
+    # (founder); the adapter is a generic JSON HTTP post. provider:
+    # "" (no SMS channel) | http (vendor gateway) | logging (dev no-op,
+    # never registered under the prod profile). Env names only - values are
+    # never in code, and ProductionSafetyGuard rejects placeholders for the
+    # http provider in prod (M0-03).
+    provider: ${SMS_PROVIDER:}
+    url: ${SMS_PROVIDER_URL:}
+    api-key: ${SMS_PROVIDER_KEY:}
+    sender-id: ${SMS_SENDER_ID:}
+    connect-timeout-ms: ${SMS_CONNECT_TIMEOUT_MS:5000}
+    request-timeout-ms: ${SMS_REQUEST_TIMEOUT_MS:10000}
+    max-attempts: ${SMS_MAX_ATTEMPTS:2}
+    retry-backoff-ms: ${SMS_RETRY_BACKOFF_MS:250}
+    rate-per-recipient-per-hour: ${SMS_RATE_PER_RECIPIENT_PER_HOUR:20}
   webhook:
     # M5-04 outbound webhooks: the dispatcher ticks every 30s by default
     # (M5-enterprise §H). The worker performs HTTP calls, so it must not

@@ -22,6 +22,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -253,6 +254,38 @@ class EntitlementServiceTest {
         when(subscriptions.findByOrganisationId(orgId)).thenReturn(Optional.empty());
 
         assertTrue(service.checkSoftMeter(orgId, Meter.STORAGE).isEmpty());
+    }
+
+    // ------------------------------------------------------------ M5-05 SMS gate
+
+    @Test
+    void smsGateRequiresThePlanFeatureThenTheMonthlyCap() {
+        subscription(SubscriptionStatus.ACTIVE);
+        Plan plan = plan(5, 200, 10, 1024);
+        when(plan.isSmsEnabled()).thenReturn(false);
+        assertEquals(EntitlementService.SMS_BLOCK_FEATURE, service.smsBlockReason(orgId));
+
+        when(plan.isSmsEnabled()).thenReturn(true);
+        when(usage.deliveriesSent(orgId)).thenReturn(9);
+        assertNull(service.smsBlockReason(orgId));
+
+        when(usage.deliveriesSent(orgId)).thenReturn(10);
+        assertEquals(EntitlementService.SMS_BLOCK_CAP, service.smsBlockReason(orgId),
+                "the 2,501st Growth SMS is blocked at the cap boundary");
+    }
+
+    @Test
+    void smsGateFailsOpenWithoutBillingDataAndIsDisabledByTheKillSwitch() {
+        assertNull(service.smsBlockReason(null));
+        when(subscriptions.findByOrganisationId(orgId)).thenReturn(Optional.empty());
+        assertNull(service.smsBlockReason(orgId), "missing billing data never blocks");
+
+        subscription(SubscriptionStatus.ACTIVE);
+        Plan plan = plan(5, 200, 10, 1024);
+        when(plan.isSmsEnabled()).thenReturn(false);
+        EntitlementService disabled = new EntitlementService(subscriptions, plans, events, usage,
+                organisations, seats, Clock.fixed(NOW, ZoneOffset.UTC), false);
+        assertNull(disabled.smsBlockReason(orgId), "the operator kill switch disables the gate");
     }
 
     @Test

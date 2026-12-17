@@ -69,9 +69,30 @@ class ProductionSafetyGuardTest {
                                         boolean realRecipients, boolean seed,
                                         boolean apiDocs, boolean swagger,
                                         String webhookSecret, String billingWebhookSecret) {
+        return guard(profiles, provider, root, persistent, webRoot, minFree,
+                fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
+                webhookSecret, billingWebhookSecret, "", "", "", "");
+    }
+
+    private ProductionSafetyGuard guard(String profiles, String provider, String root,
+                                        boolean persistent, String webRoot, long minFree,
+                                        boolean fakeDelivery, String emailProvider,
+                                        boolean realRecipients, boolean seed,
+                                        boolean apiDocs, boolean swagger,
+                                        String webhookSecret, String billingWebhookSecret,
+                                        String smsProvider, String smsUrl, String smsKey,
+                                        String smsSenderId) {
         return new ProductionSafetyGuard(profiles, provider, root, persistent, webRoot, minFree,
                 fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
-                webhookSecret, billingWebhookSecret);
+                webhookSecret, billingWebhookSecret, smsProvider, smsUrl, smsKey, smsSenderId);
+    }
+
+    /** A valid prod config except the SMS gateway values under test. */
+    private ProductionSafetyGuard smsGuard(String smsProvider, String smsUrl, String smsKey,
+                                           String smsSenderId) {
+        return guard("prod", "filesystem", temp.toString(), true, "", 0,
+                false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET, "",
+                smsProvider, smsUrl, smsKey, smsSenderId);
     }
 
     private ProductionSafetyGuard safeProd(Path root) {
@@ -204,5 +225,32 @@ class ProductionSafetyGuardTest {
     @Test
     void prodValidConfigNeedsNoTotpFlag() {
         assertDoesNotThrow(() -> safeProd(temp));
+    }
+
+    // M5-05: SMS gateway values follow the M0-03 rule only when the HTTP
+    // provider is actually selected (SMS is optional until Q88 is answered).
+    @Test
+    void prodSmsGatewayValuesArePlaceholderCheckedWhenHttpIsSelected() {
+        assertDoesNotThrow(() -> smsGuard("", "", "", ""),
+                "no SMS provider selected: nothing to validate");
+        assertDoesNotThrow(() -> smsGuard("logging", "http://localhost:9/x", "k", "s"),
+                "the logging provider is not registered in prod anyway");
+        for (String placeholder : new String[]{
+                "", " ", "change-me", "https://example.com/sms", "http://localhost/sms"}) {
+            IllegalStateException url = assertThrows(IllegalStateException.class,
+                    () -> smsGuard("http", placeholder, "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY",
+                            "TRUERPT"),
+                    "placeholder URL accepted: <" + placeholder + ">");
+            assertTrue(url.getMessage().contains("SMS_PROVIDER_URL"), url.getMessage());
+        }
+        IllegalStateException key = assertThrows(IllegalStateException.class,
+                () -> smsGuard("http", "https://gw.smscarrier.ae/send", "test-key", "TRUERPT"));
+        assertTrue(key.getMessage().contains("SMS_PROVIDER_KEY"), key.getMessage());
+        IllegalStateException sender = assertThrows(IllegalStateException.class,
+                () -> smsGuard("http", "https://gw.smscarrier.ae/send",
+                        "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", " "));
+        assertTrue(sender.getMessage().contains("SMS_SENDER_ID"), sender.getMessage());
+        assertDoesNotThrow(() -> smsGuard("http", "https://gw.smscarrier.ae/send",
+                "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "TRUERPT"));
     }
 }

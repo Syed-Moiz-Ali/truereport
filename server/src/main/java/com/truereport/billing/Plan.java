@@ -60,6 +60,26 @@ public class Plan extends BaseEntity {
     @Column(name = "active", nullable = false)
     private boolean active = true;
 
+    // M5-05 (§D V177 renumbered to V181): plan feature switches. PROPOSED
+    // tiers seeded by the migration, founder-confirmable in the M5 review.
+    @Column(name = "sso_enabled", nullable = false)
+    private boolean ssoEnabled;
+
+    @Column(name = "api_keys_enabled", nullable = false)
+    private boolean apiKeysEnabled;
+
+    @Column(name = "webhooks_enabled", nullable = false)
+    private boolean webhooksEnabled;
+
+    @Column(name = "sms_enabled", nullable = false)
+    private boolean smsEnabled;
+
+    @Column(name = "whatsapp_enabled", nullable = false)
+    private boolean whatsappEnabled;
+
+    @Column(name = "push_enabled", nullable = false)
+    private boolean pushEnabled = true;
+
     @Column(name = "sort_order", nullable = false)
     private int sortOrder;
 
@@ -112,6 +132,30 @@ public class Plan extends BaseEntity {
 
     public boolean isActive() {
         return active;
+    }
+
+    public boolean isSsoEnabled() {
+        return ssoEnabled;
+    }
+
+    public boolean isApiKeysEnabled() {
+        return apiKeysEnabled;
+    }
+
+    public boolean isWebhooksEnabled() {
+        return webhooksEnabled;
+    }
+
+    public boolean isSmsEnabled() {
+        return smsEnabled;
+    }
+
+    public boolean isWhatsappEnabled() {
+        return whatsappEnabled;
+    }
+
+    public boolean isPushEnabled() {
+        return pushEnabled;
     }
 
     public int getSortOrder() {

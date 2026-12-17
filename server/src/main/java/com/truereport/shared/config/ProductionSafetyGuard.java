@@ -34,7 +34,11 @@ public class ProductionSafetyGuard {
             @Value("${springdoc.api-docs.enabled:true}") boolean apiDocsEnabled,
             @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerEnabled,
             @Value("${truereport.delivery.webhook-secret:}") String webhookSecret,
-            @Value("${truereport.billing.webhook-secret:}") String billingWebhookSecret) {
+            @Value("${truereport.billing.webhook-secret:}") String billingWebhookSecret,
+            @Value("${truereport.sms.provider:}") String smsProvider,
+            @Value("${truereport.sms.url:}") String smsUrl,
+            @Value("${truereport.sms.api-key:}") String smsApiKey,
+            @Value("${truereport.sms.sender-id:}") String smsSenderId) {
         if (!activeProfiles.contains("prod")) {
             return;
         }
@@ -48,6 +52,19 @@ public class ProductionSafetyGuard {
         if (!billingWebhookSecret.isBlank()) {
             require(!isPlaceholderSecret(billingWebhookSecret),
                     "BILLING_WEBHOOK_SECRET must be a real, non-placeholder value when set in production");
+        }
+        // M5-05: SMS is optional until a vendor is selected (Q88). Once the
+        // HTTP gateway is the configured transport, every gateway value is
+        // checked with the same M0-03 rule (the sender id is not secret but a
+        // placeholder there would address the wrong sender).
+        if ("http".equalsIgnoreCase(smsProvider == null ? "" : smsProvider.trim())) {
+            require(!isPlaceholderSecret(smsUrl),
+                    "SMS_PROVIDER_URL must be set to a real, non-placeholder value in production");
+            require(!isPlaceholderSecret(smsApiKey),
+                    "SMS_PROVIDER_KEY must be set to a real, non-placeholder value in production");
+            require(smsSenderId != null && !smsSenderId.isBlank()
+                            && !isPlaceholderSecret(smsSenderId),
+                    "SMS_SENDER_ID must be set to a real, non-placeholder value in production");
         }
         require(storageProvider.equalsIgnoreCase("filesystem"),
                 "Production requires STORAGE_PROVIDER=filesystem; local and cloud modes are disabled");

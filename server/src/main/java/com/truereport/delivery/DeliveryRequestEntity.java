@@ -165,6 +165,14 @@ public class DeliveryRequestEntity extends BaseEntity {
         this.status = "FAILED";
     }
 
+    /** M5-05: a terminal failure with its reason kept for the admin view. */
+    public void markFailed(String errorCode, String errorMessage) {
+        this.status = "FAILED";
+        this.lastErrorCode = redact(errorCode, 80);
+        this.lastErrorMessage = redact(errorMessage, 500);
+        this.nextAttemptAt = null;
+    }
+
     private String redact(String value, int max) {
         if (value == null || value.isBlank()) {
             return null;

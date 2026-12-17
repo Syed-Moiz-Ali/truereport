@@ -38,6 +38,18 @@ public final class DeliveryMessages {
                 format(value(language, "link.body"), language, reportNumber, url, brand));
     }
 
+    /**
+     * M5-05: the short SMS variant - no PDF, one line, the public link is the
+     * only payload the customer needs on a phone.
+     */
+    public static Message forSms(String language, String reportNumber, String url,
+                                 String brandName) {
+        String brand = brand(brandName);
+        return new Message(
+                format(value(language, "sms.subject"), language, reportNumber, url, brand),
+                format(value(language, "sms.body"), language, reportNumber, url, brand));
+    }
+
     public static Message forEmail(String language, String reportNumber) {
         return forEmail(language, reportNumber, OrgBrandingService.DEFAULT_BRAND_NAME);
     }
