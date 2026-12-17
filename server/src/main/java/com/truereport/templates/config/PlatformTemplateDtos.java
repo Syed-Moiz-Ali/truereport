@@ -43,6 +43,7 @@ public final class PlatformTemplateDtos {
             String status,
             String publishedAt,
             String publishedBy,
+            boolean selfServiceEnabled,
             int categoryCount,
             int itemCount,
             List<TemplateCategoryDto> categories
@@ -113,6 +114,12 @@ public final class PlatformTemplateDtos {
 
     public record TemplateItemsRequest(
             List<TemplateItemRequest> items
+    ) {
+    }
+
+    /** JC-03: technician self-service opt-in toggle for one template version. */
+    public record TemplateSelfServiceRequest(
+            Boolean enabled
     ) {
     }
 

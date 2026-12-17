@@ -548,6 +548,22 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
     );
   }
 
+  Future<void> _toggleSelfService(
+    UiStrings strings,
+    PlatformTemplateSummary template,
+    PlatformTemplateVersion version,
+    bool enabled,
+  ) async {
+    await _runAction(strings, () async {
+      await ref
+          .read(platformConfigActionsProvider)
+          .updateMasterTemplateSelfService(template.id, version.id, enabled);
+      if (mounted) {
+        _toast(strings(PlatformAdminKeys.activityActionTemplateUpdated));
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = ref.watch(uiStringsProvider);
@@ -794,6 +810,10 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
                       ),
                       const SizedBox(height: 16),
                     ],
+                    if (loadedVersion != null) ...[
+                      _buildSelfServiceToggle(strings, template, loadedVersion),
+                      const SizedBox(height: 16),
+                    ],
                     _buildDetailsCard(
                       context,
                       strings,
@@ -1013,6 +1033,41 @@ class _TemplateBuilderPageState extends ConsumerState<TemplateBuilderPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildSelfServiceToggle(
+    UiStrings strings,
+    PlatformTemplateSummary template,
+    PlatformTemplateVersion version,
+  ) {
+    final editable = !template.isRetired && !_saving;
+    return PtSurface(
+      key: const Key('template-builder-self-service'),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Checkbox(
+            key: const Key('template-builder-self-service-checkbox'),
+            value: version.selfServiceEnabled,
+            onChanged: editable
+                ? (value) => _toggleSelfService(
+                    strings,
+                    template,
+                    version,
+                    value ?? false,
+                  )
+                : null,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              strings(PlatformAdminKeys.pageLanguagesAppTechnician),
+              style: context.ptType.body,
+            ),
+          ),
+        ],
       ),
     );
   }

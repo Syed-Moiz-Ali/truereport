@@ -551,6 +551,19 @@ class PlatformConfigApi {
     return PlatformTemplateVersion.fromJson(_map(data));
   }
 
+  /// JC-03: technician self-service opt-in for one template version.
+  Future<PlatformTemplateVersion> updateMasterTemplateSelfService(
+    String templateId,
+    String versionId,
+    bool enabled,
+  ) async {
+    final data = await _api.putDynamic(
+      _endpoints.masterTemplateVersionSelfService(templateId, versionId),
+      body: {'enabled': enabled},
+    );
+    return PlatformTemplateVersion.fromJson(_map(data));
+  }
+
   Future<PlatformTemplateSummary> publishMasterTemplate(
     String templateId,
     String versionId,

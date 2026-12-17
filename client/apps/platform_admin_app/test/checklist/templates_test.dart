@@ -274,6 +274,8 @@ class _RecordingTemplatesApi implements PlatformConfigApi {
   final List<String> approveCalls = [];
   final List<({String versionId, String reason})> rejectCalls = [];
   final List<String> retireCalls = [];
+  final List<({String templateId, String versionId, bool enabled})>
+  selfServiceCalls = [];
 
   @override
   Future<List<PlatformTemplateSummary>> masterTemplates({
@@ -397,6 +399,31 @@ class _RecordingTemplatesApi implements PlatformConfigApi {
   ) async {
     itemsCalls.add(items);
     return version;
+  }
+
+  @override
+  Future<PlatformTemplateVersion> updateMasterTemplateSelfService(
+    String templateId,
+    String versionId,
+    bool enabled,
+  ) async {
+    selfServiceCalls.add((
+      templateId: templateId,
+      versionId: versionId,
+      enabled: enabled,
+    ));
+    return PlatformTemplateVersion(
+      id: version.id,
+      templateId: version.templateId,
+      versionNo: version.versionNo,
+      status: version.status,
+      publishedAt: version.publishedAt,
+      publishedBy: version.publishedBy,
+      selfServiceEnabled: enabled,
+      categoryCount: version.categoryCount,
+      itemCount: version.itemCount,
+      categories: version.categories,
+    );
   }
 
   @override
@@ -660,6 +687,31 @@ void main() {
     await tester.tap(find.byKey(const Key('template-publish-confirm')));
     await tester.pumpAndSettle();
     expect(api.publishCalls, ['tv-2']);
+  });
+
+  testWidgets('builder toggles the technician self-service opt-in', (
+    tester,
+  ) async {
+    final api = _RecordingTemplatesApi();
+    await _pumpTemplatesRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/templates/tpl-1',
+    );
+
+    const checkboxKey = Key('template-builder-self-service-checkbox');
+    await tester.ensureVisible(find.byKey(checkboxKey));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(find.byKey(checkboxKey)).value, isFalse);
+
+    await tester.tap(find.byKey(checkboxKey));
+    await tester.pumpAndSettle();
+
+    expect(api.selfServiceCalls.length, 1);
+    expect(api.selfServiceCalls.first.templateId, 'tpl-1');
+    expect(api.selfServiceCalls.first.versionId, 'tv-2');
+    expect(api.selfServiceCalls.first.enabled, isTrue);
   });
 
   testWidgets('pending approval mode lists submitter and diff summary', (

@@ -7,6 +7,7 @@ import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoriesRe
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateCategoryRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateItemsRequest;
+import com.truereport.templates.config.PlatformTemplateDtos.TemplateSelfServiceRequest;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateSummaryDto;
 import com.truereport.templates.config.PlatformTemplateDtos.TemplateVersionDto;
 import com.truereport.templates.config.PlatformTemplateDtos.UpdateTemplateRequest;
@@ -97,6 +98,16 @@ public class PlatformTemplateController {
                                            @RequestBody TemplateItemsRequest request) {
         List<TemplateItemRequest> items = request == null ? List.of() : request.items();
         return service.replaceItems(currentUserService.require(authentication), id, versionId, items);
+    }
+
+    /** JC-03: technician self-service opt-in for this template version. */
+    @PutMapping("/{id}/versions/{versionId}/self-service")
+    public TemplateVersionDto updateSelfService(JwtAuthenticationToken authentication,
+                                                @PathVariable String id,
+                                                @PathVariable String versionId,
+                                                @RequestBody TemplateSelfServiceRequest request) {
+        return service.updateSelfService(currentUserService.require(authentication), id,
+                versionId, request != null && Boolean.TRUE.equals(request.enabled()));
     }
 
     @PostMapping("/{id}/versions/{versionId}/publish")

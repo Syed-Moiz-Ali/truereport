@@ -80,7 +80,7 @@ class PlatformTemplateServiceTest {
         CurrentUser actor = admin(UUID.randomUUID().toString());
         when(repository.findById(id)).thenReturn(Optional.of(summary(id, "ACTIVE", "ver-1")));
         when(repository.findLatestVersion(id)).thenReturn(Optional.of(
-                new VersionRow("ver-2", id, 2, "PENDING_APPROVAL", null, null)));
+                new VersionRow("ver-2", id, 2, "PENDING_APPROVAL", null, null, false)));
 
         ApiException ex = assertThrows(ApiException.class, () -> service().createDraft(actor, id));
         assertEquals("DRAFT_EXISTS", ex.code());
@@ -94,7 +94,7 @@ class PlatformTemplateServiceTest {
         String checkerId = UUID.randomUUID().toString();
         when(repository.findById(tplId)).thenReturn(Optional.of(summary(tplId, "ACTIVE", "ver-1")));
         when(repository.findVersionRow(verId)).thenReturn(Optional.of(
-                new VersionRow(verId, tplId, 2, "PENDING_APPROVAL", null, null)));
+                new VersionRow(verId, tplId, 2, "PENDING_APPROVAL", null, null, false)));
         when(repository.findPendingChangeRequest("TEMPLATE_VERSION", verId)).thenReturn(Optional.of(
                 new ChangeRequestDto("cr-1", "TEMPLATE_VERSION", verId, "PUBLISH", "PENDING", makerId)));
 

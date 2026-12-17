@@ -613,6 +613,21 @@ class PlatformConfigActions {
     return result;
   }
 
+  /// JC-03: technician self-service opt-in for one template version.
+  Future<PlatformTemplateVersion> updateMasterTemplateSelfService(
+    String templateId,
+    String versionId,
+    bool enabled,
+  ) async {
+    final result = await _api.updateMasterTemplateSelfService(
+      templateId,
+      versionId,
+      enabled,
+    );
+    _invalidateAll();
+    return result;
+  }
+
   Future<PlatformTemplateSummary> publishMasterTemplate(
     String templateId,
     String versionId,

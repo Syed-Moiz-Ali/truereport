@@ -1766,6 +1766,7 @@ class PlatformTemplateVersion {
     required this.status,
     this.publishedAt,
     this.publishedBy,
+    this.selfServiceEnabled = false,
     required this.categoryCount,
     required this.itemCount,
     required this.categories,
@@ -1777,6 +1778,7 @@ class PlatformTemplateVersion {
   final String status;
   final String? publishedAt;
   final String? publishedBy;
+  final bool selfServiceEnabled;
   final int categoryCount;
   final int itemCount;
   final List<PlatformTemplateCategory> categories;
@@ -1793,6 +1795,7 @@ class PlatformTemplateVersion {
         status: _str(json['status']),
         publishedAt: _strOrNull(json['publishedAt']),
         publishedBy: _strOrNull(json['publishedBy']),
+        selfServiceEnabled: json['selfServiceEnabled'] == true,
         categoryCount: _int(json['categoryCount']),
         itemCount: _int(json['itemCount']),
         categories: (json['categories'] as List<dynamic>? ?? const <dynamic>[])

@@ -137,21 +137,33 @@ class TechnicianJobCreateRateLimitHttpTest {
         assertTrue(templates != null && templates.size() > 0, "no available template seeded");
         String templateVersionId = templates.get(0).get("versionId").asText();
 
-        ResponseEntity<String> first = raw("POST", "/api/v1/technician/jobs", techToken,
-                body(templateVersionId));
-        assertEquals(201, first.getStatusCode().value(), first.getBody());
-        jobIds.add(read(first.getBody()).get("id").asText());
-
+        Boolean original = jdbc.queryForObject(
+                "SELECT self_service_enabled FROM platform_template_versions WHERE id = ?",
+                Boolean.class, templateVersionId);
+        jdbc.update(
+                "UPDATE platform_template_versions SET self_service_enabled = TRUE WHERE id = ?",
+                templateVersionId);
         try {
-            ResponseEntity<String> second = raw("POST", "/api/v1/technician/jobs", techToken,
+            ResponseEntity<String> first = raw("POST", "/api/v1/technician/jobs", techToken,
                     body(templateVersionId));
-            fail("expected 429 but got " + second.getStatusCode().value() + " "
-                    + second.getBody());
-        } catch (HttpClientErrorException exception) {
-            assertEquals(429, exception.getStatusCode().value(),
-                    exception.getResponseBodyAsString());
-            assertTrue(exception.getResponseBodyAsString().contains("JOB_CREATE_RATE_LIMITED"),
-                    exception.getResponseBodyAsString());
+            assertEquals(201, first.getStatusCode().value(), first.getBody());
+            jobIds.add(read(first.getBody()).get("id").asText());
+
+            try {
+                ResponseEntity<String> second = raw("POST", "/api/v1/technician/jobs", techToken,
+                        body(templateVersionId));
+                fail("expected 429 but got " + second.getStatusCode().value() + " "
+                        + second.getBody());
+            } catch (HttpClientErrorException exception) {
+                assertEquals(429, exception.getStatusCode().value(),
+                        exception.getResponseBodyAsString());
+                assertTrue(exception.getResponseBodyAsString().contains(
+                        "JOB_CREATE_RATE_LIMITED"), exception.getResponseBodyAsString());
+            }
+        } finally {
+            jdbc.update(
+                    "UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
+                    original, templateVersionId);
         }
     }
 }

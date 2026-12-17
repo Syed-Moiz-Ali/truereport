@@ -63,11 +63,11 @@ class PlatformTemplateServiceBranchesTest {
     }
 
     private static VersionRow versionRow(String status) {
-        return new VersionRow("v1", "t1", 2, status, null, null);
+        return new VersionRow("v1", "t1", 2, status, null, null, false);
     }
 
     private static TemplateVersionDto versionDto(String status) {
-        return new TemplateVersionDto("v1", "t1", 2, status, null, null, 1, 1, List.of());
+        return new TemplateVersionDto("v1", "t1", 2, status, null, null, false, 1, 1, List.of());
     }
 
     private static ChangeRequestDto publishRequest(String proposedBy) {
@@ -118,7 +118,7 @@ class PlatformTemplateServiceBranchesTest {
     @Test
     void versionFromAnotherTemplateIsNotFound() {
         Mockito.when(templates.findVersionRow("v1")).thenReturn(Optional.of(
-                new VersionRow("v1", "other-template", 2, "DRAFT", null, null)));
+                new VersionRow("v1", "other-template", 2, "DRAFT", null, null, false)));
         ApiException error = assertThrows(ApiException.class, () -> service.version("t1", "v1"));
         assertEquals("TEMPLATE_NOT_FOUND", error.code());
         Mockito.verify(templates, Mockito.never()).findVersion(anyString(), anyString());

@@ -1319,6 +1319,34 @@ public class PlatformJobStore {
                 """, TEMPLATE_VERSION_MAPPER, workshopId);
     }
 
+    /**
+     * JC-03: the self-service subset of {@link #availableTemplates(String)} -
+     * same branch/platform scoping and current-published-version rule, plus
+     * the admin opt-in flag.
+     */
+    public List<TemplateVersionRow> availableSelfServiceTemplates(String workshopId) {
+        return jdbc.query("""
+                SELECT v.id AS version_id, v.template_id, t.code, t.scope,
+                       t.name, v.version_no, v.status, t.status AS template_status
+                FROM platform_template_versions v
+                JOIN platform_templates t ON t.id = v.template_id
+                WHERE v.status = 'PUBLISHED' AND t.status = 'ACTIVE'
+                  AND v.self_service_enabled = TRUE
+                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
+                  AND (t.current_published_version_id IS NULL
+                       OR t.current_published_version_id = v.id)
+                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0 ELSE 1 END, t.code, v.version_no DESC
+                """, TEMPLATE_VERSION_MAPPER, workshopId);
+    }
+
+    public boolean isSelfServiceEnabled(String versionId) {
+        Integer count = jdbc.queryForObject("""
+                SELECT COUNT(*) FROM platform_template_versions
+                WHERE id = ? AND self_service_enabled = TRUE
+                """, Integer.class, versionId);
+        return count != null && count > 0;
+    }
+
     public java.util.Map<String, TemplateVersionRow> templateVersions(
             java.util.Set<String> ids, String workshopId) {
         if (ids.isEmpty()) return java.util.Map.of();

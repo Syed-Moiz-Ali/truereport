@@ -4,7 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.jobs.JobCreationService;
+import com.truereport.jobs.PlatformJobStore;
 import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
+import com.truereport.jobs.api.WorkshopJobDtos.TemplateItemDto;
 import com.truereport.media.EvidenceContentInspector;
 import com.truereport.reports.FindingNoteComposer;
 import com.truereport.shared.audit.FieldAuditService;
@@ -60,6 +62,7 @@ import com.truereport.technician.api.TechnicianDtos.ProgressDto;
 import com.truereport.technician.api.TechnicianDtos.ResolveConflictRequest;
 import com.truereport.technician.api.TechnicianDtos.ReviewDto;
 import com.truereport.technician.api.TechnicianDtos.ScoreBandDto;
+import com.truereport.technician.api.TechnicianDtos.SelfServiceTemplateDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureRequest;
 import com.truereport.technician.api.TechnicianDtos.SummaryDto;
@@ -129,6 +132,7 @@ public class TechnicianInspectionService {
     private static final long MAX_DOCUMENT_BYTES = 20L * 1024 * 1024;
 
     private final TechnicianStore store;
+    private final PlatformJobStore jobStore;
     private final FieldAuditService audit;
     private final com.truereport.media.VehiclePhotoStore vehiclePhotos;
 
@@ -142,6 +146,7 @@ public class TechnicianInspectionService {
 
     public TechnicianInspectionService(
             TechnicianStore store,
+            PlatformJobStore jobStore,
             FieldAuditService audit,
             IdempotencyService idempotency,
             ObjectStorage storage,
@@ -152,6 +157,7 @@ public class TechnicianInspectionService {
             com.truereport.media.VehiclePhotoStore vehiclePhotos,
             JobCreationService jobCreation) {
         this.store = store;
+        this.jobStore = jobStore;
         this.audit = audit;
 
         this.idempotency = idempotency;
@@ -188,6 +194,48 @@ public class TechnicianInspectionService {
     @Transactional(readOnly = true)
     public JobSummaryDto job(CurrentUser caller, String jobId) {
         return jobSummary(requireJob(caller, jobId));
+    }
+
+    // ------------------------------------------------------------ templates
+
+    /**
+     * JC-03: self-service templates available to the caller's branch - the
+     * same branch/platform published-version scoping as the workshop list,
+     * narrowed to the admin opt-in flag. Each entry carries its item count and
+     * the detail payload (workshop template-detail item shape) so the app can
+     * prefetch it for offline checklists. Branch toggle enforcement
+     * (403 JOB_CREATE_DISABLED) is JC-04.
+     */
+    @Transactional(readOnly = true)
+    public List<SelfServiceTemplateDto> availableSelfServiceTemplates(CurrentUser caller) {
+        String workshopId = requireWorkshop(caller);
+        String lang = languageContext.activeLanguage();
+        return jobStore.availableSelfServiceTemplates(workshopId).stream()
+                .map(version -> new SelfServiceTemplateDto(
+                        version.versionId(),
+                        version.templateId(),
+                        version.code(),
+                        version.scope(),
+                        contentTranslations.resolve("TEMPLATE", version.templateId(),
+                                "name", lang, version.name()),
+                        version.versionNo(),
+                        jobStore.templateItemCount(version.versionId()),
+                        jobStore.templateItems(version.versionId()).stream()
+                                .map(item -> new TemplateItemDto(
+                                        item.itemVersionId(),
+                                        item.stableCode(),
+                                        contentTranslations.resolve("ITEM",
+                                                item.itemVersionId(), "label", lang,
+                                                item.label()),
+                                        item.categoryId(),
+                                        contentTranslations.resolve("CATEGORY",
+                                                item.categoryId(), "name", lang,
+                                                item.categoryName()),
+                                        item.safetyCritical(),
+                                        item.measurementUnit(),
+                                        item.sortOrder()))
+                                .toList()))
+                .toList();
     }
 
     /**

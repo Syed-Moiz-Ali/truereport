@@ -44,9 +44,15 @@ class JobCreationRateLimitTest {
 
     private final List<String> jobIds = new ArrayList<>();
     private String templateVersionId;
+    private Boolean templateSelfServiceOriginal;
 
     @AfterEach
     void cleanUp() {
+        if (templateVersionId != null) {
+            jdbc.update(
+                    "UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
+                    templateSelfServiceOriginal, templateVersionId);
+        }
         try {
             jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
             try {
@@ -90,6 +96,12 @@ class JobCreationRateLimitTest {
             templateVersionId = jdbc.queryForObject(
                     "SELECT id FROM platform_template_versions WHERE status = 'PUBLISHED' LIMIT 1",
                     String.class);
+            templateSelfServiceOriginal = jdbc.queryForObject(
+                    "SELECT self_service_enabled FROM platform_template_versions WHERE id = ?",
+                    Boolean.class, templateVersionId);
+            jdbc.update(
+                    "UPDATE platform_template_versions SET self_service_enabled = TRUE WHERE id = ?",
+                    templateVersionId);
         }
         String vin = ("JT2" + UUID.randomUUID().toString().replace("-", ""))
                 .toUpperCase(Locale.ROOT).substring(0, 17);

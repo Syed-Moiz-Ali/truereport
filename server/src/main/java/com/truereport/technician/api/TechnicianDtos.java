@@ -1,5 +1,7 @@
 package com.truereport.technician.api;
 
+import com.truereport.jobs.api.WorkshopJobDtos.TemplateItemDto;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -47,6 +49,22 @@ public final class TechnicianDtos {
 
     public record JobPageDto(
             List<JobSummaryDto> items, int page, int size, long total, int totalPages) {
+    }
+
+    /**
+     * JC-03: one self-service template for the technician picker. Carries the
+     * item count plus the detail payload (the workshop template-detail item
+     * shape) so the app can prefetch it for offline checklists.
+     */
+    public record SelfServiceTemplateDto(
+            String versionId,
+            String templateId,
+            String code,
+            String scope,
+            String name,
+            int versionNo,
+            int itemCount,
+            List<TemplateItemDto> items) {
     }
 
     public record PinnedDto(

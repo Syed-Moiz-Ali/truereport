@@ -117,6 +117,11 @@ public class JobCreationService {
         }
         TemplateVersionRow template = requirePublishedTemplate(workshopId,
                 request.templateVersionId());
+        if (actorKind == ActorKind.TECHNICIAN && !store.isSelfServiceEnabled(template.versionId())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NOT_SELF_SERVICE",
+                    "error.job.templateNotSelfService",
+                    "This template is not enabled for technician self-service");
+        }
         String technicianId;
         if (actorKind == ActorKind.ADMIN) {
             technicianId = trimToNull(request.assignedTechnicianId());

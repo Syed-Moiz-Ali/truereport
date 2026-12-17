@@ -293,6 +293,8 @@ class ApiEndpoints {
       '$_root/platform/master/templates/$id/versions/$versionId/items';
   String masterTemplateVersionCategories(String id, String versionId) =>
       '$_root/platform/master/templates/$id/versions/$versionId/categories';
+  String masterTemplateVersionSelfService(String id, String versionId) =>
+      '$_root/platform/master/templates/$id/versions/$versionId/self-service';
   String publishMasterTemplate(String id, String versionId) =>
       '$_root/platform/master/templates/$id/versions/$versionId/publish';
   String approveMasterTemplate(String id, String versionId) =>

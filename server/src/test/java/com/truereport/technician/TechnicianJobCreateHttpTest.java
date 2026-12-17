@@ -26,6 +26,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -59,6 +60,7 @@ class TechnicianJobCreateHttpTest {
 
     private RestClient client;
     private final List<String> jobIds = new ArrayList<>();
+    private final Map<String, Boolean> selfServiceOriginals = new LinkedHashMap<>();
     private String seededTemplateId;
     private String seededTemplateVersionId;
 
@@ -71,6 +73,11 @@ class TechnicianJobCreateHttpTest {
 
     @AfterEach
     void cleanUp() {
+        for (Map.Entry<String, Boolean> entry : selfServiceOriginals.entrySet()) {
+            jdbc.update("UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
+                    entry.getValue(), entry.getKey());
+        }
+        selfServiceOriginals.clear();
         try {
             jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
             try {
@@ -112,6 +119,7 @@ class TechnicianJobCreateHttpTest {
         var req = switch (method) {
             case "GET" -> client().get().uri(path);
             case "POST" -> client().post().uri(path).contentType(MediaType.APPLICATION_JSON);
+            case "PUT" -> client().put().uri(path).contentType(MediaType.APPLICATION_JSON);
             default -> throw new IllegalArgumentException(method);
         };
         if (token != null) {
@@ -126,6 +134,39 @@ class TechnicianJobCreateHttpTest {
 
     private JsonNode post(String path, String token, Object body, String idempotencyKey) {
         return read(raw("POST", path, token, body, idempotencyKey).getBody());
+    }
+
+    private JsonNode put(String path, String token, Object body) {
+        return read(raw("PUT", path, token, body, null).getBody());
+    }
+
+    private JsonNode get(String path, String token) {
+        return read(raw("GET", path, token, null, null).getBody());
+    }
+
+    /**
+     * JC-03: flips the self-service opt-in and remembers the original value so
+     * the shared dev seed is restored after the test.
+     */
+    private void setSelfService(String versionId, boolean enabled) {
+        selfServiceOriginals.computeIfAbsent(versionId, id -> Boolean.TRUE.equals(
+                jdbc.queryForObject(
+                        "SELECT self_service_enabled FROM platform_template_versions WHERE id = ?",
+                        Boolean.class, id)));
+        jdbc.update("UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
+                enabled, versionId);
+    }
+
+    private JsonNode selfServiceEntry(JsonNode list, String versionId) {
+        if (list == null) {
+            return null;
+        }
+        for (JsonNode entry : list) {
+            if (versionId.equals(entry.get("versionId").asText())) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     private String login(String email) {
@@ -143,8 +184,13 @@ class TechnicianJobCreateHttpTest {
 
     private JsonNode expectError(int status, String code, String path, String token,
                                  Object body) {
+        return expectError("POST", status, code, path, token, body);
+    }
+
+    private JsonNode expectError(String method, int status, String code, String path,
+                                 String token, Object body) {
         try {
-            ResponseEntity<String> response = raw("POST", path, token, body, null);
+            ResponseEntity<String> response = raw(method, path, token, body, null);
             fail("expected " + status + " " + code + " but got "
                     + response.getStatusCode().value() + " " + response.getBody());
             return null;
@@ -206,8 +252,9 @@ class TechnicianJobCreateHttpTest {
                 workshopUuid("Workshop B"));
         jdbc.update("""
                 INSERT INTO platform_template_versions
-                    (id, template_id, version_no, status, created_at, updated_at)
-                VALUES (?, ?, 1, 'PUBLISHED', UTC_TIMESTAMP(), UTC_TIMESTAMP())
+                    (id, template_id, version_no, status, self_service_enabled,
+                     created_at, updated_at)
+                VALUES (?, ?, 1, 'PUBLISHED', TRUE, UTC_TIMESTAMP(), UTC_TIMESTAMP())
                 """, seededTemplateVersionId, seededTemplateId);
         return seededTemplateVersionId;
     }
@@ -245,9 +292,11 @@ class TechnicianJobCreateHttpTest {
         String techToken = login(TECH);
         String adminToken = login(ADMIN);
         String technicianId = userId(TECH);
+        String templateVersionId = availableTemplateVersion(adminToken);
+        setSelfService(templateVersionId, true);
 
         JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
-                validBody(availableTemplateVersion(adminToken)), null);
+                validBody(templateVersionId), null);
         String jobId = created.get("id").asText();
         jobIds.add(jobId);
 
@@ -278,7 +327,9 @@ class TechnicianJobCreateHttpTest {
     @Test
     void spoofedAssigneeIsRejected() {
         String techToken = login(TECH);
-        Map<String, Object> body = validBody(availableTemplateVersion(login(ADMIN)));
+        String templateVersionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(templateVersionId, true);
+        Map<String, Object> body = validBody(templateVersionId);
         body.put("assignedTechnicianId", UUID.randomUUID().toString());
         expectError(400, "ASSIGNEE_FORCED", "/api/v1/technician/jobs", techToken, body);
     }
@@ -323,6 +374,7 @@ class TechnicianJobCreateHttpTest {
     void idempotencyKeyReplaysTheSameJob() {
         String techToken = login(TECH);
         String templateVersionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(templateVersionId, true);
         String key = "jc02-" + UUID.randomUUID();
 
         JsonNode first = expectCreated("/api/v1/technician/jobs", techToken,
@@ -336,5 +388,74 @@ class TechnicianJobCreateHttpTest {
         assertEquals(1, jdbc.queryForObject(
                 "SELECT COUNT(*) FROM platform_jobs WHERE reference = ?", Integer.class,
                 first.get("reference").asText()));
+    }
+
+    // --------------------------------------------------- JC-03 self-service
+
+    @Test
+    void availableTemplatesListSelfServiceBranchTemplatesWithDetail() {
+        String techToken = login(TECH);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(versionId, true);
+
+        JsonNode entry = selfServiceEntry(
+                get("/api/v1/technician/template-versions/available", techToken), versionId);
+        assertNotNull(entry, "self-service template missing from the technician list");
+        assertTrue(entry.get("itemCount").asInt() > 0, entry.toString());
+        assertEquals(entry.get("itemCount").asInt(), entry.get("items").size());
+        assertTrue(entry.get("items").get(0).has("stableCode"), entry.toString());
+        assertTrue(entry.get("items").get(0).has("categoryId"), entry.toString());
+
+        setSelfService(versionId, false);
+        assertNull(selfServiceEntry(
+                get("/api/v1/technician/template-versions/available", techToken), versionId));
+    }
+
+    @Test
+    void availableTemplatesNeverLeakAnotherBranchesTemplate() {
+        String techToken = login(TECH);
+        // Published, self-service enabled, but owned by Workshop B.
+        String otherBranchVersion = workshopBTemplateVersion();
+        assertNull(selfServiceEntry(
+                get("/api/v1/technician/template-versions/available", techToken),
+                otherBranchVersion));
+    }
+
+    @Test
+    void availableTemplatesRequireTheTechnicianRole() {
+        expectError("GET", 403, "FORBIDDEN", "/api/v1/technician/template-versions/available",
+                login(ADMIN), null);
+    }
+
+    @Test
+    void createWithNonSelfServiceTemplateIsRejected() {
+        String techToken = login(TECH);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(versionId, false);
+        expectError(422, "TEMPLATE_NOT_SELF_SERVICE", "/api/v1/technician/jobs", techToken,
+                validBody(versionId));
+    }
+
+    @Test
+    void platformAdminTogglesTheSelfServiceOptIn() {
+        String platformToken = login(PLATFORM);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        String templateId = jdbc.queryForObject(
+                "SELECT template_id FROM platform_template_versions WHERE id = ?",
+                String.class, versionId);
+        setSelfService(versionId, false);
+
+        String path = "/api/v1/platform/master/templates/" + templateId
+                + "/versions/" + versionId + "/self-service";
+        JsonNode enabled = put(path, platformToken, Map.of("enabled", true));
+        assertTrue(enabled.get("selfServiceEnabled").asBoolean(), enabled.toString());
+        assertEquals(Boolean.TRUE, jdbc.queryForObject(
+                "SELECT self_service_enabled FROM platform_template_versions WHERE id = ?",
+                Boolean.class, versionId));
+        assertFalse(put(path, platformToken, Map.of("enabled", false))
+                .get("selfServiceEnabled").asBoolean());
+
+        // Only platform admins may change the opt-in.
+        expectError("PUT", 403, "FORBIDDEN", path, login(ADMIN), Map.of("enabled", true));
     }
 }

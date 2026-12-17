@@ -16,6 +16,7 @@ import com.truereport.technician.api.TechnicianDtos.JobPageDto;
 import com.truereport.technician.api.TechnicianDtos.JobSummaryDto;
 import com.truereport.technician.api.TechnicianDtos.ResolveConflictRequest;
 import com.truereport.technician.api.TechnicianDtos.ReviewDto;
+import com.truereport.technician.api.TechnicianDtos.SelfServiceTemplateDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureDto;
 import com.truereport.technician.api.TechnicianDtos.SignatureRequest;
 import com.truereport.technician.api.TechnicianDtos.SummaryDto;
@@ -52,6 +53,20 @@ public class TechnicianInspectionController {
                                           CurrentUserService currentUserService) {
         this.service = service;
         this.currentUserService = currentUserService;
+    }
+
+    // ------------------------------------------------------------ templates
+
+    /**
+     * JC-03: self-service templates for the caller's branch, item counts and
+     * the detail payload for offline prefetch. The branch toggle
+     * (403 JOB_CREATE_DISABLED) arrives with JC-04.
+     */
+    @GetMapping("/template-versions/available")
+    public List<SelfServiceTemplateDto> availableTemplates(
+            JwtAuthenticationToken authentication) {
+        return service.availableSelfServiceTemplates(
+                currentUserService.require(authentication));
     }
 
     @GetMapping("/jobs")

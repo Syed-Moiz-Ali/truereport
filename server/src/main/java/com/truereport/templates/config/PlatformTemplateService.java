@@ -326,6 +326,22 @@ public class PlatformTemplateService {
                         "No pending publish request was found for this version"));
     }
 
+    /**
+     * JC-03: toggle the technician self-service opt-in. A flag, not content,
+     * so it is allowed on any existing version; audited either way.
+     */
+    @Transactional
+    public TemplateVersionDto updateSelfService(CurrentUser actor, String templateId,
+                                                String versionId, boolean enabled) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        requireVersion(templateId, versionId);
+        templates.updateSelfService(versionId, enabled);
+        audit.record(actor, "TEMPLATE_VERSION_SELF_SERVICE_UPDATED", "TEMPLATE_VERSION",
+                versionId, null, Map.of("selfServiceEnabled", enabled), null, null);
+        return templates.findVersion(templateId, versionId)
+                .orElseThrow(PlatformTemplateService::notFound);
+    }
+
     private VersionRow requireVersion(String templateId, String versionId) {
         VersionRow version = templates.findVersionRow(versionId).orElseThrow(
                 PlatformTemplateService::notFound);

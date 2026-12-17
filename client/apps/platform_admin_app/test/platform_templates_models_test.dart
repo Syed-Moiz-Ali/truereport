@@ -40,6 +40,7 @@ void main() {
         'templateId': 'tpl-1',
         'versionNo': 2,
         'status': 'DRAFT',
+        'selfServiceEnabled': true,
         'categoryCount': 1,
         'itemCount': 1,
         'categories': <dynamic>[
@@ -69,6 +70,7 @@ void main() {
       });
 
       expect(version.isDraft, isTrue);
+      expect(version.selfServiceEnabled, isTrue);
       expect(version.categories.single.items.single.itemId, 'item-1');
       expect(version.categories.single.items.single.itemVersionId, 'iv-1');
     });

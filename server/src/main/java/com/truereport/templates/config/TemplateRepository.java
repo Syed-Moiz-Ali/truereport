@@ -254,7 +254,8 @@ public class TemplateRepository {
 
     public Optional<TemplateVersionDto> findVersion(String templateId, String versionId) {
         List<VersionRow> rows = jdbc.query("""
-                SELECT id, template_id, version_no, status, published_at, published_by
+                SELECT id, template_id, version_no, status, published_at, published_by,
+                       self_service_enabled
                 FROM platform_template_versions
                 WHERE id = ? AND template_id = ?
                 """, versionRowMapper(), versionId, templateId);
@@ -265,13 +266,14 @@ public class TemplateRepository {
         List<TemplateCategoryDto> categories = categories(row.id());
         int itemCount = categories.stream().mapToInt(TemplateCategoryDto::includedCount).sum();
         return Optional.of(new TemplateVersionDto(row.id(), row.templateId(), row.versionNo(),
-                row.status(), row.publishedAt(), row.publishedBy(), categories.size(), itemCount,
-                categories));
+                row.status(), row.publishedAt(), row.publishedBy(), row.selfServiceEnabled(),
+                categories.size(), itemCount, categories));
     }
 
     public Optional<VersionRow> findVersionRow(String versionId) {
         return jdbc.query("""
-                SELECT id, template_id, version_no, status, published_at, published_by
+                SELECT id, template_id, version_no, status, published_at, published_by,
+                       self_service_enabled
                 FROM platform_template_versions
                 WHERE id = ?
                 """, versionRowMapper(), versionId).stream().findFirst();
@@ -279,7 +281,8 @@ public class TemplateRepository {
 
     public Optional<VersionRow> findLatestVersion(String templateId) {
         return jdbc.query("""
-                SELECT id, template_id, version_no, status, published_at, published_by
+                SELECT id, template_id, version_no, status, published_at, published_by,
+                       self_service_enabled
                 FROM platform_template_versions
                 WHERE template_id = ?
                 ORDER BY version_no DESC
@@ -312,6 +315,18 @@ public class TemplateRepository {
                     WHERE id = ?
                     """, status, publishedBy, versionId);
         }
+    }
+
+    /**
+     * JC-03: the technician self-service opt-in is an availability flag, not
+     * content, so it can be toggled on any version (draft or published).
+     */
+    public void updateSelfService(String versionId, boolean enabled) {
+        jdbc.update("""
+                UPDATE platform_template_versions
+                SET self_service_enabled = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+                """, enabled, versionId);
     }
 
     public int latestVersionNo(String templateId) {
@@ -708,7 +723,8 @@ public class TemplateRepository {
                 rs.getInt("version_no"),
                 rs.getString("status"),
                 timestampString(rs, "published_at"),
-                rs.getString("published_by"));
+                rs.getString("published_by"),
+                rs.getBoolean("self_service_enabled"));
     }
 
     private RowMapper<ItemRow> itemRowMapper() {
@@ -726,7 +742,8 @@ public class TemplateRepository {
             int versionNo,
             String status,
             String publishedAt,
-            String publishedBy
+            String publishedBy,
+            boolean selfServiceEnabled
     ) {
     }
 

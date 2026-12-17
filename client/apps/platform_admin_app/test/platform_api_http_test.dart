@@ -488,6 +488,20 @@ void main() {
       ])).id,
       'v1',
     );
+    fake.response = _m({
+      'id': 'v1',
+      'templateId': 't1',
+      'selfServiceEnabled': true,
+    });
+    expect(
+      (await api.updateMasterTemplateSelfService(
+        't1',
+        'v1',
+        true,
+      )).selfServiceEnabled,
+      isTrue,
+    );
+    expect((fake.last.body as Map), {'enabled': true});
 
     fake.response = _m({'id': 't1', 'code': 'STD'});
     final created = await api.createMasterTemplate(
