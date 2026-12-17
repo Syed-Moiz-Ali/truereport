@@ -15,6 +15,7 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.idempotency.IdempotencyService;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
 import com.truereport.shared.taxonomy.JobStatuses;
@@ -149,6 +150,7 @@ public class TechnicianInspectionService {
     private final UsageService usage;
     private final EntitlementService entitlements;
     private final com.truereport.tenancy.WorkshopRepository workshops;
+    private final OutboxWriter outbox;
 
     public TechnicianInspectionService(
             TechnicianStore store,
@@ -164,7 +166,8 @@ public class TechnicianInspectionService {
             JobCreationService jobCreation,
             UsageService usage,
             EntitlementService entitlements,
-            com.truereport.tenancy.WorkshopRepository workshops) {
+            com.truereport.tenancy.WorkshopRepository workshops,
+            OutboxWriter outbox) {
         this.store = store;
         this.jobStore = jobStore;
         this.audit = audit;
@@ -180,6 +183,7 @@ public class TechnicianInspectionService {
         this.usage = usage;
         this.entitlements = entitlements;
         this.workshops = workshops;
+        this.outbox = outbox;
     }
 
     // ------------------------------------------------------------------ jobs
@@ -833,6 +837,18 @@ public class TechnicianInspectionService {
                         "grade", score.grade()), null, null);
         store.insertNotification(job.workshopId(), job.createdBy(), "JOB_COMPLETED",
                 json(Map.of("jobId", jobId, "reference", job.reference())));
+        // M5-04 outbox writer: the completion, its score and the webhook
+        // event commit in one transaction.
+        UUID completedOrg = workshops.findById(UUID.fromString(job.workshopId()))
+                .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
+        if (completedOrg != null) {
+            outbox.publish("JOB", jobId, com.truereport.webhook.WebhookEventType.JOB_COMPLETED,
+                    completedOrg,
+                    Map.of("jobId", jobId, "reference", job.reference(),
+                            "status", "PENDING_REVIEW",
+                            "score", String.valueOf(score.score()),
+                            "grade", String.valueOf(score.grade())));
+        }
         CompleteDto dto = new CompleteDto(jobId, "PENDING_REVIEW", str(completedAt),
                 score.score(), score.grade(), score.capApplied(), List.of());
         idempotency.store(caller.userId().toString(), endpoint, idempotencyKey, 200, dto);

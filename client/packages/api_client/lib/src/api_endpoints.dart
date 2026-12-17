@@ -98,6 +98,13 @@ class ApiEndpoints {
   String orgApiKey(String id) => '$_root/org/api-keys/$id';
   String orgApiKeyRevoke(String id) => '$_root/org/api-keys/$id/revoke';
 
+  // M5-04: organisation outbound webhooks (§F, WEBHOOKS_MANAGE).
+  String get orgWebhooks => '$_root/org/webhooks';
+  String orgWebhook(String id) => '$_root/org/webhooks/$id';
+  String orgWebhookTest(String id) => '$_root/org/webhooks/$id/test';
+  String orgWebhookDeliveries(String id) =>
+      '$_root/org/webhooks/$id/deliveries';
+
   // M4-07: the public brand for a known organisation slug (M4-05 §F) - the
   // technician path (§L: technicians get 403 on the authenticated endpoint).
   String publicBranding(String slug) =>

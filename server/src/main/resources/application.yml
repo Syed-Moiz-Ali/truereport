@@ -48,6 +48,13 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  task:
+    scheduling:
+      # Several @Scheduled workers share the scheduler; the M5-04 webhook
+      # dispatcher performs bounded HTTP calls, so it must not starve the
+      # 2s delivery/report ticks on the Boot default of one thread.
+      pool:
+        size: ${SCHEDULING_POOL_SIZE:4}
 
 management:
   endpoints:
@@ -199,6 +206,20 @@ truereport:
     rate-limit-per-hour: ${DELIVERY_RATE_LIMIT_PER_HOUR:10}
     email-max-attachment-bytes: ${DELIVERY_EMAIL_MAX_ATTACHMENT_BYTES:10485760}
     worker-delay-ms: ${DELIVERY_WORKER_DELAY_MS:2000}
+  webhook:
+    # M5-04 outbound webhooks: the dispatcher ticks every 30s by default
+    # (M5-enterprise §H). The worker performs HTTP calls, so it must not
+    # starve the 2s delivery/report schedulers on the default 1-thread pool
+    # (spring.task.scheduling.pool.size below).
+    worker-enabled: ${WEBHOOK_WORKER_ENABLED:true}
+    worker-delay-ms: ${WEBHOOK_WORKER_DELAY_MS:30000}
+    batch-size: ${WEBHOOK_BATCH_SIZE:50}
+    max-attempts: ${WEBHOOK_MAX_ATTEMPTS:8}
+    connect-timeout-ms: ${WEBHOOK_CONNECT_TIMEOUT_MS:5000}
+    request-timeout-ms: ${WEBHOOK_REQUEST_TIMEOUT_MS:10000}
+    # SSRF defence: loopback/private/link-local targets are rejected unless
+    # explicitly allowed (tests point at a local receiver).
+    allow-private-targets: ${WEBHOOK_ALLOW_PRIVATE_TARGETS:false}
   report:
     # Required. Public host customers open links/QR/PDFs on. No localhost default:
     # the app fails fast at startup when blank (QA-E1). Local dev: http://localhost:8090.

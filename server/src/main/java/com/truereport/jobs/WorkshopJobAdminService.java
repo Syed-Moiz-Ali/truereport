@@ -62,11 +62,13 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.idempotency.IdempotencyService;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.taxonomy.JobStatuses;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.time.WallClockTimes;
 import com.truereport.shared.web.PageValidator;
+import com.truereport.webhook.WebhookEventType;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -204,6 +206,7 @@ public class WorkshopJobAdminService {
     private final com.truereport.shared.i18n.ContentTranslationService contentTranslations;
     private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
     private final EntitlementService entitlements;
+    private final OutboxWriter outbox;
 
     public WorkshopJobAdminService(
             PlatformJobStore store,
@@ -226,7 +229,8 @@ public class WorkshopJobAdminService {
             com.truereport.shared.i18n.ContentTranslationService contentTranslations,
             com.truereport.shared.i18n.RequestLanguageContext languageContext,
             @Value("${truereport.report.public-base-url:}") String publicBaseUrl,
-            EntitlementService entitlements) {
+            EntitlementService entitlements,
+            OutboxWriter outbox) {
         this.store = store;
         this.creation = creation;
         this.notificationInbox = notificationInbox;
@@ -250,6 +254,7 @@ public class WorkshopJobAdminService {
         this.publicBaseUrl = publicBaseUrl.endsWith("/")
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
         this.entitlements = entitlements;
+        this.outbox = outbox;
     }
 
     // ------------------------------------------------------------- templates
@@ -1135,6 +1140,14 @@ public class WorkshopJobAdminService {
                         "grade", String.valueOf(score.grade())), null, null);
         notify(workshopId, job.createdBy(), "JOB_APPROVED",
                 Map.of("jobId", jobId, "reference", job.reference()));
+        UUID approvedOrg = organisationOf(workshopId);
+        if (approvedOrg != null) {
+            outbox.publish("JOB", jobId, WebhookEventType.JOB_APPROVED, approvedOrg,
+                    Map.of("jobId", jobId, "reference", job.reference(),
+                            "status", "APPROVED",
+                            "score", String.valueOf(score.score()),
+                            "grade", String.valueOf(score.grade())));
+        }
         JobDto dto = jobDto(requireJob(workshopId, jobId), caller);
         storeIdempotent(actorId, endpoint, idempotencyKey, 200, dto);
         return dto;
@@ -1193,6 +1206,12 @@ public class WorkshopJobAdminService {
                 job.assignedTechnicianId(),
                 "JOB_REJECTED",
                 Map.of("jobId", jobId, "reference", job.reference(), "reason", reason));
+        UUID rejectedOrg = organisationOf(workshopId);
+        if (rejectedOrg != null) {
+            outbox.publish("JOB", jobId, WebhookEventType.JOB_REJECTED, rejectedOrg,
+                    Map.of("jobId", jobId, "reference", job.reference(),
+                            "status", "REJECTED"));
+        }
         return jobDto(requireJob(workshopId, jobId), caller);
     }
 
@@ -1407,13 +1426,33 @@ public class WorkshopJobAdminService {
         publicEvidence.prepare(jobId);
         documents.generateForVersion(job, version.id());
         documents.assertReady(version.id());
+        if (organisationId != null) {
+            // M5-04: the report documents are ready - emitted in the same
+            // transaction as the publication.
+            outbox.publish("REPORT", version.id(), WebhookEventType.REPORT_READY,
+                    organisationId,
+                    Map.of("jobId", jobId, "reference", job.reference(),
+                            "reportVersionId", version.id(),
+                            "reportVersionNo", String.valueOf(version.versionNo())));
+        }
         PublicLinkDto dto = linkDto(job, store.activeLink(jobId).orElseThrow(), true);
         storeIdempotent(actorId, endpoint, idempotencyKey, 200, dto);
         return dto;
     }
 
-    private String reportLanguage(JobRow job) {
-        String preferred = languageCatalog.normalize(job.preferredLanguage());
+    private UUID organisationOf(String workshopId) {
+        if (workshopId == null) {
+            return null;
+        }
+        try {
+            return workshops.findById(UUID.fromString(workshopId))
+                    .map(Workshop::getOrganisationId).orElse(null);
+        } catch (IllegalArgumentException exception) {
+            return null;
+        }
+    }
+
+    private String reportLanguage(JobRow job) {        String preferred = languageCatalog.normalize(job.preferredLanguage());
         return languageCatalog.isSupported(preferred)
                 ? preferred : languageCatalog.defaultLanguage();
     }

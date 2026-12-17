@@ -13,9 +13,11 @@ import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.i18n.LanguageCatalog;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.uuid.UuidV7;
+import com.truereport.webhook.WebhookEventType;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -78,6 +80,7 @@ public class JobCreationService {
     private final int ratePerUserPerHour;
     private final EntitlementService entitlements;
     private final UsageService usage;
+    private final OutboxWriter outbox;
     private final Map<String, Deque<Instant>> createAttempts = new ConcurrentHashMap<>();
 
     public JobCreationService(
@@ -91,7 +94,8 @@ public class JobCreationService {
             @Value("${truereport.jobs.create-rate-per-user-per-hour:20}")
             int ratePerUserPerHour,
             EntitlementService entitlements,
-            UsageService usage) {
+            UsageService usage,
+            OutboxWriter outbox) {
         this.store = store;
         this.memberships = memberships;
         this.workshops = workshops;
@@ -102,6 +106,7 @@ public class JobCreationService {
         this.ratePerUserPerHour = ratePerUserPerHour;
         this.entitlements = entitlements;
         this.usage = usage;
+        this.outbox = outbox;
     }
 
     /** JC-02 seam: technician self-created job (no HTTP endpoint in JC-01). */
@@ -262,6 +267,11 @@ public class JobCreationService {
         audit.record(caller, "JOB_CREATED", "JOB", jobId, null, auditAfter, null, null);
         if (organisationId != null) {
             usage.incrementJobs(organisationId);
+            // M5-04 outbox writer: same transaction as the job row, so a
+            // rollback leaves neither the job nor the webhook event.
+            outbox.publish("JOB", jobId, WebhookEventType.JOB_CREATED, organisationId,
+                    Map.of("jobId", jobId, "reference", reference, "status", status,
+                            "workshopId", workshopId));
         }
         return created;
     }

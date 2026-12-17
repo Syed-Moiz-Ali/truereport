@@ -11,9 +11,11 @@ import com.truereport.billing.api.BillingDtos.VoidInvoiceRequest;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import com.truereport.shared.web.PageValidator;
+import com.truereport.webhook.WebhookEventType;
 import com.truereport.tenancy.Organisation;
 import com.truereport.tenancy.OrganisationRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -85,6 +87,7 @@ public class InvoiceService {
     private final Clock clock;
     private final String sellerName;
     private final String sellerTrn;
+    private final OutboxWriter outbox;
 
     public InvoiceService(InvoiceRepository invoices, InvoiceLineRepository lines,
                           PaymentRecordRepository payments, SubscriptionRepository subscriptions,
@@ -94,7 +97,8 @@ public class InvoiceService {
                           InvoiceNumberAllocator numbers, InvoicePdfService pdf,
                           FieldAuditService audit, Clock clock,
                           @Value("${truereport.billing.seller-name:TrueReport}") String sellerName,
-                          @Value("${truereport.billing.seller-trn:}") String sellerTrn) {
+                          @Value("${truereport.billing.seller-trn:}") String sellerTrn,
+                          OutboxWriter outbox) {
         this.invoices = invoices;
         this.lines = lines;
         this.payments = payments;
@@ -110,6 +114,7 @@ public class InvoiceService {
         this.clock = clock;
         this.sellerName = sellerName;
         this.sellerTrn = sellerTrn == null || sellerTrn.isBlank() ? null : sellerTrn.trim();
+        this.outbox = outbox;
     }
 
     // ------------------------------------------------------------------
@@ -223,6 +228,11 @@ public class InvoiceService {
 
         audit.record(actor, "INVOICE_ISSUED", "INVOICE", invoice.getId().toString(), before,
                 state(invoice), null, http, invoice.getOrganisationId(), null);
+        outbox.publish("INVOICE", invoice.getId().toString(), WebhookEventType.INVOICE_ISSUED,
+                invoice.getOrganisationId(),
+                Map.of("invoiceId", invoice.getId().toString(),
+                        "invoiceNumber", invoice.getNumber(),
+                        "totalMinor", invoice.getTotalMinor()));
         return detail(invoice);
     }
 
@@ -298,6 +308,13 @@ public class InvoiceService {
             subscriptionService.reactivateIfSettled(invoice.getSubscriptionId(),
                     actor == null ? null : actor.userId(),
                     actor == null ? "PROVIDER" : actor.role());
+            // M5-04 outbox writer: PAID transition + webhook event together.
+            outbox.publish("INVOICE", invoice.getId().toString(),
+                    WebhookEventType.INVOICE_PAID, invoice.getOrganisationId(),
+                    Map.of("invoiceId", invoice.getId().toString(),
+                            "invoiceNumber", String.valueOf(invoice.getNumber()),
+                            "paidMinor", paid,
+                            "totalMinor", invoice.getTotalMinor()));
         }
         Map<String, Object> after = new LinkedHashMap<>(state(invoice));
         after.put("paidMinor", paid);

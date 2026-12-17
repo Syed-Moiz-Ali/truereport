@@ -1,6 +1,7 @@
 package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.tenancy.OrganisationCreatedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,7 @@ class SubscriptionServiceTest {
     private SubscriptionEventRepository events;
     private InvoiceRepository invoices;
     private FieldAuditService audit;
+    private OutboxWriter outbox;
     private SubscriptionService service;
 
     @BeforeEach
@@ -57,7 +59,9 @@ class SubscriptionServiceTest {
         events = mock(SubscriptionEventRepository.class);
         invoices = mock(InvoiceRepository.class);
         audit = mock(FieldAuditService.class);
-        service = new SubscriptionService(subscriptions, plans, events, invoices, audit, CLOCK);
+        outbox = mock(OutboxWriter.class);
+        service = new SubscriptionService(subscriptions, plans, events, invoices, audit, CLOCK,
+                outbox);
     }
 
     private Plan starter() {
@@ -82,7 +86,11 @@ class SubscriptionServiceTest {
     void startTrialCreatesTrialingStarterWithEvent() {
         starter();
         when(subscriptions.findByOrganisationId(orgId)).thenReturn(Optional.empty());
-        when(subscriptions.save(any(Subscription.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(subscriptions.save(any(Subscription.class))).thenAnswer(inv -> {
+            Subscription subscription = inv.getArgument(0);
+            subscription.ensureId();
+            return subscription;
+        });
 
         Subscription created = service.startTrial(orgId);
 
@@ -132,7 +140,11 @@ class SubscriptionServiceTest {
     void organisationCreatedEventStartsTheTrial() {
         starter();
         when(subscriptions.findByOrganisationId(orgId)).thenReturn(Optional.empty());
-        when(subscriptions.save(any(Subscription.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(subscriptions.save(any(Subscription.class))).thenAnswer(inv -> {
+            Subscription subscription = inv.getArgument(0);
+            subscription.ensureId();
+            return subscription;
+        });
 
         // The listener is what Spring invokes for the published event.
         service.onOrganisationCreated(new OrganisationCreatedEvent(orgId));

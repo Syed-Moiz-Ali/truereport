@@ -109,6 +109,9 @@ class _RecordingIntegrationsApi implements AdminApi {
   }
 
   @override
+  Future<List<OrgWebhook>> webhooks() async => const <OrgWebhook>[];
+
+  @override
   Future<CreatedOrgApiKey> createApiKey({
     required String name,
     required List<String> scopes,

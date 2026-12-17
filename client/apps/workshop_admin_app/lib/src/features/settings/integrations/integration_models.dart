@@ -93,3 +93,164 @@ DateTime? _date(Object? raw) {
   if (raw is! String || raw.isEmpty) return null;
   return DateTime.tryParse(raw);
 }
+
+/// M5-04 outbound webhook subscription (`GET /org/webhooks`): metadata only,
+/// the signing secret is returned once at creation and never again.
+class OrgWebhook {
+  const OrgWebhook({
+    required this.id,
+    required this.url,
+    required this.events,
+    required this.active,
+    this.description,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  final String id;
+  final String url;
+  final List<String> events;
+  final bool active;
+  final String? description;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  factory OrgWebhook.fromJson(Map<String, dynamic> json) => OrgWebhook(
+    id: json['id'] as String? ?? '',
+    url: json['url'] as String? ?? '',
+    events: (json['events'] as List<dynamic>? ?? const <dynamic>[])
+        .map((event) => event.toString())
+        .toList(growable: false),
+    active: json['active'] as bool? ?? false,
+    description: json['description'] as String?,
+    createdAt: _date(json['createdAt']),
+    updatedAt: _date(json['updatedAt']),
+  );
+}
+
+/// `POST /org/webhooks` response: the subscription plus its signing secret,
+/// returned by the server exactly once (the receiver verifies with it).
+class CreatedOrgWebhook {
+  const CreatedOrgWebhook({required this.webhook, required this.secret});
+
+  final OrgWebhook webhook;
+  final String secret;
+
+  factory CreatedOrgWebhook.fromJson(Map<String, dynamic> json) {
+    final webhook = json['webhook'];
+    return CreatedOrgWebhook(
+      webhook: OrgWebhook.fromJson(
+        webhook is Map<String, dynamic> ? webhook : const <String, dynamic>{},
+      ),
+      secret: json['secret'] as String? ?? '',
+    );
+  }
+}
+
+/// One row of the delivery log (`GET /org/webhooks/{id}/deliveries`).
+class WebhookDelivery {
+  const WebhookDelivery({
+    required this.id,
+    required this.eventId,
+    required this.eventType,
+    required this.status,
+    required this.attempts,
+    this.lastAttemptAt,
+    this.responseStatus,
+    this.nextRetryAt,
+    this.lastError,
+    this.createdAt,
+  });
+
+  final String id;
+  final String eventId;
+  final String eventType;
+  final String status;
+  final int attempts;
+  final DateTime? lastAttemptAt;
+  final int? responseStatus;
+  final DateTime? nextRetryAt;
+  final String? lastError;
+  final DateTime? createdAt;
+
+  /// PENDING retries, SENT delivered, FAILED terminal, DEAD exhausted.
+  bool get isPending => status == 'PENDING';
+  bool get isSent => status == 'SENT';
+
+  factory WebhookDelivery.fromJson(Map<String, dynamic> json) =>
+      WebhookDelivery(
+        id: json['id'] as String? ?? '',
+        eventId: json['eventId'] as String? ?? '',
+        eventType: json['eventType'] as String? ?? '',
+        status: json['status'] as String? ?? '',
+        attempts: json['attempts'] as int? ?? 0,
+        lastAttemptAt: _date(json['lastAttemptAt']),
+        responseStatus: json['responseStatus'] as int?,
+        nextRetryAt: _date(json['nextRetryAt']),
+        lastError: json['lastError'] as String?,
+        createdAt: _date(json['createdAt']),
+      );
+}
+
+/// Paginated delivery log; page is 0-based like the server.
+class WebhookDeliveryPage {
+  const WebhookDeliveryPage({
+    required this.items,
+    required this.total,
+    required this.page,
+    required this.size,
+  });
+
+  final List<WebhookDelivery> items;
+  final int total;
+  final int page;
+  final int size;
+
+  factory WebhookDeliveryPage.fromJson(Map<String, dynamic> json) =>
+      WebhookDeliveryPage(
+        items: (json['items'] as List<dynamic>? ?? const <dynamic>[])
+            .map(
+              (item) => WebhookDelivery.fromJson(item as Map<String, dynamic>),
+            )
+            .toList(growable: false),
+        total: json['total'] as int? ?? 0,
+        page: json['page'] as int? ?? 0,
+        size: json['size'] as int? ?? 0,
+      );
+}
+
+/// `POST /org/webhooks/{id}/test` outcome: one synchronous signed ping.
+class WebhookTestResult {
+  const WebhookTestResult({
+    required this.delivered,
+    this.responseStatus,
+    this.error,
+  });
+
+  final bool delivered;
+  final int? responseStatus;
+  final String? error;
+
+  factory WebhookTestResult.fromJson(Map<String, dynamic> json) =>
+      WebhookTestResult(
+        delivered: json['delivered'] as bool? ?? false,
+        responseStatus: json['responseStatus'] as int?,
+        error: json['error'] as String?,
+      );
+}
+
+/// The subscribable event catalogue (`WebhookEventType.SUBSCRIBABLE`), in
+/// server order. Event names are wire data: shown verbatim, never relabelled
+/// locally, and the server rejects anything outside its catalogue.
+// gate-allow: codes - webhook event wire names (uppercase by protocol), not a local status taxonomy: no label or tone is derived from them.
+const List<String> webhookEventCatalogue = <String>[
+  'JOB_CREATED',
+  'JOB_COMPLETED',
+  'JOB_APPROVED',
+  'JOB_REJECTED',
+  'REPORT_READY',
+  'DELIVERY_SENT',
+  'INVOICE_ISSUED',
+  'INVOICE_PAID',
+  'SUBSCRIPTION_CHANGED',
+];

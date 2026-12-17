@@ -52,6 +52,29 @@ abstract class AdminApi {
   /// M5-03: revokes a key (idempotent on the server).
   Future<OrgApiKey> revokeApiKey(String id);
 
+  /// M5-04: organisation outbound webhooks (metadata only, never the secret).
+  Future<List<OrgWebhook>> webhooks();
+
+  /// M5-04: creates a subscription; the signing secret is returned once.
+  Future<CreatedOrgWebhook> createWebhook({
+    required String url,
+    required List<String> events,
+    String? description,
+  });
+
+  /// M5-04: deactivates a subscription (delivery history stays readable).
+  Future<void> deleteWebhook(String id);
+
+  /// M5-04: sends one signed ping and returns the attempt outcome.
+  Future<WebhookTestResult> testWebhook(String id);
+
+  /// M5-04: the delivery log of one subscription, newest first.
+  Future<WebhookDeliveryPage> webhookDeliveries(
+    String id, {
+    int page = 0,
+    int size = 20,
+  });
+
   /// JC-04: per-technician override; null clears it (inherit the branch).
   Future<StaffMember> setTechnicianCanCreateJobs(
     String userId,
@@ -574,6 +597,53 @@ class HttpAdminApi implements AdminApi {
   Future<OrgApiKey> revokeApiKey(String id) async {
     final data = await _api.postDynamic(_endpoints.orgApiKeyRevoke(id));
     return OrgApiKey.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<List<OrgWebhook>> webhooks() async {
+    final data = await _api.getDynamic(_endpoints.orgWebhooks);
+    return (data as List<dynamic>)
+        .map((item) => OrgWebhook.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  @override
+  Future<CreatedOrgWebhook> createWebhook({
+    required String url,
+    required List<String> events,
+    String? description,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.orgWebhooks,
+      body: {'url': url, 'events': events, 'description': ?description},
+    );
+    return CreatedOrgWebhook.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<void> deleteWebhook(String id) async {
+    await _api.deleteDynamic(_endpoints.orgWebhook(id));
+  }
+
+  @override
+  Future<WebhookTestResult> testWebhook(String id) async {
+    final data = await _api.postDynamic(_endpoints.orgWebhookTest(id));
+    return WebhookTestResult.fromJson(
+      data is Map<String, dynamic> ? data : const <String, dynamic>{},
+    );
+  }
+
+  @override
+  Future<WebhookDeliveryPage> webhookDeliveries(
+    String id, {
+    int page = 0,
+    int size = 20,
+  }) async {
+    final data = await _api.getDynamic(
+      _endpoints.orgWebhookDeliveries(id),
+      query: {'page': page, 'size': size},
+    );
+    return WebhookDeliveryPage.fromJson(data as Map<String, dynamic>);
   }
 
   @override

@@ -16,9 +16,11 @@ import com.truereport.localization.api.LanguageDtos.LanguageDto;
 import com.truereport.reports.PlatformReportPdfRenderer;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.tenancy.BrandProfile;
 import com.truereport.tenancy.BrandResolver;
+import com.truereport.webhook.WebhookEventType;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -66,6 +68,7 @@ public class DeliveryService {
     private final EntitlementService entitlements;
     private final com.truereport.tenancy.WorkshopRepository workshops;
     private final BrandResolver brands;
+    private final OutboxWriter outbox;
 
     public DeliveryService(DeliveryRequestRepository requests,
                            DeliveryAttemptRepository attempts,
@@ -87,8 +90,8 @@ public class DeliveryService {
                            UsageService usage,
                            EntitlementService entitlements,
                            com.truereport.tenancy.WorkshopRepository workshops,
-                           BrandResolver brands) {
-        this.requests = requests;
+                           BrandResolver brands,
+                           OutboxWriter outbox) {        this.requests = requests;
         this.attempts = attempts;
         this.providers = providers;
         this.recipientPolicy = recipientPolicy;
@@ -108,6 +111,7 @@ public class DeliveryService {
         this.entitlements = entitlements;
         this.workshops = workshops;
         this.brands = brands;
+        this.outbox = outbox;
     }
 
     @Transactional
@@ -363,6 +367,18 @@ public class DeliveryService {
         }
         if (sent) {
             recordDeliveryMeter(request.getWorkshopId());
+            // M5-04 outbox writer (same tx as the sent attempt): DELIVERY_SENT
+            // reuses the delivery request id as the aggregate.
+            UUID deliveryOrg = workshops.findById(request.getWorkshopId())
+                    .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
+            if (deliveryOrg != null) {
+                outbox.publish("DELIVERY", request.getId().toString(),
+                        WebhookEventType.DELIVERY_SENT, deliveryOrg,
+                        Map.of("deliveryRequestId", request.getId().toString(),
+                                "jobId", request.getJobId().toString(),
+                                "channel", request.getChannel(),
+                                "reportVersionId", request.getReportVersionId().toString()));
+            }
         }
     }
 

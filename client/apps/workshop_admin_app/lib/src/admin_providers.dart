@@ -216,6 +216,22 @@ final apiKeysProvider = FutureProvider.autoDispose<List<OrgApiKey>>((ref) {
   return ref.watch(adminApiProvider).apiKeys();
 });
 
+/// M5-04 organisation webhook subscriptions: tenant-keyed like the API keys,
+/// readable only with WEBHOOKS_MANAGE (server-enforced).
+final webhooksProvider = FutureProvider.autoDispose<List<OrgWebhook>>((ref) {
+  ref.watch(tenantKeyProvider);
+  return ref.watch(adminApiProvider).webhooks();
+});
+
+/// M5-04 delivery log of one subscription (0-based page).
+final webhookDeliveriesProvider = FutureProvider.autoDispose
+    .family<WebhookDeliveryPage, String>((ref, subscriptionId) {
+      ref.watch(tenantKeyProvider);
+      return ref
+          .watch(adminApiProvider)
+          .webhookDeliveries(subscriptionId, page: 0, size: 20);
+    });
+
 final publishedItemsProvider = FutureProvider.autoDispose
     .family<List<PublishedItem>, String>((ref, key) {
       ref.watch(tenantKeyProvider);

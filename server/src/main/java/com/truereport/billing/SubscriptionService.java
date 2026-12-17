@@ -1,7 +1,9 @@
 package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.tenancy.OrganisationCreatedEvent;
+import com.truereport.webhook.WebhookEventType;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,16 +31,18 @@ public class SubscriptionService {
     private final InvoiceRepository invoices;
     private final FieldAuditService audit;
     private final Clock clock;
+    private final OutboxWriter outbox;
 
     public SubscriptionService(SubscriptionRepository subscriptions, PlanRepository plans,
                                SubscriptionEventRepository events, InvoiceRepository invoices,
-                               FieldAuditService audit, Clock clock) {
+                               FieldAuditService audit, Clock clock, OutboxWriter outbox) {
         this.subscriptions = subscriptions;
         this.plans = plans;
         this.events = events;
         this.invoices = invoices;
         this.audit = audit;
         this.clock = clock;
+        this.outbox = outbox;
     }
 
     /** The organisation's subscription, or empty when none exists yet. */
@@ -77,6 +81,11 @@ public class SubscriptionService {
         Subscription saved = subscriptions.save(new Subscription(organisationId,
                 starter.getId(), SubscriptionStatus.TRIALING, now, trialEnd, trialEnd, null));
         events.save(SubscriptionEvent.started(saved.getId(), starter.getCode(), now));
+        outbox.publish("SUBSCRIPTION", saved.getId().toString(),
+                WebhookEventType.SUBSCRIPTION_CHANGED, organisationId,
+                java.util.Map.of("subscriptionId", saved.getId().toString(),
+                        "planCode", starter.getCode(),
+                        "status", SubscriptionStatus.TRIALING.name()));
         return saved;
     }
 
@@ -106,6 +115,11 @@ public class SubscriptionService {
                 subscriptionId,
                 Map.of("status", SubscriptionStatus.ACTIVE.name(), "from", from.name()),
                 "payment settled", subscription.getOrganisationId(), null);
+        outbox.publish("SUBSCRIPTION", subscriptionId.toString(),
+                WebhookEventType.SUBSCRIPTION_CHANGED, subscription.getOrganisationId(),
+                Map.of("subscriptionId", subscriptionId.toString(),
+                        "from", from.name(),
+                        "status", SubscriptionStatus.ACTIVE.name()));
         return true;
     }
 }

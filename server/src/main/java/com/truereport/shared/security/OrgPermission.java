@@ -35,7 +35,13 @@ public enum OrgPermission {
      * M5-02: manage organisation API keys (create/list/revoke).
      * M5-enterprise §J grants it to ORG_OWNER and ORG_ADMIN only.
      */
-    API_KEYS_MANAGE;
+    API_KEYS_MANAGE,
+    /**
+     * M5-04: manage organisation outbound webhook subscriptions
+     * (create/list/deactivate/test ping, delivery log).
+     * M5-enterprise §J grants it to ORG_OWNER and ORG_ADMIN only.
+     */
+    WEBHOOKS_MANAGE;
 
     private static final Set<OrgPermission> OWNER_ADMIN_PERMISSIONS = Set.of(values());
 
