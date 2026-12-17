@@ -36,6 +36,10 @@ public class WorkshopMembership extends BaseEntity {
     @Column(name = "is_primary", nullable = false)
     private boolean primary;
 
+    /** JC-04 per-technician override; null inherits the branch switch. */
+    @Column(name = "can_create_jobs")
+    private Boolean canCreateJobs;
+
     protected WorkshopMembership() {
     }
 
@@ -87,5 +91,13 @@ public class WorkshopMembership extends BaseEntity {
 
     public void setPrimary(boolean primary) {
         this.primary = primary;
+    }
+
+    public Boolean getCanCreateJobs() {
+        return canCreateJobs;
+    }
+
+    public void setCanCreateJobs(Boolean canCreateJobs) {
+        this.canCreateJobs = canCreateJobs;
     }
 }

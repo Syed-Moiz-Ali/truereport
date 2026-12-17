@@ -36,6 +36,10 @@ public class Workshop extends BaseEntity {
     @Column(name = "organisation_id", columnDefinition = "BINARY(16)")
     private UUID organisationId;
 
+    /** JC-04 branch switch: technicians may create jobs in this branch. */
+    @Column(name = "technician_create_jobs", nullable = false)
+    private boolean technicianCreateJobs = true;
+
     protected Workshop() {
     }
 
@@ -100,5 +104,13 @@ public class Workshop extends BaseEntity {
 
     public void setOrganisationId(UUID organisationId) {
         this.organisationId = organisationId;
+    }
+
+    public boolean isTechnicianCreateJobs() {
+        return technicianCreateJobs;
+    }
+
+    public void setTechnicianCreateJobs(boolean technicianCreateJobs) {
+        this.technicianCreateJobs = technicianCreateJobs;
     }
 }

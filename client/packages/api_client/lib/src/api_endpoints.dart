@@ -85,6 +85,9 @@ class ApiEndpoints {
       '$_root/workshop/master/items/$versionId';
 
   String get workshopStaff => '$_root/workshop/staff';
+  String get workshopSettings => '$_root/workshop/settings';
+  String workshopTechnicianCreateJobs(String userId) =>
+      '$_root/workshop/technicians/$userId/create-jobs';
   String get workshopAvailableTemplates =>
       '$_root/workshop/template-versions/available';
   String workshopTemplateDetail(String versionId) =>

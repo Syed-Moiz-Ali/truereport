@@ -421,6 +421,7 @@ class StaffMember {
     required this.emailMasked,
     required this.role,
     required this.status,
+    this.canCreateJobs,
   });
 
   final String userId;
@@ -429,13 +430,30 @@ class StaffMember {
   final String role;
   final String status;
 
+  /// JC-04 per-technician job-creation override: null inherits the branch
+  /// switch (the server omits the field when unset).
+  final bool? canCreateJobs;
+
   factory StaffMember.fromJson(Map<String, dynamic> json) => StaffMember(
     userId: json['userId'] as String,
     displayName: json['displayName'] as String? ?? '',
     emailMasked: json['emailMasked'] as String? ?? '',
     role: json['role'] as String? ?? '',
     status: json['status'] as String? ?? '',
+    canCreateJobs: json['canCreateJobs'] as bool?,
   );
+}
+
+/// JC-04 branch switch for technician job creation.
+class WorkshopSettings {
+  const WorkshopSettings({required this.technicianCreateJobs});
+
+  final bool technicianCreateJobs;
+
+  factory WorkshopSettings.fromJson(Map<String, dynamic> json) =>
+      WorkshopSettings(
+        technicianCreateJobs: json['technicianCreateJobs'] as bool? ?? true,
+      );
 }
 
 class TemplateSummary {

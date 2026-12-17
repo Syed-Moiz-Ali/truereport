@@ -37,6 +37,11 @@ class _RecordingStaffApi implements AdminApi {
   bool? lastEnabledValue;
   String? lastEnabledReason;
 
+  int createJobsCalls = 0;
+  String? lastCreateJobsUserId;
+  bool? lastCanCreateJobs;
+  Object? createJobsError;
+
   @override
   Future<PlatformAccount> createTechnician({
     required String email,
@@ -103,6 +108,25 @@ class _RecordingStaffApi implements AdminApi {
   }
 
   @override
+  Future<StaffMember> setTechnicianCanCreateJobs(
+    String userId,
+    bool? canCreateJobs,
+  ) async {
+    createJobsCalls++;
+    lastCreateJobsUserId = userId;
+    lastCanCreateJobs = canCreateJobs;
+    if (createJobsError != null) throw createJobsError!;
+    return StaffMember(
+      userId: userId,
+      displayName: 'Tariq Hassan',
+      emailMasked: 't***@alrashid.ae',
+      role: 'TECHNICIAN',
+      status: 'ACTIVE',
+      canCreateJobs: canCreateJobs,
+    );
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
     'AdminApi.${invocation.memberName} must not be called in this test',
   );
@@ -153,6 +177,12 @@ const Map<String, String> _messages = <String, String>{
   'roleWorkshopAdmin': 'Workshop Admin',
   'statusActive': 'Active',
   'statusDisabled': 'Disabled',
+  'jobsCreateTitle': 'Create job',
+  'settingsWorkshop': 'Workshop',
+  'deliveryEnabled': 'Enabled',
+  'disabled': 'Disabled',
+  'reportInUse': 'On',
+  'reportNotInUse': 'Off',
 };
 
 const List<ReferenceRecord> _roles = <ReferenceRecord>[
@@ -215,9 +245,10 @@ List<Override> _staffOverrides({
   AdminApi? api,
   List<StaffMember>? members,
   Future<List<StaffMember>> Function()? staffBuilder,
+  Override? workshopSettingsOverride,
 }) {
   return <Override>[
-    ...workshopOverrides(),
+    ...workshopOverrides(workshopSettingsOverride: workshopSettingsOverride),
     if (api != null) adminApiProvider.overrideWithValue(api),
     staffProvider.overrideWith(
       (ref) => staffBuilder != null
@@ -540,5 +571,69 @@ void main() {
     expect(api.enabledCalls, 2);
     expect(api.lastEnabledUserId, 'tech-2');
     expect(api.lastEnabledValue, isTrue);
+  });
+
+  testWidgets('creation override is tri-state and wins over the branch switch', (
+    tester,
+  ) async {
+    final api = _RecordingStaffApi();
+    final overrides = _staffOverrides(
+      api: api,
+      workshopSettingsOverride: workshopSettingsProvider.overrideWith(
+        (ref) async => const WorkshopSettings(technicianCreateJobs: true),
+      ),
+    );
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides,
+      messages: _messages,
+      child: const Scaffold(body: StaffDossierPage(memberId: 'tech-1')),
+    );
+
+    final segmented = find.byKey(const Key('staff-create-jobs-segmented'));
+    expect(find.byKey(const Key('staff-create-jobs-card')), findsOneWidget);
+    expect(segmented, findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: segmented, matching: find.text('Off')),
+    );
+    await tester.pumpAndSettle();
+    expect(api.createJobsCalls, 1);
+    expect(api.lastCreateJobsUserId, 'tech-1');
+    expect(api.lastCanCreateJobs, isFalse);
+
+    await tester.tap(
+      find.descendant(of: segmented, matching: find.text('Workshop')),
+    );
+    await tester.pumpAndSettle();
+    expect(api.createJobsCalls, 2);
+    expect(api.lastCanCreateJobs, isNull);
+    expect(find.byKey(const Key('staff-create-jobs-success')), findsOneWidget);
+
+    api.createJobsError = Exception('fail');
+    await tester.tap(find.descendant(of: segmented, matching: find.text('On')));
+    await tester.pumpAndSettle();
+    expect(api.createJobsCalls, 3);
+    expect(find.byKey(const Key('staff-create-jobs-error')), findsOneWidget);
+  });
+
+  testWidgets('creation override is absent for non-technicians', (
+    tester,
+  ) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _staffOverrides(
+        workshopSettingsOverride: workshopSettingsProvider.overrideWith(
+          (ref) async => const WorkshopSettings(technicianCreateJobs: true),
+        ),
+      ),
+      messages: _messages,
+      child: const Scaffold(body: StaffDossierPage(memberId: 'ws-admin-1')),
+    );
+
+    expect(find.byKey(const Key('staff-create-jobs-card')), findsNothing);
   });
 }

@@ -57,7 +57,8 @@ public class StaffService {
                             user.getDisplayName(),
                             maskEmail(user.getEmail()),
                             membership.getRole().name(),
-                            membership.getStatus());
+                            membership.getStatus(),
+                            membership.getCanCreateJobs());
                 })
                 .filter(Objects::nonNull)
                 .toList();
@@ -104,7 +105,49 @@ public class StaffService {
                 user.getDisplayName(),
                 maskEmail(user.getEmail()),
                 membership.getRole().name(),
-                membership.getStatus());
+                membership.getStatus(),
+                membership.getCanCreateJobs());
+    }
+
+    /**
+     * JC-04: per-technician job-creation override. Null clears it back to
+     * "inherit the branch switch"; TRUE/FALSE win over the branch value.
+     */
+    @Transactional
+    public StaffDto setTechnicianCanCreateJobs(
+            CurrentUser caller, java.util.UUID technicianId, Boolean canCreateJobs) {
+        if (!caller.isWorkshopAdmin() || caller.workshopId() == null)
+            throw ApiException.forbidden();
+        var membership =
+                memberships
+                        .lockForScheduling(caller.workshopId(), technicianId)
+                        .filter(value ->
+                                value.getRole() == com.truereport.tenancy.WorkshopRole.TECHNICIAN)
+                        .orElseThrow(ApiException::notFound);
+        User user = users.findById(technicianId).orElseThrow(ApiException::notFound);
+        Boolean previous = membership.getCanCreateJobs();
+        if (!Objects.equals(previous, canCreateJobs)) {
+            membership.setCanCreateJobs(canCreateJobs);
+            memberships.saveAndFlush(membership);
+            audit.record(
+                    caller,
+                    "TECHNICIAN_CREATE_JOBS_UPDATED",
+                    "USER",
+                    technicianId.toString(),
+                    java.util.Map.of("canCreateJobs", String.valueOf(previous)),
+                    java.util.Map.of("canCreateJobs", String.valueOf(canCreateJobs)),
+                    null,
+                    null,
+                    caller.organisationId(),
+                    caller.workshopId());
+        }
+        return new StaffDto(
+                user.getId(),
+                user.getDisplayName(),
+                maskEmail(user.getEmail()),
+                membership.getRole().name(),
+                membership.getStatus(),
+                membership.getCanCreateJobs());
     }
 
     static String maskEmail(String email) {

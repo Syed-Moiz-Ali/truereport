@@ -59,8 +59,8 @@ public class TechnicianInspectionController {
 
     /**
      * JC-03: self-service templates for the caller's branch, item counts and
-     * the detail payload for offline prefetch. The branch toggle
-     * (403 JOB_CREATE_DISABLED) arrives with JC-04.
+     * the detail payload for offline prefetch. JC-04: gated by the branch
+     * switch / per-technician override (403 JOB_CREATE_DISABLED).
      */
     @GetMapping("/template-versions/available")
     public List<SelfServiceTemplateDto> availableTemplates(

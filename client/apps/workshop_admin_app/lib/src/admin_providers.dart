@@ -155,6 +155,15 @@ final staffProvider = FutureProvider.autoDispose<List<StaffMember>>((ref) {
   return ref.watch(adminApiProvider).staff();
 });
 
+/// JC-04: branch technician-creation switch. Also read by the staff dossier
+/// override card so "inherit" can show the branch value it follows.
+final workshopSettingsProvider = FutureProvider.autoDispose<WorkshopSettings>((
+  ref,
+) {
+  ref.watch(tenantKeyProvider);
+  return ref.watch(adminApiProvider).workshopSettings();
+});
+
 final workshopCategoriesProvider = FutureProvider.autoDispose<List<Category>>((
   ref,
 ) {

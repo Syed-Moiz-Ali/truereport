@@ -22,6 +22,17 @@ abstract class AdminApi {
     String reason,
   );
 
+  /// JC-04: branch switch for technician job creation.
+  Future<WorkshopSettings> workshopSettings();
+
+  Future<WorkshopSettings> updateTechnicianCreateJobs(bool enabled);
+
+  /// JC-04: per-technician override; null clears it (inherit the branch).
+  Future<StaffMember> setTechnicianCanCreateJobs(
+    String userId,
+    bool? canCreateJobs,
+  );
+
   Future<List<Category>> categories();
 
   Future<Category> createCategory(String slug, String labelEn, String labelAr);
@@ -463,6 +474,33 @@ class HttpAdminApi implements AdminApi {
     final data = await _api.postDynamic(
       '${_endpoints.workshopStaff.replaceFirst('/staff', '/technicians')}/$userId/$action',
       body: {'reason': reason},
+    );
+    return StaffMember.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<WorkshopSettings> workshopSettings() async {
+    final data = await _api.getDynamic(_endpoints.workshopSettings);
+    return WorkshopSettings.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<WorkshopSettings> updateTechnicianCreateJobs(bool enabled) async {
+    final data = await _api.putDynamic(
+      _endpoints.workshopSettings,
+      body: {'technicianCreateJobs': enabled},
+    );
+    return WorkshopSettings.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<StaffMember> setTechnicianCanCreateJobs(
+    String userId,
+    bool? canCreateJobs,
+  ) async {
+    final data = await _api.putDynamic(
+      _endpoints.workshopTechnicianCreateJobs(userId),
+      body: {'canCreateJobs': canCreateJobs},
     );
     return StaffMember.fromJson(data as Map<String, dynamic>);
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
+import 'package:workshop_admin_app/src/features/staff/staff_creation_override_card.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
 import 'package:workshop_admin_app/src/models.dart';
@@ -238,7 +239,8 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                     : member.role == 'TECHNICIAN'
                     ? t(WorkshopAdminKeys.staffResetPassword)
                     : null;
-                final VoidCallback? primaryAction = _busy || primaryLabel == null
+                final VoidCallback? primaryAction =
+                    _busy || primaryLabel == null
                     ? null
                     : isDisabled
                     ? () => _openLifecycleSheet(member, deactivate: false)
@@ -302,10 +304,7 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                         value: badge.label,
                       ),
                       if (member.userId.isNotEmpty)
-                        _FactRow(
-                          label: 'ID',
-                          value: wsLtr(member.userId),
-                        ),
+                        _FactRow(label: 'ID', value: wsLtr(member.userId)),
                     ],
                   ),
                 );
@@ -459,6 +458,7 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 accessCard,
+                                StaffCreationOverrideCard(member: member),
                                 if (credentialsCard != null) ...[
                                   const SizedBox(height: 16),
                                   credentialsCard,
@@ -472,6 +472,7 @@ class _StaffDossierPageState extends ConsumerState<StaffDossierPage> {
                       )
                     else ...[
                       accessCard,
+                      StaffCreationOverrideCard(member: member),
                       if (credentialsCard != null) ...[
                         const SizedBox(height: 16),
                         credentialsCard,
@@ -535,10 +536,7 @@ class _DossierHeader extends StatelessWidget {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(
-                    title,
-                    style: type.page.copyWith(color: WsPalette.ink),
-                  ),
+                  Text(title, style: type.page.copyWith(color: WsPalette.ink)),
                   ?statusPill,
                 ],
               ),
@@ -573,7 +571,10 @@ class _FactRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(label, style: type.meta.copyWith(color: WsPalette.muted)),
+            child: Text(
+              label,
+              style: type.meta.copyWith(color: WsPalette.muted),
+            ),
           ),
           const SizedBox(width: 12),
           Flexible(

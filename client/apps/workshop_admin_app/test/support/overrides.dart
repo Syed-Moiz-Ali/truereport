@@ -369,6 +369,7 @@ List<Override> workshopOverrides({
   Override? notificationsAllOverride,
   Override? notificationsUnreadOverride,
   Override? deliveryReadinessOverride,
+  Override? workshopSettingsOverride,
   String activeLanguage = 'en',
   bool signedOut = false,
 }) {
@@ -405,6 +406,11 @@ List<Override> workshopOverrides({
     deliveryReadinessOverride ??
         deliveryReadinessProvider.overrideWith(
           (ref) async => throw StateError('delivery readiness not configured'),
+        ),
+    // JC-04: no network in widget tests unless the test provides a value.
+    workshopSettingsOverride ??
+        workshopSettingsProvider.overrideWith(
+          (ref) async => throw StateError('workshop settings not configured'),
         ),
     // L2-02: the bundled locale is seeded from the same activeLanguage the
     // legacy fake below carries, so existing shots keep their language.

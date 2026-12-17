@@ -12,8 +12,10 @@ import com.truereport.shared.i18n.LanguageCatalog;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.uuid.UuidV7;
+import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
+import com.truereport.tenancy.WorkshopRepository;
 import com.truereport.tenancy.WorkshopRole;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -62,6 +64,7 @@ public class JobCreationService {
 
     private final PlatformJobStore store;
     private final WorkshopMembershipRepository memberships;
+    private final WorkshopRepository workshops;
     private final FieldAuditService audit;
     private final ObjectMapper objectMapper;
     private final LanguageCatalog languageCatalog;
@@ -72,6 +75,7 @@ public class JobCreationService {
     public JobCreationService(
             PlatformJobStore store,
             WorkshopMembershipRepository memberships,
+            WorkshopRepository workshops,
             FieldAuditService audit,
             ObjectMapper objectMapper,
             LanguageCatalog languageCatalog,
@@ -80,6 +84,7 @@ public class JobCreationService {
             int ratePerUserPerHour) {
         this.store = store;
         this.memberships = memberships;
+        this.workshops = workshops;
         this.audit = audit;
         this.objectMapper = objectMapper;
         this.languageCatalog = languageCatalog;
@@ -93,11 +98,26 @@ public class JobCreationService {
         return create(caller, request, ActorKind.TECHNICIAN);
     }
 
+    /**
+     * JC-04: technician job-creation gate. The branch switch
+     * ({@code workshops.technician_create_jobs}) applies unless the caller's
+     * membership carries an explicit override
+     * ({@code workshop_memberships.can_create_jobs}), which wins when set.
+     * Shared by the create endpoint and the self-service template list so both
+     * report the same 403 JOB_CREATE_DISABLED.
+     */
+    @Transactional(readOnly = true)
+    public void assertTechnicianCreateAllowed(CurrentUser caller) {
+        String workshopId = requireCreateWorkshop(caller, ActorKind.TECHNICIAN);
+        requireTechnicianCreateAllowed(UUID.fromString(workshopId), caller.userId());
+    }
+
     @Transactional
     public JobRow create(CurrentUser caller, CreateJobRequest request, ActorKind actorKind) {
         String workshopId = requireCreateWorkshop(caller, actorKind);
         String actorId = caller.userId().toString();
         if (actorKind == ActorKind.TECHNICIAN) {
+            requireTechnicianCreateAllowed(UUID.fromString(workshopId), caller.userId());
             checkCreateRateLimit(actorId);
         }
         if (request == null) {
@@ -225,6 +245,19 @@ public class JobCreationService {
             throw ApiException.forbidden();
         }
         return caller.workshopId().toString();
+    }
+
+    private void requireTechnicianCreateAllowed(UUID workshopId, UUID userId) {
+        Workshop workshop = workshops.findById(workshopId).orElseThrow(ApiException::forbidden);
+        Boolean override = memberships.findByWorkshopIdAndUserId(workshopId, userId)
+                .map(WorkshopMembership::getCanCreateJobs)
+                .orElse(null);
+        boolean allowed = override != null ? override : workshop.isTechnicianCreateJobs();
+        if (!allowed) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "JOB_CREATE_DISABLED",
+                    "error.job.createDisabled",
+                    "Technician job creation is disabled for this branch or technician");
+        }
     }
 
     private void checkCreateRateLimit(String userId) {

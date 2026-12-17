@@ -64,6 +64,12 @@ class TechnicianJobCreateHttpTest {
     private String seededTemplateId;
     private String seededTemplateVersionId;
 
+    // JC-04: captured before the first mutation so the shared dev seed is restored.
+    private boolean branchToggleCaptured;
+    private boolean branchToggleOriginal;
+    private boolean membershipOverrideCaptured;
+    private Boolean membershipOverrideOriginal;
+
     private RestClient client() {
         if (client == null) {
             client = RestClient.builder().baseUrl("http://localhost:" + port).build();
@@ -73,6 +79,21 @@ class TechnicianJobCreateHttpTest {
 
     @AfterEach
     void cleanUp() {
+        if (branchToggleCaptured) {
+            jdbc.update("UPDATE workshops SET technician_create_jobs = ? WHERE name = 'Workshop A'",
+                    branchToggleOriginal);
+        }
+        if (membershipOverrideCaptured) {
+            if (membershipOverrideOriginal == null) {
+                jdbc.update("UPDATE workshop_memberships SET can_create_jobs = NULL"
+                                + " WHERE workshop_id = UNHEX(REPLACE(?, '-', '')) AND user_id = UNHEX(REPLACE(?, '-', ''))",
+                        workshopUuid("Workshop A"), userId(TECH));
+            } else {
+                jdbc.update("UPDATE workshop_memberships SET can_create_jobs = ?"
+                                + " WHERE workshop_id = UNHEX(REPLACE(?, '-', '')) AND user_id = UNHEX(REPLACE(?, '-', ''))",
+                        membershipOverrideOriginal, workshopUuid("Workshop A"), userId(TECH));
+            }
+        }
         for (Map.Entry<String, Boolean> entry : selfServiceOriginals.entrySet()) {
             jdbc.update("UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
                     entry.getValue(), entry.getKey());
@@ -155,6 +176,47 @@ class TechnicianJobCreateHttpTest {
                         Boolean.class, id)));
         jdbc.update("UPDATE platform_template_versions SET self_service_enabled = ? WHERE id = ?",
                 enabled, versionId);
+    }
+
+    /** JC-04: flips the branch switch and remembers the original value. */
+    private void setBranchCreateJobs(boolean enabled) {
+        if (!branchToggleCaptured) {
+            branchToggleOriginal = Boolean.TRUE.equals(jdbc.queryForObject(
+                    "SELECT technician_create_jobs FROM workshops WHERE name = 'Workshop A'",
+                    Boolean.class));
+            branchToggleCaptured = true;
+        }
+        jdbc.update("UPDATE workshops SET technician_create_jobs = ? WHERE name = 'Workshop A'",
+                enabled);
+    }
+
+    /** JC-04: sets the technician's override (null = inherit) and remembers the original. */
+    private void setTechnicianOverride(Boolean value) {
+        if (!membershipOverrideCaptured) {
+            membershipOverrideOriginal = jdbc.queryForObject(
+                    "SELECT can_create_jobs FROM workshop_memberships"
+                            + " WHERE workshop_id = UNHEX(REPLACE(?, '-', '')) AND user_id = UNHEX(REPLACE(?, '-', ''))",
+                    Boolean.class, workshopUuid("Workshop A"), userId(TECH));
+            membershipOverrideCaptured = true;
+        }
+        if (value == null) {
+            jdbc.update("UPDATE workshop_memberships SET can_create_jobs = NULL"
+                            + " WHERE workshop_id = UNHEX(REPLACE(?, '-', '')) AND user_id = UNHEX(REPLACE(?, '-', ''))",
+                    workshopUuid("Workshop A"), userId(TECH));
+        } else {
+            jdbc.update("UPDATE workshop_memberships SET can_create_jobs = ?"
+                            + " WHERE workshop_id = UNHEX(REPLACE(?, '-', '')) AND user_id = UNHEX(REPLACE(?, '-', ''))",
+                    value, workshopUuid("Workshop A"), userId(TECH));
+        }
+    }
+
+    private JsonNode staffEntry(JsonNode roster, String technicianId) {
+        for (JsonNode entry : roster) {
+            if (technicianId.equals(entry.get("userId").asText())) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     private JsonNode selfServiceEntry(JsonNode list, String versionId) {
@@ -457,5 +519,113 @@ class TechnicianJobCreateHttpTest {
 
         // Only platform admins may change the opt-in.
         expectError("PUT", 403, "FORBIDDEN", path, login(ADMIN), Map.of("enabled", true));
+    }
+
+    // --------------------------------------------------- JC-04 creation toggles
+
+    @Test
+    void branchSwitchOffBlocksCreateAndAvailableList() {
+        String techToken = login(TECH);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(versionId, true);
+        setBranchCreateJobs(false);
+
+        expectError(403, "JOB_CREATE_DISABLED", "/api/v1/technician/jobs", techToken,
+                validBody(versionId));
+        expectError("GET", 403, "JOB_CREATE_DISABLED",
+                "/api/v1/technician/template-versions/available", techToken, null);
+    }
+
+    @Test
+    void perTechnicianOverrideFalseBlocksEvenWhenBranchAllows() {
+        String techToken = login(TECH);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(versionId, true);
+        setBranchCreateJobs(true);
+        setTechnicianOverride(false);
+
+        expectError(403, "JOB_CREATE_DISABLED", "/api/v1/technician/jobs", techToken,
+                validBody(versionId));
+        expectError("GET", 403, "JOB_CREATE_DISABLED",
+                "/api/v1/technician/template-versions/available", techToken, null);
+    }
+
+    @Test
+    void perTechnicianOverrideTrueWinsOverBranchOff() {
+        String techToken = login(TECH);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(versionId, true);
+        setBranchCreateJobs(false);
+        setTechnicianOverride(true);
+
+        JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(versionId), null);
+        jobIds.add(created.get("id").asText());
+        assertNotNull(get("/api/v1/technician/template-versions/available", techToken));
+    }
+
+    @Test
+    void nullOverrideInheritsTheBranchSwitch() {
+        String techToken = login(TECH);
+        String versionId = availableTemplateVersion(login(ADMIN));
+        setSelfService(versionId, true);
+        setTechnicianOverride(null);
+
+        setBranchCreateJobs(false);
+        expectError(403, "JOB_CREATE_DISABLED", "/api/v1/technician/jobs", techToken,
+                validBody(versionId));
+
+        setBranchCreateJobs(true);
+        JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(versionId), null);
+        jobIds.add(created.get("id").asText());
+    }
+
+    @Test
+    void workshopAdminUpdatesTheBranchCreationSwitch() {
+        String adminToken = login(ADMIN);
+        setBranchCreateJobs(true);
+        assertTrue(get("/api/v1/workshop/settings", adminToken)
+                .get("technicianCreateJobs").asBoolean());
+
+        JsonNode off = put("/api/v1/workshop/settings", adminToken,
+                Map.of("technicianCreateJobs", false));
+        assertFalse(off.get("technicianCreateJobs").asBoolean());
+        assertEquals(Boolean.FALSE, jdbc.queryForObject(
+                "SELECT technician_create_jobs FROM workshops WHERE name = 'Workshop A'",
+                Boolean.class));
+
+        // Only workshop admins may read or change the branch switch.
+        expectError("GET", 403, "FORBIDDEN", "/api/v1/workshop/settings", login(TECH), null);
+        expectError("PUT", 403, "FORBIDDEN", "/api/v1/workshop/settings", login(TECH),
+                Map.of("technicianCreateJobs", true));
+    }
+
+    @Test
+    void workshopAdminUpdatesTheTechnicianCreationOverride() {
+        String adminToken = login(ADMIN);
+        String technicianId = userId(TECH);
+        String path = "/api/v1/workshop/technicians/" + technicianId + "/create-jobs";
+        setTechnicianOverride(null);
+
+        JsonNode off = put(path, adminToken, Map.of("canCreateJobs", false));
+        assertFalse(off.get("canCreateJobs").asBoolean());
+        JsonNode roster = staffEntry(get("/api/v1/workshop/staff", adminToken), technicianId);
+        assertNotNull(roster);
+        assertFalse(roster.get("canCreateJobs").asBoolean());
+
+        JsonNode cleared = put(path, adminToken,
+                java.util.Collections.singletonMap("canCreateJobs", null));
+        // Jackson omits null fields, so the cleared override may be absent.
+        assertTrue(cleared.get("canCreateJobs") == null
+                || cleared.get("canCreateJobs").isNull());
+        assertNull(jdbc.queryForObject(
+                "SELECT can_create_jobs FROM workshop_memberships"
+                        + " WHERE workshop_id = UNHEX(REPLACE(?, '-', '')) AND user_id = UNHEX(REPLACE(?, '-', ''))",
+                Boolean.class, workshopUuid("Workshop A"), technicianId));
+
+        // Technicians cannot change their own override.
+        expectError("PUT", 403, "FORBIDDEN", path, login(TECH),
+                Map.of("canCreateJobs", true));
     }
 }

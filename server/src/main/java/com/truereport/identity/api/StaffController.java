@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -50,6 +51,21 @@ public class StaffController {
     }
 
     public record StaffStatusRequest(String reason) {}
+
+    /** JC-04: null clears the override (inherit the branch switch). */
+    public record StaffCreateJobsRequest(Boolean canCreateJobs) {}
+
+    @PutMapping("/technicians/{userId}/create-jobs")
+    @PreAuthorize("hasRole('WORKSHOP_ADMIN')")
+    public StaffDto setTechnicianCreateJobs(
+            JwtAuthenticationToken authentication,
+            @PathVariable UUID userId,
+            @RequestBody(required = false) StaffCreateJobsRequest request) {
+        return staffService.setTechnicianCanCreateJobs(
+                currentUserService.require(authentication),
+                userId,
+                request == null ? null : request.canCreateJobs());
+    }
 
     @PostMapping("/technicians/{userId}/disable")
     @PreAuthorize("hasRole('WORKSHOP_ADMIN')")

@@ -203,12 +203,14 @@ public class TechnicianInspectionService {
      * same branch/platform published-version scoping as the workshop list,
      * narrowed to the admin opt-in flag. Each entry carries its item count and
      * the detail payload (workshop template-detail item shape) so the app can
-     * prefetch it for offline checklists. Branch toggle enforcement
-     * (403 JOB_CREATE_DISABLED) is JC-04.
+     * prefetch it for offline checklists. JC-04: the branch switch and the
+     * per-technician override gate this list with 403 JOB_CREATE_DISABLED,
+     * exactly like the create endpoint.
      */
     @Transactional(readOnly = true)
     public List<SelfServiceTemplateDto> availableSelfServiceTemplates(CurrentUser caller) {
         String workshopId = requireWorkshop(caller);
+        jobCreation.assertTechnicianCreateAllowed(caller);
         String lang = languageContext.activeLanguage();
         return jobStore.availableSelfServiceTemplates(workshopId).stream()
                 .map(version -> new SelfServiceTemplateDto(
@@ -244,7 +246,9 @@ public class TechnicianInspectionService {
      * creation core forces the assignee to the caller, initialises the job and
      * assignment as ACCEPTED, requires consent and applies the per-user rate
      * limit (429 JOB_CREATE_RATE_LIMITED). Template gating is the published
-     * gate of JC-01; the self-service opt-in check is JC-03.
+     * gate of JC-01; the self-service opt-in check is JC-03; the branch
+     * switch / per-technician override is JC-04 (403 JOB_CREATE_DISABLED,
+     * enforced in the shared creation core before the rate limit).
      */
     @Transactional
     public JobSummaryDto createJob(CurrentUser caller, CreateJobRequest request,

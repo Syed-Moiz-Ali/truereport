@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
@@ -69,7 +70,36 @@ const Map<String, String> _en = <String, String>{
   'dashAgoHours': '{count} h ago',
   'dashAgoDays': '{count} d ago',
   'actionFailed': 'Action failed',
+  'settingsPreferences': 'Preferences',
+  'roleTechnician': 'Technician',
+  'jobsCreateTitle': 'Create job',
+  'disabled': 'Disabled',
+  'contentSaved': 'Content saved',
 };
+
+/// JC-04: records branch creation-switch writes and serves the stored value.
+class _RecordingCreationApi implements AdminApi {
+  bool technicianCreateJobs = true;
+  Object? error;
+  final List<bool> calls = <bool>[];
+
+  @override
+  Future<WorkshopSettings> workshopSettings() async =>
+      WorkshopSettings(technicianCreateJobs: technicianCreateJobs);
+
+  @override
+  Future<WorkshopSettings> updateTechnicianCreateJobs(bool enabled) async {
+    calls.add(enabled);
+    if (error != null) throw error!;
+    technicianCreateJobs = enabled;
+    return WorkshopSettings(technicianCreateJobs: enabled);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
+    'AdminApi.${invocation.memberName} must not be called in this test',
+  );
+}
 
 class _TrackingAuthController extends TestAuthController {
   _TrackingAuthController({this.changeError}) : super(fixtureSession);
@@ -114,6 +144,7 @@ Future<void> _pumpSettings(
   required _LanguageSelectionTracker lang,
   Size size = const Size(1280, 900),
   DeliveryReadiness? readiness,
+  Override? workshopSettings,
   List<Override> extra = const <Override>[],
 }) async {
   tester.view.physicalSize = size;
@@ -127,6 +158,7 @@ Future<void> _pumpSettings(
       deliveryReadinessOverride: readiness == null
           ? null
           : deliveryReadinessProvider.overrideWith((_) async => readiness),
+      workshopSettingsOverride: workshopSettings,
     ),
     // L2-02: the settings card switches the bundled locale; the tracking
     // fake records the best-effort /i18n/me sync calls the bundled
@@ -336,6 +368,58 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.changeCalls, 2);
     expect(find.text('Password updated'), findsOneWidget);
+  });
+
+  testWidgets('creation switch loads, saves, and reports failures', (
+    tester,
+  ) async {
+    final api = _RecordingCreationApi();
+    final auth = _TrackingAuthController();
+    final lang = _LanguageSelectionTracker();
+    await _pumpSettings(
+      tester,
+      auth: auth,
+      lang: lang,
+      workshopSettings: workshopSettingsProvider.overrideWith(
+        (ref) async =>
+            WorkshopSettings(technicianCreateJobs: api.technicianCreateJobs),
+      ),
+      extra: <Override>[adminApiProvider.overrideWithValue(api)],
+    );
+
+    expect(find.byKey(const Key('settings-create-jobs-card')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings-create-jobs-switch')));
+    await tester.pumpAndSettle();
+
+    api.error = Exception('fail');
+    await tester.ensureVisible(
+      find.byKey(const Key('settings-create-jobs-save')),
+    );
+    await tester.tap(find.byKey(const Key('settings-create-jobs-save')));
+    await tester.pumpAndSettle();
+    expect(api.calls, <bool>[false]);
+    expect(find.byKey(const Key('settings-create-jobs-error')), findsOneWidget);
+
+    api.error = null;
+    await tester.tap(find.byKey(const Key('settings-create-jobs-save')));
+    await tester.pumpAndSettle();
+    expect(api.calls, <bool>[false, false]);
+    expect(api.technicianCreateJobs, isFalse);
+    expect(
+      find.byKey(const Key('settings-create-jobs-success')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('creation switch hides when the setting is unavailable', (
+    tester,
+  ) async {
+    final auth = _TrackingAuthController();
+    final lang = _LanguageSelectionTracker();
+    await _pumpSettings(tester, auth: auth, lang: lang);
+
+    expect(find.byKey(const Key('settings-create-jobs-card')), findsNothing);
   });
 
   testWidgets('sign out opens confirm sheet and calls signOut', (tester) async {
