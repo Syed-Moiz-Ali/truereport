@@ -23,6 +23,9 @@ public record CurrentUser(UUID userId, String email, String role, UUID workshopI
                           UUID organisationId, String scope, String orgRole,
                           Set<UUID> authorisedBranchIds) {
 
+    /** M5-02: role marker for an API-key principal (no user, no session). */
+    public static final String API_KEY_ROLE = "API_KEY";
+
     public CurrentUser {
         authorisedBranchIds = authorisedBranchIds == null
                 ? Set.of()
@@ -110,6 +113,15 @@ public record CurrentUser(UUID userId, String email, String role, UUID workshopI
 
     public boolean isTechnician() {
         return "TECHNICIAN".equals(role);
+    }
+
+    /**
+     * M5-02: true for a service principal authenticated by an API key. Such a
+     * caller has no user or session; its access is limited by the key's
+     * scopes and branch binding, never by user roles.
+     */
+    public boolean isApiKey() {
+        return API_KEY_ROLE.equals(role);
     }
 
     /**

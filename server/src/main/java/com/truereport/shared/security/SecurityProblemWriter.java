@@ -43,6 +43,24 @@ public class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDe
         write(request, response, HttpStatus.TOO_MANY_REQUESTS, "RATE_LIMITED", "error.rateLimited");
     }
 
+    /**
+     * M5-02: API key failures use the same problem envelope with the §F codes
+     * (401 API_KEY_INVALID, 403 API_KEY_SCOPE).
+     */
+    public void commenceApiKey(HttpServletRequest request, HttpServletResponse response,
+                               HttpStatus status, String code, String messageKey)
+            throws IOException {
+        write(request, response, status, code, messageKey);
+    }
+
+    /** M5-02: 429 API_KEY_RATE_LIMITED, same envelope + Retry-After. */
+    public void commenceApiKeyRateLimited(HttpServletRequest request, HttpServletResponse response,
+                                          long retryAfterSeconds) throws IOException {
+        response.setHeader("Retry-After", Long.toString(retryAfterSeconds));
+        write(request, response, HttpStatus.TOO_MANY_REQUESTS, "API_KEY_RATE_LIMITED",
+                "error.apiKey.rateLimited");
+    }
+
     private void write(HttpServletRequest request, HttpServletResponse response,
                        HttpStatus status, String code, String messageKey) throws IOException {
         ProblemDetail detail = ProblemDetail.forStatusAndDetail(status, "Request denied");

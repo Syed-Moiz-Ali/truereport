@@ -5,6 +5,7 @@ import com.truereport.identity.RefreshTokenRepository;
 import com.truereport.identity.User;
 import com.truereport.identity.UserRepository;
 import com.truereport.identity.UserStatus;
+import com.truereport.identity.ApiKeyPrincipal;
 import com.truereport.shared.error.ApiException;
 import com.truereport.tenancy.OrganisationMembership;
 import com.truereport.tenancy.OrganisationMembershipBranchRepository;
@@ -13,6 +14,7 @@ import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -195,6 +197,26 @@ public class CurrentUserService {
         } catch (IllegalArgumentException | NullPointerException exception) {
             throw invalid();
         }
+    }
+
+    /**
+     * M5-02: resolves an API-key principal (X-API-Key) into a CurrentUser.
+     * There is no user or session: the key row supplies the organisation and
+     * the branch binding, and the caller's access is exactly that one branch
+     * (never platform or org-wide authority). Org-wide keys have no branch
+     * context in v1, so branch endpoints refuse them (403).
+     */
+    public CurrentUser requireApiKey(Authentication authentication) {
+        if (!(authentication instanceof ApiKeyAuthentication keyAuthentication)) {
+            throw invalid();
+        }
+        ApiKeyPrincipal key = keyAuthentication.getPrincipal();
+        if (key.workshopId() == null) {
+            throw ApiException.forbidden();
+        }
+        return new CurrentUser(null, "api-key:" + key.prefix(), CurrentUser.API_KEY_ROLE,
+                key.workshopId(), null, key.organisationId(), "WORKSHOP", null,
+                Set.of(key.workshopId()));
     }
 
     /**

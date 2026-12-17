@@ -25,6 +25,7 @@ import com.truereport.jobs.api.WorkshopJobDtos.ReportDocumentDto;
 import com.truereport.jobs.api.WorkshopJobDtos.ReviewDto;
 import com.truereport.jobs.api.WorkshopJobDtos.TemplateVersionDetailDto;
 import com.truereport.jobs.api.WorkshopJobDtos.UpdateJobRequest;
+import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.CurrentUserService;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
@@ -32,6 +33,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -77,14 +79,15 @@ public class WorkshopJobAdminController {
     // ------------------------------------------------------------------ jobs
 
     @GetMapping("/jobs")
-    public JobPageDto list(JwtAuthenticationToken authentication,
+    @PreAuthorize("hasRole('WORKSHOP_ADMIN') or hasAuthority('APIKEY_JOBS_READ')")
+    public JobPageDto list(Authentication authentication,
                            @RequestParam(defaultValue = "0") int page,
                            @RequestParam(defaultValue = "20") int size,
                            @RequestParam(required = false) String status,
                            @RequestParam(required = false) String search,
                            @RequestParam(required = false) String from,
                            @RequestParam(required = false) String to) {
-        return service.listJobs(currentUserService.require(authentication), page, size,
+        return service.listJobs(caller(authentication), page, size,
                 status, search, from, to);
     }
 
@@ -100,8 +103,19 @@ public class WorkshopJobAdminController {
     }
 
     @GetMapping("/jobs/{id}")
-    public JobDto job(JwtAuthenticationToken authentication, @PathVariable String id) {
-        return service.job(currentUserService.require(authentication), id);
+    @PreAuthorize("hasRole('WORKSHOP_ADMIN') or hasAuthority('APIKEY_JOBS_READ')")
+    public JobDto job(Authentication authentication, @PathVariable String id) {
+        return service.job(caller(authentication), id);
+    }
+
+    /**
+     * M5-02: JWT callers keep the full CurrentUser resolution; API-key callers
+     * resolve to the key's branch-bound service principal.
+     */
+    private CurrentUser caller(Authentication authentication) {
+        return authentication instanceof JwtAuthenticationToken jwt
+                ? currentUserService.require(jwt)
+                : currentUserService.requireApiKey(authentication);
     }
 
     @PostMapping("/jobs")

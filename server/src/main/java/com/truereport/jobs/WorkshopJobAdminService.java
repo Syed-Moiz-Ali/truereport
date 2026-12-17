@@ -1596,7 +1596,10 @@ public class WorkshopJobAdminService {
     }
 
     private String requireWorkshop(CurrentUser caller) {
-        if (!caller.isWorkshopAdmin() || caller.workshopId() == null) {
+        // M5-02: an API-key principal is a service caller for this branch; its
+        // reach is limited by the APIKEY_* scope authorities on the endpoints,
+        // never by a user role.
+        if ((!caller.isWorkshopAdmin() && !caller.isApiKey()) || caller.workshopId() == null) {
             throw ApiException.forbidden();
         }
         return caller.workshopId().toString();

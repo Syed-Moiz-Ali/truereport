@@ -30,7 +30,12 @@ public enum OrgPermission {
      * M4-02: edit the brand profile and logo. §F limits writes to ORG_OWNER
      * and ORG_ADMIN, so AREA_MANAGER (and branch roles) never hold it.
      */
-    BRANDING_MANAGE;
+    BRANDING_MANAGE,
+    /**
+     * M5-02: manage organisation API keys (create/list/revoke).
+     * M5-enterprise §J grants it to ORG_OWNER and ORG_ADMIN only.
+     */
+    API_KEYS_MANAGE;
 
     private static final Set<OrgPermission> OWNER_ADMIN_PERMISSIONS = Set.of(values());
 

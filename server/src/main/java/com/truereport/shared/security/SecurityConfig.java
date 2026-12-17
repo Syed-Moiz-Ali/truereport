@@ -89,8 +89,11 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http,
                                             SecurityProblemWriter problemWriter,
                                             JwtAuthenticationConverter converter,
-                                            AuthRateLimitFilter authRateLimitFilter) throws Exception {
+                                            AuthRateLimitFilter authRateLimitFilter,
+                                            ApiKeyAuthenticationFilter apiKeyAuthenticationFilter)
+            throws Exception {
         http
+                .addFilterBefore(apiKeyAuthenticationFilter, BearerTokenAuthenticationFilter.class)
                 .addFilterBefore(authRateLimitFilter, BearerTokenAuthenticationFilter.class)
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
@@ -117,6 +120,11 @@ public class SecurityConfig {
                         // M4-05: public branding by slug (platform defaults for unknown slugs).
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()
+                        // M5-02: API-key read group (jobs:read) reuses the workshop
+                        // job reads; the key principal is branch-bound. Must match
+                        // before the workshop/** rule below.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/workshop/jobs", "/api/v1/workshop/jobs/*")
+                                .hasAnyAuthority("ROLE_WORKSHOP_ADMIN", "APIKEY_JOBS_READ")
                         // M2-01 matcher split (first-match wins; billing sub-path FIRST):
                         // writes are OWNER-only, reads open to all sub-roles,
                         // /platform/billing/** reserved for OWNER+BILLING (M3 endpoints).
@@ -145,7 +153,7 @@ public class SecurityConfig {
                 .map(String::trim).filter(value -> !value.isBlank()).toList();
         configuration.setAllowedOriginPatterns(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language", "X-Request-Id", "X-Client", "Idempotency-Key", "If-Match"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language", "X-Request-Id", "X-Client", "X-API-Key", "Idempotency-Key", "If-Match"));
         configuration.setExposedHeaders(List.of("X-Request-Id", "ETag", "Location"));
         configuration.setAllowCredentials(false);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
