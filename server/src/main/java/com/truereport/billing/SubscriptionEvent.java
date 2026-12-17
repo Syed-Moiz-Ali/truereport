@@ -24,6 +24,11 @@ public class SubscriptionEvent {
     /** §H: raised once per period when a meter crosses its limit (soft and replay). */
     public static final String USAGE_OVER_LIMIT = "USAGE_OVER_LIMIT";
 
+    /** §H: invoice lifecycle trail (M3-03). */
+    public static final String INVOICE_ISSUED = "INVOICE_ISSUED";
+    public static final String INVOICE_PAID = "INVOICE_PAID";
+    public static final String INVOICE_VOID = "INVOICE_VOID";
+
     @Id
     @Column(name = "id", columnDefinition = "BINARY(16)", nullable = false)
     private UUID id;

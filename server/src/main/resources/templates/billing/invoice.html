@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Invoice ' + ${inv.number}">Invoice</title>
+    <style th:utext="${fontCss}"></style>
+    <style>
+        @page { size: A4; margin: 18mm 16mm; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #17212b; font-size: 12px; margin: 0; }
+        .head { display: flex; justify-content: space-between; align-items: flex-start;
+                border-bottom: 3px solid #0a6b4e; padding-bottom: 14px; }
+        .brand { font-size: 22px; font-weight: 800; letter-spacing: .4px; color: #0a6b4e; }
+        .brand-sub { color: #5a6876; font-size: 10.5px; margin-top: 3px; }
+        .doc { text-align: right; }
+        .doc-title { font-size: 20px; font-weight: 800; letter-spacing: 1.6px; }
+        .doc-number { margin-top: 4px; font-size: 13px; font-weight: 600; }
+        .badge { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
+                 font-size: 10px; font-weight: 700; letter-spacing: .8px;
+                 background: #eef2f0; color: #0a6b4e; border: 1px solid #cfe0d8; }
+        .badge.void { background: #fdecec; color: #a12626; border-color: #f2c9c9; }
+        .badge.draft { background: #fdf6e3; color: #8a6d1a; border-color: #efe0b5; }
+        .meta { display: flex; gap: 24px; margin-top: 18px; }
+        .meta .col { flex: 1; }
+        .label { font-size: 9.5px; font-weight: 700; letter-spacing: 1px; color: #7a8794;
+                 text-transform: uppercase; margin-bottom: 5px; }
+        .value { font-size: 12px; line-height: 1.55; }
+        .value strong { font-size: 13px; }
+        table.lines { width: 100%; border-collapse: collapse; margin-top: 22px; }
+        table.lines th { text-align: left; font-size: 9.5px; letter-spacing: 1px; text-transform: uppercase;
+                         color: #7a8794; border-bottom: 1.5px solid #d7dee4; padding: 7px 8px; }
+        table.lines td { padding: 9px 8px; border-bottom: 1px solid #e8edf1; }
+        table.lines th.num, table.lines td.num { text-align: right; white-space: nowrap; }
+        .totals { width: 46%; margin-left: auto; margin-top: 14px; }
+        .totals .row { display: flex; justify-content: space-between; padding: 5px 8px; }
+        .totals .row.grand { border-top: 2px solid #17212b; margin-top: 4px; padding-top: 9px;
+                             font-weight: 800; font-size: 14px; }
+        .totals .row.muted { color: #5a6876; }
+        .notes { margin-top: 22px; border-left: 3px solid #d7dee4; padding: 2px 0 2px 10px; color: #45525f; }
+        .void-note { margin-top: 16px; padding: 9px 12px; background: #fdecec; color: #a12626;
+                     border-radius: 6px; font-weight: 600; }
+        .foot { margin-top: 34px; padding-top: 10px; border-top: 1px solid #e8edf1;
+                color: #7a8794; font-size: 10px; display: flex; justify-content: space-between; }
+        .payments { margin-top: 18px; }
+        .payments td, .payments th { padding: 5px 8px; }
+    </style>
+</head>
+<body>
+<div class="head">
+    <div>
+        <div class="brand" th:text="${inv.sellerName}">TrueReport</div>
+        <div class="brand-sub">Vehicle inspection platform</div>
+        <div class="brand-sub" th:if="${inv.sellerTrn != null and !inv.sellerTrn.isBlank()}"
+             th:text="'TRN ' + ${inv.sellerTrn}">TRN</div>
+    </div>
+    <div class="doc">
+        <div class="doc-title">TAX INVOICE</div>
+        <div class="doc-number" th:text="${inv.number}">INV-2026-000001</div>
+        <span class="badge"
+              th:classappend="${inv.statusClass}"
+              th:text="${inv.status}">ISSUED</span>
+    </div>
+</div>
+
+<div class="meta">
+    <div class="col">
+        <div class="label">Billed to</div>
+        <div class="value">
+            <strong th:text="${inv.buyerName}">Organisation</strong><br/>
+            <span th:if="${inv.buyerTrn != null and !inv.buyerTrn.isBlank()}"
+                  th:text="'TRN ' + ${inv.buyerTrn}">TRN</span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="label">Invoice dates</div>
+        <div class="value">
+            Issued: <span th:text="${inv.issuedAt}">-</span><br/>
+            Due: <span th:text="${inv.dueAt}">-</span><br/>
+            Paid: <span th:text="${inv.paidAt}">-</span>
+        </div>
+    </div>
+    <div class="col">
+        <div class="label">Billing period</div>
+        <div class="value">
+            <span th:text="${inv.periodStart}">2026-12-01</span> &ndash;
+            <span th:text="${inv.periodEnd}">2026-12-31</span>
+        </div>
+    </div>
+</div>
+
+<table class="lines">
+    <thead>
+    <tr>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit price</th>
+        <th class="num">Amount</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="line : ${inv.lines}">
+        <td th:text="${line.description}">Plan</td>
+        <td class="num" th:text="${line.quantity}">1</td>
+        <td class="num" th:text="${inv.currency} + ' ' + ${line.unit}">AED 149.00</td>
+        <td class="num" th:text="${inv.currency} + ' ' + ${line.amount}">AED 149.00</td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="totals">
+    <div class="row">
+        <span>Subtotal</span>
+        <span th:text="${inv.currency} + ' ' + ${inv.subtotal}">AED 149.00</span>
+    </div>
+    <div class="row">
+        <span th:text="'VAT (' + ${inv.vatRate} + '%)'">VAT (5%)</span>
+        <span th:text="${inv.currency} + ' ' + ${inv.vat}">AED 7.45</span>
+    </div>
+    <div class="row grand">
+        <span>Total</span>
+        <span th:text="${inv.currency} + ' ' + ${inv.total}">AED 156.45</span>
+    </div>
+    <div class="row muted">
+        <span>Paid</span>
+        <span th:text="${inv.currency} + ' ' + ${inv.paid}">AED 0.00</span>
+    </div>
+    <div class="row muted">
+        <span>Balance due</span>
+        <span th:text="${inv.currency} + ' ' + ${inv.balance}">AED 156.45</span>
+    </div>
+</div>
+
+<div class="payments" th:if="${!inv.payments.isEmpty()}">
+    <div class="label">Payments recorded</div>
+    <table class="lines">
+        <thead>
+        <tr>
+            <th>Method</th>
+            <th>Reference</th>
+            <th>Recorded</th>
+            <th class="num">Amount</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="payment : ${inv.payments}">
+            <td th:text="${payment.method}">MANUAL_TRANSFER</td>
+            <td th:text="${payment.reference}">REF</td>
+            <td th:text="${payment.recordedAt}">1 Dec 2026 10:00</td>
+            <td class="num" th:text="${inv.currency} + ' ' + ${payment.amount}">AED 100.00</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="void-note" th:if="${inv.status == 'VOID'}" th:text="${inv.voidNote}">VOID</div>
+
+<div class="notes" th:if="${inv.notes != null and !inv.notes.isBlank()}" th:text="${inv.notes}">Notes</div>
+
+<div class="foot">
+    <span>Computer-generated tax invoice &ndash; no signature required.</span>
+    <span th:text="${inv.number}">INV-2026-000001</span>
+</div>
+</body>
+</html>
