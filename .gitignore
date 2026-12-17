@@ -95,3 +95,8 @@ __pycache__/
 
 # L1-01 converter yaml-aside backup (self-healed on next run; never commit)
 client/packages/l10n/l10n.yaml.l1bak
+
+# M6-02 backup artifacts (encrypted dumps never belong in git)
+*.sql.gz.enc
+*.tar.gz.enc
+*.enc.sha256

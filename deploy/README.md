@@ -110,8 +110,9 @@ reach the container — check `docker compose config`.
 |---|---|
 | Restart API only | `docker compose restart api` |
 | Rebuild after code changes | `docker compose up -d --build api` |
-| Backup database | `docker compose exec db mysqldump -u root -p truereport > backup.sql` |
-| Backup uploaded evidence | copy the `truereport-storage` volume |
+| Backup database | `deploy/backup/backup.sh` — encrypted, retained, off-host hook ([BACKUP-RESTORE.md](BACKUP-RESTORE.md)) |
+| Backup uploaded evidence | `STORAGE_BACKUP=api deploy/backup/backup.sh` (or copy the `truereport-storage` volume) |
+| Restore drill | `deploy/backup/restore-drill.sh` ([BACKUP-RESTORE.md](BACKUP-RESTORE.md)) |
 | Add a language | make it LIVE in Platform Admin, add it to `LIBRETRANSLATE_LANGUAGES`, then `docker compose up -d libretranslate` (jobs queued before the model exists resume on their own) |
 
 ## Using an existing MySQL

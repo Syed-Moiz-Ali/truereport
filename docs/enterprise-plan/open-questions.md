@@ -219,7 +219,7 @@ technical items are resolved by the architect/developer with evidence
 | Q87 | Mobile SSO return deep-link scheme (app-link/universal-link verification — platform domains per org subdomain possible) | M5-09 | Architect in card |
 | Q88 | SMS/WhatsApp vendor choice (endpoint/key env names assigned at M5-05/06) | M5-05, M5-06 | **Founder** |
 | Q89 | API-key branch binding default: null workshop = org-wide read-only vs write-needs-branch (spec §E) — confirm | M5-02 | Architect (spec default stands unless founder objects) |
-| Q90 | Off-host backup target (second provider/location) + encryption key custody | M6-02 | **Founder** (ops) |
+| Q90 | Off-host backup target (second provider/location) + encryption key custody | M6-02 | **Founder** (ops) — M6-02 shipped the mechanism 2026-12-18 (`BACKUP_TARGET` local/rclone + `BACKUP_ENCRYPTION_KEY`); remaining: name the target and the custody owner |
 | Q91 | Error-tracking choice: GlitchTip self-hosted (proposed) vs hosted Sentry | M6-08 | Architect/founder |
 | Q92 | Default retention days proposed 365 (org NULL default) + evidence retention value — legal confirm | M6-09 | **Founder** (+accountant/legal) |
 | Q93 | Registry choice for container images (GHCR vs private) | M6-04 | Architect (default: GHCR private) |
