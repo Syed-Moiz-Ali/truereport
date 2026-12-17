@@ -17,6 +17,8 @@ import com.truereport.reports.PlatformReportPdfRenderer;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.tenancy.BrandProfile;
+import com.truereport.tenancy.BrandResolver;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -63,6 +65,7 @@ public class DeliveryService {
     private final UsageService usage;
     private final EntitlementService entitlements;
     private final com.truereport.tenancy.WorkshopRepository workshops;
+    private final BrandResolver brands;
 
     public DeliveryService(DeliveryRequestRepository requests,
                            DeliveryAttemptRepository attempts,
@@ -83,7 +86,8 @@ public class DeliveryService {
                            String publicBaseUrl,
                            UsageService usage,
                            EntitlementService entitlements,
-                           com.truereport.tenancy.WorkshopRepository workshops) {
+                           com.truereport.tenancy.WorkshopRepository workshops,
+                           BrandResolver brands) {
         this.requests = requests;
         this.attempts = attempts;
         this.providers = providers;
@@ -103,6 +107,7 @@ public class DeliveryService {
         this.usage = usage;
         this.entitlements = entitlements;
         this.workshops = workshops;
+        this.brands = brands;
     }
 
     @Transactional
@@ -384,20 +389,22 @@ public class DeliveryService {
         String reportNumber = job.reference();
         String recipient = request.getChannel().equals("EMAIL")
                 ? job.customerEmail() : job.customerPhone();
+        BrandProfile brand = brands.forWorkshop(request.getWorkshopId());
         if (request.getChannel().equals("EMAIL")) {
             // A render failure or an oversized file must never block delivery:
             // the email falls back to the public link.
             byte[] pdf = pdfRenderer.render(link).orElse(null);
             boolean attach = pdf != null && pdf.length > 0 && pdf.length <= emailMaxAttachmentBytes;
             DeliveryMessages.Message message = attach
-                    ? DeliveryMessages.forEmail(language, reportNumber)
-                    : DeliveryMessages.forLink(language, reportNumber, publicUrl(link));
+                    ? DeliveryMessages.forEmail(language, reportNumber, brand.name())
+                    : DeliveryMessages.forLink(language, reportNumber, publicUrl(link),
+                            brand.name());
             return new DeliveryProvider.DeliveryMessage("EMAIL", recipient, language,
                     message.subject(), message.body(), reportNumber,
                     attach ? pdf : null, attach ? "inspection-report.pdf" : null);
         }
         DeliveryMessages.Message message = DeliveryMessages.forLink(
-                language, reportNumber, publicUrl(link));
+                language, reportNumber, publicUrl(link), brand.name());
         return new DeliveryProvider.DeliveryMessage(request.getChannel(), recipient, language,
                 message.subject(), message.body(), reportNumber, null, null);
     }

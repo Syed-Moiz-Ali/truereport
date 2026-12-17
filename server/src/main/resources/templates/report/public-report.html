@@ -25,6 +25,7 @@
     })();
   </script>
   <link rel="stylesheet" th:href="'/r/assets/report.css'">
+  <style th:if="${r.brand.branded}" th:utext="${r.brand.pageCss}"></style>
   <script type="module" th:src="'/r/assets/report.js'"></script>
 </head>
 <body th:attr="data-copied=${r.labels.copied}, data-share-copied=${r.labels.shareCopied}, data-copy-failed=${r.labels.copyFailed}, data-switch-to-dark=${r.labels.switchToDark}, data-switch-to-light=${r.labels.switchToLight}">
@@ -33,10 +34,12 @@
 <header class="masthead">
   <div class="masthead__inner">
     <a class="brand" href="#main">
-      <span class="brand__mark" aria-hidden="true">
+      <span class="brand__mark" th:unless="${r.brand.logoUrl != null}" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       </span>
-      <span class="brand__name">TrueReport</span>
+      <img th:if="${r.brand.logoUrl != null}" class="brand__logo" th:src="${r.brand.logoUrl}"
+           alt="" width="18" height="18">
+      <span class="brand__name" th:text="${r.brand.name}">TrueReport</span>
       <span class="brand__divider" aria-hidden="true"></span>
       <span class="brand__kind" th:text="${r.labels.officialInspection}"></span>
     </a>
@@ -604,7 +607,7 @@
 
 <footer class="colophon">
   <div class="colophon__inner">
-    <span class="brand__name">TrueReport</span>
+    <span class="brand__name" th:text="${r.brand.name}">TrueReport</span>
     <span th:text="${r.reportNumber} + ' · ' + ${r.labels.version} + ' ' + ${r.version}"></span>
     <span th:text="${r.workshop.name}"></span>
   </div>

@@ -1,5 +1,7 @@
 package com.truereport.delivery;
 
+import com.truereport.tenancy.OrgBrandingService;
+
 import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.MissingResourceException;
@@ -21,13 +23,35 @@ public final class DeliveryMessages {
     }
 
     public static Message forLink(String language, String reportNumber, String url) {
-        return new Message(value(language, "link.subject"),
-                format(value(language, "link.body"), language, reportNumber, url));
+        return forLink(language, reportNumber, url, OrgBrandingService.DEFAULT_BRAND_NAME);
+    }
+
+    /**
+     * @param brandName organisation brand shown in the subject/body; the
+     *                  sender address stays the platform relay (§E, Q85)
+     */
+    public static Message forLink(String language, String reportNumber, String url,
+                                  String brandName) {
+        String brand = brand(brandName);
+        return new Message(
+                format(value(language, "link.subject"), language, reportNumber, url, brand),
+                format(value(language, "link.body"), language, reportNumber, url, brand));
     }
 
     public static Message forEmail(String language, String reportNumber) {
-        return new Message(value(language, "email.subject"),
-                format(value(language, "email.body"), language, reportNumber));
+        return forEmail(language, reportNumber, OrgBrandingService.DEFAULT_BRAND_NAME);
+    }
+
+    public static Message forEmail(String language, String reportNumber, String brandName) {
+        String brand = brand(brandName);
+        return new Message(
+                format(value(language, "email.subject"), language, reportNumber, "", brand),
+                format(value(language, "email.body"), language, reportNumber, "", brand));
+    }
+
+    private static String brand(String brandName) {
+        return brandName == null || brandName.isBlank()
+                ? OrgBrandingService.DEFAULT_BRAND_NAME : brandName.trim();
     }
 
     private static String format(String pattern, String language, Object... args) {

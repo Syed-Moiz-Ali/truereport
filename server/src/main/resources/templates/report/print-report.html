@@ -1012,6 +1012,7 @@ tr { break-inside: avoid; page-break-inside: avoid; }
 html[dir="rtl"] body { font-family: "TR Arabic", "TR Sans", sans-serif; }
 html[dir="rtl"] table.checklist th { text-align: right; }
   </style>
+  <style th:if="${r.brand.branded}" th:utext="${r.brand.printCss}"></style>
 </head>
 <body>
 
@@ -1025,14 +1026,16 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <!-- Top bar -->
   <div class="cover-topbar">
     <div class="cover-brand">
-      <div class="cover-brand-icon">
+      <div class="cover-brand-icon" th:unless="${r.brand.hasLogo}">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
           <path d="m9 12 2 2 4-4" stroke="#fff"/>
         </svg>
       </div>
+      <img th:if="${r.brand.hasLogo}" th:src="${r.brand.logoDataUri}" alt=""
+           style="height:28px;max-width:64px;object-fit:contain;">
       <div>
-        <div class="cover-brand-name">TrueReport</div>
+        <div class="cover-brand-name" th:text="${r.brand.name}">TrueReport</div>
         <div class="cover-brand-tagline" th:text="${r.en.title}">Certified Vehicle Inspection Report</div>
       </div>
     </div>
@@ -1127,7 +1130,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.vehicleDetails}">Vehicle &amp; Customer Details</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1311,7 +1314,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.categoryOverview}">Inspection Category Overview</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1455,7 +1458,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.checklistContinued}">Inspection Checklist - Continued</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1531,7 +1534,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.checklistContinued}">Inspection Checklist - Continued</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1608,7 +1611,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.tyresBrakesBody}">Tyres, Brakes &amp; Body Condition</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1742,7 +1745,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.photoEvidence}">Inspection Photo Evidence</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1772,7 +1775,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <div class="page-header-strip">
     <div class="page-header-brand">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      TrueReport™
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
     </div>
     <span class="page-header-title" th:text="${r.en.verificationDisclaimer}">Verification &amp; Disclaimer</span>
     <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
@@ -1867,7 +1870,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   <!-- Bottom branding strip -->
   <div style="margin-top:auto;padding-top:5mm;border-top:2px solid var(--brand);display:flex;justify-content:space-between;align-items:center;">
     <div>
-      <div style="font-size:11pt;font-weight:800;color:var(--brand-dark);">TrueReport</div>
+      <div style="font-size:11pt;font-weight:800;color:var(--brand-dark);" th:text="${r.brand.name}">TrueReport</div>
       <div class="small muted" th:text="${r.en.certifiedPlatform}">Certified Vehicle Inspection Platform</div>
     </div>
     <div style="text-align:right;">
@@ -1886,7 +1889,7 @@ html[dir="rtl"] table.checklist th { text-align: right; }
 
 <!-- Global page footer (fixed, appears on all content pages) -->
 <div class="page-footer">
-  <span class="page-footer-brand">TrueReport</span>
+  <span class="page-footer-brand" th:text="${r.brand.name}">TrueReport</span>
   <span class="ltr" th:text="${r.reportNumber}">TR-2024-00001</span>
   <span class="small muted" th:text="${r.en.version} + ' ' + ${r.version} + ' · ' + ${r.finalizedAt}">v1</span>
 </div>

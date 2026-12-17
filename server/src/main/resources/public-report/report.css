@@ -334,6 +334,14 @@
     flex: none;
   }
   .brand__name { font-weight: 700; letter-spacing: -.02em; }
+  .brand__logo {
+    inline-size: 32px;
+    block-size: 32px;
+    object-fit: contain;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    flex: none;
+  }
   .brand__divider {
     inline-size: 1px;
     block-size: 16px;

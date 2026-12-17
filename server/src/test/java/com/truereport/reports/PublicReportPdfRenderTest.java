@@ -2,7 +2,10 @@ package com.truereport.reports;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.storage.ObjectStorage;
+import com.truereport.tenancy.BrandProfile;
+import com.truereport.tenancy.BrandResolver;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import org.thymeleaf.templateresolver.FileTemplateResolver;
 
@@ -100,6 +103,13 @@ class PublicReportPdfRenderTest {
         return new Fixture(page, List.of(derivative));
     }
 
+    private BrandResolver defaultBrands() {
+        BrandResolver brands = Mockito.mock(BrandResolver.class);
+        Mockito.when(brands.forWorkshop(Mockito.any(java.util.UUID.class)))
+                .thenReturn(BrandProfile.platformDefault());
+        return brands;
+    }
+
     private String renderHtml(Fixture fixture) throws Exception {
         String[] captured = new String[1];
         PdfRenderer renderer = html -> {
@@ -107,7 +117,7 @@ class PublicReportPdfRenderTest {
             return new byte[]{1};
         };
         ReportPdfService service = new ReportPdfService(engine(), new ReportViewMapper(JSON),
-                new ReportFonts(), renderer, storage());
+                new ReportFonts(), renderer, storage(), defaultBrands());
         service.renderPublicPage(fixture.page(), "tok", fixture.derivatives(), null, null);
         return captured[0];
     }

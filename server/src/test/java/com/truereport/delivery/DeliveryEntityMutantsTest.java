@@ -219,12 +219,23 @@ class DeliveryEntityMutantsTest {
     @Test
     void deliveryMessagesLocalizeAndFallBackToEnglish() {
         DeliveryMessages.Message link = DeliveryMessages.forLink("en", "RPT-9", "https://x/r/tok");
-        assertEquals("Vehicle inspection report ready", link.subject());
+        assertEquals("TrueReport: vehicle inspection report ready", link.subject());
         assertTrue(link.body().contains("https://x/r/tok"), link.body());
         assertTrue(link.body().contains("RPT-9"), link.body());
+        assertTrue(link.body().contains("from TrueReport"), link.body());
 
         DeliveryMessages.Message email = DeliveryMessages.forEmail("en", "RPT-9");
         assertTrue(email.body().contains("RPT-9"), email.body());
+
+        DeliveryMessages.Message branded = DeliveryMessages.forLink("en", "RPT-9",
+                "https://x/r/tok", "Acme Inspections");
+        assertEquals("Acme Inspections: vehicle inspection report ready", branded.subject());
+        assertTrue(branded.body().contains("from Acme Inspections"), branded.body());
+        assertEquals("TrueReport: vehicle inspection report ready",
+                DeliveryMessages.forLink("en", "RPT-9", "u", "  ").subject(),
+                "blank brand falls back to the platform name");
+        assertEquals("Acme Inspections: vehicle inspection report ready",
+                DeliveryMessages.forEmail("en", "RPT-9", "Acme Inspections").subject());
 
         DeliveryMessages.Message unknown = DeliveryMessages.forLink("xx", "RPT-9", "https://x/r/tok");
         assertEquals(link.subject(), unknown.subject(), "unknown language falls back to English");

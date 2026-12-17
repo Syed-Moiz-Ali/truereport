@@ -1,6 +1,8 @@
 package com.truereport.reports;
 
 import com.truereport.shared.storage.ObjectStorage;
+import com.truereport.tenancy.BrandProfile;
+import com.truereport.tenancy.BrandResolver;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
@@ -23,14 +25,17 @@ public class ReportPdfService {
     private final ReportFonts fonts;
     private final PdfRenderer renderer;
     private final ObjectStorage storage;
+    private final BrandResolver brands;
 
     public ReportPdfService(SpringTemplateEngine templateEngine, ReportViewMapper viewMapper,
-                            ReportFonts fonts, PdfRenderer renderer, ObjectStorage storage) {
+                            ReportFonts fonts, PdfRenderer renderer, ObjectStorage storage,
+                            BrandResolver brands) {
         this.templateEngine = templateEngine;
         this.viewMapper = viewMapper;
         this.fonts = fonts;
         this.renderer = renderer;
         this.storage = storage;
+        this.brands = brands;
     }
 
     public byte[] render(ReportVersion version, List<EvidenceDerivative> derivatives) throws Exception {
@@ -59,6 +64,7 @@ public class ReportPdfService {
             addDataUris((List<Map<String, Object>>) category.get("items"), byId, storage);
         }
         addDataUrisToPhotos((List<Map<String, Object>>) root.get("vehicleShowcase"), byId, storage);
+        root.put("brand", brands.forWorkshop(version.getWorkshopId()).templateModel());
         root.put("fontCss", fonts.fontCss());
         Context context = new Context();
         context.setVariable("r", root);
@@ -152,7 +158,25 @@ public class ReportPdfService {
         if (heroUrl != null && !String.valueOf(heroUrl).isBlank() && heroPhoto == null) {
             html = html.replace("src=\"" + heroUrl + "\"", "src=\"\"");
         }
+        html = embedBrandLogo(html, page);
         return html;
+    }
+
+    /**
+     * Chromium prints from a temporary file, so the public logo URL cannot be
+     * fetched: the same bytes travel as a data URI instead (the browser page
+     * keeps the cacheable URL).
+     */
+    private String embedBrandLogo(String html, Map<String, Object> page) {
+        if (!(page.get("brand") instanceof Map<?, ?> brand)) {
+            return html;
+        }
+        Object logoUrl = brand.get("logoUrl");
+        Object logoDataUri = brand.get("logoDataUri");
+        if (logoUrl == null || logoDataUri == null) {
+            return html;
+        }
+        return html.replace("src=\"" + logoUrl + "\"", "src=\"" + logoDataUri + "\"");
     }
 
     static void addDataUris(List<Map<String, Object>> items,

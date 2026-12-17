@@ -114,6 +114,8 @@ public class SecurityConfig {
                         // /actuator/info intentionally unchanged (any authenticated role).
                         .requestMatchers("/actuator/prometheus").hasRole("PLATFORM_ADMIN")
                         .requestMatchers(HttpMethod.GET, "/r/**", "/report/**", "/reset-password").permitAll()
+                        // M4-05: public branding by slug (platform defaults for unknown slugs).
+                        .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()
                         // M2-01 matcher split (first-match wins; billing sub-path FIRST):
                         // writes are OWNER-only, reads open to all sub-roles,

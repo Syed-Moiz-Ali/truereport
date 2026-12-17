@@ -3,6 +3,7 @@ package com.truereport.reports;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.text.CustomerNames;
 import com.truereport.shared.time.InstantTimes;
+import com.truereport.tenancy.BrandProfile;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -86,6 +87,7 @@ public class ReportViewMapper {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("lang", language);
         root.put("contentLang", contentLanguage);
+        root.put("brand", BrandProfile.platformDefault().templateModel());
         boolean rtl = "ar".equals(language) || language != null && language.startsWith("ar-");
         root.put("dir", rtl ? "rtl" : "ltr");
         root.put("isRtl", rtl);
@@ -219,6 +221,7 @@ public class ReportViewMapper {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("en", ReportMessages.labels(language));
         root.put("labels", ReportMessages.labels(language));
+        root.put("brand", BrandProfile.platformDefault().templateModel());
         root.put("lang", language);
         root.put("dir", "ar".equals(language) || language.startsWith("ar-") ? "rtl" : "ltr");
         root.put("heroPhotoDataUri", heroPhotoBytes == null || heroPhotoBytes.length == 0
