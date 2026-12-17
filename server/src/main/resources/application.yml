@@ -141,6 +141,22 @@ truereport:
       password-reset-max-attempts: ${AUTH_RATE_LIMIT_PASSWORD_RESET_MAX:10}
       refresh-max-attempts: ${AUTH_RATE_LIMIT_REFRESH_MAX:60}
       two-factor-max-attempts: ${AUTH_RATE_LIMIT_2FA_MAX:10}
+      # M5-09: shared bucket for the public SSO start + callback (GET).
+      sso-max-attempts: ${AUTH_RATE_LIMIT_SSO_MAX:30}
+  sso:
+    # M5-09 OIDC login flow tuning (M5-enterprise §E/§H). Per-organisation IdP
+    # config lives in the database (M5-01); nothing here is a secret.
+    # redirect-uri blank = derive from the request (set SSO_REDIRECT_URI when a
+    # proxy makes the public callback URL differ); allow-insecure-http is a
+    # hermetic-test escape only - production endpoints must be https.
+    redirect-uri: ${SSO_REDIRECT_URI:}
+    state-ttl: ${SSO_STATE_TTL:PT10M}
+    discovery-cache-ttl: ${SSO_DISCOVERY_CACHE_TTL:PT1H}
+    jwks-cache-ttl: ${SSO_JWKS_CACHE_TTL:PT1H}
+    clock-skew: ${SSO_CLOCK_SKEW:PT60S}
+    allow-insecure-http: ${SSO_ALLOW_INSECURE_HTTP:false}
+    connect-timeout-ms: ${SSO_CONNECT_TIMEOUT_MS:5000}
+    request-timeout-ms: ${SSO_REQUEST_TIMEOUT_MS:10000}
   api-key:
     # M5-02: per-key request budget (in-memory token bucket; a shared store
     # moves it out of process at M6). §E/§J default 60/min.

@@ -112,6 +112,9 @@ public class SecurityConfig {
                                 // signature authenticates it - so it must match BEFORE the
                                 // OWNER+BILLING billing rule below (first match wins).
                                 "/api/v1/platform/billing/webhooks/**").permitAll()
+                        // M5-09: OIDC SSO start + callback are public; the callback is
+                        // authenticated by its single-use state.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/sso/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // M0-04: metrics are platform-only; health stays public above.
                         // /actuator/info intentionally unchanged (any authenticated role).

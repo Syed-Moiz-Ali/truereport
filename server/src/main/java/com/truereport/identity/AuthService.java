@@ -129,6 +129,24 @@ public class AuthService {
         return completeLogin(user);
     }
 
+    /**
+     * M5-09: mint the normal session after a successful OIDC SSO login. The
+     * IdP already authenticated the user, so the password lockout counter
+     * does not apply - but the account status does, and the dormant admin
+     * TOTP challenge is preserved exactly like password login (SSO must never
+     * bypass it). Selection, refresh family and response shape are identical
+     * to {@link #login}.
+     */
+    @Transactional
+    public AuthResponse loginAfterSso(User user) {
+        requireActive(user);
+        if (adminTotpRequired && user.isTotpEnabled()) {
+            auditService.recordAuth(user.getId(), "LOGIN_2FA_REQUIRED", null);
+            return AuthResponse.challenge(jwtService.issueChallenge(user.getId()));
+        }
+        return completeLogin(user);
+    }
+
     @Transactional
     public AuthResponse verifyTwoFactor(String challengeToken, String code) {
         Jwt jwt;

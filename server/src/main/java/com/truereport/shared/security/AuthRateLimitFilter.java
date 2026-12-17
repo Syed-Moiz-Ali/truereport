@@ -31,9 +31,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code PublicReportRateLimitFilter}'s in-memory deque pattern.
  * Breach -> 429 RATE_LIMITED via {@link SecurityProblemWriter} with a
  * Retry-After header. Buckets: login 30, password/request 5,
- * password/reset 10, refresh 60, 2fa 10 per window (defaults tunable
- * via truereport.auth.rate-limit.*). Raw IPs are never logged or
- * audited — only their SHA-256 hash.
+ * password/reset 10, refresh 60, 2fa 10, sso (GET start + callback) 30 per
+ * window (defaults tunable via truereport.auth.rate-limit.*). Raw IPs are
+ * never logged or audited — only their SHA-256 hash.
  */
 @Component
 public class AuthRateLimitFilter extends OncePerRequestFilter {
@@ -52,6 +52,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private final int passwordResetMax;
     private final int refreshMax;
     private final int twoFactorMax;
+    private final int ssoMax;
     private final Map<String, Deque<Instant>> hits = new ConcurrentHashMap<>();
 
     public AuthRateLimitFilter(ClientIpResolver clientIpResolver,
@@ -67,7 +68,9 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
                                int passwordResetMax,
                                @Value("${truereport.auth.rate-limit.refresh-max-attempts:60}") int refreshMax,
                                @Value("${truereport.auth.rate-limit.two-factor-max-attempts:10}")
-                               int twoFactorMax) {
+                               int twoFactorMax,
+                               @Value("${truereport.auth.rate-limit.sso-max-attempts:30}")
+                               int ssoMax) {
         this.clientIpResolver = clientIpResolver;
         this.problemWriter = problemWriter;
         this.meterRegistry = meterRegistry;
@@ -79,13 +82,18 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         this.passwordResetMax = passwordResetMax;
         this.refreshMax = refreshMax;
         this.twoFactorMax = twoFactorMax;
+        this.ssoMax = ssoMax;
     }
 
     static String bucketOf(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        if ("GET".equals(request.getMethod())) {
+            // M5-09: SSO start + callback share the pre-auth limiter.
+            return uri.startsWith("/api/v1/auth/sso/") ? "sso" : null;
+        }
         if (!"POST".equals(request.getMethod())) {
             return null;
         }
-        String uri = request.getRequestURI();
         if ("/api/v1/auth/login".equals(uri)) {
             return "login";
         }
@@ -110,6 +118,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             case "password-request" -> passwordRequestMax;
             case "password-reset" -> passwordResetMax;
             case "refresh" -> refreshMax;
+            case "sso" -> ssoMax;
             default -> twoFactorMax;
         };
     }

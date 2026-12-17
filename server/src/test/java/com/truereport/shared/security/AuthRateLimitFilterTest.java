@@ -71,7 +71,7 @@ class AuthRateLimitFilterTest {
                 auditService,
                 clock,
                 Duration.ofMinutes(10),
-                30, 5, 10, 60, 10);
+                30, 5, 10, 60, 10, 30);
     }
 
     private MockHttpServletRequest request(String method, String uri, String remoteAddr) {
@@ -140,6 +140,22 @@ class AuthRateLimitFilterTest {
             assertEquals(200, attempt(request("POST", "/api/v1/auth/2fa/verify", "203.0.113.9")));
         }
         assertEquals(429, attempt(request("POST", "/api/v1/auth/2fa/verify", "203.0.113.9")));
+    }
+
+    @Test
+    void ssoGetEndpointsShareTheirOwnBucket() throws Exception {
+        // M5-09: both SSO GETs count against the sso bucket (30 here)...
+        for (int i = 0; i < 30; i++) {
+            String uri = i % 2 == 0
+                    ? "/api/v1/auth/sso/acme/login"
+                    : "/api/v1/auth/sso/callback";
+            assertEquals(200, attempt(request("GET", uri, "203.0.113.9")),
+                    "attempt " + (i + 1) + " must pass");
+        }
+        assertEquals(429, attempt(request("GET", "/api/v1/auth/sso/acme/login", "203.0.113.9")));
+        // ...without touching the login bucket or other GETs.
+        assertEquals(200, attempt(request("POST", "/api/v1/auth/login", "203.0.113.9")));
+        assertEquals(200, attempt(request("GET", "/api/v1/auth/me", "203.0.113.9")));
     }
 
     @Test
