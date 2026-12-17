@@ -62,6 +62,10 @@ services:
   api:
     build:
       context: ../server
+    # Promotion (M6-04): the digest-pinned image the pipeline publishes
+    # (deploy/IMAGE-PIPELINE.md). Local/default builds keep working:
+    # `docker compose up -d --build` tags the built image with this name.
+    image: ${TRUEREPORT_API_IMAGE:-truereport-api:local}
     restart: unless-stopped
     depends_on:
       db:

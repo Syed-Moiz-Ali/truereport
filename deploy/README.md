@@ -158,6 +158,14 @@ Never run it with `deploy/.env`: staging always passes `staging.env`. Full
 runbook (bring-up, migrate, seed, smoke, data refresh, promotion, teardown):
 [`STAGING.md`](STAGING.md).
 
+## Image pipeline and promotion (M6-04)
+
+CI builds the server image once and pushes it to the configured registry;
+staging and production promote the same artifact by digest with
+[`promote.ps1`](promote.ps1) / [`promote.sh`](promote.sh). Build, registry
+configuration (variable/secret names), staging -> verify -> production flow,
+approval owner and rollback: [`IMAGE-PIPELINE.md`](IMAGE-PIPELINE.md).
+
 ## Security notes
 
 - LibreTranslate has **no authentication** in this setup. It is intentionally

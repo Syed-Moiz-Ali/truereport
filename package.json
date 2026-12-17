@@ -9,6 +9,7 @@
     "gate:code-arrays": "node tools/gate_no_code_arrays.js",
     "gate:proxy": "node tools/gate_proxy_config.js",
     "gate:staging": "node tools/gate_staging_config.js",
+    "gate:image": "node tools/gate_image_pipeline.js",
     "gate": "node tools/gate_all.js"
   }
 }

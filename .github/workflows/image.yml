@@ -1,0 +1,78 @@
+name: Image
+
+# Builds the server image (server/Dockerfile) and publishes it on pushes to
+# main and on v* tags. Pull requests and manual runs build only: nothing is
+# pushed and no registry secret is read, so a PR validates the Dockerfile
+# without credentials.
+#
+# Registry settings are ops configuration - repository variables and
+# secrets, never values in this file. Full runbook:
+# deploy/IMAGE-PIPELINE.md.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ${{ vars.REGISTRY }}
+  IMAGE_NAME: ${{ vars.IMAGE_NAME }}
+
+jobs:
+  image:
+    name: Build server image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets GITHUB_TOKEN push to GHCR when that registry is chosen; a
+      # private registry ignores it and uses REGISTRY_* secrets instead.
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check registry settings
+        run: |
+          test -n "${REGISTRY}" || { echo "::error::REGISTRY repository variable is not set"; exit 1; }
+          test -n "${IMAGE_NAME}" || { echo "::error::IMAGE_NAME repository variable is not set"; exit 1; }
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to the registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Image metadata (tags and OCI labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,format=long
+            type=semver,pattern={{version}}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Build and push (push only on main/tags)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          file: ./server/Dockerfile
+          platforms: linux/amd64
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # SLSA provenance attestation: the pushed digest is traceable to
+          # this commit and build.
+          provenance: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
