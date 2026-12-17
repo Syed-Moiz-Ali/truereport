@@ -1,5 +1,6 @@
 package com.truereport.technician.api;
 
+import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
 import com.truereport.shared.security.CurrentUserService;
 import com.truereport.technician.TechnicianInspectionService;
 import com.truereport.technician.api.TechnicianDtos.AssessmentDto;
@@ -59,6 +60,20 @@ public class TechnicianInspectionController {
                            @RequestParam(defaultValue = "20") int size,
                            @RequestParam(required = false) String status) {
         return service.listJobs(currentUserService.require(authentication), page, size, status);
+    }
+
+    /**
+     * JC-02: technician creates a self-assigned job. Organisation/workshop come
+     * from the authenticated session, never from the body; a spoofed
+     * assignedTechnicianId is rejected 400 ASSIGNEE_FORCED.
+     */
+    @PostMapping("/jobs")
+    public ResponseEntity<JobSummaryDto> createJob(
+            JwtAuthenticationToken authentication,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestBody CreateJobRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createJob(
+                currentUserService.require(authentication), request, idempotencyKey));
     }
 
     @PostMapping("/jobs/{id}/accept")

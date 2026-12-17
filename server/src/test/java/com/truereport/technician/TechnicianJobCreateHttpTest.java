@@ -1,0 +1,340 @@
+package com.truereport.technician;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.support.TestCredentials;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+
+/**
+ * JC-02: POST /api/v1/technician/jobs HTTP contract. Technician creates a
+ * self-assigned ACCEPTED job (source TECHNICIAN in the DB), spoofed assignee
+ * 400, missing consent 422, idempotent replay, cross-branch template 404,
+ * role matcher 403 for workshop admin/platform, and ORG-scope technician 403
+ * (the active branch comes from the session only, never the body).
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@TestPropertySource(properties = {
+        "DB_URL=${TEST_DB_URL:jdbc:mysql://localhost:3306/truereport?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8}",
+        "DB_USER=truereport",
+        "PUBLIC_BASE_URL=http://localhost:8090",
+        "SPRING_PROFILES_ACTIVE=dev",
+})
+class TechnicianJobCreateHttpTest {
+
+    private static final String TECH = "tech.a@truereport.test";
+    private static final String ADMIN = "admin.a@truereport.test";
+    private static final String PLATFORM = "platform@truereport.test";
+
+    @Autowired
+    private JdbcTemplate jdbc;
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @LocalServerPort
+    private int port;
+
+    private RestClient client;
+    private final List<String> jobIds = new ArrayList<>();
+    private String seededTemplateId;
+    private String seededTemplateVersionId;
+
+    private RestClient client() {
+        if (client == null) {
+            client = RestClient.builder().baseUrl("http://localhost:" + port).build();
+        }
+        return client;
+    }
+
+    @AfterEach
+    void cleanUp() {
+        try {
+            jdbc.execute("SET FOREIGN_KEY_CHECKS=0");
+            try {
+                for (String jobId : jobIds) {
+                    for (String table : List.of(
+                            "platform_job_assignments", "platform_job_status_history")) {
+                        jdbc.update("DELETE FROM " + table + " WHERE job_id = ?", jobId);
+                    }
+                    jdbc.update("DELETE FROM platform_notifications WHERE payload_json LIKE ?",
+                            "%" + jobId + "%");
+                    jdbc.update("DELETE FROM platform_jobs WHERE id = ?", jobId);
+                }
+                if (seededTemplateVersionId != null) {
+                    jdbc.update("DELETE FROM platform_template_versions WHERE id = ?",
+                            seededTemplateVersionId);
+                }
+                if (seededTemplateId != null) {
+                    jdbc.update("DELETE FROM platform_templates WHERE id = ?", seededTemplateId);
+                }
+            } finally {
+                jdbc.execute("SET FOREIGN_KEY_CHECKS=1");
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    // ------------------------------------------------------------ harness
+
+    private JsonNode read(String body) {
+        try {
+            return body == null || body.isBlank() ? null : objectMapper.readTree(body);
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private ResponseEntity<String> raw(String method, String path, String token, Object body,
+                                       String idempotencyKey) {
+        var req = switch (method) {
+            case "GET" -> client().get().uri(path);
+            case "POST" -> client().post().uri(path).contentType(MediaType.APPLICATION_JSON);
+            default -> throw new IllegalArgumentException(method);
+        };
+        if (token != null) {
+            req.header("Authorization", "Bearer " + token);
+        }
+        if (idempotencyKey != null) {
+            req.header("Idempotency-Key", idempotencyKey);
+        }
+        var spec = body == null ? req : ((RestClient.RequestBodySpec) req).body(body);
+        return spec.retrieve().toEntity(String.class);
+    }
+
+    private JsonNode post(String path, String token, Object body, String idempotencyKey) {
+        return read(raw("POST", path, token, body, idempotencyKey).getBody());
+    }
+
+    private String login(String email) {
+        JsonNode response = post("/api/v1/auth/login", null,
+                Map.of("email", email, "password", TestCredentials.devSeedPassword()), null);
+        return response.get("accessToken").asText();
+    }
+
+    private JsonNode expectCreated(String path, String token, Object body,
+                                   String idempotencyKey) {
+        ResponseEntity<String> response = raw("POST", path, token, body, idempotencyKey);
+        assertEquals(201, response.getStatusCode().value(), response.getBody());
+        return read(response.getBody());
+    }
+
+    private JsonNode expectError(int status, String code, String path, String token,
+                                 Object body) {
+        try {
+            ResponseEntity<String> response = raw("POST", path, token, body, null);
+            fail("expected " + status + " " + code + " but got "
+                    + response.getStatusCode().value() + " " + response.getBody());
+            return null;
+        } catch (HttpClientErrorException exception) {
+            assertEquals(status, exception.getStatusCode().value(),
+                    exception.getResponseBodyAsString());
+            assertTrue(exception.getResponseBodyAsString().contains(code),
+                    exception.getResponseBodyAsString());
+            return read(exception.getResponseBodyAsString());
+        }
+    }
+
+    // -------------------------------------------------------------- data
+
+    private static UUID toUuid(Object value) {
+        if (value instanceof byte[] bytes) {
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
+            return new UUID(buffer.getLong(), buffer.getLong());
+        }
+        return UUID.fromString(String.valueOf(value));
+    }
+
+    private String userId(String email) {
+        Object id = jdbc.queryForObject(
+                "SELECT id FROM users WHERE email_normalized = ?", Object.class, email);
+        return toUuid(id).toString();
+    }
+
+    private String workshopUuid(String name) {
+        Object id = jdbc.queryForObject("SELECT id FROM workshops WHERE name = ?",
+                Object.class, name);
+        return toUuid(id).toString();
+    }
+
+    private String workshopOrgUuid(String name) {
+        Object id = jdbc.queryForObject("SELECT organisation_id FROM workshops WHERE name = ?",
+                Object.class, name);
+        return toUuid(id).toString();
+    }
+
+    /** A published template visible to Workshop A, resolved through the real admin API. */
+    private String availableTemplateVersion(String adminToken) {
+        JsonNode templates = read(raw("GET", "/api/v1/workshop/template-versions/available",
+                adminToken, null, null).getBody());
+        assertTrue(templates != null && templates.size() > 0, "no available template seeded");
+        return templates.get(0).get("versionId").asText();
+    }
+
+    /** A published WORKSHOP-scoped template owned by Workshop B. */
+    private String workshopBTemplateVersion() {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        seededTemplateId = UUID.randomUUID().toString();
+        seededTemplateVersionId = UUID.randomUUID().toString();
+        jdbc.update("""
+                INSERT INTO platform_templates
+                    (id, code, name, status, scope, workshop_id, created_at, updated_at)
+                VALUES (?, ?, ?, 'ACTIVE', 'WORKSHOP', ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())
+                """, seededTemplateId, "QA-JC02-B-" + suffix, "QA JC-02 Branch B",
+                workshopUuid("Workshop B"));
+        jdbc.update("""
+                INSERT INTO platform_template_versions
+                    (id, template_id, version_no, status, created_at, updated_at)
+                VALUES (?, ?, 1, 'PUBLISHED', UTC_TIMESTAMP(), UTC_TIMESTAMP())
+                """, seededTemplateVersionId, seededTemplateId);
+        return seededTemplateVersionId;
+    }
+
+    private static String uniqueVin() {
+        return ("JT2" + UUID.randomUUID().toString().replace("-", ""))
+                .toUpperCase(Locale.ROOT).substring(0, 17);
+    }
+
+    private Map<String, Object> validBody(String templateVersionId) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("templateVersionId", templateVersionId);
+        body.put("customerName", "JC-02 Customer");
+        body.put("customerPhone", "+971500000020");
+        body.put("customerEmail", "jc02@truereport.test");
+        body.put("vehicleVin", uniqueVin());
+        body.put("vehicleMake", "Toyota");
+        body.put("vehicleModel", "Corolla");
+        body.put("vehicleYear", 2022);
+        body.put("vehiclePlate", "JC02" + UUID.randomUUID().toString()
+                .replace("-", "").substring(0, 6).toUpperCase(Locale.ROOT));
+        body.put("odometerValue", 15000);
+        body.put("odometerUnit", "KM");
+        body.put("transmission", "AUTOMATIC");
+        body.put("fuelType", "PETROL");
+        body.put("preferredLanguage", "en");
+        body.put("consentGranted", true);
+        return body;
+    }
+
+    // ------------------------------------------------------------- tests
+
+    @Test
+    void technicianCreatesSelfAssignedAcceptedJob() {
+        String techToken = login(TECH);
+        String adminToken = login(ADMIN);
+        String technicianId = userId(TECH);
+
+        JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(availableTemplateVersion(adminToken)), null);
+        String jobId = created.get("id").asText();
+        jobIds.add(jobId);
+
+        assertTrue(created.get("reference").asText().startsWith("JOB-"),
+                created.get("reference").asText());
+        assertEquals("ASSIGNED", created.get("status").asText(), created.toString());
+        assertEquals("ACCEPTED", created.get("assignmentStatus").asText(), created.toString());
+        assertEquals(technicianId, created.get("assignedTechnicianId").asText());
+
+        Map<String, Object> row = jdbc.queryForMap("""
+                SELECT source, assignment_status, assigned_technician_id, created_by, status
+                FROM platform_jobs WHERE id = ?
+                """, jobId);
+        assertEquals("TECHNICIAN", row.get("source"));
+        assertEquals("ACCEPTED", row.get("assignment_status"));
+        assertEquals(technicianId, row.get("assigned_technician_id"));
+        assertEquals(technicianId, row.get("created_by"));
+        assertEquals("ASSIGNED", row.get("status"));
+        assertEquals("ACCEPTED", jdbc.queryForObject("""
+                SELECT status FROM platform_job_assignments
+                WHERE job_id = ? AND unassigned_at IS NULL
+                """, String.class, jobId));
+        assertNotNull(jdbc.queryForObject(
+                "SELECT id FROM platform_job_status_history WHERE job_id = ? LIMIT 1",
+                String.class, jobId));
+    }
+
+    @Test
+    void spoofedAssigneeIsRejected() {
+        String techToken = login(TECH);
+        Map<String, Object> body = validBody(availableTemplateVersion(login(ADMIN)));
+        body.put("assignedTechnicianId", UUID.randomUUID().toString());
+        expectError(400, "ASSIGNEE_FORCED", "/api/v1/technician/jobs", techToken, body);
+    }
+
+    @Test
+    void missingConsentIsRejected() {
+        String techToken = login(TECH);
+        Map<String, Object> body = validBody(availableTemplateVersion(login(ADMIN)));
+        body.put("consentGranted", false);
+        JsonNode error = expectError(422, "JOB_VALIDATION_FAILED", "/api/v1/technician/jobs",
+                techToken, body);
+        assertTrue(error.toString().contains("consentGranted"), error.toString());
+    }
+
+    @Test
+    void workshopAdminAndPlatformTokensAreRejected() {
+        String adminToken = login(ADMIN);
+        Object body = validBody(availableTemplateVersion(adminToken));
+        expectError(403, "FORBIDDEN", "/api/v1/technician/jobs", adminToken, body);
+        expectError(403, "FORBIDDEN", "/api/v1/technician/jobs", login(PLATFORM), body);
+    }
+
+    @Test
+    void templateOfAnotherBranchIsNotFound() {
+        String techToken = login(TECH);
+        expectError(404, "TEMPLATE_NOT_FOUND", "/api/v1/technician/jobs", techToken,
+                validBody(workshopBTemplateVersion()));
+    }
+
+    @Test
+    void orgScopeTechnicianTokenIsRejected() {
+        String techToken = login(TECH);
+        JsonNode selected = post("/api/v1/auth/select-organisation", techToken,
+                Map.of("organisationId", workshopOrgUuid("Workshop A")), null);
+        String orgToken = selected.get("accessToken").asText();
+        assertFalse(orgToken.isBlank());
+        expectError(403, "FORBIDDEN", "/api/v1/technician/jobs", orgToken,
+                validBody(availableTemplateVersion(login(ADMIN))));
+    }
+
+    @Test
+    void idempotencyKeyReplaysTheSameJob() {
+        String techToken = login(TECH);
+        String templateVersionId = availableTemplateVersion(login(ADMIN));
+        String key = "jc02-" + UUID.randomUUID();
+
+        JsonNode first = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(templateVersionId), key);
+        jobIds.add(first.get("id").asText());
+        JsonNode replay = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(templateVersionId), key);
+
+        assertEquals(first.get("id").asText(), replay.get("id").asText());
+        assertEquals(first.get("reference").asText(), replay.get("reference").asText());
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_jobs WHERE reference = ?", Integer.class,
+                first.get("reference").asText()));
+    }
+}

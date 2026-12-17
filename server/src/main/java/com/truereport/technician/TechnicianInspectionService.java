@@ -3,6 +3,8 @@ package com.truereport.technician;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.jobs.JobCreationService;
+import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
 import com.truereport.media.EvidenceContentInspector;
 import com.truereport.reports.FindingNoteComposer;
 import com.truereport.shared.audit.FieldAuditService;
@@ -136,6 +138,7 @@ public class TechnicianInspectionService {
     private final boolean allowFileSource;
     private final com.truereport.shared.i18n.ContentTranslationService contentTranslations;
     private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
+    private final JobCreationService jobCreation;
 
     public TechnicianInspectionService(
             TechnicianStore store,
@@ -146,7 +149,8 @@ public class TechnicianInspectionService {
             @Value("${truereport.evidence.allow-file-source:true}") boolean allowFileSource,
             com.truereport.shared.i18n.ContentTranslationService contentTranslations,
             com.truereport.shared.i18n.RequestLanguageContext languageContext,
-            com.truereport.media.VehiclePhotoStore vehiclePhotos) {
+            com.truereport.media.VehiclePhotoStore vehiclePhotos,
+            JobCreationService jobCreation) {
         this.store = store;
         this.audit = audit;
 
@@ -157,6 +161,7 @@ public class TechnicianInspectionService {
         this.contentTranslations = contentTranslations;
         this.languageContext = languageContext;
         this.vehiclePhotos = vehiclePhotos;
+        this.jobCreation = jobCreation;
     }
 
     // ------------------------------------------------------------------ jobs
@@ -183,6 +188,33 @@ public class TechnicianInspectionService {
     @Transactional(readOnly = true)
     public JobSummaryDto job(CurrentUser caller, String jobId) {
         return jobSummary(requireJob(caller, jobId));
+    }
+
+    /**
+     * JC-02: technician self-created job over HTTP. Tenant context comes from
+     * the authenticated caller only ({@link #requireWorkshop}); the shared
+     * creation core forces the assignee to the caller, initialises the job and
+     * assignment as ACCEPTED, requires consent and applies the per-user rate
+     * limit (429 JOB_CREATE_RATE_LIMITED). Template gating is the published
+     * gate of JC-01; the self-service opt-in check is JC-03.
+     */
+    @Transactional
+    public JobSummaryDto createJob(CurrentUser caller, CreateJobRequest request,
+                                   String idempotencyKey) {
+        String workshopId = requireWorkshop(caller);
+        String actorId = caller.userId().toString();
+        String endpoint = "POST /api/v1/technician/jobs";
+        Optional<JobSummaryDto> replay = replay(actorId, endpoint, idempotencyKey,
+                JobSummaryDto.class);
+        if (replay.isPresent()) {
+            return replay.get();
+        }
+        com.truereport.jobs.PlatformJobStore.JobRow created =
+                jobCreation.createTechnicianJob(caller, request);
+        JobSummaryDto dto = jobSummary(store.findJob(workshopId, actorId, created.id())
+                .orElseThrow());
+        idempotency.store(actorId, endpoint, idempotencyKey, 201, dto);
+        return dto;
     }
 
     @Transactional
