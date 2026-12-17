@@ -104,7 +104,11 @@ public class SecurityConfig {
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/2fa/verify",
-                                "/api/v1/auth/password/**", "/api/v1/delivery/webhooks/**").permitAll()
+                                "/api/v1/auth/password/**", "/api/v1/delivery/webhooks/**",
+                                // M3-08: gateway webhook intake is public - the provider
+                                // signature authenticates it - so it must match BEFORE the
+                                // OWNER+BILLING billing rule below (first match wins).
+                                "/api/v1/platform/billing/webhooks/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // M0-04: metrics are platform-only; health stays public above.
                         // /actuator/info intentionally unchanged (any authenticated role).

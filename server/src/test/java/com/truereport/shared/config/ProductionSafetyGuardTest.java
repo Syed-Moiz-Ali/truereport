@@ -58,9 +58,20 @@ class ProductionSafetyGuardTest {
                                         boolean realRecipients, boolean seed,
                                         boolean apiDocs, boolean swagger,
                                         String webhookSecret) {
+        return guard(profiles, provider, root, persistent, webRoot, minFree,
+                fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
+                webhookSecret, "");
+    }
+
+    private ProductionSafetyGuard guard(String profiles, String provider, String root,
+                                        boolean persistent, String webRoot, long minFree,
+                                        boolean fakeDelivery, String emailProvider,
+                                        boolean realRecipients, boolean seed,
+                                        boolean apiDocs, boolean swagger,
+                                        String webhookSecret, String billingWebhookSecret) {
         return new ProductionSafetyGuard(profiles, provider, root, persistent, webRoot, minFree,
                 fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
-                webhookSecret);
+                webhookSecret, billingWebhookSecret);
     }
 
     private ProductionSafetyGuard safeProd(Path root) {
@@ -165,6 +176,27 @@ class ProductionSafetyGuardTest {
                     error.getMessage());
         }
         assertDoesNotThrow(() -> safeProd(temp));
+    }
+
+    // M3-08: the billing webhook secret is optional while manual invoicing
+    // ships (no gateway provider); once set, the M0-03 placeholder rule applies.
+    @Test
+    void prodBillingWebhookSecretIsPlaceholderCheckedOnlyWhenSet() {
+        assertDoesNotThrow(() -> guard("prod", "filesystem", temp.toString(), true, "", 0,
+                false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET, ""));
+        for (String placeholder : new String[] {
+                "change-me", "my-SECRET-value", "test-whsec", "dev-whsec",
+                "your-webhook-secret-placeholder"}) {
+            IllegalStateException error = assertThrows(IllegalStateException.class,
+                    () -> guard("prod", "filesystem", temp.toString(), true, "", 0,
+                            false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET,
+                            placeholder),
+                    "placeholder accepted: <" + placeholder + ">");
+            assertTrue(error.getMessage().contains("BILLING_WEBHOOK_SECRET"), error.getMessage());
+        }
+        assertDoesNotThrow(() -> guard("prod", "filesystem", temp.toString(), true, "", 0,
+                false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET,
+                "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY"));
     }
 
     // NO-2FA decision (2026-12-10): the guard takes no totp input at all;

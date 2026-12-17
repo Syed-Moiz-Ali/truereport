@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
@@ -14,6 +15,9 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
                                                            Pageable pageable);
 
     Page<Invoice> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    /** M3-08 gateway webhook: the provider event names the issued invoice number. */
+    Optional<Invoice> findByNumber(String number);
 
     /** M3-04 reactivation: an unsettled issued invoice keeps the subscription in grace/suspension. */
     boolean existsBySubscriptionIdAndStatus(UUID subscriptionId, InvoiceStatus status);

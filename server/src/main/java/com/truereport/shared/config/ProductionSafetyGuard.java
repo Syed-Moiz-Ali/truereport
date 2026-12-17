@@ -33,7 +33,8 @@ public class ProductionSafetyGuard {
             @Value("${truereport.dev.seed-enabled:false}") boolean seedEnabled,
             @Value("${springdoc.api-docs.enabled:true}") boolean apiDocsEnabled,
             @Value("${springdoc.swagger-ui.enabled:true}") boolean swaggerEnabled,
-            @Value("${truereport.delivery.webhook-secret:}") String webhookSecret) {
+            @Value("${truereport.delivery.webhook-secret:}") String webhookSecret,
+            @Value("${truereport.billing.webhook-secret:}") String billingWebhookSecret) {
         if (!activeProfiles.contains("prod")) {
             return;
         }
@@ -41,6 +42,13 @@ public class ProductionSafetyGuard {
         // with this message regardless of storage/DB state (M0-03).
         require(!isPlaceholderSecret(webhookSecret),
                 "DELIVERY_WEBHOOK_SECRET must be set to a real, non-placeholder value in production");
+        // M3-08: manual invoicing ships without a payment gateway, so a blank
+        // billing webhook secret stays allowed until a gateway provider is
+        // configured (M5-08); a value that IS set must be real (same M0-03 rule).
+        if (!billingWebhookSecret.isBlank()) {
+            require(!isPlaceholderSecret(billingWebhookSecret),
+                    "BILLING_WEBHOOK_SECRET must be a real, non-placeholder value when set in production");
+        }
         require(storageProvider.equalsIgnoreCase("filesystem"),
                 "Production requires STORAGE_PROVIDER=filesystem; local and cloud modes are disabled");
         require(persistentVolume,

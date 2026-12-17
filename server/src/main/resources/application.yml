@@ -87,6 +87,12 @@ truereport:
       enabled: ${BILLING_DUNNING_ENABLED:true}
       fixed-delay-ms: ${BILLING_DUNNING_FIXED_DELAY_MS:3600000}
       offsets-days: ${BILLING_DUNNING_OFFSETS_DAYS:1,7,13}
+    # M3-08 gateway seam: provider webhook secret (env NAME only, never a
+    # value). Empty while manual invoicing is the shipped model (decision #3):
+    # the intake cannot validate any signature until a gateway provider is
+    # configured (go-live M5-08). A set-but-placeholder value fails prod boot
+    # (M0-03 rule in ProductionSafetyGuard).
+    webhook-secret: ${BILLING_WEBHOOK_SECRET:}
   i18n:
     translation:
       provider: ${I18N_TRANSLATION_PROVIDER:fake}

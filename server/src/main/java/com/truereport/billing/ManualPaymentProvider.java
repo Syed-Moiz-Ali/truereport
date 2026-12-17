@@ -3,10 +3,12 @@ package com.truereport.billing;
 import org.springframework.stereotype.Component;
 
 /**
- * M3-03: the only payment provider in the manual-invoicing model (decision
- * #3/T6). It records nothing itself - the ledger rows are written by
- * {@link InvoiceService} - and the gateway operations stay unimplemented
- * until the gateway card (M3-08 seam, go-live M5-08).
+ * M3-08: the only payment provider shipped with manual invoicing (decision
+ * #3/T6). It never calls an external service: checkout returns the manual
+ * instruction (pay against the invoice number), there is no signed webhook to
+ * verify (no provider secret exists), and parsing stays unsupported. A real
+ * gateway implements {@link PaymentProvider} beside it; the ledger rows are
+ * written by {@link InvoiceService} either way.
  */
 @Component
 public class ManualPaymentProvider implements PaymentProvider {
@@ -20,12 +22,17 @@ public class ManualPaymentProvider implements PaymentProvider {
 
     @Override
     public Checkout createCheckout(Invoice invoice) {
-        throw new UnsupportedOperationException(
-                "Gateway checkout is not available for manual invoicing");
+        return new Checkout(PROVIDER, invoice.getNumber(), null);
     }
 
     @Override
-    public WebhookEvent parseWebhook(byte[] payload, String signature) {
+    public boolean verifyWebhookSignature(byte[] payload, String signature) {
+        // Manual payments have no provider secret, so no signature can be valid.
+        return false;
+    }
+
+    @Override
+    public WebhookEvent parseWebhook(byte[] payload) {
         throw new UnsupportedOperationException(
                 "Gateway webhooks are not available for manual invoicing");
     }

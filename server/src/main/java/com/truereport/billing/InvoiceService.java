@@ -248,17 +248,44 @@ public class InvoiceService {
                     "A reference is required for manual payments",
                     List.of(FieldIssue.of("reference", "REQUIRED", "error.field.invalid")));
         }
+        return applyPayment(invoice, request.amountMinor(), method, reference, actor, http);
+    }
+
+    /**
+     * M3-08: a signed gateway webhook credits the issued invoice with the same
+     * ledger rules as a manual payment (CARD_GATEWAY method, PAID at
+     * cumulative >= total, credit event, subscription reactivation) but with
+     * no human actor. Called by {@code PaymentWebhookService} inside its
+     * transaction; the provider event id is the idempotency key there.
+     */
+    @Transactional
+    public InvoiceDetailDto recordGatewayPayment(String invoiceNumber, long amountMinor,
+                                                 String reference) {
+        if (invoiceNumber == null || invoiceNumber.isBlank() || amountMinor <= 0) {
+            throw ApiException.validation("INVALID_PAYMENT",
+                    "Gateway payment event is incomplete",
+                    List.of(FieldIssue.of("amountMinor", "MIN", "error.field.invalid")));
+        }
+        Invoice invoice = invoices.findByNumber(invoiceNumber.trim())
+                .orElseThrow(ApiException::notFound);
+        return applyPayment(invoice, amountMinor, PaymentMethod.CARD_GATEWAY, reference,
+                null, null);
+    }
+
+    /** Shared ledger write: one payment row, PAID transition, event, reactivation, audit. */
+    private InvoiceDetailDto applyPayment(Invoice invoice, long amountMinor, PaymentMethod method,
+                                          String reference, CurrentUser actor,
+                                          HttpServletRequest http) {
         if (!invoice.getStatus().isPayable()) {
             throw conflict("INVOICE_NOT_PAYABLE",
                     "Payments can only be recorded on ISSUED invoices");
         }
         LocalDateTime now = LocalDateTime.now(clock);
-        long paidBefore = payments.sumByInvoiceId(invoiceId);
-        payments.save(new PaymentRecord(invoiceId, request.amountMinor(), method, reference,
-                actor.userId(), now));
-        long paid = paidBefore + request.amountMinor();
-        boolean fullyPaid = paid >= invoice.getTotalMinor();
-        if (fullyPaid) {
+        long paidBefore = payments.sumByInvoiceId(invoice.getId());
+        payments.save(new PaymentRecord(invoice.getId(), amountMinor, method, reference,
+                actor == null ? null : actor.userId(), now));
+        long paid = paidBefore + amountMinor;
+        if (paid >= invoice.getTotalMinor()) {
             invoice.markPaid(now);
             invoices.save(invoice);
             long credit = paid - invoice.getTotalMinor();
@@ -269,7 +296,8 @@ public class InvoiceService {
             // M3-04/decision #9: a settled balance resumes publishing, jobs
             // and users if the subscription was in grace or suspended.
             subscriptionService.reactivateIfSettled(invoice.getSubscriptionId(),
-                    actor.userId(), actor.role());
+                    actor == null ? null : actor.userId(),
+                    actor == null ? "PROVIDER" : actor.role());
         }
         Map<String, Object> after = new LinkedHashMap<>(state(invoice));
         after.put("paidMinor", paid);
