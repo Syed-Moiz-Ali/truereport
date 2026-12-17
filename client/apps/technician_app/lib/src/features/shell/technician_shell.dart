@@ -131,7 +131,8 @@ class _DockItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    final fg = selected ? TorquePalette.accent : TorquePalette.muted;
+    final accent = Theme.of(context).colorScheme.primary;
+    final fg = selected ? accent : TorquePalette.muted;
     return Semantics(
       key: tabKey,
       button: true,
@@ -158,9 +159,7 @@ class _DockItem extends StatelessWidget {
                   width: 28,
                   height: 3,
                   decoration: BoxDecoration(
-                    color: selected
-                        ? TorquePalette.accent
-                        : TorquePalette.transparent,
+                    color: selected ? accent : TorquePalette.transparent,
                     borderRadius: BorderRadius.circular(
                       TorqueTokens.radiusPill,
                     ),
@@ -249,7 +248,8 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = context.torque.type;
-    final fg = selected ? TorquePalette.accent : TorquePalette.muted;
+    final accent = Theme.of(context).colorScheme.primary;
+    final fg = selected ? accent : TorquePalette.muted;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: TorqueTokens.s8),
       child: Semantics(
@@ -286,4 +286,3 @@ class _RailItem extends StatelessWidget {
     );
   }
 }
-

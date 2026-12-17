@@ -24,6 +24,7 @@ class TorqueSignInLayout extends StatelessWidget {
     required this.offline,
     required this.languageLabel,
     required this.onToggleLanguage,
+    this.brandName,
     this.forgotLabel,
     this.onForgot,
     super.key,
@@ -44,6 +45,10 @@ class TorqueSignInLayout extends StatelessWidget {
   final bool offline;
   final String languageLabel;
   final VoidCallback onToggleLanguage;
+
+  /// Runtime organisation brand name; null keeps the bundled product title
+  /// (pre-login there is no organisation, so the default is the norm).
+  final String? brandName;
   final String? forgotLabel;
   final VoidCallback? onForgot;
 
@@ -114,13 +119,17 @@ class TorqueSignInLayout extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(t(TechnicianKeys.appTitle), style: context.torque.type.section),
+        Text(
+          brandName ?? t(TechnicianKeys.appTitle),
+          style: context.torque.type.section,
+        ),
         Text(t(TechnicianKeys.roleTechnician), style: context.torque.type.meta),
       ],
     );
 
     final footer = Text(
-      '${t(TechnicianKeys.appTitle)} · ${t(TechnicianKeys.roleTechnician)}',
+      '${brandName ?? t(TechnicianKeys.appTitle)} · '
+      '${t(TechnicianKeys.roleTechnician)}',
       style: context.torque.type.meta,
       textAlign: TextAlign.center,
     );

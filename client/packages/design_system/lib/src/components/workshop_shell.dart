@@ -1,3 +1,4 @@
+import 'package:design_system/src/brand_theme.dart';
 import 'package:design_system/src/components/shell/shell_destination.dart';
 import 'package:design_system/src/components/shell/shell_dock.dart';
 import 'package:design_system/src/components/shell/shell_identity_strip.dart';
@@ -37,6 +38,7 @@ class WorkshopAppShell extends StatelessWidget {
     this.settingsLabel = 'Settings',
     this.notificationsAction,
     this.navigationLabel = '',
+    this.appName = platformBrandName,
     super.key,
   });
 
@@ -70,6 +72,9 @@ class WorkshopAppShell extends StatelessWidget {
   /// Screen-reader name for the navigation landmark.
   final String navigationLabel;
 
+  /// Product wordmark; the runtime organisation brand when one applies.
+  final String appName;
+
   @override
   Widget build(BuildContext context) {
     final ws = context.ws;
@@ -84,6 +89,7 @@ class WorkshopAppShell extends StatelessWidget {
               children: [
                 ShellIdentityStrip(
                   workshopName: workshopName,
+                  appName: appName,
                   accountInitials: accountInitials,
                   accountName: accountName,
                   accountEmail: accountEmail,

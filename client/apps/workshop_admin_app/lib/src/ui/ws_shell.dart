@@ -47,6 +47,7 @@ class WsShell extends StatelessWidget {
     this.searchLabel = '',
     this.notificationsAction,
     this.identitySwitcher,
+    this.brandName = platformBrandName,
     super.key,
   });
 
@@ -69,6 +70,10 @@ class WsShell extends StatelessWidget {
 
   /// Management org/branch switcher (M1-06); null/empty for workshop admins.
   final Widget? identitySwitcher;
+
+  /// Product wordmark: the runtime organisation brand when one applies,
+  /// else the TrueReport platform default (unbranded = today's pixels).
+  final String brandName;
   final Widget child;
 
   @override
@@ -92,6 +97,7 @@ class WsShell extends StatelessWidget {
                     width: railWidth,
                     child: _IdentityRail(
                       workshopName: workshopName,
+                      brandName: brandName,
                       destinations: destinations,
                       selectedIndex: selectedIndex,
                       onSelected: onSelected,
@@ -156,6 +162,7 @@ class WsShell extends StatelessWidget {
                     order: const NumericFocusOrder(1),
                     child: _MobileIdentityStrip(
                       workshopName: workshopName,
+                      brandName: brandName,
                       notificationsAction: notificationsAction,
                       accountInitials: accountInitials,
                       accountName: accountName,
@@ -227,6 +234,7 @@ class _ContentColumn extends StatelessWidget {
 class _IdentityRail extends StatelessWidget {
   const _IdentityRail({
     required this.workshopName,
+    required this.brandName,
     required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
@@ -240,6 +248,7 @@ class _IdentityRail extends StatelessWidget {
   });
 
   final String workshopName;
+  final String brandName;
   final List<WsShellDestination> destinations;
   final int? selectedIndex;
   final ValueChanged<int> onSelected;
@@ -279,7 +288,7 @@ class _IdentityRail extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'TrueReport',
+                          brandName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: type.cardTitle.copyWith(color: WsPalette.ink),
@@ -526,6 +535,7 @@ class _DesktopTopStrip extends StatelessWidget {
 class _MobileIdentityStrip extends StatelessWidget {
   const _MobileIdentityStrip({
     required this.workshopName,
+    required this.brandName,
     required this.notificationsAction,
     required this.accountInitials,
     required this.accountName,
@@ -540,6 +550,7 @@ class _MobileIdentityStrip extends StatelessWidget {
   });
 
   final String workshopName;
+  final String brandName;
   final Widget? notificationsAction;
   final String accountInitials;
   final String accountName;
@@ -575,7 +586,7 @@ class _MobileIdentityStrip extends StatelessWidget {
           const SizedBox(width: 12),
           if (!compact) ...[
             Text(
-              'TrueReport',
+              brandName,
               style: context.wsType.cardTitle.copyWith(color: WsPalette.ink),
             ),
             const SizedBox(width: 12),
@@ -795,19 +806,24 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ws = context.ws;
     return Container(
       width: 34,
       height: 34,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        gradient: WsPalette.heroGradient,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[ws.accent, ws.accentHover],
+        ),
         borderRadius: BorderRadius.circular(10),
         boxShadow: WsPalette.lift1,
       ),
       child: Text(
         'TR',
         style: context.wsType.meta.copyWith(
-          color: WsPalette.onAccent,
+          color: ws.onAccent,
           fontWeight: FontWeight.w800,
         ),
       ),

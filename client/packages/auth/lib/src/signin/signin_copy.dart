@@ -1,3 +1,5 @@
+import 'package:design_system/design_system.dart';
+
 /// Every string the shared forgot-password dialog renders (M0-08).
 /// Pages resolve these from their own UiStrings (common keys for the
 /// shared copy, app keys for email label and validation messages).
@@ -48,7 +50,7 @@ class SignInBayCopy {
     required this.loadingLabel,
     this.emailHint,
     this.passwordHint,
-    this.appName = 'TrueReport',
+    this.appName = platformBrandName,
   });
 
   final String portalLabel;

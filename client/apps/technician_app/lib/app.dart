@@ -20,8 +20,8 @@ class TechnicianApp extends ConsumerWidget {
     ref.watch(apiLanguageSyncProvider);
     // L4-01: best-effort org language scope for every selector.
     ref.watch(languageScopeSeedProvider);
-    // M4-03: brand engine wired; the source stays null until M4-05 adds the
-    // public branding endpoint, so this resolves to the cached/default brand.
+    // M4-07: the technician brand source is the public endpoint by the
+    // session's organisation slug (see technician_brand_source.dart).
     ref.watch(orgBrandSeedProvider);
     final brand = ref.watch(orgBrandProvider);
     final locale = bundledLocaleForCode(
@@ -35,6 +35,7 @@ class TechnicianApp extends ConsumerWidget {
       strings: strings,
       child: MaterialApp.router(
         onGenerateTitle: (context) =>
+            brand?.brandName ??
             UiStrings.of(context)(TechnicianKeys.appTitleTechnician),
         debugShowCheckedModeBanner: false,
         theme: BrandTheme.apply(buildTorqueTheme(AppTheme.build()), brand),

@@ -1,4 +1,5 @@
 import 'package:auth/auth.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -91,6 +92,7 @@ class WorkshopAdminShell extends ConsumerWidget {
         : workshopRoleLabel(t, session.role);
     final accountName = displayName.isEmpty ? roleLabel : displayName;
     final activeSection = WorkshopSection.fromLocation(location);
+    final brand = ref.watch(orgBrandProvider);
 
     final destinations = <WsShellDestination>[
       WsShellDestination(
@@ -136,6 +138,7 @@ class WorkshopAdminShell extends ConsumerWidget {
 
     return WsShell(
       workshopName: workshopName,
+      brandName: brand?.brandName ?? platformBrandName,
       identitySwitcher: tenantSwitcherVisible(session)
           ? const TenantSwitcher()
           : null,

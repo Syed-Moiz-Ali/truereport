@@ -92,6 +92,11 @@ class ApiEndpoints {
 
   // M4-03: the signed-in organisation's brand profile (M4-02 §F).
   String get orgBranding => '$_root/org/branding';
+
+  // M4-07: the public brand for a known organisation slug (M4-05 §F) - the
+  // technician path (§L: technicians get 403 on the authenticated endpoint).
+  String publicBranding(String slug) =>
+      '$_root/public/branding?slug=${Uri.encodeQueryComponent(slug)}';
   String get orgBillingInvoices => '$_root/org/billing/invoices';
   String orgBillingInvoice(String id) => '$_root/org/billing/invoices/$id';
   String orgBillingInvoicePdf(String id) =>

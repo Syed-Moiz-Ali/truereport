@@ -11,7 +11,7 @@ class SigninMark extends StatelessWidget {
     super.key,
     required this.onAccent,
     required this.portalLabel,
-    this.appName = 'TrueReport',
+    this.appName = platformBrandName,
     this.showPortalLabel = true,
   });
 

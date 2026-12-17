@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/generated_localizations.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:technician_app/src/branding/technician_brand_source.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
 /// The technician app's bundled language selection (L2-03): seeded from the
@@ -28,6 +29,10 @@ ProviderScope technicianAppScope({
     overrides: [
       if (brandCache != null)
         orgBrandCacheProvider.overrideWithValue(brandCache),
+      // M4-07: the technician brand source is the public endpoint by the
+      // session's organisation slug (§L: technicians get 403 on /org/branding).
+      orgBrandAccessProvider.overrideWithValue(canReadPublicBranding),
+      orgBrandFetcherProvider.overrideWith(technicianOrgBrandFetcher),
       technicianBundledLocaleProvider.overrideWith(
         () => BundledLocaleController(
           technicianUiMessageClient,

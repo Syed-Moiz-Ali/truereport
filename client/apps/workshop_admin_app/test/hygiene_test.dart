@@ -10,7 +10,6 @@ List<String> findDisallowedTextLiterals(
   String source, {
   Set<String> allowlist = const <String>{
     "'TR'",
-    "'TrueReport'",
     "'404'",
     "'EN'",
     "'AR'",
@@ -59,10 +58,9 @@ void main() {
   test('hygiene detectors catch deliberate violations', () {
     expect(hasRawHexColor('color: Color(0xFF123456)'), isTrue);
     expect(hasRawFontSize('style: TextStyle(fontSize: 14)'), isTrue);
-    expect(
-      findDisallowedTextLiterals("child: Text('Hardcoded label')"),
-      ["'Hardcoded label'"],
-    );
+    expect(findDisallowedTextLiterals("child: Text('Hardcoded label')"), [
+      "'Hardcoded label'",
+    ]);
   });
 
   test('no raw Color(0x...) outside ws_palette.dart across lib/', () {

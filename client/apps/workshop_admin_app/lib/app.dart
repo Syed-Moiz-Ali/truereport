@@ -2,6 +2,8 @@ import 'package:auth/auth.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/api_language_sync.dart';
+import 'package:workshop_admin_app/src/brand_document_title_stub.dart'
+    if (dart.library.html) 'package:workshop_admin_app/src/brand_document_title_web.dart';
 import 'package:workshop_admin_app/src/ui/ws_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -26,6 +28,12 @@ class AdminApp extends ConsumerWidget {
       ref.watch(workshopBundledLocaleProvider),
     );
     final strings = ref.watch(uiStringsProvider);
+    // Web only: the tab title follows a branded organisation once known.
+    // No-op off web and for the platform default (idempotent DOM write).
+    applyBrandDocumentTitle(
+      brand?.brandName,
+      productLabel: strings(WorkshopAdminKeys.workshopAdminTitle),
+    );
     final router = ref.watch(adminRouterProvider);
     return UiStringsScope(
       strings: strings,

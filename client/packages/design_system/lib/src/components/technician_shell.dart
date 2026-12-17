@@ -1,5 +1,6 @@
 ﻿import 'dart:math' as math;
 
+import 'package:design_system/src/brand_theme.dart';
 import 'package:design_system/src/components/cards.dart';
 import 'package:design_system/src/components/chips.dart';
 import 'package:design_system/src/components/navigation.dart';
@@ -10,9 +11,16 @@ import 'package:flutter/material.dart';
 /// Figma sample brand and uses a drawn monogram instead of the missing Figma
 /// logo asset.
 class TechnicianBrandMark extends StatelessWidget {
-  const TechnicianBrandMark({this.compact = false, super.key});
+  const TechnicianBrandMark({
+    this.compact = false,
+    this.brandName = platformBrandName,
+    super.key,
+  });
 
   final bool compact;
+
+  /// Product wordmark; the runtime organisation brand when one applies.
+  final String brandName;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +48,7 @@ class TechnicianBrandMark extends StatelessWidget {
         if (!compact) ...[
           SizedBox(width: context.spacing.sm),
           Text(
-            'TrueReport',
+            brandName,
             style: context.texts.headlineLarge?.copyWith(
               color: context.colors.onSurface,
               fontWeight: FontWeight.w800,
@@ -138,9 +146,8 @@ class TechnicianAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool titleLarge;
 
   @override
-  Size get preferredSize => Size.fromHeight(
-    _barHeight + (bottom?.preferredSize.height ?? 0),
-  );
+  Size get preferredSize =>
+      Size.fromHeight(_barHeight + (bottom?.preferredSize.height ?? 0));
 
   static const double _barHeight = 64;
 
@@ -410,9 +417,7 @@ class TechnicianLabeledValue extends StatelessWidget {
           value,
           textDirection: valueTextDirection,
           style:
-              (emphasized
-                      ? context.texts.titleLarge
-                      : context.texts.bodyLarge)
+              (emphasized ? context.texts.titleLarge : context.texts.bodyLarge)
                   ?.copyWith(
                     color: context.colors.onSurface,
                     fontWeight: emphasized ? FontWeight.w700 : FontWeight.w500,
@@ -728,11 +733,9 @@ class TechnicianResultChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StatusChip(label: count == null ? label : '$count $label', tone: tone);
+    return StatusChip(
+      label: count == null ? label : '$count $label',
+      tone: tone,
+    );
   }
 }
-
-
-
-
-

@@ -1,3 +1,4 @@
+import 'package:design_system/src/brand_theme.dart';
 import 'package:design_system/src/components/workshop_ui.dart';
 import 'package:design_system/src/tokens.dart';
 import 'package:design_system/src/workshop_tokens.dart';
@@ -24,6 +25,7 @@ class ShellIdentityStrip extends StatelessWidget {
     required this.settingsLabel,
     required this.signOutLabel,
     this.notificationsAction,
+    this.appName = platformBrandName,
     super.key,
   });
 
@@ -38,6 +40,9 @@ class ShellIdentityStrip extends StatelessWidget {
   final String settingsLabel;
   final String signOutLabel;
   final Widget? notificationsAction;
+
+  /// Product wordmark; the runtime organisation brand when one applies.
+  final String appName;
 
   @override
   Widget build(BuildContext context) {
@@ -59,10 +64,7 @@ class ShellIdentityStrip extends StatelessWidget {
               const ShellBrandMark(),
               if (!compact) ...[
                 SizedBox(width: spacing.sm),
-                Text(
-                  'TrueReport',
-                  style: ws.bodyStrong.copyWith(color: ws.ink),
-                ),
+                Text(appName, style: ws.bodyStrong.copyWith(color: ws.ink)),
                 SizedBox(width: spacing.md),
                 Container(width: 1, height: 18, color: ws.border),
                 SizedBox(width: spacing.md),

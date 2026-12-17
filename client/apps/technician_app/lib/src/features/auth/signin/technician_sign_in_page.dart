@@ -171,6 +171,7 @@ class _TechnicianSignInPageState extends ConsumerState<TechnicianSignInPage> {
     };
 
     return TorqueSignInLayout(
+      brandName: ref.watch(orgBrandProvider)?.brandName,
       formKey: _formKey,
       emailController: _email,
       passwordController: _password,

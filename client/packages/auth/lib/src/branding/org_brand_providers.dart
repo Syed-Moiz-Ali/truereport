@@ -11,15 +11,26 @@ import '../auth_controller.dart';
 /// Returns the active organisation's effective brand, or null when this app
 /// has no source for it.
 ///
-/// The default is a null source: the technician app has no branding endpoint
-/// until M4-05 adds the public pre-login one (M4-white-label §F), and the
-/// platform app never reads branding at all (platform surfaces keep
-/// TrueReport, §G.7). The workshop app overrides this with the authenticated
-/// `GET /api/v1/org/branding` (M4-02).
+/// The default is a null source. The workshop app overrides this with the
+/// authenticated `GET /api/v1/org/branding` (M4-02); the technician app uses
+/// the public `GET /api/v1/public/branding?slug=` (M4-07, §L); the platform
+/// app never reads branding at all (platform surfaces keep TrueReport, §G.7).
 final orgBrandFetcherProvider =
     Provider<Future<OrgBrand?> Function(String organisationId)>((ref) {
       return (String organisationId) async => null;
     });
+
+/// Whether this session may read a brand through [orgBrandFetcherProvider].
+///
+/// Defaults to the M4-02 `BRANDING_VIEW` matrix: the authenticated
+/// `GET /api/v1/org/branding` is org-role gated (§F), so branch roles and
+/// technicians never call it (§L). The technician app overrides this for the
+/// public source: `GET /api/v1/public/branding?slug=` is open to any session
+/// that knows its organisation slug (the public endpoint is the technician
+/// path, §L).
+final orgBrandAccessProvider = Provider<bool Function(Session session)>((ref) {
+  return canReadOrgBranding;
+});
 
 /// Tenant-keyed brand cache, preloaded in `main()` so the first paint can
 /// resolve the last fetched brand synchronously (no network on shift start).
@@ -67,7 +78,11 @@ class OrgBrandController extends Notifier<OrgBrand?> {
 final orgBrandSeedProvider = FutureProvider<void>((ref) async {
   final session = ref.watch(authControllerProvider).value;
   final organisationId = session?.activeOrganisationId;
-  if (organisationId == null || !canReadOrgBranding(session)) return;
+  if (session == null ||
+      organisationId == null ||
+      !ref.watch(orgBrandAccessProvider)(session)) {
+    return;
+  }
   try {
     final brand = await ref.watch(orgBrandFetcherProvider)(organisationId);
     if (brand != null) {
