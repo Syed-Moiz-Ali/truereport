@@ -323,6 +323,36 @@ class EntitlementServiceTest {
                 "the operator kill switch disables the gate");
     }
 
+    // -------------------------------------------------------- M5-07 push gate
+
+    @Test
+    void pushGateRequiresOnlyThePlanFeature() {
+        subscription(SubscriptionStatus.ACTIVE);
+        Plan plan = plan(5, 200, 10, 1024);
+        when(plan.isPushEnabled()).thenReturn(false);
+        assertEquals(EntitlementService.PUSH_BLOCK_FEATURE, service.pushBlockReason(orgId));
+
+        when(plan.isPushEnabled()).thenReturn(true);
+        // Push is not a report delivery: the deliveries cap never applies.
+        when(usage.deliveriesSent(orgId)).thenReturn(Integer.MAX_VALUE);
+        assertNull(service.pushBlockReason(orgId));
+    }
+
+    @Test
+    void pushGateFailsOpenWithoutBillingDataAndIsDisabledByTheKillSwitch() {
+        assertNull(service.pushBlockReason(null));
+        when(subscriptions.findByOrganisationId(orgId)).thenReturn(Optional.empty());
+        assertNull(service.pushBlockReason(orgId), "missing billing data never blocks");
+
+        subscription(SubscriptionStatus.ACTIVE);
+        Plan plan = plan(5, 200, 10, 1024);
+        when(plan.isPushEnabled()).thenReturn(false);
+        EntitlementService disabled = new EntitlementService(subscriptions, plans, events, usage,
+                organisations, seats, Clock.fixed(NOW, ZoneOffset.UTC), false);
+        assertNull(disabled.pushBlockReason(orgId),
+                "the operator kill switch disables the gate");
+    }
+
     @Test
     void theOperatorKillSwitchDisablesHardEnforcement() {
         EntitlementService disabled = new EntitlementService(subscriptions, plans, events, usage,

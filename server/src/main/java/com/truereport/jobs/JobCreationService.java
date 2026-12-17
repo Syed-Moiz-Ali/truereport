@@ -9,6 +9,7 @@ import com.truereport.billing.UsageService;
 import com.truereport.jobs.PlatformJobStore.JobRow;
 import com.truereport.jobs.PlatformJobStore.TemplateVersionRow;
 import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
+import com.truereport.push.PushSender;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
@@ -81,6 +82,7 @@ public class JobCreationService {
     private final EntitlementService entitlements;
     private final UsageService usage;
     private final OutboxWriter outbox;
+    private final PushSender push;
     private final Map<String, Deque<Instant>> createAttempts = new ConcurrentHashMap<>();
 
     public JobCreationService(
@@ -95,7 +97,8 @@ public class JobCreationService {
             int ratePerUserPerHour,
             EntitlementService entitlements,
             UsageService usage,
-            OutboxWriter outbox) {
+            OutboxWriter outbox,
+            PushSender push) {
         this.store = store;
         this.memberships = memberships;
         this.workshops = workshops;
@@ -107,6 +110,7 @@ public class JobCreationService {
         this.entitlements = entitlements;
         this.usage = usage;
         this.outbox = outbox;
+        this.push = push;
     }
 
     /** JC-02 seam: technician self-created job (no HTTP endpoint in JC-01). */
@@ -473,6 +477,9 @@ public class JobCreationService {
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Unable to serialize payload", exception);
         }
+        // M5-07: the same notification also nudges the recipient's devices
+        // (after commit, best-effort - never part of this transaction).
+        push.sendToUser(userId, workshopId, type, payload);
     }
 
     /**

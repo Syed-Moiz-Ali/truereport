@@ -42,7 +42,11 @@ public class ProductionSafetyGuard {
             @Value("${truereport.whatsapp.provider:}") String whatsappProvider,
             @Value("${truereport.whatsapp.url:}") String whatsappUrl,
             @Value("${truereport.whatsapp.access-token:}") String whatsappAccessToken,
-            @Value("${truereport.whatsapp.phone-number-id:}") String whatsappPhoneNumberId) {
+            @Value("${truereport.whatsapp.phone-number-id:}") String whatsappPhoneNumberId,
+            @Value("${truereport.push.provider:}") String pushProvider,
+            @Value("${truereport.push.url:}") String pushUrl,
+            @Value("${truereport.push.access-token:}") String pushAccessToken,
+            @Value("${truereport.push.project-id:}") String pushProjectId) {
         if (!activeProfiles.contains("prod")) {
             return;
         }
@@ -82,6 +86,20 @@ public class ProductionSafetyGuard {
                     "WHATSAPP_ACCESS_TOKEN must be set to a real, non-placeholder value in production");
             require(!isPlaceholderSecret(whatsappPhoneNumberId),
                     "WHATSAPP_PHONE_NUMBER_ID must be set to a real, non-placeholder value in production");
+        }
+        // M5-07: push is optional until FCM/APNs credentials exist. Once the
+        // HTTP gateway is the configured transport, its URL and bearer token
+        // follow the same M0-03 rule; the project id is not secret but a
+        // placeholder would address the wrong Firebase project.
+        if ("http".equalsIgnoreCase(
+                pushProvider == null ? "" : pushProvider.trim())) {
+            require(!isPlaceholderSecret(pushUrl),
+                    "PUSH_PROVIDER_URL must be set to a real, non-placeholder value in production");
+            require(!isPlaceholderSecret(pushAccessToken),
+                    "PUSH_ACCESS_TOKEN must be set to a real, non-placeholder value in production");
+            require(pushProjectId == null || pushProjectId.isBlank()
+                            || !isPlaceholderSecret(pushProjectId),
+                    "PUSH_PROJECT_ID must be a real value when set in production");
         }
         require(storageProvider.equalsIgnoreCase("filesystem"),
                 "Production requires STORAGE_PROVIDER=filesystem; local and cloud modes are disabled");

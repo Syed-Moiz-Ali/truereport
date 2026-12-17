@@ -98,10 +98,29 @@ class ProductionSafetyGuardTest {
                                         String smsSenderId, String whatsappProvider,
                                         String whatsappUrl, String whatsappToken,
                                         String whatsappPhoneNumberId) {
+        return guard(profiles, provider, root, persistent, webRoot, minFree,
+                fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
+                webhookSecret, billingWebhookSecret, smsProvider, smsUrl, smsKey, smsSenderId,
+                whatsappProvider, whatsappUrl, whatsappToken, whatsappPhoneNumberId,
+                "", "", "", "");
+    }
+
+    private ProductionSafetyGuard guard(String profiles, String provider, String root,
+                                        boolean persistent, String webRoot, long minFree,
+                                        boolean fakeDelivery, String emailProvider,
+                                        boolean realRecipients, boolean seed,
+                                        boolean apiDocs, boolean swagger,
+                                        String webhookSecret, String billingWebhookSecret,
+                                        String smsProvider, String smsUrl, String smsKey,
+                                        String smsSenderId, String whatsappProvider,
+                                        String whatsappUrl, String whatsappToken,
+                                        String whatsappPhoneNumberId, String pushProvider,
+                                        String pushUrl, String pushToken, String pushProjectId) {
         return new ProductionSafetyGuard(profiles, provider, root, persistent, webRoot, minFree,
                 fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
                 webhookSecret, billingWebhookSecret, smsProvider, smsUrl, smsKey, smsSenderId,
-                whatsappProvider, whatsappUrl, whatsappToken, whatsappPhoneNumberId);
+                whatsappProvider, whatsappUrl, whatsappToken, whatsappPhoneNumberId,
+                pushProvider, pushUrl, pushToken, pushProjectId);
     }
 
     /** A valid prod config except the SMS gateway values under test. */
@@ -118,6 +137,14 @@ class ProductionSafetyGuardTest {
         return guard("prod", "filesystem", temp.toString(), true, "", 0,
                 false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET, "",
                 "", "", "", "", provider, url, token, phoneNumberId);
+    }
+
+    /** A valid prod config except the push gateway values under test. */
+    private ProductionSafetyGuard pushGuard(String provider, String url, String token,
+                                            String projectId) {
+        return guard("prod", "filesystem", temp.toString(), true, "", 0,
+                false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET, "",
+                "", "", "", "", "", "", "", "", provider, url, token, projectId);
     }
 
     private ProductionSafetyGuard safeProd(Path root) {
@@ -305,5 +332,33 @@ class ProductionSafetyGuardTest {
         assertTrue(phone.getMessage().contains("WHATSAPP_PHONE_NUMBER_ID"), phone.getMessage());
         assertDoesNotThrow(() -> whatsappGuard("http", "https://graph.facebook.com/v20.0",
                 "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "1234567890"));
+    }
+
+    // M5-07: push gateway values follow the M0-03 rule only when the HTTP
+    // provider is actually selected (FCM/APNs credentials are external items).
+    @Test
+    void prodPushGatewayValuesArePlaceholderCheckedWhenHttpIsSelected() {
+        assertDoesNotThrow(() -> pushGuard("", "", "", ""),
+                "no push provider selected: nothing to validate");
+        assertDoesNotThrow(() -> pushGuard("logging", "http://localhost:9/x", "k", "p"),
+                "the logging provider is not registered in prod anyway");
+        for (String placeholder : new String[]{
+                "", " ", "change-me", "https://example.com/push", "http://localhost/push"}) {
+            IllegalStateException url = assertThrows(IllegalStateException.class,
+                    () -> pushGuard("http", placeholder,
+                            "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "truereport-test"),
+                    "placeholder URL accepted: <" + placeholder + ">");
+            assertTrue(url.getMessage().contains("PUSH_PROVIDER_URL"), url.getMessage());
+        }
+        IllegalStateException token = assertThrows(IllegalStateException.class,
+                () -> pushGuard("http", "https://fcm.googleapis.com", "test-token",
+                        "truereport-test"));
+        assertTrue(token.getMessage().contains("PUSH_ACCESS_TOKEN"), token.getMessage());
+        IllegalStateException project = assertThrows(IllegalStateException.class,
+                () -> pushGuard("http", "https://fcm.googleapis.com",
+                        "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "change-me"));
+        assertTrue(project.getMessage().contains("PUSH_PROJECT_ID"), project.getMessage());
+        assertDoesNotThrow(() -> pushGuard("http", "https://fcm.googleapis.com",
+                "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "truereport-prod"));
     }
 }

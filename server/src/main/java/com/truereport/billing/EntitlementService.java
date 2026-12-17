@@ -57,6 +57,9 @@ public class EntitlementService {
     public static final String WHATSAPP_BLOCK_FEATURE = "PLAN_FEATURE_DISABLED";
     public static final String WHATSAPP_BLOCK_CAP = "PLAN_CAP";
 
+    /** M5-07: push is a plan feature only (no monthly cap - it is not a report delivery). */
+    public static final String PUSH_BLOCK_FEATURE = "PLAN_FEATURE_DISABLED";
+
     /** Machine-readable payload attached to a limit error (§F: {limit, used, planCode}). */
     public record Usage(long limit, long used, String planCode) {
     }
@@ -224,6 +227,26 @@ public class EntitlementService {
     public String whatsappBlockReason(UUID organisationId) {
         return deliveryChannelBlockReason(organisationId, Plan::isWhatsappEnabled,
                 WHATSAPP_BLOCK_FEATURE, WHATSAPP_BLOCK_CAP);
+    }
+
+    /**
+     * M5-07: push is available only when the plan includes it. Unlike report
+     * delivery there is no monthly cap (a push is not a delivery), so only the
+     * feature switch is checked; missing billing data fails open and the
+     * operator kill switch disables the gate.
+     */
+    @Transactional(readOnly = true)
+    public String pushBlockReason(UUID organisationId) {
+        if (!enforcementEnabled || organisationId == null) {
+            return null;
+        }
+        Subscription subscription =
+                subscriptions.findByOrganisationId(organisationId).orElse(null);
+        Plan plan = plan(subscription).orElse(null);
+        if (plan == null) {
+            return null;
+        }
+        return plan.isPushEnabled() ? null : PUSH_BLOCK_FEATURE;
     }
 
     private String deliveryChannelBlockReason(UUID organisationId,

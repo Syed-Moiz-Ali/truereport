@@ -151,6 +151,7 @@ public class TechnicianInspectionService {
     private final EntitlementService entitlements;
     private final com.truereport.tenancy.WorkshopRepository workshops;
     private final OutboxWriter outbox;
+    private final com.truereport.push.PushSender push;
 
     public TechnicianInspectionService(
             TechnicianStore store,
@@ -167,7 +168,8 @@ public class TechnicianInspectionService {
             UsageService usage,
             EntitlementService entitlements,
             com.truereport.tenancy.WorkshopRepository workshops,
-            OutboxWriter outbox) {
+            OutboxWriter outbox,
+            com.truereport.push.PushSender push) {
         this.store = store;
         this.jobStore = jobStore;
         this.audit = audit;
@@ -184,6 +186,7 @@ public class TechnicianInspectionService {
         this.entitlements = entitlements;
         this.workshops = workshops;
         this.outbox = outbox;
+        this.push = push;
     }
 
     // ------------------------------------------------------------------ jobs
@@ -650,6 +653,9 @@ public class TechnicianInspectionService {
                 job.createdBy(),
                 action,
                 json(Map.of("jobId", jobId, "reference", job.reference(), "reason", reason)));
+        // M5-07: the admin inbox row also pushes to their devices (after commit).
+        push.sendToUser(job.createdBy(), job.workshopId(), action,
+                Map.of("jobId", jobId, "reference", job.reference(), "reason", reason));
         // A declined job is no longer readable by this technician; return only the already
         // authorized summary.
         return accept ? jobSummary(requireLockedJob(caller, jobId)) : jobSummary(job);
@@ -837,6 +843,9 @@ public class TechnicianInspectionService {
                         "grade", score.grade()), null, null);
         store.insertNotification(job.workshopId(), job.createdBy(), "JOB_COMPLETED",
                 json(Map.of("jobId", jobId, "reference", job.reference())));
+        // M5-07: the admin inbox row also pushes to their devices (after commit).
+        push.sendToUser(job.createdBy(), job.workshopId(), "JOB_COMPLETED",
+                Map.of("jobId", jobId, "reference", job.reference()));
         // M5-04 outbox writer: the completion, its score and the webhook
         // event commit in one transaction.
         UUID completedOrg = workshops.findById(UUID.fromString(job.workshopId()))

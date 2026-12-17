@@ -207,6 +207,7 @@ public class WorkshopJobAdminService {
     private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
     private final EntitlementService entitlements;
     private final OutboxWriter outbox;
+    private final com.truereport.push.PushSender push;
 
     public WorkshopJobAdminService(
             PlatformJobStore store,
@@ -230,7 +231,8 @@ public class WorkshopJobAdminService {
             com.truereport.shared.i18n.RequestLanguageContext languageContext,
             @Value("${truereport.report.public-base-url:}") String publicBaseUrl,
             EntitlementService entitlements,
-            OutboxWriter outbox) {
+            OutboxWriter outbox,
+            com.truereport.push.PushSender push) {
         this.store = store;
         this.creation = creation;
         this.notificationInbox = notificationInbox;
@@ -255,6 +257,7 @@ public class WorkshopJobAdminService {
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
         this.entitlements = entitlements;
         this.outbox = outbox;
+        this.push = push;
     }
 
     // ------------------------------------------------------------- templates
@@ -2404,6 +2407,9 @@ public class WorkshopJobAdminService {
             return;
         }
         store.insertNotification(workshopId, userId, type, json(payload));
+        // M5-07: the same notification also nudges the recipient's devices
+        // (after commit, best-effort - never part of this transaction).
+        push.sendToUser(userId, workshopId, type, payload);
     }
 
     private String displayName(String userId) {

@@ -242,6 +242,24 @@ truereport:
     max-attempts: ${WHATSAPP_MAX_ATTEMPTS:2}
     retry-backoff-ms: ${WHATSAPP_RETRY_BACKOFF_MS:250}
     rate-per-recipient-per-hour: ${WHATSAPP_RATE_PER_RECIPIENT_PER_HOUR:20}
+  push:
+    # M5-07 push notification seam (M5-enterprise §C.4/§E/§M). provider:
+    # "" (no push) | http (FCM HTTP v1 style gateway) | logging (dev no-op,
+    # never registered under the prod profile). Env names only - values are
+    # never in code, and ProductionSafetyGuard rejects placeholders for the
+    # http provider in prod (M0-03). url is the FCM base (or a compatible
+    # gateway); project-id appends /v1/projects/<id>/messages:send, and the
+    # access-token is the short-lived bearer the deployment mints from its
+    # service-account JSON (this server never handles the JSON key).
+    provider: ${PUSH_PROVIDER:}
+    url: ${PUSH_PROVIDER_URL:}
+    access-token: ${PUSH_ACCESS_TOKEN:}
+    project-id: ${PUSH_PROJECT_ID:}
+    connect-timeout-ms: ${PUSH_CONNECT_TIMEOUT_MS:5000}
+    request-timeout-ms: ${PUSH_REQUEST_TIMEOUT_MS:10000}
+    max-attempts: ${PUSH_MAX_ATTEMPTS:2}
+    retry-backoff-ms: ${PUSH_RETRY_BACKOFF_MS:250}
+    rate-per-user-per-minute: ${PUSH_RATE_PER_USER_PER_MINUTE:30}
   webhook:
     # M5-04 outbound webhooks: the dispatcher ticks every 30s by default
     # (M5-enterprise §H). The worker performs HTTP calls, so it must not
