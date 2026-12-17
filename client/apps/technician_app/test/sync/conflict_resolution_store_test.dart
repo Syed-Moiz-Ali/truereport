@@ -87,7 +87,10 @@ void main() {
   late OfflineStore store;
 
   setUp(() {
-    store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+    store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
   });
 
   tearDown(() async => store.close());

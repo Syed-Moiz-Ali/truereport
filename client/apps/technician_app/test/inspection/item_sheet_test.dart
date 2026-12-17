@@ -402,7 +402,10 @@ Widget _mountRoute({
   double textScale = 1.0,
   GoRouter? existingRouter,
 }) {
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   final fakeApi = api ?? _FakeApi();
   final router =
       existingRouter ??

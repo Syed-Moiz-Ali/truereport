@@ -148,7 +148,10 @@ void main() {
       serverRevision: base.serverRevision,
     );
     final item = checklist.items.first;
-    final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
 
     await tester.pumpWidget(
       ProviderScope(

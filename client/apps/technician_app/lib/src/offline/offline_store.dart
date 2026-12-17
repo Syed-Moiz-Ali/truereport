@@ -4,13 +4,33 @@ import 'package:drift/drift.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_database.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
+import 'package:technician_app/src/offline/offline_scope.dart';
 import 'package:uuid/uuid.dart';
 
 class OfflineStore {
-  OfflineStore(this.db);
+  OfflineStore(this.db, {this.strictScope = true});
 
   final OfflineDatabase db;
+
+  /// When true (production), an unbound scope fails closed: tenant reads
+  /// match no row and writes throw instead of touching unscoped rows.
+  /// Tests that drive the store directly may opt out to exercise the
+  /// pre-v2 unscoped behaviour.
+  final bool strictScope;
+
+  OfflineScope? _scope;
   Future<void>? _opening;
+  Future<void> _bindingChain = Future<void>.value();
+
+  /// The active tenant scope (M1-11), bound from the signed-in session in
+  /// production (`offlineStoreProvider`); null when signed out.
+  OfflineScope? get scope => _scope;
+
+  /// Rebinds the active scope synchronously (no I/O), so the very next
+  /// query already filters by the new branch/user.
+  void setScope(OfflineScope? scope) => _scope = scope;
+
+  bool get _unbound => _scope == null;
 
   Future<void> _ensure() => _opening ??= _createSchema();
 
@@ -94,6 +114,17 @@ class OfflineStore {
       'created_at INTEGER NOT NULL, '
       'updated_at INTEGER NOT NULL)',
     );
+    // M1-11 schema v2 objects (also created by the drift migration).
+    await db.customStatement(offlineJobsTableDdl);
+    await db.customStatement(offlineMetaTableDdl);
+    for (final table in offlineScopedTables) {
+      await _ensureColumns(table, {
+        for (final column in offlineScopeColumns) column: 'TEXT',
+      });
+    }
+    for (final ddl in offlineScopeIndexes.values) {
+      await db.customStatement(ddl);
+    }
     // Phase 6: the legacy routes are gone, so their queued work can never be
     // replayed. Drop those entries and any orphaned legacy capture.
     await db.customStatement(
@@ -101,7 +132,7 @@ class OfflineStore {
       "('assessment','evidence','customer','vehicle','consent')",
     );
     await db.customStatement(
-      "DELETE FROM evidence_blobs WHERE state != 'RECEIVED' AND NOT EXISTS ("
+      "DELETE FROM evidence_blobs WHERE state != 'RECEIVED' AND NOT EXISTS("
       "SELECT 1 FROM sync_operations WHERE sync_operations.id = "
       "'evidence-' || evidence_blobs.evidence_id)",
     );
@@ -123,6 +154,168 @@ class OfflineStore {
   }
 
   Future<void> close() => db.close();
+
+  // ------------------------------------------------------------- scoping
+  //
+  // M1-11: every offline row carries the (organisationId, workshopId,
+  // userId) it was written under and every read/write filters by the active
+  // scope. The unsynced queue of a previous assignment is therefore
+  // retained but invisible: never deleted, never replayed under the new
+  // branch (founder decision 2026-12-16).
+
+  static const String _scopeColumns = ', organisation_id, workshop_id, user_id';
+  static const String _scopePlaceholders = ', ?, ?, ?';
+
+  List<Object?> _scopeValues() {
+    final scope = _scope;
+    return scope == null
+        ? const <Object?>[null, null, null]
+        : <Object?>[scope.organisationId, scope.workshopId, scope.userId];
+  }
+
+  List<Variable> _scopeVariables() {
+    final scope = _scope;
+    return scope == null
+        ? const <Variable>[]
+        : <Variable>[
+            Variable.withString(scope.organisationId),
+            Variable.withString(scope.workshopId),
+            Variable.withString(scope.userId),
+          ];
+  }
+
+  /// Plain argument values matching [_scopeAnd] for `customStatement`
+  /// (which takes raw values, not [Variable]s).
+  List<Object?> _scopeArgs() {
+    final scope = _scope;
+    return scope == null
+        ? const <Object?>[]
+        : <Object?>[scope.organisationId, scope.workshopId, scope.userId];
+  }
+
+  /// ` AND <scope predicate>` for statements that already have a WHERE.
+  String get _scopeAnd {
+    if (_scope != null) {
+      return ' AND organisation_id = ? AND workshop_id = ? AND user_id = ?';
+    }
+    // Strict mode with no scope fails closed: matches no row.
+    return strictScope ? ' AND 0' : '';
+  }
+
+  /// `WHERE <conditions AND scope>`; a strict unbound store matches nothing.
+  String _where(List<String> conditions) {
+    final scope = _scope;
+    final all = <String>[
+      ...conditions,
+      if (scope != null) ...[
+        'organisation_id = ?',
+        'workshop_id = ?',
+        'user_id = ?',
+      ],
+      if (_unbound && strictScope) '0',
+    ];
+    return all.isEmpty ? '' : 'WHERE ${all.join(' AND ')} ';
+  }
+
+  List<Variable> _whereVariables(List<Variable> variables) => <Variable>[
+    ...variables,
+    ..._scopeVariables(),
+  ];
+
+  void _requireScopeForWrite() {
+    if (_unbound && strictScope) {
+      throw StateError('Offline store scope is not bound');
+    }
+  }
+
+  /// Binds the store to [next] and keeps account data consistent with it.
+  ///
+  /// The first sign-in after the v1→v2 upgrade adopts the unattributed
+  /// legacy rows (single-user device assumption, M1 spec §I; multi-user
+  /// devices documented in Q70). An account change
+  /// ([OfflineScope.accountKey]) wipes account data while the unsynced queue
+  /// is kept; a mere branch switch only rebinds the scope and never wipes
+  /// (founder decision 2026-12-16). Calls are serialised so a sign-out
+  /// wipe can never interleave with a sign-in adoption.
+  Future<void> bindScope(OfflineScope? next) {
+    setScope(next);
+    return _enqueueBinding(() => _bindScope(next));
+  }
+
+  Future<void> _bindScope(OfflineScope? next) async {
+    await _ensure();
+    if (next == null) {
+      return;
+    }
+    final bound = await _meta('bound_account');
+    if (bound != null && bound != next.accountKey) {
+      await _clearAccountData();
+    }
+    await _putMeta('bound_account', next.accountKey);
+    for (final table in offlineScopedTables) {
+      await db.customStatement(
+        'UPDATE $table SET organisation_id = ?, workshop_id = ?, user_id = ? '
+        'WHERE organisation_id IS NULL',
+        [next.organisationId, next.workshopId, next.userId],
+      );
+    }
+  }
+
+  /// Sign-out wipe (M1-11): clears account-scoped local data but KEEPS the
+  /// unsynced queue and the rows it needs for replay or management recovery.
+  ///
+  /// Cleared: cached jobs/checklists/evidence/templates (`local_store`),
+  /// cached guide content, evidence already on the server, assessments the
+  /// server already has, resolved conflicts.
+  /// Kept (never silently deleted, 2026-12-16 decision): `sync_operations`
+  /// in every state (the queue), evidence blobs a queued operation still
+  /// needs, unresolved assessments (LOCAL_ONLY/CONFLICT), OPEN conflicts,
+  /// and the device-level `offline_meta` marker. Retained rows stay bound to
+  /// their original scope and are recovered by management or by the same
+  /// technician signing back in.
+  Future<void> clearAccountData() => _enqueueBinding(_clearAccountData);
+
+  Future<void> _clearAccountData() async {
+    await _ensure();
+    await db.customStatement('DELETE FROM local_store');
+    await db.customStatement('DELETE FROM guide_blobs');
+    await db.customStatement(
+      'DELETE FROM evidence_blobs WHERE NOT EXISTS ('
+      'SELECT 1 FROM sync_operations WHERE sync_operations.id = '
+      "'evidence-' || evidence_blobs.evidence_id)",
+    );
+    await db.customStatement(
+      "DELETE FROM dynamic_assessments WHERE state = 'RECEIVED'",
+    );
+    await db.customStatement(
+      "DELETE FROM sync_conflicts WHERE state != 'OPEN'",
+    );
+  }
+
+  Future<void> _enqueueBinding(Future<void> Function() action) {
+    final run = _bindingChain.then((_) => action());
+    _bindingChain = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<String?> _meta(String key) async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT value FROM offline_meta WHERE key = ?',
+          variables: [Variable.withString(key)],
+        )
+        .get();
+    return rows.isEmpty ? null : rows.first.data['value'] as String;
+  }
+
+  Future<void> _putMeta(String key, String value) async {
+    await _ensure();
+    await db.customStatement(
+      'INSERT OR REPLACE INTO offline_meta (key, value) VALUES (?, ?)',
+      [key, value],
+    );
+  }
 
   // ------------------------------------------------------- clean API cache
   //
@@ -178,10 +371,11 @@ class OfflineStore {
 
   /// Removes evidence that never reached the server.
   Future<void> deleteLocalEvidence(String evidenceId) async {
+    _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
-      'DELETE FROM evidence_blobs WHERE evidence_id = ?',
-      [evidenceId],
+      'DELETE FROM evidence_blobs WHERE evidence_id = ?$_scopeAnd',
+      [evidenceId, ..._scopeArgs()],
     );
     await removeOperation('evidence-$evidenceId');
   }
@@ -204,6 +398,7 @@ class OfflineStore {
     String? capturedAt,
     bool clean = false,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     final id = const Uuid().v7();
     final now = DateTime.now();
@@ -211,8 +406,10 @@ class OfflineStore {
       'INSERT INTO evidence_blobs '
       '(evidence_id, job_id, item_id, mime_type, sha256, bytes, state, created_at, '
       'type, caption_en, caption_ar, poster_base64, duration_ms, capture_source, '
-      'device_id, width, height) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'device_id, width, height'
+      '$_scopeColumns) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?'
+      '$_scopePlaceholders)',
       [
         id,
         jobId,
@@ -231,6 +428,7 @@ class OfflineStore {
         deviceId,
         width,
         height,
+        ..._scopeValues(),
       ],
     );
     await _queue(
@@ -287,9 +485,12 @@ class OfflineStore {
           'SELECT evidence_id, job_id, item_id, mime_type, sha256, bytes, state, '
           'created_at, type, caption_en, caption_ar, poster_base64, duration_ms, '
           'capture_source, device_id, width, height '
-          'FROM evidence_blobs WHERE job_id = ? AND item_id = ? '
+          'FROM evidence_blobs ${_where(['job_id = ?', 'item_id = ?'])}'
           'ORDER BY created_at ASC',
-          variables: [Variable.withString(jobId), Variable.withString(itemId)],
+          variables: _whereVariables([
+            Variable.withString(jobId),
+            Variable.withString(itemId),
+          ]),
         )
         .get();
     return rows
@@ -320,10 +521,11 @@ class OfflineStore {
   }
 
   Future<void> markEvidenceReceived(String evidenceId) async {
+    _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
-      'UPDATE evidence_blobs SET state = ? WHERE evidence_id = ?',
-      ['RECEIVED', evidenceId],
+      'UPDATE evidence_blobs SET state = ? WHERE evidence_id = ?$_scopeAnd',
+      ['RECEIVED', evidenceId, ..._scopeArgs()],
     );
     await removeOperation('evidence-$evidenceId');
   }
@@ -335,14 +537,17 @@ class OfflineStore {
     required Map<String, dynamic> assessment,
     String? idempotencyKey,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.customStatement(
       'INSERT OR REPLACE INTO dynamic_assessments '
       '(job_id, item_code, result_code, score, issue_values_json, '
       'measurements_json, notes_en, notes_ar, client_revision, base_version, '
-      'state, data_json, evidence_json, updated_at) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'state, data_json, evidence_json, updated_at'
+      '$_scopeColumns) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?'
+      '$_scopePlaceholders)',
       [
         jobId,
         itemCode,
@@ -366,6 +571,7 @@ class OfflineStore {
         jsonEncode(assessment),
         jsonEncode(assessment['evidence'] ?? const <dynamic>[]),
         now,
+        ..._scopeValues(),
       ],
     );
     final key = idempotencyKey ?? const Uuid().v7();
@@ -399,17 +605,19 @@ class OfflineStore {
     required String itemCode,
     Map<String, dynamic>? assessment,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     if (assessment != null) {
       await db.customStatement(
         'UPDATE dynamic_assessments SET state = ?, data_json = ?, updated_at = ? '
-        'WHERE job_id = ? AND item_code = ?',
+        'WHERE job_id = ? AND item_code = ?$_scopeAnd',
         [
           'RECEIVED',
           jsonEncode(assessment),
           DateTime.now().millisecondsSinceEpoch,
           jobId,
           itemCode,
+          ..._scopeArgs(),
         ],
       );
       await _updateCachedChecklistItem(
@@ -421,8 +629,14 @@ class OfflineStore {
     } else {
       await db.customStatement(
         'UPDATE dynamic_assessments SET state = ?, updated_at = ? '
-        'WHERE job_id = ? AND item_code = ?',
-        ['RECEIVED', DateTime.now().millisecondsSinceEpoch, jobId, itemCode],
+        'WHERE job_id = ? AND item_code = ?$_scopeAnd',
+        [
+          'RECEIVED',
+          DateTime.now().millisecondsSinceEpoch,
+          jobId,
+          itemCode,
+          ..._scopeArgs(),
+        ],
       );
       await _updateCachedChecklistItem(
         jobId,
@@ -438,11 +652,18 @@ class OfflineStore {
     required String jobId,
     required String itemCode,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
       'UPDATE dynamic_assessments SET state = ?, updated_at = ? '
-      'WHERE job_id = ? AND item_code = ?',
-      ['CONFLICT', DateTime.now().millisecondsSinceEpoch, jobId, itemCode],
+      'WHERE job_id = ? AND item_code = ?$_scopeAnd',
+      [
+        'CONFLICT',
+        DateTime.now().millisecondsSinceEpoch,
+        jobId,
+        itemCode,
+        ..._scopeArgs(),
+      ],
     );
     await _updateCachedChecklistItem(
       jobId,
@@ -456,13 +677,15 @@ class OfflineStore {
     required String jobId,
     required Conflict conflict,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.customStatement(
       'INSERT OR REPLACE INTO sync_conflicts '
       '(id, job_id, item_code, client_revision, server_revision, '
-      'server_payload_json, client_payload_json, state, created_at, updated_at) '
-      "VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?)",
+      'server_payload_json, client_payload_json, state, created_at, updated_at'
+      '$_scopeColumns) '
+      "VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?$_scopePlaceholders)",
       [
         'conflict-$jobId-${conflict.itemCode}-${conflict.clientRevision}',
         jobId,
@@ -473,20 +696,26 @@ class OfflineStore {
         conflict.clientPayloadJson,
         now,
         now,
+        ..._scopeValues(),
       ],
     );
   }
 
   Future<List<SyncConflictRecord>> openConflicts({String? jobId}) async {
     await _ensure();
+    final filter = _where(<String>[
+      "state = 'OPEN'",
+      if (jobId != null) 'job_id = ?',
+    ]);
     final rows = await db
         .customSelect(
           'SELECT id, job_id, item_code, client_revision, server_revision, '
           'server_payload_json, client_payload_json, state, created_at '
           'FROM sync_conflicts '
-          "WHERE state = 'OPEN' ${jobId == null ? '' : 'AND job_id = ? '}"
-          'ORDER BY created_at ASC',
-          variables: jobId == null ? const [] : [Variable.withString(jobId)],
+          '${filter}ORDER BY created_at ASC',
+          variables: _whereVariables(
+            jobId == null ? const <Variable>[] : [Variable.withString(jobId)],
+          ),
         )
         .get();
     return rows
@@ -509,10 +738,12 @@ class OfflineStore {
   }
 
   Future<void> resolveConflict(String id) async {
+    _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
-      'UPDATE sync_conflicts SET state = ?, updated_at = ? WHERE id = ?',
-      ['RESOLVED', DateTime.now().millisecondsSinceEpoch, id],
+      'UPDATE sync_conflicts SET state = ?, updated_at = ? WHERE id = ?'
+      '$_scopeAnd',
+      ['RESOLVED', DateTime.now().millisecondsSinceEpoch, id, ..._scopeArgs()],
     );
   }
 
@@ -614,10 +845,11 @@ class OfflineStore {
     final rows = await db
         .customSelect(
           'SELECT data_json FROM dynamic_assessments '
-          'WHERE job_id = ? AND item_code = ?',
+          'WHERE job_id = ? AND item_code = ?$_scopeAnd',
           variables: [
             Variable.withString(jobId),
             Variable.withString(itemCode),
+            ..._scopeVariables(),
           ],
         )
         .get();
@@ -671,7 +903,8 @@ class OfflineStore {
           "SUM(CASE WHEN state IN ('PENDING', 'SYNCING') THEN 1 ELSE 0 END) AS pending, "
           "SUM(CASE WHEN state = 'FAILED' THEN 1 ELSE 0 END) AS failed, "
           "SUM(CASE WHEN state = 'CONFLICT' THEN 1 ELSE 0 END) AS conflicts "
-          'FROM sync_operations',
+          'FROM sync_operations ${_where(const <String>[])}',
+          variables: _whereVariables(const <Variable>[]),
         )
         .get();
     final data = operations.first.data;
@@ -684,13 +917,15 @@ class OfflineStore {
 
   Future<List<SyncOperation>> pendingOperations({String? jobId}) async {
     await _ensure();
+    final filter = _where(<String>[if (jobId != null) 'job_id = ?']);
     final rows = await db
         .customSelect(
           'SELECT id, job_id, operation_type, payload, state, attempts, last_error, created_at '
           'FROM sync_operations '
-          '${jobId == null ? '' : 'WHERE job_id = ? '}'
-          'ORDER BY created_at ASC',
-          variables: jobId == null ? const [] : [Variable.withString(jobId)],
+          '${filter}ORDER BY created_at ASC',
+          variables: _whereVariables(
+            jobId == null ? const <Variable>[] : [Variable.withString(jobId)],
+          ),
         )
         .get();
     return rows
@@ -715,10 +950,13 @@ class OfflineStore {
 
   Future<int> pendingCount() async {
     await _ensure();
+    final filter = _where(<String>[
+      "state IN ('PENDING', 'FAILED', 'SYNCING', 'CONFLICT')",
+    ]);
     final rows = await db
         .customSelect(
-          'SELECT COUNT(*) AS total FROM sync_operations '
-          "WHERE state IN ('PENDING', 'FAILED', 'SYNCING', 'CONFLICT')",
+          'SELECT COUNT(*) AS total FROM sync_operations $filter',
+          variables: _whereVariables(const <Variable>[]),
         )
         .get();
     return rows.first.data['total'] as int;
@@ -730,17 +968,30 @@ class OfflineStore {
     String? error,
     int? attempts,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
       'UPDATE sync_operations SET state = ?, last_error = ?, '
-      'attempts = COALESCE(?, attempts), updated_at = ? WHERE id = ?',
-      [state, error, attempts, DateTime.now().millisecondsSinceEpoch, id],
+      'attempts = COALESCE(?, attempts), updated_at = ? WHERE id = ?'
+      '$_scopeAnd',
+      [
+        state,
+        error,
+        attempts,
+        DateTime.now().millisecondsSinceEpoch,
+        id,
+        ..._scopeArgs(),
+      ],
     );
   }
 
   Future<void> removeOperation(String id) async {
+    _requireScopeForWrite();
     await _ensure();
-    await db.customStatement('DELETE FROM sync_operations WHERE id = ?', [id]);
+    await db.customStatement(
+      'DELETE FROM sync_operations WHERE id = ?$_scopeAnd',
+      [id, ..._scopeArgs()],
+    );
   }
 
   Future<void> _queue({
@@ -749,13 +1000,15 @@ class OfflineStore {
     required String type,
     required Map<String, dynamic> payload,
   }) async {
+    _requireScopeForWrite();
     await _ensure();
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.customStatement(
       'INSERT OR REPLACE INTO sync_operations '
-      '(id, job_id, operation_type, payload, state, attempts, last_error, created_at, updated_at) '
-      "VALUES (?, ?, ?, ?, 'PENDING', 0, NULL, ?, ?)",
-      [id, jobId, type, jsonEncode(payload), now, now],
+      '(id, job_id, operation_type, payload, state, attempts, last_error, created_at, updated_at'
+      '$_scopeColumns) '
+      "VALUES (?, ?, ?, ?, 'PENDING', 0, NULL, ?, ?$_scopePlaceholders)",
+      [id, jobId, type, jsonEncode(payload), now, now, ..._scopeValues()],
     );
   }
 
@@ -784,11 +1037,13 @@ class OfflineStore {
   }
 
   Future<void> _put(String key, String value) async {
+    _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
-      'INSERT OR REPLACE INTO local_store (key, value, updated_at) '
-      'VALUES (?, ?, ?)',
-      [key, value, DateTime.now().millisecondsSinceEpoch],
+      'INSERT OR REPLACE INTO local_store (key, value, updated_at'
+      '$_scopeColumns) '
+      'VALUES (?, ?, ?$_scopePlaceholders)',
+      [key, value, DateTime.now().millisecondsSinceEpoch, ..._scopeValues()],
     );
   }
 
@@ -796,8 +1051,8 @@ class OfflineStore {
     await _ensure();
     final rows = await db
         .customSelect(
-          'SELECT value FROM local_store WHERE key = ?',
-          variables: [Variable.withString(key)],
+          'SELECT value FROM local_store WHERE key = ?$_scopeAnd',
+          variables: [Variable.withString(key), ..._scopeVariables()],
         )
         .get();
     return rows.isEmpty ? null : rows.first.data['value'] as String;

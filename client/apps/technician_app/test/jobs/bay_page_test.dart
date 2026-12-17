@@ -151,7 +151,10 @@ Future<void> _pumpBay(
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
 
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   addTearDown(store.close);
 
   final defaultStatuses = <ReferenceRecord>[

@@ -59,6 +59,11 @@ ProviderScope technicianAppScope({
       referenceStoreProvider.overrideWithValue(
         SharedPreferencesReferenceStore(),
       ),
+      // M1-11: sign-out wipes technician offline account data; the unsynced
+      // queue is retained for management-controlled recovery.
+      signOutCleanupProvider.overrideWith(
+        (ref) => ref.watch(technicianSignOutCleanupProvider),
+      ),
     ],
     child: child,
   );

@@ -223,7 +223,10 @@ Future<void> _shot(
   tester.view.devicePixelRatio = 2;
   addTearDown(tester.view.reset);
 
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   addTearDown(store.close);
   final gate = Completer<Checklist>();
   final checklist = _makeChecklist(

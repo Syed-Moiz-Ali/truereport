@@ -7,7 +7,8 @@ import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
-import 'package:technician_app/src/offline/offline_store.dart';
+import 'package:technician_app/src/offline/offline_scope_providers.dart'
+    show offlineStoreProvider;
 import 'package:technician_app/src/offline/sync_service.dart';
 import 'package:technician_app/src/technician_api.dart';
 
@@ -16,6 +17,10 @@ import 'package:technician_app/src/technician_api.dart';
 // re-exported here so existing importers are unchanged (L2-03; this file
 // stays under the 400-line hygiene cap).
 export 'technician_bundled_locale.dart';
+
+// offlineStoreProvider + technicianSignOutCleanupProvider (M1-11) live in
+// offline/offline_scope_providers.dart and are re-exported here.
+export 'offline/offline_scope_providers.dart';
 
 final technicianApiProvider = Provider<TechnicianApi>((ref) {
   return HttpTechnicianApi(
@@ -26,12 +31,6 @@ final technicianApiProvider = Provider<TechnicianApi>((ref) {
 
 /// The client slice for bundled language persistence keys.
 const String technicianUiMessageClient = UiMessageClients.technician;
-
-final offlineStoreProvider = Provider<OfflineStore>((ref) {
-  final store = DriftOfflineStore();
-  ref.onDispose(store.close);
-  return store;
-});
 
 final connectivityProvider = StreamProvider<bool>((ref) {
   return Connectivity().onConnectivityChanged.map(

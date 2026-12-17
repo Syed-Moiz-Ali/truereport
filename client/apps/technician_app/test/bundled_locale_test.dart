@@ -56,7 +56,7 @@ class _SignedInTechnician extends AuthController {
         workshopName: 'Al Quoz Auto Care',
         role: Role.technician,
       ),
-    ]
+    ],
   );
 }
 
@@ -104,7 +104,7 @@ final JobSummary _bayJob = fixtures.jobSummary(
   id: 'job-1001',
   reference: 'JOB-10485',
   status: 'ASSIGNED',
-  scheduledAt: '2026-12-01T15:30:00+04:00'
+  scheduledAt: '2026-12-01T15:30:00+04:00',
 );
 
 // The IN_PROGRESS focus job: renders as the live hero so _bayJob lands in
@@ -113,7 +113,7 @@ final JobSummary _liveJob = fixtures.jobSummary(
   id: 'job-live',
   reference: 'JOB-10480',
   status: 'IN_PROGRESS',
-  scheduledAt: '2026-12-01T09:00:00+04:00'
+  scheduledAt: '2026-12-01T09:00:00+04:00',
 );
 
 Future<void> _pumpApp(
@@ -128,7 +128,10 @@ Future<void> _pumpApp(
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   addTearDown(store.close);
 
   await tester.pumpWidget(
@@ -156,7 +159,7 @@ Future<void> _pumpApp(
             page: 0,
             size: query.size,
             total: 1,
-            totalPages: 1
+            totalPages: 1,
           );
         }),
         statusesProvider('job').overrideWith((ref) async => _statuses),
@@ -168,7 +171,7 @@ Future<void> _pumpApp(
         technicianUnreadNotificationsCountProvider.overrideWithValue(0),
       ],
       child: const TechnicianApp(),
-    )
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -193,7 +196,7 @@ ProviderContainer _container({
           return (String code) async => technicianApi.setMeLanguage(code);
         }),
       ],
-    ]
+    ],
   );
 }
 
@@ -203,11 +206,14 @@ Future<void> _pumpJobBoard(WidgetTester tester, String localeCode) async {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   addTearDown(store.close);
   final checklist = fixtures.checklist(
     job: fixtures.jobSummary(status: 'IN_PROGRESS'),
-    completed: 12
+    completed: 12,
   );
   final router = GoRouter(
     initialLocation: '/jobs/job-1',
@@ -217,7 +223,7 @@ Future<void> _pumpJobBoard(WidgetTester tester, String localeCode) async {
         builder: (_, state) =>
             TechnicianJobBoardPage(jobId: state.pathParameters['id']!),
       ),
-    ]
+    ],
   );
 
   await tester.pumpWidget(
@@ -269,7 +275,7 @@ Future<void> _pumpJobBoard(WidgetTester tester, String localeCode) async {
           ),
         ),
       ),
-    )
+    ),
   );
   await tester.pumpAndSettle();
 }
@@ -278,18 +284,14 @@ void main() {
   testWidgets('boot en renders sign-in with zero manifest/bundle fetches', (
     tester,
   ) async {
-    await _pumpApp(
-      tester,
-      localeCode: 'en',
-      signedIn: false
-    );
+    await _pumpApp(tester, localeCode: 'en', signedIn: false);
     expect(find.byKey(const Key('signin_email_field')), findsOneWidget);
     expect(
       find.text(
         lookupTechnicianLocalizations(const Locale('en'))
             .technicianSignInHeadline,
       ),
-      findsWidgets
+      findsWidgets,
     );
     expect(tester.takeException(), isNull);
   });
@@ -297,11 +299,7 @@ void main() {
   testWidgets('boot ar is RTL with Arabic sign-in copy, zero fetches', (
     tester,
   ) async {
-    await _pumpApp(
-      tester,
-      localeCode: 'ar',
-      signedIn: false
-    );
+    await _pumpApp(tester, localeCode: 'ar', signedIn: false);
     expect(find.byKey(const Key('signin_email_field')), findsOneWidget);
     final element = tester.element(find.byKey(const Key('signin_email_field')));
     expect(Directionality.of(element), TextDirection.rtl);
@@ -310,7 +308,7 @@ void main() {
         lookupTechnicianLocalizations(const Locale('ar'))
             .technicianSignInHeadline,
       ),
-      findsWidgets
+      findsWidgets,
     );
   });
 
@@ -322,7 +320,7 @@ void main() {
       localeCode: 'en',
       signedIn: true,
       online: false,
-      jobPageThrows: true
+      jobPageThrows: true,
     );
     // Shell tabs render from the bundled catalog even though the jobs
     // request failed and no bundle was ever fetched.
@@ -330,13 +328,13 @@ void main() {
       find.text(
         lookupTechnicianLocalizations(const Locale('en')).technicianBayTitle,
       ),
-      findsWidgets
+      findsWidgets,
     );
     expect(
       find.text(
         lookupTechnicianLocalizations(const Locale('en')).technicianSyncOffline,
       ),
-      findsWidgets
+      findsWidgets,
     );
     expect(find.byKey(const Key('shell-tab-bay')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -350,7 +348,7 @@ void main() {
         find.text(
           lookupTechnicianLocalizations(Locale(code)).technicianSignInHeadline,
         ),
-        findsWidgets
+        findsWidgets,
       );
       expect(tester.takeException(), isNull);
     });
@@ -362,7 +360,7 @@ void main() {
         find.text(
           lookupTechnicianLocalizations(Locale(code)).technicianBayTitle,
         ),
-        findsWidgets
+        findsWidgets,
       );
       if (code == 'ar') {
         final element = tester.element(find.byKey(const Key('shell-tab-bay')));
@@ -377,7 +375,7 @@ void main() {
         find.text(
           lookupTechnicianLocalizations(Locale(code)).technicianJobSections,
         ),
-        findsWidgets
+        findsWidgets,
       );
       expect(tester.takeException(), isNull);
     });
@@ -393,7 +391,10 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
     addTearDown(store.close);
     final pinnedNow = DateTime.utc(2026, 12, 1, 10, 0); // 14:00 Dubai
 
@@ -444,7 +445,7 @@ void main() {
             ),
           ),
         ),
-      )
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -471,7 +472,7 @@ void main() {
     expect(_bayJob.status, 'ASSIGNED');
     expect(
       _statuses.singleWhere((r) => r.code == 'ASSIGNED').labelKey,
-      'statusAssigned'
+      'statusAssigned',
     );
     expect(tester.takeException(), isNull);
   });
@@ -490,7 +491,7 @@ void main() {
           'min': '5',
           'max': '10',
         }),
-        english.technicianScoreHint('5', '10')
+        english.technicianScoreHint('5', '10'),
       );
       // technicianDetectedCount ar was ICU-invalid and omitted (waived):
       // English plural, never ''.
@@ -498,15 +499,15 @@ void main() {
         strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
           'count': 3,
         }),
-        english.technicianDetectedCount(3)
+        english.technicianDetectedCount(3),
       );
       expect(
         strings(TechnicianKeys.technicianDetectedCount, <String, Object?>{
           'count': 3,
         }),
-        isNotEmpty
+        isNotEmpty,
       );
-    }
+    },
   );
 
   test('notification.JOB_ASSIGNED resolves via raw flat path (en/ar)', () {
@@ -517,7 +518,7 @@ void main() {
     final enStrings = en.read(uiStringsProvider);
     expect(
       inboxTypeLabel(enStrings, 'JOB_ASSIGNED'),
-      lookupTechnicianLocalizations(const Locale('en')).notificationJOBASSIGNED
+      lookupTechnicianLocalizations(const Locale('en')).notificationJOBASSIGNED,
     );
     expect(enStrings.raw('notification.JOB_ASSIGNED'), 'Inspection assigned');
 
@@ -526,7 +527,7 @@ void main() {
     final arStrings = ar.read(uiStringsProvider);
     expect(
       inboxTypeLabel(arStrings, 'JOB_ASSIGNED'),
-      lookupTechnicianLocalizations(const Locale('ar')).notificationJOBASSIGNED
+      lookupTechnicianLocalizations(const Locale('ar')).notificationJOBASSIGNED,
     );
     expect(inboxTypeLabel(arStrings, 'JOB_ASSIGNED'), isNotEmpty);
   });
@@ -539,14 +540,14 @@ void main() {
       final container = _container(api: api);
       addTearDown(container.dispose);
       final controller = container.read(
-        technicianBundledLocaleProvider.notifier
+        technicianBundledLocaleProvider.notifier,
       );
       await controller.setLanguage('es');
       expect(api.setMeLanguageCalls, <String>['es']);
       expect(container.read(technicianBundledLocaleProvider), 'es');
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getString('bundled_ui_language_technician'), 'es');
-    }
+    },
   );
 
   test('de is excluded: constant is en/ar/es/fr, de seeds to en', () {
@@ -557,7 +558,7 @@ void main() {
     expect(bundledSupportedLanguageCodes, <String>['en', 'ar', 'es', 'fr']);
     expect(
       bundledSupportedLocales.map((locale) => locale.languageCode).toList(),
-      bundledSupportedLanguageCodes
+      bundledSupportedLanguageCodes,
     );
     expect(bundledSupportedLanguageCodes, isNot(contains('de')));
     final container = _container(locale: 'de');

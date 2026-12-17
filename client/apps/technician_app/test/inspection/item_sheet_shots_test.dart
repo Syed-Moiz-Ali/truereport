@@ -266,7 +266,10 @@ Future<void> _pumpShot(
     tester.view.resetDevicePixelRatio();
   });
 
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   final targetCode =
       checklist?.items
           .where((i) => i.labelEn == 'Brake lines and hoses')

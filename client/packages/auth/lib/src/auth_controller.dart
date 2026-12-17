@@ -47,6 +47,16 @@ final authControllerProvider = AsyncNotifierProvider<AuthController, Session?>(
   AuthController.new,
 );
 
+/// App-provided cleanup run when a sign-out clears the session (M1-11).
+///
+/// The technician app overrides this to wipe its Drift account data while
+/// keeping the unsynced queue (management-controlled recovery, founder
+/// decision 2026-12-16). Defaults to a no-op, so the other apps are
+/// unchanged; a failure never blocks the sign-out.
+final signOutCleanupProvider = Provider<Future<void> Function()>(
+  (ref) => () async {},
+);
+
 class AuthController extends AsyncNotifier<Session?> {
   /// Resolved on demand instead of stored in `build()`.
   ///
@@ -92,6 +102,7 @@ class AuthController extends AsyncNotifier<Session?> {
       if (_expireRequested) {
         _expireRequested = false;
         unawaited(repository.signOut());
+        unawaited(_runSignOutCleanup());
         return null;
       }
       return session;
@@ -178,6 +189,9 @@ class AuthController extends AsyncNotifier<Session?> {
     // Leave protected screens immediately. The router listens to this state and
     // must not wait for the logout round-trip (which can hang or be offline).
     state = const AsyncData(null);
+    // M1-11: wipe account-scoped local data before the revoke round-trip - it
+    // is local, must not wait on the network, and must survive a failed call.
+    await _runSignOutCleanup();
     // The repository keeps the token for the revoke call and always clears it
     // locally afterwards, so a failed round-trip can never leave a stale token
     // on the wire (that used to make the next request 401 with no way back).
@@ -191,6 +205,15 @@ class AuthController extends AsyncNotifier<Session?> {
       } on Object {
         // Storage unavailable: the in-memory state is still signed out.
       }
+    }
+  }
+
+  /// Runs the app's sign-out cleanup hook (M1-11); never throws.
+  Future<void> _runSignOutCleanup() async {
+    try {
+      await ref.read(signOutCleanupProvider)();
+    } on Object {
+      // Local cleanup must never block the sign-out.
     }
   }
 }

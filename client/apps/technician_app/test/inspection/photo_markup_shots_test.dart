@@ -365,7 +365,10 @@ void main() {
     final targetCode = checklist.items
         .firstWhere((i) => i.categoryCode == 'BRAKES')
         .itemCode;
-    final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
     final router = GoRouter(
       initialLocation: '/jobs/job-1',
       routes: [

@@ -235,7 +235,7 @@ Future<void> _pumpBoard(
 
   final db = OfflineDatabase(NativeDatabase.memory());
   addTearDown(db.close);
-  final store = OfflineStore(db);
+  final store = OfflineStore(db, strictScope: false);
 
   final checklist = itemSheetChecklist();
 

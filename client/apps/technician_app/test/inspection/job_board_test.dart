@@ -224,7 +224,10 @@ Widget _mount({
   VoidCallback? onChecklistLoad,
   Locale locale = const Locale('en'),
 }) {
-  final store = OfflineStore(OfflineDatabase(NativeDatabase.memory()));
+  final store = OfflineStore(
+    OfflineDatabase(NativeDatabase.memory()),
+    strictScope: false,
+  );
   final routes = pushedRoutes ?? <String>[];
 
   final router = GoRouter(
