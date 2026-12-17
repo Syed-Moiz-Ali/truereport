@@ -4,6 +4,7 @@ import com.truereport.identity.User;
 import com.truereport.identity.UserRepository;
 import com.truereport.identity.UserStatus;
 import com.truereport.tenancy.Organisation;
+import com.truereport.tenancy.OrganisationCreatedEvent;
 import com.truereport.tenancy.OrganisationMembership;
 import com.truereport.tenancy.OrganisationMembershipRepository;
 import com.truereport.tenancy.OrganisationRepository;
@@ -18,6 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -36,6 +38,7 @@ public class DevDataInitializer implements ApplicationRunner {
     private final OrganisationRepository organisations;
     private final OrganisationMembershipRepository orgMemberships;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher events;
 
     public DevDataInitializer(@Value("${truereport.dev.seed-enabled:false}") boolean enabled,
                               @Value("${truereport.dev.seed-password:}") String seedPassword,
@@ -44,7 +47,8 @@ public class DevDataInitializer implements ApplicationRunner {
                               WorkshopMembershipRepository memberships,
                               OrganisationRepository organisations,
                               OrganisationMembershipRepository orgMemberships,
-                              PasswordEncoder passwordEncoder) {
+                              PasswordEncoder passwordEncoder,
+                              ApplicationEventPublisher events) {
         this.enabled = enabled;
         this.seedPassword = seedPassword;
         this.workshops = workshops;
@@ -53,6 +57,7 @@ public class DevDataInitializer implements ApplicationRunner {
         this.organisations = organisations;
         this.orgMemberships = orgMemberships;
         this.passwordEncoder = passwordEncoder;
+        this.events = events;
     }
 
     @Override
@@ -108,6 +113,8 @@ public class DevDataInitializer implements ApplicationRunner {
                     // M1-04b: workshops.organisation_id is NOT NULL post-V164.
                     Organisation organisation = organisations.save(new Organisation(name,
                             OrganisationSlugs.unique(name, organisations::existsBySlug)));
+                    // M3-01: dev-seeded organisations also start the trial.
+                    events.publishEvent(new OrganisationCreatedEvent(organisation.getId()));
                     Workshop workshop = new Workshop(name);
                     workshop.setOrganisationId(organisation.getId());
                     return workshops.save(workshop);

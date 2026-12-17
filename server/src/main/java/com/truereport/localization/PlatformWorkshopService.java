@@ -6,6 +6,7 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import com.truereport.tenancy.Organisation;
+import com.truereport.tenancy.OrganisationCreatedEvent;
 import com.truereport.tenancy.OrganisationLanguageService;
 import com.truereport.tenancy.OrganisationRepository;
 import com.truereport.tenancy.OrganisationSlugs;
@@ -14,6 +15,7 @@ import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
 import com.truereport.localization.api.WorkshopDtos.WorkshopDto;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,17 +63,20 @@ public class PlatformWorkshopService {
     private final OrganisationRepository organisations;
     private final OrganisationLanguageService organisationLanguages;
     private final FieldAuditService audit;
+    private final ApplicationEventPublisher events;
 
     public PlatformWorkshopService(WorkshopRepository workshops,
                                    WorkshopMembershipRepository memberships,
                                    OrganisationRepository organisations,
                                    OrganisationLanguageService organisationLanguages,
-                                   FieldAuditService audit) {
+                                   FieldAuditService audit,
+                                   ApplicationEventPublisher events) {
         this.workshops = workshops;
         this.memberships = memberships;
         this.organisations = organisations;
         this.organisationLanguages = organisationLanguages;
         this.audit = audit;
+        this.events = events;
     }
 
     @Transactional
@@ -112,6 +117,8 @@ public class PlatformWorkshopService {
             organisation.setContactEmail(contactEmail);
         }
         organisations.save(organisation);
+        // M3-01: every organisation gets its trial subscription (same tx).
+        events.publishEvent(new OrganisationCreatedEvent(organisation.getId()));
         workshop.setOrganisationId(organisation.getId());
         workshops.save(workshop);
         Map<String, String> after = new LinkedHashMap<>();

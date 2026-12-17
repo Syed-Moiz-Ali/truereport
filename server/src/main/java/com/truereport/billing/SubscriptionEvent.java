@@ -1,0 +1,89 @@
+package com.truereport.billing;
+
+import com.truereport.shared.uuid.UuidV7;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+/**
+ * M3-01: append-only subscription transition trail (spec M3-billing §D/§H).
+ * No update or delete path exists; rows are written in the same transaction as
+ * the state change they describe (M3-05/M3-07 add the remaining event types).
+ */
+@Entity
+@Table(name = "subscription_events")
+public class SubscriptionEvent {
+
+    public static final String SUBSCRIPTION_STARTED = "SUBSCRIPTION_STARTED";
+
+    @Id
+    @Column(name = "id", columnDefinition = "BINARY(16)", nullable = false)
+    private UUID id;
+
+    @Column(name = "subscription_id", columnDefinition = "BINARY(16)", nullable = false)
+    private UUID subscriptionId;
+
+    @Column(name = "event_type", nullable = false, length = 40)
+    private String eventType;
+
+    @Column(name = "payload_json", columnDefinition = "TEXT")
+    private String payloadJson;
+
+    @Column(name = "occurred_at", nullable = false)
+    private LocalDateTime occurredAt;
+
+    protected SubscriptionEvent() {
+    }
+
+    public SubscriptionEvent(UUID subscriptionId, String eventType, String payloadJson,
+                             LocalDateTime occurredAt) {
+        this.subscriptionId = subscriptionId;
+        this.eventType = eventType;
+        this.payloadJson = payloadJson;
+        this.occurredAt = occurredAt;
+    }
+
+    /**
+     * Trial start event. The payload interpolates only internal constants
+     * (plan code from the catalogue, enum name), never user input.
+     */
+    public static SubscriptionEvent started(UUID subscriptionId, String planCode,
+                                            LocalDateTime occurredAt) {
+        return new SubscriptionEvent(subscriptionId, SUBSCRIPTION_STARTED,
+                "{\"planCode\":\"" + planCode + "\",\"status\":\""
+                        + SubscriptionStatus.TRIALING.name() + "\"}",
+                occurredAt);
+    }
+
+    @PrePersist
+    void ensureId() {
+        if (id == null) {
+            id = UuidV7.generate();
+        }
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public UUID getSubscriptionId() {
+        return subscriptionId;
+    }
+
+    public String getEventType() {
+        return eventType;
+    }
+
+    public String getPayloadJson() {
+        return payloadJson;
+    }
+
+    public LocalDateTime getOccurredAt() {
+        return occurredAt;
+    }
+}

@@ -171,8 +171,14 @@ class OrganisationCreateIntegrationTest {
     @AfterEach
     void cleanup() {
         try {
-            // FK order: memberships -> branches (workshops) -> organisations -> users.
+            // FK order: subscription events -> subscriptions -> memberships ->
+            // branches (workshops) -> organisations -> users.
             for (UUID orgId : createdOrgIds) {
+                jdbc.update("DELETE FROM subscription_events WHERE subscription_id IN "
+                        + "(SELECT id FROM subscriptions WHERE organisation_id = UNHEX(REPLACE(?, '-', '')))",
+                        orgId.toString());
+                jdbc.update("DELETE FROM subscriptions "
+                        + "WHERE organisation_id = UNHEX(REPLACE(?, '-', ''))", orgId.toString());
                 jdbc.update("DELETE FROM organisation_memberships "
                         + "WHERE organisation_id = UNHEX(REPLACE(?, '-', ''))", orgId.toString());
             }
@@ -226,6 +232,17 @@ class OrganisationCreateIntegrationTest {
         assertEquals(1, count("SELECT COUNT(*) FROM workshops WHERE "
                         + "id = UNHEX(REPLACE(?, '-', '')) AND organisation_id = UNHEX(REPLACE(?, '-', '')) "
                         + "AND timezone = 'Europe/Berlin'", branchId.toString(), orgId.toString()));
+
+        // M3-01: the org-create hook starts the Starter trial in the same transaction.
+        assertEquals(1, count("SELECT COUNT(*) FROM subscriptions WHERE "
+                        + "organisation_id = UNHEX(REPLACE(?, '-', '')) AND status = 'TRIALING' "
+                        + "AND plan_id = (SELECT id FROM plans WHERE code = 'STARTER') "
+                        + "AND trial_ends_at IS NOT NULL AND trial_ends_at = current_period_end",
+                orgId.toString()));
+        assertEquals(1, count("SELECT COUNT(*) FROM subscription_events se "
+                        + "JOIN subscriptions s ON s.id = se.subscription_id "
+                        + "WHERE s.organisation_id = UNHEX(REPLACE(?, '-', '')) "
+                        + "AND se.event_type = 'SUBSCRIPTION_STARTED'", orgId.toString()));
 
         User owner = users.findByEmailNormalized(ownerEmail).orElseThrow();
         createdUserIds.add(owner.getId());

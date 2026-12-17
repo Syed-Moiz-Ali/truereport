@@ -55,10 +55,12 @@ class DevSeedersCoverageTest {
     private final DefaultChecklistSeeder checklist = Mockito.mock(DefaultChecklistSeeder.class);
     private final WorkshopJobAdminService jobs = Mockito.mock(WorkshopJobAdminService.class);
     private final JdbcTemplate jdbc = Mockito.mock(JdbcTemplate.class);
+    private final org.springframework.context.ApplicationEventPublisher events =
+            Mockito.mock(org.springframework.context.ApplicationEventPublisher.class);
 
     private DevDataInitializer initializer(boolean enabled, String password) {
         return new DevDataInitializer(enabled, password, workshops, users, memberships,
-                organisations, orgMemberships, passwordEncoder);
+                organisations, orgMemberships, passwordEncoder, events);
     }
 
     private DemoDataSeeder demoSeeder(boolean enabled) {

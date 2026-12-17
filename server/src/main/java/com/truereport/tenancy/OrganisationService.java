@@ -17,6 +17,7 @@ import com.truereport.tenancy.api.OrganisationDtos.BranchDto;
 import com.truereport.tenancy.api.OrganisationDtos.OrganisationCreatedDto;
 import com.truereport.tenancy.api.OrganisationDtos.OrganisationDto;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -64,6 +65,7 @@ public class OrganisationService {
     private final FieldAuditService audit;
     private final IdempotencyService idempotency;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher events;
 
     public OrganisationService(OrganisationRepository organisations,
                                OrganisationMembershipRepository orgMemberships,
@@ -73,7 +75,8 @@ public class OrganisationService {
                                PasswordEncoder passwordEncoder,
                                FieldAuditService audit,
                                IdempotencyService idempotency,
-                               ObjectMapper objectMapper) {
+                               ObjectMapper objectMapper,
+                               ApplicationEventPublisher events) {
         this.organisations = organisations;
         this.orgMemberships = orgMemberships;
         this.workshops = workshops;
@@ -83,6 +86,7 @@ public class OrganisationService {
         this.audit = audit;
         this.idempotency = idempotency;
         this.objectMapper = objectMapper;
+        this.events = events;
     }
 
     @Transactional
@@ -156,6 +160,8 @@ public class OrganisationService {
             throw validation(List.of(new FieldIssue("organisation.slug", "SLUG_TAKEN",
                     "error.slug.taken", null, null)));
         }
+        // M3-01: billing starts the trial subscription in this same transaction.
+        events.publishEvent(new OrganisationCreatedEvent(organisation.getId()));
 
         Workshop branch = new Workshop(branchName);
         branch.setOrganisationId(organisation.getId());
