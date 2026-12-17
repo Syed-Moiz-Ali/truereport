@@ -11,11 +11,20 @@ class SyncReport {
     required this.synced,
     required this.failed,
     required this.conflicts,
+    this.rejected = 0,
+    this.held = 0,
   });
 
   final int synced;
   final int failed;
   final int conflicts;
+
+  /// JC-05: operations the server permanently rejected (retained for retry).
+  final int rejected;
+
+  /// JC-05: operations held because their locally created job has not
+  /// reached the server yet.
+  final int held;
 }
 
 class SyncService {
@@ -25,76 +34,152 @@ class SyncService {
   final OfflineStore _store;
 
   Future<SyncReport> syncAll() async {
-    final operations = await _store.pendingOperations();
-    // FIX.3/D-C2 drain order: assessments always drain before evidence for
-    // the same item, so evidence attaches to an already-saved assessment.
-    // If an assessment fails or conflicts in this run, its evidence stays
-    // queued untouched (never uploaded against a missing assessment, so no
-    // orphan server rows); it drains on a later run once resolved.
-    final ordered = List<SyncOperation>.of(operations)
+    var synced = 0;
+    var failed = 0;
+    var conflicts = 0;
+    var rejected = 0;
+    var held = 0;
+
+    // Phase 1 (JC-05): local job creates first. A successful create remaps
+    // its dependents from the local id to the server id, so phase 2 reads
+    // the queue again below.
+    for (final operation in await _store.pendingOperations()) {
+      if (operation.type != 'job_create') continue;
+      final outcome = await _drain(operation, <String>{});
+      synced += outcome.synced;
+      failed += outcome.failed;
+      conflicts += outcome.conflicts;
+      rejected += outcome.rejected;
+    }
+
+    // Phase 2: everything else. FIX.3/D-C2 drain order: assessments always
+    // drain before evidence for the same item, so evidence attaches to an
+    // already-saved assessment. If an assessment fails or conflicts in this
+    // run, its evidence stays queued untouched (never uploaded against a
+    // missing assessment, so no orphan server rows); it drains on a later run
+    // once resolved. JC-05: ops of a job whose create has not succeeded are
+    // held - never sent, state untouched, creation order preserved.
+    final unsyncedJobs = await _store.unsyncedLocalJobIds();
+    final blockedItems = <String>{};
+    final operations = List<SyncOperation>.of(await _store.pendingOperations())
       ..sort((a, b) {
         final byRank = _drainRank(a.type).compareTo(_drainRank(b.type));
         if (byRank != 0) return byRank;
         return a.createdAt.compareTo(b.createdAt);
       });
-    final blockedItems = <String>{};
-    var synced = 0;
-    var failed = 0;
-    var conflicts = 0;
-    for (final operation in ordered) {
-      if (operation.state == 'CONFLICT') {
-        conflicts += 1;
+    for (final operation in operations) {
+      if (operation.type == 'job_create') continue;
+      if (unsyncedJobs.contains(operation.jobId)) {
+        held += 1;
         continue;
       }
-      if (operation.type == 'evidence_clean' &&
-          blockedItems.contains(_itemKey(operation))) {
-        failed += 1;
-        continue;
+      final outcome = await _drain(operation, blockedItems);
+      synced += outcome.synced;
+      failed += outcome.failed;
+      conflicts += outcome.conflicts;
+      rejected += outcome.rejected;
+    }
+    return SyncReport(
+      synced: synced,
+      failed: failed,
+      conflicts: conflicts,
+      rejected: rejected,
+      held: held,
+    );
+  }
+
+  /// Re-queues rejected job creates in the active scope (suspended
+  /// organisation reactivated, branch toggle re-enabled, template fixed) and
+  /// returns how many. The technician retry UI is JC-06; call [syncAll]
+  /// afterwards to replay them.
+  Future<int> retryRejected() => _store.retryRejectedJobCreates();
+
+  Future<({int synced, int failed, int conflicts, int rejected})> _drain(
+    SyncOperation operation,
+    Set<String> blockedItems,
+  ) async {
+    if (operation.state == 'CONFLICT') {
+      return (synced: 0, failed: 0, conflicts: 1, rejected: 0);
+    }
+    if (operation.state == 'REJECTED') {
+      return (synced: 0, failed: 0, conflicts: 0, rejected: 1);
+    }
+    if (operation.type == 'evidence_clean' &&
+        blockedItems.contains(_itemKey(operation))) {
+      return (synced: 0, failed: 1, conflicts: 0, rejected: 0);
+    }
+    await _store.setOperationState(operation.id, 'SYNCING');
+    try {
+      await _process(operation);
+      return (synced: 1, failed: 0, conflicts: 0, rejected: 0);
+    } on AppFailure catch (error) {
+      if (operation.type == 'job_create') {
+        // Permanent rejection (validation, disabled toggle, suspended org,
+        // ...): rejected-but-retained, never deleted, retried only through
+        // [retryRejected]. Anything else goes back to LOCAL for the next run.
+        if (_isCreateRejection(error)) {
+          await _store.markLocalJobRejected(
+            localId: _localIdOf(operation),
+            reason: error.code,
+          );
+          return (synced: 0, failed: 0, conflicts: 0, rejected: 1);
+        }
+        await _store.markLocalJobPending(_localIdOf(operation));
       }
-      await _store.setOperationState(operation.id, 'SYNCING');
-      try {
-        await _process(operation);
-        synced += 1;
-      } on AppFailure catch (error) {
-        final isConflict =
-            error.statusCode == 409 ||
-            error.code.contains('CONFLICT') ||
-            error.code.contains('VERSION');
-        if (operation.type == 'assessment_clean') {
-          blockedItems.add(_itemKey(operation));
-        }
-        if (isConflict) {
-          conflicts += 1;
-          await _store.setOperationState(
-            operation.id,
-            'CONFLICT',
-            error: error.code,
-            attempts: operation.attempts + 1,
-          );
-        } else {
-          failed += 1;
-          await _store.setOperationState(
-            operation.id,
-            'FAILED',
-            error: error.code,
-            attempts: operation.attempts + 1,
-          );
-        }
-      } on Object {
-        failed += 1;
-        if (operation.type == 'assessment_clean') {
-          blockedItems.add(_itemKey(operation));
-        }
+      final isConflict =
+          error.statusCode == 409 ||
+          error.code.contains('CONFLICT') ||
+          error.code.contains('VERSION');
+      if (operation.type == 'assessment_clean') {
+        blockedItems.add(_itemKey(operation));
+      }
+      if (isConflict) {
         await _store.setOperationState(
           operation.id,
-          'FAILED',
-          error: 'NETWORK',
+          'CONFLICT',
+          error: error.code,
           attempts: operation.attempts + 1,
         );
+        return (synced: 0, failed: 0, conflicts: 1, rejected: 0);
       }
+      await _store.setOperationState(
+        operation.id,
+        'FAILED',
+        error: error.code,
+        attempts: operation.attempts + 1,
+      );
+      return (synced: 0, failed: 1, conflicts: 0, rejected: 0);
+    } on Object {
+      if (operation.type == 'assessment_clean') {
+        blockedItems.add(_itemKey(operation));
+      }
+      if (operation.type == 'job_create') {
+        await _store.markLocalJobPending(_localIdOf(operation));
+      }
+      await _store.setOperationState(
+        operation.id,
+        'FAILED',
+        error: 'NETWORK',
+        attempts: operation.attempts + 1,
+      );
+      return (synced: 0, failed: 1, conflicts: 0, rejected: 0);
     }
-    return SyncReport(synced: synced, failed: failed, conflicts: conflicts);
   }
+
+  /// A 4xx the user must fix before retrying: validation, disabled toggle,
+  /// suspended organisation, cross-branch template... Auth (401) and
+  /// throttling (429) stay retryable.
+  static bool _isCreateRejection(AppFailure error) {
+    final status = error.statusCode;
+    return status != null &&
+        status >= 400 &&
+        status < 500 &&
+        status != 401 &&
+        status != 429;
+  }
+
+  static String _localIdOf(SyncOperation operation) =>
+      operation.payload['localId'] as String? ?? operation.jobId;
 
   static int _drainRank(String type) => switch (type) {
     'assessment_clean' => 0,
@@ -110,6 +195,8 @@ class SyncService {
 
   Future<void> _process(SyncOperation operation) async {
     switch (operation.type) {
+      case 'job_create':
+        await _syncJobCreate(operation);
       case 'assessment_clean':
         await _syncCleanAssessment(operation);
       case 'evidence_clean':
@@ -118,6 +205,21 @@ class SyncService {
         // A queued operation from a removed route can never be replayed.
         await _store.removeOperation(operation.id);
     }
+  }
+
+  /// Replays one locally created job. The idempotency key is the op id, so a
+  /// retry after a lost response returns the already-created job and its id
+  /// is adopted instead of creating a duplicate.
+  Future<void> _syncJobCreate(SyncOperation operation) async {
+    final localId = _localIdOf(operation);
+    final job = operation.payload['job'] as Map<String, dynamic>;
+    await _store.markLocalJobSyncing(localId);
+    final created = await _api.createJob(job, idempotencyKey: operation.id);
+    await _store.markLocalJobSynced(
+      localId: localId,
+      serverJobId: created.id,
+      serverReference: created.reference,
+    );
   }
 
   Future<void> _syncCleanAssessment(SyncOperation operation) async {

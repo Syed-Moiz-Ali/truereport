@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
+import 'package:technician_app/src/features/jobs/job_create_service.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_scope_providers.dart'
@@ -45,6 +46,14 @@ final pendingOperationsProvider =
 
 final syncServiceProvider = Provider<SyncService>((ref) {
   return SyncService(
+    ref.watch(technicianApiProvider),
+    ref.watch(offlineStoreProvider),
+  );
+});
+
+/// JC-05: the create seam used by the New Job screens (JC-06).
+final jobCreateServiceProvider = Provider<JobCreateService>((ref) {
+  return JobCreateService(
     ref.watch(technicianApiProvider),
     ref.watch(offlineStoreProvider),
   );

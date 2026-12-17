@@ -895,6 +895,252 @@ class OfflineStore {
     'evidence': const <dynamic>[],
   };
 
+  // ------------------------------------------------------- local job creates
+  //
+  // JC-05: a job created offline lives in `offline_jobs` until replay; its
+  // `job_create` op and every dependent op (assessments/evidence) reference
+  // the local id. On success the server id is mapped back into the local job
+  // and its dependents; on a permanent rejection nothing is deleted.
+
+  /// Saves [payload] (the POST /technician/jobs body) as a local job and
+  /// queues its `job_create` replay op. Returns the stored row.
+  Future<LocalJob> createLocalJob(
+    Map<String, dynamic> payload, {
+    String? localId,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    final id = localId ?? const Uuid().v7();
+    final now = DateTime.now();
+    await db.customStatement(
+      'INSERT INTO offline_jobs '
+      '(local_id, payload_json, state, created_at$_scopeColumns) '
+      'VALUES (?, ?, ?, ?$_scopePlaceholders)',
+      [
+        id,
+        jsonEncode(payload),
+        LocalJobState.local,
+        now.millisecondsSinceEpoch,
+        ..._scopeValues(),
+      ],
+    );
+    await _queue(
+      id: jobCreateOpId(id),
+      jobId: id,
+      type: 'job_create',
+      payload: {'localId': id, 'job': payload},
+    );
+    return LocalJob(
+      localId: id,
+      payload: payload,
+      state: LocalJobState.local,
+      createdAt: now,
+    );
+  }
+
+  static String jobCreateOpId(String localId) => 'job-create-$localId';
+
+  /// Every locally created job in the active scope, oldest first.
+  Future<List<LocalJob>> localJobs() async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT local_id, payload_json, state, server_job_id, '
+          'server_reference, reject_reason, created_at FROM offline_jobs '
+          '${_where(const <String>[])}ORDER BY created_at ASC',
+          variables: _whereVariables(const <Variable>[]),
+        )
+        .get();
+    return rows.map(_localJobOf).toList(growable: false);
+  }
+
+  Future<LocalJob?> localJob(String localId) async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT local_id, payload_json, state, server_job_id, '
+          'server_reference, reject_reason, created_at FROM offline_jobs '
+          '${_where(['local_id = ?'])}',
+          variables: _whereVariables([Variable.withString(localId)]),
+        )
+        .get();
+    return rows.isEmpty ? null : _localJobOf(rows.first);
+  }
+
+  /// Local ids whose create has not succeeded yet: their dependent ops are
+  /// held (never sent) until the create does.
+  Future<Set<String>> unsyncedLocalJobIds() async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT local_id FROM offline_jobs '
+          '${_where(['state != ?'])}',
+          variables: _whereVariables([
+            Variable.withString(LocalJobState.synced),
+          ]),
+        )
+        .get();
+    return rows.map((row) => row.data['local_id'] as String).toSet();
+  }
+
+  Future<void> markLocalJobSyncing(String localId) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await db.customStatement(
+      'UPDATE offline_jobs SET state = ? WHERE local_id = ?$_scopeAnd',
+      [LocalJobState.syncing, localId, ..._scopeArgs()],
+    );
+  }
+
+  /// A replay attempt failed for a retryable reason (network/5xx): the job
+  /// goes back to LOCAL so the next drain retries it.
+  Future<void> markLocalJobPending(String localId) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await db.customStatement(
+      'UPDATE offline_jobs SET state = ? '
+      'WHERE local_id = ? AND state = ?$_scopeAnd',
+      [LocalJobState.local, localId, LocalJobState.syncing, ..._scopeArgs()],
+    );
+  }
+
+  /// The server created (or idempotently replayed) the job: records the
+  /// server id/reference on the local job, rewrites every dependent local
+  /// reference to the server id and drops the completed create op.
+  ///
+  /// Idempotent: re-running after a crash between the steps is a no-op for
+  /// the already remapped rows.
+  Future<void> markLocalJobSynced({
+    required String localId,
+    required String serverJobId,
+    required String serverReference,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await db.customStatement(
+      'UPDATE offline_jobs SET state = ?, server_job_id = ?, '
+      'server_reference = ? WHERE local_id = ?$_scopeAnd',
+      [
+        LocalJobState.synced,
+        serverJobId,
+        serverReference,
+        localId,
+        ..._scopeArgs(),
+      ],
+    );
+    await _remapJobReferences(localId, serverJobId);
+    await removeOperation(jobCreateOpId(localId));
+  }
+
+  /// Rewrites `local_id` to the server id in every row a dependent replay
+  /// reads: the op row and its payload `jobId` (dispatch reads the payload),
+  /// evidence blobs, saved assessments and cached guide content.
+  ///
+  /// Not remapped on purpose: `local_store` cache keys embed the id in the
+  /// key string (the checklist is re-fetched from the server under the
+  /// server id after sync) and `sync_conflicts` cannot exist before the job
+  /// does server-side.
+  Future<void> _remapJobReferences(String localId, String serverJobId) async {
+    final ops = await db
+        .customSelect(
+          'SELECT id, operation_type, payload FROM sync_operations '
+          "WHERE job_id = ? AND operation_type != 'job_create'$_scopeAnd",
+          variables: [Variable.withString(localId), ..._scopeVariables()],
+        )
+        .get();
+    for (final row in ops) {
+      final payload =
+          jsonDecode(row.data['payload'] as String) as Map<String, dynamic>;
+      if (payload.containsKey('jobId')) {
+        payload['jobId'] = serverJobId;
+      }
+      final opId = row.data['id'] as String;
+      // Assessment op ids embed the job id; the completion path removes the
+      // op by that derived id, so it must follow the remap too.
+      final itemCode = payload['itemCode'] as String?;
+      final nextOpId =
+          row.data['operation_type'] == 'assessment_clean' && itemCode != null
+          ? 'assessment-clean-$serverJobId-$itemCode'
+          : opId;
+      await db.customStatement(
+        'UPDATE sync_operations SET id = ?, job_id = ?, payload = ? '
+        'WHERE id = ?$_scopeAnd',
+        [nextOpId, serverJobId, jsonEncode(payload), opId, ..._scopeArgs()],
+      );
+    }
+    for (final table in const <String>[
+      'evidence_blobs',
+      'dynamic_assessments',
+      'guide_blobs',
+    ]) {
+      await db.customStatement(
+        'UPDATE $table SET job_id = ? WHERE job_id = ?$_scopeAnd',
+        [serverJobId, localId, ..._scopeArgs()],
+      );
+    }
+  }
+
+  /// The server permanently rejected the create (validation, disabled
+  /// toggle, suspended organisation, ...): the op is REJECTED and both the
+  /// local job and its payload are retained for edit/retry.
+  Future<void> markLocalJobRejected({
+    required String localId,
+    required String reason,
+  }) async {
+    _requireScopeForWrite();
+    await _ensure();
+    await db.customStatement(
+      'UPDATE offline_jobs SET state = ?, reject_reason = ? '
+      'WHERE local_id = ?$_scopeAnd',
+      [LocalJobState.rejected, reason, localId, ..._scopeArgs()],
+    );
+    await setOperationState(jobCreateOpId(localId), 'REJECTED', error: reason);
+  }
+
+  /// Re-queues every rejected local job in the active scope (e.g. after the
+  /// organisation was reactivated or the branch toggle re-enabled). The op
+  /// keeps its original `created_at`, so the create still replays ahead of
+  /// the dependents it holds. Returns how many were re-queued.
+  Future<int> retryRejectedJobCreates() async {
+    _requireScopeForWrite();
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          'SELECT local_id FROM offline_jobs '
+          '${_where(['state = ?'])}',
+          variables: _whereVariables([
+            Variable.withString(LocalJobState.rejected),
+          ]),
+        )
+        .get();
+    for (final row in rows) {
+      final localId = row.data['local_id'] as String;
+      await db.customStatement(
+        'UPDATE offline_jobs SET state = ? WHERE local_id = ?$_scopeAnd',
+        [LocalJobState.local, localId, ..._scopeArgs()],
+      );
+      await db.customStatement(
+        "UPDATE sync_operations SET state = 'PENDING', last_error = NULL "
+        'WHERE id = ?$_scopeAnd',
+        [jobCreateOpId(localId), ..._scopeArgs()],
+      );
+    }
+    return rows.length;
+  }
+
+  LocalJob _localJobOf(QueryRow row) => LocalJob(
+    localId: row.data['local_id'] as String,
+    payload:
+        jsonDecode(row.data['payload_json'] as String) as Map<String, dynamic>,
+    state: row.data['state'] as String,
+    createdAt: DateTime.fromMillisecondsSinceEpoch(
+      row.data['created_at'] as int,
+    ),
+    serverJobId: row.data['server_job_id'] as String?,
+    serverReference: row.data['server_reference'] as String?,
+    rejectReason: row.data['reject_reason'] as String?,
+  );
+
   Future<SyncQueueStatus> syncQueueStatus() async {
     await _ensure();
     final operations = await db
@@ -902,7 +1148,8 @@ class OfflineStore {
           'SELECT '
           "SUM(CASE WHEN state IN ('PENDING', 'SYNCING') THEN 1 ELSE 0 END) AS pending, "
           "SUM(CASE WHEN state = 'FAILED' THEN 1 ELSE 0 END) AS failed, "
-          "SUM(CASE WHEN state = 'CONFLICT' THEN 1 ELSE 0 END) AS conflicts "
+          "SUM(CASE WHEN state = 'CONFLICT' THEN 1 ELSE 0 END) AS conflicts, "
+          "SUM(CASE WHEN state = 'REJECTED' THEN 1 ELSE 0 END) AS rejected "
           'FROM sync_operations ${_where(const <String>[])}',
           variables: _whereVariables(const <Variable>[]),
         )
@@ -912,6 +1159,7 @@ class OfflineStore {
       pending: (data['pending'] as int?) ?? 0,
       failed: (data['failed'] as int?) ?? 0,
       conflicts: (data['conflicts'] as int?) ?? 0,
+      rejected: (data['rejected'] as int?) ?? 0,
     );
   }
 
@@ -951,7 +1199,7 @@ class OfflineStore {
   Future<int> pendingCount() async {
     await _ensure();
     final filter = _where(<String>[
-      "state IN ('PENDING', 'FAILED', 'SYNCING', 'CONFLICT')",
+      "state IN ('PENDING', 'FAILED', 'SYNCING', 'CONFLICT', 'REJECTED')",
     ]);
     final rows = await db
         .customSelect(

@@ -38,6 +38,55 @@ class SyncOperation {
       );
 }
 
+/// `offline_jobs.state` values (JC-05).
+abstract final class LocalJobState {
+  /// Created on this device, not yet on the server.
+  static const String local = 'LOCAL';
+
+  /// A replay attempt is in flight (idempotent: safe to retry after a crash).
+  static const String syncing = 'SYNCING';
+
+  /// The server created (or replayed) the job; [LocalJob.serverJobId] is set.
+  static const String synced = 'SYNCED';
+
+  /// The server permanently rejected the create. The local job and its
+  /// evidence are RETAINED (never silently deleted) and can be retried.
+  static const String rejected = 'REJECTED';
+}
+
+/// A job created on this device and its server id mapping (JC-05).
+///
+/// [payload] is the `POST /technician/jobs` body exactly as the New Job form
+/// built it; it is kept for every state so a rejected create stays editable
+/// and retryable. Dependent operations (assessments/evidence) reference
+/// [localId] until the create succeeds, then they are remapped to
+/// [serverJobId].
+class LocalJob {
+  const LocalJob({
+    required this.localId,
+    required this.payload,
+    required this.state,
+    required this.createdAt,
+    this.serverJobId,
+    this.serverReference,
+    this.rejectReason,
+  });
+
+  final String localId;
+  final Map<String, dynamic> payload;
+  final String state;
+  final DateTime createdAt;
+  final String? serverJobId;
+  final String? serverReference;
+  final String? rejectReason;
+
+  bool get isSynced => state == LocalJobState.synced;
+  bool get isRejected => state == LocalJobState.rejected;
+
+  /// What the UI shows until the server mints `JOB-…`.
+  String get reference => serverReference ?? localId;
+}
+
 class LocalEvidence {
   const LocalEvidence({
     required this.id,
@@ -83,13 +132,18 @@ class SyncQueueStatus {
     required this.pending,
     required this.failed,
     required this.conflicts,
+    this.rejected = 0,
   });
 
   final int pending;
   final int failed;
   final int conflicts;
 
-  int get total => pending + failed + conflicts;
+  /// JC-05: retained operations the server permanently rejected; they wait
+  /// for an explicit retry (never drained automatically).
+  final int rejected;
+
+  int get total => pending + failed + conflicts + rejected;
 
   bool get isEmpty => total == 0;
 

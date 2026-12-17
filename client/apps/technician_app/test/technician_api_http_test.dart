@@ -123,6 +123,28 @@ void main() {
     expect((await api.technicianJob('j1')).reference, 'R1');
   });
 
+  test('create posts the job body with a stable idempotency key', () async {
+    fake.response = {'id': 'j1', 'reference': 'R1'};
+
+    final job = await api.createJob({
+      'templateVersionId': 'tplv-1',
+      'consentGranted': true,
+    }, idempotencyKey: 'job-create-local-1');
+
+    expect(job.id, 'j1');
+    expect(fake.last.method, 'POST');
+    expect(fake.last.path, '/api/v1/technician/jobs');
+    expect(fake.last.body, {
+      'templateVersionId': 'tplv-1',
+      'consentGranted': true,
+    });
+    expect(fake.last.headers?['Idempotency-Key'], 'job-create-local-1');
+
+    // No key supplied: one is generated so every create stays replay-safe.
+    await api.createJob({'templateVersionId': 'tplv-1'});
+    expect(fake.last.headers?['Idempotency-Key'], isNotEmpty);
+  });
+
   test('accept and decline post versioned bodies', () async {
     await api.acceptAssignment('j1', 3);
     expect(fake.last.path, contains('/accept'));

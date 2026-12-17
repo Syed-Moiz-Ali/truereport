@@ -13,6 +13,16 @@ abstract class TechnicianApi {
 
   Future<JobSummary> technicianJob(String id);
 
+  /// JC-05: creates a job for the signed-in technician. [request] is the
+  /// server `CreateJobRequest` body (no `assignedTechnicianId` - the server
+  /// forces the caller). [idempotencyKey] must be stable across retries of the
+  /// same job (the offline replay uses the `job_create` op id) so a retried
+  /// create returns the existing job instead of duplicating it.
+  Future<JobSummary> createJob(
+    Map<String, dynamic> request, {
+    String? idempotencyKey,
+  });
+
   Future<void> acceptAssignment(String jobId, int version);
 
   Future<void> declineAssignment(String jobId, int version, String reason);
@@ -165,6 +175,19 @@ class HttpTechnicianApi implements TechnicianApi {
   @override
   Future<JobSummary> technicianJob(String id) async {
     final data = await _api.getDynamic(_endpoints.technicianCleanJob(id));
+    return JobSummary.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<JobSummary> createJob(
+    Map<String, dynamic> request, {
+    String? idempotencyKey,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.technicianCleanJobs,
+      body: request,
+      headers: _idempotencyHeaders(idempotencyKey),
+    );
     return JobSummary.fromJson(data as Map<String, dynamic>);
   }
 
