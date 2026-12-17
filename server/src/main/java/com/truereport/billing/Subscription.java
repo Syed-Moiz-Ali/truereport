@@ -94,6 +94,18 @@ public class Subscription extends BaseEntity {
                 && SubscriptionLifecycle.expired(graceEndsAt, now);
     }
 
+    /** M3-05 §H: the paid period is over - the rollover scheduler advances it. */
+    public boolean isPeriodEnded(LocalDateTime now) {
+        return status == SubscriptionStatus.ACTIVE
+                && SubscriptionLifecycle.expired(currentPeriodEnd, now);
+    }
+
+    /** M3-05 §H: monthly rollover - the next period starts where the old one ended. */
+    public void rollPeriod(LocalDateTime newStart, LocalDateTime newEnd) {
+        this.currentPeriodStart = newStart;
+        this.currentPeriodEnd = newEnd;
+    }
+
     /** M3-04: trial over (or an invoice went unpaid) - grace starts (§G.5). */
     public void markPastDue(LocalDateTime graceEndsAt) {
         this.status = SubscriptionStatus.PAST_DUE;

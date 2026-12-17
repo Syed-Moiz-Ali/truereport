@@ -138,7 +138,32 @@ public class InvoiceService {
         String buyerTrn = optionalText(request.buyerTrn(), 15, "buyerTrn");
         String notes = optionalText(request.notes(), 500, "notes");
 
-        Organisation organisation = organisations.findById(request.organisationId())
+        Invoice invoice = createDraft(request.organisationId(), request.periodStart(),
+                request.periodEnd(), buyerTrn, notes, actor.userId());
+        audit.record(actor, "INVOICE_CREATED", "INVOICE", invoice.getId().toString(), null,
+                state(invoice), null, http, invoice.getOrganisationId(), null);
+        return detail(invoice);
+    }
+
+    /**
+     * M3-05 §H: scheduler-side DRAFT for the next subscription period. Same
+     * lines, VAT and snapshots as the API path, but no actor or permission
+     * check and a SYSTEM audit row; the rollover's period guard owns
+     * idempotency, so this method mints exactly what it is asked to.
+     */
+    @Transactional
+    public Invoice generateForPeriod(UUID organisationId, LocalDate periodStart,
+                                     LocalDate periodEnd) {
+        Invoice invoice = createDraft(organisationId, periodStart, periodEnd, null, null, null);
+        audit.recordActor(null, "SYSTEM", "INVOICE_CREATED", "INVOICE", invoice.getId(),
+                state(invoice), "period rollover", organisationId, null);
+        return invoice;
+    }
+
+    /** Shared draft core: plan line + overage from the period's counter row. */
+    private Invoice createDraft(UUID organisationId, LocalDate periodStart, LocalDate periodEnd,
+                                String buyerTrn, String notes, UUID createdBy) {
+        Organisation organisation = organisations.findById(organisationId)
                 .orElseThrow(ApiException::notFound);
         Subscription subscription = subscriptions.findByOrganisationId(organisation.getId())
                 .orElseThrow(ApiException::notFound);
@@ -147,7 +172,7 @@ public class InvoiceService {
                         "Subscription " + subscription.getId() + " references a missing plan"));
 
         // Meters are monthly rows keyed by the UTC month start (M3-02).
-        LocalDate period = YearMonth.from(request.periodStart()).atDay(1);
+        LocalDate period = YearMonth.from(periodStart).atDay(1);
         List<InvoiceLine> invoiceLines = new ArrayList<>();
         invoiceLines.add(new InvoiceLine(plan.getName() + " plan - " + period.format(MONTH), 1,
                 plan.getPriceMinor(), InvoiceLineKind.PLAN));
@@ -163,19 +188,16 @@ public class InvoiceService {
         long subtotal = invoiceLines.stream().mapToLong(InvoiceLine::getLineTotalMinor).sum();
         long vat = Money.vat(subtotal, plan.getVatRateBps());
         Invoice invoice = invoices.save(new Invoice(organisation.getId(), subscription.getId(),
-                organisation.getName(), sellerName, request.periodStart(), request.periodEnd(),
+                organisation.getName(), sellerName, periodStart, periodEnd,
                 subtotal, plan.getVatRateBps(), vat, subtotal + vat, buyerTrn, sellerTrn,
-                notes, actor.userId()));
+                notes, createdBy));
         invoiceLines.forEach(line -> line.assignInvoice(invoice.getId()));
         lines.saveAll(invoiceLines);
         if (buyerTrn == null && "ENTERPRISE".equals(plan.getCode())) {
             // §G.8: buyer TRN is optional but expected for Enterprise invoices.
             LOG.warn("Enterprise invoice {} generated without a buyer TRN", invoice.getId());
         }
-
-        audit.record(actor, "INVOICE_CREATED", "INVOICE", invoice.getId().toString(), null,
-                state(invoice), null, http, organisation.getId(), null);
-        return detail(invoice);
+        return invoice;
     }
 
     // ------------------------------------------------------------------

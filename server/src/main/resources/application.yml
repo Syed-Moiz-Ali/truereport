@@ -75,6 +75,18 @@ truereport:
     sweep:
       enabled: ${BILLING_SWEEP_ENABLED:true}
       fixed-delay-ms: ${BILLING_SWEEP_FIXED_DELAY_MS:3600000}
+    # M3-05 period rollover: advances ended ACTIVE periods, mints the next
+    # DRAFT and seeds the new meter period. Idempotent, so the cadence only
+    # bounds how late a rollover can run.
+    rollover:
+      enabled: ${BILLING_ROLLOVER_ENABLED:true}
+      fixed-delay-ms: ${BILLING_ROLLOVER_FIXED_DELAY_MS:3600000}
+    # M3-05 dunning: ACTIVE -> PAST_DUE at an unpaid invoice due date, then
+    # reminder emails at each offset day. Email only - no push notifications.
+    dunning:
+      enabled: ${BILLING_DUNNING_ENABLED:true}
+      fixed-delay-ms: ${BILLING_DUNNING_FIXED_DELAY_MS:3600000}
+      offsets-days: ${BILLING_DUNNING_OFFSETS_DAYS:1,7,13}
   i18n:
     translation:
       provider: ${I18N_TRANSLATION_PROVIDER:fake}

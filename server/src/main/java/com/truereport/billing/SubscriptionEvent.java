@@ -34,6 +34,15 @@ public class SubscriptionEvent {
     public static final String SUSPENDED = "SUSPENDED";
     public static final String REACTIVATED = "REACTIVATED";
 
+    /**
+     * M3-05 §H scheduler trail: a paid period ended and the next one started
+     * (period advanced, next-period DRAFT minted, meter key seeded).
+     */
+    public static final String PERIOD_ROLLED_OVER = "PERIOD_ROLLED_OVER";
+
+    /** M3-05 §G.5: one reminder email per invoice per configured offset (1/7/13). */
+    public static final String DUNNING_REMINDER = "DUNNING_REMINDER";
+
     @Id
     @Column(name = "id", columnDefinition = "BINARY(16)", nullable = false)
     private UUID id;
@@ -122,6 +131,32 @@ public class SubscriptionEvent {
         return new SubscriptionEvent(subscriptionId, REACTIVATED,
                 "{\"from\":\"" + from.name() + "\",\"to\":\""
                         + SubscriptionStatus.ACTIVE.name() + "\"}",
+                occurredAt);
+    }
+
+    /**
+     * M3-05: ACTIVE period ended -> next period. Values are ids, ISO dates and
+     * enum-free internal data, never user input, so the JSON is interpolated.
+     */
+    public static SubscriptionEvent periodRolledOver(UUID subscriptionId, UUID organisationId,
+                                                     java.time.LocalDate periodStart,
+                                                     java.time.LocalDate periodEnd,
+                                                     LocalDateTime occurredAt) {
+        return new SubscriptionEvent(subscriptionId, PERIOD_ROLLED_OVER,
+                "{\"organisationId\":\"" + organisationId + "\",\"periodStart\":\""
+                        + periodStart + "\",\"periodEnd\":\"" + periodEnd + "\"}",
+                occurredAt);
+    }
+
+    /** M3-05: one dunning reminder for an invoice at the given day offset. */
+    public static SubscriptionEvent dunningReminder(UUID subscriptionId, UUID invoiceId,
+                                                    String invoiceNumber, int offsetDays,
+                                                    LocalDateTime occurredAt) {
+        // offsetDays first and invoiceId next: the pair is the scheduler's
+        // exactly-once marker, so the two fields stay adjacent in the payload.
+        return new SubscriptionEvent(subscriptionId, DUNNING_REMINDER,
+                "{\"offsetDays\":" + offsetDays + ",\"invoiceId\":\"" + invoiceId
+                        + "\",\"invoiceNumber\":\"" + invoiceNumber + "\"}",
                 occurredAt);
     }
 
