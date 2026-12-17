@@ -3,6 +3,8 @@ package com.truereport.technician;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.billing.EntitlementService;
+import com.truereport.billing.UsageService;
 import com.truereport.jobs.JobCreationService;
 import com.truereport.jobs.PlatformJobStore;
 import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
@@ -95,6 +97,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 import javax.imageio.ImageIO;
 
@@ -143,6 +146,9 @@ public class TechnicianInspectionService {
     private final com.truereport.shared.i18n.ContentTranslationService contentTranslations;
     private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
     private final JobCreationService jobCreation;
+    private final UsageService usage;
+    private final EntitlementService entitlements;
+    private final com.truereport.tenancy.WorkshopRepository workshops;
 
     public TechnicianInspectionService(
             TechnicianStore store,
@@ -155,7 +161,10 @@ public class TechnicianInspectionService {
             com.truereport.shared.i18n.ContentTranslationService contentTranslations,
             com.truereport.shared.i18n.RequestLanguageContext languageContext,
             com.truereport.media.VehiclePhotoStore vehiclePhotos,
-            JobCreationService jobCreation) {
+            JobCreationService jobCreation,
+            UsageService usage,
+            EntitlementService entitlements,
+            com.truereport.tenancy.WorkshopRepository workshops) {
         this.store = store;
         this.jobStore = jobStore;
         this.audit = audit;
@@ -168,6 +177,9 @@ public class TechnicianInspectionService {
         this.languageContext = languageContext;
         this.vehiclePhotos = vehiclePhotos;
         this.jobCreation = jobCreation;
+        this.usage = usage;
+        this.entitlements = entitlements;
+        this.workshops = workshops;
     }
 
     // ------------------------------------------------------------------ jobs
@@ -941,7 +953,8 @@ public class TechnicianInspectionService {
     @Transactional
     public EvidenceDto uploadEvidence(CurrentUser caller, String jobId, String itemCode,
                                       String evidenceId, byte[] content) {
-        requireEditable(requireJob(caller, jobId));
+        JobRow job = requireJob(caller, jobId);
+        requireEditable(job);
         EvidenceRow evidence = store.evidence(jobId, itemCode, evidenceId)
                 .orElseThrow(() -> evidenceNotFound());
         if (!"PENDING".equals(evidence.status())) {
@@ -977,6 +990,7 @@ public class TechnicianInspectionService {
         }
         storage.put(evidence.storageKey(), bytes, evidence.mime());
         store.markEvidenceUploaded(evidenceId);
+        recordStorageMeter(job.workshopId(), bytes.length);
         return evidenceDto(store.evidence(jobId, itemCode, evidenceId).orElseThrow());
     }
 
@@ -2096,6 +2110,20 @@ public class TechnicianInspectionService {
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Unable to serialize payload", exception);
         }
+    }
+
+    /**
+     * M3-02: evidence bytes feed the soft storage meter (§G.11) in this
+     * upload transaction; the meter never blocks an upload.
+     */
+    private void recordStorageMeter(String workshopId, long bytes) {
+        UUID organisationId = workshops.findById(UUID.fromString(workshopId))
+                .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
+        if (organisationId == null) {
+            return;
+        }
+        usage.addStorageBytes(organisationId, bytes);
+        entitlements.checkSoftMeter(organisationId, EntitlementService.Meter.STORAGE);
     }
 
     private static String sha256(String value) {

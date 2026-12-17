@@ -51,6 +51,7 @@ public class HierarchyService {
     private final JdbcTemplate jdbc;
     private final com.truereport.jobs.WorkshopJobAdminService workshopJobs;
     private final OrganisationLanguageService organisationLanguages;
+    private final com.truereport.billing.EntitlementService entitlements;
 
     public HierarchyService(
             WorkshopRepository workshops,
@@ -62,7 +63,8 @@ public class HierarchyService {
             PasswordEncoder passwordEncoder,
             JdbcTemplate jdbc,
             com.truereport.jobs.WorkshopJobAdminService workshopJobs,
-            OrganisationLanguageService organisationLanguages) {
+            OrganisationLanguageService organisationLanguages,
+            com.truereport.billing.EntitlementService entitlements) {
         this.workshops = workshops;
         this.memberships = memberships;
         this.users = users;
@@ -73,6 +75,7 @@ public class HierarchyService {
         this.jdbc = jdbc;
         this.workshopJobs = workshopJobs;
         this.organisationLanguages = organisationLanguages;
+        this.entitlements = entitlements;
     }
 
     @Transactional(readOnly = true)
@@ -135,6 +138,7 @@ public class HierarchyService {
         if (users.findByEmailNormalized(normalized).isPresent()) {
             throw ApiException.conflict("EMAIL_EXISTS", "Unable to create account with this email address");
         }
+        requireSeatAvailable(workshop);
         User user = new User(email, passwordEncoder.encode(temporaryPassword), displayName);
         user.setStatus(UserStatus.ACTIVE);
         user = users.save(user);
@@ -263,6 +267,7 @@ public class HierarchyService {
         if (users.findByEmailNormalized(normalized).isPresent()) {
             throw ApiException.conflict("EMAIL_EXISTS", "Unable to create account with this email address");
         }
+        requireSeatAvailable(workshop);
         User user = new User(email, passwordEncoder.encode(initialPassword), displayName);
         user.setStatus(UserStatus.ACTIVE);
         user = users.save(user);
@@ -272,6 +277,20 @@ public class HierarchyService {
                 Map.of("role", WorkshopRole.TECHNICIAN.name(), "workshopId", workshop.getId().toString()));
         rememberIdempotency(key, caller.userId(), IDEMPOTENCY_CREATE_TECHNICIAN, canonical, user.getId());
         return account(user, membership);
+    }
+
+    /**
+     * M3-02 seat meter (decision #5, §G.2): a new ACTIVE user must fit the
+     * organisation's plan, and a suspended subscription blocks new users
+     * (decision #9) through the same check. The count is distinct ACTIVE users
+     * across the organisation, so an existing person gaining a second branch
+     * membership is not a new seat.
+     */
+    private void requireSeatAvailable(Workshop workshop) {
+        UUID organisationId = workshop.getOrganisationId();
+        if (organisationId != null) {
+            entitlements.checkSeatCreate(organisationId);
+        }
     }
 
     /**

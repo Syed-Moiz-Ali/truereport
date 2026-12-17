@@ -107,7 +107,8 @@ class JobConcurrencyIntegrationTest {
                         appointment,
                         technician,
                         false,
-                        60);
+                        60,
+                        null);
         var pool = Executors.newFixedThreadPool(2);
         var start = new CountDownLatch(1);
         var created = new java.util.concurrent.CopyOnWriteArrayList<String>();

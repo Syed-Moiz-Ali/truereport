@@ -214,7 +214,13 @@ class SyncService {
     final localId = _localIdOf(operation);
     final job = operation.payload['job'] as Map<String, dynamic>;
     await _store.markLocalJobSyncing(localId);
-    final created = await _api.createJob(job, idempotencyKey: operation.id);
+    // M3-02/JC-08: mark the request as an offline replay so the server accepts
+    // and flags hard-meter overage (D-J4) instead of blocking the sync. It
+    // never bypasses suspension - a suspended org still rejects (retained).
+    final created = await _api.createJob(<String, dynamic>{
+      ...job,
+      'offlineReplay': true,
+    }, idempotencyKey: operation.id);
     await _store.markLocalJobSynced(
       localId: localId,
       serverJobId: created.id,

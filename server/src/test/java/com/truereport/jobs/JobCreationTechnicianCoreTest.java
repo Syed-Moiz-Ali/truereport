@@ -122,7 +122,7 @@ class JobCreationTechnicianCoreTest {
         return new CreateJobRequest(
                 templateVersionId(), "Tech Created", "+971500000010", "tech-created@truereport.test",
                 uniqueVin(), "Toyota", "Corolla", 2022, "JC01PLATE", 32100, "KM",
-                "AUTOMATIC", "PETROL", "en", null, null, true, null);
+                "AUTOMATIC", "PETROL", "en", null, null, true, null, null);
     }
 
     @Test
@@ -155,7 +155,7 @@ class JobCreationTechnicianCoreTest {
         CreateJobRequest request = new CreateJobRequest(
                 templateVersionId(), "No Consent", "+971500000011", null, uniqueVin(),
                 "Toyota", "Yaris", 2021, "JC01NOCONSENT", 1000, "KM", "MANUAL", "PETROL",
-                "en", null, null, false, null);
+                "en", null, null, false, null, null);
         ApiException error = assertThrows(ApiException.class,
                 () -> creation.createTechnicianJob(technician(), request));
         assertEquals(422, error.status().value());
@@ -169,7 +169,7 @@ class JobCreationTechnicianCoreTest {
         CreateJobRequest request = new CreateJobRequest(
                 templateVersionId(), "Spoof", "+971500000012", null, uniqueVin(),
                 "Toyota", "Yaris", 2021, "JC01SPOOF", 1000, "KM", "MANUAL", "PETROL",
-                "en", null, UUID.randomUUID().toString(), true, null);
+                "en", null, UUID.randomUUID().toString(), true, null, null);
         ApiException error = assertThrows(ApiException.class,
                 () -> creation.createTechnicianJob(technician(), request));
         assertEquals(400, error.status().value());

@@ -151,7 +151,14 @@ public final class WorkshopJobDtos {
             String scheduledAt,
             String assignedTechnicianId,
             Boolean consentGranted,
-            Integer durationMinutes) {
+            Integer durationMinutes,
+            /**
+             * M3-02/JC-08: set only by the technician offline-replay path. It
+             * relaxes the hard job meter (accepted and flagged as billable
+             * overage per §C/D-J4), never suspension, and is ignored for
+             * admin creates (§G: online admin creates are always enforced).
+             */
+            Boolean offlineReplay) {
         public CreateJobRequest(
                 String templateVersionId,
                 String customerName,
@@ -188,6 +195,7 @@ public final class WorkshopJobDtos {
                     scheduledAt,
                     assignedTechnicianId,
                     consentGranted,
+                    null,
                     null);
         }
     }

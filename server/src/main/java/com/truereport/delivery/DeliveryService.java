@@ -4,6 +4,8 @@ import com.truereport.delivery.api.DeliveryAttemptDto;
 import com.truereport.delivery.api.DeliveryDto;
 import com.truereport.delivery.api.DeliveryReadinessDto;
 import com.truereport.delivery.api.SendDeliveryRequest;
+import com.truereport.billing.EntitlementService;
+import com.truereport.billing.UsageService;
 import com.truereport.jobs.PlatformJobStore;
 import com.truereport.jobs.PlatformJobStore.JobRow;
 import com.truereport.jobs.PlatformJobStore.LinkRow;
@@ -58,6 +60,9 @@ public class DeliveryService {
     private final int rateLimitPerHour;
     private final long emailMaxAttachmentBytes;
     private final String publicBaseUrl;
+    private final UsageService usage;
+    private final EntitlementService entitlements;
+    private final com.truereport.tenancy.WorkshopRepository workshops;
 
     public DeliveryService(DeliveryRequestRepository requests,
                            DeliveryAttemptRepository attempts,
@@ -75,7 +80,10 @@ public class DeliveryService {
                            @Value("${truereport.delivery.email-max-attachment-bytes:10485760}")
                            long emailMaxAttachmentBytes,
                            @Value("${truereport.report.public-base-url:}")
-                           String publicBaseUrl) {
+                           String publicBaseUrl,
+                           UsageService usage,
+                           EntitlementService entitlements,
+                           com.truereport.tenancy.WorkshopRepository workshops) {
         this.requests = requests;
         this.attempts = attempts;
         this.providers = providers;
@@ -92,6 +100,9 @@ public class DeliveryService {
         this.emailMaxAttachmentBytes = emailMaxAttachmentBytes;
         this.publicBaseUrl = publicBaseUrl.endsWith("/")
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+        this.usage = usage;
+        this.entitlements = entitlements;
+        this.workshops = workshops;
     }
 
     @Transactional
@@ -324,6 +335,7 @@ public class DeliveryService {
         }
         DeliveryAttempt attempt = attempts.save(new DeliveryAttempt(
                 request.getId(), request.getAttempts() + 1, provider.name()));
+        boolean sent = false;
         try {
             DeliveryProvider.DeliveryMessage message = buildMessage(request, job, version, link);
             DeliveryProvider.DeliveryResult result = provider.send(message);
@@ -339,10 +351,29 @@ public class DeliveryService {
             }
             attempts.save(attempt);
             requests.save(request);
+            sent = true;
             audit(null, request, result.delivered() ? "DELIVERY_DELIVERED" : "DELIVERY_SENT", null);
         } catch (RuntimeException exception) {
             fail(request, attempt, "PROVIDER_FAILURE", exception.getMessage());
         }
+        if (sent) {
+            recordDeliveryMeter(request.getWorkshopId());
+        }
+    }
+
+    /**
+     * M3-02: deliveries are a soft meter (§G.11) - the send is never blocked,
+     * the counter joins this transaction and an over-limit send is flagged
+     * once per period by the entitlement check.
+     */
+    private void recordDeliveryMeter(UUID workshopId) {
+        UUID organisationId = workshops.findById(workshopId)
+                .map(com.truereport.tenancy.Workshop::getOrganisationId).orElse(null);
+        if (organisationId == null) {
+            return;
+        }
+        usage.incrementDeliveries(organisationId);
+        entitlements.checkSoftMeter(organisationId, EntitlementService.Meter.DELIVERIES);
     }
 
     private DeliveryProvider.DeliveryMessage buildMessage(DeliveryRequestEntity request,

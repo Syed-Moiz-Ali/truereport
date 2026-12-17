@@ -57,6 +57,7 @@ import com.truereport.jobs.api.WorkshopJobDtos.TemplateItemDto;
 import com.truereport.jobs.api.WorkshopJobDtos.TemplateVersionDetailDto;
 import com.truereport.jobs.api.WorkshopJobDtos.UpdateJobRequest;
 import com.truereport.reference.ReferenceRepository;
+import com.truereport.billing.EntitlementService;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
@@ -202,6 +203,7 @@ public class WorkshopJobAdminService {
     private final com.truereport.shared.i18n.LanguageCatalog languageCatalog;
     private final com.truereport.shared.i18n.ContentTranslationService contentTranslations;
     private final com.truereport.shared.i18n.RequestLanguageContext languageContext;
+    private final EntitlementService entitlements;
 
     public WorkshopJobAdminService(
             PlatformJobStore store,
@@ -223,7 +225,8 @@ public class WorkshopJobAdminService {
             com.truereport.shared.i18n.LanguageCatalog languageCatalog,
             com.truereport.shared.i18n.ContentTranslationService contentTranslations,
             com.truereport.shared.i18n.RequestLanguageContext languageContext,
-            @Value("${truereport.report.public-base-url:}") String publicBaseUrl) {
+            @Value("${truereport.report.public-base-url:}") String publicBaseUrl,
+            EntitlementService entitlements) {
         this.store = store;
         this.creation = creation;
         this.notificationInbox = notificationInbox;
@@ -246,6 +249,7 @@ public class WorkshopJobAdminService {
         this.languageContext = languageContext;
         this.publicBaseUrl = publicBaseUrl.endsWith("/")
                 ? publicBaseUrl.substring(0, publicBaseUrl.length() - 1) : publicBaseUrl;
+        this.entitlements = entitlements;
     }
 
     // ------------------------------------------------------------- templates
@@ -1323,6 +1327,13 @@ public class WorkshopJobAdminService {
                 PublicLinkDto.class);
         if (replay.isPresent()) {
             return replay.get();
+        }
+        // M3-02/decision #9: a suspended subscription blocks NEW publishing;
+        // already-published public links stay readable (public resolve path).
+        UUID organisationId = workshops.findById(UUID.fromString(workshopId))
+                .map(Workshop::getOrganisationId).orElse(null);
+        if (organisationId != null) {
+            entitlements.checkPublish(organisationId);
         }
         JobRow job = requireLockedJob(workshopId, jobId);
         if (!"APPROVED".equals(job.reviewStatus())) {

@@ -108,7 +108,7 @@ class JobCreationRateLimitTest {
         return new CreateJobRequest(
                 templateVersionId, "Rate Limited", "+971500000013", null, vin,
                 "Toyota", "Corolla", 2022, "JC01RATE", 12000, "KM", "AUTOMATIC", "PETROL",
-                "en", null, null, true, null);
+                "en", null, null, true, null, null);
     }
 
     @Test

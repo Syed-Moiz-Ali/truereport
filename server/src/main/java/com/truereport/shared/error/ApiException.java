@@ -2,7 +2,9 @@ package com.truereport.shared.error;
 
 import org.springframework.http.HttpStatus;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ApiException extends RuntimeException {
 
@@ -10,6 +12,8 @@ public class ApiException extends RuntimeException {
     private final String code;
     private final String messageKey;
     private final List<FieldIssue> issues;
+    /** Additive machine-readable payload (M3-02: billing usage {limit, used, planCode}). */
+    private final Map<String, Object> properties = new LinkedHashMap<>();
 
     public ApiException(HttpStatus status, String code, String messageKey, String message) {
         this(status, code, messageKey, message, List.of());
@@ -43,6 +47,16 @@ public class ApiException extends RuntimeException {
 
     public List<FieldIssue> issues() {
         return issues;
+    }
+
+    /** Adds one property to the problem response body; returns this for chaining. */
+    public ApiException property(String key, Object value) {
+        properties.put(key, value);
+        return this;
+    }
+
+    public Map<String, Object> properties() {
+        return properties;
     }
 
     public static ApiException notFound() {

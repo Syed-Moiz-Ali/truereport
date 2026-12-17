@@ -2,6 +2,10 @@ package com.truereport.jobs;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.billing.EntitlementService;
+import com.truereport.billing.EntitlementService.JobCreateContext;
+import com.truereport.billing.EntitlementService.JobCreateDecision;
+import com.truereport.billing.UsageService;
 import com.truereport.jobs.PlatformJobStore.JobRow;
 import com.truereport.jobs.PlatformJobStore.TemplateVersionRow;
 import com.truereport.jobs.api.WorkshopJobDtos.CreateJobRequest;
@@ -30,6 +34,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -47,9 +52,10 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>The technician HTTP endpoint (POST /api/v1/technician/jobs) is JC-02:
  * this card only exposes {@link #createTechnicianJob} as the internal seam.
  *
- * <p>M3 extension points (JC-08 / M3-billing): subscription suspension and the
- * job meter check belong at the top of {@link #create}, before any validation,
- * for both actor kinds. They are intentionally NOT implemented in M1.
+ * <p>M3 extension points (JC-08 / M3-billing) are filled here: the suspension
+ * and job-meter check run at the top of {@link #create}, before any validation,
+ * for both actor kinds, and the job meter is incremented in the same
+ * transaction as the insert (see {@link #context} for the ONLINE/REPLAY split).
  */
 @Service
 public class JobCreationService {
@@ -70,6 +76,8 @@ public class JobCreationService {
     private final LanguageCatalog languageCatalog;
     private final Clock clock;
     private final int ratePerUserPerHour;
+    private final EntitlementService entitlements;
+    private final UsageService usage;
     private final Map<String, Deque<Instant>> createAttempts = new ConcurrentHashMap<>();
 
     public JobCreationService(
@@ -81,7 +89,9 @@ public class JobCreationService {
             LanguageCatalog languageCatalog,
             Clock clock,
             @Value("${truereport.jobs.create-rate-per-user-per-hour:20}")
-            int ratePerUserPerHour) {
+            int ratePerUserPerHour,
+            EntitlementService entitlements,
+            UsageService usage) {
         this.store = store;
         this.memberships = memberships;
         this.workshops = workshops;
@@ -90,6 +100,8 @@ public class JobCreationService {
         this.languageCatalog = languageCatalog;
         this.clock = clock;
         this.ratePerUserPerHour = ratePerUserPerHour;
+        this.entitlements = entitlements;
+        this.usage = usage;
     }
 
     /** JC-02 seam: technician self-created job (no HTTP endpoint in JC-01). */
@@ -118,6 +130,12 @@ public class JobCreationService {
         String actorId = caller.userId().toString();
         if (actorKind == ActorKind.TECHNICIAN) {
             requireTechnicianCreateAllowed(UUID.fromString(workshopId), caller.userId());
+        }
+        UUID organisationId = organisationId(workshopId);
+        JobCreateDecision meter = organisationId == null
+                ? new JobCreateDecision(false, 0, Integer.MAX_VALUE, null)
+                : entitlements.checkJobCreate(organisationId, context(actorKind, request));
+        if (actorKind == ActorKind.TECHNICIAN) {
             checkCreateRateLimit(actorId);
         }
         if (request == null) {
@@ -230,10 +248,40 @@ public class JobCreationService {
         }
         store.insertHistory(jobId, null, status, actorId, "Job created");
         JobRow created = store.findJob(workshopId, jobId).orElseThrow();
-        audit.record(caller, "JOB_CREATED", "JOB", jobId, null,
-                Map.of("reference", reference, "status", status,
-                        "templateVersionId", template.versionId(), "source", source), null, null);
+        Map<String, Object> auditAfter = new LinkedHashMap<>();
+        auditAfter.put("reference", reference);
+        auditAfter.put("status", status);
+        auditAfter.put("templateVersionId", template.versionId());
+        auditAfter.put("source", source);
+        if (meter.overLimit()) {
+            // §C: replayed overage is flagged in the audit payload (billed next period).
+            auditAfter.put("meterOverLimit", true);
+            auditAfter.put("meterUsed", meter.used());
+            auditAfter.put("meterLimit", meter.limit());
+        }
+        audit.record(caller, "JOB_CREATED", "JOB", jobId, null, auditAfter, null, null);
+        if (organisationId != null) {
+            usage.incrementJobs(organisationId);
+        }
         return created;
+    }
+
+    /**
+     * M3-02/JC-08: the offline replay is the only context allowed to exceed the
+     * hard job meter, and only the technician path can be a replay. The admin
+     * path ignores the marker so online admin creates always enforce §G.
+     */
+    private static JobCreateContext context(ActorKind actorKind, CreateJobRequest request) {
+        return actorKind == ActorKind.TECHNICIAN && request != null
+                && Boolean.TRUE.equals(request.offlineReplay())
+                ? JobCreateContext.REPLAY
+                : JobCreateContext.ONLINE;
+    }
+
+    private UUID organisationId(String workshopId) {
+        return workshops.findById(UUID.fromString(workshopId))
+                .map(Workshop::getOrganisationId)
+                .orElse(null);
     }
 
     // ---------------------------------------------------------------- guards

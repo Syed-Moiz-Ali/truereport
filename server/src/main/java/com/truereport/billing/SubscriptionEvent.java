@@ -21,6 +21,9 @@ public class SubscriptionEvent {
 
     public static final String SUBSCRIPTION_STARTED = "SUBSCRIPTION_STARTED";
 
+    /** §H: raised once per period when a meter crosses its limit (soft and replay). */
+    public static final String USAGE_OVER_LIMIT = "USAGE_OVER_LIMIT";
+
     @Id
     @Column(name = "id", columnDefinition = "BINARY(16)", nullable = false)
     private UUID id;
@@ -65,6 +68,19 @@ public class SubscriptionEvent {
         if (id == null) {
             id = UuidV7.generate();
         }
+    }
+
+    /**
+     * Overage flag (§C/§H). Values are an enum name, the seeded plan code and
+     * numbers - never user input, so the JSON is built by interpolation.
+     */
+    public static SubscriptionEvent usageOverLimit(UUID subscriptionId, String meter,
+                                                  long used, long limit, String planCode,
+                                                  LocalDateTime occurredAt) {
+        return new SubscriptionEvent(subscriptionId, USAGE_OVER_LIMIT,
+                "{\"meter\":\"" + meter + "\",\"used\":" + used + ",\"limit\":" + limit
+                        + ",\"planCode\":\"" + planCode + "\"}",
+                occurredAt);
     }
 
     public UUID getId() {

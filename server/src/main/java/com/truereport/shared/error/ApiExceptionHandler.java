@@ -111,6 +111,7 @@ public class ApiExceptionHandler {
             detail.setProperty("errors", errors);
             detail.setProperty("fieldErrors", errors);
         }
+        exception.properties().forEach(detail::setProperty);
         return ResponseEntity.status(exception.status()).body(detail);
     }
 
