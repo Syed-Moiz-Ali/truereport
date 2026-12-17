@@ -1,3 +1,4 @@
+import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,6 +20,10 @@ class TechnicianApp extends ConsumerWidget {
     ref.watch(apiLanguageSyncProvider);
     // L4-01: best-effort org language scope for every selector.
     ref.watch(languageScopeSeedProvider);
+    // M4-03: brand engine wired; the source stays null until M4-05 adds the
+    // public branding endpoint, so this resolves to the cached/default brand.
+    ref.watch(orgBrandSeedProvider);
+    final brand = ref.watch(orgBrandProvider);
     final locale = bundledLocaleForCode(
       ref.watch(technicianBundledLocaleProvider),
     );
@@ -32,7 +37,7 @@ class TechnicianApp extends ConsumerWidget {
         onGenerateTitle: (context) =>
             UiStrings.of(context)(TechnicianKeys.appTitleTechnician),
         debugShowCheckedModeBanner: false,
-        theme: buildTorqueTheme(AppTheme.build()),
+        theme: BrandTheme.apply(buildTorqueTheme(AppTheme.build()), brand),
         themeMode: ThemeMode.light,
         locale: locale,
         supportedLocales: bundledSupportedLocales,

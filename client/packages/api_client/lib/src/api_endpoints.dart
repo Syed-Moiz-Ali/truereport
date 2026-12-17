@@ -89,6 +89,9 @@ class ApiEndpoints {
 
   // M3-06 customer billing console (§F) - read-only for ORG_OWNER/ORG_ADMIN.
   String get orgBilling => '$_root/org/billing';
+
+  // M4-03: the signed-in organisation's brand profile (M4-02 §F).
+  String get orgBranding => '$_root/org/branding';
   String get orgBillingInvoices => '$_root/org/billing/invoices';
   String orgBillingInvoice(String id) => '$_root/org/billing/invoices/$id';
   String orgBillingInvoicePdf(String id) =>

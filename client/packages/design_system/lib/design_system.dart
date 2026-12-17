@@ -1,3 +1,4 @@
+export 'src/brand_theme.dart';
 export 'src/components.dart';
 export 'src/components/reference_widgets.dart';
 export 'src/components/workshop_grid_painter.dart';

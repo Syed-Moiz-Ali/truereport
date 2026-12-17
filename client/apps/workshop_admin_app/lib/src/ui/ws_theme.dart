@@ -3,7 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 
 /// App-wide light theme that aligns [WorkshopTokens] with [WsPalette].
-ThemeData wsTheme() {
+///
+/// [brand] is the active organisation's runtime brand (M4-03). The M4-03
+/// engine merges it into the existing tokens; null (or an unsafe/default
+/// brand) returns the kit theme untouched, so unbranded orgs render exactly
+/// as before.
+ThemeData wsTheme({OrgBrand? brand}) {
   final base = AppTheme.build();
   final ws =
       base.extension<WorkshopTokens>() ??
@@ -11,7 +16,7 @@ ThemeData wsTheme() {
   final others = base.extensions.values
       .where((e) => e is! WorkshopTokens)
       .toList();
-  return base.copyWith(
+  final themed = base.copyWith(
     extensions: [
       ...others,
       ws.copyWith(
@@ -27,4 +32,5 @@ ThemeData wsTheme() {
       ),
     ],
   );
+  return BrandTheme.apply(themed, brand);
 }

@@ -1,3 +1,4 @@
+import 'package:auth/auth.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/api_language_sync.dart';
@@ -18,6 +19,9 @@ class AdminApp extends ConsumerWidget {
     ref.watch(apiLanguageSyncProvider);
     // L4-01: best-effort org language scope for every selector.
     ref.watch(languageScopeSeedProvider);
+    // M4-03: refresh the organisation brand for the active tenant.
+    ref.watch(orgBrandSeedProvider);
+    final brand = ref.watch(orgBrandProvider);
     final locale = bundledLocaleForCode(
       ref.watch(workshopBundledLocaleProvider),
     );
@@ -29,7 +33,7 @@ class AdminApp extends ConsumerWidget {
         onGenerateTitle: (context) =>
             UiStrings.of(context)(WorkshopAdminKeys.appTitleAdmin),
         debugShowCheckedModeBanner: false,
-        theme: wsTheme(),
+        theme: wsTheme(brand: brand),
         themeMode: ThemeMode.light,
         locale: locale,
         supportedLocales: bundledSupportedLocales,

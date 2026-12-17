@@ -22,9 +22,12 @@ final technicianBundledLocaleProvider = bundledLocaleProvider(
 ProviderScope technicianAppScope({
   required Widget child,
   String initialLocaleCode = 'en',
+  OrgBrandCache? brandCache,
 }) {
   return ProviderScope(
     overrides: [
+      if (brandCache != null)
+        orgBrandCacheProvider.overrideWithValue(brandCache),
       technicianBundledLocaleProvider.overrideWith(
         () => BundledLocaleController(
           technicianUiMessageClient,

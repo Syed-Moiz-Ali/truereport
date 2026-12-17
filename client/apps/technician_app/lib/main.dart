@@ -37,9 +37,13 @@ Future<void> main() async {
   final initialLocaleCode = await BundledLocaleController.loadPersistedCode(
     technicianUiMessageClient,
   );
+  // M4-03: preload the tenant-keyed brand cache for an instant first paint;
+  // the technician source stays null until M4-05 (public branding endpoint).
+  final brandCache = await OrgBrandCache.load();
   runApp(
     technicianAppScope(
       initialLocaleCode: initialLocaleCode.isEmpty ? 'en' : initialLocaleCode,
+      brandCache: brandCache,
       child: const TechnicianApp(),
     ),
   );

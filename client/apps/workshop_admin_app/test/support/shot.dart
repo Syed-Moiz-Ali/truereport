@@ -25,6 +25,7 @@ Future<void> pumpShot(
   List<Override> overrides = const <Override>[],
   Map<String, String> messages = const <String, String>{},
   bool bundled = false,
+  ThemeData? theme,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -35,7 +36,7 @@ Future<void> pumpShot(
 
   final materialApp = MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: wsTheme(),
+    theme: theme ?? wsTheme(),
     locale: locale,
     supportedLocales: bundled
         ? bundledSupportedLocales

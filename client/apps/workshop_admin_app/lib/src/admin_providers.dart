@@ -3,6 +3,7 @@ import 'package:workshop_admin_app/src/features/settings/billing/billing_models.
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/tenant_scope.dart';
 import 'package:auth/auth.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/generated_localizations.dart';
@@ -31,12 +32,28 @@ final workshopBundledLocaleProvider = bundledLocaleProvider(
 /// remote bundle at startup. Language switches sync best-effort to
 /// `/i18n/me` through the admin API; reference taxonomy uses the same
 /// authenticated client as the app.
+///
+/// [brandCache] is the M4-03 organisation brand cache preloaded in `main()`
+/// (SharedPreferences). The app is the only consumer with a brand source
+/// today: the authenticated `GET /api/v1/org/branding` (M4-02).
 ProviderScope workshopAppScope({
   required Widget child,
   String initialLocaleCode = 'en',
+  OrgBrandCache? brandCache,
 }) {
   return ProviderScope(
     overrides: [
+      if (brandCache != null)
+        orgBrandCacheProvider.overrideWithValue(brandCache),
+      // M4-03: org brand from the M4-02 endpoint (org-scoped session).
+      orgBrandFetcherProvider.overrideWith((ref) {
+        final api = ref.watch(apiClientProvider);
+        final endpoints = ref.watch(apiEndpointsProvider);
+        return (String organisationId) async {
+          final data = await api.getDynamic(endpoints.orgBranding);
+          return data is Map<String, dynamic> ? OrgBrand.fromJson(data) : null;
+        };
+      }),
       workshopBundledLocaleProvider.overrideWith(
         () => BundledLocaleController(
           adminUiMessageClient,

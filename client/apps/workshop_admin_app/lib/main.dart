@@ -37,9 +37,13 @@ Future<void> main() async {
   final initialLocaleCode = await BundledLocaleController.loadPersistedCode(
     adminUiMessageClient,
   );
+  // M4-03: preload the tenant-keyed brand cache so the first paint resolves
+  // the last fetched brand without waiting on the network.
+  final brandCache = await OrgBrandCache.load();
   runApp(
     workshopAppScope(
       initialLocaleCode: initialLocaleCode.isEmpty ? 'en' : initialLocaleCode,
+      brandCache: brandCache,
       child: const AdminApp(),
     ),
   );

@@ -1,5 +1,6 @@
 export 'src/app_env.dart';
 export 'src/auth_controller.dart';
+export 'src/branding/org_brand_providers.dart';
 export 'src/auth_repository.dart';
 export 'src/role_home.dart';
 export 'src/session_store.dart';
