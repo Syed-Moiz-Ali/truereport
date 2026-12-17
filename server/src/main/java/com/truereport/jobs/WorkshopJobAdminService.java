@@ -311,15 +311,17 @@ public class WorkshopJobAdminService {
                                 .map(JobRow::templateVersionId)
                                 .collect(java.util.stream.Collectors.toSet()),
                         workshopId);
-        var technicianIds =
+        var staffIds =
                 rows.stream()
-                        .map(JobRow::assignedTechnicianId)
+                        .flatMap(row -> java.util.stream.Stream.of(
+                                row.assignedTechnicianId(), row.createdBy()))
                         .filter(java.util.Objects::nonNull)
+                        .filter(WorkshopJobAdminService::isUuid)
                         .map(UUID::fromString)
                         .distinct()
                         .toList();
-        var technicians =
-                users.findAllById(technicianIds).stream()
+        var userNames =
+                users.findAllById(staffIds).stream()
                         .collect(
                                 java.util.stream.Collectors.toMap(
                                         user -> user.getId().toString(), User::getDisplayName));
@@ -345,7 +347,8 @@ public class WorkshopJobAdminService {
                                         caller,
                                         templates.get(row.templateVersionId()),
                                         names.get(row.templateVersionId()),
-                                        technicians.get(row.assignedTechnicianId()),
+                                        userNames.get(row.assignedTechnicianId()),
+                                        userNames.get(row.createdBy()),
                                         warnings.getOrDefault(row.id(), List.of()),
                                         activeLinks.contains(row.id())))
                         .toList(),
@@ -1803,6 +1806,7 @@ public class WorkshopJobAdminService {
                 template,
                 templateName,
                 technicianName,
+                displayName(job.createdBy()),
                 duplicateVinWarnings(job),
                 Set.of("PUBLISHED", "CLOSED").contains(job.status())
                         && store.activeLink(job.id()).isPresent());
@@ -1814,6 +1818,7 @@ public class WorkshopJobAdminService {
             TemplateVersionRow template,
             String templateName,
             String technicianName,
+            String creatorName,
             List<String> warnings,
             boolean hasActiveLink) {
         return new JobDto(
@@ -1867,7 +1872,9 @@ public class WorkshopJobAdminService {
                         : warnings,
                 job.durationMinutes(),
                 str(job.acknowledgedAt()),
-                str(job.closedAt()));
+                str(job.closedAt()),
+                job.source(),
+                creatorName);
     }
 
     private List<String> duplicateVinWarnings(JobRow job) {
@@ -2354,6 +2361,15 @@ public class WorkshopJobAdminService {
             return users.findById(UUID.fromString(userId)).map(User::getDisplayName).orElse(null);
         } catch (IllegalArgumentException exception) {
             return null;
+        }
+    }
+
+    private static boolean isUuid(String value) {
+        try {
+            UUID.fromString(value);
+            return true;
+        } catch (IllegalArgumentException exception) {
+            return false;
         }
     }
 

@@ -71,6 +71,9 @@ const Map<String, String> _messages = <String, String>{
   'actionReopen': 'Reopen',
   'actionAssign': 'Assign',
   'actionCancel': 'Cancel',
+  'templatesSource': 'Source',
+  'roleTechnician': 'Technician',
+  'roleWorkshopAdmin': 'Workshop Admin',
 };
 
 CleanJob _jobWithStatus(
@@ -559,5 +562,22 @@ void main() {
       Directionality.of(tester.element(arrowFinder)),
       TextDirection.rtl,
     );
+  });
+
+  testWidgets('identity card shows creation source and creator', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1280, 900),
+      messages: _messages,
+      overrides: _recordOverrides(
+        job: _jobWithStatus(
+          'PENDING_REVIEW',
+        ).copyWith(source: 'TECHNICIAN', createdByName: 'Tariq Haddad'),
+      ),
+      child: const Scaffold(body: JobRecordPage(jobId: 'job-1')),
+    );
+
+    expect(find.text('Source'), findsOneWidget);
+    expect(find.text('Technician · Tariq Haddad'), findsOneWidget);
   });
 }

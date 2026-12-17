@@ -99,7 +99,9 @@ public final class WorkshopJobDtos {
             List<String> warnings,
             Integer durationMinutes,
             String acknowledgedAt,
-            String closedAt) {}
+            String closedAt,
+            String source,
+            String createdByName) {}
 
     public record HistoryEventDto(
             String fromStatus,

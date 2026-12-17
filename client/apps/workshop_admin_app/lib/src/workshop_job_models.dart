@@ -269,6 +269,8 @@ class CleanJob {
     required this.version,
     this.allowedActions = const <JobAction>[],
     this.warnings = const <String>[],
+    this.source,
+    this.createdByName,
   });
 
   final String? acknowledgedAt;
@@ -318,6 +320,12 @@ class CleanJob {
   final List<JobAction> allowedActions;
   final List<String> warnings;
 
+  /// JC-07: `ADMIN` or `TECHNICIAN` (who created the job); null on old servers.
+  final String? source;
+
+  /// JC-07: display name of the job creator when the server serves it.
+  final String? createdByName;
+
   CleanJob copyWith({
     String? id,
     String? reference,
@@ -361,6 +369,8 @@ class CleanJob {
     int? version,
     List<JobAction>? allowedActions,
     List<String>? warnings,
+    String? source,
+    String? createdByName,
   }) => CleanJob(
     id: id ?? this.id,
     reference: reference ?? this.reference,
@@ -409,6 +419,8 @@ class CleanJob {
     version: version ?? this.version,
     allowedActions: allowedActions ?? this.allowedActions,
     warnings: warnings ?? this.warnings,
+    source: source ?? this.source,
+    createdByName: createdByName ?? this.createdByName,
   );
 
   factory CleanJob.fromJson(Map<String, dynamic> json) => CleanJob(
@@ -458,6 +470,8 @@ class CleanJob {
     version: _intOrNull(json['version']),
     allowedActions: JobAction.parseList(json['allowedActions']),
     warnings: _stringListOrEmpty(json['warnings']),
+    source: _stringOrNull(json['source']),
+    createdByName: _stringOrNull(json['createdByName']),
   );
 }
 

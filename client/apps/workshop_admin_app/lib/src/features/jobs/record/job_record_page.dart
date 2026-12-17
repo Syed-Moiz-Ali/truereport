@@ -10,6 +10,7 @@ import 'package:workshop_admin_app/src/features/jobs/queue/jobs_queue_actions.da
 import 'package:workshop_admin_app/src/features/jobs/shared/job_action_set.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/job_back.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/job_error_copy.dart';
+import 'package:workshop_admin_app/src/features/jobs/shared/job_source.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/review_finding_details.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
@@ -487,6 +488,15 @@ class _IdentityCard extends StatelessWidget {
                 ? job.assignedTechnicianName!
                 : t(WorkshopAdminKeys.unassigned),
           ),
+          if (jobSourceLabel(t, job.source).isNotEmpty ||
+              (job.createdByName ?? '').trim().isNotEmpty)
+            _FactRow(
+              label: t(WorkshopAdminKeys.templatesSource),
+              value: [
+                jobSourceLabel(t, job.source),
+                (job.createdByName ?? '').trim(),
+              ].where((part) => part.isNotEmpty).join(' · '),
+            ),
           if (template.trim().isNotEmpty)
             _FactRow(label: t(WorkshopAdminKeys.templatesTab), value: template),
           _FactRow(label: t(WorkshopAdminKeys.scheduledAt), value: scheduled),

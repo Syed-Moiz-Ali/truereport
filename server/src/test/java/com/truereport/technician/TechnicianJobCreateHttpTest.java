@@ -17,10 +17,12 @@ import org.springframework.web.client.RestClient;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -384,6 +386,125 @@ class TechnicianJobCreateHttpTest {
         assertNotNull(jdbc.queryForObject(
                 "SELECT id FROM platform_job_status_history WHERE job_id = ? LIMIT 1",
                 String.class, jobId));
+    }
+
+    // ---------------------------------------- JC-07 admin visibility
+
+    /** Recipients of every notification referencing [jobId]. */
+    private Set<String> notificationRecipients(String jobId) {
+        return new HashSet<>(jdbc.queryForList(
+                "SELECT user_id FROM platform_notifications WHERE payload_json LIKE ?",
+                String.class, "%" + jobId + "%"));
+    }
+
+    private Set<String> activeBranchAdminIds(String workshopName) {
+        Set<String> ids = new HashSet<>();
+        for (Object id : jdbc.queryForList(
+                "SELECT user_id FROM workshop_memberships"
+                        + " WHERE workshop_id = UNHEX(REPLACE(?, '-', ''))"
+                        + " AND member_role = 'WORKSHOP_ADMIN' AND status = 'ACTIVE'",
+                Object.class, workshopUuid(workshopName))) {
+            ids.add(toUuid(id).toString());
+        }
+        return ids;
+    }
+
+    @Test
+    void technicianCreatedJobNotifiesBranchAdminsOnly() {
+        String techToken = login(TECH);
+        String adminToken = login(ADMIN);
+        String technicianId = userId(TECH);
+        String otherBranchAdminId = userId("admin.b@truereport.test");
+        String templateVersionId = availableTemplateVersion(adminToken);
+        setSelfService(templateVersionId, true);
+
+        // An org owner/admin who is NOT a branch admin of Workshop A.
+        String orgId = workshopOrgUuid("Workshop A");
+        String orgMembershipId = UUID.randomUUID().toString();
+        jdbc.update("""
+                INSERT INTO organisation_memberships
+                    (id, organisation_id, user_id, org_role, status, is_primary,
+                     created_at, updated_at, version)
+                VALUES (UNHEX(REPLACE(?, '-', '')), UNHEX(REPLACE(?, '-', '')), UNHEX(REPLACE(?, '-', '')),
+                        'ORG_OWNER', 'ACTIVE', FALSE, UTC_TIMESTAMP(), UTC_TIMESTAMP(), 0)
+                """, orgMembershipId, orgId, otherBranchAdminId);
+        try {
+            JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
+                    validBody(templateVersionId), null);
+            String jobId = created.get("id").asText();
+            jobIds.add(jobId);
+
+            Set<String> recipients = notificationRecipients(jobId);
+            Set<String> branchAdmins = activeBranchAdminIds("Workshop A");
+            branchAdmins.remove(technicianId);
+
+            assertEquals(branchAdmins, recipients);
+            assertFalse(recipients.contains(technicianId),
+                    "the creating technician must not be notified");
+            assertFalse(recipients.contains(otherBranchAdminId),
+                    "an org owner without a branch membership must not be notified");
+            assertEquals(recipients.size(), jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM platform_notifications"
+                            + " WHERE type = 'JOB_CREATED_BY_TECHNICIAN' AND payload_json LIKE ?",
+                    Integer.class, "%" + jobId + "%"));
+        } finally {
+            jdbc.update("DELETE FROM organisation_memberships WHERE id = UNHEX(REPLACE(?, '-', ''))",
+                    orgMembershipId);
+        }
+    }
+
+    @Test
+    void adminCreatedJobKeepsItsExistingNotifications() {
+        String adminToken = login(ADMIN);
+        String technicianId = userId(TECH);
+        String templateVersionId = availableTemplateVersion(adminToken);
+        Map<String, Object> body = validBody(templateVersionId);
+        body.put("assignedTechnicianId", technicianId);
+
+        JsonNode created = expectCreated("/api/v1/workshop/jobs", adminToken, body, null);
+        String jobId = created.get("id").asText();
+        jobIds.add(jobId);
+
+        assertEquals("ADMIN", created.get("source").asText(), created.toString());
+        assertEquals(0, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_notifications"
+                        + " WHERE type = 'JOB_CREATED_BY_TECHNICIAN' AND payload_json LIKE ?",
+                Integer.class, "%" + jobId + "%"));
+        assertEquals(1, jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_notifications"
+                        + " WHERE type = 'JOB_ASSIGNED' AND payload_json LIKE ?",
+                Integer.class, "%" + jobId + "%"));
+    }
+
+    @Test
+    void workshopJobDtosExposeSourceAndCreatorAdditively() {
+        String techToken = login(TECH);
+        String adminToken = login(ADMIN);
+        String technicianId = userId(TECH);
+        String templateVersionId = availableTemplateVersion(adminToken);
+        setSelfService(templateVersionId, true);
+
+        JsonNode created = expectCreated("/api/v1/technician/jobs", techToken,
+                validBody(templateVersionId), null);
+        String jobId = created.get("id").asText();
+        jobIds.add(jobId);
+
+        JsonNode record = get("/api/v1/workshop/jobs/" + jobId, adminToken);
+        assertEquals("TECHNICIAN", record.get("source").asText(), record.toString());
+        assertEquals("Technician A", record.get("createdByName").asText(), record.toString());
+        assertEquals(technicianId, record.get("assignedTechnicianId").asText());
+
+        JsonNode page = get("/api/v1/workshop/jobs?search="
+                + created.get("reference").asText(), adminToken);
+        JsonNode item = null;
+        for (JsonNode entry : page.get("items")) {
+            if (jobId.equals(entry.get("id").asText())) {
+                item = entry;
+            }
+        }
+        assertNotNull(item, "technician-created job missing from the workshop list");
+        assertEquals("TECHNICIAN", item.get("source").asText(), item.toString());
+        assertEquals("Technician A", item.get("createdByName").asText(), item.toString());
     }
 
     @Test

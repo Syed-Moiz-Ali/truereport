@@ -104,6 +104,13 @@ void main() {
           readAt: '2026-12-08T11:00:00Z',
           createdAt: '2026-12-08T09:00:00Z',
         ),
+        const WorkshopNotification(
+          id: 'n3',
+          type: 'JOB_CREATED_BY_TECHNICIAN',
+          payloadJson: '{"jobId":"j3","reference":"TR-1003"}',
+          readAt: null,
+          createdAt: '2026-12-08T08:00:00Z',
+        ),
       ];
 
       await tester.pumpWidget(
@@ -137,6 +144,8 @@ void main() {
       // Humanized titles and details; never raw JSON or JOB_COMPLETED.
       expect(find.text('Inspection completed'), findsOneWidget);
       expect(find.text('Report published'), findsOneWidget);
+      // JC-07 type has no catalog key yet: the inbox humanizes it generically.
+      expect(find.text('Job Created By Technician'), findsOneWidget);
       expect(find.textContaining('JOB_COMPLETED'), findsNothing);
       expect(find.textContaining('{"jobId"'), findsNothing);
 

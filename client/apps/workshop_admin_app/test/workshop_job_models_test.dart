@@ -33,4 +33,31 @@ void main() {
       expect(job.warnings, ['DUPLICATE_VIN']);
     });
   });
+
+  group('CleanJob.source', () {
+    Map<String, dynamic> base() => <String, dynamic>{
+      'id': 'job-1',
+      'reference': 'JOB-1',
+      'status': 'ASSIGNED',
+      'customerName': 'QA',
+      'vehicleMake': 'Toyota',
+      'vehicleModel': 'Yaris',
+    };
+
+    test('parses source and creator additively', () {
+      final job = CleanJob.fromJson({
+        ...base(),
+        'source': 'TECHNICIAN',
+        'createdByName': 'Tech A',
+      });
+      expect(job.source, 'TECHNICIAN');
+      expect(job.createdByName, 'Tech A');
+    });
+
+    test('defaults to null when an old server omits them', () {
+      final job = CleanJob.fromJson(base());
+      expect(job.source, isNull);
+      expect(job.createdByName, isNull);
+    });
+  });
 }

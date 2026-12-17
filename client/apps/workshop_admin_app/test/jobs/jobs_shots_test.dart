@@ -49,6 +49,8 @@ const Map<String, String> _enMessages = <String, String>{
   'statusRejected': 'Rejected',
   'statusCancelled': 'Cancelled',
   'statusClosed': 'Closed',
+  'roleTechnician': 'Technician',
+  'roleWorkshopAdmin': 'Workshop Admin',
 };
 
 const Map<String, String> _arMessages = <String, String>{
@@ -277,6 +279,34 @@ void main() {
     await expectLater(
       find.byType(WorkshopAdminHomePage),
       matchesGoldenFile('goldens/jobs_error.png'),
+    );
+  });
+
+  testWidgets('jobs_source_badges_1440', (tester) async {
+    final base = fixturePendingJobs.items;
+    await pumpShot(
+      tester,
+      size: const Size(1440, 960),
+      messages: _enMessages,
+      overrides: workshopOverrides(
+        jobsOverride: cleanJobsProvider.overrideWith(
+          (ref, key) async => JobPage(
+            items: <CleanJob>[
+              base[0].copyWith(source: 'TECHNICIAN'),
+              base[1].copyWith(source: 'ADMIN'),
+            ],
+            page: 0,
+            size: 20,
+            total: 2,
+            totalPages: 1,
+          ),
+        ),
+      ),
+      child: const WorkshopAdminHomePage(section: WorkshopSection.jobs),
+    );
+    await expectLater(
+      find.byType(WorkshopAdminHomePage),
+      matchesGoldenFile('goldens/jobs_source_badges_1440.png'),
     );
   });
 }

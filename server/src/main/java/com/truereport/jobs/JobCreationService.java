@@ -219,6 +219,7 @@ public class JobCreationService {
         if (actorKind == ActorKind.TECHNICIAN) {
             store.initializeAcceptedAssignmentStatus(jobId);
             store.insertAssignment(jobId, technicianId, actorId, "Self-created job", "ACCEPTED");
+            notifyBranchAdminsOfTechnicianJob(workshopId, jobId, reference, actorId);
         } else {
             store.initializeAssignmentStatus(jobId, technicianId != null);
             if (technicianId != null) {
@@ -413,6 +414,29 @@ public class JobCreationService {
                     objectMapper.writeValueAsString(payload));
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Unable to serialize payload", exception);
+        }
+    }
+
+    /**
+     * JC-07 / FIXES.4: a technician-created job notifies the ACTIVE branch
+     * admins of that branch only. Org owners/admins are deliberately not
+     * recipients unless they also hold a branch-admin membership, and the
+     * creating technician is never notified.
+     */
+    private void notifyBranchAdminsOfTechnicianJob(
+            String workshopId, String jobId, String reference, String creatorId) {
+        for (WorkshopMembership member :
+                memberships.findByWorkshopIdAndStatusOrderByRoleAsc(
+                        UUID.fromString(workshopId), "ACTIVE")) {
+            if (member.getRole() != WorkshopRole.WORKSHOP_ADMIN) {
+                continue;
+            }
+            String recipientId = member.getUserId().toString();
+            if (recipientId.equals(creatorId)) {
+                continue;
+            }
+            notify(workshopId, recipientId, "JOB_CREATED_BY_TECHNICIAN",
+                    Map.of("jobId", jobId, "reference", reference));
         }
     }
 

@@ -42,6 +42,8 @@ const Map<String, String> _messages = <String, String>{
   'statusRejected': 'Rejected',
   'statusCancelled': 'Cancelled',
   'statusClosed': 'Closed',
+  'roleTechnician': 'Technician',
+  'roleWorkshopAdmin': 'Workshop Admin',
 };
 
 const _zeroCounts = CleanJobCounts(
@@ -271,5 +273,32 @@ void main() {
     await tester.tap(find.byKey(const Key('job-job-1')));
     await tester.pumpAndSettle();
     expect(find.byType(JobRecordPage), findsOneWidget);
+  });
+
+  testWidgets('source badge renders per job source', (tester) async {
+    final base = fixturePendingJobs.items;
+    await pumpShot(
+      tester,
+      size: const Size(1280, 900),
+      messages: _messages,
+      overrides: workshopOverrides(
+        jobsOverride: cleanJobsProvider.overrideWith(
+          (ref, key) async => JobPage(
+            items: <CleanJob>[
+              base[0].copyWith(source: 'TECHNICIAN'),
+              base[1].copyWith(source: 'ADMIN'),
+            ],
+            page: 0,
+            size: 20,
+            total: 2,
+            totalPages: 1,
+          ),
+        ),
+      ),
+      child: const Scaffold(body: DispatchQueuePage()),
+    );
+
+    expect(find.byKey(const Key('job-source-TECHNICIAN')), findsOneWidget);
+    expect(find.byKey(const Key('job-source-ADMIN')), findsOneWidget);
   });
 }

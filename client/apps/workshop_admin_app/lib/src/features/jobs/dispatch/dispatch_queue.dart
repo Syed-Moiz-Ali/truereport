@@ -7,6 +7,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/features/jobs/queue/jobs_queue_actions.dart';
 import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart';
+import 'package:workshop_admin_app/src/features/jobs/shared/job_source.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
@@ -706,7 +707,17 @@ class _JobQueueRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: type.meta.copyWith(color: WsPalette.muted),
           ),
-          if (phone) ...[const SizedBox(height: 6), statusPill],
+          if (phone) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (hasJobSource(job.source)) JobSourcePill(source: job.source),
+                statusPill,
+              ],
+            ),
+          ],
         ],
       ),
       trailing: phone
@@ -714,6 +725,10 @@ class _JobQueueRow extends StatelessWidget {
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (hasJobSource(job.source)) ...[
+                  JobSourcePill(source: job.source),
+                  const SizedBox(width: 8),
+                ],
                 statusPill,
                 const SizedBox(width: 8),
                 Icon(
