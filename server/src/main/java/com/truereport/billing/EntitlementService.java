@@ -53,6 +53,10 @@ public class EntitlementService {
     public static final String SMS_BLOCK_FEATURE = "PLAN_FEATURE_DISABLED";
     public static final String SMS_BLOCK_CAP = "PLAN_CAP";
 
+    /** M5-06 §G.6: the WhatsApp channel's plan reasons, same wire codes as SMS. */
+    public static final String WHATSAPP_BLOCK_FEATURE = "PLAN_FEATURE_DISABLED";
+    public static final String WHATSAPP_BLOCK_CAP = "PLAN_CAP";
+
     /** Machine-readable payload attached to a limit error (§F: {limit, used, planCode}). */
     public record Usage(long limit, long used, String planCode) {
     }
@@ -208,6 +212,23 @@ public class EntitlementService {
      */
     @Transactional(readOnly = true)
     public String smsBlockReason(UUID organisationId) {
+        return deliveryChannelBlockReason(organisationId, Plan::isSmsEnabled,
+                SMS_BLOCK_FEATURE, SMS_BLOCK_CAP);
+    }
+
+    /**
+     * M5-06 §G.6: WhatsApp twin of {@link #smsBlockReason(UUID)} on the
+     * {@code whatsapp_enabled} plan feature - Enterprise by default.
+     */
+    @Transactional(readOnly = true)
+    public String whatsappBlockReason(UUID organisationId) {
+        return deliveryChannelBlockReason(organisationId, Plan::isWhatsappEnabled,
+                WHATSAPP_BLOCK_FEATURE, WHATSAPP_BLOCK_CAP);
+    }
+
+    private String deliveryChannelBlockReason(UUID organisationId,
+                                              java.util.function.Predicate<Plan> featureEnabled,
+                                              String featureReason, String capReason) {
         if (!enforcementEnabled || organisationId == null) {
             return null;
         }
@@ -217,11 +238,11 @@ public class EntitlementService {
         if (plan == null) {
             return null;
         }
-        if (!plan.isSmsEnabled()) {
-            return SMS_BLOCK_FEATURE;
+        if (!featureEnabled.test(plan)) {
+            return featureReason;
         }
         if (usage.deliveriesSent(organisationId) >= plan.getDeliveriesSoftMonthly()) {
-            return SMS_BLOCK_CAP;
+            return capReason;
         }
         return null;
     }

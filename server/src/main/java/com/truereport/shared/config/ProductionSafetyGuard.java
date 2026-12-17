@@ -38,7 +38,11 @@ public class ProductionSafetyGuard {
             @Value("${truereport.sms.provider:}") String smsProvider,
             @Value("${truereport.sms.url:}") String smsUrl,
             @Value("${truereport.sms.api-key:}") String smsApiKey,
-            @Value("${truereport.sms.sender-id:}") String smsSenderId) {
+            @Value("${truereport.sms.sender-id:}") String smsSenderId,
+            @Value("${truereport.whatsapp.provider:}") String whatsappProvider,
+            @Value("${truereport.whatsapp.url:}") String whatsappUrl,
+            @Value("${truereport.whatsapp.access-token:}") String whatsappAccessToken,
+            @Value("${truereport.whatsapp.phone-number-id:}") String whatsappPhoneNumberId) {
         if (!activeProfiles.contains("prod")) {
             return;
         }
@@ -65,6 +69,19 @@ public class ProductionSafetyGuard {
             require(smsSenderId != null && !smsSenderId.isBlank()
                             && !isPlaceholderSecret(smsSenderId),
                     "SMS_SENDER_ID must be set to a real, non-placeholder value in production");
+        }
+        // M5-06: WhatsApp is optional until the Business account and templates
+        // are approved. Once the HTTP gateway is the configured transport,
+        // every gateway value follows the same M0-03 rule (the phone number id
+        // is not secret but a placeholder would address the wrong sender).
+        if ("http".equalsIgnoreCase(
+                whatsappProvider == null ? "" : whatsappProvider.trim())) {
+            require(!isPlaceholderSecret(whatsappUrl),
+                    "WHATSAPP_PROVIDER_URL must be set to a real, non-placeholder value in production");
+            require(!isPlaceholderSecret(whatsappAccessToken),
+                    "WHATSAPP_ACCESS_TOKEN must be set to a real, non-placeholder value in production");
+            require(!isPlaceholderSecret(whatsappPhoneNumberId),
+                    "WHATSAPP_PHONE_NUMBER_ID must be set to a real, non-placeholder value in production");
         }
         require(storageProvider.equalsIgnoreCase("filesystem"),
                 "Production requires STORAGE_PROVIDER=filesystem; local and cloud modes are disabled");

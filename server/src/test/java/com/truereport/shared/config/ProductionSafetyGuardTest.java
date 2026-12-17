@@ -82,9 +82,26 @@ class ProductionSafetyGuardTest {
                                         String webhookSecret, String billingWebhookSecret,
                                         String smsProvider, String smsUrl, String smsKey,
                                         String smsSenderId) {
+        return guard(profiles, provider, root, persistent, webRoot, minFree,
+                fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
+                webhookSecret, billingWebhookSecret, smsProvider, smsUrl, smsKey, smsSenderId,
+                "", "", "", "");
+    }
+
+    private ProductionSafetyGuard guard(String profiles, String provider, String root,
+                                        boolean persistent, String webRoot, long minFree,
+                                        boolean fakeDelivery, String emailProvider,
+                                        boolean realRecipients, boolean seed,
+                                        boolean apiDocs, boolean swagger,
+                                        String webhookSecret, String billingWebhookSecret,
+                                        String smsProvider, String smsUrl, String smsKey,
+                                        String smsSenderId, String whatsappProvider,
+                                        String whatsappUrl, String whatsappToken,
+                                        String whatsappPhoneNumberId) {
         return new ProductionSafetyGuard(profiles, provider, root, persistent, webRoot, minFree,
                 fakeDelivery, emailProvider, realRecipients, seed, apiDocs, swagger,
-                webhookSecret, billingWebhookSecret, smsProvider, smsUrl, smsKey, smsSenderId);
+                webhookSecret, billingWebhookSecret, smsProvider, smsUrl, smsKey, smsSenderId,
+                whatsappProvider, whatsappUrl, whatsappToken, whatsappPhoneNumberId);
     }
 
     /** A valid prod config except the SMS gateway values under test. */
@@ -93,6 +110,14 @@ class ProductionSafetyGuardTest {
         return guard("prod", "filesystem", temp.toString(), true, "", 0,
                 false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET, "",
                 smsProvider, smsUrl, smsKey, smsSenderId);
+    }
+
+    /** A valid prod config except the WhatsApp gateway values under test. */
+    private ProductionSafetyGuard whatsappGuard(String provider, String url, String token,
+                                                String phoneNumberId) {
+        return guard("prod", "filesystem", temp.toString(), true, "", 0,
+                false, "smtp", true, false, false, false, VALID_WEBHOOK_SECRET, "",
+                "", "", "", "", provider, url, token, phoneNumberId);
     }
 
     private ProductionSafetyGuard safeProd(Path root) {
@@ -252,5 +277,33 @@ class ProductionSafetyGuardTest {
         assertTrue(sender.getMessage().contains("SMS_SENDER_ID"), sender.getMessage());
         assertDoesNotThrow(() -> smsGuard("http", "https://gw.smscarrier.ae/send",
                 "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "TRUERPT"));
+    }
+
+    // M5-06: WhatsApp gateway values follow the M0-03 rule only when the HTTP
+    // provider is actually selected (the Business account is approved externally).
+    @Test
+    void prodWhatsAppGatewayValuesArePlaceholderCheckedWhenHttpIsSelected() {
+        assertDoesNotThrow(() -> whatsappGuard("", "", "", ""),
+                "no WhatsApp provider selected: nothing to validate");
+        assertDoesNotThrow(() -> whatsappGuard("logging", "http://localhost:9/x", "k", "1"),
+                "the logging provider is not registered in prod anyway");
+        for (String placeholder : new String[]{
+                "", " ", "change-me", "https://example.com/whatsapp", "http://localhost/wa"}) {
+            IllegalStateException url = assertThrows(IllegalStateException.class,
+                    () -> whatsappGuard("http", placeholder,
+                            "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "1234567890"),
+                    "placeholder URL accepted: <" + placeholder + ">");
+            assertTrue(url.getMessage().contains("WHATSAPP_PROVIDER_URL"), url.getMessage());
+        }
+        IllegalStateException token = assertThrows(IllegalStateException.class,
+                () -> whatsappGuard("http", "https://graph.facebook.com/v20.0",
+                        "test-token", "1234567890"));
+        assertTrue(token.getMessage().contains("WHATSAPP_ACCESS_TOKEN"), token.getMessage());
+        IllegalStateException phone = assertThrows(IllegalStateException.class,
+                () -> whatsappGuard("http", "https://graph.facebook.com/v20.0",
+                        "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", " "));
+        assertTrue(phone.getMessage().contains("WHATSAPP_PHONE_NUMBER_ID"), phone.getMessage());
+        assertDoesNotThrow(() -> whatsappGuard("http", "https://graph.facebook.com/v20.0",
+                "Rq8Zn4vK2mT7xP1sL9wH3bC6dF0gJ5aY", "1234567890"));
     }
 }

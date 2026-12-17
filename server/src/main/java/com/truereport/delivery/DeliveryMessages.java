@@ -50,6 +50,19 @@ public final class DeliveryMessages {
                 format(value(language, "sms.body"), language, reportNumber, url, brand));
     }
 
+    /**
+     * M5-06: WhatsApp template parameter text. WhatsApp delivers approved
+     * templates only, so this body becomes the single body parameter of the
+     * configured template rather than free text.
+     */
+    public static Message forWhatsApp(String language, String reportNumber, String url,
+                                      String brandName) {
+        String brand = brand(brandName);
+        return new Message(
+                format(value(language, "whatsapp.subject"), language, reportNumber, url, brand),
+                format(value(language, "whatsapp.body"), language, reportNumber, url, brand));
+    }
+
     public static Message forEmail(String language, String reportNumber) {
         return forEmail(language, reportNumber, OrgBrandingService.DEFAULT_BRAND_NAME);
     }

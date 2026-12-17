@@ -222,6 +222,26 @@ truereport:
     max-attempts: ${SMS_MAX_ATTEMPTS:2}
     retry-backoff-ms: ${SMS_RETRY_BACKOFF_MS:250}
     rate-per-recipient-per-hour: ${SMS_RATE_PER_RECIPIENT_PER_HOUR:20}
+  whatsapp:
+    # M5-06 WhatsApp provider seam (M5-enterprise §E/§M). Cloud API style:
+    # POST <url>/<phone-number-id>/messages with a bearer access token and an
+    # approved template message (never free text). provider: "" (no WhatsApp
+    # channel) | http (Cloud API gateway) | logging (dev no-op, never
+    # registered under the prod profile). Env names only - values are never in
+    # code, and ProductionSafetyGuard rejects placeholders for the http
+    # provider in prod (M0-03). templates maps a logical key to the approved
+    # template name (key=name,...); an unmapped key is its own name.
+    provider: ${WHATSAPP_PROVIDER:}
+    url: ${WHATSAPP_PROVIDER_URL:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    template-language: ${WHATSAPP_TEMPLATE_LANGUAGE:en}
+    templates: ${WHATSAPP_TEMPLATES:}
+    connect-timeout-ms: ${WHATSAPP_CONNECT_TIMEOUT_MS:5000}
+    request-timeout-ms: ${WHATSAPP_REQUEST_TIMEOUT_MS:10000}
+    max-attempts: ${WHATSAPP_MAX_ATTEMPTS:2}
+    retry-backoff-ms: ${WHATSAPP_RETRY_BACKOFF_MS:250}
+    rate-per-recipient-per-hour: ${WHATSAPP_RATE_PER_RECIPIENT_PER_HOUR:20}
   webhook:
     # M5-04 outbound webhooks: the dispatcher ticks every 30s by default
     # (M5-enterprise §H). The worker performs HTTP calls, so it must not

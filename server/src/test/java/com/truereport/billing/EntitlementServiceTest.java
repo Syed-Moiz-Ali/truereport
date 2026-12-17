@@ -288,6 +288,41 @@ class EntitlementServiceTest {
         assertNull(disabled.smsBlockReason(orgId), "the operator kill switch disables the gate");
     }
 
+    // ------------------------------------------------------- M5-06 WhatsApp gate
+
+    @Test
+    void whatsappGateRequiresThePlanFeatureThenTheMonthlyCap() {
+        subscription(SubscriptionStatus.ACTIVE);
+        Plan plan = plan(5, 200, 10, 1024);
+        when(plan.isWhatsappEnabled()).thenReturn(false);
+        assertEquals(EntitlementService.WHATSAPP_BLOCK_FEATURE,
+                service.whatsappBlockReason(orgId));
+
+        when(plan.isWhatsappEnabled()).thenReturn(true);
+        when(usage.deliveriesSent(orgId)).thenReturn(9);
+        assertNull(service.whatsappBlockReason(orgId));
+
+        when(usage.deliveriesSent(orgId)).thenReturn(10);
+        assertEquals(EntitlementService.WHATSAPP_BLOCK_CAP,
+                service.whatsappBlockReason(orgId),
+                "the cap boundary blocks the next WhatsApp send");
+    }
+
+    @Test
+    void whatsappGateFailsOpenWithoutBillingDataAndIsDisabledByTheKillSwitch() {
+        assertNull(service.whatsappBlockReason(null));
+        when(subscriptions.findByOrganisationId(orgId)).thenReturn(Optional.empty());
+        assertNull(service.whatsappBlockReason(orgId), "missing billing data never blocks");
+
+        subscription(SubscriptionStatus.ACTIVE);
+        Plan plan = plan(5, 200, 10, 1024);
+        when(plan.isWhatsappEnabled()).thenReturn(false);
+        EntitlementService disabled = new EntitlementService(subscriptions, plans, events, usage,
+                organisations, seats, Clock.fixed(NOW, ZoneOffset.UTC), false);
+        assertNull(disabled.whatsappBlockReason(orgId),
+                "the operator kill switch disables the gate");
+    }
+
     @Test
     void theOperatorKillSwitchDisablesHardEnforcement() {
         EntitlementService disabled = new EntitlementService(subscriptions, plans, events, usage,

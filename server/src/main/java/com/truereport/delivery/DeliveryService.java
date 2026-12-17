@@ -141,6 +141,14 @@ public class DeliveryService {
                     "error.delivery.channelUnavailable",
                     "This delivery channel is not configured");
         }
+        // M5-06: the WhatsApp channel is plan-gated the same way (the cap is
+        // checked on the worker, like SMS).
+        if (channel.equals("WHATSAPP") && EntitlementService.WHATSAPP_BLOCK_FEATURE.equals(
+                entitlements.whatsappBlockReason(organisationOf(caller.workshopId())))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CHANNEL_UNAVAILABLE",
+                    "error.delivery.channelUnavailable",
+                    "This delivery channel is not configured");
+        }
         String language = normalizeLanguage(body.language());
         if (language.isEmpty() || !isLiveLanguage(language)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "LANGUAGE_INVALID",
@@ -167,7 +175,7 @@ public class DeliveryService {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "RECIPIENT_MISSING",
                     "error.delivery.recipientMissing", "The recorded customer recipient is missing");
         }
-        if (channel.equals("SMS") && E164.normalize(recipient).isEmpty()) {
+        if (isPhoneChannel(channel) && E164.normalize(recipient).isEmpty()) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "RECIPIENT_INVALID",
                     "error.delivery.recipientInvalid",
                     "The recorded customer phone is not a valid international number");
@@ -345,19 +353,21 @@ public class DeliveryService {
             fail(request, null, "RECIPIENT_MISSING", "The recorded customer recipient is missing");
             return;
         }
-        if (request.getChannel().equals("SMS")) {
+        if (isPhoneChannel(request.getChannel())) {
             if (E164.normalize(recipient).isEmpty()) {
                 failPermanently(request, "RECIPIENT_INVALID",
                         "The recorded customer phone is not a valid international number");
                 return;
             }
-            // §G.6: plan feature off or the monthly delivery allowance used up
-            // marks the SMS FAILED with the reason; email delivery still works.
-            String blockReason = entitlements.smsBlockReason(organisationOf(
-                    request.getWorkshopId()));
+            // §G.6 (M5-05 SMS, M5-06 WhatsApp): plan feature off or the monthly
+            // delivery allowance used up marks the delivery FAILED with the
+            // reason; email delivery still works.
+            String blockReason = request.getChannel().equals("SMS")
+                    ? entitlements.smsBlockReason(organisationOf(request.getWorkshopId()))
+                    : entitlements.whatsappBlockReason(organisationOf(request.getWorkshopId()));
             if (blockReason != null) {
-                failPermanently(request, blockReason,
-                        "SMS is not available on the current plan or its monthly cap is reached");
+                failPermanently(request, blockReason, request.getChannel()
+                        + " is not available on the current plan or its monthly cap is reached");
                 return;
             }
         }
@@ -460,6 +470,13 @@ public class DeliveryService {
             return new DeliveryProvider.DeliveryMessage("SMS", recipient, language,
                     message.subject(), message.body(), reportNumber, null, null);
         }
+        if (request.getChannel().equals("WHATSAPP")) {
+            // M5-06: the body is the approved template's single body parameter.
+            DeliveryMessages.Message message = DeliveryMessages.forWhatsApp(
+                    language, reportNumber, publicUrl(link), brand.name());
+            return new DeliveryProvider.DeliveryMessage("WHATSAPP", recipient, language,
+                    message.subject(), message.body(), reportNumber, null, null);
+        }
         DeliveryMessages.Message message = DeliveryMessages.forLink(
                 language, reportNumber, publicUrl(link), brand.name());
         return new DeliveryProvider.DeliveryMessage(request.getChannel(), recipient, language,
@@ -530,6 +547,11 @@ public class DeliveryService {
 
     private String normalizeLanguage(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Phone-addressed channels share the E.164 recipient rules (M5-05/M5-06). */
+    private static boolean isPhoneChannel(String channel) {
+        return channel.equals("SMS") || channel.equals("WHATSAPP");
     }
 
     /**
