@@ -1,10 +1,17 @@
 import 'package:api_client/api_client.dart';
 import 'package:core/core.dart';
+import 'package:technician_app/src/features/jobs/new_job/new_job_models.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:uuid/uuid.dart';
 
 abstract class TechnicianApi {
   // ------------------------------------------------- clean technician API
+
+  /// JC-06: published self-service template versions for the caller's branch
+  /// (JC-03 endpoint). The server gates this with 403 `JOB_CREATE_DISABLED`
+  /// when the branch switch or the per-technician override is off (JC-04).
+  Future<List<SelfServiceTemplate>> availableTemplates();
+
   Future<JobSummaryPage> technicianJobs({
     int page = 0,
     int size = 20,
@@ -134,6 +141,18 @@ class HttpTechnicianApi implements TechnicianApi {
 
   final ApiClient _api;
   final ApiEndpoints _endpoints;
+
+  @override
+  Future<List<SelfServiceTemplate>> availableTemplates() async {
+    final data = await _api.getDynamic(_endpoints.technicianAvailableTemplates);
+    if (data is! List) return const <SelfServiceTemplate>[];
+    return data
+        .whereType<Map>()
+        .map(
+          (row) => SelfServiceTemplate.fromJson(Map<String, dynamic>.from(row)),
+        )
+        .toList(growable: false);
+  }
 
   @override
   Future<JobSummaryPage> technicianJobs({

@@ -13,6 +13,8 @@ import 'bay_format.dart';
 import 'bay_board_body.dart';
 import 'bay_top_bar.dart';
 import 'bay_view_data.dart';
+import 'local_jobs_section.dart';
+import 'new_job/new_job_providers.dart';
 import 'queue/jobs_queue_format.dart';
 import 'queue/queue_model.dart';
 
@@ -146,21 +148,16 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
     });
   }
 
-  bool _matchesSearch(JobSummary job, String term) {
-    if (term.isEmpty) return true;
-    return job.reference.toLowerCase().contains(term) ||
-        job.vehicleMake.toLowerCase().contains(term) ||
-        job.vehicleModel.toLowerCase().contains(term) ||
-        (job.vehiclePlate ?? '').toLowerCase().contains(term) ||
-        job.customerName.toLowerCase().contains(term);
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final type = context.torque.type;
     final locale = Localizations.localeOf(context).toString();
     final now = widget.now ?? DateTime.now();
+
+    // Template details are refreshed in the background for offline checklists
+    // (founder decision 2026-12-10); failures are swallowed.
+    ref.watch(templatePrefetchProvider);
 
     ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
       if (next.value == true && previous?.value == false) {
@@ -189,7 +186,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
         : (page0?.items ?? const <JobSummary>[]);
 
     final term = _search.trim().toLowerCase();
-    final searched = allLoaded.where((j) => _matchesSearch(j, term)).toList();
+    final searched = allLoaded.where((j) => bayMatchesSearch(j, term)).toList();
     final buckets = groupJobs(searched, now: now);
     final focus = nowJob(buckets.visible, now: now);
 
@@ -252,12 +249,10 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
     final unread = ref.watch(technicianInboxProvider).asData?.value.unread ?? 0;
 
     final width = MediaQuery.sizeOf(context).width;
-    final bottomInset = width >= TorqueTokens.bpExpanded
-        ? TorqueTokens.s24 + MediaQuery.paddingOf(context).bottom
-        : TorqueTokens.dockHeight +
-              44 +
-              TorqueTokens.s16 +
-              MediaQuery.paddingOf(context).bottom;
+    final boardBottom = width >= TorqueTokens.bpExpanded
+        ? TorqueTokens.s24
+        : TorqueTokens.dockHeight + 44 + TorqueTokens.s16;
+    final bottomInset = boardBottom + MediaQuery.paddingOf(context).bottom;
 
     return Column(
       children: [
@@ -281,6 +276,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
           overdueCount: kpiOverdue,
           onFilter: () => _openFilters(statuses),
           onNotifications: () => context.push('/inbox'),
+          onNewJob: () => context.push('/jobs/new'),
         ),
         if (!online && !loading)
           Container(
@@ -319,6 +315,9 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
               controller: _scroll,
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
+                BayLocalJobsSliver(
+                  onOpenJob: (id) => context.push('/jobs/$id'),
+                ),
                 SliverPadding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     width >= TorqueTokens.bpTablet
@@ -374,6 +373,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
                           footerText: bayJobsCountLabel(t, kpiJobs),
                           onOpenJob: (id) => context.push('/jobs/$id'),
                           onRefresh: _refresh,
+                          onCreateJob: () => context.push('/jobs/new'),
                           onClearFilters: () => setState(() {
                             _day = BayDayFilter.today;
                             _status = '';

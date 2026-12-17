@@ -144,6 +144,8 @@ class ApiEndpoints {
   String workshopJobDeliveryRetry(String jobId, String deliveryId) =>
       '$_root/workshop/jobs/$jobId/deliveries/$deliveryId/retry';
   // ------------------------------------------------- clean technician API
+  String get technicianAvailableTemplates =>
+      '$_root/technician/template-versions/available';
   String get technicianCleanJobs => '$_root/technician/jobs';
   String technicianCleanJob(String id) => '$_root/technician/jobs/$id';
   String technicianCleanChecklist(String id) =>

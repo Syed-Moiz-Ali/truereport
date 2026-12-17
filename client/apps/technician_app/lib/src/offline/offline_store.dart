@@ -344,6 +344,37 @@ class OfflineStore {
         : JobSummaryPage.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
+  // -------------------------------------------------- self-service templates
+  //
+  // JC-06 prefetch (founder decision 2026-12-10): every self-service template
+  // detail the picker sees is cached here, so an offline checklist can be
+  // built from it. Sign-out clears `local_store` (clearAccountData), which is
+  // the documented template-cache lifecycle.
+
+  static String selfServiceTemplateKey(String versionId) =>
+      'self_service_template:$versionId';
+
+  Future<void> saveSelfServiceTemplate(
+    String versionId,
+    Map<String, dynamic> json,
+  ) => _put(selfServiceTemplateKey(versionId), jsonEncode(json));
+
+  /// Every prefetched template detail in the active scope, oldest key first.
+  Future<List<Map<String, dynamic>>> loadSelfServiceTemplates() async {
+    await _ensure();
+    final rows = await db
+        .customSelect(
+          "SELECT value FROM local_store "
+          "WHERE key LIKE 'self_service_template:%'$_scopeAnd ORDER BY key",
+          variables: _scopeVariables(),
+        )
+        .get();
+    return rows
+        .map((row) => jsonDecode(row.data['value'] as String))
+        .whereType<Map<String, dynamic>>()
+        .toList(growable: false);
+  }
+
   Future<void> saveCleanEvidence(
     String jobId,
     String itemCode,

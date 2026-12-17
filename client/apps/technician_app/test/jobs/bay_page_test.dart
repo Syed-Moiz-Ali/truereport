@@ -71,6 +71,8 @@ const _bundle = <String, String>{
   'jobsNotificationsTitle': 'Notifications',
   'offlineBanner': 'Offline. Changes are saved on this phone.',
   'refresh': 'Refresh',
+  'jobsCreateCta': 'Create job',
+  'newJob': 'New job',
   'retryAction': 'Retry',
   'error': 'Error',
   'genericError': 'Something went wrong.',

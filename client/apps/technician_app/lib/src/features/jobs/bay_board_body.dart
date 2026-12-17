@@ -3,6 +3,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'bay_format.dart';
+import 'bay_board_empty.dart';
 import 'bay_job_tile.dart';
 import 'bay_live_tile.dart';
 
@@ -31,6 +32,7 @@ class BayBoardBody extends StatelessWidget {
     required this.footerText,
     required this.onOpenJob,
     required this.onRefresh,
+    required this.onCreateJob,
     required this.onClearFilters,
     required this.onToggleDone,
     required this.onExpandLater,
@@ -56,6 +58,7 @@ class BayBoardBody extends StatelessWidget {
   final String footerText;
   final ValueChanged<String> onOpenJob;
   final VoidCallback onRefresh;
+  final VoidCallback onCreateJob;
   final VoidCallback onClearFilters;
   final VoidCallback onToggleDone;
   final VoidCallback onExpandLater;
@@ -133,24 +136,11 @@ class BayBoardBody extends StatelessWidget {
     }
 
     if (emptyQueue || noMatches) {
-      return TorqueSurface(
-        padding: EdgeInsets.zero,
-        child: TorqueEmpty(
-          icon: emptyQueue ? Icons.directions_car_outlined : Icons.search_off,
-          title: emptyQueue
-              ? t(TechnicianKeys.technicianBayNoCar)
-              : t(TechnicianKeys.technicianBayNoResults),
-          message: emptyQueue
-              ? t(TechnicianKeys.technicianBayEmptyBody)
-              : t(TechnicianKeys.technicianNoJobsBody),
-          action: TorqueButton(
-            label: emptyQueue
-                ? t(TechnicianKeys.refresh)
-                : t(TechnicianKeys.technicianBayClear),
-            variant: TorqueButtonVariant.tonal,
-            onPressed: emptyQueue ? onRefresh : onClearFilters,
-          ),
-        ),
+      return BayBoardEmpty(
+        emptyQueue: emptyQueue,
+        onCreateJob: onCreateJob,
+        onRefresh: onRefresh,
+        onClearFilters: onClearFilters,
       );
     }
 

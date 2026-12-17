@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/shell/technician_shell.dart';
+import 'package:technician_app/src/features/jobs/new_job/new_job_providers.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
@@ -28,6 +29,7 @@ const _strings = <String, String>{
   'technicianSyncConflictsCount': '{count} conflicts',
   'technicianSyncStateSyncing': 'Syncing',
   'technicianSyncOffline': 'Offline',
+  'jobsCreateCta': 'Create job',
 };
 
 Future<void> _shot(
@@ -72,6 +74,10 @@ Future<void> _shot(
               const SyncQueueStatus(pending: 3, failed: 0, conflicts: 0),
         ),
         pendingOperationsProvider.overrideWith((ref) async => const []),
+        // JC-06 bay extensions: no template prefetch and no local jobs here;
+        // the shell golden only covers the dock/rail.
+        selfServiceTemplatesProvider.overrideWith((ref) async => const []),
+        localJobsProvider.overrideWith((ref) async => const []),
         statusesProvider('job').overrideWith((ref) async => const []),
         technicianJobPageProvider.overrideWith(
           (ref, query) async => JobSummaryPage(

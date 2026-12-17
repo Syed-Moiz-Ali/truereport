@@ -9,6 +9,7 @@ import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/features/sync/sync_sections.dart';
 import 'package:technician_app/src/features/sync/sync_header.dart';
 import 'package:technician_app/src/features/sync/sync_status_strip.dart';
+import 'package:technician_app/src/features/jobs/new_job/new_job_providers.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -119,6 +120,13 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
     final operationsAsync = ref.watch(pendingOperationsProvider);
     final conflictsAsync = ref.watch(allTechnicianConflictsProvider);
     final online = ref.watch(connectivityProvider).value ?? true;
+    final queueStatus = ref.watch(syncQueueStatusProvider).asData?.value;
+    final localJobs =
+        ref.watch(localJobsProvider).asData?.value ?? const <LocalJob>[];
+    final unsyncedLocalIds = <String>{
+      for (final job in localJobs)
+        if (!job.isSynced) job.localId,
+    };
 
     final operations = operationsAsync.asData?.value ?? const <SyncOperation>[];
     final conflicts =
@@ -126,9 +134,22 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
     final failedOps = operations
         .where((op) => op.state == 'FAILED')
         .toList(growable: false);
+    // REJECTED creates are retained for the bay retry flow, never shown as
+    // ordinary queued rows (their per-row retry would bypass JC-05's re-queue).
     final queuedOps = operations
-        .where((op) => op.state != 'FAILED' && op.state != 'CONFLICT')
+        .where(
+          (op) =>
+              op.state != 'FAILED' &&
+              op.state != 'CONFLICT' &&
+              op.state != 'REJECTED',
+        )
         .toList(growable: false);
+    final heldOps = operations
+        .where(
+          (op) =>
+              op.type != 'job_create' && unsyncedLocalIds.contains(op.jobId),
+        )
+        .length;
     final canSync =
         online && (failedOps.isNotEmpty || queuedOps.isNotEmpty) && !_replaying;
     final loading =
@@ -301,6 +322,8 @@ class _TechnicianSyncPageState extends ConsumerState<TechnicianSyncPage> {
                     queued: queuedOps.length,
                     failed: failedOps.length,
                     conflicts: conflicts.length,
+                    rejected: queueStatus?.rejected ?? 0,
+                    held: heldOps,
                   ),
                   const SizedBox(height: TorqueTokens.s24),
                   if (allSynced)

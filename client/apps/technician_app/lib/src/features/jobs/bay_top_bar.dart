@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 /// Bay shift header (T2.5): sticky canvas header with title + technician,
@@ -26,6 +27,7 @@ class BayShiftHeader extends StatelessWidget {
     required this.overdueCount,
     required this.onFilter,
     required this.onNotifications,
+    required this.onNewJob,
   });
 
   final String title;
@@ -47,6 +49,7 @@ class BayShiftHeader extends StatelessWidget {
   final int overdueCount;
   final VoidCallback onFilter;
   final VoidCallback onNotifications;
+  final VoidCallback onNewJob;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +124,13 @@ class BayShiftHeader extends StatelessWidget {
                           ],
                         ),
                       ),
+                      TorqueIconButton(
+                        key: const Key('bay-new-job-button'),
+                        icon: Icons.add,
+                        tooltip: UiStrings.of(context)(TechnicianKeys.newJob),
+                        onPressed: onNewJob,
+                      ),
+                      const SizedBox(width: TorqueTokens.s8),
                       Stack(
                         clipBehavior: Clip.none,
                         children: [

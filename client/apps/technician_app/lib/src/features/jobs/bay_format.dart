@@ -12,6 +12,17 @@ String bayDateLabel(DateTime day, String locale) =>
 
 String bayVehicleLabel(JobSummary job) => queueVehicleLabel(job);
 
+/// Client-side search over the jobs already loaded on this phone: reference,
+/// vehicle, plate or customer name, case-insensitive.
+bool bayMatchesSearch(JobSummary job, String term) {
+  if (term.isEmpty) return true;
+  return job.reference.toLowerCase().contains(term) ||
+      job.vehicleMake.toLowerCase().contains(term) ||
+      job.vehicleModel.toLowerCase().contains(term) ||
+      (job.vehiclePlate ?? '').toLowerCase().contains(term) ||
+      job.customerName.toLowerCase().contains(term);
+}
+
 /// Plural-safe job count for every section header/footer (T2.5.1):
 /// exactly "1 job" for one, "{count} jobs" otherwise.
 String bayJobsCountLabel(UiStrings t, int count) => count == 1

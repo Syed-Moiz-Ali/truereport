@@ -72,6 +72,7 @@ Widget _bayHeader({int jobs = 4, int done = 1, int left = 3, int overdue = 0}) {
     overdueCount: overdue,
     onFilter: () {},
     onNotifications: () {},
+    onNewJob: () {},
   );
 }
 

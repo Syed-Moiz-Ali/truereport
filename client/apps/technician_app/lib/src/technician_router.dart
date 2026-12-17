@@ -9,7 +9,9 @@ import 'package:l10n/ui_strings.dart';
 import 'features/auth/signin/technician_sign_in_page.dart';
 import 'features/inspection/item_sheet_page.dart';
 import 'features/inspection/job_board_page.dart';
+import 'features/jobs/new_job/new_job_page.dart';
 import 'ui/torque/torque_tokens.dart';
+
 import 'package:technician_app/src/features/jobs/bay_home_page.dart';
 import 'package:technician_app/src/features/profile/notification_inbox_page.dart';
 import 'package:technician_app/src/features/profile/profile_page.dart';
@@ -108,6 +110,10 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
             TechnicianConflictPage(conflictId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/jobs/new',
+        builder: (context, state) => const NewJobPage(),
+      ),
+      GoRoute(
         path: '/jobs/:id',
         builder: (context, state) =>
             TechnicianJobBoardPage(jobId: state.pathParameters['id']!),
@@ -128,23 +134,23 @@ final technicianRouterProvider = Provider<GoRouter>((ref) {
                 : TorqueTokens.motionBase,
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {
-              if (reducedMotion) return child;
-              final curved = CurvedAnimation(
-                parent: animation,
-                curve: TorqueTokens.easeEnter,
-                reverseCurve: TorqueTokens.easeExit,
-              );
-              return FadeTransition(
-                opacity: curved,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.08),
-                    end: Offset.zero,
-                  ).animate(curved),
-                  child: child,
-                ),
-              );
-            },
+                  if (reducedMotion) return child;
+                  final curved = CurvedAnimation(
+                    parent: animation,
+                    curve: TorqueTokens.easeEnter,
+                    reverseCurve: TorqueTokens.easeExit,
+                  );
+                  return FadeTransition(
+                    opacity: curved,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.08),
+                        end: Offset.zero,
+                      ).animate(curved),
+                      child: child,
+                    ),
+                  );
+                },
             child: ItemSheetPage(
               jobId: state.pathParameters['id']!,
               itemCode: state.pathParameters['itemCode']!,

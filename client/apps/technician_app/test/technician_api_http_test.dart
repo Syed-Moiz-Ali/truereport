@@ -123,6 +123,32 @@ void main() {
     expect((await api.technicianJob('j1')).reference, 'R1');
   });
 
+  test('available templates parse the self-service list', () async {
+    fake.response = [
+      {
+        'versionId': 'tplv-1',
+        'templateId': 'tpl-1',
+        'code': 'TPL-1',
+        'scope': 'WORKSHOP',
+        'name': 'Full inspection',
+        'versionNo': 2,
+        'itemCount': 30,
+        'items': [
+          {'itemVersionId': 'itv-1', 'stableCode': 'BRK-01', 'label': 'Brakes'},
+        ],
+      },
+    ];
+
+    final templates = await api.availableTemplates();
+
+    expect(fake.last.method, 'GET');
+    expect(fake.last.path, '/api/v1/technician/template-versions/available');
+    expect(templates.single.versionId, 'tplv-1');
+    expect(templates.single.versionNo, 2);
+    expect(templates.single.itemCount, 30);
+    expect(templates.single.items.single['stableCode'], 'BRK-01');
+  });
+
   test('create posts the job body with a stable idempotency key', () async {
     fake.response = {'id': 'j1', 'reference': 'R1'};
 
