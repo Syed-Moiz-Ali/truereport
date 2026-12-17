@@ -240,6 +240,10 @@ class WorkshopJobAdminCoverageTest {
         JsonNode created = json("POST", "/api/v1/workshop/jobs", wsA, body, key);
         assertEquals("DRAFT", created.path("status").asText());
         jobIds.add(created.path("id").asText());
+        // JC-01: the admin path keeps writing source=ADMIN through the shared creation core.
+        assertEquals("ADMIN", jdbc.queryForObject(
+                "SELECT source FROM platform_jobs WHERE id = ?", String.class,
+                created.path("id").asText()));
 
         JsonNode replay = json("POST", "/api/v1/workshop/jobs", wsA, body, key);
         assertEquals(created.path("id").asText(), replay.path("id").asText(),
@@ -266,6 +270,10 @@ class WorkshopJobAdminCoverageTest {
         JsonNode withTech = json("POST", "/api/v1/workshop/jobs", wsA, assigned, "fx4-asg-" + RUN);
         assertEquals("ASSIGNED", withTech.path("status").asText());
         jobIds.add(withTech.path("id").asText());
+        // JC-01 behaviour-identical proof for the admin path: assigned jobs still start INVITED.
+        assertEquals("INVITED", jdbc.queryForObject(
+                "SELECT assignment_status FROM platform_jobs WHERE id = ?", String.class,
+                withTech.path("id").asText()));
 
         Map<String, Object> scheduled = validCreateBody();
         scheduled.put("scheduledAt", LocalDateTime.now().plusDays(2)

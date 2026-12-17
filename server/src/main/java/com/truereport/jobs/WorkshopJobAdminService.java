@@ -66,7 +66,6 @@ import com.truereport.shared.taxonomy.JobStatuses;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.time.WallClockTimes;
 import com.truereport.shared.web.PageValidator;
-import com.truereport.shared.uuid.UuidV7;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
@@ -183,6 +182,7 @@ public class WorkshopJobAdminService {
                             new AllowedActionDto("CANCEL", "cancelJob", "danger", true, false)));
 
     private final PlatformJobStore store;
+    private final JobCreationService creation;
     private final JobNotificationInbox notificationInbox;
     private final com.truereport.shared.storage.ObjectStorage storage;
     private final WorkshopMembershipRepository memberships;
@@ -205,6 +205,7 @@ public class WorkshopJobAdminService {
 
     public WorkshopJobAdminService(
             PlatformJobStore store,
+            JobCreationService creation,
             JobNotificationInbox notificationInbox,
             com.truereport.shared.storage.ObjectStorage storage,
             WorkshopMembershipRepository memberships,
@@ -224,6 +225,7 @@ public class WorkshopJobAdminService {
             com.truereport.shared.i18n.RequestLanguageContext languageContext,
             @Value("${truereport.report.public-base-url:}") String publicBaseUrl) {
         this.store = store;
+        this.creation = creation;
         this.notificationInbox = notificationInbox;
         this.storage = storage;
         this.memberships = memberships;
@@ -511,97 +513,16 @@ public class WorkshopJobAdminService {
 
     @Transactional
     public JobDto create(CurrentUser caller, CreateJobRequest request, String idempotencyKey) {
-        String workshopId = requireWorkshop(caller);
+        // Pre-replay guard kept in this exact position: the original create checked
+        // the caller before touching the idempotency store, and that order is observable.
+        requireWorkshop(caller);
         String endpoint = "POST /api/v1/workshop/jobs";
         String actorId = caller.userId().toString();
         Optional<JobDto> replay = replay(actorId, endpoint, idempotencyKey, JobDto.class);
         if (replay.isPresent()) {
             return replay.get();
         }
-        if (request == null) {
-            throw ApiException.validation("JOB_VALIDATION_FAILED", "Job validation failed",
-                    List.of(field("request", "REQUEST_REQUIRED")));
-        }
-        List<FieldIssue> issues = validateVehicle(request.customerName(), request.customerPhone(),
-                request.customerEmail(), request.vehicleVin(), request.vehicleMake(),
-                request.vehicleModel(), request.vehicleYear(), request.vehiclePlate(),
-                request.odometerValue(), request.odometerUnit(), request.transmission(),
-                request.fuelType(), request.preferredLanguage());
-        if (issues.size() > 0) {
-            throw ApiException.validation("JOB_VALIDATION_FAILED", "Job validation failed", issues);
-        }
-        TemplateVersionRow template = requirePublishedTemplate(workshopId,
-                request.templateVersionId());
-        String technicianId = trimToNull(request.assignedTechnicianId());
-        if (technicianId != null) {
-            requireActiveTechnician(workshopId, technicianId);
-        }
-        LocalDateTime scheduledAt = parseDateTime(request.scheduledAt());
-        validateDuration(scheduledAt, request.durationMinutes());
-        if (technicianId != null)
-            assertAvailable(workshopId, technicianId, null, scheduledAt, request.durationMinutes());
-        boolean consent = Boolean.TRUE.equals(request.consentGranted());
-        String status = technicianId != null ? "ASSIGNED"
-                : (scheduledAt != null ? "SCHEDULED" : "DRAFT");
-        String reference = reference(workshopId);
-        String jobId =
-                store.insertJob(
-                        new JobRow(
-                                null,
-                                workshopId,
-                                reference,
-                                status,
-                                "NOT_SUBMITTED",
-                                "UNPUBLISHED",
-                                template.versionId(),
-                                technicianId,
-                                request.customerName().trim(),
-                                request.customerPhone().trim(),
-                                trimToNull(request.customerEmail()),
-                                request.vehicleVin().trim().toUpperCase(Locale.ROOT),
-                                request.vehicleMake().trim(),
-                                request.vehicleModel().trim(),
-                                request.vehicleYear(),
-                                request.vehiclePlate().trim().toUpperCase(Locale.ROOT),
-                                request.odometerValue(),
-                                request.odometerUnit().trim().toUpperCase(Locale.ROOT),
-                                request.transmission().trim().toUpperCase(Locale.ROOT),
-                                request.fuelType().trim().toUpperCase(Locale.ROOT),
-                                normalizeLanguage(request.preferredLanguage()),
-                                scheduledAt,
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                null,
-                                false,
-                                null,
-                                consent,
-                                false,
-                                actorId,
-                                null,
-                                null,
-                                0,
-                                request.durationMinutes(),
-                                null,
-                                null));
-        store.copyTemplateContext(jobId, template.versionId());
-        store.initializeAssignmentStatus(jobId, technicianId != null);
-        if (technicianId != null) {
-            store.insertAssignment(jobId, technicianId, actorId, "Created with assignment");
-            notify(workshopId, technicianId, "JOB_ASSIGNED", Map.of(
-                    "jobId", jobId, "reference", reference));
-        }
-        store.insertHistory(jobId, null, status, actorId, "Job created");
-        JobRow created = store.findJob(workshopId, jobId).orElseThrow();
-        audit.record(caller, "JOB_CREATED", "JOB", jobId, null,
-                Map.of("reference", reference, "status", status,
-                        "templateVersionId", template.versionId()), null, null);
+        JobRow created = creation.create(caller, request, JobCreationService.ActorKind.ADMIN);
         JobDto dto = jobDto(created, caller);
         storeIdempotent(actorId, endpoint, idempotencyKey, 201, dto);
         return dto;
@@ -635,7 +556,7 @@ public class WorkshopJobAdminService {
         String fuelType = orKeep(request.fuelType(), job.fuelType());
         String preferredLanguage = request.preferredLanguage() != null
                 ? request.preferredLanguage() : job.preferredLanguage();
-        List<FieldIssue> issues = validateVehicle(customerName, customerPhone,
+        List<FieldIssue> issues = creation.validateVehicle(customerName, customerPhone,
                 customerEmail, vehicleVin, vehicleMake,
                 vehicleModel, vehicleYear, vehiclePlate,
                 odometerValue, odometerUnit, transmission,
@@ -651,7 +572,7 @@ public class WorkshopJobAdminService {
                 odometerValue, odometerUnit.trim().toUpperCase(Locale.ROOT),
                 transmission.trim().toUpperCase(Locale.ROOT),
                 fuelType.trim().toUpperCase(Locale.ROOT),
-                normalizeLanguage(preferredLanguage), job.version());
+                creation.normalizeLanguage(preferredLanguage), job.version());
         if (updated == 0) {
             throw ApiException.versionConflict("The job was modified by someone else");
         }
@@ -682,7 +603,7 @@ public class WorkshopJobAdminService {
                     List.of(field("request", "REQUEST_REQUIRED")));
         }
         checkVersion(job, request.version());
-        List<FieldIssue> issues = validateVehicle(request.customerName(), request.customerPhone(),
+        List<FieldIssue> issues = creation.validateVehicle(request.customerName(), request.customerPhone(),
                 request.customerEmail(), request.vehicleVin(), request.vehicleMake(),
                 request.vehicleModel(), request.vehicleYear(), request.vehiclePlate(),
                 request.odometerValue(), request.odometerUnit(), request.transmission(),
@@ -698,7 +619,7 @@ public class WorkshopJobAdminService {
                 request.odometerValue(), request.odometerUnit().trim().toUpperCase(Locale.ROOT),
                 request.transmission().trim().toUpperCase(Locale.ROOT),
                 request.fuelType().trim().toUpperCase(Locale.ROOT),
-                normalizeLanguage(request.preferredLanguage()), job.version());
+                creation.normalizeLanguage(request.preferredLanguage()), job.version());
         if (updated == 0) {
             throw ApiException.versionConflict("The job was modified by someone else");
         }
@@ -724,7 +645,7 @@ public class WorkshopJobAdminService {
                     "Assignment is invalid",
                     List.of(field("technicianId", "REQUIRED")));
         }
-        String technicianId = requireActiveTechnician(workshopId, request.technicianId());
+        String technicianId = creation.requireActiveTechnician(workshopId, request.technicianId());
         JobRow job = requireLockedJob(workshopId, jobId);
         if (!ASSIGNABLE_STATUSES.contains(job.status())) {
             throw new ApiException(HttpStatus.CONFLICT, "JOB_NOT_ASSIGNABLE",
@@ -739,7 +660,7 @@ public class WorkshopJobAdminService {
             throw ApiException.conflict("JOB_ALREADY_ASSIGNED",
                     "Job is already assigned to this technician");
         }
-        assertAvailable(workshopId, technicianId, jobId, job.scheduledAt(), job.durationMinutes());
+        creation.assertAvailable(workshopId, technicianId, jobId, job.scheduledAt(), job.durationMinutes());
         String reason = trimToNull(request.reason());
         store.closeAssignments(jobId, reason);
         if (job.assignedTechnicianId() != null) {
@@ -834,7 +755,7 @@ public class WorkshopJobAdminService {
         String workshopId = requireWorkshop(caller);
         JobRow initial = requireJob(workshopId, jobId);
         if (initial.assignedTechnicianId() != null)
-            requireActiveTechnician(workshopId, initial.assignedTechnicianId());
+            creation.requireActiveTechnician(workshopId, initial.assignedTechnicianId());
         JobRow job = requireLockedJob(workshopId, jobId);
         if (!java.util.Objects.equals(initial.assignedTechnicianId(), job.assignedTechnicianId())) {
             throw ApiException.versionConflict("The assignment changed; refresh the job");
@@ -845,7 +766,7 @@ public class WorkshopJobAdminService {
         }
         checkVersion(job, request == null ? null : request.version());
         String reason = requireReason(request == null ? null : request.reason());
-        LocalDateTime scheduled = parseDateTime(request.scheduledAt());
+        LocalDateTime scheduled = creation.parseDateTime(request.scheduledAt());
         if (scheduled != null && scheduled.isBefore(LocalDateTime.now(ZoneOffset.UTC))) {
             throw ApiException.unprocessable(
                     "SCHEDULE_IN_PAST", "Choose a future appointment time");
@@ -854,9 +775,9 @@ public class WorkshopJobAdminService {
                 request.durationMinutes() == null
                         ? job.durationMinutes()
                         : request.durationMinutes();
-        validateDuration(scheduled, duration);
+        creation.validateDuration(scheduled, duration);
         if (job.assignedTechnicianId() != null) {
-            assertAvailable(workshopId, job.assignedTechnicianId(), jobId, scheduled, duration);
+            creation.assertAvailable(workshopId, job.assignedTechnicianId(), jobId, scheduled, duration);
         }
         if (store.reschedule(jobId, job.version(), scheduled, duration) == 0)
             throw ApiException.versionConflict("Refresh the job");
@@ -1682,108 +1603,6 @@ public class WorkshopJobAdminService {
                 .orElseThrow(() -> notFound("JOB_NOT_FOUND", "error.job.notFound", "Job not found"));
     }
 
-    private TemplateVersionRow requirePublishedTemplate(String workshopId, String versionId) {
-        if (isBlank(versionId)) {
-            throw ApiException.validation("TEMPLATE_REQUIRED", "Template is required",
-                    List.of(field("templateVersionId", "REQUIRED")));
-        }
-        TemplateVersionRow template = store.templateVersion(versionId, workshopId)
-                .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
-                        "Template not found"));
-        if (!"PUBLISHED".equals(template.status()) || !"ACTIVE".equals(template.templateStatus())) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TEMPLATE_NOT_PUBLISHED",
-                    "error.job.templateNotPublished", "The template must be published");
-        }
-        if (store.hasRetiredTemplateItems(versionId)) {
-            throw ApiException.unprocessable(
-                    "TEMPLATE_CONTAINS_RETIRED_ITEMS",
-                    "The selected template contains retired inspection items and cannot start new jobs");
-        }
-        return template;
-    }
-
-    private String requireActiveTechnician(String workshopId, String technicianId) {
-        UUID userId;
-        try {
-            userId = UUID.fromString(technicianId);
-        } catch (IllegalArgumentException exception) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "TECHNICIAN_NOT_FOUND",
-                    "error.job.technicianNotActive", "Technician is not active in this workshop");
-        }
-        WorkshopMembership membership = memberships.lockForScheduling(
-                        UUID.fromString(workshopId), userId)
-                .filter(value -> "ACTIVE".equals(value.getStatus()))
-                .filter(value -> value.getRole() == WorkshopRole.TECHNICIAN)
-                .orElseThrow(() -> new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                        "TECHNICIAN_NOT_FOUND", "error.job.technicianNotActive",
-                        "Technician is not active in this workshop"));
-        return membership.getUserId().toString();
-    }
-
-    private void validateDuration(LocalDateTime start, Integer duration) {
-        if ((start != null && duration == null)
-                || (duration != null && duration <= 0)
-                || (start != null && start.plusMinutes(duration).getYear() > 9999)) {
-            throw ApiException.unprocessable(
-                    "DURATION_INVALID", "A scheduled job needs a positive duration in minutes");
-        }
-    }
-
-    private void assertAvailable(
-            String workshopId,
-            String technicianId,
-            String jobId,
-            LocalDateTime start,
-            Integer duration) {
-        if (store.hasScheduleConflict(workshopId, technicianId, jobId, start, duration)) {
-            throw ApiException.conflict(
-                    "TECHNICIAN_SCHEDULE_CONFLICT",
-                    "This technician already has a booking during the selected interval");
-        }
-    }
-
-    private List<FieldIssue> validateVehicle(String customerName, String customerPhone,
-                                             String customerEmail, String vin, String make,
-                                             String model, Integer year, String plate,
-                                             Integer odometer, String odometerUnit,
-                                             String transmission, String fuel,
-                                             String preferredLanguage) {
-        List<FieldIssue> issues = new ArrayList<>();
-        required(issues, "customerName", customerName);
-        required(issues, "customerPhone", customerPhone);
-        if (!isBlank(customerEmail)
-                && !customerEmail.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
-            issues.add(field("customerEmail", "EMAIL_INVALID"));
-        }
-        required(issues, "vehicleVin", vin);
-        if (!isBlank(vin) && !vin.trim().toUpperCase(Locale.ROOT).matches("[A-HJ-NPR-Z0-9]{17}")) {
-            issues.add(field("vehicleVin", "VIN_INVALID"));
-        }
-        required(issues, "vehicleMake", make);
-        required(issues, "vehicleModel", model);
-        if (year == null || year < 1900 || year > 2100) {
-            issues.add(field("vehicleYear", "YEAR_INVALID"));
-        }
-        required(issues, "vehiclePlate", plate);
-        if (odometer == null || odometer < 0) {
-            issues.add(field("odometerValue", "ODOMETER_INVALID"));
-        }
-        required(issues, "odometerUnit", odometerUnit);
-        required(issues, "transmission", transmission);
-        required(issues, "fuelType", fuel);
-        String language = normalizeLanguage(preferredLanguage);
-        if (!languageCatalog.isSupported(language)) {
-            issues.add(field("preferredLanguage", "LANGUAGE_INVALID"));
-        }
-        return issues;
-    }
-
-    private static void required(List<FieldIssue> issues, String field, String value) {
-        if (isBlank(value)) {
-            issues.add(field(field, "REQUIRED"));
-        }
-    }
-
     private static FieldIssue field(String field, String code) {
         return FieldIssue.of(field, code, "error.field.invalid");
     }
@@ -2564,18 +2383,7 @@ public class WorkshopJobAdminService {
         return value;
     }
 
-    private String reference(String workshopId) {
-        for (int attempt = 0; attempt < 20; attempt++) {
-            String candidate = "JOB-" + UuidV7.generate().toString()
-                    .replace("-", "").substring(24, 32).toUpperCase(Locale.ROOT);
-            if (!store.referenceExists(workshopId, candidate)) {
-                return candidate;
-            }
-        }
-        throw new IllegalStateException("Unable to allocate a unique job reference");
-    }
-
-    private static LocalDateTime parseDate(String value, boolean startOfDay) {
+    private LocalDateTime parseDate(String value, boolean startOfDay) {
         if (isBlank(value)) {
             return null;
         }
@@ -2584,32 +2392,15 @@ public class WorkshopJobAdminService {
                 LocalDate date = LocalDate.parse(value.trim());
                 return InstantTimes.dubaiDayBoundUtc(date, startOfDay);
             }
-            return parseDateTime(value);
+            return creation.parseDateTime(value);
         } catch (DateTimeParseException exception) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "DATE_INVALID",
                     "error.badRequest", "Invalid date filter");
         }
     }
 
-    private static LocalDateTime parseDateTime(String value) {
-        if (isBlank(value)) {
-            return null;
-        }
-        try {
-            return InstantTimes.parseStoredUtc(value);
-        } catch (DateTimeParseException exception) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "SCHEDULE_INVALID",
-                    "error.job.scheduleInvalid", "Scheduled time is invalid");
-        }
-    }
-
     private String orKeep(String incoming, String existing) {
         return incoming == null ? existing : incoming;
-    }
-
-    private String normalizeLanguage(String value) {
-        return isBlank(value) ? languageCatalog.defaultLanguage()
-                : languageCatalog.normalize(value);
     }
 
     private static String str(LocalDateTime value) {

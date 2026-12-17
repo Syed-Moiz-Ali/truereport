@@ -74,7 +74,8 @@ public class PlatformJobStore {
             int version,
             Integer durationMinutes,
             LocalDateTime acknowledgedAt,
-            LocalDateTime closedAt) {}
+            LocalDateTime closedAt,
+            String source) {}
 
     public record TemplateVersionRow(
             String versionId, String templateId, String code, String scope, String name,
@@ -663,8 +664,8 @@ public class PlatformJobStore {
                      customer_email, vehicle_vin, vehicle_make, vehicle_model, vehicle_year,
                      vehicle_plate, odometer_value, odometer_unit, transmission, fuel_type,
                      preferred_language, scheduled_at, consent_granted, signature_present,
-                     created_by, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+                     created_by, created_at, updated_at, version, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
                 """, id, job.workshopId(), organisationId, job.reference(), job.status(), job.reviewStatus(),
                 job.publicationStatus(), job.templateVersionId(), job.assignedTechnicianId(),
                 pii.encrypt(job.customerName()), pii.encrypt(job.customerPhone()),
@@ -673,7 +674,7 @@ public class PlatformJobStore {
                 pii.encrypt(job.vehiclePlate()), job.odometerValue(), job.odometerUnit(),
                 job.transmission(), job.fuelType(), job.preferredLanguage(),
                 job.scheduledAt(), job.consentGranted(), job.signaturePresent(),
-                job.createdBy(), now(), now());
+                job.createdBy(), now(), now(), job.source());
         jdbc.update(
                 "UPDATE platform_jobs SET duration_minutes=? WHERE id=?",
                 job.durationMinutes(),
@@ -713,6 +714,12 @@ public class PlatformJobStore {
                 "UPDATE platform_jobs SET assignment_status=? WHERE id=?",
                 assigned ? "INVITED" : "REVOKED",
                 jobId);
+    }
+
+    /** JC-01: technician self-created jobs start already ACCEPTED (no invite step). */
+    public void initializeAcceptedAssignmentStatus(String jobId) {
+        jdbc.update(
+                "UPDATE platform_jobs SET assignment_status='ACCEPTED' WHERE id=?", jobId);
     }
 
     public record JobContextRow(String vehicleType, String serviceType, String scope) {}
@@ -1068,18 +1075,24 @@ public class PlatformJobStore {
 
     public void insertAssignment(String jobId, String technicianId, String assignedBy,
                                  String reason) {
+        insertAssignment(jobId, technicianId, assignedBy, reason, "INVITED");
+    }
+
+    public void insertAssignment(String jobId, String technicianId, String assignedBy,
+                                 String reason, String status) {
         jdbc.update(
                 """
                 INSERT INTO platform_job_assignments
                     (id, job_id, technician_id, assigned_by, assigned_at, reason, status)
-                VALUES (?, ?, ?, ?, ?, ?, 'INVITED')
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 UuidV7.generate().toString(),
                 jobId,
                 technicianId,
                 assignedBy,
                 now(),
-                reason);
+                reason,
+                status);
     }
 
     public void closeAssignments(String jobId, String reason) {
@@ -1869,7 +1882,8 @@ public class PlatformJobStore {
                             rs.getInt("version"),
                             nullableInt(rs, "duration_minutes"),
                             dateTime(rs, "acknowledged_at"),
-                            dateTime(rs, "closed_at"));
+                            dateTime(rs, "closed_at"),
+                            rs.getString("source"));
 
     private final RowMapper<TemplateVersionRow> TEMPLATE_VERSION_MAPPER = (rs, i) ->
             new TemplateVersionRow(
