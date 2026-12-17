@@ -141,6 +141,23 @@ reach the API (nginx: `client_max_body_size 50m;` plus a raised
 `proxy_read_timeout`). Full runbook (DNS, wildcard certificate, verification,
 rollback): [`REVERSE-PROXY.md`](REVERSE-PROXY.md).
 
+## Staging (M6-03)
+
+A second, isolated Compose project for pre-production checks (own project
+name, database, volumes, ports, certificate directory and a Mailpit capture
+service - no staging email leaves the host):
+
+```powershell
+cd deploy
+Copy-Item staging.env.example staging.env   # then fill it
+docker compose --env-file staging.env `
+  -f docker-compose.yml -f docker-compose.staging.yml --profile edge up -d --build
+```
+
+Never run it with `deploy/.env`: staging always passes `staging.env`. Full
+runbook (bring-up, migrate, seed, smoke, data refresh, promotion, teardown):
+[`STAGING.md`](STAGING.md).
+
 ## Security notes
 
 - LibreTranslate has **no authentication** in this setup. It is intentionally

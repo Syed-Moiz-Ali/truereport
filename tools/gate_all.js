@@ -28,6 +28,7 @@ const GATE_SCRIPTS = [
   'gate_no_status_switch.js',
   'gate_no_code_arrays.js',
   'gate_proxy_config.js',
+  'gate_staging_config.js',
 ];
 
 function normalize(text) {

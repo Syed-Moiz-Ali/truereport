@@ -1,0 +1,80 @@
+# Staging overlay (M6-03): a second, isolated Compose project on the same
+# host, layered on the production stack file. Never run it alone:
+#
+#   cd deploy
+#   docker compose --env-file staging.env \
+#     -f docker-compose.yml -f docker-compose.staging.yml --profile edge up -d --build
+#
+# Host-specific values (domains, ports, certificate directory, seed
+# password, secrets) live in staging.env - this file carries only staging
+# STRUCTURE: its own project and volumes, a mail-capture service so staging
+# mail never leaves the box, and the seed toggle.
+# Runbook: deploy/STAGING.md. Template: deploy/staging.env.example.
+
+name: truereport-staging
+
+services:
+  # SMTP sink + web UI (loopback only): every staging email lands here
+  # instead of a real inbox. The API's SMTP_* names point at it below.
+  mailpit:
+    image: axllent/mailpit:v1.21.8
+    restart: unless-stopped
+    ports:
+      - "${MAILPIT_UI_BIND:-127.0.0.1}:${MAILPIT_UI_PORT:-18025}:8025"
+    networks:
+      - internal
+
+  db:
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-truereport_staging}
+    ports:
+      # Loopback only, for host-side dumps and restore drills. Never public.
+      - "127.0.0.1:${DB_HOST_PORT:-13306}:3306"
+
+  api:
+    # Promotion hook (M6-04 owns the pipeline): a built or pulled candidate
+    # image carries its own staging tag, never the production one.
+    image: ${TRUEREPORT_API_IMAGE:-truereport-api:staging}
+    depends_on:
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:mysql://db:3306/${DB_NAME:-truereport_staging}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
+      # Staging is not production: the prod profile's ProductionSafetyGuard
+      # refuses dev seed data, so the staging default is the dev profile.
+      # STAGING_SPRING_PROFILES=prod gives a parity boot (seed disabled).
+      SPRING_PROFILES_ACTIVE: ${STAGING_SPRING_PROFILES:-dev}
+      # Staging-only seed toggle. The password is staging-only and never a
+      # production one; the value lives in staging.env, never here.
+      DEV_SEED_ENABLED: ${STAGING_DEV_SEED_ENABLED:-false}
+      DEV_SEED_PASSWORD: ${STAGING_DEV_SEED_PASSWORD:-}
+      # Keep the production token lifetime (application-dev.yml extends it).
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-PT15M}
+      # Same evidence caps as production (application-prod.yml values).
+      SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: ${MULTIPART_MAX_FILE_SIZE:-50MB}
+      SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: ${MULTIPART_MAX_REQUEST_SIZE:-55MB}
+      # Mail is captured, never relayed: Mailpit inside this project.
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USERNAME: ""
+      SMTP_PASSWORD: ""
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS: "false"
+      # Exercise the real delivery code paths into the capture service.
+      DELIVERY_FAKE_ENABLED: "false"
+      DELIVERY_REAL_RECIPIENTS_ENABLED: "true"
+      DELIVERY_EMAIL_PROVIDER: smtp
+
+volumes:
+  # Same keys as the base file, distinct real volumes: staging data can
+  # never be confused with production data.
+  mysql-data:
+    name: truereport-staging-mysql-data
+  libretranslate-models:
+    name: truereport-staging-libretranslate-models
+  truereport-storage:
+    name: truereport-staging-storage
+  caddy-data:
+    name: truereport-staging-caddy-data
+  caddy-config:
+    name: truereport-staging-caddy-config

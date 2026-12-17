@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+# Staging stack secrets (M6-03): never commit the filled file.
+deploy/staging.env
 # Shared backend url is not a secret: one app.env for every app lives in auth.
 # (Named app.env — not .env — so static web hosts deploy it: dotfiles 404.)
 !client/packages/auth/app.env
