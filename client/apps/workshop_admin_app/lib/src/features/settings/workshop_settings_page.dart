@@ -1,12 +1,17 @@
 import 'package:auth/auth.dart';
 import 'package:core/core.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/home/tenant_switcher.dart';
 import 'package:workshop_admin_app/src/features/settings/billing/settings_billing_card.dart';
+import 'package:workshop_admin_app/src/features/settings/branch_settings_card.dart';
 import 'package:workshop_admin_app/src/features/settings/creation_settings_card.dart';
+import 'package:workshop_admin_app/src/features/settings/org_settings_card.dart';
+import 'package:workshop_admin_app/src/features/settings/settings_scope_header.dart';
+import 'package:workshop_admin_app/src/features/settings/settings_sections.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
 import 'package:workshop_admin_app/src/tenant_scope.dart';
@@ -15,8 +20,15 @@ import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
 import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
 
-/// Workshop Settings ("The Bench") — renders inside [WorkshopAdminShell] at
-/// `/workshop/settings`.
+/// Workshop Settings ("The Bench") at `/workshop/settings`.
+///
+/// M4-06 (W-G10) splits the surface into scopes: the Organisation section for
+/// organisation roles (brand summary read-only, billing entry for OWNER/ADMIN)
+/// and the Branch section for branch settings (creation switch, delivery
+/// readiness - WORKSHOP_ADMIN only, the server's write role). Account,
+/// language and session stay personal below the split. The route is
+/// unchanged, so every old settings link keeps resolving; the default
+/// content follows the signed-in role.
 class WorkshopSettingsPage extends ConsumerWidget {
   const WorkshopSettingsPage({super.key});
 
@@ -29,10 +41,10 @@ class WorkshopSettingsPage extends ConsumerWidget {
 
     final displayName = session?.user.displayName.trim() ?? '';
     final email = session?.user.email.trim() ?? '';
-    // Active branch, never the first membership (M1-06 tenant key).
-    final workshopName = activeWorkshopName(session).isEmpty
-        ? t(WorkshopAdminKeys.workshopAdminTitle)
-        : activeWorkshopName(session);
+    // Active org and branch, never the first membership (M1-06 tenant key).
+    final orgName = activeOrganisationName(session);
+    final branchName = activeWorkshopName(session);
+    final orgRole = activeOrgRole(session);
     final accountName = displayName.isEmpty
         ? t(WorkshopAdminKeys.roleWorkshopAdmin)
         : displayName;
@@ -40,12 +52,21 @@ class WorkshopSettingsPage extends ConsumerWidget {
         ? t(CommonKeys.roleWorkshopAdmin)
         : workshopRoleLabel(t, session.role);
 
+    // M4-06 scope visibility (settings_sections.dart): the org section only
+    // for BRANDING_VIEW roles, branch write controls only for the branch role
+    // the server authorises.
+    final showOrg = canViewOrgSettings(session);
+    final showBranch = canViewBranchSettings(session);
+    final editBranch = canEditBranchSettings(session);
+
     final recordPlate = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         _SettingsRecordPlate(
-          workshopName: workshopName,
+          orgName: orgName,
+          branchName: branchName,
+          orgRole: orgRole,
           personName: accountName,
           email: email,
           roleLabel: roleLabel,
@@ -58,12 +79,42 @@ class WorkshopSettingsPage extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (showOrg) ...[
+          SettingsScopeHeader(
+            key: const Key('settings-org-section'),
+            icon: Icons.apartment,
+            title: orgName.isEmpty ? _orgScopeFallback(t, orgRole) : orgName,
+            subtitle: orgName.isEmpty ? null : _orgScopeFallback(t, orgRole),
+          ),
+          const OrgSettingsCard(),
+          const SettingsBillingCard(),
+          const SizedBox(height: 24),
+        ],
+        if (showBranch) ...[
+          SettingsScopeHeader(
+            key: const Key('settings-branch-section'),
+            icon: Icons.storefront_outlined,
+            title: t(WorkshopAdminKeys.wsBranch),
+            // The plate already names the branch for branch-only sessions;
+            // the subtitle only disambiguates when an org section sits above.
+            subtitle: showOrg && branchName.isNotEmpty ? branchName : null,
+          ),
+          if (editBranch) ...[
+            const CreationSettingsCard(),
+            const _SettingsDeliveryCard(),
+          ] else
+            const BranchSettingsCard(),
+          const SizedBox(height: 24),
+        ],
+        SettingsScopeHeader(
+          key: const Key('settings-account-section'),
+          icon: Icons.person_outline,
+          title: t(WorkshopAdminKeys.settingsAccount),
+        ),
+        const SizedBox(height: 12),
         const _SettingsLanguageCard(),
-        const SettingsBillingCard(),
-        const CreationSettingsCard(),
         const SizedBox(height: 16),
         const _SettingsPasswordCard(),
-        const _SettingsDeliveryCard(),
         const SizedBox(height: 16),
         _SettingsSessionCard(
           onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
@@ -123,13 +174,17 @@ class WorkshopSettingsPage extends ConsumerWidget {
 
 class _SettingsRecordPlate extends StatelessWidget {
   const _SettingsRecordPlate({
-    required this.workshopName,
+    required this.orgName,
+    required this.branchName,
+    required this.orgRole,
     required this.personName,
     required this.email,
     required this.roleLabel,
   });
 
-  final String workshopName;
+  final String orgName;
+  final String branchName;
+  final Role? orgRole;
   final String personName;
   final String email;
   final String roleLabel;
@@ -139,6 +194,18 @@ class _SettingsRecordPlate extends StatelessWidget {
     final t = UiStrings.of(context);
     final type = context.wsType;
     final initials = _initials(personName);
+    // W-G10: the plate names the active organisation and branch instead of
+    // assuming exactly one workshop. A branch-only session keeps the branch
+    // as the title with the workshop label.
+    final hasOrg = orgName.isNotEmpty;
+    final title = hasOrg
+        ? orgName
+        : (branchName.isEmpty
+              ? t(WorkshopAdminKeys.workshopAdminTitle)
+              : branchName);
+    final scopeLabel = orgRole == null
+        ? t(WorkshopAdminKeys.settingsWorkshop)
+        : workshopRoleLabel(t, orgRole!);
 
     return WsSurface(
       key: const Key('settings-record-plate'),
@@ -157,27 +224,52 @@ class _SettingsRecordPlate extends StatelessWidget {
                   color: WsPalette.card.withValues(alpha: 0.14),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.storefront_outlined,
+                child: Icon(
+                  hasOrg ? Icons.apartment : Icons.storefront_outlined,
                   color: WsPalette.card,
                   size: 20,
                 ),
               ),
               const Spacer(),
-              Text(
-                t(WorkshopAdminKeys.settingsWorkshop).toUpperCase(),
-                style: type.meta.copyWith(
-                  color: WsPalette.card.withValues(alpha: 0.72),
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  scopeLabel.toUpperCase(),
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.meta.copyWith(
+                    color: WsPalette.card.withValues(alpha: 0.72),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          Text(
-            workshopName,
-            style: type.recordTitle.copyWith(color: WsPalette.card),
-          ),
+          Text(title, style: type.recordTitle.copyWith(color: WsPalette.card)),
+          if (hasOrg && branchName.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  Icons.storefront_outlined,
+                  size: 14,
+                  color: WsPalette.card.withValues(alpha: 0.8),
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    branchName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: type.meta.copyWith(
+                      color: WsPalette.card.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 18),
           Container(height: 1, color: WsPalette.card.withValues(alpha: 0.18)),
           const SizedBox(height: 18),
@@ -603,6 +695,12 @@ class _SettingsSessionCard extends StatelessWidget {
     );
   }
 }
+
+/// Role label for the Organisation section header when the session payload
+/// carries no organisation name (never the case for a real org role).
+String _orgScopeFallback(UiStrings t, Role? role) => role == null
+    ? t(WorkshopAdminKeys.workshopAdminTitle)
+    : workshopRoleLabel(t, role);
 
 String _initials(String name) {
   final parts = name

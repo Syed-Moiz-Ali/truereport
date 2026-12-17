@@ -1,4 +1,8 @@
+import 'package:auth/auth.dart';
+import 'package:design_system/design_system.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
@@ -22,6 +26,7 @@ const Map<String, String> _en = <String, String>{
   'settingsAccount': 'Account',
   'settingsLanguage': 'Language',
   'settingsSession': 'Session',
+  'wsBranch': 'Branch',
   'delivery': 'Delivery',
   'channelEmail': 'Email',
   'channelSms': 'SMS',
@@ -80,6 +85,7 @@ const Map<String, String> _ar = <String, String>{
   'settingsAccount': 'الحساب',
   'settingsLanguage': 'اللغة',
   'settingsSession': 'الجلسة',
+  'wsBranch': 'الفرع',
   'settingsSignOutBody': 'تسجيل الخروج من هذا الجهاز.',
   'settingsSignOutConfirm': 'هل تريد تسجيل الخروج من حسابك؟',
   'cancel': 'إلغاء',
@@ -112,9 +118,44 @@ const Map<String, String> _ar = <String, String>{
 String _isoAgo(Duration ago) =>
     DateTime.now().toUtc().subtract(ago).toIso8601String();
 
-Widget _shell(Widget child) => WorkshopAdminShell(
-  location: '/workshop/settings',
-  child: child,
+Widget _shell(Widget child) =>
+    WorkshopAdminShell(location: '/workshop/settings', child: child);
+
+/// M4-06: organisation owner with a selected branch (the org role drives the
+/// split, the branch membership only names the active branch).
+Session _orgOwnerSession() => const Session(
+  accessToken: 'test-token',
+  refreshToken: 'test-refresh',
+  user: User(
+    id: 'u-1',
+    email: 'nora@alrashidmotors.ae',
+    displayName: 'Nora Al Mansoor',
+    platformAdmin: false,
+    totpEnabled: false,
+  ),
+  memberships: <Membership>[
+    Membership(
+      workshopId: 'ws-1',
+      workshopName: 'Al Rashid Motors — Dubai',
+      role: Role.workshopAdmin,
+    ),
+  ],
+  organisations: <OrganisationMembership>[
+    OrganisationMembership(
+      id: 'org-1',
+      name: 'Al Rashid Motors Group',
+      role: Role.orgOwner,
+    ),
+  ],
+  activeOrganisationId: 'org-1',
+  activeWorkshopId: 'ws-1',
+);
+
+const OrgBrand _orgBrand = OrgBrand(
+  brandName: 'Al Rashid Motors',
+  primary: Color(0xFF1D4ED8),
+  accent: Color(0xFFB45309),
+  supportEmail: 'care@alrashid.example',
 );
 
 void main() {
@@ -230,12 +271,15 @@ void main() {
   });
 
   testWidgets('settings_signout_sheet', (tester) async {
+    // No shell here: at 390 the bottom dock overlays the page's last card,
+    // so the sign-out trigger could not be tapped reliably from the shell.
+    // The sheet is the subject of this shot.
     await pumpShot(
       tester,
       size: const Size(390, 844),
       overrides: workshopOverrides(),
       messages: _en,
-      child: _shell(const WorkshopSettingsPage()),
+      child: const Scaffold(body: WorkshopSettingsPage()),
     );
     await tester.drag(
       find.byKey(const Key('settings-screen')),
@@ -243,8 +287,39 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('settings-sign-out')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-sign-out')));
     await tester.pumpAndSettle();
     await expectShot(tester, 'goldens/settings_signout_sheet.png');
   });
+
+  // M4-06: the organisation section (owner) - brand summary + billing entry,
+  // with the branch section read-only below it. Bundled ARB strings so the
+  // golden shows the real localized surface.
+  for (final shot in <({String name, Locale locale, String language})>[
+    (name: 'settings_org_390', locale: const Locale('en'), language: 'en'),
+    (name: 'settings_org_390_rtl', locale: const Locale('ar'), language: 'ar'),
+  ]) {
+    testWidgets(shot.name, (tester) async {
+      await pumpShot(
+        tester,
+        bundled: true,
+        size: const Size(390, 844),
+        locale: shot.locale,
+        overrides: <Override>[
+          ...workshopOverrides(
+            session: _orgOwnerSession(),
+            activeLanguage: shot.language,
+          ),
+          orgBrandCacheProvider.overrideWithValue(
+            OrgBrandCache.memory(<String, OrgBrand>{'org-1': _orgBrand}),
+          ),
+        ],
+        child: _shell(const WorkshopSettingsPage()),
+      );
+      expect(find.byKey(const Key('settings-org-section')), findsOneWidget);
+      expect(find.byKey(const Key('settings-branch-card')), findsOneWidget);
+      await expectShot(tester, 'goldens/${shot.name}.png');
+    });
+  }
 }

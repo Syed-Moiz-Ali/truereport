@@ -65,6 +65,25 @@ void main() {
     expect(match.isError, isTrue);
   });
 
+  // M4-06: the settings split adds sections inside the page, not new paths,
+  // so every old settings link keeps resolving - including the billing child.
+  test('legacy settings paths still match (no 404)', () {
+    final container = ProviderContainer(
+      overrides: [authControllerProvider.overrideWith(_SignedIn.new)],
+    );
+    addTearDown(container.dispose);
+    final router = container.read(adminRouterProvider);
+
+    for (final path in <String>[
+      '/workshop/settings',
+      '/workshop/settings/billing',
+    ]) {
+      final match = router.configuration.findMatch(Uri.parse(path));
+      expect(match.isError, isFalse, reason: path);
+      expect(match.matches.last.matchedLocation, path);
+    }
+  });
+
   test('slug parsing falls back to Overview', () {
     expect(WorkshopSection.fromSlug('jobs'), WorkshopSection.jobs);
     expect(WorkshopSection.fromSlug('settings'), WorkshopSection.settings);
@@ -111,62 +130,62 @@ void main() {
     );
   });
 
-  testWidgets('cold /workshop/jobs/:id renders JobRecordPage inside WsShell at 1440 and dock at 390', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 960);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+  testWidgets(
+    'cold /workshop/jobs/:id renders JobRecordPage inside WsShell at 1440 and dock at 390',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 960);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    final container = ProviderContainer(
-      retry: (_, _) => null,
-      overrides: [
-        ...workshopOverrides(),
-        cleanJobProvider('job-1').overrideWith(
-          (ref) async => fixturePendingJobs.items.first,
-        ),
-      ],
-    );
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(const Duration(seconds: 1));
-      container.dispose();
-    });
-    final router = container.read(adminRouterProvider);
+      final container = ProviderContainer(
+        retry: (_, _) => null,
+        overrides: [
+          ...workshopOverrides(),
+          cleanJobProvider('job-1')
+              .overrideWith((ref) async => fixturePendingJobs.items.first),
+        ],
+      );
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump(const Duration(seconds: 1));
+        container.dispose();
+      });
+      final router = container.read(adminRouterProvider);
 
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: UiStringsScope(
-          strings: UiStrings.fromMessages(const <String, String>{}),
-          child: MaterialApp.router(
-            theme: wsTheme(),
-            routerConfig: router,
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: UiStringsScope(
+            strings: UiStrings.fromMessages(const <String, String>{}),
+            child: MaterialApp.router(theme: wsTheme(), routerConfig: router),
           ),
         ),
-      ),
-    );
-    router.go('/workshop/jobs/job-1');
-    await tester.pumpAndSettle();
+      );
+      router.go('/workshop/jobs/job-1');
+      await tester.pumpAndSettle();
 
-    expect(find.byType(JobRecordPage), findsOneWidget);
-    expect(find.byType(WsShell), findsOneWidget);
-    expect(find.byKey(const Key('workshop-rail-signout')), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, '/workshop/jobs/job-1');
+      expect(find.byType(JobRecordPage), findsOneWidget);
+      expect(find.byType(WsShell), findsOneWidget);
+      expect(find.byKey(const Key('workshop-rail-signout')), findsOneWidget);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/workshop/jobs/job-1',
+      );
 
-    tester.view.physicalSize = const Size(390, 844);
-    await tester.pumpAndSettle();
-    expect(find.byType(JobRecordPage), findsOneWidget);
-    expect(find.byType(WsShell), findsOneWidget);
-    expect(find.byKey(const Key('workshop-rail-signout')), findsNothing);
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      expect(find.byType(JobRecordPage), findsOneWidget);
+      expect(find.byType(WsShell), findsOneWidget);
+      expect(find.byKey(const Key('workshop-rail-signout')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('record-back')));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/workshop/jobs');
-  });
+      await tester.tap(find.byKey(const Key('record-back')));
+      await tester.pumpAndSettle();
+      expect(router.routeInformationProvider.value.uri.path, '/workshop/jobs');
+    },
+  );
 
   testWidgets(
     'query params seed queue filter/search/page and Back from record returns to filtered queue',
@@ -194,9 +213,8 @@ void main() {
               );
             }),
           ),
-          cleanJobProvider('job-1').overrideWith(
-            (ref) async => fixturePendingJobs.items.first,
-          ),
+          cleanJobProvider('job-1')
+              .overrideWith((ref) async => fixturePendingJobs.items.first),
         ],
       );
       addTearDown(() async {
@@ -213,10 +231,7 @@ void main() {
             strings: UiStrings.fromMessages(const <String, String>{
               'jobsPageRange': '{start}–{end} of {total}',
             }),
-            child: MaterialApp.router(
-              theme: wsTheme(),
-              routerConfig: router,
-            ),
+            child: MaterialApp.router(theme: wsTheme(), routerConfig: router),
           ),
         ),
       );
@@ -286,10 +301,7 @@ void main() {
         container: container,
         child: UiStringsScope(
           strings: UiStrings.fromMessages(const <String, String>{}),
-          child: MaterialApp.router(
-            theme: wsTheme(),
-            routerConfig: router,
-          ),
+          child: MaterialApp.router(theme: wsTheme(), routerConfig: router),
         ),
       ),
     );

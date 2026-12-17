@@ -1,5 +1,7 @@
 import 'package:auth/auth.dart';
 import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +73,10 @@ const Map<String, String> _en = <String, String>{
   'dashAgoDays': '{count} d ago',
   'actionFailed': 'Action failed',
   'settingsPreferences': 'Preferences',
+  'wsBranch': 'Branch',
+  'roleOrgOwner': 'Organisation Owner',
+  'roleOrgAdmin': 'Organisation Admin',
+  'roleAreaManager': 'Area Manager',
   'roleTechnician': 'Technician',
   'jobsCreateTitle': 'Create job',
   'disabled': 'Disabled',
@@ -102,7 +108,8 @@ class _RecordingCreationApi implements AdminApi {
 }
 
 class _TrackingAuthController extends TestAuthController {
-  _TrackingAuthController({this.changeError}) : super(fixtureSession);
+  _TrackingAuthController({Session? session, this.changeError})
+    : super(session ?? fixtureSession);
 
   Object? changeError;
   int changeCalls = 0;
@@ -136,6 +143,67 @@ class _ScopedLanguageScopeController extends BundledLanguageScopeController {
 
   @override
   BundledLanguageScope build() => _scope;
+}
+
+/// M4-06: a session with the given organisation role. The branch membership
+/// stays the app's usual workshop-admin one so the org gates (not the branch
+/// role) decide the split.
+Session _roleSession(
+  Role orgRole, {
+  Role branchRole = Role.workshopAdmin,
+  bool withOrg = true,
+}) => Session(
+  accessToken: 'test-token',
+  refreshToken: 'test-refresh',
+  user: fixtureSession.user,
+  memberships: <Membership>[
+    Membership(
+      workshopId: 'ws-1',
+      workshopName: 'Al Rashid Motors — Dubai',
+      role: branchRole,
+    ),
+  ],
+  organisations: withOrg
+      ? <OrganisationMembership>[
+          OrganisationMembership(
+            id: 'org-1',
+            name: 'Al Rashid Motors Group',
+            role: orgRole,
+          ),
+        ]
+      : const <OrganisationMembership>[],
+  activeOrganisationId: withOrg ? 'org-1' : null,
+  activeWorkshopId: 'ws-1',
+);
+
+const OrgBrand _orgBrand = OrgBrand(
+  brandName: 'Al Rashid Motors',
+  primary: Color(0xFF1D4ED8),
+  accent: Color(0xFFB45309),
+  supportEmail: 'care@alrashid.example',
+);
+
+Override _brandCache() => orgBrandCacheProvider.overrideWithValue(
+  OrgBrandCache.memory(<String, OrgBrand>{'org-1': _orgBrand}),
+);
+
+/// Widget-test brand: seeded on the provider itself.
+///
+/// Nested ProviderScopes (the auth override sits in an inner scope here, as in
+/// `_pumpSettings`) can leave a notifier that first built while the session
+/// was still restoring stuck on its loading-time value; a single container
+/// (the unit test above) rebuilds correctly. Layout tests only need the brand
+/// value, so they seed it directly.
+Override _seededBrand() =>
+    orgBrandProvider.overrideWith(() => _SeededBrandController(_orgBrand));
+
+class _SeededBrandController extends OrgBrandController {
+  _SeededBrandController(this._brand);
+
+  final OrgBrand _brand;
+
+  @override
+  OrgBrand? build() => _brand;
 }
 
 Future<void> _pumpSettings(
@@ -329,6 +397,7 @@ void main() {
 
     // Empty submit shows Required.
     await tester.ensureVisible(find.byKey(const Key('settings-password-save')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('settings-password-save')));
     await tester.pumpAndSettle();
     expect(find.text('Required'), findsNWidgets(3));
@@ -440,5 +509,148 @@ void main() {
     await tester.tap(find.byKey(const Key('settings-sign-out-confirm')));
     await tester.pumpAndSettle();
     expect(auth.signOutCalls, 1);
+  });
+
+  // M4-06 (W-G10): the settings surface splits into Organisation and Branch
+  // scopes; visibility follows the role matrix and never offers a write the
+  // server would reject.
+  group('settings split', () {
+    test('brand summary reads the active organisation cache only', () async {
+      final container = ProviderContainer(
+        overrides: <Override>[
+          authControllerProvider.overrideWith(
+            () => _TrackingAuthController(session: _roleSession(Role.orgOwner)),
+          ),
+          _brandCache(),
+        ],
+      );
+      addTearDown(container.dispose);
+      // First read happens while the session is still restoring (the widget
+      // tree's first frame); the cache must resolve once the session lands.
+      expect(container.read(orgBrandProvider), isNull);
+      await container.read(authControllerProvider.future);
+      expect(container.read(orgBrandProvider), _orgBrand);
+    });
+    testWidgets('workshop admin sees only the branch section', (tester) async {
+      final auth = _TrackingAuthController();
+      final lang = _LanguageSelectionTracker();
+      await _pumpSettings(
+        tester,
+        auth: auth,
+        lang: lang,
+        workshopSettings: workshopSettingsProvider.overrideWith(
+          (ref) async => const WorkshopSettings(technicianCreateJobs: true),
+        ),
+        extra: <Override>[_brandCache()],
+      );
+
+      expect(find.byKey(const Key('settings-org-section')), findsNothing);
+      expect(find.byKey(const Key('settings-org-brand')), findsNothing);
+      expect(find.byKey(const Key('settings-billing-card')), findsNothing);
+      expect(find.byKey(const Key('settings-branch-section')), findsOneWidget);
+      expect(
+        find.byKey(const Key('settings-create-jobs-card')),
+        findsOneWidget,
+      );
+      // The read-only branch card is for roles without branch writes.
+      expect(find.byKey(const Key('settings-branch-card')), findsNothing);
+    });
+
+    testWidgets(
+      'org owner sees both sections, brand summary and billing, no branch writes',
+      (tester) async {
+        final auth = _TrackingAuthController(
+          session: _roleSession(Role.orgOwner),
+        );
+        final lang = _LanguageSelectionTracker();
+        await _pumpSettings(
+          tester,
+          auth: auth,
+          lang: lang,
+          readiness: const DeliveryReadiness(
+            emailEnabled: true,
+            smsEnabled: false,
+            whatsappEnabled: false,
+            allowlistEnforced: false,
+            emailRecipientCount: 0,
+            phoneRecipientCount: 0,
+            lastOutcome: null,
+          ),
+          workshopSettings: workshopSettingsProvider.overrideWith(
+            (ref) async => const WorkshopSettings(technicianCreateJobs: true),
+          ),
+          extra: <Override>[_seededBrand()],
+        );
+
+        expect(find.byKey(const Key('settings-org-section')), findsOneWidget);
+        expect(find.byKey(const Key('settings-org-brand')), findsOneWidget);
+        expect(find.text('Al Rashid Motors'), findsOneWidget);
+        expect(find.byKey(const Key('settings-org-swatch-0')), findsOneWidget);
+        expect(find.byKey(const Key('settings-org-swatch-1')), findsOneWidget);
+        expect(find.textContaining('care@alrashid.example'), findsOneWidget);
+        expect(find.byKey(const Key('settings-billing-card')), findsOneWidget);
+        expect(
+          find.byKey(const Key('settings-branch-section')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('settings-branch-card')), findsOneWidget);
+        // Branch writes are WORKSHOP_ADMIN-only server-side: an org role
+        // never gets the controls even when the data would load.
+        expect(
+          find.byKey(const Key('settings-create-jobs-card')),
+          findsNothing,
+        );
+        expect(find.byKey(const Key('settings-delivery-card')), findsNothing);
+      },
+    );
+
+    testWidgets('org admin sees the organisation section', (tester) async {
+      final auth = _TrackingAuthController(
+        session: _roleSession(Role.orgAdmin),
+      );
+      final lang = _LanguageSelectionTracker();
+      await _pumpSettings(tester, auth: auth, lang: lang);
+
+      expect(find.byKey(const Key('settings-org-section')), findsOneWidget);
+      expect(find.byKey(const Key('settings-billing-card')), findsOneWidget);
+    });
+
+    testWidgets('area manager sees read-only org and branch sections', (
+      tester,
+    ) async {
+      final auth = _TrackingAuthController(
+        session: _roleSession(Role.areaManager),
+      );
+      final lang = _LanguageSelectionTracker();
+      await _pumpSettings(
+        tester,
+        auth: auth,
+        lang: lang,
+        extra: <Override>[_seededBrand()],
+      );
+
+      expect(find.byKey(const Key('settings-org-section')), findsOneWidget);
+      expect(find.byKey(const Key('settings-org-brand')), findsOneWidget);
+      // BILLING_VIEW excludes AREA_MANAGER.
+      expect(find.byKey(const Key('settings-billing-card')), findsNothing);
+      expect(find.byKey(const Key('settings-branch-section')), findsOneWidget);
+      expect(find.byKey(const Key('settings-branch-card')), findsOneWidget);
+      expect(find.byKey(const Key('settings-create-jobs-card')), findsNothing);
+    });
+
+    testWidgets('technician gets no org or branch section', (tester) async {
+      final auth = _TrackingAuthController(
+        session: _roleSession(
+          Role.technician,
+          branchRole: Role.technician,
+          withOrg: false,
+        ),
+      );
+      final lang = _LanguageSelectionTracker();
+      await _pumpSettings(tester, auth: auth, lang: lang);
+
+      expect(find.byKey(const Key('settings-org-section')), findsNothing);
+      expect(find.byKey(const Key('settings-branch-section')), findsNothing);
+    });
   });
 }
