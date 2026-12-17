@@ -2,8 +2,6 @@ import 'package:auth/auth.dart';
 import 'package:workshop_admin_app/src/admin_router.dart';
 import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/api_language_sync.dart';
-import 'package:workshop_admin_app/src/brand_document_title_stub.dart'
-    if (dart.library.html) 'package:workshop_admin_app/src/brand_document_title_web.dart';
 import 'package:workshop_admin_app/src/ui/ws_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -23,22 +21,27 @@ class AdminApp extends ConsumerWidget {
     ref.watch(languageScopeSeedProvider);
     // M4-03: refresh the organisation brand for the active tenant.
     ref.watch(orgBrandSeedProvider);
-    final brand = ref.watch(orgBrandProvider);
+    // M4-04: resolve the host subdomain's brand before sign-in (cache-first).
+    ref.watch(tenantBrandSeedProvider);
+    final brand = ref.watch(surfaceBrandProvider);
     final locale = bundledLocaleForCode(
       ref.watch(workshopBundledLocaleProvider),
     );
     final strings = ref.watch(uiStringsProvider);
-    // Web only: the tab title follows a branded organisation once known.
-    // No-op off web and for the platform default (idempotent DOM write).
-    applyBrandDocumentTitle(
-      brand?.brandName,
-      productLabel: strings(WorkshopAdminKeys.workshopAdminTitle),
+    // Web only: the tab favicon follows the organisation logo. No-op off
+    // web and for unbranded organisations (the static favicon stays).
+    applyBrandFavicon(
+      brandFaviconHref(brand?.logoUrl, apiBaseUrl: AppEnv.baseUrl),
     );
     final router = ref.watch(adminRouterProvider);
     return UiStringsScope(
       strings: strings,
       child: MaterialApp.router(
         onGenerateTitle: (context) =>
+            brandDocumentTitle(
+              brand?.brandName,
+              productLabel: strings(WorkshopAdminKeys.workshopAdminTitle),
+            ) ??
             UiStrings.of(context)(WorkshopAdminKeys.appTitleAdmin),
         debugShowCheckedModeBanner: false,
         theme: wsTheme(brand: brand),

@@ -40,9 +40,13 @@ Future<void> main() async {
   final initialLocaleCode = await BundledLocaleController.loadPersistedCode(
     UiMessageClients.platformAdmin,
   );
+  // M4-04: preload the tenant brand cache so a subdomain host paints its
+  // cached brand without waiting on the network (apex: no tenant, unused).
+  final brandCache = await OrgBrandCache.load();
   runApp(
     platformAppScope(
       initialLocaleCode: initialLocaleCode.isEmpty ? 'en' : initialLocaleCode,
+      brandCache: brandCache,
       child: const PlatformAdminApp(),
     ),
   );
@@ -56,17 +60,27 @@ class PlatformAdminApp extends ConsumerWidget {
     ref.watch(apiLanguageSyncProvider);
     // L4-01: best-effort org language scope for every selector.
     ref.watch(languageScopeSeedProvider);
+    // M4-04: on a tenant subdomain the tab title/favicon follow the brand;
+    // the apex keeps the platform look (§G.7: platform surfaces never take
+    // a tenant theme).
+    ref.watch(tenantBrandSeedProvider);
+    final tenantBrand = ref.watch(tenantBrandProvider);
     final router = ref.watch(platformRouterProvider);
     final title = ref.watch(platformAppTitleProvider);
     final locale = bundledLocaleForCode(
       ref.watch(platformBundledLocaleProvider),
     );
     final strings = ref.watch(uiStringsProvider);
+    applyBrandFavicon(
+      brandFaviconHref(tenantBrand?.logoUrl, apiBaseUrl: AppEnv.baseUrl),
+    );
 
     return UiStringsScope(
       strings: strings,
       child: MaterialApp.router(
-        onGenerateTitle: (_) => title,
+        onGenerateTitle: (_) =>
+            brandDocumentTitle(tenantBrand?.brandName, productLabel: title) ??
+            title,
         debugShowCheckedModeBanner: false,
         theme: platformTheme(),
         locale: locale,

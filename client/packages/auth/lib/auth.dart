@@ -1,6 +1,10 @@
 export 'src/app_env.dart';
 export 'src/auth_controller.dart';
+export 'src/branding/brand_document.dart';
+export 'src/branding/brand_favicon.dart';
 export 'src/branding/org_brand_providers.dart';
+export 'src/branding/tenant_branding.dart';
+export 'src/branding/tenant_host.dart';
 export 'src/auth_repository.dart';
 export 'src/role_home.dart';
 export 'src/session_store.dart';

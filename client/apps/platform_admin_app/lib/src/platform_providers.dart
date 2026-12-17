@@ -57,9 +57,12 @@ final apiLanguageSyncProvider = Provider<void>((ref) {
 ProviderScope platformAppScope({
   required Widget child,
   String initialLocaleCode = 'en',
+  OrgBrandCache? brandCache,
 }) {
   return ProviderScope(
     overrides: [
+      if (brandCache != null)
+        orgBrandCacheProvider.overrideWithValue(brandCache),
       platformBundledLocaleProvider.overrideWith(
         () => BundledLocaleController(
           UiMessageClients.platformAdmin,

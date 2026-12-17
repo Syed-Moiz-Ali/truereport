@@ -1,3 +1,4 @@
+import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,5 +33,25 @@ void main() {
       _brand.primary,
     );
     await expectShot(tester, 'goldens/signin_390_branded.png');
+  });
+
+  testWidgets('signin_390_branded_ar', (tester) async {
+    await pumpShot(
+      tester,
+      bundled: true,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: [
+        ...workshopOverrides(signedOut: true, activeLanguage: 'ar'),
+        // M4-04: the pre-login brand resolved from the host subdomain.
+        surfaceBrandProvider.overrideWithValue(_brand),
+      ],
+      theme: wsTheme(brand: _brand),
+      child: const WorkshopLoginPage(),
+    );
+    final context = tester.element(find.byType(WorkshopLoginPage));
+    expect(Directionality.of(context), TextDirection.rtl);
+    expect(find.text('Al Rashid Motors'), findsWidgets);
+    await expectShot(tester, 'goldens/signin_390_branded_ar.png');
   });
 }

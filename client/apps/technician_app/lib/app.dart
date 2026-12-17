@@ -23,19 +23,26 @@ class TechnicianApp extends ConsumerWidget {
     // M4-07: the technician brand source is the public endpoint by the
     // session's organisation slug (see technician_brand_source.dart).
     ref.watch(orgBrandSeedProvider);
-    final brand = ref.watch(orgBrandProvider);
+    // M4-04: resolve the host subdomain's brand before sign-in (cache-first).
+    ref.watch(tenantBrandSeedProvider);
+    final brand = ref.watch(surfaceBrandProvider);
     final locale = bundledLocaleForCode(
       ref.watch(technicianBundledLocaleProvider),
     );
     final strings = ref.watch(uiStringsProvider);
     final router = ref.watch(technicianRouterProvider);
+    // Web only: the tab favicon follows the organisation logo. No-op off
+    // web and for unbranded organisations (the static favicon stays).
+    applyBrandFavicon(
+      brandFaviconHref(brand?.logoUrl, apiBaseUrl: AppEnv.baseUrl),
+    );
     // No UiMessageBootstrap gate (L2-03): strings are bundled ARB, resolved
     // synchronously, so first launch paints sign-in with no network at all.
     return UiStringsScope(
       strings: strings,
       child: MaterialApp.router(
         onGenerateTitle: (context) =>
-            brand?.brandName ??
+            brandDocumentTitle(brand?.brandName) ??
             UiStrings.of(context)(TechnicianKeys.appTitleTechnician),
         debugShowCheckedModeBanner: false,
         theme: BrandTheme.apply(buildTorqueTheme(AppTheme.build()), brand),

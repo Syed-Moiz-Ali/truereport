@@ -1,5 +1,6 @@
 import 'package:auth/auth.dart';
 import 'package:core/core.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -144,6 +145,10 @@ class _WorkshopLoginPageState extends ConsumerState<WorkshopLoginPage> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    // M4-04: pre-login brand from the host subdomain (platform default when
+    // the host carries no tenant).
+    final brandName =
+        ref.watch(surfaceBrandProvider)?.brandName ?? platformBrandName;
     final copy = SignInBayCopy(
       portalLabel: t(WorkshopAdminKeys.signInPortalLabel),
       title: t(WorkshopAdminKeys.signInTitle),
@@ -157,6 +162,7 @@ class _WorkshopLoginPageState extends ConsumerState<WorkshopLoginPage> {
       signInLabel: t(WorkshopAdminKeys.signInButton),
       verifyLabel: t(WorkshopAdminKeys.signInButton),
       loadingLabel: t(WorkshopAdminKeys.signingIn),
+      appName: brandName,
     );
 
     return SignInBayView(
