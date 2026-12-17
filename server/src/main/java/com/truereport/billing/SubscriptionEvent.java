@@ -29,6 +29,11 @@ public class SubscriptionEvent {
     public static final String INVOICE_PAID = "INVOICE_PAID";
     public static final String INVOICE_VOID = "INVOICE_VOID";
 
+    /** §H lifecycle transitions written by the M3-04 sweep and payment reactivation. */
+    public static final String PAST_DUE = "PAST_DUE";
+    public static final String SUSPENDED = "SUSPENDED";
+    public static final String REACTIVATED = "REACTIVATED";
+
     @Id
     @Column(name = "id", columnDefinition = "BINARY(16)", nullable = false)
     private UUID id;
@@ -85,6 +90,38 @@ public class SubscriptionEvent {
         return new SubscriptionEvent(subscriptionId, USAGE_OVER_LIMIT,
                 "{\"meter\":\"" + meter + "\",\"used\":" + used + ",\"limit\":" + limit
                         + ",\"planCode\":\"" + planCode + "\"}",
+                occurredAt);
+    }
+
+    /**
+     * M3-04: TRIALING/ACTIVE -> PAST_DUE. Values are enum names and a timestamp,
+     * never user input, so the JSON is built by interpolation.
+     */
+    public static SubscriptionEvent pastDue(UUID subscriptionId, SubscriptionStatus from,
+                                            LocalDateTime graceEndsAt,
+                                            LocalDateTime occurredAt) {
+        return new SubscriptionEvent(subscriptionId, PAST_DUE,
+                "{\"from\":\"" + from.name() + "\",\"to\":\""
+                        + SubscriptionStatus.PAST_DUE.name() + "\",\"graceEndsAt\":\""
+                        + graceEndsAt + "\"}",
+                occurredAt);
+    }
+
+    /** M3-04: PAST_DUE -> SUSPENDED (grace exhausted, decision #9 blocks new work). */
+    public static SubscriptionEvent suspended(UUID subscriptionId,
+                                              LocalDateTime occurredAt) {
+        return new SubscriptionEvent(subscriptionId, SUSPENDED,
+                "{\"from\":\"" + SubscriptionStatus.PAST_DUE.name() + "\",\"to\":\""
+                        + SubscriptionStatus.SUSPENDED.name() + "\"}",
+                occurredAt);
+    }
+
+    /** M3-04: PAST_DUE/SUSPENDED -> ACTIVE after a payment settled the balance. */
+    public static SubscriptionEvent reactivated(UUID subscriptionId, SubscriptionStatus from,
+                                                LocalDateTime occurredAt) {
+        return new SubscriptionEvent(subscriptionId, REACTIVATED,
+                "{\"from\":\"" + from.name() + "\",\"to\":\""
+                        + SubscriptionStatus.ACTIVE.name() + "\"}",
                 occurredAt);
     }
 

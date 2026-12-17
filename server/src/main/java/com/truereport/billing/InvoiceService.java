@@ -47,9 +47,11 @@ import java.util.UUID;
  *
  * <p>VAT is computed in minor units (fils) with one documented rule,
  * {@link Money#vat} (HALF_UP). Buyer/seller names are snapshotted on the
- * invoice, so later renames never rewrite an issued document. Subscription
- * status transitions stay with M3-05; this service only appends
- * {@code subscription_events} rows for the invoice trail (§H).
+ * invoice, so later renames never rewrite an issued document. Invoice events
+ * are appended here; the one subscription transition this service triggers is
+ * reactivation after a settling payment (M3-04, via
+ * {@link SubscriptionService#reactivateIfSettled}) - trial/grace/suspension
+ * transitions belong to the sweep (M3-04) and dunning (M3-05).
  */
 @Service
 public class InvoiceService {
@@ -76,6 +78,7 @@ public class InvoiceService {
     private final OrganisationRepository organisations;
     private final UsageCounterRepository counters;
     private final SubscriptionEventRepository events;
+    private final SubscriptionService subscriptionService;
     private final InvoiceNumberAllocator numbers;
     private final InvoicePdfService pdf;
     private final FieldAuditService audit;
@@ -87,6 +90,7 @@ public class InvoiceService {
                           PaymentRecordRepository payments, SubscriptionRepository subscriptions,
                           PlanRepository plans, OrganisationRepository organisations,
                           UsageCounterRepository counters, SubscriptionEventRepository events,
+                          SubscriptionService subscriptionService,
                           InvoiceNumberAllocator numbers, InvoicePdfService pdf,
                           FieldAuditService audit, Clock clock,
                           @Value("${truereport.billing.seller-name:TrueReport}") String sellerName,
@@ -99,6 +103,7 @@ public class InvoiceService {
         this.organisations = organisations;
         this.counters = counters;
         this.events = events;
+        this.subscriptionService = subscriptionService;
         this.numbers = numbers;
         this.pdf = pdf;
         this.audit = audit;
@@ -239,6 +244,10 @@ public class InvoiceService {
                     SubscriptionEvent.INVOICE_PAID, "{\"invoiceId\":\"" + invoice.getId()
                     + "\",\"paidMinor\":" + paid + ",\"totalMinor\":" + invoice.getTotalMinor()
                     + ",\"creditMinor\":" + Math.max(0, credit) + "}", now));
+            // M3-04/decision #9: a settled balance resumes publishing, jobs
+            // and users if the subscription was in grace or suspended.
+            subscriptionService.reactivateIfSettled(invoice.getSubscriptionId(),
+                    actor.userId(), actor.role());
         }
         Map<String, Object> after = new LinkedHashMap<>(state(invoice));
         after.put("paidMinor", paid);

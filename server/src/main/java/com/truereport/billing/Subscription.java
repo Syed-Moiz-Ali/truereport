@@ -19,8 +19,10 @@ import java.util.UUID;
  *
  * <p>For TRIALING rows the trial is the first period, so
  * {@code currentPeriodEnd == trialEndsAt}; ACTIVE rows carry the billing
- * period and PAST_DUE rows the grace deadline. Status transitions and the
- * event trail land in later cards (M3-05 dunning, M3-07 console).
+ * period and PAST_DUE rows the grace deadline. The M3-04 sweep drives the
+ * deadline transitions ({@link #markPastDue}/{@link #suspend}), payments
+ * reactivate ({@link #reactivate}); platform actions (M3-07) and the dunning
+ * notices (M3-05) reuse the same entity methods.
  */
 @Entity
 @Table(name = "subscriptions")
@@ -90,6 +92,23 @@ public class Subscription extends BaseEntity {
     public boolean isGraceExpired(LocalDateTime now) {
         return status == SubscriptionStatus.PAST_DUE
                 && SubscriptionLifecycle.expired(graceEndsAt, now);
+    }
+
+    /** M3-04: trial over (or an invoice went unpaid) - grace starts (§G.5). */
+    public void markPastDue(LocalDateTime graceEndsAt) {
+        this.status = SubscriptionStatus.PAST_DUE;
+        this.graceEndsAt = graceEndsAt;
+    }
+
+    /** M3-04: grace exhausted - decision #9 blocks new work until payment. */
+    public void suspend() {
+        this.status = SubscriptionStatus.SUSPENDED;
+    }
+
+    /** M3-04: a settled payment resumes publishing, job and user creation (decision #9). */
+    public void reactivate() {
+        this.status = SubscriptionStatus.ACTIVE;
+        this.graceEndsAt = null;
     }
 
     public UUID getId() {

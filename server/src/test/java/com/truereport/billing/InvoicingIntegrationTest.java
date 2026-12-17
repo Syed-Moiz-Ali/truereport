@@ -157,8 +157,13 @@ class InvoicingIntegrationTest {
         InvoiceDetailDto detail = generate();
 
         assertEquals(2, detail.lines().size());
-        var overage = detail.lines().get(1);
-        assertEquals("OVERAGE", overage.kind());
+        // UuidV7 ids are only millisecond-ordered (random suffix within a
+        // millisecond), so lines written in the same millisecond can sort
+        // either way - find the line by kind, never by position.
+        var overage = detail.lines().stream()
+                .filter(line -> "OVERAGE".equals(line.kind()))
+                .findFirst().orElseThrow(() -> new AssertionError(
+                        "no OVERAGE line in " + detail.lines().stream().map(line -> line.kind()).toList()));
         assertEquals(5, overage.quantity(), "205 jobs - 200 included");
         assertEquals(InvoiceService.OVERAGE_JOB_PRICE_MINOR, overage.unitAmountMinor());
         assertEquals(500, overage.lineTotalMinor());

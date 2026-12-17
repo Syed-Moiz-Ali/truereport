@@ -12,4 +12,7 @@ public interface InvoiceRepository extends JpaRepository<Invoice, UUID> {
                                                            Pageable pageable);
 
     Page<Invoice> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    /** M3-04 reactivation: an unsettled issued invoice keeps the subscription in grace/suspension. */
+    boolean existsBySubscriptionIdAndStatus(UUID subscriptionId, InvoiceStatus status);
 }

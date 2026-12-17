@@ -1,19 +1,24 @@
 package com.truereport.billing;
 
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.tenancy.OrganisationCreatedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * M3-01: subscription foundation (spec M3-billing §E). Reads the organisation's
- * subscription and starts the 14-day Starter trial on organisation creation.
- * Entitlement checks, counters and period rollover are later cards (M3-02..05).
+ * Subscription lifecycle service (spec M3-billing §E, decisions #9). M3-01:
+ * reads the organisation's subscription and starts the 14-day Starter trial
+ * on organisation creation. M3-04: reactivates a PAST_DUE/SUSPENDED
+ * subscription once a payment settles the balance (the sweep in
+ * {@link SuspensionSweep} drives the opposite direction; period rollover and
+ * dunning stay in M3-05).
  */
 @Service
 public class SubscriptionService {
@@ -21,12 +26,19 @@ public class SubscriptionService {
     private final SubscriptionRepository subscriptions;
     private final PlanRepository plans;
     private final SubscriptionEventRepository events;
+    private final InvoiceRepository invoices;
+    private final FieldAuditService audit;
+    private final Clock clock;
 
     public SubscriptionService(SubscriptionRepository subscriptions, PlanRepository plans,
-                               SubscriptionEventRepository events) {
+                               SubscriptionEventRepository events, InvoiceRepository invoices,
+                               FieldAuditService audit, Clock clock) {
         this.subscriptions = subscriptions;
         this.plans = plans;
         this.events = events;
+        this.invoices = invoices;
+        this.audit = audit;
+        this.clock = clock;
     }
 
     /** The organisation's subscription, or empty when none exists yet. */
@@ -60,11 +72,40 @@ public class SubscriptionService {
         Plan starter = plans.findByCode(Plan.STARTER_CODE)
                 .orElseThrow(() -> new IllegalStateException(
                         "Starter plan missing - V174 billing seed not applied"));
-        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime trialEnd = SubscriptionLifecycle.trialEnd(now);
         Subscription saved = subscriptions.save(new Subscription(organisationId,
                 starter.getId(), SubscriptionStatus.TRIALING, now, trialEnd, trialEnd, null));
         events.save(SubscriptionEvent.started(saved.getId(), starter.getCode(), now));
         return saved;
+    }
+
+    /**
+     * M3-04/decision #9: a payment that settles an invoice reactivates a
+     * PAST_DUE or SUSPENDED subscription when no other ISSUED invoice is
+     * outstanding ("reactivation on payment resumes all three" - publishing,
+     * jobs, users). Called by {@code InvoiceService} inside the payment
+     * transaction; CANCELLED is terminal and ACTIVE/TRIALING are untouched.
+     * Returns true when a transition happened.
+     */
+    @Transactional
+    public boolean reactivateIfSettled(UUID subscriptionId, UUID actorUserId, String actorRole) {
+        Subscription subscription = subscriptions.findById(subscriptionId).orElse(null);
+        if (subscription == null || !subscription.getStatus().isReactivatable()) {
+            return false;
+        }
+        if (invoices.existsBySubscriptionIdAndStatus(subscriptionId, InvoiceStatus.ISSUED)) {
+            return false;
+        }
+        SubscriptionStatus from = subscription.getStatus();
+        LocalDateTime now = LocalDateTime.now(clock);
+        subscription.reactivate();
+        subscriptions.save(subscription);
+        events.save(SubscriptionEvent.reactivated(subscriptionId, from, now));
+        audit.recordActor(actorUserId, actorRole, "SUBSCRIPTION_REACTIVATED", "SUBSCRIPTION",
+                subscriptionId,
+                Map.of("status", SubscriptionStatus.ACTIVE.name(), "from", from.name()),
+                "payment settled", subscription.getOrganisationId(), null);
+        return true;
     }
 }

@@ -68,6 +68,13 @@ springdoc:
     enabled: true
 
 truereport:
+  billing:
+    # M3-04 lifecycle sweep: flips deadline-passed subscriptions
+    # (TRIALING -> PAST_DUE -> SUSPENDED). Enforcement itself is
+    # truereport.billing.enforcement.enabled (M3-02 kill switch, default true).
+    sweep:
+      enabled: ${BILLING_SWEEP_ENABLED:true}
+      fixed-delay-ms: ${BILLING_SWEEP_FIXED_DELAY_MS:3600000}
   i18n:
     translation:
       provider: ${I18N_TRANSLATION_PROVIDER:fake}

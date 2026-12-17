@@ -30,4 +30,13 @@ public enum SubscriptionStatus {
     public boolean isTerminal() {
         return this == CANCELLED;
     }
+
+    /**
+     * M3-04: a settled payment moves PAST_DUE or SUSPENDED back to ACTIVE
+     * (decision #9 - reactivation on payment resumes publishing, jobs and
+     * users). ACTIVE/TRIALING need no reactivation and CANCELLED never moves.
+     */
+    public boolean isReactivatable() {
+        return this == PAST_DUE || this == SUSPENDED;
+    }
 }
