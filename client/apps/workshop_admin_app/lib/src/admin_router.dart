@@ -17,6 +17,7 @@ import 'package:workshop_admin_app/src/features/notifications/notifications_page
 import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
 import 'package:workshop_admin_app/src/features/reports/job_report_page.dart';
 import 'package:workshop_admin_app/src/features/settings/billing/billing_page.dart';
+import 'package:workshop_admin_app/src/features/settings/integrations/integrations_page.dart';
 import 'package:workshop_admin_app/src/features/settings/workshop_settings_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_create_form_page.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_dossier_page.dart';
@@ -319,6 +320,12 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'billing',
                 builder: (context, state) => WorkshopBillingPage(
+                  onBack: () => context.go('/workshop/settings'),
+                ),
+              ),
+              GoRoute(
+                path: 'integrations',
+                builder: (context, state) => IntegrationsPage(
                   onBack: () => context.go('/workshop/settings'),
                 ),
               ),

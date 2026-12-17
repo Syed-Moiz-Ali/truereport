@@ -74,6 +74,7 @@ const Map<String, String> _en = <String, String>{
   'actionFailed': 'Action failed',
   'settingsPreferences': 'Preferences',
   'wsBranch': 'Branch',
+  'staffCredentials': 'Credentials',
   'roleOrgOwner': 'Organisation Owner',
   'roleOrgAdmin': 'Organisation Admin',
   'roleAreaManager': 'Area Manager',
@@ -547,6 +548,7 @@ void main() {
       expect(find.byKey(const Key('settings-org-section')), findsNothing);
       expect(find.byKey(const Key('settings-org-brand')), findsNothing);
       expect(find.byKey(const Key('settings-billing-card')), findsNothing);
+      expect(find.byKey(const Key('settings-integrations-card')), findsNothing);
       expect(find.byKey(const Key('settings-branch-section')), findsOneWidget);
       expect(
         find.byKey(const Key('settings-create-jobs-card')),
@@ -590,6 +592,10 @@ void main() {
         expect(find.textContaining('care@alrashid.example'), findsOneWidget);
         expect(find.byKey(const Key('settings-billing-card')), findsOneWidget);
         expect(
+          find.byKey(const Key('settings-integrations-card')),
+          findsOneWidget,
+        );
+        expect(
           find.byKey(const Key('settings-branch-section')),
           findsOneWidget,
         );
@@ -613,6 +619,10 @@ void main() {
 
       expect(find.byKey(const Key('settings-org-section')), findsOneWidget);
       expect(find.byKey(const Key('settings-billing-card')), findsOneWidget);
+      expect(
+        find.byKey(const Key('settings-integrations-card')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('area manager sees read-only org and branch sections', (
@@ -633,6 +643,8 @@ void main() {
       expect(find.byKey(const Key('settings-org-brand')), findsOneWidget);
       // BILLING_VIEW excludes AREA_MANAGER.
       expect(find.byKey(const Key('settings-billing-card')), findsNothing);
+      // API_KEYS_MANAGE excludes AREA_MANAGER too.
+      expect(find.byKey(const Key('settings-integrations-card')), findsNothing);
       expect(find.byKey(const Key('settings-branch-section')), findsOneWidget);
       expect(find.byKey(const Key('settings-branch-card')), findsOneWidget);
       expect(find.byKey(const Key('settings-create-jobs-card')), findsNothing);

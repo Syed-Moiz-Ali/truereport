@@ -1,5 +1,6 @@
 import 'package:api_client/api_client.dart';
 import 'package:workshop_admin_app/src/features/settings/billing/billing_models.dart';
+import 'package:workshop_admin_app/src/features/settings/integrations/integration_models.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:dio/dio.dart';
@@ -36,6 +37,20 @@ abstract class AdminApi {
 
   /// M3-06: authenticated invoice PDF bytes (org-scoped on the server).
   Future<List<int>> billingInvoicePdf(String id);
+
+  /// M5-03: organisation API keys (metadata only, M5-02 §F).
+  Future<List<OrgApiKey>> apiKeys();
+
+  /// M5-03: creates a key; the raw secret is in the response exactly once.
+  Future<CreatedOrgApiKey> createApiKey({
+    required String name,
+    required List<String> scopes,
+    String? workshopId,
+    DateTime? expiresAt,
+  });
+
+  /// M5-03: revokes a key (idempotent on the server).
+  Future<OrgApiKey> revokeApiKey(String id);
 
   /// JC-04: per-technician override; null clears it (inherit the branch).
   Future<StaffMember> setTechnicianCanCreateJobs(
@@ -524,6 +539,41 @@ class HttpAdminApi implements AdminApi {
   @override
   Future<List<int>> billingInvoicePdf(String id) {
     return _api.getBytes(_endpoints.orgBillingInvoicePdf(id));
+  }
+
+  @override
+  Future<List<OrgApiKey>> apiKeys() async {
+    final data = await _api.getDynamic(_endpoints.orgApiKeys);
+    return (data as List<dynamic>)
+        .map((item) => OrgApiKey.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  @override
+  Future<CreatedOrgApiKey> createApiKey({
+    required String name,
+    required List<String> scopes,
+    String? workshopId,
+    DateTime? expiresAt,
+  }) async {
+    final data = await _api.postDynamic(
+      _endpoints.orgApiKeys,
+      body: {
+        'name': name,
+        'scopes': scopes,
+        'workshopId': ?workshopId,
+        // ISO-8601 with an explicit zone: the server stores the UTC instant
+        // (InstantTimes.parseStoredUtc). Never a bare wall clock.
+        if (expiresAt != null) 'expiresAt': expiresAt.toUtc().toIso8601String(),
+      },
+    );
+    return CreatedOrgApiKey.fromJson(data as Map<String, dynamic>);
+  }
+
+  @override
+  Future<OrgApiKey> revokeApiKey(String id) async {
+    final data = await _api.postDynamic(_endpoints.orgApiKeyRevoke(id));
+    return OrgApiKey.fromJson(data as Map<String, dynamic>);
   }
 
   @override

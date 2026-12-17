@@ -10,6 +10,7 @@ import 'package:workshop_admin_app/src/features/settings/billing/settings_billin
 import 'package:workshop_admin_app/src/features/settings/branch_settings_card.dart';
 import 'package:workshop_admin_app/src/features/settings/creation_settings_card.dart';
 import 'package:workshop_admin_app/src/features/settings/org_settings_card.dart';
+import 'package:workshop_admin_app/src/features/settings/settings_integrations_card.dart';
 import 'package:workshop_admin_app/src/features/settings/settings_scope_header.dart';
 import 'package:workshop_admin_app/src/features/settings/settings_sections.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
@@ -88,6 +89,7 @@ class WorkshopSettingsPage extends ConsumerWidget {
           ),
           const OrgSettingsCard(),
           const SettingsBillingCard(),
+          const SettingsIntegrationsCard(),
           const SizedBox(height: 24),
         ],
         if (showBranch) ...[

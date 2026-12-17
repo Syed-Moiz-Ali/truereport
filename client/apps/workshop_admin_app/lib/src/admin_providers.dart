@@ -1,5 +1,6 @@
 import 'package:workshop_admin_app/src/admin_api.dart';
 import 'package:workshop_admin_app/src/features/settings/billing/billing_models.dart';
+import 'package:workshop_admin_app/src/features/settings/integrations/integration_models.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/tenant_scope.dart';
 import 'package:auth/auth.dart';
@@ -205,6 +206,14 @@ final billingInvoicesProvider = FutureProvider.autoDispose<BillingInvoicePage>((
 ) {
   ref.watch(tenantKeyProvider);
   return ref.watch(adminApiProvider).billingInvoices();
+});
+
+/// M5-03 organisation API keys: tenant-keyed so a tenant switch never serves
+/// the previous organisation's keys. Only ORG_OWNER/ORG_ADMIN may read them
+/// (API_KEYS_MANAGE); the server answers 403 for everyone else.
+final apiKeysProvider = FutureProvider.autoDispose<List<OrgApiKey>>((ref) {
+  ref.watch(tenantKeyProvider);
+  return ref.watch(adminApiProvider).apiKeys();
 });
 
 final publishedItemsProvider = FutureProvider.autoDispose

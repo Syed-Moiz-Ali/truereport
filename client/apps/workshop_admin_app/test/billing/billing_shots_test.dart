@@ -27,6 +27,7 @@ const Map<String, String> _settingsEn = <String, String>{
   'settingsLanguage': 'Language',
   'settingsSession': 'Session',
   'wsBranch': 'Branch',
+  'staffCredentials': 'Credentials',
   'settingsSignOutBody': 'Sign out of this device.',
   'changePassword': 'Change password',
   'changePasswordSubtitle': 'Other sessions are revoked after updating.',

@@ -93,6 +93,11 @@ class ApiEndpoints {
   // M4-03: the signed-in organisation's brand profile (M4-02 §F).
   String get orgBranding => '$_root/org/branding';
 
+  // M5-03: organisation API key management (M5-02 §F, API_KEYS_MANAGE).
+  String get orgApiKeys => '$_root/org/api-keys';
+  String orgApiKey(String id) => '$_root/org/api-keys/$id';
+  String orgApiKeyRevoke(String id) => '$_root/org/api-keys/$id/revoke';
+
   // M4-07: the public brand for a known organisation slug (M4-05 §F) - the
   // technician path (§L: technicians get 403 on the authenticated endpoint).
   String publicBranding(String slug) =>
