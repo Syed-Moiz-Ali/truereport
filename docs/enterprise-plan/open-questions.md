@@ -215,7 +215,7 @@ technical items are resolved by the architect/developer with evidence
 | Q72 | `platform_audit_events` backfill of legacy `audit_events` rows: copy-all vs freeze-readonly archive? Spec proposes freeze (no copy) + drop M6 | M2-02 | Architect (default stands unless founder objects) |
 | Q73 | Reasons/equipment/dropdowns clean-table column parity (entities not fully re-read this pass) | M2-03 V169 | M2-03 implementer reads entities first |
 | Q74 | Legacy traffic evidence duration: 14 days zero-call proposed (M2-05) — with no prod data, is log evidence or code-evidence (no callers) sufficient to skip window? | M2-05 | Founder/architect (recommend: code-evidence + counter smoke suffices pre-pilot) |
-| Q86 | Wildcard DNS + wildcard TLS cert + reverse proxy on own-server Compose (infra precondition for M4-04 subdomain work; also M6 card) | M4-04, M6 | Ops/founder (hosting decision #4 execution) |
+| Q86 | Wildcard DNS + wildcard TLS cert + reverse proxy on own-server Compose (infra precondition for M4-04 subdomain work; also M6 card) | M4-04, M6 | Ops/founder (hosting decision #4 execution) — M6-01 shipped the Compose proxy + Caddyfile (wildcard cert mount, Host passthrough, DNS-01 runbook); remaining = wildcard DNS records + certificate issuance + deployment |
 | Q87 | Mobile SSO return deep-link scheme (app-link/universal-link verification — platform domains per org subdomain possible) | M5-09 | Architect in card |
 | Q88 | SMS/WhatsApp vendor choice (endpoint/key env names assigned at M5-05/06) | M5-05, M5-06 | **Founder** |
 | Q89 | API-key branch binding default: null workshop = org-wide read-only vs write-needs-branch (spec §E) — confirm | M5-02 | Architect (spec default stands unless founder objects) |

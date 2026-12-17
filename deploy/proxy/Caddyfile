@@ -1,0 +1,68 @@
+# TrueReport edge reverse proxy (M6-01).
+#
+# Terminates TLS for the apex and every tenant subdomain
+# ({tenant}.{apex}) with the wildcard certificate mounted from the host,
+# and forwards to the Spring Boot API over the private compose network.
+# The incoming Host header is passed through untouched (Caddy keeps it),
+# so M4-04 can resolve the tenant slug from the Host.
+#
+# Env (see deploy/.env.example):
+#   APEX_DOMAIN    required, bare domain, no scheme (e.g. your-domain.com)
+#   TLS_CERT_PATH  fullchain PEM inside the container
+#   TLS_KEY_PATH   private key PEM inside the container
+#
+# Validate a change before deploying:
+#   docker compose --profile edge exec proxy caddy validate \
+#     --config /etc/caddy/Caddyfile --adapter caddyfile
+#
+# Issue/renew the wildcard certificate on the host (DNS-01) and the DNS
+# records: see deploy/REVERSE-PROXY.md.
+
+# Plain HTTP: redirect everything to HTTPS. 308 keeps the method, so a
+# POST upload retried over the redirect is not silently turned into a GET.
+http://{$APEX_DOMAIN}, http://*.{$APEX_DOMAIN} {
+	redir https://{host}{uri} 308
+}
+
+# HTTPS: the apex and every single-label subdomain terminate here.
+{$APEX_DOMAIN}, *.{$APEX_DOMAIN} {
+	# Wildcard certificate issued on the host (DNS-01) and mounted
+	# read-only. A wildcard does NOT cover the apex: the certificate must
+	# carry both names as SANs.
+	tls {$TLS_CERT_PATH} {$TLS_KEY_PATH}
+
+	# Compress text only; images/video are already compressed.
+	encode zstd gzip
+
+	# Decision #10 / M1-08: the app caps multipart at 55MiB (50MiB file +
+	# envelope) and octet evidence PUTs at 50MiB. 60MB keeps the proxy out
+	# of the enforcement path. Never set this below 50MB.
+	request_body {
+		max_size 60MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Actuator: health stays public for probes; everything else
+	# (Prometheus included) is scraped over the private network and is
+	# never served through the edge.
+	@actuatorPrivate {
+		path /actuator /actuator/*
+		not path /actuator/health /actuator/health/*
+	}
+	respond @actuatorPrivate 404
+
+	# No SSE/WebSocket endpoints exist today; flush_interval -1 means a
+	# future streaming endpoint or a long report download is never
+	# buffered. Caddy's defaults (no hard read/write limit, 1m idle reset
+	# on progress) keep slow 50MB mobile uploads alive.
+	reverse_proxy api:8080 {
+		flush_interval -1
+	}
+}

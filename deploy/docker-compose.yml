@@ -1,11 +1,16 @@
 name: truereport
 
 # Full stack for a server deployment:
-#   MySQL + LibreTranslate + the Spring Boot API.
+#   MySQL + LibreTranslate + the Spring Boot API (+ optional Caddy edge).
 #
 #   cd deploy
 #   cp .env.example .env      # fill the secrets
 #   docker compose up -d --build
+#
+# Edge profile (M6-01) adds the Caddy reverse proxy on 80/443 with the
+# wildcard certificate mounted from the host:
+#   docker compose --profile edge up -d --build
+# See deploy/REVERSE-PROXY.md for DNS, certificate issuance and rollback.
 #
 # LibreTranslate is NOT exposed to the host: only the API reaches it on the
 # private compose network. Its models live in a named volume so restarts do not
@@ -98,11 +103,14 @@ services:
       MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?Set PUBLIC_BASE_URL in deploy/.env to the public HTTPS origin}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:*}
+      # X-Forwarded-For is trusted for exactly this many hops (M0-07). Set 1
+      # when the edge proxy is on so rate limits see the real client IP.
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
     ports:
-      # No reverse proxy ships here. If you add one in front, allow at least
-      # 50MB request bodies (nginx: client_max_body_size 50m) or evidence
-      # uploads fail (M1-08 / decision #10; proxy lands in M6-01).
-      - "${API_PORT:-8080}:8080"
+      # Direct API port. With the edge profile on (M6-01) set
+      # API_BIND=127.0.0.1 so the proxy is the only public entry point and
+      # TLS cannot be bypassed; the proxy reaches api:8080 internally.
+      - "${API_BIND:-0.0.0.0}:${API_PORT:-8080}:8080"
     volumes:
       - truereport-storage:/app/.truereport-storage
       # The legacy truereport-i18n volume is no longer mounted (L5-01): UI
@@ -117,10 +125,41 @@ services:
     networks:
       - internal
 
+  # Edge reverse proxy (M6-01): terminates TLS for the apex and every
+  # {tenant}.{apex} subdomain with a wildcard certificate issued on the host
+  # (DNS-01), redirects HTTP to HTTPS, caps request bodies at 60MB and
+  # forwards to the API with the original Host header. Opt-in via the
+  # "edge" profile so the stack still starts on hosts without certificates.
+  proxy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    profiles: ["edge"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      APEX_DOMAIN: ${APEX_DOMAIN:?Set APEX_DOMAIN in deploy/.env}
+      TLS_CERT_PATH: ${TLS_CERT_PATH:-/etc/caddy/certs/fullchain.pem}
+      TLS_KEY_PATH: ${TLS_KEY_PATH:-/etc/caddy/certs/privkey.pem}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Wildcard certificate material from the host, read-only.
+      - ${TLS_DIR:-./proxy/certs}:/etc/caddy/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - internal
+
 volumes:
   mysql-data:
   libretranslate-models:
   truereport-storage:
+  caddy-data:
+  caddy-config:
 
 networks:
   internal:

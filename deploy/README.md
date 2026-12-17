@@ -18,7 +18,8 @@ MySQL  ──  API (Spring Boot)  ──  LibreTranslate
 ```
 
 LibreTranslate should listen on `127.0.0.1:5000` (personal server) or stay on
-the private compose network. Only the API port is public.
+the private compose network. Without the edge proxy only the API port is
+public; with it (M6-01) 80/443 are the public entry points.
 
 ## Docker Compose (optional)
 
@@ -63,6 +64,21 @@ docker compose logs -f libretranslate
 
 Models are stored in the `libretranslate-models` volume, so redeploys do not
 download them again.
+
+### Edge proxy (HTTPS, M6-01)
+
+The `edge` profile adds Caddy on 80/443 with the wildcard certificate mounted
+from the host. It needs `APEX_DOMAIN` and the certificate files in `.env`:
+
+```powershell
+docker compose --profile edge up -d --build
+docker compose logs -f proxy
+```
+
+With the proxy on, set `API_BIND=127.0.0.1` and `TRUSTED_PROXY_HOPS=1` in
+`.env` and recreate the API (`docker compose up -d api`), so the proxy is the
+only public entry point. DNS, wildcard certificate issuance and rollback are
+covered in [`REVERSE-PROXY.md`](REVERSE-PROXY.md).
 
 ## 3. Verify
 
@@ -116,15 +132,13 @@ The API accepts evidence uploads up to 50MB: prod multipart is 50MB per file /
 55MB per request (`MULTIPART_MAX_FILE_SIZE` / `MULTIPART_MAX_REQUEST_SIZE`) and
 the binary evidence PUTs are capped by `EVIDENCE_MAX_BYTES` (default 50MB).
 
-This stack ships **no reverse proxy**. If you put one (or a tunnel) in front of
-the API, it MUST allow a request body of at least 50MB or evidence uploads fail
-before they reach the API:
-
-- nginx: `client_max_body_size 50m;` (raise `proxy_read_timeout` too — mobile
-  uploads of a 15MB video can be slow)
-- any other proxy/tunnel: equivalent body-limit and timeout settings
-
-The proxy is added in M6-01; this limit stays a pre-pilot checklist item.
+The edge reverse proxy (Caddy) ships in this stack under the `edge` profile
+(M6-01): it caps request bodies at 60MB, above both app caps, so the API stays
+the enforcement point. Any other proxy or tunnel in front of the API MUST
+allow a request body of at least 50MB or evidence uploads fail before they
+reach the API (nginx: `client_max_body_size 50m;` plus a raised
+`proxy_read_timeout`). Full runbook (DNS, wildcard certificate, verification,
+rollback): [`REVERSE-PROXY.md`](REVERSE-PROXY.md).
 
 ## Security notes
 

@@ -1,0 +1,6 @@
+# Wildcard TLS material lives here on the host and is mounted read-only
+# into the proxy container. NEVER commit certificates or keys: the repo
+# root .gitignore already ignores *.pem and *.key globally; this keeps the
+# directory itself tracked while every dropped file stays local.
+*
+!.gitignore
