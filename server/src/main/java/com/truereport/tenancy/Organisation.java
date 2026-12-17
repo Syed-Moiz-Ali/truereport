@@ -7,6 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.UUID;
 
@@ -43,6 +45,29 @@ public class Organisation extends BaseEntity {
     /** L4-01: organisation default UI language; null = platform default. */
     @Column(name = "default_language", length = 16)
     private String defaultLanguage;
+
+    /**
+     * M4-01: organisation brand profile (ADR-4). Every field is nullable;
+     * null means "inherit the platform default", so an unbranded
+     * organisation renders exactly the TrueReport look.
+     */
+    @Column(name = "brand_name", length = 120)
+    private String brandName;
+
+    /** ObjectStorage key under the organisation prefix; never a public URL. */
+    @Column(name = "logo_key", length = 255)
+    private String logoKey;
+
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "primary_color", length = 7)
+    private String primaryColor;
+
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "accent_color", length = 7)
+    private String accentColor;
+
+    @Column(name = "support_email", length = 320)
+    private String supportEmail;
 
     protected Organisation() {
     }
@@ -125,5 +150,45 @@ public class Organisation extends BaseEntity {
 
     public void setDefaultLanguage(String defaultLanguage) {
         this.defaultLanguage = defaultLanguage;
+    }
+
+    public String getBrandName() {
+        return brandName;
+    }
+
+    public void setBrandName(String brandName) {
+        this.brandName = brandName;
+    }
+
+    public String getLogoKey() {
+        return logoKey;
+    }
+
+    public void setLogoKey(String logoKey) {
+        this.logoKey = logoKey;
+    }
+
+    public String getPrimaryColor() {
+        return primaryColor;
+    }
+
+    public void setPrimaryColor(String primaryColor) {
+        this.primaryColor = primaryColor;
+    }
+
+    public String getAccentColor() {
+        return accentColor;
+    }
+
+    public void setAccentColor(String accentColor) {
+        this.accentColor = accentColor;
+    }
+
+    public String getSupportEmail() {
+        return supportEmail;
+    }
+
+    public void setSupportEmail(String supportEmail) {
+        this.supportEmail = supportEmail;
     }
 }
