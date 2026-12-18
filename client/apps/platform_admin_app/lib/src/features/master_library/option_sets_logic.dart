@@ -1,4 +1,5 @@
 import 'package:api_client/api_client.dart';
+import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 
 import '../../platform_config_models.dart';
@@ -147,3 +148,67 @@ String optionSetFieldIssueText(UiStrings strings, Map<String, dynamic> issue) {
   final code = '${issue['code'] ?? ''}'.trim();
   return code.isEmpty ? strings(CommonKeys.stateError) : code;
 }
+
+/// Human text for any option-set failure: server detail, then the localized
+/// message key, then the generic error.
+String optionSetProblemText(UiStrings strings, Object error) {
+  if (error is AppFailure) {
+    final detail = (error.detail ?? '').trim();
+    if (detail.isNotEmpty) return detail;
+    final message = strings.raw(error.messageKey);
+    if (message.isNotEmpty) return message;
+  }
+  return strings(CommonKeys.stateError);
+}
+
+/// True when the server refused a retire because the value is referenced.
+bool isOptionInUse(Object error) =>
+    error is AppFailure && error.code == 'OPTION_IN_USE';
+
+/// Explanation key for a server-reported lock, or null when writable.
+///
+/// BACKEND_DEFINED and CODES_LOCKED are different states with different
+/// abilities: backend-defined families cannot be touched at all, codes-locked
+/// catalogues still allow label and order edits. READ_ONLY_ROLE is a caller
+/// permission, not a property of the set.
+UiMessageKey? optionSetLockedMessageKey(OptionSet set) =>
+    switch (set.capabilities.lockedReason.trim().toUpperCase()) {
+      'BACKEND_DEFINED' =>
+        set.kind == OptionSetKind.status
+            ? PlatformAdminKeys.taxonomyStatusesSubtitle
+            : PlatformAdminKeys.taxonomyEnumsSubtitle,
+      'CODES_LOCKED' => PlatformAdminKeys.optionSetsBackendDefinedHelper,
+      'READ_ONLY_ROLE' => PlatformAdminKeys.referenceErrorForbidden,
+      _ => null,
+    };
+
+/// Values a retire can point references at: ACTIVE siblings of [value].
+///
+/// The server resolves a replacement inside the same set
+/// (`OptionSetRepository.findValueByCode(setId, ...)`), so the picker never
+/// offers a value the retire endpoint would reject.
+List<OptionValue> retireReplacementCandidates(
+  OptionSet set,
+  OptionValue value,
+) {
+  final ordered = [...set.values]
+    ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+  return ordered
+      .where(
+        (candidate) =>
+            candidate.id != value.id &&
+            candidate.code != value.code &&
+            candidate.status.trim().toUpperCase() == 'ACTIVE',
+      )
+      .toList(growable: false);
+}
+
+/// Values a duplicate would copy: everything not retired.
+List<OptionValue> duplicateCopyValues(OptionSet set) => set.values
+    .where((value) => value.status.trim().toUpperCase() != 'RETIRED')
+    .toList(growable: false);
+
+/// Values a duplicate silently skips because they are retired.
+List<OptionValue> duplicateSkippedValues(OptionSet set) => set.values
+    .where((value) => value.status.trim().toUpperCase() == 'RETIRED')
+    .toList(growable: false);

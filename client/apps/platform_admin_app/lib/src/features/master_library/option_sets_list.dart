@@ -14,8 +14,9 @@ import 'option_sets_logic.dart';
 
 /// Scannable rows of the Inspection Options listing.
 ///
-/// Rows are pure selection: every action lives in the detail pane so the
-/// list stays readable and capability-driven controls never crowd it.
+/// Rows are selection-first: the primary actions live in the detail pane. The
+/// overflow menu carries only the secondary lifecycle actions the server
+/// capabilities allow, so a row never offers what the API would refuse.
 class OptionSetsList extends ConsumerWidget {
   const OptionSetsList({
     super.key,
@@ -23,6 +24,8 @@ class OptionSetsList extends ConsumerWidget {
     required this.selectedId,
     required this.languageCode,
     required this.onSelect,
+    this.onDuplicate,
+    this.onRetire,
     this.showSelection = true,
   });
 
@@ -30,6 +33,8 @@ class OptionSetsList extends ConsumerWidget {
   final String? selectedId;
   final String languageCode;
   final ValueChanged<OptionSet> onSelect;
+  final ValueChanged<OptionSet>? onDuplicate;
+  final ValueChanged<OptionSet>? onRetire;
   final bool showSelection;
 
   @override
@@ -47,6 +52,10 @@ class OptionSetsList extends ConsumerWidget {
               selected: showSelection && sets[i].id == selectedId,
               languageCode: languageCode,
               onTap: () => onSelect(sets[i]),
+              onDuplicate: onDuplicate == null
+                  ? null
+                  : () => onDuplicate!(sets[i]),
+              onRetire: onRetire == null ? null : () => onRetire!(sets[i]),
             ),
           ],
         ],
@@ -64,12 +73,16 @@ class OptionSetRow extends ConsumerWidget {
     required this.selected,
     required this.languageCode,
     required this.onTap,
+    this.onDuplicate,
+    this.onRetire,
   });
 
   final OptionSet set;
   final bool selected;
   final String languageCode;
   final VoidCallback onTap;
+  final VoidCallback? onDuplicate;
+  final VoidCallback? onRetire;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -91,6 +104,23 @@ class OptionSetRow extends ConsumerWidget {
     final translated = optionSetTranslatedLanguages(set);
     final targets = optionSetTranslationTargets;
     final system = isSystemOptionSet(set);
+    final menuItems = <PtMenuItem<String>>[
+      if (onDuplicate != null && set.capabilities.canDuplicate)
+        PtMenuItem(
+          value: 'duplicate',
+          itemKey: Key('option-set-row-copy-${set.code}'),
+          label: strings(CommonKeys.buttonCopy),
+          icon: Icons.copy_all_outlined,
+        ),
+      if (onRetire != null && set.capabilities.canRetire)
+        PtMenuItem(
+          value: 'retire',
+          itemKey: Key('option-set-row-retire-${set.code}'),
+          label: strings(PlatformAdminKeys.buttonRetire),
+          icon: Icons.block_outlined,
+          danger: true,
+        ),
+    ];
 
     return Semantics(
       selected: selected,
@@ -133,6 +163,15 @@ class OptionSetRow extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    if (menuItems.isNotEmpty)
+                      PtMenuButton<String>(
+                        key: Key('option-set-row-menu-${set.code}'),
+                        tooltip: strings(CommonKeys.tableAction),
+                        items: menuItems,
+                        onSelected: (value) => value == 'duplicate'
+                            ? onDuplicate?.call()
+                            : onRetire?.call(),
+                      ),
                     Icon(
                       Directionality.of(context) == TextDirection.rtl
                           ? Icons.chevron_left_rounded

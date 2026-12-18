@@ -11,10 +11,15 @@ import 'option_sets_logic.dart';
 
 /// One value authored in the create sheet, submitted after the set exists.
 class OptionValueDraft {
-  const OptionValueDraft({required this.label, required this.code});
+  const OptionValueDraft({
+    required this.label,
+    required this.code,
+    this.translations = const <String, String>{},
+  });
 
   final String label;
   final String code;
+  final Map<String, String> translations;
 }
 
 /// What the set editor returns to the page.
@@ -172,6 +177,7 @@ class _OptionSetEditorSheetState extends ConsumerState<OptionSetEditorSheet> {
                     OptionValueDraft(
                       label: row.label.text.trim(),
                       code: slugOptionCode(row.label.text),
+                      translations: row.translationValues,
                     ),
                 ],
         ),
@@ -180,25 +186,22 @@ class _OptionSetEditorSheetState extends ConsumerState<OptionSetEditorSheet> {
     } on Object catch (error) {
       if (!mounted) return;
       final fieldErrors = optionSetFieldIssueMessages(strings, error);
+      // A 409 on the set code is about the code field even though the server
+      // sends no field issue: show it where the user can act on it.
+      if (fieldErrors.isEmpty &&
+          error is AppFailure &&
+          error.code == 'OPTION_SET_EXISTS') {
+        fieldErrors['code'] = optionSetProblemText(strings, error);
+      }
       setState(() {
         _fieldErrors = fieldErrors;
         _issues = fieldErrors.isEmpty
-            ? <String>[_problemText(strings, error)]
+            ? <String>[optionSetProblemText(strings, error)]
             : const <String>[];
       });
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
-  }
-
-  String _problemText(UiStrings strings, Object error) {
-    if (error is AppFailure) {
-      final detail = (error.detail ?? '').trim();
-      if (detail.isNotEmpty) return detail;
-      final message = strings.raw(error.messageKey);
-      if (message.isNotEmpty) return message;
-    }
-    return strings(CommonKeys.stateError);
   }
 
   @override

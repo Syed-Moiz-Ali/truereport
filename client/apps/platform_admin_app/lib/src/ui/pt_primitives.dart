@@ -612,8 +612,10 @@ class PtDropdown extends StatelessWidget {
         const SizedBox(height: 6),
         Semantics(
           label: label,
-          child: SizedBox(
-            height: 48,
+          // Min height keeps the 48 px control at 1x while letting the field
+          // grow instead of clipping at large text scales.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: DropdownButtonFormField<String>(
               initialValue: value,
               isExpanded: true,

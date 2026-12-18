@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,8 +14,10 @@ import '../checklist/checklist_chrome.dart';
 import 'option_sets_detail.dart';
 import 'option_sets_editors.dart';
 import 'option_sets_filter_bar.dart';
+import 'option_sets_lifecycle.dart';
 import 'option_sets_list.dart';
 import 'option_sets_logic.dart';
+import 'option_sets_retire_sheets.dart';
 import 'option_sets_value_editor.dart';
 import 'option_sets_values.dart';
 
@@ -205,19 +206,43 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
           'code': value.code,
           'label': value.label,
           'sortOrder': i,
+          if (value.translations.isNotEmpty)
+            'translations': {'label': value.translations},
         });
       } on Object catch (error) {
         valueError ??= error;
       }
     }
     if (!mounted) return;
-    setState(() => _selectedSetId = created.id);
-    _replaceUrl(setId: created.id);
+    _revealSet(created.id);
+    // A value failure happens after the set exists: name the set so the
+    // toast is actionable instead of a bare error.
     if (valueError != null) {
-      _showToast(_problemText(valueError), isError: true);
+      _showToast('${created.code}: ${_problemText(valueError)}', isError: true);
     } else {
       _showToast(_savedLabel);
     }
+  }
+
+  /// Selects [setId] and drops filters that would hide it, so a created or
+  /// duplicated set is actually visible after the flow.
+  void _revealSet(String setId) {
+    final loaded = ref.read(optionSetsProvider).asData?.value ?? const [];
+    final visible = selectOptionSets(
+      loaded,
+      query: _query,
+      kind: _kind,
+      status: _status,
+      sort: _sort,
+    ).any((set) => set.id == setId);
+    setState(() {
+      _selectedSetId = setId;
+      if (!visible) {
+        _kind = OptionSetKindFilter.all;
+        _status = OptionSetStatusFilter.all;
+      }
+    });
+    _replaceUrl(setId: setId);
   }
 
   Future<void> _updateSet(OptionSet set, OptionSetDraft draft) async {
@@ -234,97 +259,40 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
   Future<void> _duplicateSet(OptionSet set) async {
     final strings = ref.read(uiStringsProvider);
     final sets = ref.read(optionSetsProvider).asData?.value ?? const [];
-    final code = mintCopyCode(set.code, sets.map((s) => s.code));
-    setState(() => _busy = true);
-    try {
-      final actions = ref.read(platformConfigActionsProvider);
-      final created = await actions.createOptionSet({
-        'code': code,
-        'name': '${set.nameEn} (${strings(CommonKeys.buttonCopy)})',
-        'setKind': 'BUSINESS',
-        'status': 'DRAFT',
-        if (set.translations.isNotEmpty) 'translations': set.translations,
-      });
-      for (final value in set.values) {
-        if (value.status.trim().toUpperCase() == 'RETIRED') continue;
-        await actions.addOptionValue(created.id, {
-          'code': value.code,
-          'label': value.labelEn,
-          'sortOrder': value.sortOrder,
-          if (value.metadataJson.isNotEmpty) 'metadataJson': value.metadataJson,
-          if (value.translations.isNotEmpty) 'translations': value.translations,
-        });
-      }
-      ref.invalidate(optionSetsProvider);
-      if (!mounted) return;
-      setState(() => _selectedSetId = created.id);
-      _replaceUrl(setId: created.id);
-      _showToast(_savedLabel);
-    } on Object catch (error) {
-      if (mounted) _showToast(_problemText(error), isError: true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
+    final result = await showPtModal<OptionSetDuplicateResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => OptionSetDuplicateSheet(
+        set: set,
+        existingCodes: {
+          for (final existing in sets) existing.code.toUpperCase(),
+        },
+      ),
+    );
+    if (result == null || !mounted) return;
+    _revealSet(result.set.id);
+    if (result.failedValues > 0) {
+      final error = result.firstError;
+      _showToast(
+        '${result.set.code}: ${error == null ? strings(CommonKeys.stateError) : _problemText(error)}',
+        isError: true,
+      );
+    } else {
+      _showToast('${strings(CommonKeys.buttonCopy)} ${result.set.code}');
     }
   }
 
   Future<void> _retireSet(OptionSet set) async {
-    final confirmed = await _confirmRetire(
-      'option-set-retire-sheet',
-      'option-set-retire-confirm',
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await ref.read(platformConfigActionsProvider).retireOptionSet(set.id);
-      if (!mounted) return;
-      if (_selectedSetId == set.id) setState(() => _selectedSetId = null);
-      _showToast(_savedLabel);
-    } on Object catch (error) {
-      if (mounted) _showToast(_problemText(error), isError: true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<bool?> _confirmRetire(String sheetKey, String confirmKey) {
-    final strings = ref.read(uiStringsProvider);
-    return showPtModal<bool>(
+    final done = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => PtSheet(
-        key: Key(sheetKey),
-        title: strings(PlatformAdminKeys.buttonRetire),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              strings(PlatformAdminKeys.dialogRetireConfirm),
-              style: context.ptType.body,
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                PtButton(
-                  label: strings(CommonKeys.buttonCancel),
-                  variant: PtButtonVariant.ghost,
-                  onPressed: () => Navigator.of(context).pop(false),
-                ),
-                const SizedBox(width: 8),
-                PtButton(
-                  key: Key(confirmKey),
-                  label: strings(PlatformAdminKeys.buttonRetire),
-                  variant: PtButtonVariant.danger,
-                  onPressed: () => Navigator.of(context).pop(true),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => RetireOptionSetSheet(set: set),
     );
+    if (done != true || !mounted) return;
+    if (_selectedSetId == set.id) setState(() => _selectedSetId = null);
+    _showToast(_retiredLabel);
   }
 
   Future<void> _openValueEditor(OptionSet set, [OptionValue? value]) async {
@@ -356,31 +324,27 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
         'code': draft.code,
         'label': draft.label,
         'sortOrder': order,
+        if (draft.translations.isNotEmpty)
+          'translations': {'label': draft.translations},
       });
     } else {
       await actions.updateOptionValue(set.id, value.id, {
         'label': draft.label,
         'sortOrder': value.sortOrder,
+        if (draft.translations.isNotEmpty)
+          'translations': {'label': draft.translations},
       });
     }
   }
 
   Future<void> _retireValue(OptionSet set, OptionValue value) async {
-    final confirmed = await _confirmRetire(
-      'option-value-retire-sheet',
-      'option-value-retire-confirm',
+    final done = await showPtModal<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => RetireOptionValueSheet(set: set, value: value),
     );
-    if (confirmed != true || !mounted) return;
-    setState(() => _busy = true);
-    try {
-      await ref
-          .read(platformConfigActionsProvider)
-          .retireOptionValue(set.id, value.id);
-    } on Object catch (error) {
-      if (mounted) _showToast(_problemText(error), isError: true);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    if (done == true && mounted) _showToast(_retiredLabel);
   }
 
   Future<void> _activateValue(OptionSet set, OptionValue value) async {
@@ -425,16 +389,13 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
     return strings(CommonKeys.buttonSave);
   }
 
-  String _problemText(Object error) {
+  String get _retiredLabel {
     final strings = ref.read(uiStringsProvider);
-    if (error is AppFailure) {
-      final detail = (error.detail ?? '').trim();
-      if (detail.isNotEmpty) return detail;
-      final message = strings.raw(error.messageKey);
-      if (message.isNotEmpty) return message;
-    }
-    return strings(CommonKeys.stateError);
+    return strings(PlatformAdminKeys.checklistStatusRetired);
   }
+
+  String _problemText(Object error) =>
+      optionSetProblemText(ref.read(uiStringsProvider), error);
 
   void _showToast(String message, {bool isError = false}) {
     final messenger = ScaffoldMessenger.of(context);
@@ -637,6 +598,8 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
       languageCode: languageCode,
       showSelection: isDesktop,
       onSelect: isDesktop ? _selectSet : _openPhoneSheet,
+      onDuplicate: _duplicateSet,
+      onRetire: _retireSet,
     );
     if (!isDesktop) return list;
 

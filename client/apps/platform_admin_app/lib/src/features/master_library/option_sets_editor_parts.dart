@@ -4,6 +4,43 @@ import 'package:l10n/l10n.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
+import 'option_sets_logic.dart';
+
+/// Identity block shared by the option-set flow sheets: code first (the
+/// stable key on stored answers), then the human name.
+class OptionSetFlowIdentity extends StatelessWidget {
+  const OptionSetFlowIdentity({
+    super.key,
+    required this.title,
+    required this.code,
+  });
+
+  final String title;
+  final String code;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = context.ptType;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            code,
+            style: type.micro.copyWith(
+              color: PtPalette.accent,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(title, style: type.panelTitle),
+      ],
+    );
+  }
+}
 
 /// Active/Draft checkbox shared by the create and edit set sheets.
 class OptionSetActiveToggle extends StatelessWidget {
@@ -119,16 +156,41 @@ class OptionSetTranslationsEditor extends StatelessWidget {
 
 /// One value being authored in the create sheet.
 class OptionSetDraftValueRow {
-  OptionSetDraftValueRow() : label = TextEditingController();
+  OptionSetDraftValueRow()
+    : label = TextEditingController(),
+      translations = <String, TextEditingController>{
+        for (final language in bundledLanguages)
+          if (language.code != 'en') language.code: TextEditingController(),
+      };
 
   final TextEditingController label;
+
+  /// Optional label translation per bundled non-source language.
+  final Map<String, TextEditingController> translations;
+  bool translationsOpen = false;
   String? error;
 
-  void dispose() => label.dispose();
+  /// Non-empty translations, ready for `translations: {'label': ...}`.
+  Map<String, String> get translationValues => <String, String>{
+    for (final entry in translations.entries)
+      if (entry.value.text.trim().isNotEmpty)
+        entry.key: entry.value.text.trim(),
+  };
+
+  void dispose() {
+    label.dispose();
+    for (final controller in translations.values) {
+      controller.dispose();
+    }
+  }
 }
 
 /// Ordered values editor of the create sheet.
-class OptionSetValuesEditor extends StatelessWidget {
+///
+/// Each row derives its stable code from the label (shown read-only, because
+/// stored answers key on the code) and can carry per-language label
+/// translations without crowding the default view.
+class OptionSetValuesEditor extends StatefulWidget {
   const OptionSetValuesEditor({
     super.key,
     required this.rows,
@@ -145,9 +207,15 @@ class OptionSetValuesEditor extends StatelessWidget {
   final String? error;
 
   @override
+  State<OptionSetValuesEditor> createState() => _OptionSetValuesEditorState();
+}
+
+class _OptionSetValuesEditorState extends State<OptionSetValuesEditor> {
+  @override
   Widget build(BuildContext context) {
     final strings = UiStrings.of(context);
     final type = context.ptType;
+    final rows = widget.rows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -164,45 +232,101 @@ class OptionSetValuesEditor extends StatelessWidget {
               label: strings(PlatformAdminKeys.buttonOptionValueAdd),
               variant: PtButtonVariant.ghost,
               icon: Icons.add_rounded,
-              onPressed: onAdd,
+              onPressed: widget.onAdd,
             ),
           ],
         ),
-        if (error != null) ...[
+        if (widget.error != null) ...[
           const SizedBox(height: 4),
-          Text(error!, style: type.micro.copyWith(color: PtPalette.danger)),
+          Text(
+            widget.error!,
+            style: type.micro.copyWith(color: PtPalette.danger),
+          ),
         ],
         for (var i = 0; i < rows.length; i++)
           Padding(
             key: Key('option-set-draft-value-$i'),
             padding: const EdgeInsetsDirectional.only(top: 10),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: PtField(
-                    label:
-                        '${strings(PlatformAdminKeys.fieldOptionValueLabel)} ${i + 1}',
-                    controller: rows[i].label,
-                    errorText: rows[i].error,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: PtField(
+                        label:
+                            '${strings(PlatformAdminKeys.fieldOptionValueLabel)} ${i + 1}',
+                        controller: rows[i].label,
+                        errorText: rows[i].error,
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    PtIconButton(
+                      key: Key('option-set-draft-value-$i-translate'),
+                      icon: Icons.translate_rounded,
+                      semanticLabel: strings(
+                        PlatformAdminKeys.pageTranslationReviewTitle,
+                      ),
+                      onPressed: () => setState(
+                        () => rows[i].translationsOpen =
+                            !rows[i].translationsOpen,
+                      ),
+                    ),
+                    PtIconButton(
+                      icon: Icons.arrow_upward_rounded,
+                      semanticLabel: strings(CommonKeys.buttonMoveUp),
+                      onPressed: i > 0 ? () => widget.onMove(i, -1) : null,
+                    ),
+                    PtIconButton(
+                      icon: Icons.arrow_downward_rounded,
+                      semanticLabel: strings(CommonKeys.buttonMoveDown),
+                      onPressed: i < rows.length - 1
+                          ? () => widget.onMove(i, 1)
+                          : null,
+                    ),
+                    PtIconButton(
+                      icon: Icons.delete_outline_rounded,
+                      semanticLabel: strings(CommonKeys.buttonDelete),
+                      onPressed: () => widget.onRemove(i),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 2, top: 2),
+                  child: Text(
+                    '${strings(PlatformAdminKeys.fieldOptionValueCode)}: '
+                    '${slugOptionCode(rows[i].label.text)}',
+                    style: type.micro.copyWith(color: PtPalette.muted),
                   ),
                 ),
-                const SizedBox(width: 4),
-                PtIconButton(
-                  icon: Icons.arrow_upward_rounded,
-                  semanticLabel: strings(CommonKeys.buttonMoveUp),
-                  onPressed: i > 0 ? () => onMove(i, -1) : null,
-                ),
-                PtIconButton(
-                  icon: Icons.arrow_downward_rounded,
-                  semanticLabel: strings(CommonKeys.buttonMoveDown),
-                  onPressed: i < rows.length - 1 ? () => onMove(i, 1) : null,
-                ),
-                PtIconButton(
-                  icon: Icons.delete_outline_rounded,
-                  semanticLabel: strings(CommonKeys.buttonDelete),
-                  onPressed: () => onRemove(i),
-                ),
+                if (rows[i].translationsOpen)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      top: 8,
+                      bottom: 4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final language in bundledLanguages)
+                          if (rows[i].translations.containsKey(language.code))
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                bottom: 8,
+                              ),
+                              child: PtField(
+                                key: Key(
+                                  'option-set-draft-value-$i-translation-${language.code}',
+                                ),
+                                label: language.nativeName,
+                                controller: rows[i].translations[language.code],
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),

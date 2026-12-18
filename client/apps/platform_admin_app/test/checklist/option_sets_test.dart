@@ -41,6 +41,9 @@ final Map<String, String> optionSetsTestMessages = <String, String>{
   'optionSets.backendDefined.badge': 'Backend-defined',
   'optionSets.backendDefined.helper':
       'Codes are fixed by the backend. You can edit labels and order.',
+  'taxonomy.statuses.subtitle': 'Platform-owned lifecycle statuses by type.',
+  'taxonomy.enums.subtitle':
+      'Platform-owned role, severity, result, grade and unit enums.',
   'optionSets.codeImmutable': 'Codes cannot be changed after creation.',
   'field.item.labelEn': 'Label (English)',
   'field.issue.code': 'Field code',
@@ -197,8 +200,11 @@ final List<OptionSet> optionSetsFixture = <OptionSet>[
   ),
 ];
 
-class _RecordingOptionSetsApi implements PlatformConfigApi {
-  _RecordingOptionSetsApi({List<OptionSet>? sets, this.setsError})
+/// In-memory PlatformConfigApi for the option-set suites.
+///
+/// Public so the flows and shots suites can extend the same fixtures.
+class RecordingOptionSetsApi implements PlatformConfigApi {
+  RecordingOptionSetsApi({List<OptionSet>? sets, this.setsError})
     : sets = sets ?? optionSetsFixture;
 
   final List<OptionSet> sets;
@@ -306,10 +312,10 @@ class _RecordingOptionSetsApi implements PlatformConfigApi {
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
 
-Future<GoRouter> _pumpOptionSetsRouter(
+Future<GoRouter> pumpOptionSetsRouter(
   WidgetTester tester, {
   required Size size,
-  required _RecordingOptionSetsApi api,
+  required RecordingOptionSetsApi api,
   String initialLocation = '/checklist/option-sets',
   Locale locale = const Locale('en'),
   double textScale = 1.0,
@@ -390,8 +396,8 @@ void main() {
   testWidgets('kind/status filters, search and sort sync the URL', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    final router = await _pumpOptionSetsRouter(
+    final api = RecordingOptionSetsApi();
+    final router = await pumpOptionSetsRouter(
       tester,
       size: const Size(1440, 900),
       api: api,
@@ -463,8 +469,8 @@ void main() {
   testWidgets('legacy ?tab= deep link maps onto the kind filter', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(
       tester,
       size: const Size(1440, 900),
       api: api,
@@ -474,8 +480,8 @@ void main() {
   });
 
   testWidgets('dependency details stay collapsed until asked', (tester) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
 
     expect(find.byKey(const Key('option-set-details-body')), findsNothing);
     await tester.tap(find.byKey(const Key('option-set-details-toggle')));
@@ -491,8 +497,8 @@ void main() {
   testWidgets('actions follow the capabilities DTO, never a client lock list', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
 
     // Owner-managed business set: every write action is offered.
     await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
@@ -529,10 +535,10 @@ void main() {
     expect(find.byKey(const Key('option-set-locked-banner')), findsOneWidget);
   });
 
-  testWidgets('read-only role hides actions without claiming a system lock', (
+  testWidgets('read-only role hides actions and explains the permission', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi(
+    final api = RecordingOptionSetsApi(
       sets: [
         optionSetFixture(
           id: 'set-ro',
@@ -543,7 +549,7 @@ void main() {
         ),
       ],
     );
-    await _pumpOptionSetsRouter(
+    await pumpOptionSetsRouter(
       tester,
       size: const Size(1440, 900),
       api: api,
@@ -551,7 +557,12 @@ void main() {
     );
     expect(find.byKey(const Key('option-set-add')), findsNothing);
     expect(find.byKey(const Key('option-set-edit')), findsNothing);
-    expect(find.byKey(const Key('option-set-locked-banner')), findsNothing);
+    // The lock is the caller's role, never a claim that the set is backend-owned.
+    expect(find.byKey(const Key('option-set-locked-banner')), findsOneWidget);
+    expect(
+      find.text('Only Platform Admin can change reference data.'),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const Key('option-set-backend-defined-RO_SET')),
       findsNothing,
@@ -561,8 +572,8 @@ void main() {
   testWidgets('create is BUSINESS-only with values and translations', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
 
     await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
@@ -617,8 +628,8 @@ void main() {
   testWidgets('duplicate code is rejected inline before any API call', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
     await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -632,7 +643,7 @@ void main() {
   });
 
   testWidgets('422 field issues render inline on their field', (tester) async {
-    final api = _RecordingOptionSetsApi()
+    final api = RecordingOptionSetsApi()
       ..createError = const ApiFailure(
         code: 'NAME_REQUIRED',
         messageKey: 'error.validation.failed',
@@ -646,7 +657,7 @@ void main() {
           },
         ],
       );
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
     await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
     await tester.enterText(_input(const Key('option-set-name')), 'Anything');
@@ -660,14 +671,14 @@ void main() {
   testWidgets('backend-defined 422 shows the truthful server message', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi()
+    final api = RecordingOptionSetsApi()
       ..createError = const ApiFailure(
         code: 'OPTION_SET_BACKEND_DEFINED',
         messageKey: 'error.validation.failed',
         statusCode: 422,
         detail: 'STATUS option sets are backend-defined and cannot be created by clients',
       );
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
     await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -679,14 +690,23 @@ void main() {
     expect(find.textContaining('backend-defined'), findsOneWidget);
   });
 
-  testWidgets('duplicate copies the set and its active values', (tester) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+  testWidgets('duplicate previews the copy, then copies active values', (
+    tester,
+  ) async {
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
     await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('option-set-duplicate')));
     await tester.pumpAndSettle();
 
+    // Preview first: nothing is written before the user confirms.
+    expect(find.byKey(const Key('option-set-duplicate-sheet')), findsOneWidget);
+    expect(find.text('FLUID_CONDITION_COPY'), findsOneWidget);
+    expect(api.createSetCalls, isEmpty);
+
+    await tester.tap(find.byKey(const Key('option-set-duplicate-confirm')));
+    await tester.pumpAndSettle();
     expect(api.createSetCalls.length, 1);
     expect(api.createSetCalls.first['code'], 'FLUID_CONDITION_COPY');
     expect(api.createSetCalls.first['setKind'], 'BUSINESS');
@@ -697,8 +717,8 @@ void main() {
   testWidgets('value add, edit, reorder and retire use real endpoints', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
 
     await tester.tap(find.byKey(const Key('option-value-add')));
     await tester.pumpAndSettle();
@@ -744,8 +764,8 @@ void main() {
   testWidgets('set edit and retire stay on the capability path', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
 
     await tester.tap(find.byKey(const Key('option-set-edit')));
     await tester.pumpAndSettle();
@@ -769,8 +789,8 @@ void main() {
   testWidgets('phone uses the values sheet, desktop keeps the master-detail', (
     tester,
   ) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(tester, size: const Size(390, 844), api: api);
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(tester, size: const Size(390, 844), api: api);
 
     expect(find.byKey(const Key('option-set-values-sheet')), findsNothing);
     await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
@@ -786,30 +806,30 @@ void main() {
   testWidgets('empty, error retry, RTL and 200% scale stay intact', (
     tester,
   ) async {
-    final errorApi = _RecordingOptionSetsApi(
+    final errorApi = RecordingOptionSetsApi(
       setsError: const AppFailure(
         statusCode: 500,
         code: 'ERR',
         messageKey: 'error.generic',
       ),
     );
-    await _pumpOptionSetsRouter(
+    await pumpOptionSetsRouter(
       tester,
       size: const Size(1440, 900),
       api: errorApi,
     );
     expect(find.byKey(const Key('option-sets-error')), findsOneWidget);
 
-    final emptyApi = _RecordingOptionSetsApi(sets: const []);
-    await _pumpOptionSetsRouter(
+    final emptyApi = RecordingOptionSetsApi(sets: const []);
+    await pumpOptionSetsRouter(
       tester,
       size: const Size(1440, 900),
       api: emptyApi,
     );
     expect(find.byKey(const Key('option-sets-empty')), findsOneWidget);
 
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(
+    final api = RecordingOptionSetsApi();
+    await pumpOptionSetsRouter(
       tester,
       size: const Size(390, 844),
       api: api,

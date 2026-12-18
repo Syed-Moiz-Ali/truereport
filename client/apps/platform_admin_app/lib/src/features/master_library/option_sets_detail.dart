@@ -229,15 +229,12 @@ class _OptionSetDetailBodyState extends ConsumerState<_OptionSetDetailBody> {
                 ),
             ],
           ),
-          if (caps.lockedReason == 'BACKEND_DEFINED' ||
-              caps.lockedReason == 'CODES_LOCKED') ...[
+          if (optionSetLockedMessageKey(set) case final lockedKey?) ...[
             const SizedBox(height: 12),
             PtBanner(
               key: const Key('option-set-locked-banner'),
               tone: PtTone.info,
-              message: strings(
-                PlatformAdminKeys.optionSetsBackendDefinedHelper,
-              ),
+              message: strings(lockedKey),
             ),
           ],
           const SizedBox(height: 14),
