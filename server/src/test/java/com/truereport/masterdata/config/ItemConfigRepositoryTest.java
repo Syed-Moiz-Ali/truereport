@@ -123,6 +123,27 @@ class ItemConfigRepositoryTest {
             String sql = invocation.getArgument(0);
             RowMapper<Object> mapper = invocation.getArgument(1);
             Object[] all = invocation.getArguments();
+            Object versionArg = all[all.length - 1];
+            if (sql.contains("FROM platform_item_version_result_options")) {
+                return "v-no-rel".equals(versionArg) ? List.of()
+                        : List.of(mapper.mapRow(rs(Map.of("col1", "NO_ISSUE_OBSERVED")), 0));
+            }
+            if (sql.contains("FROM platform_item_version_reason_codes")) {
+                return "v-no-rel".equals(versionArg) ? List.of()
+                        : List.of(mapper.mapRow(rs(Map.of("col1", "R1")), 0));
+            }
+            if (sql.contains("FROM platform_item_version_equipment")) {
+                return "v-no-rel".equals(versionArg) ? List.of()
+                        : List.of(mapper.mapRow(
+                                rs(Map.of("col1", "11111111-1111-1111-1111-111111111111")), 0));
+            }
+            if (sql.contains("FROM platform_item_versions WHERE id")) {
+                Map<String, Object> cols = new LinkedHashMap<>();
+                cols.put("result_options_json", "[\"ATTENTION_RECOMMENDED\"]");
+                cols.put("reason_codes_json", "[\"R2\"]");
+                cols.put("equipment_ids_json", "[\"22222222-2222-2222-2222-222222222222\"]");
+                return List.of(mapper.mapRow(rs(cols), 0));
+            }
             if (sql.contains("SELECT v.code FROM platform_issue_field_options")) {
                 return List.of(mapper.mapRow(rs(Map.of("col1", "MINOR")), 0));
             }
@@ -326,6 +347,78 @@ class ItemConfigRepositoryTest {
                 eq("f-1"), eq("v1"), eq("SEVERITY"), eq("Severity EN"), eq("SELECT"),
                 org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(), eq(true),
                 eq("[]"), any(), any(), eq(0), any(), any(), eq(false), eq(true), eq(0));
+    }
+
+    // ------------------------------------------------- C2-01 dual-read/write
+
+    @Test
+    void resultOptionsPreferRelationalAuthority() {
+        assertEquals(List.of("NO_ISSUE_OBSERVED"), repository.resultOptions("v1"));
+        // Relational rows exist -> the JSON column is never consulted.
+        Mockito.verify(jdbc, Mockito.never()).query(
+                Mockito.contains("FROM platform_item_versions WHERE id"),
+                any(RowMapper.class), any(Object[].class));
+    }
+
+    @Test
+    void listConfigFallsBackToJsonWhenRelationalMissing() {
+        assertEquals(List.of("ATTENTION_RECOMMENDED"), repository.resultOptions("v-no-rel"));
+        assertEquals(List.of("R2"), repository.reasonCodes("v-no-rel"));
+        assertEquals(List.of(java.util.UUID.fromString("22222222-2222-2222-2222-222222222222")),
+                repository.equipmentIds("v-no-rel"));
+    }
+
+    @Test
+    void listConfigReadsRelationalReasonAndEquipment() {
+        assertEquals(List.of("R1"), repository.reasonCodes("v1"));
+        assertEquals(List.of(java.util.UUID.fromString("11111111-1111-1111-1111-111111111111")),
+                repository.equipmentIds("v1"));
+    }
+
+    @Test
+    void replaceVersionListsDeletesThenInsertsInOrderWithoutDuplicates() {
+        java.util.UUID first = java.util.UUID.randomUUID();
+        java.util.UUID second = java.util.UUID.randomUUID();
+        repository.replaceVersionLists("v1",
+                List.of("DEFECT_FOUND", "NO_ISSUE_OBSERVED", "DEFECT_FOUND", " "),
+                List.of("R1"), java.util.Arrays.asList(first, null, second));
+
+        Mockito.verify(jdbc).update(
+                eq("DELETE FROM platform_item_version_result_options WHERE item_version_id = ?"),
+                eq("v1"));
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_result_options"),
+                eq("v1"), eq("DEFECT_FOUND"), eq(0));
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_result_options"),
+                eq("v1"), eq("NO_ISSUE_OBSERVED"), eq(1));
+        Mockito.verify(jdbc, Mockito.times(2)).update(
+                Mockito.contains("INSERT INTO platform_item_version_result_options"),
+                any(), any(), any());
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_reason_codes"),
+                eq("v1"), eq("R1"), eq(0));
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_equipment"),
+                eq("v1"), eq(first.toString()), eq(0));
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_equipment"),
+                eq("v1"), eq(second.toString()), eq(1));
+    }
+
+    @Test
+    void copyVersionConfigCopiesListAuthority() {
+        repository.copyVersionConfig("v-from", "v-to");
+
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_result_options"),
+                eq("v-to"), eq("NO_ISSUE_OBSERVED"), eq(0));
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_reason_codes"),
+                eq("v-to"), eq("R1"), eq(0));
+        Mockito.verify(jdbc).update(
+                Mockito.contains("INSERT INTO platform_item_version_equipment"),
+                eq("v-to"), eq("11111111-1111-1111-1111-111111111111"), eq(0));
     }
 
 }

@@ -1,6 +1,5 @@
 package com.truereport.masterdata.config;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.api.CategoryDto;
@@ -36,12 +35,15 @@ public class PlatformContentStore {
     private final JdbcTemplate jdbc;
     private final ObjectMapper objectMapper;
     private final DynamicContentTranslations translations;
+    private final ItemConfigRepository itemConfig;
 
     public PlatformContentStore(JdbcTemplate jdbc, ObjectMapper objectMapper,
-                                DynamicContentTranslations translations) {
+                                DynamicContentTranslations translations,
+                                ItemConfigRepository itemConfig) {
         this.jdbc = jdbc;
         this.objectMapper = objectMapper;
         this.translations = translations;
+        this.itemConfig = itemConfig;
     }
 
     // ------------------------------------------------------------- records
@@ -573,6 +575,7 @@ public class PlatformContentStore {
                         : equipmentIds.stream().map(UUID::toString).toList()),
                 guideImageId == null ? null : guideImageId.toString());
         translations.saveOverlays("ITEM", versionId, fieldTranslations, "APPROVED");
+        itemConfig.replaceVersionLists(versionId, resultOptions, reasonCodes, equipmentIds);
         return itemDetail(UUID.fromString(itemId));
     }
 
@@ -654,6 +657,8 @@ public class PlatformContentStore {
                 Math.max(0, minPhotos), json(equipmentIds == null ? List.of()
                         : equipmentIds.stream().map(UUID::toString).toList()),
                 guideImageId == null ? null : guideImageId.toString(), versionId.toString());
+        itemConfig.replaceVersionLists(versionId.toString(), resultOptions, reasonCodes,
+                equipmentIds);
         return version(versionId.toString()).orElseThrow();
     }
 
@@ -803,10 +808,10 @@ public class PlatformContentStore {
         String instructionAr = translations.resolve("ITEM", row.id(), "instruction", "ar",
                 safe(row.instruction()));
         return new ItemVersionDto(UUID.fromString(row.id()), row.versionNo(), row.status(),
-                parseStrings(row.resultOptionsJson()), row.severityPolicyJson(),
-                row.applicabilityJson(), parseStrings(row.reasonCodesJson()),
+                itemConfig.resultOptions(row.id()), row.severityPolicyJson(),
+                row.applicabilityJson(), itemConfig.reasonCodes(row.id()),
                 row.noteRequirement(), row.evidenceRequirement(), row.minPhotos(),
-                parseUuids(row.equipmentIdsJson()),
+                itemConfig.equipmentIds(row.id()),
                 row.guideImageId() == null || row.guideImageId().isBlank()
                         ? null : UUID.fromString(row.guideImageId()),
                 row.publishedAt() == null ? "" : row.publishedAt().toString(),
@@ -826,22 +831,6 @@ public class PlatformContentStore {
                 item.categoryName(), categoryLabelAr,
                 safe(version.label()), safe(version.instruction()),
                 safe(version.label()), labelAr, item.sampleData(), versionDto);
-    }
-
-    private List<String> parseStrings(String value) {
-        if (value == null || value.isBlank()) {
-            return List.of();
-        }
-        try {
-            return objectMapper.readValue(value, new TypeReference<List<String>>() {
-            });
-        } catch (Exception ex) {
-            return List.of();
-        }
-    }
-
-    private List<UUID> parseUuids(String value) {
-        return parseStrings(value).stream().map(UUID::fromString).toList();
     }
 
     private String json(Object value) {

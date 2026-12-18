@@ -296,6 +296,11 @@ class MasterContentCoverageTest {
                 "noteRequirement", "REQUIRED", "evidenceRequirement", "REQUIRED_MIN_N",
                 "minPhotos", 2));
         assertTrue(rules.isObject(), rules.toString());
+        // C2-01 dual-write: the relational authority mirrors the JSON rules payload.
+        assertEquals(List.of("DEFECT_FOUND", "NO_ISSUE_OBSERVED"), jdbc.queryForList(
+                "SELECT result_code FROM platform_item_version_result_options"
+                        + " WHERE item_version_id = ? ORDER BY sort_order",
+                String.class, versionId));
 
         JsonNode translated = json("PUT", base + "/translations/es", plat,
                 Map.of("label", "Articulo FX4", "instruction", "Inspeccione FX4"));

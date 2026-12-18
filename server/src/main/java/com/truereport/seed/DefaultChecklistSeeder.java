@@ -229,6 +229,8 @@ public class DefaultChecklistSeeder {
         seedBandsAndRules(item, versionId.toString());
         seedMeasurementBands(item, versionId.toString());
         seedIssueFields(item, versionId.toString());
+        // C2-01 dual-write: the relational authority mirrors the JSON written above.
+        itemConfig.replaceVersionLists(versionId.toString(), RESULTS, List.of(), List.of());
         return versionId;
     }
 

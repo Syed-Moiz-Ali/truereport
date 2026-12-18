@@ -15,8 +15,10 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Repository
 public class ItemConfigRepository {
@@ -97,6 +99,90 @@ public class ItemConfigRepository {
         }
     }
 
+    // ------------------------------------- item-version list config (C2-01)
+    // Relational authority with the JSON column as the dual-read fallback
+    // (JSON stays written until C7). Reads: relational rows first, JSON only
+    // when a version has none. Writes: relational only - the JSON column is
+    // written by the existing PlatformContentStore/seeder paths (dual-write).
+
+    public List<String> resultOptions(String versionId) {
+        List<String> relational = jdbc.query("""
+                SELECT result_code FROM platform_item_version_result_options
+                WHERE item_version_id = ? ORDER BY sort_order, result_code
+                """, (rs, i) -> rs.getString(1), versionId);
+        return relational.isEmpty() ? parseStringList(versionJson(versionId).resultOptions())
+                : relational;
+    }
+
+    public List<String> reasonCodes(String versionId) {
+        List<String> relational = jdbc.query("""
+                SELECT reason_code FROM platform_item_version_reason_codes
+                WHERE item_version_id = ? ORDER BY sort_order, reason_code
+                """, (rs, i) -> rs.getString(1), versionId);
+        return relational.isEmpty() ? parseStringList(versionJson(versionId).reasonCodes())
+                : relational;
+    }
+
+    public List<UUID> equipmentIds(String versionId) {
+        List<String> relational = jdbc.query("""
+                SELECT equipment_id FROM platform_item_version_equipment
+                WHERE item_version_id = ? ORDER BY sort_order, equipment_id
+                """, (rs, i) -> rs.getString(1), versionId);
+        List<String> values = relational.isEmpty()
+                ? parseStringList(versionJson(versionId).equipmentIds()) : relational;
+        return values.stream().map(UUID::fromString).toList();
+    }
+
+    public void replaceResultOptions(String versionId, List<String> resultOptions) {
+        jdbc.update("DELETE FROM platform_item_version_result_options WHERE item_version_id = ?",
+                versionId);
+        int order = 0;
+        for (String code : distinctNonBlank(resultOptions)) {
+            jdbc.update("""
+                    INSERT INTO platform_item_version_result_options
+                        (item_version_id, result_code, sort_order)
+                    VALUES (?, ?, ?)
+                    """, versionId, code, order++);
+        }
+    }
+
+    public void replaceReasonCodes(String versionId, List<String> reasonCodes) {
+        jdbc.update("DELETE FROM platform_item_version_reason_codes WHERE item_version_id = ?",
+                versionId);
+        int order = 0;
+        for (String code : distinctNonBlank(reasonCodes)) {
+            jdbc.update("""
+                    INSERT INTO platform_item_version_reason_codes
+                        (item_version_id, reason_code, sort_order)
+                    VALUES (?, ?, ?)
+                    """, versionId, code, order++);
+        }
+    }
+
+    public void replaceEquipmentIds(String versionId, List<UUID> equipmentIds) {
+        jdbc.update("DELETE FROM platform_item_version_equipment WHERE item_version_id = ?",
+                versionId);
+        int order = 0;
+        for (UUID id : equipmentIds == null ? List.<UUID>of() : equipmentIds) {
+            if (id == null) {
+                continue;
+            }
+            jdbc.update("""
+                    INSERT INTO platform_item_version_equipment
+                        (item_version_id, equipment_id, sort_order)
+                    VALUES (?, ?, ?)
+                    """, versionId, id.toString(), order++);
+        }
+    }
+
+    /** Mirror of one version's list payload after a JSON write (dual-write). */
+    public void replaceVersionLists(String versionId, List<String> resultOptions,
+                                    List<String> reasonCodes, List<UUID> equipmentIds) {
+        replaceResultOptions(versionId, resultOptions);
+        replaceReasonCodes(versionId, reasonCodes);
+        replaceEquipmentIds(versionId, equipmentIds);
+    }
+
     public List<IssueFieldDto> issueFields(String versionId) {
         List<IssueFieldDto> fields = jdbc.query("""
                 SELECT f.id, f.field_code, f.label, f.input_type,
@@ -118,7 +204,7 @@ public class ItemConfigRepository {
                     id, rs.getString("field_code"), label, rs.getString("input_type"),
                     rs.getString("option_set_code"), rs.getString("unit_set_code"),
                     rs.getBoolean("is_required"),
-                    parseStatuses(rs.getString("required_for_statuses_json")),
+                    parseStringList(rs.getString("required_for_statuses_json")),
                     rs.getBigDecimal("min_value"), rs.getBigDecimal("max_value"),
                     rs.getInt("decimal_places"), rs.getString("depends_on_field_code"),
                     rs.getString("depends_on_value_code"), rs.getBoolean("allow_multiple"),
@@ -192,6 +278,8 @@ public class ItemConfigRepository {
                 .toList();
         replaceIssueFields(toVersionId, copies);
         replaceMeasurementBands(toVersionId, measurementBands(fromVersionId));
+        replaceVersionLists(toVersionId, resultOptions(fromVersionId), reasonCodes(fromVersionId),
+                equipmentIds(fromVersionId));
     }
 
     public long countIssueFieldsUsingOptionSet(String optionSetId) {
@@ -235,7 +323,7 @@ public class ItemConfigRepository {
                 """, (rs, i) -> rs.getString(1), setCode, valueCode).stream().findFirst().orElse(null);
     }
 
-    private List<String> parseStatuses(String json) {
+    private List<String> parseStringList(String json) {
         if (json == null || json.isBlank()) {
             return new ArrayList<>();
         }
@@ -245,6 +333,31 @@ public class ItemConfigRepository {
         } catch (Exception ex) {
             return new ArrayList<>();
         }
+    }
+
+    private record VersionJson(String resultOptions, String reasonCodes, String equipmentIds) {
+    }
+
+    private VersionJson versionJson(String versionId) {
+        return jdbc.query("""
+                SELECT result_options_json, reason_codes_json, equipment_ids_json
+                FROM platform_item_versions WHERE id = ?
+                """, (rs, i) -> new VersionJson(rs.getString("result_options_json"),
+                rs.getString("reason_codes_json"), rs.getString("equipment_ids_json")),
+                versionId).stream().findFirst()
+                .orElse(new VersionJson(null, null, null));
+    }
+
+    private static List<String> distinctNonBlank(List<String> values) {
+        LinkedHashSet<String> distinct = new LinkedHashSet<>();
+        if (values != null) {
+            for (String value : values) {
+                if (value != null && !value.isBlank()) {
+                    distinct.add(value);
+                }
+            }
+        }
+        return new ArrayList<>(distinct);
     }
 
     private String toJson(List<String> values) {

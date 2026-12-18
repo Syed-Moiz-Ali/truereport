@@ -1,5 +1,6 @@
 package com.truereport.technician;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.shared.i18n.OptionLabelKeys;
 import com.truereport.shared.jdbc.JdbcTime;
 import com.truereport.shared.security.PiiCipher;
@@ -14,7 +15,9 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -26,10 +29,12 @@ public class TechnicianStore {
 
     private final JdbcTemplate jdbc;
     private final PiiCipher pii;
+    private final ObjectMapper objectMapper;
 
-    public TechnicianStore(JdbcTemplate jdbc, PiiCipher pii) {
+    public TechnicianStore(JdbcTemplate jdbc, PiiCipher pii, ObjectMapper objectMapper) {
         this.jdbc = jdbc;
         this.pii = pii;
+        this.objectMapper = objectMapper;
     }
 
     // --------------------------------------------------------------- records
@@ -88,6 +93,15 @@ public class TechnicianStore {
             boolean safetyCritical, boolean multiPoint, boolean allowFreeTextNote,
             String noteRequirement, String resultOptionsJson, String severityPolicyJson,
             String reasonCodesJson, String templateVersionId) {
+
+        /** C2-01 dual-read: same row carrying the relational authority's options. */
+        public ItemRow withResultOptionsJson(String value) {
+            return new ItemRow(itemVersionId, itemId, itemCode, categoryId, categoryCode,
+                    categoryNameEn, categoryNameAr, categorySortOrder, itemSortOrder, labelEn,
+                    labelAr, instructionEn, instructionAr, standardSpecEn, standardSpecAr,
+                    measurementUnit, sensorTool, safetyCritical, multiPoint, allowFreeTextNote,
+                    noteRequirement, value, severityPolicyJson, reasonCodesJson, templateVersionId);
+        }
     }
 
     public record ScoreBandRow(
@@ -343,7 +357,7 @@ public class TechnicianStore {
     }
 
     public List<ItemRow> items(String templateVersionId) {
-        return jdbc.query("""
+        List<ItemRow> rows = jdbc.query("""
                 SELECT ti.item_version_id, v.item_id, i.stable_code AS item_code,
                        i.category_id, c.code AS category_code, c.name AS category_name_en,
                        (SELECT body FROM content_translation pt
@@ -378,6 +392,48 @@ public class TechnicianStore {
                   AND (ptc.id IS NULL OR ptc.included = TRUE)
                 ORDER BY COALESCE(ptc.sort_order, c.sort_order), ti.sort_order, i.sort_order, i.stable_code
                 """, (rs, i) -> platformItemRow(rs, templateVersionId), templateVersionId);
+        return withRelationalResultOptions(rows, templateVersionId);
+    }
+
+    /**
+     * C2-01 dual-read: {@code platform_item_version_result_options} is the
+     * authority for result options; the version JSON column stays the fallback
+     * (and the pinned-snapshot payload) until C7. Pinned checklists are never
+     * re-read: they keep the frozen snapshot JSON.
+     */
+    private List<ItemRow> withRelationalResultOptions(List<ItemRow> rows, String templateVersionId) {
+        if (rows.isEmpty()) {
+            return rows;
+        }
+        Map<String, List<String>> byVersion = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT ro.item_version_id, ro.result_code
+                FROM platform_template_items ti
+                JOIN platform_item_version_result_options ro
+                  ON ro.item_version_id = ti.item_version_id
+                WHERE ti.template_version_id = ?
+                ORDER BY ro.item_version_id, ro.sort_order, ro.result_code
+                """, (rs, i) -> Map.entry(rs.getString(1), rs.getString(2)), templateVersionId)
+                .forEach(entry -> byVersion
+                        .computeIfAbsent(entry.getKey(), key -> new ArrayList<>())
+                        .add(entry.getValue()));
+        if (byVersion.isEmpty()) {
+            return rows;
+        }
+        List<ItemRow> authoritative = new ArrayList<>(rows.size());
+        for (ItemRow row : rows) {
+            List<String> options = byVersion.get(row.itemVersionId());
+            authoritative.add(options == null ? row : row.withResultOptionsJson(json(options)));
+        }
+        return authoritative;
+    }
+
+    private String json(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (Exception ex) {
+            return "[]";
+        }
     }
 
     private ItemRow platformItemRow(java.sql.ResultSet rs, String templateVersionId)
