@@ -1,8 +1,10 @@
 package com.truereport.shared.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.shared.web.RequestIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -69,7 +71,9 @@ public class SecurityProblemWriter implements AuthenticationEntryPoint, AccessDe
         detail.setInstance(URI.create(request.getRequestURI()));
         detail.setProperty("code", code);
         detail.setProperty("messageKey", messageKey);
-        detail.setProperty("traceId", request.getHeader("X-Request-Id"));
+        // M6-08: the validated/generated id from RequestIdFilter (also on the
+        // response header), not the raw client header.
+        detail.setProperty("traceId", MDC.get(RequestIdFilter.MDC_KEY));
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(), detail);

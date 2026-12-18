@@ -18,15 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * M0-04 (spec §L item 2): /actuator/prometheus is PLATFORM_ADMIN-only.
- * Unauthenticated -> 401, wrong role -> 403, platform admin -> 200;
- * /actuator/health stays public. Statuses pinned to
- * SecurityProblemWriter (401 UNAUTHENTICATED / 403 FORBIDDEN).
- *
- * M2-01 consequence (pinned deliberately): login now emits PLATFORM_OWNER,
- * and the prometheus matcher intentionally still requires the legacy
- * PLATFORM_ADMIN authority — new-claim OWNER tokens get 403 there until a
- * follow-up widens the matcher. Legacy-claim tokens keep 200 (grace).
+ * M0-04 (spec §L item 2) + M6-08: /actuator/prometheus is platform-only.
+ * Unauthenticated -> 401, platform sub-roles -> OWNER 200 but BILLING and
+ * SUPPORT_RO 403, workshop roles -> 403, legacy PLATFORM_ADMIN token -> 200
+ * (M2-01 grace), /actuator/health stays public (the uptime target).
+ * Statuses pinned to SecurityProblemWriter (401 UNAUTHENTICATED / 403
+ * FORBIDDEN).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
@@ -76,21 +73,20 @@ class ActuatorPrometheusSecurityTest {
     }
 
     @Test
-    void prometheusRequiresPlatformAdminAndHealthStaysPublic() {
+    void prometheusMatcherMatrixAndHealthStaysPublic() {
         assertEquals(401, get("/actuator/prometheus", null).getStatusCode().value(),
                 "unauthenticated prometheus must be 401");
 
         String platform = login("platform@truereport.test");
         String workshopAdmin = login("admin.a@truereport.test");
         String technician = login("tech.a@truereport.test");
+        var loginJwt = jwtService.decode(platform);
 
-        // M2-01: fresh login claims PLATFORM_OWNER; prometheus matcher is
-        // intentionally unchanged, so this is 403 until the follow-up widens it.
-        assertEquals(403, get("/actuator/prometheus", platform).getStatusCode().value(),
-                "PLATFORM_OWNER prometheus is 403 (matcher unchanged in M2-01)");
+        // M6-08: login emits PLATFORM_OWNER and the matcher now accepts it.
+        assertEquals(200, get("/actuator/prometheus", platform).getStatusCode().value(),
+                "PLATFORM_OWNER prometheus must be 200");
 
         // Legacy-claim grace: hand-issued PLATFORM_ADMIN token keeps 200.
-        var loginJwt = jwtService.decode(platform);
         String legacy = jwtService.issueAccess(
                 java.util.UUID.fromString(loginJwt.getClaimAsString("uid")),
                 loginJwt.getSubject(), "PLATFORM_ADMIN", null,
@@ -99,12 +95,39 @@ class ActuatorPrometheusSecurityTest {
         assertEquals(200, ok.getStatusCode().value(),
                 "legacy PLATFORM_ADMIN prometheus must be 200");
         assertNotNull(ok.getBody());
+
+        // BILLING / SUPPORT_RO stay denied (only OWNER was added).
+        String billing = jwtService.issueAccess(
+                java.util.UUID.fromString(loginJwt.getClaimAsString("uid")),
+                loginJwt.getSubject(), "PLATFORM_BILLING", null,
+                java.util.UUID.fromString(loginJwt.getClaimAsString("sid")));
+        assertEquals(403, get("/actuator/prometheus", billing).getStatusCode().value(),
+                "PLATFORM_BILLING prometheus must stay 403");
+        String support = jwtService.issueAccess(
+                java.util.UUID.fromString(loginJwt.getClaimAsString("uid")),
+                loginJwt.getSubject(), "PLATFORM_SUPPORT_RO", null,
+                java.util.UUID.fromString(loginJwt.getClaimAsString("sid")));
+        assertEquals(403, get("/actuator/prometheus", support).getStatusCode().value(),
+                "PLATFORM_SUPPORT_RO prometheus must stay 403");
+
         assertEquals(403, get("/actuator/prometheus", workshopAdmin).getStatusCode().value(),
                 "WORKSHOP_ADMIN prometheus must be 403");
         assertEquals(403, get("/actuator/prometheus", technician).getStatusCode().value(),
                 "TECHNICIAN prometheus must be 403");
 
-        assertEquals(200, get("/actuator/health", null).getStatusCode().value(),
-                "health must stay public");
+        // M6-08: /actuator/health is the public uptime target (spec §C/§H:
+        // external pinger on health; §F adds no new uptime endpoint).
+        ResponseEntity<String> health = get("/actuator/health", null);
+        assertEquals(200, health.getStatusCode().value(), "health must stay public");
+        assertNotNull(health.getBody());
+        assertEquals("UP", readStatus(health.getBody()), "health must report UP");
+    }
+
+    private String readStatus(String body) {
+        try {
+            return objectMapper.readTree(body).path("status").asText();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

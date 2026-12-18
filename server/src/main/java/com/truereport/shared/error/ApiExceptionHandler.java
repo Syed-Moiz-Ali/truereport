@@ -1,6 +1,8 @@
 package com.truereport.shared.error;
 
 import com.truereport.shared.web.RequestIdFilter;
+import com.truereport.shared.web.RequestLogContext;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.MDC;
 import org.springframework.context.MessageSource;
@@ -33,17 +35,29 @@ public class ApiExceptionHandler {
 
     private final MessageSource messageSource;
     private final org.springframework.web.servlet.LocaleResolver localeResolver;
+    private final MeterRegistry meterRegistry;
+    private final ErrorTrackingService errorTracking;
 
     /** Kept for plain unit tests that instantiate the handler directly. */
     public ApiExceptionHandler() {
-        this(null, null);
+        this(null, null, null, null);
+    }
+
+    /** Kept for plain unit tests that need i18n only. */
+    public ApiExceptionHandler(MessageSource messageSource,
+                               org.springframework.web.servlet.LocaleResolver localeResolver) {
+        this(messageSource, localeResolver, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public ApiExceptionHandler(MessageSource messageSource,
-                               org.springframework.web.servlet.LocaleResolver localeResolver) {
+                               org.springframework.web.servlet.LocaleResolver localeResolver,
+                               MeterRegistry meterRegistry,
+                               ErrorTrackingService errorTracking) {
         this.messageSource = messageSource;
         this.localeResolver = localeResolver;
+        this.meterRegistry = meterRegistry;
+        this.errorTracking = errorTracking;
     }
 
     @ExceptionHandler(com.truereport.shared.i18n.TranslationReviewRequiredException.class)
@@ -112,7 +126,66 @@ public class ApiExceptionHandler {
             detail.setProperty("fieldErrors", errors);
         }
         exception.properties().forEach(detail::setProperty);
+        if (exception.status().is5xxServerError()) {
+            recordServerError(exception, request, exception.code(), exception.status().value());
+        }
         return ResponseEntity.status(exception.status()).body(detail);
+    }
+
+    /**
+     * M6-08: method security throws inside the dispatcher, and the catch-all
+     * below must not turn that into a 500. Rethrowing lets
+     * ExceptionTranslationFilter (outside the dispatcher) produce the usual
+     * 401/403 envelope exactly as before this handler existed.
+     */
+    @ExceptionHandler({org.springframework.security.access.AccessDeniedException.class,
+            org.springframework.security.core.AuthenticationException.class})
+    public void rethrowSecurityException(RuntimeException exception) {
+        throw exception;
+    }
+
+    /**
+     * M6-08: unhandled failures get one bounded ProblemDetail, a
+     * {@code truereport.errors} counter sample and an error-tracking event.
+     * Spring MVC exceptions (405, 415, ...) keep their own status and body.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpected(Exception exception,
+                                                          HttpServletRequest request) {
+        if (exception instanceof org.springframework.web.ErrorResponse errorResponse) {
+            org.springframework.http.HttpStatusCode status = errorResponse.getStatusCode();
+            if (status.is5xxServerError()) {
+                recordServerError(exception, request, "INTERNAL_ERROR", status.value());
+            }
+            return ResponseEntity.status(status).body(errorResponse.getBody());
+        }
+        recordServerError(exception, request, "INTERNAL_ERROR",
+                HttpStatus.INTERNAL_SERVER_ERROR.value());
+        Locale requested = resolveLocale(request);
+        boolean platformAdmin = isPlatformAdmin(request);
+        String messageEn = resolve("error.internal", ENGLISH, "Internal server error");
+        ProblemDetail detail = problem(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
+                "error.internal",
+                platformAdmin ? messageEn : resolve("error.internal", requested, messageEn),
+                messageEn, request);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(detail);
+    }
+
+    /**
+     * One meter sample and one tracked error for a 5xx. Tags are bounded:
+     * {@code code} is a server constant and {@code path} is the handler
+     * template (never a concrete URI with ids).
+     */
+    private void recordServerError(Throwable error, HttpServletRequest request, String code,
+                                   int status) {
+        String path = RequestLogContext.pathTemplate(request);
+        if (meterRegistry != null) {
+            meterRegistry.counter("truereport.errors", "code", code, "path", path).increment();
+        }
+        if (errorTracking != null) {
+            errorTracking.capture(error, new ErrorTrackingService.ErrorContext(
+                    code, status, path, RequestLogContext.requestId(), RequestLogContext.userId()));
+        }
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

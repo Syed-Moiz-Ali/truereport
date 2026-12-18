@@ -49,41 +49,39 @@ the actuator private).
 
 Prometheus keeps 30 days of TSDB data in the `prometheus-data` volume.
 
-## 3. Scrape authentication (PLATFORM_ADMIN)
+## 3. Scrape authentication (PLATFORM_ADMIN / PLATFORM_OWNER)
 
 The endpoint is private twice over:
 
 - **Edge:** `deploy/proxy/Caddyfile` answers 404 for `/actuator/*` except
   `/actuator/health`, so Prometheus must live on the internal compose network
   and scrape `api:8080`.
-- **Application:** `SecurityConfig` still enforces
-  `hasRole("PLATFORM_ADMIN")` on `/actuator/prometheus` inside that network.
-  Network location alone does not authenticate a request.
+- **Application:** `SecurityConfig` enforces
+  `hasAnyRole("PLATFORM_ADMIN", "PLATFORM_OWNER")` on `/actuator/prometheus`
+  inside that network. Network location alone does not authenticate a request.
 
 `prometheus.yml` therefore sends a bearer token read from
 `/etc/prometheus/secrets/api-token` (`authorization.credentials_file`).
 Prometheus re-reads the file on every scrape, so rotation is replacing the
 file - no restart.
 
-**Known block (documented, not fixed here).** Per the M2-01 matcher split,
-`/actuator/prometheus` kept the legacy `PLATFORM_ADMIN` matcher while the rest
-of `/api/v1/platform/**` moved to sub-roles. Consequences:
+**M6-08 follow-up (resolved).** M6-07 documented that, after the M2-01
+matcher split, only a legacy `PLATFORM_ADMIN` token could scrape. The
+matcher is now widened to `PLATFORM_ADMIN` **or** `PLATFORM_OWNER`
+(`ActuatorPrometheusSecurityTest` pins the matrix):
 
-- A token carrying `PLATFORM_OWNER` / `PLATFORM_BILLING` / `PLATFORM_SUPPORT_RO`
-  gets **403** on this endpoint (the legacy grace only maps
-  `PLATFORM_ADMIN` → `PLATFORM_OWNER`, not the reverse).
-- Only a legacy `PLATFORM_ADMIN` token works today. Access tokens are short
-  lived (`JWT_ACCESS_TTL`, 15m in prod), so a scrape token must be refreshed
-  by a small ops cron (login as the platform service account, write the file
-  atomically, before expiry) or the endpoint matcher must be widened in a
-  follow-up card.
-- Until a valid token exists, the scrape returns 401/403, `up` is 0 and
-  `TrueReportApiDown` fires. That is intentional: a silent no-data dashboard
-  is worse than a loud alert.
+- `PLATFORM_OWNER` (what a normal platform login emits) → **200**
+- legacy `PLATFORM_ADMIN` → **200** (the M2-01 grace mapping)
+- `PLATFORM_BILLING`, `PLATFORM_SUPPORT_RO` → **403** (deliberately not
+  widened: metrics are an operational surface, not a billing/support one)
+- workshop admin / technician → **403**; unauthenticated → **401**
 
-This card deliberately does **not** change security. The follow-up is to
-widen the matcher to the platform sub-roles and issue a dedicated scrape
-credential.
+Access tokens are still short lived (`JWT_ACCESS_TTL`, 15m in prod), so the
+scrape token file must be refreshed by a small ops cron (login as the platform
+service account, write the file atomically before expiry) until a dedicated
+long-lived scrape credential exists. Until a valid token exists the scrape
+returns 401/403, `up` is 0 and `TrueReportApiDown` fires - a silent no-data
+dashboard is worse than a loud alert.
 
 ## 4. Metric inventory
 
@@ -118,6 +116,7 @@ table and the code cannot drift.
 | `truereport.storage.free.bytes` | `truereport_storage_free_bytes` | gauge | - |
 | `truereport.storage.capacity.bytes` | `truereport_storage_capacity_bytes` | gauge | - |
 | `truereport.storage.application.used.bytes` | `truereport_storage_application_used_bytes` | gauge | - |
+| `truereport.errors` | `truereport_errors_total` | counter | `code`, `path` (handler template only) - M6-08, 5xx only |
 
 Standard Actuator families used (no custom code): `http_server_requests_seconds_*`
 (`status`, `uri`, `method`, `outcome`), `hikaricp_connections_*`
@@ -224,8 +223,10 @@ must be listed here).
 - No worker-lease metric (M6-05): starvation/expiry is invisible to Prometheus.
 - Host disk/memory outside the app's storage gauge needs node_exporter -
   a documented ops addition, not shipped here.
-- `/actuator/prometheus` sub-role matcher (§3) - follow-up security card.
-- Error tracking, log aggregation and the external uptime pinger are M6-08.
+- `/actuator/prometheus` sub-role matcher (§3) - widened to ADMIN+OWNER in
+  M6-08; a dedicated long-lived scrape credential is still open.
+- Error tracking, log aggregation and the external uptime pinger are M6-08
+  (§12).
 
 ## 11. Rollback
 
@@ -242,3 +243,61 @@ docker volume rm truereport_prometheus-data truereport_alertmanager-data truerep
 No application behaviour depends on the stack. If an alert is noisy but
 valid, silence it in Alertmanager for the agreed window rather than deleting
 the rule; if it is wrong, fix the rule in the repo (the gate re-checks it).
+
+## 12. Logs, error tracking and uptime (M6-08)
+
+### Log format
+
+The API logs through SLF4J/Logback with no extra logging dependency:
+
+- **Production** keeps Spring Boot's native structured logging:
+  `logging.structured.format.console: ecs` (`application-prod.yml`) emits one
+  JSON object per line with `@timestamp`, `log.level`, `log.logger`,
+  `message`, and **every MDC entry as a top-level field**.
+- **MDC fields** (the `logging.pattern.correlation` in `application.yml` shows
+  them on the dev console):
+  - `requestId` - honoured from `X-Request-Id` only when it is an opaque id
+    (`[A-Za-z0-9._:-]{1,64}`), otherwise a generated UUID; echoed in the
+    response header and in every ProblemDetail `traceId`.
+  - `userId` - the JWT `uid` claim (a UUID) or `api-key:<prefix>`. The JWT
+    subject is an email and is never logged.
+- **5xx errors** add one `ERROR` line from `DefaultErrorTrackingService`:
+  `error tracked code=… status=… path=… requestId=… userId=… type=…` plus the
+  stack trace. `path` is the handler template
+  (`/api/v1/workshop/jobs/{id}`), never the concrete URI, and exception
+  messages are logged as masked copies (emails, bearer tokens, JWTs and
+  `key=value` secrets replaced by `PiiSanitizer`).
+- **Aggregation:** ship the container's stdout JSON to Loki+Alloy (or journald
+  files with rotation), 30-day retention per M6 §C. Nothing in the app depends
+  on the aggregator.
+
+### Error tracking
+
+The `ErrorTrackingService` seam has one always-on local sink and an optional
+Sentry-compatible HTTP sender (`SentryEnvelopeSender`: the documented envelope
+protocol, no SDK):
+
+| Env name | Default | Meaning |
+|---|---|---|
+| `SENTRY_DSN` | empty | `https://public_key@host[/prefix]/project_id`. Empty = local logs only. Works with hosted Sentry **and** self-hosted GlitchTip - Q91 is a deployment choice, not a code dependency |
+| `SENTRY_SAMPLE_RATE` | `1.0` | 0..1 share of tracked errors forwarded (validated at startup) |
+| `SENTRY_ENVIRONMENT` | empty | Event `environment` field |
+| `APP_VERSION` | empty | Event `release` field (the promoted image version) |
+
+Delivery is fire-and-forget on one daemon thread with a 64-item bounded queue:
+a down error backend never blocks a request and drops events instead of
+growing memory. The payload carries the bounded path, error code, status,
+caller id and request id; the exception message is masked and request bodies
+or headers are never included. A blank DSN keeps everything offline
+(local-only), which is also how the hermetic tests run.
+
+### Uptime
+
+No new public uptime endpoint: M6 §F adds no API surface and §C/§H name the
+external pinger on the existing `/actuator/health`, which stays public
+(`200 {"status":"UP"}`; the Caddy edge also lets only that actuator path
+through). Point an external pinger (or a cron on a second host - a pinger on
+the same host cannot report a dead host) at
+`https://<api-host>/actuator/health` every minute and alert after two
+consecutive failures. `/actuator/health/readiness` and `/liveness` remain the
+deploy healthcheck probes (M6-04).

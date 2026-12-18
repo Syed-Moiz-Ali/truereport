@@ -67,6 +67,13 @@ management:
       probes:
         enabled: true
 
+logging:
+  pattern:
+    # M6-08: the console correlation segment carries the MDC ids set by
+    # RequestIdFilter/MdcUserFilter. Production overrides the console with the
+    # ECS JSON format, which includes every MDC entry as a field.
+    correlation: "[${spring.application.name:},%X{requestId:-},%X{userId:-}] "
+
 springdoc:
   api-docs:
     path: /v3/api-docs
@@ -192,6 +199,15 @@ truereport:
     # (@RequestBody byte[] octet-stream uploads have no multipart limit).
     # 50MB; vehicle-photo keeps its stricter 8MB service check.
     max-bytes: ${EVIDENCE_MAX_BYTES:52428800}
+  errors:
+    # M6-08 error tracking (Q91: vendor-neutral seam). Blank SENTRY_DSN keeps
+    # the local structured error log only; a Sentry-compatible DSN (hosted
+    # Sentry or self-hosted GlitchTip) enables the minimal HTTP envelope
+    # sender. sample-rate 0..1 decides how many tracked errors are forwarded.
+    sentry-dsn: ${SENTRY_DSN:}
+    sample-rate: ${SENTRY_SAMPLE_RATE:1.0}
+    environment: ${SENTRY_ENVIRONMENT:}
+    release: ${APP_VERSION:}
   jobs:
     # JC-01: technician job-create limit per user per rolling hour (M1 §G.9).
     # Exceeding it returns 429 JOB_CREATE_RATE_LIMITED. Admin creates are not limited.

@@ -110,6 +110,15 @@ services:
       # X-Forwarded-For is trusted for exactly this many hops (M0-07). Set 1
       # when the edge proxy is on so rate limits see the real client IP.
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
+      # Error tracking (M6-08): a Sentry-compatible DSN (hosted Sentry or
+      # self-hosted GlitchTip) enables the minimal envelope sender; blank keeps
+      # the local structured error log only. The DSN is a credential - it lives
+      # in deploy/.env, never in the repo.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_SAMPLE_RATE: ${SENTRY_SAMPLE_RATE:-1.0}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-}
+      # Release tag on error events (the promoted image version).
+      APP_VERSION: ${APP_VERSION:-}
     ports:
       # Direct API port. With the edge profile on (M6-01) set
       # API_BIND=127.0.0.1 so the proxy is the only public entry point and

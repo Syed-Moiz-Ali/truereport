@@ -118,7 +118,12 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health/**", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // M0-04: metrics are platform-only; health stays public above.
                         // /actuator/info intentionally unchanged (any authenticated role).
-                        .requestMatchers("/actuator/prometheus").hasRole("PLATFORM_ADMIN")
+                        // M6-08: OWNER was added for the Prometheus scrape (M2-01
+                        // consequence: login emits PLATFORM_OWNER). BILLING and
+                        // SUPPORT_RO stay denied, and the legacy PLATFORM_ADMIN
+                        // token keeps working through the M2-01 grace mapping.
+                        .requestMatchers("/actuator/prometheus")
+                                .hasAnyRole("PLATFORM_ADMIN", "PLATFORM_OWNER")
                         .requestMatchers(HttpMethod.GET, "/r/**", "/report/**", "/reset-password").permitAll()
                         // M4-05: public branding by slug (platform defaults for unknown slugs).
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
@@ -131,8 +136,7 @@ public class SecurityConfig {
                         // M2-01 matcher split (first-match wins; billing sub-path FIRST):
                         // writes are OWNER-only, reads open to all sub-roles,
                         // /platform/billing/** reserved for OWNER+BILLING (M3 endpoints).
-                        // NOTE: /actuator/prometheus above stays hasRole(PLATFORM_ADMIN)
-                        // (legacy-token-only) until a follow-up widens it.
+                        // NOTE: /actuator/prometheus above is ADMIN+OWNER (M6-08).
                         .requestMatchers("/api/v1/platform/billing/**")
                                 .hasAnyRole("PLATFORM_OWNER", "PLATFORM_BILLING")
                         .requestMatchers(HttpMethod.GET, "/api/v1/platform/**")
