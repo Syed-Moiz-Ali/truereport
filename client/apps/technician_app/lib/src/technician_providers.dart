@@ -233,11 +233,8 @@ final technicianEvidenceListProvider = FutureProvider.autoDispose
       ];
     });
 
-final syncQueueStatusProvider = FutureProvider.autoDispose<SyncQueueStatus>((
-  ref,
-) {
-  return ref.watch(offlineStoreProvider).syncQueueStatus();
-});
+// syncQueueStatusProvider moved to offline/offline_scope_providers.dart with
+// the T-05 storage providers (re-exported above, importers unchanged).
 
 class NotificationInboxState {
   const NotificationInboxState({

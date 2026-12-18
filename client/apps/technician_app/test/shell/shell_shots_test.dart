@@ -17,6 +17,7 @@ import 'package:technician_app/src/features/jobs/new_job/new_job_providers.dart'
 import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
+import 'package:technician_app/src/offline/storage_lifecycle.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -73,6 +74,11 @@ Future<void> _shot(
         syncQueueStatusProvider.overrideWith(
           (ref) async =>
               const SyncQueueStatus(pending: 3, failed: 0, conflicts: 0),
+        ),
+        // T-05: the storage indicator reads the offline DB, which has no
+        // path_provider in widget tests; no pressure here.
+        storageUsageProvider.overrideWith(
+          (ref) async => const StorageUsage(usedBytes: 0, limitBytes: 0),
         ),
         pendingOperationsProvider.overrideWith((ref) async => const []),
         allTechnicianConflictsProvider.overrideWith(

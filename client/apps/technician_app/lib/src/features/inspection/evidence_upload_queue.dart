@@ -6,6 +6,7 @@ import 'package:technician_app/src/features/inspection/evidence_capture_service.
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
+import 'package:technician_app/src/offline/storage_lifecycle.dart';
 import 'package:technician_app/src/technician_api.dart';
 
 /// The visible stage of one item's evidence.
@@ -462,6 +463,9 @@ class EvidenceUploadQueue {
         capturedAt: task.captured.capturedAt,
         clean: true,
       );
+      // T-05: capture is the growth path, so re-check the device quota now:
+      // only synced artifacts are evictable, the just-queued capture is not.
+      await StorageLifecycle(store).enforceQuota();
       state.value = EvidenceUploadState(
         stage: EvidenceUploadStage.queued,
         type: task.captured.type,

@@ -14,6 +14,7 @@ class ShellSyncStatus {
     required this.syncing,
     required this.queued,
     required this.conflicts,
+    this.lowStorage = false,
   });
 
   final bool offline;
@@ -21,10 +22,15 @@ class ShellSyncStatus {
   final int queued;
   final int conflicts;
 
-  bool get isEmpty => !offline && !syncing && queued == 0 && conflicts == 0;
+  /// T-05: local storage sits at/over the pressure watermark. Shown with an
+  /// existing label because the l10n universe is frozen (no ARB edit).
+  final bool lowStorage;
+
+  bool get isEmpty =>
+      !offline && !syncing && queued == 0 && conflicts == 0 && !lowStorage;
 
   /// Priority-ordered status copy: conflicts outrank syncing, then
-  /// offline, then the queued count.
+  /// offline, then low storage, then the queued count.
   ({String label, Color fg, Color bg, IconData icon, TorquePillTone tone})
   describe(UiStrings t) {
     if (conflicts > 0) {
@@ -56,6 +62,15 @@ class ShellSyncStatus {
         tone: TorquePillTone.neutral,
       );
     }
+    if (lowStorage) {
+      return (
+        label: t(TechnicianKeys.technicianDataStorage),
+        fg: TorquePalette.warning,
+        bg: TorquePalette.warningSoft,
+        icon: Icons.sd_storage_outlined,
+        tone: TorquePillTone.signal,
+      );
+    }
     return (
       label: t(TechnicianKeys.technicianSyncPendingCount, <String, Object?>{
         'count': queued,
@@ -71,11 +86,13 @@ class ShellSyncStatus {
     final queue = ref.watch(syncQueueStatusProvider).asData?.value;
     final online = ref.watch(connectivityProvider).value ?? true;
     final ops = ref.watch(pendingOperationsProvider).asData?.value;
+    final storage = ref.watch(storageUsageProvider).asData?.value;
     return ShellSyncStatus(
       offline: !online,
       syncing: ops?.any((op) => op.state == 'SYNCING') ?? false,
       queued: (queue?.pending ?? 0) + (queue?.failed ?? 0),
       conflicts: queue?.conflicts ?? 0,
+      lowStorage: storage?.isLow ?? false,
     );
   }
 }

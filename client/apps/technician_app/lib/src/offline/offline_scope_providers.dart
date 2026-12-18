@@ -1,11 +1,13 @@
 import 'package:auth/auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_scope.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
+import 'package:technician_app/src/offline/storage_lifecycle.dart';
 
-// M1-11 offline-scope wiring, split out of technician_providers.dart to stay
-// under the 400-line hygiene cap (re-exported there, so importers are
-// unchanged).
+// M1-11 offline-scope wiring plus the T-05 storage providers, split out of
+// technician_providers.dart to stay under the 400-line hygiene cap
+// (re-exported there, so importers are unchanged).
 
 final offlineStoreProvider = Provider<OfflineStore>((ref) {
   final store = DriftOfflineStore();
@@ -28,3 +30,22 @@ final technicianSignOutCleanupProvider = Provider<Future<void> Function()>(
   (ref) =>
       () => ref.read(offlineStoreProvider).clearAccountData(),
 );
+
+final syncQueueStatusProvider = FutureProvider.autoDispose<SyncQueueStatus>((
+  ref,
+) {
+  return ref.watch(offlineStoreProvider).syncQueueStatus();
+});
+
+/// T-05: quota enforcement, synced-artifact eviction and post-confirm
+/// cleanup over the same offline store.
+final storageLifecycleProvider = Provider<StorageLifecycle>((ref) {
+  return StorageLifecycle(ref.watch(offlineStoreProvider));
+});
+
+/// Current storage usage for the low-storage indicator. Watches the queue
+/// status so any screen that refreshes the queue re-measures storage too.
+final storageUsageProvider = FutureProvider.autoDispose<StorageUsage>((ref) {
+  ref.watch(syncQueueStatusProvider);
+  return ref.watch(storageLifecycleProvider).readUsage();
+});

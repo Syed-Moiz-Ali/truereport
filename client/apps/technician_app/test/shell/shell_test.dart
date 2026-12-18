@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/shell/technician_shell.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
+import 'package:technician_app/src/offline/storage_lifecycle.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -83,6 +84,11 @@ Future<void> _pumpShell(
             failed: failed,
             conflicts: conflicts,
           ),
+        ),
+        // T-05: the storage indicator reads the offline DB, which has no
+        // path_provider in widget tests; no pressure here.
+        storageUsageProvider.overrideWith(
+          (ref) async => const StorageUsage(usedBytes: 0, limitBytes: 0),
         ),
         pendingOperationsProvider.overrideWith((ref) async => ops),
         technicianJobPageProvider.overrideWith(
