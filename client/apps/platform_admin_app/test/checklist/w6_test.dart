@@ -280,7 +280,7 @@ Future<GoRouter> _pumpW6Router(
 
 void main() {
   testWidgets(
-    'document types: add auto-code, edit keeps code, reorder, retire, activate',
+    'document types: no create action, edit keeps code, reorder, retire, activate',
     (tester) async {
       final api = _RecordingW6Api();
       await _pumpW6Router(
@@ -299,26 +299,8 @@ void main() {
         findsOneWidget,
       );
 
-      // Add document type with auto-slugged code and required toggle
-      await tester.tap(find.byKey(const Key('document-type-add')));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.descendant(
-          of: find.byKey(const Key('document-type-name')),
-          matching: find.byType(TextField),
-        ),
-        'Emissions Certificate',
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('EMISSIONS_CERTIFICATE'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('document-type-required')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('document-type-editor-save')));
-      await tester.pumpAndSettle();
-
-      expect(api.createDocCalls.length, 1);
-      expect(api.createDocCalls.first['code'], 'EMISSIONS_CERTIFICATE');
-      expect(api.createDocCalls.first['required'], isTrue);
+      // R0-01: creates are frozen - no create action anywhere.
+      expect(find.byKey(const Key('document-type-add')), findsNothing);
 
       // Edit keeps existing code
       await tester.tap(
@@ -362,10 +344,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.updateDocCalls.last.id, 'dt-2');
       expect(api.updateDocCalls.last.body['active'], isTrue);
+      expect(api.createDocCalls, isEmpty, reason: 'creates are frozen');
     },
   );
 
-  testWidgets('document types: empty, error, phone floating primary', (
+  testWidgets('document types: empty, error, no create action on phone', (
     tester,
   ) async {
     await _pumpW6Router(
@@ -396,7 +379,8 @@ void main() {
       api: _RecordingW6Api(),
       initialLocation: '/reports/document-types',
     );
-    expect(find.byType(PtFloatingAction), findsOneWidget);
+    expect(find.byType(PtFloatingAction), findsNothing);
+    expect(find.byKey(const Key('document-type-add')), findsNothing);
   });
 
   testWidgets(

@@ -7,16 +7,13 @@ import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.localization.TranslationGate;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
-import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -70,36 +67,18 @@ public class DocumentTypeService {
         }).toList();
     }
 
+    /**
+     * R0-01: the platform-managed document type set is complete, so creating a
+     * new type is frozen. Update, retire and reorder stay available; the module
+     * itself is removed in R4-01. The request body is deliberately not
+     * validated - every create answers the same structured conflict.
+     */
     @Transactional
     public DocumentTypeDto create(CurrentUser actor, CreateDocumentTypeRequest request,
                                   HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        translationGate.requireNewContentAllowed("Document type");
-        if (request == null) {
-            throw ApiException.validation("CODE_REQUIRED", "Code is required",
-                    List.of(FieldIssue.of("code", "REQUIRED", "error.field.invalid")));
-        }
-        String code = requireCode(request.code());
-        String name = translations.source(request.translations(), "name", request.name());
-        if (name.isBlank() && request.nameEn() != null) {
-            name = request.nameEn().trim();
-        }
-        translations.requireEnglishSource("name", name);
-        if (repository.findByCode(code).isPresent()) {
-            throw duplicateCode();
-        }
-        Map<String, Map<String, String>> fields = translations.mergeLegacy(
-                request.translations(), legacy(request.nameAr()));
-        boolean allLiveProvided = translationGate.translationProvidedForLive(fields, "name");
-        DocumentTypeDto created = repository.insert(code, name.trim(), fields,
-                Boolean.TRUE.equals(request.required()),
-                request.sortOrder() == null ? 0 : request.sortOrder(),
-                allLiveProvided ? "ACTIVE" : "DRAFT");
-        DocumentTypeDto result = repository.findById(created.id()).orElse(created);
-        authoring.publish("DOCUMENT_TYPE", result.id(), Map.of("name", name.trim()));
-        audit.record(actor, "DOCUMENT_TYPE_CREATED", "DOCUMENT_TYPE", result.id(),
-                null, result, null, http);
-        return result;
+        throw ApiException.conflict("DOCUMENT_TYPE_CREATES_FROZEN",
+                "Document type creation is frozen; the platform-managed set is complete");
     }
 
     @Transactional
@@ -158,18 +137,5 @@ public class DocumentTypeService {
 
     private static Map<String, String> legacy(String nameAr) {
         return nameAr == null || nameAr.isBlank() ? Map.of() : Map.of("name", nameAr);
-    }
-
-    private static String requireCode(String code) {
-        if (code == null || code.isBlank()) {
-            throw ApiException.validation("CODE_REQUIRED", "Code is required",
-                    List.of(FieldIssue.of("code", "REQUIRED", "error.field.invalid")));
-        }
-        return code.trim().toUpperCase(Locale.ROOT);
-    }
-
-    private static ApiException duplicateCode() {
-        return new ApiException(HttpStatus.CONFLICT, "DOCUMENT_TYPE_EXISTS",
-                "error.documentType.code", "Document type code already exists.");
     }
 }

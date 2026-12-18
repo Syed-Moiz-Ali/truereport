@@ -29,18 +29,16 @@ void main() {
     ],
   );
 
-  List<Override> healthOverrides({
-    ConfigHealth? health,
-    Object? error,
-  }) => platformBaseOverrides(
-    messages: w6TestMessages,
-    extra: [
-      configHealthProvider.overrideWith((_) {
-        if (error != null) return Future.error(error);
-        return Future.value(health ?? w6UnhealthyFixture);
-      }),
-    ],
-  );
+  List<Override> healthOverrides({ConfigHealth? health, Object? error}) =>
+      platformBaseOverrides(
+        messages: w6TestMessages,
+        extra: [
+          configHealthProvider.overrideWith((_) {
+            if (error != null) return Future.error(error);
+            return Future.value(health ?? w6UnhealthyFixture);
+          }),
+        ],
+      );
 
   testWidgets('document_types_390', (tester) async {
     await pumpShot(
@@ -133,7 +131,11 @@ void main() {
       tester,
       size: const Size(1440, 900),
       overrides: docOverrides(
-        error: const AppFailure(statusCode: 500, code: 'ERR', messageKey: 'err'),
+        error: const AppFailure(
+          statusCode: 500,
+          code: 'ERR',
+          messageKey: 'err',
+        ),
       ),
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
@@ -150,7 +152,9 @@ void main() {
       messages: w6TestMessages,
       child: const DocumentTypesPage(),
     );
-    await tester.tap(find.byKey(const Key('document-type-add')));
+    await tester.tap(
+      find.byKey(const Key('document-type-edit-VEHICLE_REGISTRATION')),
+    );
     await tester.pumpAndSettle();
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/document_type_sheet.png');
@@ -223,7 +227,11 @@ void main() {
       tester,
       size: const Size(1440, 900),
       overrides: healthOverrides(
-        error: const AppFailure(statusCode: 500, code: 'ERR', messageKey: 'err'),
+        error: const AppFailure(
+          statusCode: 500,
+          code: 'ERR',
+          messageKey: 'err',
+        ),
       ),
       messages: w6TestMessages,
       child: const ConfigHealthPage(),

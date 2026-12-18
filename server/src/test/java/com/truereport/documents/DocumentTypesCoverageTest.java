@@ -1,8 +1,8 @@
 package com.truereport.documents;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.truereport.support.TestCredentials;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.truereport.support.TestCredentials;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +17,7 @@ import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -25,11 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * FULLTEST F2 (documents): DocumentTypeService lifecycle — create
- * (draft vs active by live-translation completeness, code normalization,
- * duplicate/missing-code/missing-name guards, nameEn fallback), update
- * (rename, overlay-gated activation, deactivation), retire, reorder and
- * the localized list branch.
+ * FULLTEST F2 (documents) + R0-01: DocumentTypeService lifecycle. Creates are
+ * frozen (the platform-managed set is complete) while update, the activation
+ * overlay gate, retire, reorder and the localized list stay available.
+ * Fixtures are seeded directly because the create endpoint no longer writes.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestPropertySource(properties = {
@@ -108,61 +108,48 @@ class DocumentTypesCoverageTest {
         }
     }
 
-    private JsonNode create(String plat, String code, Map<String, Object> extra) {
-        Map<String, Object> body = new java.util.LinkedHashMap<>();
-        body.put("code", code);
-        body.put("name", "Fixture doc " + code);
-        body.putAll(extra);
-        JsonNode created = json("POST", "/api/v1/platform/document-types", plat, body);
-        ids.add(created.get("id").asText());
-        return created;
+    /** Seeds one document type row and returns its id (cleaned up afterwards). */
+    private String seed(String code, String status, boolean required, int sortOrder) {
+        String id = UUID.randomUUID().toString();
+        String normalized = code.toUpperCase(Locale.ROOT);
+        jdbc.update("""
+                INSERT INTO platform_document_types
+                    (id, code, name, status, is_required, sort_order,
+                     created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                """, id, normalized, "Fixture doc " + normalized, status, required, sortOrder);
+        ids.add(id);
+        return id;
     }
 
     @Test
-    void createDraftActiveAndGuards() {
+    void createsAreFrozenAndTheManagedSetStaysReadable() {
         String plat = tokenOf("platform@truereport.test");
+        String seededId = seed("FX4SEED" + RUN, "ACTIVE", true, 10);
+        String seededCode = jdbc.queryForObject(
+                "SELECT code FROM platform_document_types WHERE id = ?", String.class, seededId);
 
-        JsonNode draft = create(plat, "fx4dt" + RUN, Map.of());
-        assertEquals("DRAFT", draft.path("status").asText(), draft.toString());
-        assertEquals(("fx4dt" + RUN).toUpperCase(), draft.path("code").asText());
-
-        JsonNode active = create(plat, "FX4DA" + RUN, Map.of(
-                "nameAr", "مستند FX4",
-                "translations", Map.of("name", Map.of(
-                        "ar", "مستند FX4", "es", "Documento FX4", "fr", "Document FX4")),
-                "required", true, "sortOrder", 5));
-        assertEquals("ACTIVE", active.path("status").asText(), active.toString());
-        assertEquals(true, active.path("required").asBoolean());
-
-        JsonNode viaEn = create(plat, "FX4DE" + RUN, Map.of("name", "", "nameEn", "Fixture via En"));
-        assertEquals("Fixture via En", viaEn.path("name").asText());
-
-        expectFail("DOCUMENT_TYPE_EXISTS", 409, () -> raw("POST",
+        expectFail("DOCUMENT_TYPE_CREATES_FROZEN", 409, () -> raw("POST",
                 "/api/v1/platform/document-types", plat,
-                Map.of("code", "fx4da" + RUN, "name", "Duplicate case-variant")));
-        expectFail("CODE_REQUIRED", 422, () -> raw("POST",
+                Map.of("code", "FX4NEW" + RUN, "name", "New fixture doc")));
+        // The freeze rule wins over the old duplicate-code check.
+        expectFail("DOCUMENT_TYPE_CREATES_FROZEN", 409, () -> raw("POST",
                 "/api/v1/platform/document-types", plat,
-                Map.of("code", "  ", "name", "No code")));
-        expectFailContaining("TRANSLATION", () -> raw("POST",
-                "/api/v1/platform/document-types", plat,
-                Map.of("code", "FX4DN" + RUN, "name", "")));
+                Map.of("code", seededCode, "name", "Duplicate fixture doc")));
 
         String wsA = tokenOf("admin.a@truereport.test");
         expectFail("FORBIDDEN", 403, () -> raw("GET", "/api/v1/platform/document-types", wsA, null));
 
         JsonNode list = json("GET", "/api/v1/platform/document-types", plat, null);
-        assertTrue(list.toString().contains(("fx4dt" + RUN).toUpperCase()), list.toString());
+        assertTrue(list.toString().contains(seededCode), list.toString());
     }
 
     @Test
     void updateActivateGateDeactivateRetireReorder() {
         String plat = tokenOf("platform@truereport.test");
-        JsonNode draft = create(plat, "FX4UD" + RUN, Map.of());
-        String draftId = draft.get("id").asText();
-        JsonNode active = create(plat, "FX4UA" + RUN, Map.of(
-                "translations", Map.of("name", Map.of(
-                        "ar", "مستند FX4", "es", "Documento FX4", "fr", "Document FX4"))));
-        String activeId = active.get("id").asText();
+        String draftCode = ("FX4UD" + RUN).toUpperCase(Locale.ROOT);
+        String draftId = seed(draftCode, "DRAFT", false, 20);
+        String activeId = seed("FX4UA" + RUN, "ACTIVE", true, 21);
 
         JsonNode renamed = json("PUT", "/api/v1/platform/document-types/" + draftId, plat,
                 Map.of("name", "Renamed fixture doc", "required", true, "sortOrder", 9));
@@ -186,21 +173,20 @@ class DocumentTypesCoverageTest {
         expectFail("NOT_FOUND", 404, () -> raw("POST",
                 "/api/v1/platform/document-types/" + UUID.randomUUID() + "/retire", plat, null));
 
-        JsonNode first = create(plat, "FX4R1" + RUN, Map.of());
-        JsonNode second = create(plat, "FX4R2" + RUN, Map.of());
+        String firstCode = ("FX4R1" + RUN).toUpperCase(Locale.ROOT);
+        String first = seed(firstCode, "DRAFT", false, 30);
+        String second = seed("FX4R2" + RUN, "DRAFT", false, 31);
         JsonNode reordered = json("PUT", "/api/v1/platform/document-types/reorder", plat,
-                Map.of("orderedIds",
-                        List.of(second.get("id").asText(), first.get("id").asText(), draftId, activeId)));
+                Map.of("orderedIds", List.of(second, first, draftId, activeId)));
         String text = reordered.toString();
-        assertTrue(text.indexOf(second.get("id").asText()) < text.indexOf(first.get("id").asText()),
-                "reorder reflected in list");
+        assertTrue(text.indexOf(second) < text.indexOf(first), "reorder reflected in list");
 
         // Localized list branch (Accept-Language fr) still returns the rows.
         String frBody = client().get().uri("/api/v1/platform/document-types")
                 .header("Authorization", "Bearer " + plat)
                 .header("Accept-Language", "fr")
                 .retrieve().body(String.class);
-        assertTrue(frBody.contains(("FX4R1" + RUN).toUpperCase()), frBody.substring(0, 300));
+        assertTrue(frBody.contains(firstCode), frBody.substring(0, 300));
     }
 
     // Fresh CI databases seed only 'en' as LIVE; the translation gates

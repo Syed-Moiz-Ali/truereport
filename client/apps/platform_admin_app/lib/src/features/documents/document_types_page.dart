@@ -12,14 +12,10 @@ import '../../ui/pt_shell.dart';
 import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_status.dart';
 
-/// Auto-slugs an authored document type name into an uppercase `A-Z0-9_` code.
-String slugDocumentTypeCode(String raw) {
-  final upper = raw.trim().toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]+'), '_');
-  final collapsed = upper.replaceAll(RegExp(r'_+'), '_');
-  return collapsed.replaceAll(RegExp(r'^_+|_+$'), '');
-}
-
 /// Document types management page at `/reports/document-types`.
+///
+/// R0-01: creating a document type is frozen (the platform-managed set is
+/// complete), so the page exposes edit, activate/retire and reorder only.
 class DocumentTypesPage extends ConsumerStatefulWidget {
   const DocumentTypesPage({super.key});
 
@@ -37,19 +33,13 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
     return item.code;
   }
 
-  Future<void> _openEditor([
-    ReportDocumentType? initial,
-    int nextOrder = 0,
-  ]) async {
+  Future<void> _openEditor(ReportDocumentType initial) async {
     final strings = ref.read(uiStringsProvider);
     final saved = await showPtModal<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _DocumentTypeEditorSheet(
-        initial: initial,
-        nextOrder: nextOrder,
-      ),
+      builder: (_) => _DocumentTypeEditorSheet(initial: initial),
     );
     if (saved == true && mounted) {
       _showToast(strings(CommonKeys.buttonSave));
@@ -113,14 +103,16 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
     final strings = ref.read(uiStringsProvider);
     setState(() => _busy = true);
     try {
-      await ref.read(platformConfigActionsProvider).saveDocumentType(
-        id: item.id,
-        code: item.code,
-        name: item.nameEn,
-        required: item.required,
-        sortOrder: item.sortOrder,
-        active: true,
-      );
+      await ref
+          .read(platformConfigActionsProvider)
+          .saveDocumentType(
+            id: item.id,
+            code: item.code,
+            name: item.nameEn,
+            required: item.required,
+            sortOrder: item.sortOrder,
+            active: true,
+          );
       if (!mounted) return;
       _showToast(strings(PlatformAdminKeys.buttonContentActivate));
     } catch (error) {
@@ -192,24 +184,7 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
               '$requiredCount ${strings(CommonKeys.validationRequired)} · '
               '$activeCount ${strings(PlatformAdminKeys.buttonContentActivate)}';
 
-    final addButton = PtButton(
-      key: const Key('document-type-add'),
-      label: strings(PlatformAdminKeys.buttonDocumentTypeAdd),
-      icon: Icons.add_rounded,
-      onPressed: _busy ? null : () => _openEditor(null, sorted.length),
-    );
-
-    final floatingAction = !isDesktop
-        ? PtFloatingAction(
-            key: const Key('document-type-add'),
-            label: strings(PlatformAdminKeys.buttonDocumentTypeAdd),
-            icon: Icons.add_rounded,
-            onPressed: _busy ? null : () => _openEditor(null, sorted.length),
-          )
-        : null;
-
     return PtPageFrame(
-      floatingAction: floatingAction,
       child: SingleChildScrollView(
         padding: context.ptGutterInsets.add(
           EdgeInsets.only(top: 24, bottom: isDesktop ? 32 : 180),
@@ -220,40 +195,17 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (isDesktop)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              strings(
-                                PlatformAdminKeys.pageDocumentTypesTitle,
-                              ),
-                              style: type.display,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(subtitle, style: type.meta),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      addButton,
-                    ],
-                  )
-                else
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        strings(PlatformAdminKeys.pageDocumentTypesTitle),
-                        style: type.display,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(subtitle, style: type.meta),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings(PlatformAdminKeys.pageDocumentTypesTitle),
+                      style: type.display,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(subtitle, style: type.meta),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 typesAsync.when(
                   loading: () => const PtSkeleton(
@@ -275,15 +227,6 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
                         message: strings(
                           PlatformAdminKeys.sectionReportsDocuments,
                         ),
-                        action: isDesktop
-                            ? PtButton(
-                                label: strings(
-                                  PlatformAdminKeys.buttonDocumentTypeAdd,
-                                ),
-                                variant: PtButtonVariant.tonal,
-                                onPressed: () => _openEditor(null, 0),
-                              )
-                            : null,
                       );
                     }
                     return PtSurface(
@@ -431,13 +374,9 @@ class _DocumentTypesPageState extends ConsumerState<DocumentTypesPage> {
 }
 
 class _DocumentTypeEditorSheet extends ConsumerStatefulWidget {
-  const _DocumentTypeEditorSheet({
-    required this.initial,
-    required this.nextOrder,
-  });
+  const _DocumentTypeEditorSheet({required this.initial});
 
-  final ReportDocumentType? initial;
-  final int nextOrder;
+  final ReportDocumentType initial;
 
   @override
   ConsumerState<_DocumentTypeEditorSheet> createState() =>
@@ -453,13 +392,11 @@ class _DocumentTypeEditorSheetState
   String? _submitError;
   bool _saving = false;
 
-  bool get _isEditing => widget.initial != null;
-
   @override
   void initState() {
     super.initState();
-    _name = TextEditingController(text: widget.initial?.nameEn ?? '');
-    _required = widget.initial?.required ?? false;
+    _name = TextEditingController(text: widget.initial.nameEn);
+    _required = widget.initial.required;
   }
 
   @override
@@ -469,13 +406,9 @@ class _DocumentTypeEditorSheetState
     super.dispose();
   }
 
-  String get _effectiveCode =>
-      _isEditing ? widget.initial!.code : slugDocumentTypeCode(_name.text);
-
   Future<void> _submit(UiStrings strings) async {
     final name = _name.text.trim();
-    final code = _effectiveCode;
-    if (name.isEmpty || code.isEmpty) {
+    if (name.isEmpty) {
       setState(() => _nameError = strings(CommonKeys.validationRequired));
       _nameFocus.requestFocus();
       return;
@@ -486,16 +419,16 @@ class _DocumentTypeEditorSheetState
       _submitError = null;
     });
     try {
-      await ref.read(platformConfigActionsProvider).saveDocumentType(
-        id: widget.initial?.id,
-        code: code,
-        name: name,
-        required: _required,
-        sortOrder: widget.initial?.sortOrder ?? widget.nextOrder,
-        active: widget.initial == null
-            ? true
-            : widget.initial!.status.toUpperCase() == 'ACTIVE',
-      );
+      await ref
+          .read(platformConfigActionsProvider)
+          .saveDocumentType(
+            id: widget.initial.id,
+            code: widget.initial.code,
+            name: name,
+            required: _required,
+            sortOrder: widget.initial.sortOrder,
+            active: widget.initial.status.toUpperCase() == 'ACTIVE',
+          );
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (error) {
@@ -514,9 +447,7 @@ class _DocumentTypeEditorSheetState
 
     return PtSheet(
       key: const Key('document-type-editor-sheet'),
-      title: _isEditing
-          ? strings(CommonKeys.buttonEdit)
-          : strings(PlatformAdminKeys.buttonDocumentTypeAdd),
+      title: strings(CommonKeys.buttonEdit),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -545,7 +476,7 @@ class _DocumentTypeEditorSheetState
               Directionality(
                 textDirection: TextDirection.ltr,
                 child: Text(
-                  _effectiveCode.isEmpty ? '—' : _effectiveCode,
+                  widget.initial.code,
                   key: const Key('document-type-code'),
                   style: type.meta.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -557,9 +488,7 @@ class _DocumentTypeEditorSheetState
             key: const Key('document-type-required'),
             label: Text(strings(CommonKeys.validationRequired)),
             selected: _required,
-            onSelected: _saving
-                ? null
-                : (v) => setState(() => _required = v),
+            onSelected: _saving ? null : (v) => setState(() => _required = v),
           ),
           const SizedBox(height: 16),
           Row(

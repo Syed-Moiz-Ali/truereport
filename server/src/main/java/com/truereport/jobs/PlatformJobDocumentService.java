@@ -9,6 +9,7 @@ import com.truereport.jobs.PlatformJobStore.DocumentTypeRow;
 import com.truereport.jobs.PlatformJobStore.JobRow;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.storage.ObjectStorage;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -35,25 +36,29 @@ public class PlatformJobDocumentService {
     private final ReportPdfService pdf;
     private final CleanPublicReportReader reports;
     private final VehiclePhotoStore vehiclePhotos;
+    private final MeterRegistry meters;
 
     public PlatformJobDocumentService(
             PlatformJobStore store,
             ObjectStorage storage,
             ReportPdfService pdf,
             CleanPublicReportReader reports,
-            VehiclePhotoStore vehiclePhotos) {
+            VehiclePhotoStore vehiclePhotos,
+            MeterRegistry meters) {
         this.store = store;
         this.storage = storage;
         this.pdf = pdf;
         this.reports = reports;
         this.vehiclePhotos = vehiclePhotos;
+        this.meters = meters;
     }
 
     @Transactional
     public void generateForVersion(JobRow job, String reportVersionId) {
         String language = jobLanguage(job);
         List<DocumentRow> existing = store.documents(reportVersionId);
-        for (DocumentTypeRow type : store.activeDocumentTypes()) {
+        List<DocumentTypeRow> types = store.activeDocumentTypes();
+        for (DocumentTypeRow type : types) {
             // One document per type in the job language. Re-publishing finds the
             // existing row and regenerates it instead of inserting a duplicate.
             DocumentRow row = existing.stream()
@@ -65,10 +70,14 @@ public class PlatformJobDocumentService {
                 String id = store.insertDocument(reportVersionId, type.code(), language);
                 row = store.document(id).orElse(null);
             }
-            if (row != null) {
-                generateOne(job, row, type, language);
-            }
+            boolean ready = row != null && generateOne(job, row, type, language);
+            meters.counter("truereport.report.generation",
+                    "status", ready ? "ready" : "failed").increment();
         }
+        // One snapshot is rendered once per document type; this records how many
+        // duplicate renders the frozen type set produced for that snapshot.
+        meters.counter("truereport.report.generation.documents",
+                "documents", Integer.toString(types.size())).increment();
     }
 
     public void assertReady(String reportVersionId) {
@@ -129,8 +138,8 @@ public class PlatformJobDocumentService {
         return normalized.isBlank() ? DEFAULT_LANGUAGE : normalized;
     }
 
-    private void generateOne(JobRow job, DocumentRow document, DocumentTypeRow type,
-                             String language) {
+    private boolean generateOne(JobRow job, DocumentRow document, DocumentTypeRow type,
+                                String language) {
         String storageKey = null;
         try {
             var version =
@@ -185,10 +194,12 @@ public class PlatformJobDocumentService {
                     + "/" + document.documentTypeCode() + "-" + language + ".pdf";
             storage.put(storageKey, bytes, "application/pdf");
             store.markDocumentReady(document.id(), storageKey, "application/pdf", bytes.length);
+            return true;
         } catch (Exception exception) {
             log.error("Could not generate document {} (key {}) for job {}: {}",
                     document.id(), storageKey, job.id(), exception.getMessage(), exception);
             store.markDocumentFailed(document.id(), exception.getMessage());
+            return false;
         }
     }
 }

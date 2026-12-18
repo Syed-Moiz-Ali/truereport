@@ -2,7 +2,6 @@ package com.truereport.documents;
 
 import com.truereport.documents.DocumentTypeDtos.DocumentTypeDto;
 import com.truereport.localization.DynamicContentTranslations;
-import com.truereport.shared.uuid.UuidV7;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -44,27 +43,6 @@ public class DocumentTypeRepository {
                 SELECT id, code, name, status, is_required, sort_order
                 FROM platform_document_types WHERE id = ?
                 """, MAPPER, id).stream().findFirst().map(this::dto);
-    }
-
-    public Optional<DocumentTypeDto> findByCode(String code) {
-        return jdbc.query("""
-                SELECT id, code, name, status, is_required, sort_order
-                FROM platform_document_types WHERE code = ?
-                """, MAPPER, code).stream().findFirst().map(this::dto);
-    }
-
-    public DocumentTypeDto insert(String code, String name,
-                                  Map<String, Map<String, String>> fieldTranslations,
-                                  boolean required, int sortOrder, String status) {
-        String id = UuidV7.generate().toString();
-        jdbc.update("""
-                INSERT INTO platform_document_types
-                    (id, code, name, status, is_required, sort_order,
-                     created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, id, code, name, status, required, sortOrder);
-        translations.saveOverlays("DOCUMENT_TYPE", id, fieldTranslations, "APPROVED");
-        return findById(id).orElseThrow();
     }
 
     public void update(String id, String name,

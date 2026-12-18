@@ -51,6 +51,7 @@ class JobSecurityIntegrationTest {
     @Autowired com.truereport.shared.storage.ObjectStorage storage;
     @Autowired PlatformJobDocumentService documents;
     @Autowired CleanEvidencePublicationService publicEvidence;
+    @Autowired io.micrometer.core.instrument.MeterRegistry meters;
 
     @BeforeEach
     void fixture() {
@@ -1379,6 +1380,109 @@ class JobSecurityIntegrationTest {
                 java.nio.file.Path.of("target/remediation-report-ar.pdf"),
                 admin.documentContent(workshopAdmin, jobId, generated.getFirst().id()).bytes());
         assertTrue(jobs.activeLink(jobId).isEmpty());
+    }
+
+    /**
+     * R0-01: document types define no distinct content, so N type rows render
+     * the same snapshot N times. Two extra ACTIVE types are seeded - the code
+     * column is UNIQUE, so a true duplicate row is impossible; a "duplicate
+     * type" is a second type with no content of its own - and every generated
+     * document must hash identically while exactly one report version (one
+     * snapshot hash) exists.
+     */
+    @Test
+    void duplicateDocumentTypesRenderIdenticalContentFromOneSnapshot() throws Exception {
+        String suffix = jobId.substring(0, 8).toUpperCase();
+        seedDocumentType("R0DUP" + suffix + "A", 900);
+        seedDocumentType("R0DUP" + suffix + "B", 901);
+        prepareSubmission();
+        inspections.complete(
+                technician,
+                jobId,
+                new com.truereport.technician.api.TechnicianDtos.CompleteRequest(1L),
+                null);
+        var row = jobs.findJob(workshopAdmin.workshopId().toString(), jobId).orElseThrow();
+        admin.approve(
+                workshopAdmin,
+                jobId,
+                new com.truereport.jobs.api.WorkshopJobDtos.ApproveJobRequest(
+                        null, null, row.version()),
+                null);
+        row = jobs.findJob(workshopAdmin.workshopId().toString(), jobId).orElseThrow();
+        var version = jobs.latestReportVersion(jobId).orElseThrow();
+        int activeTypes = jobs.activeDocumentTypes().size();
+        assertTrue(activeTypes >= 2, "the seeded duplicate types plus the platform set");
+        publicEvidence.prepare(jobId);
+
+        double readyBefore =
+                meters.counter("truereport.report.generation", "status", "ready").count();
+        double snapshotsBefore =
+                meters.counter(
+                                "truereport.report.generation.documents",
+                                "documents",
+                                Integer.toString(activeTypes))
+                        .count();
+        documents.generateForVersion(row, version.id());
+
+        assertEquals(
+                readyBefore + activeTypes,
+                meters.counter("truereport.report.generation", "status", "ready").count(),
+                0.0,
+                "the ready counter advances once per document type");
+        assertEquals(
+                snapshotsBefore + 1,
+                meters.counter(
+                                "truereport.report.generation.documents",
+                                "documents",
+                                Integer.toString(activeTypes))
+                        .count(),
+                0.0,
+                "the snapshot counter records the type count once per generation");
+
+        var generated = jobs.documents(version.id());
+        assertEquals(activeTypes, generated.size(), "one document row per active type");
+        java.util.Set<String> contentHashes = new java.util.HashSet<>();
+        for (var document : generated) {
+            assertEquals("READY", document.status(), String.valueOf(document.error()));
+            contentHashes.add(
+                    java.util.HexFormat.of()
+                            .formatHex(
+                                    java.security.MessageDigest.getInstance("SHA-256")
+                                            .digest(storage.get(document.storageKey()))));
+        }
+        assertEquals(
+                1,
+                contentHashes.size(),
+                "duplicate document types must render identical content for one snapshot");
+
+        assertEquals(
+                1,
+                jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM platform_report_versions WHERE job_id = ?",
+                        Integer.class,
+                        jobId),
+                "generation must not create a snapshot per type");
+        assertEquals(
+                version.snapshotHash(),
+                jdbc.queryForObject(
+                        "SELECT snapshot_hash FROM platform_report_versions WHERE id = ?",
+                        String.class,
+                        version.id()),
+                "the pinned snapshot hash is unchanged");
+    }
+
+    void seedDocumentType(String code, int sortOrder) {
+        jdbc.update(
+                """
+                INSERT INTO platform_document_types
+                    (id, code, name, status, is_required, sort_order,
+                     created_at, updated_at, version)
+                VALUES (?, ?, ?, 'ACTIVE', FALSE, ?, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6), 0)
+                """,
+                UUID.randomUUID().toString(),
+                code,
+                "R0 fixture " + code,
+                sortOrder);
     }
 
     @Test
