@@ -31,6 +31,9 @@ class SignupServiceGateTest {
                 Mockito.mock(RateLimitStore.class),
                 new SimpleMeterRegistry(),
                 Mockito.mock(FieldAuditService.class),
+                Mockito.mock(SignupCaptchaVerifier.class),
+                Mockito.mock(DisposableEmailDomains.class),
+                Mockito.mock(org.springframework.transaction.support.TransactionTemplate.class),
                 "http://localhost:8090",
                 enabled,
                 Duration.ofHours(24),
@@ -42,7 +45,7 @@ class SignupServiceGateTest {
         SignupService service = service(false);
 
         ApiException request = assertThrows(ApiException.class,
-                () -> service.requestVerification("someone@truereport.test"));
+                () -> service.requestVerification("someone@truereport.test", null, null));
         assertEquals(HttpStatus.NOT_FOUND, request.status());
 
         ApiException verify = assertThrows(ApiException.class,

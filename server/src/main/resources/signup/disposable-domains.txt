@@ -1,0 +1,61 @@
+# M7-02: disposable / throwaway email domains rejected at signup request.
+#
+# One domain per line, lowercase, no wildcard. A listed domain also blocks
+# every subdomain (mailinator.com blocks inbox.mailinator.com). Lines starting
+# with '#' and blank lines are ignored.
+#
+# Maintained by the founder: override the file with
+# SIGNUP_DISPOSABLE_DOMAINS_PATH (truereport.signup.disposable-domains-path)
+# and restart - no code change is needed to add a domain.
+
+10minutemail.com
+10minutemail.net
+20minutemail.com
+anonbox.net
+burnermail.io
+discard.email
+discardmail.com
+dispostable.com
+emailondeck.com
+fakeinbox.com
+getairmail.com
+getnada.com
+grr.la
+guerrillamail.biz
+guerrillamail.com
+guerrillamail.de
+guerrillamail.info
+guerrillamail.net
+guerrillamail.org
+inboxkitten.com
+mailcatch.com
+maildrop.cc
+mailinator.com
+mailinator.net
+mailinator2.com
+mailnesia.com
+mailsac.com
+mintemail.com
+moakt.com
+mohmal.com
+mytemp.email
+nada.email
+sharklasers.com
+spam4.me
+spamfree24.de
+spamfree24.eu
+spamfree24.info
+spamfree24.net
+spamfree24.org
+spamgourmet.com
+temp-mail.org
+tempinbox.com
+tempmail.com
+tempmail.net
+tempr.email
+throwawaymail.com
+trashmail.com
+trashmail.net
+yopmail.com
+yopmail.fr
+yopmail.net

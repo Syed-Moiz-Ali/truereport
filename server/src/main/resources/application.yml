@@ -153,8 +153,7 @@ truereport:
   signup:
     # M7-01 public self-signup (M7-go-to-market §E/§M). Stays OFF until the
     # pilot gate flips SIGNUP_ENABLED; while off the public endpoints answer
-    # 404 (platform-created organisations are unaffected). Captcha (Q95,
-    # default off) is M7-02's SIGNUP_CAPTCHA_SECRET seam, not implemented.
+    # 404 (platform-created organisations are unaffected).
     enabled: ${SIGNUP_ENABLED:false}
     rate-limit:
       # Per-IP budget is the auth filter's signup bucket (its own window);
@@ -163,6 +162,21 @@ truereport:
       ip-max: ${SIGNUP_RATE_IP_MAX:5}
       email-window: ${SIGNUP_RATE_EMAIL_WINDOW:PT24H}
       email-max: ${SIGNUP_RATE_EMAIL_MAX:3}
+    # M7-02 abuse controls. Captcha is OFF by default (Q95: email verification
+    # + rate limits are primary; enable Turnstile/hCaptcha only if abuse is
+    # observed). Provider is a name (turnstile | hcaptcha); the secret is
+    # env-only and never committed. verify-url blank = the provider endpoint.
+    captcha:
+      enabled: ${SIGNUP_CAPTCHA_ENABLED:false}
+      provider: ${SIGNUP_CAPTCHA_PROVIDER:turnstile}
+      secret: ${SIGNUP_CAPTCHA_SECRET:}
+      verify-url: ${SIGNUP_CAPTCHA_VERIFY_URL:}
+      connect-timeout-ms: ${SIGNUP_CAPTCHA_CONNECT_TIMEOUT_MS:5000}
+      request-timeout-ms: ${SIGNUP_CAPTCHA_REQUEST_TIMEOUT_MS:5000}
+    # Disposable-domain blocklist: bundled classpath list by default; point at
+    # a maintained file instead (SIGNUP_DISPOSABLE_DOMAINS_PATH, restart to
+    # reload). Subdomains of a listed domain are blocked too.
+    disposable-domains-path: ${SIGNUP_DISPOSABLE_DOMAINS_PATH:}
   sso:
     # M5-09 OIDC login flow tuning (M5-enterprise §E/§H). Per-organisation IdP
     # config lives in the database (M5-01); nothing here is a secret.

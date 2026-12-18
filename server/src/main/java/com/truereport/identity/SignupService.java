@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -48,9 +49,13 @@ import java.util.UUID;
  *       leaves it live for a retry.</li>
  * </ol>
  *
- * <p>Captcha is deliberately not implemented here: Q95 keeps it default off
- * and M7-02 owns abuse-control polish ({@code SIGNUP_CAPTCHA_SECRET} is a
- * name-only seam in the spec, not a value in this code).
+ * <p>M7-02 abuse controls layer on top: when captcha is enabled (Q95 keeps it
+ * default off) the request step first redeems the token through
+ * {@link SignupCaptchaVerifier} and refuses blank/rejected tokens (400) or an
+ * unreachable provider (503, fail closed); disposable domains from
+ * {@link DisposableEmailDomains} are answered with the same neutral 202 and no
+ * mail. The per-IP bucket and per-email budget stay the primary limits, and
+ * the 32-byte token keeps guessing out of reach.
  */
 @Service
 public class SignupService {
@@ -64,6 +69,9 @@ public class SignupService {
     private final AuthService authService;
     private final MailService mailService;
     private final RateLimitStore rateLimitStore;
+    private final SignupCaptchaVerifier captchaVerifier;
+    private final DisposableEmailDomains disposableDomains;
+    private final TransactionTemplate transactionTemplate;
     private final MeterRegistry meterRegistry;
     private final FieldAuditService auditService;
     private final String publicBaseUrl;
@@ -76,6 +84,9 @@ public class SignupService {
                          OrganisationService organisations, AuthService authService,
                          MailService mailService, RateLimitStore rateLimitStore,
                          MeterRegistry meterRegistry, FieldAuditService auditService,
+                         SignupCaptchaVerifier captchaVerifier,
+                         DisposableEmailDomains disposableDomains,
+                         TransactionTemplate transactionTemplate,
                          @Value("${truereport.report.public-base-url:}") String publicBaseUrl,
                          @Value("${truereport.signup.enabled:false}") boolean enabled,
                          @Value("${truereport.signup.rate-limit.email-window:PT24H}")
@@ -89,6 +100,9 @@ public class SignupService {
         this.rateLimitStore = rateLimitStore;
         this.meterRegistry = meterRegistry;
         this.auditService = auditService;
+        this.captchaVerifier = captchaVerifier;
+        this.disposableDomains = disposableDomains;
+        this.transactionTemplate = transactionTemplate;
         String base = publicBaseUrl == null ? "" : publicBaseUrl.trim();
         this.publicBaseUrl = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
         this.enabled = enabled;
@@ -99,15 +113,50 @@ public class SignupService {
     /**
      * §G.1/§J: starts nothing but a verification row. Neutral from the
      * caller's perspective - the controller answers 202 whether the mail was
-     * sent, the account already exists or the email budget is spent.
+     * sent, the account already exists, the email budget is spent or the
+     * domain is a known disposable one. Captcha is the one deliberate
+     * exception: it runs only when enabled (Q95 default off) and gates the
+     * request before any email work.
+     *
+     * <p>Deliberately not {@code @Transactional} as a whole: the captcha
+     * provider call is outbound HTTP and must never hold a database
+     * connection (a slow provider under a bot flood would starve the pool).
+     * Only the row work runs in {@link TransactionTemplate}.
      */
-    @Transactional
-    public void requestVerification(String email) {
+    public void requestVerification(String email, String captchaToken, String remoteIp) {
         requireEnabled();
+        if (captchaVerifier.enabled()) {
+            SignupCaptchaVerifier.Outcome outcome = captchaVerifier.verify(captchaToken, remoteIp);
+            if (outcome == SignupCaptchaVerifier.Outcome.UNAVAILABLE) {
+                meterRegistry.counter("truereport.signup.request", "result", "captcha_unavailable")
+                        .increment();
+                throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "SIGNUP_CAPTCHA_UNAVAILABLE",
+                        "error.signup.captchaUnavailable",
+                        "Captcha verification is temporarily unavailable");
+            }
+            if (outcome != SignupCaptchaVerifier.Outcome.PASSED) {
+                meterRegistry.counter("truereport.signup.request", "result", "captcha_rejected")
+                        .increment();
+                throw new ApiException(HttpStatus.BAD_REQUEST, "SIGNUP_CAPTCHA_INVALID",
+                        "error.signup.captcha", "Captcha verification failed");
+            }
+        }
         String normalized = User.normalizeEmail(email);
         if (normalized == null || normalized.isBlank()) {
             return;
         }
+        if (disposableDomains.isDisposable(normalized)) {
+            // Same neutral 202 as every other refusal: no mail, no row, and no
+            // hint that the address was recognised.
+            meterRegistry.counter("truereport.signup.request", "result", "disposable_domain")
+                    .increment();
+            return;
+        }
+        transactionTemplate.executeWithoutResult(status -> sendVerification(email, normalized));
+    }
+
+    /** The M7-01 request body, unchanged, in its own transaction. */
+    private void sendVerification(String email, String normalized) {
         RateLimitStore.Decision decision = rateLimitStore.hit(
                 "signup:email|" + sha256Hex(normalized), emailWindow, emailMax);
         if (!decision.allowed()) {

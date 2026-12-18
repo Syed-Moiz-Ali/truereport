@@ -17,8 +17,17 @@ public final class SignupDtos {
     private SignupDtos() {
     }
 
-    /** POST /api/v1/public/signup/request-verification body. */
-    public record RequestVerificationRequest(@Email @NotBlank @Size(max = 320) String email) {
+    /**
+     * POST /api/v1/public/signup/request-verification body.
+     *
+     * <p>{@code captchaToken} is the optional M7-02 provider token
+     * ({@code cf-turnstile-response} / {@code h-captcha-response}); it is
+     * ignored while captcha is disabled (Q95 default), so M7-01 clients keep
+     * working unchanged.
+     */
+    public record RequestVerificationRequest(
+            @Email @NotBlank @Size(max = 320) String email,
+            @Size(max = 2048) String captchaToken) {
     }
 
     /** POST /api/v1/public/signup/verify body. */
