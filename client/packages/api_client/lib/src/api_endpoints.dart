@@ -327,6 +327,8 @@ class ApiEndpoints {
       '$_root/platform/master/items/$itemId/versions/$versionId/issue-fields';
   String itemVersionMeasurementBands(String itemId, String versionId) =>
       '$_root/platform/master/items/$itemId/versions/$versionId/measurement-bands';
+  String itemVersionAssembled(String itemId, String versionId) =>
+      '$_root/platform/master/items/$itemId/versions/$versionId/assembled';
 
   String get optionSets => '$_root/platform/master/option-sets';
   String optionSet(String id) => '$_root/platform/master/option-sets/$id';

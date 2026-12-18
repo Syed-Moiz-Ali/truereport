@@ -71,7 +71,8 @@ public class PlatformContentStore {
             boolean allowFreeTextNote, String resultOptionsJson, String severityPolicyJson,
             String applicabilityJson, String reasonCodesJson, String noteRequirement,
             String evidenceRequirement, int minPhotos, String equipmentIdsJson,
-            String guideImageId, LocalDateTime publishedAt, String publishedBy) {
+            String guideImageId, LocalDateTime publishedAt, String publishedBy,
+            int rowVersion) {
     }
 
     public record GuideImageRow(String id, String storageKey, byte[] contentHash, String mime,
@@ -797,13 +798,31 @@ public class PlatformContentStore {
         return version;
     }
 
+    /**
+     * C3-03 optimistic guard: reads the version counter under a row lock so
+     * two concurrent saves serialise here - the second sees the first's
+     * committed counter and fails instead of overwriting it.
+     */
+    public void requireVersion(String versionId, int expectedVersion) {
+        Integer current = jdbc.queryForObject(
+                "SELECT version FROM platform_item_versions WHERE id = ? FOR UPDATE",
+                Integer.class, versionId);
+        if (current == null) {
+            throw ApiException.notFound();
+        }
+        if (current != expectedVersion) {
+            throw ApiException.versionConflict(
+                    "This draft changed since it was loaded; reload before saving");
+        }
+    }
+
     private static final String VERSION_SELECT = """
             SELECT id, item_id, version_no, status, label, instruction, standard_spec,
                    measurement_unit, sensor_tool, safety_critical, multi_point, max_tyre_age_years,
                    allow_free_text_note, result_options_json, severity_policy_json,
                    applicability_json, reason_codes_json, note_requirement,
                    evidence_requirement, min_photos, equipment_ids_json, guide_image_id,
-                   published_at, published_by
+                   published_at, published_by, version
             FROM platform_item_versions
             """;
 
@@ -844,7 +863,8 @@ public class PlatformContentStore {
             rs.getString("note_requirement"), rs.getString("evidence_requirement"),
             rs.getInt("min_photos"), rs.getString("equipment_ids_json"),
             rs.getString("guide_image_id"),
-            rs.getObject("published_at", LocalDateTime.class), rs.getString("published_by"));
+            rs.getObject("published_at", LocalDateTime.class), rs.getString("published_by"),
+            rs.getInt("version"));
 
     private Map<String, String> itemSources(VersionRow row) {
         Map<String, String> sources = new LinkedHashMap<>();
@@ -870,7 +890,7 @@ public class PlatformContentStore {
                 row.publishedAt() == null ? "" : row.publishedAt().toString(),
                 safe(row.label()), safe(row.instruction()), safe(row.standardSpec()),
                 fieldTranslations, safe(row.label()), labelAr,
-                safe(row.instruction()), instructionAr, null);
+                safe(row.instruction()), instructionAr, null, row.rowVersion());
     }
 
     private PublishedItemDto publishedItem(ItemRow item, VersionRow version) {

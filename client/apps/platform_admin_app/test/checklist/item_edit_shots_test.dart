@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:platform_admin_app/src/features/master_library/item_draft_save_banners.dart';
 import 'package:platform_admin_app/src/features/master_library/item_edit_page.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
@@ -494,5 +495,66 @@ void main() {
     );
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_basics_legacy.png');
+  });
+
+  // C3-03 assembled-save feedback: a 409 conflict offers only reload; a 422
+  // groups field issues per step with a jump chip each.
+  testWidgets('item_edit_save_feedback_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ItemDraftSaveBanners(
+          conflict: true,
+          issueChips: const <ItemDraftIssueChip>[
+            ItemDraftIssueChip(
+              slug: 'content',
+              label: 'Source content',
+              count: 2,
+            ),
+            ItemDraftIssueChip(
+              slug: 'bands',
+              label: 'Measurement bands',
+              count: 1,
+            ),
+          ],
+          conflictMessage: 'Something went wrong. Try again.',
+          reloadLabel: 'Refresh',
+          issuesMessage: 'Something went wrong. Try again.',
+          onReload: () {},
+          onIssueChip: (_) {},
+        ),
+      ),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_edit_save_feedback_390_rtl.png');
+  });
+
+  testWidgets('item_edit_save_feedback_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides(),
+      messages: itemEditTestMessages,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: ItemDraftSaveBanners(
+          issueChips: const <ItemDraftIssueChip>[
+            ItemDraftIssueChip(slug: 'basics', label: 'Basics', count: 1),
+            ItemDraftIssueChip(slug: 'fields', label: 'Issue fields', count: 3),
+          ],
+          conflictMessage: 'Something went wrong. Try again.',
+          reloadLabel: 'Refresh',
+          issuesMessage: 'Something went wrong. Try again.',
+          onIssueChip: (_) {},
+        ),
+      ),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_edit_save_feedback_1440.png');
   });
 }

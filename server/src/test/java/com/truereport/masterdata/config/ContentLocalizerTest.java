@@ -127,7 +127,7 @@ class ContentLocalizerTest {
         return new ItemVersionDto(versionId, 1, "PUBLISHED", List.of("PASS"), "SEVERITY", "ALL",
                 List.of(), "OPTIONAL", "PHOTO", 1, List.of(), null, "2026-01-01T00:00:00Z",
                 "Brake pads", "Inspect pads", "Min 3mm", Map.of(),
-                "Brake pads", "تيل", "Inspect pads", "افحص", null);
+                "Brake pads", "تيل", "Inspect pads", "افحص", null, 0);
     }
 
     @Test

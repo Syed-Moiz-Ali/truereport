@@ -447,6 +447,19 @@ class PlatformConfigActions {
     _invalidateAll();
   }
 
+  /// C3-03: saves the whole assembled draft in one server transaction and
+  /// returns the new optimistic token. One call replaces the per-section
+  /// writes (metadata + source text + evidence/fields/bands).
+  Future<AssembledSaveResult> saveAssembled(
+    String itemId,
+    String versionId,
+    Map<String, dynamic> body,
+  ) async {
+    final result = await _api.saveAssembledItem(itemId, versionId, body);
+    _invalidateAll();
+    return result;
+  }
+
   Future<PlatformItemVersion> publishItem(
     String itemId,
     String versionId,

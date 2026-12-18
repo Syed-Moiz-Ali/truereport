@@ -3,6 +3,8 @@ package com.truereport.masterdata.config;
 import com.truereport.masterdata.MasterContentService;
 import com.truereport.masterdata.api.CategoryDto;
 import com.truereport.masterdata.api.ItemDetailDto;
+import com.truereport.masterdata.config.PlatformMasterDtos.AssembledItemSaveRequest;
+import com.truereport.masterdata.config.PlatformMasterDtos.AssembledItemSaveResponse;
 import com.truereport.masterdata.config.PlatformMasterDtos.EvidenceRuleDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.EvidenceRulesRequest;
 import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
@@ -88,6 +90,17 @@ public class PlatformMasterConfigController {
     @GetMapping("/items/{id}/versions/{versionId}/config")
     public ItemConfigDto config(@PathVariable UUID id, @PathVariable UUID versionId) {
         return itemService.config(id, versionId);
+    }
+
+    /** C3-03: one assembled draft save (single tx, optimistic version). */
+    @PutMapping("/items/{id}/versions/{versionId}/assembled")
+    public AssembledItemSaveResponse saveAssembled(JwtAuthenticationToken authentication,
+                                                   @PathVariable UUID id,
+                                                   @PathVariable UUID versionId,
+                                                   @RequestBody AssembledItemSaveRequest request,
+                                                   HttpServletRequest http) {
+        return itemService.saveAssembled(currentUserService.require(authentication), id,
+                versionId, request, http);
     }
 
     @GetMapping("/items/{id}/versions/{versionId}/evidence-rules")

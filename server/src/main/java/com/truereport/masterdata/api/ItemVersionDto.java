@@ -26,6 +26,7 @@ public record ItemVersionDto(
         String labelAr,
         String instructionEn,
         String instructionAr,
-        String translationStatus
+        String translationStatus,
+        int rowVersion
 ) {
 }

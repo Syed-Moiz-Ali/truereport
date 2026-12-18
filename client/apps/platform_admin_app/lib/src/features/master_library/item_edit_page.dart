@@ -17,6 +17,7 @@ import '../localization/inline_translation_models.dart';
 import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
 import 'item_bands_section.dart';
+import 'item_draft_save_banners.dart';
 import 'item_evidence_section.dart';
 import 'item_fields_section.dart';
 import 'item_parameter_pickers.dart';
@@ -64,6 +65,17 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
   bool _duplicating = false;
   bool _savingStep = false;
 
+  /// C3-03 optimistic token for the assembled save: the server rowVersion of
+  /// the draft as last loaded/saved. Null re-seeds from the loaded version.
+  int? _optimisticVersion;
+
+  /// A 409 VERSION_CONFLICT from the assembled save - the draft changed
+  /// elsewhere and must be reloaded before overwriting it.
+  bool _saveConflict = false;
+
+  /// Part-prefixed field issues from a 422 ITEM_DRAFT_INVALID response.
+  List<Map<String, dynamic>> _saveIssues = const <Map<String, dynamic>>[];
+
   final _basicsKey = GlobalKey<_BasicsSectionState>();
   final _contentKey = GlobalKey<_SourceContentSectionState>();
   final _evidenceKey = GlobalKey<EvidenceRulesSectionState>();
@@ -81,6 +93,9 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.itemId != widget.itemId) {
       _selectedVersionId = null;
+      _optimisticVersion = null;
+      _saveConflict = false;
+      _saveIssues = const <Map<String, dynamic>>[];
       _step = ItemEditStep.fromSlug(widget.stepSlug);
     } else if (oldWidget.stepSlug != widget.stepSlug &&
         widget.stepSlug != null) {
@@ -143,13 +158,127 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
     }
   }
 
+  /// C3-03: the one save path. Every step's values are merged into a single
+  /// assembled payload - live values for the step being edited, the loaded
+  /// config for the rest - and written in ONE server transaction. The server
+  /// checks [expectedVersion] and returns the token for the next save.
+  Future<void> _saveAssembled(
+    PlatformItemVersion version,
+    ItemConfig? loaded, {
+    ItemMetadata? metadata,
+    String? label,
+    String? instruction,
+    List<EvidenceRule>? evidenceRules,
+    List<IssueField>? issueFields,
+    List<MeasurementBand>? measurementBands,
+  }) async {
+    final ItemConfig config =
+        loaded ??
+        await ref.read(
+          itemConfigProvider(ItemVersionKey(widget.itemId, version.id)).future,
+        );
+    final bands = measurementBands ?? config.measurementBands;
+    final base = metadata ?? config.metadata;
+    final derived = deriveStandardSpec(bands);
+    final effectiveMetadata = ItemMetadata(
+      itemId: base.itemId,
+      measurementUnit: base.measurementUnit,
+      sensorTool: base.sensorTool,
+      standardSpec: derived.isNotEmpty ? derived : base.standardSpec,
+      safetyCritical: base.safetyCritical,
+      multiPoint: base.multiPoint,
+      maxTyreAgeYears: base.maxTyreAgeYears,
+      allowFreeTextNote: base.allowFreeTextNote,
+      sortOrder: base.sortOrder,
+      guideImageId: base.guideImageId,
+    );
+    final expectedVersion = _optimisticVersion ?? version.rowVersion;
+    final body = <String, dynamic>{
+      'expectedVersion': ?expectedVersion,
+      'metadata': effectiveMetadata.toJson(),
+      'label': label ?? version.label,
+      'instruction': instruction ?? version.instruction,
+      'evidenceRules': (evidenceRules ?? config.evidenceRules)
+          .map((rule) => rule.toJson())
+          .toList(),
+      'issueFields': (issueFields ?? config.issueFields)
+          .map((field) => field.toJson())
+          .toList(),
+      'measurementBands': bands.map((band) => band.toJson()).toList(),
+    };
+    try {
+      final result = await ref
+          .read(platformConfigActionsProvider)
+          .saveAssembled(widget.itemId, version.id, body);
+      if (!mounted) return;
+      setState(() {
+        _optimisticVersion = result.rowVersion;
+        _saveConflict = false;
+        _saveIssues = const <Map<String, dynamic>>[];
+      });
+    } on AppFailure catch (error) {
+      if (mounted) {
+        if (itemSaveVersionConflict(error)) {
+          setState(() {
+            _saveConflict = true;
+            _saveIssues = const <Map<String, dynamic>>[];
+          });
+        } else {
+          final issues = itemSaveFieldIssues(error);
+          if (issues.isNotEmpty) {
+            setState(() {
+              _saveIssues = issues;
+              _saveConflict = false;
+            });
+          }
+        }
+      }
+      rethrow;
+    }
+  }
+
+  /// Reload after a 409: drops the stale token and re-fetches the draft so
+  /// the next save is checked against the server's current version.
+  void _reloadAfterConflict() {
+    setState(() {
+      _saveConflict = false;
+      _saveIssues = const <Map<String, dynamic>>[];
+      _optimisticVersion = null;
+    });
+    ref.invalidate(itemDetailProvider(widget.itemId));
+    ref.invalidate(itemConfigProvider);
+  }
+
+  /// Maps a part-prefixed server issue field back to the step that owns it.
+  ItemEditStep _stepForIssueField(String field) {
+    final value = field.trim();
+    if (value.startsWith('metadata.')) return ItemEditStep.basics;
+    if (value.startsWith('source.')) return ItemEditStep.content;
+    if (value.startsWith('evidenceRules')) return ItemEditStep.evidence;
+    if (value.startsWith('issueFields')) return ItemEditStep.fields;
+    if (value.startsWith('measurementBands')) return ItemEditStep.bands;
+    return ItemEditStep.review;
+  }
+
+  Map<ItemEditStep, int> _issueCountsByStep() {
+    final counts = <ItemEditStep, int>{};
+    for (final issue in _saveIssues) {
+      final step = _stepForIssueField('${issue['field'] ?? ''}');
+      counts[step] = (counts[step] ?? 0) + 1;
+    }
+    return counts;
+  }
+
   Future<void> _createDraft() async {
     if (_creatingDraft) return;
     setState(() => _creatingDraft = true);
     try {
       await ref.read(platformConfigActionsProvider).createDraft(widget.itemId);
       if (!mounted) return;
-      setState(() => _selectedVersionId = null);
+      setState(() {
+        _selectedVersionId = null;
+        _optimisticVersion = null;
+      });
       ref.invalidate(itemDetailProvider(widget.itemId));
     } catch (error) {
       if (!mounted) return;
@@ -439,6 +568,26 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
                   isDesktop: isDesktop,
                   primaryAction: isDesktop ? primaryAction : null,
                 ),
+                if (_saveConflict || _saveIssues.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  ItemDraftSaveBanners(
+                    conflict: _saveConflict,
+                    issueChips: [
+                      for (final entry in _issueCountsByStep().entries)
+                        ItemDraftIssueChip(
+                          slug: entry.key.slug,
+                          label: _stepLabel(strings, entry.key),
+                          count: entry.value,
+                        ),
+                    ],
+                    conflictMessage: strings(CommonKeys.stateError),
+                    reloadLabel: strings(CommonKeys.buttonRefresh),
+                    issuesMessage: strings(CommonKeys.stateError),
+                    onReload: _reloadAfterConflict,
+                    onIssueChip: (slug) =>
+                        _selectStep(ItemEditStep.fromSlug(slug)),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 if (version == null)
                   PtEmpty(
@@ -527,7 +676,10 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             _createDraft();
           case 'live':
             if (published != null) {
-              setState(() => _selectedVersionId = published.id);
+              setState(() {
+                _selectedVersionId = published.id;
+                _optimisticVersion = null;
+              });
             }
           case 'duplicate':
             _duplicate(item);
@@ -719,9 +871,8 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             metadata: config.metadata,
             bands: config.measurementBands,
             editable: editable,
-            onSave: (metadata) => ref
-                .read(platformConfigActionsProvider)
-                .saveMetadata(widget.itemId, metadata),
+            onSave: (metadata) =>
+                _saveAssembled(version, config, metadata: metadata),
           ),
         );
       case ItemEditStep.content:
@@ -759,14 +910,12 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             label: version.label,
             instruction: version.instruction,
             editable: editable,
-            onSave: (label, instruction) => ref
-                .read(platformConfigActionsProvider)
-                .saveSourceContent(
-                  widget.itemId,
-                  version.id,
-                  label: label,
-                  instruction: instruction,
-                ),
+            onSave: (label, instruction) => _saveAssembled(
+              version,
+              config,
+              label: label,
+              instruction: instruction,
+            ),
           ),
         );
       case ItemEditStep.evidence:
@@ -782,13 +931,8 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             resultOptions: version.resultOptions,
             rules: config.evidenceRules,
             editable: editable,
-            onSave: (rules) => ref
-                .read(platformConfigActionsProvider)
-                .saveConfig(
-                  itemId: widget.itemId,
-                  versionId: version.id,
-                  evidenceRules: rules,
-                ),
+            onSave: (rules) =>
+                _saveAssembled(version, config, evidenceRules: rules),
           ),
         );
       case ItemEditStep.fields:
@@ -805,13 +949,8 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             optionSets: optionSets,
             resultOptions: version.resultOptions,
             editable: editable,
-            onSave: (fields) => ref
-                .read(platformConfigActionsProvider)
-                .saveConfig(
-                  itemId: widget.itemId,
-                  versionId: version.id,
-                  issueFields: fields,
-                ),
+            onSave: (fields) =>
+                _saveAssembled(version, config, issueFields: fields),
           ),
         );
       case ItemEditStep.bands:
@@ -828,32 +967,8 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             issueFields: config.issueFields,
             defaultUnit: config.metadata.measurementUnit,
             editable: editable,
-            onSave: (bands) async {
-              final actions = ref.read(platformConfigActionsProvider);
-              await actions.saveConfig(
-                itemId: widget.itemId,
-                versionId: version.id,
-                measurementBands: bands,
-              );
-              final derived = deriveStandardSpec(bands);
-              if (derived != config.metadata.standardSpec) {
-                await actions.saveMetadata(
-                  widget.itemId,
-                  ItemMetadata(
-                    itemId: widget.itemId,
-                    measurementUnit: config.metadata.measurementUnit,
-                    sensorTool: config.metadata.sensorTool,
-                    standardSpec: derived,
-                    safetyCritical: config.metadata.safetyCritical,
-                    multiPoint: config.metadata.multiPoint,
-                    maxTyreAgeYears: config.metadata.maxTyreAgeYears,
-                    allowFreeTextNote: false,
-                    sortOrder: config.metadata.sortOrder,
-                    guideImageId: '',
-                  ),
-                );
-              }
-            },
+            onSave: (bands) =>
+                _saveAssembled(version, config, measurementBands: bands),
           ),
         );
       case ItemEditStep.review:

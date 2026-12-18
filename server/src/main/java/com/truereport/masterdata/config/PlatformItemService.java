@@ -1,6 +1,8 @@
 package com.truereport.masterdata.config;
 
 import com.truereport.masterdata.api.ItemDetailDto;
+import com.truereport.masterdata.config.PlatformMasterDtos.AssembledItemSaveRequest;
+import com.truereport.masterdata.config.PlatformMasterDtos.AssembledItemSaveResponse;
 import com.truereport.masterdata.config.PlatformMasterDtos.EvidenceRuleDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.ItemConfigDto;
@@ -12,12 +14,14 @@ import com.truereport.masterdata.config.PlatformContentStore.ItemRow;
 import com.truereport.masterdata.config.PlatformContentStore.VersionRow;
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.error.ApiException;
+import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,26 +145,7 @@ public class PlatformItemService {
                                                      HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         requireDraft(itemId, versionId);
-        for (EvidenceRuleDto rule : rules) {
-            if (!ConfigValidators.RESULT_CODES.contains(rule.resultCode())) {
-                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID", "Invalid result code");
-            }
-            if (rule.requiredEvidenceType() != null
-                    && !ConfigValidators.EVIDENCE_TYPES.contains(rule.requiredEvidenceType())) {
-                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID", "Invalid evidence type");
-            }
-            Integer minDuration = rule.minDurationSeconds();
-            Integer maxDuration = rule.maxDurationSeconds();
-            if ((minDuration != null && minDuration <= 0)
-                    || (maxDuration != null && maxDuration <= 0)) {
-                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID",
-                        "Evidence durations must be positive seconds or null");
-            }
-            if (minDuration != null && maxDuration != null && minDuration >= maxDuration) {
-                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID",
-                        "minDurationSeconds must be less than maxDurationSeconds");
-            }
-        }
+        validateEvidenceRules(rules);
         itemConfig.replaceEvidenceRules(versionId.toString(), rules);
         audit.record(actor, "MASTER_ITEM_EVIDENCE_RULES_UPDATED", "MASTER_ITEM_VERSION",
                 versionId.toString(), null, rules, null, http);
@@ -192,6 +177,180 @@ public class PlatformItemService {
         audit.record(actor, "MASTER_ITEM_MEASUREMENT_BANDS_UPDATED", "MASTER_ITEM_VERSION",
                 versionId.toString(), null, bands, null, http);
         return itemConfig.measurementBands(versionId.toString());
+    }
+
+    /**
+     * C3-03: saves the assembled authoring draft - metadata, source text and
+     * every config list - in ONE transaction behind an optimistic version
+     * check. Every part is optional so a partial draft save at any step uses
+     * the same write path as the final one; field issues are prefixed with the
+     * owning part ({@code metadata.}, {@code source.}, {@code evidenceRules},
+     * {@code issueFields}, {@code measurementBands}) so the editor can route
+     * each one back to its step.
+     */
+    @Transactional
+    public AssembledItemSaveResponse saveAssembled(CurrentUser actor, UUID itemId, UUID versionId,
+                                                   AssembledItemSaveRequest request,
+                                                   HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        VersionRow current = requireDraft(itemId, versionId);
+        if (request.expectedVersion() != null) {
+            // Row lock first: a stale save is a 409 before any validation copy
+            // is shown against data the client has not seen.
+            content.requireVersion(versionId.toString(), request.expectedVersion());
+        }
+        validateAssembled(request);
+
+        if (request.metadata() != null) {
+            applyMetadata(itemId, versionId, current, request.metadata());
+        }
+        if (request.label() != null || request.instruction() != null) {
+            content.updateTranslation(itemId, versionId, translations.defaultCode(),
+                    request.label() == null ? safe(current.label()) : request.label().trim(),
+                    request.instruction() == null
+                            ? safe(current.instruction()) : request.instruction().trim());
+        }
+        if (request.evidenceRules() != null) {
+            itemConfig.replaceEvidenceRules(versionId.toString(), request.evidenceRules());
+        }
+        if (request.issueFields() != null) {
+            itemConfig.replaceIssueFields(versionId.toString(), request.issueFields());
+        }
+        if (request.measurementBands() != null) {
+            itemConfig.replaceMeasurementBands(versionId.toString(),
+                    request.measurementBands());
+        }
+
+        Map<String, Object> saved = new LinkedHashMap<>();
+        if (request.metadata() != null) saved.put("metadata", true);
+        if (request.label() != null) saved.put("label", true);
+        if (request.instruction() != null) saved.put("instruction", true);
+        if (request.evidenceRules() != null) {
+            saved.put("evidenceRules", request.evidenceRules().size());
+        }
+        if (request.issueFields() != null) {
+            saved.put("issueFields", request.issueFields().size());
+        }
+        if (request.measurementBands() != null) {
+            saved.put("measurementBands", request.measurementBands().size());
+        }
+        audit.record(actor, "MASTER_ITEM_DRAFT_SAVED", "MASTER_ITEM_VERSION",
+                versionId.toString(), null, saved, null, http);
+
+        VersionRow updated = content.version(versionId.toString())
+                .orElseThrow(ApiException::notFound);
+        return new AssembledItemSaveResponse(config(itemId, versionId), updated.rowVersion());
+    }
+
+    private void applyMetadata(UUID itemId, UUID versionId, VersionRow current,
+                               ItemMetadataRequest request) {
+        if (request.sortOrder() != null) {
+            content.updateItemSortOrder(itemId.toString(), request.sortOrder());
+        }
+        String standardSpec = request.translations() != null
+                && request.translations().get("standardSpec") != null
+                ? translations.source(request.translations(), "standardSpec",
+                        current.standardSpec())
+                : first(request.standardSpecEn(), current.standardSpec());
+        Map<String, String> legacy = new LinkedHashMap<>();
+        if (request.standardSpecAr() != null && !request.standardSpecAr().isBlank()) {
+            legacy.put("standardSpec", request.standardSpecAr().trim());
+        }
+        content.updateMetadata(itemId, versionId,
+                first(request.measurementUnit(), current.measurementUnit()),
+                first(request.sensorTool(), current.sensorTool()),
+                standardSpec,
+                translations.mergeLegacy(request.translations(), legacy),
+                request.safetyCritical() == null
+                        ? current.safetyCritical() : request.safetyCritical(),
+                request.multiPoint() == null ? current.multiPoint() : request.multiPoint(),
+                request.maxTyreAgeYears() == null
+                        ? current.maxTyreAgeYears() : request.maxTyreAgeYears(),
+                request.allowFreeTextNote() == null
+                        ? current.allowFreeTextNote() : request.allowFreeTextNote(),
+                request.guideImageId() == null
+                        ? current.guideImageId() : request.guideImageId());
+    }
+
+    /**
+     * Collects EVERY part's issues instead of stopping at the first, so one
+     * response can light up all offending steps. Part validators keep their
+     * existing error codes; their issues are re-prefixed by part.
+     */
+    private void validateAssembled(AssembledItemSaveRequest request) {
+        List<FieldIssue> issues = new ArrayList<>();
+        if (request.label() != null && request.label().isBlank()) {
+            issues.add(FieldIssue.of("source.label", "LABEL_REQUIRED",
+                    "validation.required"));
+        }
+        ItemMetadataRequest meta = request.metadata();
+        if (meta != null) {
+            if (meta.maxTyreAgeYears() != null && meta.maxTyreAgeYears() < 0) {
+                issues.add(FieldIssue.of("metadata.maxTyreAgeYears", "NEGATIVE_VALUE",
+                        "error.validation.failed"));
+            }
+            if (meta.sortOrder() != null && meta.sortOrder() < 0) {
+                issues.add(FieldIssue.of("metadata.sortOrder", "NEGATIVE_VALUE",
+                        "error.validation.failed"));
+            }
+        }
+        collectPartIssues(issues, "evidenceRules",
+                () -> validateEvidenceRules(request.evidenceRules()));
+        collectPartIssues(issues, "issueFields",
+                () -> ConfigValidators.validateIssueFields(request.issueFields(),
+                        optionSets.optionSetCodes()));
+        collectPartIssues(issues, "measurementBands",
+                () -> ConfigValidators.validateMeasurementBands(request.measurementBands()));
+        if (!issues.isEmpty()) {
+            throw ApiException.validation("ITEM_DRAFT_INVALID",
+                    "The assembled draft has invalid fields", issues);
+        }
+    }
+
+    private static void collectPartIssues(List<FieldIssue> issues, String part,
+                                          Runnable validator) {
+        try {
+            validator.run();
+        } catch (ApiException error) {
+            if (error.issues().isEmpty()) {
+                issues.add(FieldIssue.of(part, error.code(), error.messageKey()));
+                return;
+            }
+            for (FieldIssue issue : error.issues()) {
+                issues.add(new FieldIssue(part + "." + issue.field(), issue.code(),
+                        issue.messageKey(), issue.messageEn(), issue.detail()));
+            }
+        }
+    }
+
+    private static void validateEvidenceRules(List<EvidenceRuleDto> rules) {
+        if (rules == null) {
+            return;
+        }
+        for (EvidenceRuleDto rule : rules) {
+            if (!ConfigValidators.RESULT_CODES.contains(rule.resultCode())) {
+                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID", "Invalid result code");
+            }
+            if (rule.requiredEvidenceType() != null
+                    && !ConfigValidators.EVIDENCE_TYPES.contains(rule.requiredEvidenceType())) {
+                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID", "Invalid evidence type");
+            }
+            Integer minDuration = rule.minDurationSeconds();
+            Integer maxDuration = rule.maxDurationSeconds();
+            if ((minDuration != null && minDuration <= 0)
+                    || (maxDuration != null && maxDuration <= 0)) {
+                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID",
+                        "Evidence durations must be positive seconds or null");
+            }
+            if (minDuration != null && maxDuration != null && minDuration >= maxDuration) {
+                throw ApiException.unprocessable("EVIDENCE_RULES_INVALID",
+                        "minDurationSeconds must be less than maxDurationSeconds");
+            }
+        }
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     @Transactional

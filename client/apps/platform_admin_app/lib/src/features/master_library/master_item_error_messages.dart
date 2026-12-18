@@ -1,3 +1,4 @@
+import 'package:api_client/api_client.dart';
 import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 
@@ -18,3 +19,14 @@ String itemCreateFailureMessage(UiStrings strings, Object error) {
   }
   return strings(CommonKeys.stateError);
 }
+
+/// C3-03: the assembled save was rejected because the draft changed elsewhere
+/// (409 `VERSION_CONFLICT`). The editor must reload, never overwrite.
+bool itemSaveVersionConflict(Object error) =>
+    error is AppFailure && error.code == 'VERSION_CONFLICT';
+
+/// C3-03: part-prefixed field issues from a 422 `ITEM_DRAFT_INVALID` response
+/// (`metadata.*`, `source.*`, `evidenceRules.*`, `issueFields.*`,
+/// `measurementBands.*`).
+List<Map<String, dynamic>> itemSaveFieldIssues(Object error) =>
+    error is ApiFailure ? error.errors : const <Map<String, dynamic>>[];

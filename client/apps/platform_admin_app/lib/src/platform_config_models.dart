@@ -356,6 +356,7 @@ class PlatformItemVersion {
     this.standardSpec = '',
     this.labelEn = '',
     this.instructionEn = '',
+    this.rowVersion,
   });
 
   final String id;
@@ -381,6 +382,10 @@ class PlatformItemVersion {
 
   final String labelEn;
   final String instructionEn;
+
+  /// C3-03 optimistic token (`platform_item_versions.version`). Null for
+  /// payloads that predate the field; the assembled save then omits the check.
+  final int? rowVersion;
 
   String labelFor(String language) =>
       _valueFor(fieldTranslations, 'label', language, labelEn);
@@ -469,6 +474,7 @@ class PlatformItemVersion {
       standardSpec: sourceStandardSpec,
       labelEn: sourceLabel,
       instructionEn: sourceInstruction,
+      rowVersion: json['rowVersion'] == null ? null : _int(json['rowVersion']),
     );
   }
 }
@@ -823,6 +829,24 @@ class ItemConfig {
         .map((e) => MeasurementBand.fromJson(e as Map<String, dynamic>))
         .toList(growable: false),
   );
+}
+
+/// C3-03: response of the assembled draft save - the persisted config plus
+/// the optimistic token to send on the NEXT save of the same draft.
+@immutable
+class AssembledSaveResult {
+  const AssembledSaveResult({required this.config, required this.rowVersion});
+
+  final ItemConfig config;
+  final int rowVersion;
+
+  factory AssembledSaveResult.fromJson(Map<String, dynamic> json) =>
+      AssembledSaveResult(
+        config: ItemConfig.fromJson(
+          json['config'] as Map<String, dynamic>? ?? const {},
+        ),
+        rowVersion: _int(json['rowVersion']),
+      );
 }
 
 @immutable

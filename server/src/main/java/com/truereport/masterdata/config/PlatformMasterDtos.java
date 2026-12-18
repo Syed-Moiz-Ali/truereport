@@ -116,6 +116,28 @@ public final class PlatformMasterDtos {
     ) {
     }
 
+    /**
+     * C3-03: the whole authoring draft in one payload. Every part is optional
+     * (null = leave unchanged) so the same endpoint serves a partial
+     * save-as-draft and the full final save. {@code expectedVersion} is the
+     * {@code rowVersion} the client loaded; a mismatch is a 409
+     * VERSION_CONFLICT instead of a silent overwrite.
+     */
+    public record AssembledItemSaveRequest(
+            Integer expectedVersion,
+            ItemMetadataRequest metadata,
+            String label,
+            String instruction,
+            List<EvidenceRuleDto> evidenceRules,
+            List<IssueFieldDto> issueFields,
+            List<MeasurementBandDto> measurementBands
+    ) {
+    }
+
+    /** Saved config plus the new optimistic token for the next save. */
+    public record AssembledItemSaveResponse(ItemConfigDto config, int rowVersion) {
+    }
+
     public record OptionValueDto(
             String id,
             String code,

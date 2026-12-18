@@ -169,7 +169,7 @@ public class ContentLocalizer {
                     values.getOrDefault("instruction", safe(dto.instruction())),
                     values.getOrDefault("standardSpec", safe(dto.standardSpec())),
                     dto.translations(), dto.labelEn(), dto.labelAr(), dto.instructionEn(),
-                    dto.instructionAr(), statuses.get(dto.id().toString())));
+                    dto.instructionAr(), statuses.get(dto.id().toString()), dto.rowVersion()));
         }
         return result;
     }

@@ -438,6 +438,21 @@ class PlatformConfigApi {
         .toList(growable: false);
   }
 
+  /// C3-03: one assembled draft save. [body] carries every step's data plus
+  /// `expectedVersion`; the server answers 409 VERSION_CONFLICT on a stale
+  /// token and 422 ITEM_DRAFT_INVALID with part-prefixed field issues.
+  Future<AssembledSaveResult> saveAssembledItem(
+    String itemId,
+    String versionId,
+    Map<String, dynamic> body,
+  ) async {
+    final data = await _api.putDynamic(
+      _endpoints.itemVersionAssembled(itemId, versionId),
+      body: body,
+    );
+    return AssembledSaveResult.fromJson(_map(data));
+  }
+
   Future<PlatformItemVersion> publishItemVersion(
     String itemId,
     String versionId,

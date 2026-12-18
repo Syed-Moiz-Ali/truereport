@@ -313,6 +313,84 @@ class MasterdataConfigCoverageTest {
     }
 
     @Test
+    void assembledDraftSaveIsSingleTxWithOptimisticVersion() {
+        String plat = tokenOf("platform@truereport.test");
+        JsonNode item = createItem(plat, createCategory(plat), "ASM");
+        String itemId = itemIdOf(item);
+        String versionId = versionIdOf(item);
+        String path = itemPath(itemId, versionId, "assembled");
+
+        JsonNode saved = json("PUT", path, plat, Map.of(
+                "expectedVersion", 0,
+                "metadata", Map.of("measurementUnit", "mm", "sensorTool", "caliper",
+                        "standardSpecEn", "Assembled spec", "sortOrder", 7),
+                "label", "Assembled label",
+                "instruction", "Assembled instruction",
+                "evidenceRules", List.of(Map.of(
+                        "resultCode", "DEFECT_FOUND", "minPhotos", 2, "minVideos", 1,
+                        "minNotesChars", 0, "requiredEvidenceType", "PHOTO")),
+                "issueFields", List.of(Map.of(
+                        "fieldCode", "SEVERITY", "label", "Severity", "inputType", "TEXT",
+                        "required", false, "requiredForStatuses", List.of(), "sortOrder", 0)),
+                "measurementBands", List.of(Map.of(
+                        "fieldCode", "TREAD", "unitCode", "mm", "direction", "LOWER_IS_BETTER",
+                        "minValue", 0, "maxValue", 3, "resultCode", "DEFECT_FOUND",
+                        "defaultScore", 20, "label", "Worn", "sortOrder", 0))));
+        JsonNode config = saved.path("config");
+        assertEquals("mm", config.path("metadata").path("measurementUnit").asText(),
+                saved.toString());
+        assertEquals(1, config.path("evidenceRules").size(), saved.toString());
+        assertEquals(1, config.path("issueFields").size(), saved.toString());
+        assertEquals(1, config.path("measurementBands").size(), saved.toString());
+        int rowVersion = saved.path("rowVersion").asInt();
+        assertTrue(rowVersion > 0, saved.toString());
+
+        // Every part of the one assembled write is persisted.
+        JsonNode reread = json("GET", itemPath(itemId, versionId, "config"), plat, null);
+        assertEquals("mm", reread.path("metadata").path("measurementUnit").asText());
+        assertEquals("caliper", reread.path("metadata").path("sensorTool").asText());
+        assertEquals(7, reread.path("metadata").path("sortOrder").asInt());
+        assertEquals(1, reread.path("evidenceRules").size());
+        assertEquals(1, reread.path("issueFields").size());
+        assertEquals(1, reread.path("measurementBands").size());
+        assertEquals("Assembled label", json("GET",
+                "/api/v1/platform/master/items/" + itemId, plat, null)
+                .path("versions").get(0).path("label").asText());
+
+        // A stale token is a 409 and writes nothing.
+        expectFail("VERSION_CONFLICT", 409, () -> raw("PUT", path, plat,
+                Map.of("expectedVersion", 0, "label", "Stale label")));
+        assertEquals("Assembled label", json("GET",
+                "/api/v1/platform/master/items/" + itemId, plat, null)
+                .path("versions").get(0).path("label").asText());
+
+        // Invalid parts are collected into one 422 with part-prefixed fields.
+        try {
+            raw("PUT", path, plat, Map.of(
+                    "expectedVersion", rowVersion,
+                    "label", " ",
+                    "measurementBands", List.of(Map.of(
+                            "fieldCode", "TREAD", "unitCode", "mm",
+                            "direction", "LOWER_IS_BETTER", "minValue", 5, "maxValue", 2,
+                            "resultCode", "DEFECT_FOUND", "defaultScore", 20,
+                            "label", "Bad", "sortOrder", 0))));
+            fail("expected 422 ITEM_DRAFT_INVALID");
+        } catch (HttpClientErrorException e) {
+            assertEquals(422, e.getStatusCode().value(), e.getResponseBodyAsString());
+            String body = e.getResponseBodyAsString();
+            assertTrue(body.contains("ITEM_DRAFT_INVALID"), body);
+            assertTrue(body.contains("source.label"), body);
+            assertTrue(body.contains("measurementBands"), body);
+        }
+        // The rejected save changed nothing (label + bands intact).
+        JsonNode afterReject = json("GET", itemPath(itemId, versionId, "config"), plat, null);
+        assertEquals(1, afterReject.path("measurementBands").size());
+        assertEquals("Assembled label", json("GET",
+                "/api/v1/platform/master/items/" + itemId, plat, null)
+                .path("versions").get(0).path("label").asText());
+    }
+
+    @Test
     void safetyPublishGateRequiresEvidenceThenTranslationBlockersRemain() {
         String plat = tokenOf("platform@truereport.test");
         JsonNode item = createItem(plat, createCategory(plat), "SAF");

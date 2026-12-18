@@ -429,6 +429,7 @@ final PlatformItemDetail w4cDraftDetail = PlatformItemDetail.fromJson(
         'status': 'DRAFT',
         'label': 'Engine oil leak check',
         'instruction': 'Inspect valve cover, oil pan, and main seals.',
+        'rowVersion': 4,
       },
     ],
   },
@@ -497,6 +498,7 @@ class _RecordingEditApi implements PlatformConfigApi {
     ItemConfig? config,
     this.detailError,
     this.publishError,
+    this.assembledError,
   }) : detail = detail ?? w4cDraftDetail,
        config = config ?? w4cConfig;
 
@@ -504,6 +506,10 @@ class _RecordingEditApi implements PlatformConfigApi {
   final ItemConfig config;
   final Object? detailError;
   final Object? publishError;
+  Object? assembledError;
+  int nextRowVersion = 9;
+  int detailCalls = 0;
+  final List<Map<String, dynamic>> assembledCalls = [];
   final List<ItemMetadata> metadataCalls = [];
   final List<
     ({
@@ -582,6 +588,7 @@ class _RecordingEditApi implements PlatformConfigApi {
 
   @override
   Future<PlatformItemDetail> itemDetail(String id) async {
+    detailCalls++;
     if (detailError != null) throw detailError!;
     return detail;
   }
@@ -699,6 +706,17 @@ class _RecordingEditApi implements PlatformConfigApi {
   }
 
   @override
+  Future<AssembledSaveResult> saveAssembledItem(
+    String itemId,
+    String versionId,
+    Map<String, dynamic> body,
+  ) async {
+    assembledCalls.add(body);
+    if (assembledError != null) throw assembledError!;
+    return AssembledSaveResult(config: config, rowVersion: nextRowVersion);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
@@ -813,67 +831,85 @@ void main() {
     expect(find.byType(PtFloatingAction), findsOneWidget);
   });
 
-  testWidgets('basics and source content save send exact legacy payloads', (
-    tester,
-  ) async {
-    final api = _RecordingEditApi();
-    await _pumpEditRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-      initialLocation: '/checklist/items/item-1/edit?step=basics',
-    );
+  testWidgets(
+    'basics and content save ONE assembled payload and keep the draft token',
+    (tester) async {
+      final api = _RecordingEditApi();
+      await _pumpEditRouter(
+        tester,
+        size: const Size(1440, 900),
+        api: api,
+        initialLocation: '/checklist/items/item-1/edit?step=basics',
+      );
 
-    expect(find.byKey(const Key('item-edit-toggle-freetext')), findsNothing);
+      expect(find.byKey(const Key('item-edit-toggle-freetext')), findsNothing);
 
-    await tester.tap(find.byKey(const Key('item-unit-dropdown')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('mm').last);
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('item-unit-dropdown')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('mm').last);
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('item-tool-picker')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('item-tool-option-OLD_GAUGE')), findsNothing);
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('item-tool-search')),
-        matching: find.byType(TextField),
-      ),
-      'OBD',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('item-tool-option-OBD_SCANNER')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('item-tool-picker')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('item-tool-option-OLD_GAUGE')), findsNothing);
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('item-tool-search')),
+          matching: find.byType(TextField),
+        ),
+        'OBD',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('item-tool-option-OBD_SCANNER')));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const Key('item-edit-primary')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('item-edit-primary')));
+      await tester.pumpAndSettle();
 
-    expect(api.metadataCalls.length, 1);
-    expect(api.metadataCalls.first.measurementUnit, 'mm');
-    expect(api.metadataCalls.first.sensorTool, 'OBD Scanner');
-    expect(api.metadataCalls.first.standardSpec, '2.5 - 4.5 bar at idle');
-    expect(api.metadataCalls.first.safetyCritical, true);
-    expect(api.metadataCalls.first.allowFreeTextNote, false);
-    expect(api.metadataCalls.first.sortOrder, 10);
-    expect(api.metadataCalls.first.toJson()['guideImageId'], isNull);
+      // One assembled call, not a per-section metadata write.
+      expect(api.assembledCalls.length, 1);
+      expect(api.metadataCalls, isEmpty);
+      final first = api.assembledCalls.first;
+      expect(first['expectedVersion'], 4);
+      final meta = first['metadata'] as Map<String, dynamic>;
+      expect(meta['measurementUnit'], 'mm');
+      expect(meta['sensorTool'], 'OBD Scanner');
+      expect(meta['standardSpec'], '2.5 - 4.5 bar at idle');
+      expect(meta['safetyCritical'], true);
+      expect(meta['allowFreeTextNote'], false);
+      expect(meta['sortOrder'], 10);
+      expect(meta['guideImageId'], isNull);
+      // Every other step rides along from the loaded draft.
+      expect(first['label'], 'Engine oil leak check');
+      expect(
+        first['instruction'],
+        'Inspect valve cover, oil pan, and main seals.',
+      );
+      expect(first['evidenceRules'], isA<List<dynamic>>());
+      expect(first['issueFields'], isA<List<dynamic>>());
+      expect(first['measurementBands'], isA<List<dynamic>>());
 
-    await tester.tap(find.byKey(const Key('item-edit-step-content')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('item-edit-step-content')));
+      await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('item-edit-label')),
-        matching: find.byType(TextField),
-      ),
-      'Updated oil check',
-    );
-    await tester.tap(find.byKey(const Key('item-edit-content-save')));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.descendant(
+          of: find.byKey(const Key('item-edit-label')),
+          matching: find.byType(TextField),
+        ),
+        'Updated oil check',
+      );
+      await tester.tap(find.byKey(const Key('item-edit-content-save')));
+      await tester.pumpAndSettle();
 
-    expect(api.translationCalls.length, 1);
-    expect(api.translationCalls.first.lang, 'en');
-    expect(api.translationCalls.first.label, 'Updated oil check');
-  });
+      expect(api.translationCalls, isEmpty);
+      expect(api.assembledCalls.length, 2);
+      final second = api.assembledCalls.last;
+      expect(second['label'], 'Updated oil check');
+      // Same draft, and the token from the first response - not the stale 4.
+      expect(second['expectedVersion'], 9);
+    },
+  );
 
   testWidgets('published version shows immutable banner and creates draft', (
     tester,
@@ -1182,8 +1218,11 @@ void main() {
       await tester.tap(find.byKey(const Key('item-edit-primary')));
       await tester.pumpAndSettle();
 
-      expect(api.evidenceRulesCalls.length, 1);
-      final saved = api.evidenceRulesCalls.first;
+      expect(api.evidenceRulesCalls, isEmpty);
+      expect(api.assembledCalls.length, 1);
+      final saved = (api.assembledCalls.first['evidenceRules'] as List<dynamic>)
+          .map((e) => EvidenceRule.fromJson(e as Map<String, dynamic>))
+          .toList();
       expect(saved.length, 3);
       expect(saved.every((r) => r.minNotesChars == 0), isTrue);
       final defect = saved.firstWhere((r) => r.resultCode == 'DEFECT_FOUND');
@@ -1319,8 +1358,11 @@ void main() {
       await tester.tap(find.byKey(const Key('item-edit-primary')));
       await tester.pumpAndSettle();
 
-      expect(api.issueFieldsCalls.length, 1);
-      final saved = api.issueFieldsCalls.first;
+      expect(api.issueFieldsCalls, isEmpty);
+      expect(api.assembledCalls.length, 1);
+      final saved = (api.assembledCalls.first['issueFields'] as List<dynamic>)
+          .map((e) => IssueField.fromJson(e as Map<String, dynamic>))
+          .toList();
       expect(saved.length, 2);
       expect(saved.every((f) => f.allowFreeText == false), isTrue);
       expect(saved[0].sortOrder, 0);
@@ -1477,14 +1519,22 @@ void main() {
       await tester.tap(find.byKey(const Key('item-edit-primary')));
       await tester.pumpAndSettle();
 
-      expect(api.measurementBandsCalls.length, 1);
-      expect(api.measurementBandsCalls.first.length, 2);
-      expect(api.measurementBandsCalls.first[0].fieldCode, 'PAD_THICKNESS');
-      expect(api.measurementBandsCalls.first[0].label, '3-5 mm');
-      expect(api.measurementBandsCalls.first[1].fieldCode, 'MEASUREMENT');
-      expect(api.measurementBandsCalls.first[1].label, '2.5-4.5 bar');
-      expect(api.metadataCalls.length, 1);
-      expect(api.metadataCalls.first.standardSpec, '3-5 mm / 2.5-4.5 bar');
+      expect(api.measurementBandsCalls, isEmpty);
+      expect(api.metadataCalls, isEmpty);
+      expect(api.assembledCalls.length, 1);
+      final assembled = api.assembledCalls.first;
+      final savedBands = (assembled['measurementBands'] as List<dynamic>)
+          .map((e) => MeasurementBand.fromJson(e as Map<String, dynamic>))
+          .toList();
+      expect(savedBands.length, 2);
+      expect(savedBands[0].fieldCode, 'PAD_THICKNESS');
+      expect(savedBands[0].label, '3-5 mm');
+      expect(savedBands[1].fieldCode, 'MEASUREMENT');
+      expect(savedBands[1].label, '2.5-4.5 bar');
+      expect(
+        (assembled['metadata'] as Map<String, dynamic>)['standardSpec'],
+        '3-5 mm / 2.5-4.5 bar',
+      );
 
       // Phone uses floating "Add band"
       await _pumpEditRouter(
@@ -1518,8 +1568,12 @@ void main() {
     await tester.tap(find.byKey(const Key('measurement-bands-save')));
     await tester.pumpAndSettle();
 
-    expect(api.measurementBandsCalls.length, 1);
-    expect(api.measurementBandsCalls.first.length, 2);
+    expect(api.measurementBandsCalls, isEmpty);
+    expect(api.assembledCalls.length, 1);
+    expect(
+      (api.assembledCalls.first['measurementBands'] as List<dynamic>).length,
+      2,
+    );
   });
 
   testWidgets('band overlap and precision errors block the save', (
@@ -1546,6 +1600,7 @@ void main() {
     await tester.tap(find.byKey(const Key('item-edit-primary')));
     await tester.pumpAndSettle();
     expect(api.measurementBandsCalls, isEmpty);
+    expect(api.assembledCalls, isEmpty);
   });
 
   testWidgets('band editor rejects equal bounds and excess precision', (
@@ -1809,4 +1864,120 @@ void main() {
       expect(find.text('Reviewed'), findsWidgets);
     },
   );
+
+  testWidgets('assembled save carries every step in one call', (tester) async {
+    final api = _RecordingEditApi(config: w4fBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+
+    await tester.tap(find.byKey(const Key('item-unit-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('mm').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+
+    expect(api.assembledCalls.length, 1);
+    expect(api.metadataCalls, isEmpty);
+    expect(api.evidenceRulesCalls, isEmpty);
+    expect(api.issueFieldsCalls, isEmpty);
+    expect(api.measurementBandsCalls, isEmpty);
+    final body = api.assembledCalls.single;
+    expect((body['metadata'] as Map<String, dynamic>)['measurementUnit'], 'mm');
+    expect(body['label'], 'Engine oil leak check');
+    expect((body['evidenceRules'] as List<dynamic>).length, 1);
+    expect((body['issueFields'] as List<dynamic>).length, 2);
+    expect((body['measurementBands'] as List<dynamic>).length, 2);
+  });
+
+  testWidgets('stale draft save shows conflict and reloads on refresh', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(
+      assembledError: const ApiFailure(
+        statusCode: 409,
+        code: 'VERSION_CONFLICT',
+        messageKey: 'error.versionConflict',
+      ),
+    );
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+
+    expect(find.byKey(const Key('item-edit-conflict-banner')), findsNothing);
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+
+    expect(api.assembledCalls.length, 1);
+    expect(find.byKey(const Key('item-edit-conflict-banner')), findsOneWidget);
+
+    final before = api.detailCalls;
+    await tester.tap(find.byKey(const Key('item-edit-conflict-refresh')));
+    await tester.pumpAndSettle();
+    expect(api.detailCalls, greaterThan(before));
+    expect(find.byKey(const Key('item-edit-conflict-banner')), findsNothing);
+  });
+
+  testWidgets('server field issues map back to their owning steps', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(
+      config: w4fBandsConfig,
+      assembledError: const ApiFailure(
+        statusCode: 422,
+        code: 'ITEM_DRAFT_INVALID',
+        messageKey: 'error.validation.failed',
+        errors: <Map<String, dynamic>>[
+          <String, dynamic>{
+            'field': 'measurementBands.0.minValue',
+            'code': 'MEASUREMENT_RANGE',
+            'messageKey': 'error.measurementBands.invalid',
+          },
+          <String, dynamic>{
+            'field': 'source.label',
+            'code': 'LABEL_REQUIRED',
+            'messageKey': 'validation.required',
+          },
+          <String, dynamic>{
+            'field': 'issueFields.SEVERITY.optionSetCode',
+            'code': 'OPTION_SET_REQUIRED',
+            'messageKey': 'error.issueFields.invalid',
+          },
+        ],
+      ),
+    );
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=basics',
+    );
+
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('item-edit-field-issues')), findsOneWidget);
+    expect(find.byKey(const Key('item-edit-issue-step-bands')), findsOneWidget);
+    expect(
+      find.byKey(const Key('item-edit-issue-step-content')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('item-edit-issue-step-fields')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('item-edit-issue-step-basics')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('item-edit-issue-step-bands')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-row-0')), findsOneWidget);
+  });
 }
