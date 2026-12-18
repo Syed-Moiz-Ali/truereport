@@ -4,6 +4,7 @@ import 'package:technician_app/src/inspection_models.dart';
 
 import 'item_skip_actions.dart';
 import 'item_skip_state.dart';
+import 'measurement_rules.dart';
 
 /// Payload construction for item assessments (T4): the exact
 /// `AssessmentRequest` the legacy sheet built, factored out of the
@@ -174,25 +175,28 @@ List<IssueValue> buildIssueValues({
   return values;
 }
 
-/// Measurements payload (verbatim port; unit is the raw served
-/// `measurementUnit`, not the display fallback).
+/// Measurements payload: one row per executed field and point, each carrying
+/// the field's own identity and unit (T-07; the legacy synthetic field keeps
+/// the `MEASUREMENT` wire identity and the item's raw served unit).
 List<Measurement> buildMeasurementsPayload({
   required ChecklistItem item,
-  required Map<String?, double> measurements,
+  required Map<String, Map<String?, double>> measurementsByField,
   required List<String?> indexes,
 }) {
   final values = <Measurement>[];
-  for (final index in indexes) {
-    final value = measurements[index];
-    if (value != null) {
-      values.add(
-        Measurement(
-          fieldCode: 'MEASUREMENT',
-          valueIndex: index,
-          numericValue: value,
-          unitCode: item.measurementUnit,
-        ),
-      );
+  for (final field in item.executableMeasurementFields) {
+    for (final index in indexes) {
+      final value = measurementsByField[field.fieldCode]?[index];
+      if (value != null) {
+        values.add(
+          Measurement(
+            fieldCode: field.fieldCode,
+            valueIndex: index,
+            numericValue: value,
+            unitCode: field.unitCode,
+          ),
+        );
+      }
     }
   }
   return values;
@@ -257,13 +261,27 @@ ItemAssessmentController seedItemAssessmentController({
   c.score = saved?.score;
   c.notesEn = saved?.notesEn;
   c.notesAr = saved?.notesAr;
+  final executable = item.executableMeasurementFields;
   for (final measurement in saved?.measurements ?? const <Measurement>[]) {
-    // Wire identity, not taxonomy: the measurement payload is always keyed
-    // 'MEASUREMENT' (the server contract; T-07 revisits dynamic fields).
-    if (measurement.fieldCode == 'MEASUREMENT' &&
-        measurement.numericValue != null) {
-      c.measurements[measurement.valueIndex] = measurement.numericValue!;
+    if (measurement.numericValue == null) {
+      continue;
     }
+    // Saved rows carry the executed field's identity; a snapshot that no
+    // longer serves it falls back to the only executable field (legacy
+    // `MEASUREMENT` rows keep working through the synthetic field).
+    final fieldCode =
+        executable.any((field) => field.fieldCode == measurement.fieldCode)
+        ? measurement.fieldCode
+        : executable.length == 1
+        ? executable.single.fieldCode
+        : null;
+    if (fieldCode == null) {
+      continue;
+    }
+    c.measurementsByField.putIfAbsent(
+      fieldCode,
+      () => {},
+    )[measurement.valueIndex] = measurement.numericValue!;
   }
   for (final value in saved?.issueValues ?? const <IssueValue>[]) {
     final field = item.field(value.fieldCode);

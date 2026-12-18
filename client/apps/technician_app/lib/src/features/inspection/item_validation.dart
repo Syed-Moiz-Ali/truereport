@@ -18,7 +18,7 @@ String validationIssueCopy(
     // Ordering copy (T4b A3): with bands, the next step may be either
     // choosing a result or entering the reading.
     ItemValidationKind.resultRequired =>
-      controller.item.measurementBands.isNotEmpty
+      controller.measurementRequired
           ? t(TechnicianKeys.technicianChooseResultOrReading)
           : t(TechnicianKeys.assessmentRequired),
     ItemValidationKind.measurementRequired => t(

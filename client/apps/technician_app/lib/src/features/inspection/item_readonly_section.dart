@@ -12,6 +12,7 @@ import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
 import 'item_payload.dart';
 import 'item_report_line.dart';
+import 'measurement_rules.dart';
 
 /// Severity label for the selected severity code (legacy behaviour).
 String? severityLabelFor(
@@ -74,20 +75,23 @@ class ItemReadOnlySection extends StatelessWidget {
     final c = controller;
     final item = c.item;
     final values = <({String label, String value})>[];
-    if (item.measurementUnit != null || item.measurementBands.isNotEmpty) {
-      for (final index in c.measurementIndexes) {
-        final measurement = c.measurements[index];
-        if (measurement == null) {
-          continue;
+    if (item.executableMeasurementFields.isNotEmpty) {
+      for (final field in item.executableMeasurementFields) {
+        for (final index in c.measurementIndexes) {
+          final measurement = c.measurementsByField[field.fieldCode]?[index];
+          if (measurement == null) {
+            continue;
+          }
+          final unit = field.unitCode;
+          final name =
+              field.source?.labelFor(language) ??
+              t(TechnicianKeys.technicianMeasurement);
+          values.add((
+            label: index == null ? name : '$name · $index',
+            value:
+                '${formatItemNumber(measurement)}${unit == null ? '' : ' $unit'}',
+          ));
         }
-        final unit = c.measurementUnit;
-        values.add((
-          label: index == null
-              ? t(TechnicianKeys.technicianMeasurement)
-              : '${t(TechnicianKeys.technicianMeasurement)} · $index',
-          value:
-              '${formatItemNumber(measurement)}${unit == null ? '' : ' $unit'}',
-        ));
       }
     }
     if (c.score != null) {

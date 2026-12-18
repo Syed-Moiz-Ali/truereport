@@ -2,82 +2,14 @@ import 'package:core/core.dart';
 import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
+import 'evidence_requirement.dart';
 import 'item_assessment_controller.dart';
 import 'item_payload.dart';
 import 'item_score.dart';
 import 'item_skip_actions.dart';
+import 'measurement_rules.dart';
 
-/// Evidence minimums per result (mirrors server `requirements()`:
-/// a published rule is enforced exactly as written, including zero
-/// minimums; only when no rule exists for the result does the default
-/// apply — 2 photos for DEFECT_FOUND, 1 otherwise, never a video.
-/// Moved from clean_shared (T4) so the controller chain stays
-/// widget-free; clean_shared re-exports it.
-class EvidenceRequirement {
-  const EvidenceRequirement({
-    required this.minPhotos,
-    required this.minVideos,
-    required this.requiredEvidenceType,
-    required this.minNotesChars,
-  });
-
-  final int minPhotos;
-  final int minVideos;
-  final String? requiredEvidenceType;
-  final int minNotesChars;
-
-  bool get requiresDocument => requiredEvidenceType == 'DOCUMENT';
-
-  /// Mirrors the server `requirements()` exactly (FIX.3/D-FF-03): matching
-  /// published rules are enforced as written (zero minimums included);
-  /// the default (2 photos for DEFECT_FOUND, else 1, never a video) only
-  /// applies when no rule exists for the result.
-  static EvidenceRequirement forResult(ChecklistItem item, String? resultCode) {
-    var photos = 0;
-    var videos = 0;
-    var notes = 0;
-    String? requiredType;
-    var explicit = false;
-    for (final rule in item.evidenceRules) {
-      if (rule.resultCode != resultCode) {
-        continue;
-      }
-      explicit = true;
-      if (rule.minPhotos > photos) {
-        photos = rule.minPhotos;
-      }
-      if (rule.minVideos > videos) {
-        videos = rule.minVideos;
-      }
-      notes = rule.minNotesChars;
-      requiredType = rule.requiredEvidenceType;
-    }
-    if (!explicit) {
-      photos = resultCode == 'DEFECT_FOUND' ? 2 : 1;
-    }
-    return EvidenceRequirement(
-      minPhotos: photos,
-      minVideos: videos,
-      requiredEvidenceType: requiredType,
-      minNotesChars: notes,
-    );
-  }
-
-  /// Count already captured for the configured required type.
-  int countFor(
-    String type, {
-    required int photos,
-    required int videos,
-    required int documents,
-  }) {
-    return switch (type) {
-      'PHOTO' => photos,
-      'VIDEO' => videos,
-      'DOCUMENT' => documents,
-      _ => 0,
-    };
-  }
-}
+export 'evidence_requirement.dart';
 
 int resultSeverityRank(String? resultCode) => switch (resultCode) {
   'DEFECT_FOUND' => 4,
@@ -90,11 +22,12 @@ int resultSeverityRank(String? resultCode) => switch (resultCode) {
 
 MeasurementBand? worstBandForValues(
   ChecklistItem item,
-  Iterable<double> values,
-) {
+  Iterable<double> values, {
+  String? fieldCode,
+}) {
   MeasurementBand? worst;
   for (final value in values) {
-    final band = item.bandForValue(value);
+    final band = item.bandForValue(value, fieldCode: fieldCode);
     if (band == null) {
       continue;
     }
@@ -137,8 +70,13 @@ Map<String, ApiFieldError> fieldErrorsByCode(Object failure) {
 /// surface is the extension members below (same names the legacy
 /// sheet used internally).
 extension ItemAssessmentDerived on ItemAssessmentController {
+  /// Served points for every measurement field (T-07: whatever list the
+  /// server serves - FL/FR/RL/RR today, any dynamic list tomorrow; an
+  /// empty list on a multi-point item degrades to one unlabelled slot).
   List<String?> get measurementIndexes =>
-      item.multiPoint ? item.multiPointIndexes.cast<String?>() : [null];
+      item.multiPoint && item.multiPointIndexes.isNotEmpty
+      ? item.multiPointIndexes.cast<String?>()
+      : [null];
 
   bool isMulti(IssueField field) => isMultiField(field);
 
@@ -266,11 +204,40 @@ extension ItemAssessmentDerived on ItemAssessmentController {
     return null;
   }
 
-  bool get measurementRequired => item.measurementBands.isNotEmpty;
+  bool get measurementRequired =>
+      item.executableMeasurementFields.any(item.measurementFieldRequired);
 
-  bool get measurementsComplete =>
-      !measurementRequired ||
-      measurementIndexes.every((index) => measurements[index] != null);
+  bool get measurementsComplete {
+    for (final field in item.executableMeasurementFields) {
+      if (!item.measurementFieldRequired(field)) {
+        continue;
+      }
+      for (final index in measurementIndexes) {
+        if (measurementsByField[field.fieldCode]?[index] == null) {
+          return false;
+        }
+      }
+    }
+    return measurementErrors.values.every(
+      (slots) =>
+          slots.values.every((error) => error == MeasurementInputError.none),
+    );
+  }
+
+  /// First empty required reading slot (null when only input errors remain).
+  String? get firstMissingMeasurementIndex {
+    for (final field in item.executableMeasurementFields) {
+      if (!item.measurementFieldRequired(field)) {
+        continue;
+      }
+      for (final index in measurementIndexes) {
+        if (measurementsByField[field.fieldCode]?[index] == null) {
+          return index;
+        }
+      }
+    }
+    return null;
+  }
 
   ScoreBand? get selectedScoreBand =>
       scoreBandForResult(item, selectedResultCode);
@@ -335,13 +302,10 @@ extension ItemAssessmentDerived on ItemAssessmentController {
     }
     final issues = <ItemValidationIssue>[];
     if (!measurementsComplete) {
-      final missingIndex = measurementIndexes.firstWhere(
-        (index) => measurements[index] == null,
-      );
       issues.add(
         ItemValidationIssue(
           ItemValidationKind.measurementRequired,
-          valueIndex: missingIndex,
+          valueIndex: firstMissingMeasurementIndex,
         ),
       );
     }

@@ -4,6 +4,7 @@ import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
+import 'measurement_rules.dart';
 
 /// Band-suggestion note shown under the result list when the measured
 /// band disagrees with the selected result (legacy keys preserved).
@@ -39,10 +40,11 @@ class ItemSuggestionNote extends StatelessWidget {
   }
 }
 
-/// Measurement section (T4): numeric input per index with unit helper,
-/// live band chip per evaluated value (pass/fail per band, no invented
-/// bounds), and the score field when a score band exists for the
-/// selected result. Ported 1:1 from the legacy measurement zone.
+/// Measurement section (T4/T-07): one numeric input per executable
+/// measurement field and served point index, unit + configured precision as
+/// helper, live band chip per evaluated value (field-scoped, pass/fail per
+/// band, no invented bounds) with its formatted range, and the score field
+/// when a score band exists for the selected result.
 class ItemMeasurementSection extends StatelessWidget {
   const ItemMeasurementSection({
     required this.controller,
@@ -60,8 +62,10 @@ class ItemMeasurementSection extends StatelessWidget {
   final String language;
   final bool showValidation;
   final bool enabled;
-  final TextEditingController Function(String? index) measurementControllerFor;
-  final FocusNode? Function(String? index) measurementFocusFor;
+  final TextEditingController Function(MeasurementField field, String? index)
+  measurementControllerFor;
+  final FocusNode? Function(MeasurementField field, String? index)
+  measurementFocusFor;
   final TextEditingController scoreController;
   final FocusNode scoreFocusNode;
 
@@ -80,40 +84,83 @@ class ItemMeasurementSection extends StatelessWidget {
     };
   }
 
+  /// Stable widget key: the legacy synthetic field keeps the pre-T-07 keys
+  /// (`item-measurement-single` / `item-measurement-<index>`) so existing
+  /// flows and goldens stay untouched; every other field names itself.
+  String _fieldKey(MeasurementField field, String? index, bool multiple) {
+    if (!multiple && field.source == null) {
+      return 'item-measurement-${index ?? 'single'}';
+    }
+    return 'item-measurement-${field.fieldCode}-${index ?? 'single'}';
+  }
+
+  String? _inputErrorCopy(UiStrings t, MeasurementInputError error) {
+    return switch (error) {
+      MeasurementInputError.none => null,
+      MeasurementInputError.invalid => t(TechnicianKeys.technicianEnterReading),
+      MeasurementInputError.tooManyDecimals =>
+        '${t(TechnicianKeys.decimalPlaces)} ≤ $measurementStorageScale',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
+    final type = context.torque.type;
     final c = controller;
+    final specs = c.item.executableMeasurementFields;
+    final multiple = specs.length > 1;
     final fields = <Widget>[];
 
-    if (c.item.measurementUnit != null || c.item.measurementBands.isNotEmpty) {
+    for (final spec in specs) {
+      final unit = spec.unitCode;
+      final decimals = spec.decimalPlaces;
       for (final index in c.measurementIndexes) {
-        final value = c.measurements[index];
-        final band = value == null ? null : c.item.bandForValue(value);
+        final value = c.measurementsByField[spec.fieldCode]?[index];
+        final band = value == null
+            ? null
+            : c.item.bandForValue(value, fieldCode: spec.fieldCode);
         final serverError = value != null && band != null
             ? c.fieldErrors['MEASUREMENT']?.messageFor(language)
             : null;
+        final inputError =
+            c.measurementErrors[spec.fieldCode]?[index] ??
+            MeasurementInputError.none;
+        final label = multiple || spec.source != null
+            ? '${spec.source?.labelFor(language) ?? t(TechnicianKeys.technicianMeasurement)}'
+                  '${index == null ? '' : ' · $index'}'
+            : index == null
+            ? (unit ?? t(TechnicianKeys.technicianMeasurement))
+            : '${unit ?? t(TechnicianKeys.technicianMeasurement)} · $index';
+        final helper = <String>[
+          if (unit != null && (index != null || spec.source != null)) unit,
+          if (decimals != null) '$decimals ${t(TechnicianKeys.decimalPlaces)}',
+        ].join(' · ');
+        final hasBands = c.item.measurementBands.any(
+          (band) => band.fieldCode == spec.fieldCode,
+        );
         fields.add(
           TorqueField(
-            key: ValueKey<String>('item-measurement-${index ?? 'single'}'),
-            // Served name/unit as the field label (the section header
-            // carries the generic "Measurement" title).
-            label: index == null
-                ? (c.measurementUnit ?? t(TechnicianKeys.technicianMeasurement))
-                : '${c.measurementUnit ?? t(TechnicianKeys.technicianMeasurement)} · $index',
-            controller: measurementControllerFor(index),
-            focusNode: measurementFocusFor(index),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            hint: c.item.measurementBands.isNotEmpty
-                ? t(TechnicianKeys.technicianEnterReading)
-                : null,
-            helperText: index == null ? null : c.measurementUnit,
+            key: ValueKey<String>(_fieldKey(spec, index, multiple)),
+            label: label,
+            controller: measurementControllerFor(spec, index),
+            focusNode: measurementFocusFor(spec, index),
+            keyboardType: const TextInputType.numberWithOptions(
+              decimal: true,
+              signed: true,
+            ),
+            hint: hasBands ? t(TechnicianKeys.technicianEnterReading) : null,
+            helperText: helper.isEmpty ? null : helper,
             enabled: enabled,
-            errorText: showValidation && c.measurementRequired && value == null
+            errorText:
+                showValidation &&
+                    c.measurementRequired &&
+                    value == null &&
+                    inputError == MeasurementInputError.none
                 ? (c.item.measurementBands.isNotEmpty
                       ? t(TechnicianKeys.technicianEnterReading)
                       : t(TechnicianKeys.technicianMeasurementRequired))
-                : serverError,
+                : _inputErrorCopy(t, inputError) ?? serverError,
           ),
         );
         if (band != null) {
@@ -127,6 +174,18 @@ class ItemMeasurementSection extends StatelessWidget {
               ),
             ),
           );
+          final range = formatBandRange(band, decimals);
+          if (range.isNotEmpty) {
+            fields.add(const SizedBox(height: TorqueTokens.s4));
+            fields.add(
+              Text(
+                range,
+                // Numeric range stays LTR inside RTL layouts.
+                textDirection: TextDirection.ltr,
+                style: type.meta.copyWith(color: TorquePalette.ink2),
+              ),
+            );
+          }
         }
         fields.add(const SizedBox(height: TorqueTokens.s12));
       }

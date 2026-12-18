@@ -21,6 +21,7 @@ import 'item_report_line.dart';
 import 'item_result_section.dart';
 import 'item_skip_reason_section.dart';
 import 'item_skip_state.dart';
+import 'measurement_rules.dart';
 
 /// Body composition for the item sheet (T4): instruction/spec, then
 /// Result → Measurement → Issue details → Report line → Evidence →
@@ -75,8 +76,10 @@ class ItemSheetBody extends ConsumerWidget {
   final ValueChanged<String> onSelectResult;
   final VoidCallback onUseSuggestion;
   final VoidCallback onMark;
-  final TextEditingController Function(String? index) measurementControllerFor;
-  final FocusNode? Function(String? index) measurementFocusFor;
+  final TextEditingController Function(MeasurementField field, String? index)
+  measurementControllerFor;
+  final FocusNode? Function(MeasurementField field, String? index)
+  measurementFocusFor;
   final TextEditingController scoreController;
   final FocusNode scoreFocusNode;
   final TextEditingController Function(IssueField field, String? index)
@@ -202,8 +205,7 @@ class ItemSheetBody extends ConsumerWidget {
     );
 
     final measurementPresent =
-        item.measurementUnit != null ||
-        item.measurementBands.isNotEmpty ||
+        item.executableMeasurementFields.isNotEmpty ||
         c.selectedScoreBand != null;
     final reportLine = composeItemReportLine(
       t: t,

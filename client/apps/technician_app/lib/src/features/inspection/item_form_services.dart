@@ -10,6 +10,7 @@ import 'package:technician_app/src/technician_providers.dart';
 import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
 import 'item_payload.dart';
+import 'measurement_rules.dart';
 
 /// Host-side services for the item form (T4): persistence seams,
 /// post-save invalidations, failure copy, and focus/field-controller
@@ -40,38 +41,44 @@ TextEditingController issueFieldControllerFor({
   );
 }
 
-/// Creates one measurement text controller (and focus node) per
-/// measurement index, seeded from the controller's stored values.
+/// Creates one measurement text controller (and focus node) per executable
+/// measurement field and served point index, seeded from the stored values.
 void seedMeasurementControllers({
   required ItemAssessmentController controller,
-  required Map<String?, TextEditingController> controllers,
-  required Map<String?, FocusNode> focuses,
-  required void Function(String? index) onChanged,
+  required Map<String, Map<String?, TextEditingController>> controllers,
+  required Map<String, Map<String?, FocusNode>> focuses,
+  required void Function(String fieldCode, String? index) onChanged,
 }) {
-  for (final index in controller.measurementIndexes) {
-    final ctrl = TextEditingController();
-    final value = controller.measurements[index];
-    if (value != null) {
-      ctrl.text = formatItemNumber(value);
+  for (final field in controller.item.executableMeasurementFields) {
+    for (final index in controller.measurementIndexes) {
+      final ctrl = TextEditingController();
+      final value = controller.measurementsByField[field.fieldCode]?[index];
+      if (value != null) {
+        ctrl.text = formatItemNumber(value);
+      }
+      ctrl.addListener(() => onChanged(field.fieldCode, index));
+      controllers.putIfAbsent(field.fieldCode, () => {})[index] = ctrl;
+      focuses.putIfAbsent(field.fieldCode, () => {})[index] = FocusNode();
     }
-    ctrl.addListener(() => onChanged(index));
-    controllers[index] = ctrl;
-    focuses[index] = FocusNode();
   }
 }
 
 /// Disposes every text controller and focus node the item sheet owns.
 void disposeItemSheetControls({
-  required Map<String?, TextEditingController> measurements,
-  required Map<String?, FocusNode> measurementFocuses,
+  required Map<String, Map<String?, TextEditingController>> measurements,
+  required Map<String, Map<String?, FocusNode>> measurementFocuses,
   required Map<String, Map<String?, TextEditingController>> fieldControllers,
   required Map<String, Map<String?, FocusNode>> fieldFocusNodes,
 }) {
-  for (final controller in measurements.values) {
-    controller.dispose();
+  for (final map in measurements.values) {
+    for (final controller in map.values) {
+      controller.dispose();
+    }
   }
-  for (final focus in measurementFocuses.values) {
-    focus.dispose();
+  for (final map in measurementFocuses.values) {
+    for (final focus in map.values) {
+      focus.dispose();
+    }
   }
   for (final map in fieldControllers.values) {
     for (final controller in map.values) {
@@ -157,20 +164,46 @@ String assessmentFailureMessage(
       : messages.join('\n');
 }
 
+/// Applies one measurement text edit: parses at the field's precision,
+/// records the inline error, stores the normalized reading and mirrors the
+/// refreshed score into its text field.
+void applyMeasurementInput({
+  required ItemAssessmentController controller,
+  required String fieldCode,
+  required String? index,
+  required String text,
+  required TextEditingController scoreController,
+}) {
+  final field = controller.item.measurementField(fieldCode);
+  final input = parseMeasurementInput(
+    text,
+    decimalPlaces: field?.decimalPlaces,
+  );
+  controller
+    ..setMeasurementError(fieldCode, index, input.error)
+    ..setMeasurement(index, input.value, fieldCode: fieldCode);
+  final scoreText = controller.score?.toString() ?? '';
+  if (scoreController.text != scoreText) {
+    scoreController.text = scoreText;
+  }
+}
+
 /// Focuses the first invalid field (legacy order: measurement →
 /// score → number/text issue fields).
 void focusFirstInvalidItemField(
   ItemAssessmentController controller, {
-  required Map<String?, FocusNode> measurementFocuses,
+  required Map<String, Map<String?, FocusNode>> measurementFocuses,
   required FocusNode scoreFocus,
   required FocusNode notesFocus,
   required FocusNode Function(IssueField field, String? index) fieldFocusFor,
 }) {
   if (!controller.measurementsComplete) {
-    for (final index in controller.measurementIndexes) {
-      if (controller.measurements[index] == null) {
-        measurementFocuses[index]?.requestFocus();
-        return;
+    for (final field in controller.item.executableMeasurementFields) {
+      for (final index in controller.measurementIndexes) {
+        if (controller.measurementsByField[field.fieldCode]?[index] == null) {
+          measurementFocuses[field.fieldCode]?[index]?.requestFocus();
+          return;
+        }
       }
     }
   }

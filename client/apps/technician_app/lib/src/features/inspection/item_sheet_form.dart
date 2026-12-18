@@ -55,8 +55,8 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
   final _scrollController = ScrollController();
   final _score = TextEditingController();
   final _scoreFocus = FocusNode();
-  final Map<String?, TextEditingController> _measurements = {};
-  final Map<String?, FocusNode> _measurementFocuses = {};
+  final Map<String, Map<String?, TextEditingController>> _measurements = {};
+  final Map<String, Map<String?, FocusNode>> _measurementFocuses = {};
   final Map<String, Map<String?, TextEditingController>> _fieldControllers = {};
   final Map<String, Map<String?, FocusNode>> _fieldFocusNodes = {};
   final _notes = TextEditingController();
@@ -154,16 +154,14 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     if (mounted) setState(() {});
   }
 
-  void _onMeasurementChanged(String? index) {
-    final text = _measurements[index]?.text.trim() ?? '';
-    final value = text.isEmpty
-        ? null
-        : double.tryParse(text.replaceAll(',', '.'));
-    _controller.setMeasurement(index, value);
-    final scoreText = _controller.score?.toString() ?? '';
-    if (_score.text != scoreText) {
-      _score.text = scoreText;
-    }
+  void _onMeasurementChanged(String fieldCode, String? index) {
+    applyMeasurementInput(
+      controller: _controller,
+      fieldCode: fieldCode,
+      index: index,
+      text: _measurements[fieldCode]?[index]?.text ?? '',
+      scoreController: _score,
+    );
     if (mounted) setState(() {});
   }
 
@@ -385,8 +383,10 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
                 final firstPhoto = c.evidence.firstWhere((e) => e.isPhoto);
                 _actions.openEvidence(firstPhoto);
               },
-        measurementControllerFor: (index) => _measurements[index]!,
-        measurementFocusFor: (index) => _measurementFocuses[index],
+        measurementControllerFor: (field, index) =>
+            _measurements[field.fieldCode]![index]!,
+        measurementFocusFor: (field, index) =>
+            _measurementFocuses[field.fieldCode]?[index],
         scoreController: _score,
         scoreFocusNode: _scoreFocus,
         fieldControllerFor: _controllerFor,

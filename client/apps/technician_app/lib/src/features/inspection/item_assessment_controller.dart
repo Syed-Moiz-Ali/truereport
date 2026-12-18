@@ -7,8 +7,11 @@ import 'item_assessment_outcome.dart';
 import 'item_payload.dart';
 import 'item_score.dart';
 import 'item_skip_state.dart';
+import 'measurement_rules.dart';
 
 export 'item_assessment_outcome.dart';
+
+part 'item_measurement_state.dart';
 
 /// Persistence seams injected by the host (same API/offline paths the
 /// legacy sheet used). Pure typedefs keep this controller widget-free.
@@ -57,7 +60,14 @@ class ItemAssessmentController {
   final Map<String, Map<String?, String>> optionValues = {};
   final Map<String, Map<String?, Set<String>>> multiValues = {};
   final Map<String, Map<String?, String>> textValues = {};
-  final Map<String?, double> measurements = {};
+
+  /// Readings per executable measurement field and served point index
+  /// (T-07: field-scoped values, any point list the server serves).
+  final Map<String, Map<String?, double>> measurementsByField = {};
+
+  /// Rejected readings (unparseable / beyond the stored scale) per field
+  /// and index; they block save until corrected or cleared.
+  final Map<String, Map<String?, MeasurementInputError>> measurementErrors = {};
 
   String? notesEn;
   String? notesAr;
@@ -232,34 +242,6 @@ class ItemAssessmentController {
     }
   }
 
-  void setMeasurement(String? index, double? value) {
-    if (value == null) {
-      measurements.remove(index);
-    } else {
-      measurements[index] = value;
-    }
-    autoSaveArmed = true;
-    markEdited();
-    recomputeSuggestion();
-  }
-
-  /// Band suggestion from current measurement values (never auto-selects
-  /// a result; may refresh the score like the legacy sheet).
-  void recomputeSuggestion() {
-    final values = measurementIndexes
-        .map((index) => measurements[index])
-        .whereType<double>()
-        .toList(growable: false);
-    final band = worstBandForValues(item, values);
-    suggestedResultCode = band?.resultCode;
-    suggestedScore = band?.defaultScore;
-    if (!scoreManuallyEdited && selectedResultCode != null && band != null) {
-      score =
-          scoreBandForResult(item, selectedResultCode)?.defaultScore ??
-          band.defaultScore;
-    }
-  }
-
   void useSuggestion() {
     final suggestion = suggestedResultCode;
     if (suggestion != null) {
@@ -305,7 +287,7 @@ class ItemAssessmentController {
       ),
       measurements: buildMeasurementsPayload(
         item: item,
-        measurements: measurements,
+        measurementsByField: measurementsByField,
         indexes: measurementIndexes,
       ),
     );

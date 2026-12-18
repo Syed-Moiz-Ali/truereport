@@ -1011,8 +1011,15 @@ class ChecklistItem {
     return null;
   }
 
-  MeasurementBand? bandForValue(double value) {
+  /// First served band containing [value] (server parity: bands arrive
+  /// ordered by field, sort order, min value and matching is inclusive).
+  /// [fieldCode] scopes the match to one measurement field (T-07) - each
+  /// field owns its band list, never the whole item's.
+  MeasurementBand? bandForValue(double value, {String? fieldCode}) {
     for (final band in measurementBands) {
+      if (fieldCode != null && band.fieldCode != fieldCode) {
+        continue;
+      }
       if (band.contains(value)) {
         return band;
       }
