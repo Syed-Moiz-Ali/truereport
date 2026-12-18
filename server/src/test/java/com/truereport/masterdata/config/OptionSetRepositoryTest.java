@@ -48,6 +48,8 @@ class OptionSetRepositoryTest {
                 .thenAnswer(invocation -> ((Number) cols.getOrDefault(invocation.getArgument(0), 0)).intValue());
         Mockito.when(rs.getBoolean(Mockito.anyString()))
                 .thenAnswer(invocation -> (Boolean) cols.getOrDefault(invocation.getArgument(0), false));
+        Mockito.when(rs.getBytes(Mockito.anyString()))
+                .thenAnswer(invocation -> cols.get(invocation.getArgument(0)));
         return rs;
     }
 
@@ -171,13 +173,40 @@ class OptionSetRepositoryTest {
     }
 
     @Test
+    void organisationOwnershipMapsFromBinaryAndBindsOnInsert() throws Exception {
+        java.util.UUID organisation = java.util.UUID.fromString(
+                "0198f0a0-0000-7000-8000-000000000001");
+        Map<String, Object> cols = setCols("set-1", "TENANT_SET", "Tenant set", "BUSINESS");
+        cols.put("organisation_id",
+                com.truereport.shared.uuid.UuidBinaryConverter.toBytes(organisation));
+        stubQueries(List.of(cols), List.of());
+
+        var byId = repository.findById("set-1");
+        assertTrue(byId.isPresent());
+        assertEquals(organisation.toString(), byId.get().organisationId(),
+                "BINARY(16) organisation_id is served as a UUID string");
+
+        repository.insert("T2", "T2", Map.of(), 0, "ACTIVE", "BUSINESS", null, organisation);
+        org.mockito.ArgumentCaptor<Object> owner =
+                org.mockito.ArgumentCaptor.forClass(Object.class);
+        Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_option_sets"),
+                anyString(), eq("T2"), eq("T2"), eq("ACTIVE"), eq(0), eq("BUSINESS"), isNull(),
+                owner.capture());
+        org.junit.jupiter.api.Assertions.assertArrayEquals(
+                com.truereport.shared.uuid.UuidBinaryConverter.toBytes(organisation),
+                (byte[]) owner.getValue(),
+                "the owning organisation is written as its 16-byte UUID");
+    }
+
+    @Test
     void insertUpdateAndStatusWrites() throws Exception {
         stubQueries(List.of(setCols("set-1", "TEMP", "Temp", "CHECKLIST")), List.of());
 
-        var inserted = repository.insert("TEMP", "Temp", Map.of("name", Map.of("es", "Temporal")), 5, "DRAFT", "BUSINESS", null);
+        var inserted = repository.insert("TEMP", "Temp", Map.of("name", Map.of("es", "Temporal")), 5, "DRAFT", "BUSINESS", null, null);
         assertEquals("TEMP", inserted.code());
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_option_sets"),
-                anyString(), eq("TEMP"), eq("Temp"), eq("DRAFT"), eq(5), eq("BUSINESS"), isNull());
+                anyString(), eq("TEMP"), eq("Temp"), eq("DRAFT"), eq(5), eq("BUSINESS"), isNull(),
+                isNull());
         Mockito.verify(translations).saveOverlays(eq("OPTION_SET"), anyString(), any(), eq("APPROVED"));
 
         repository.update("set-1", "Renamed", Map.of(), 7, "ACTIVE", "FIELD:f1");

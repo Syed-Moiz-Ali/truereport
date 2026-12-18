@@ -13,6 +13,7 @@ import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.i18n.OptionLabelKeys;
 import com.truereport.localization.TranslationGate;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.OrgPermission;
 import com.truereport.shared.security.PlatformPermission;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class PlatformOptionSetService {
@@ -55,25 +57,39 @@ public class PlatformOptionSetService {
                 ? repository.findAll()
                 : repository.findByDomainKey(OptionSetScopes.forField(issueFieldId));
         return localizer.optionSets(sets, languageContext.activeLanguage())
-                .stream().map(dto -> withCapabilities(dto, actor)).toList();
+                .stream()
+                .filter(dto -> isVisible(dto, actor))
+                .map(dto -> withCapabilities(dto, actor))
+                .toList();
+    }
+
+    /**
+     * O5-01 tenant listing: same visibility rule (global + own organisation),
+     * entered only by an organisation-scoped role. The org id always comes
+     * from the session - no request carries an organisation.
+     */
+    @Transactional(readOnly = true)
+    public List<OptionSetDto> listForOrg(CurrentUser actor, String issueFieldId) {
+        requireOrgRole(actor);
+        return list(actor, issueFieldId);
     }
 
     @Transactional(readOnly = true)
     public OptionSetDto get(String id, CurrentUser actor) {
         return withCapabilities(localizer.optionSet(
-                repository.findById(id).orElseThrow(ApiException::notFound),
+                requireVisible(repository.findById(id).orElseThrow(ApiException::notFound), actor),
                 languageContext.activeLanguage()), actor);
     }
 
     @Transactional(readOnly = true)
-    public List<OptionValueDto> values(String id) {
-        repository.findById(id).orElseThrow(ApiException::notFound);
+    public List<OptionValueDto> values(CurrentUser actor, String id) {
+        requireVisible(repository.findById(id).orElseThrow(ApiException::notFound), actor);
         return localizer.optionValues(repository.values(id), languageContext.activeLanguage());
     }
 
     @Transactional
     public OptionSetDto create(CurrentUser actor, OptionSetRequest request, HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        UUID ownerOrganisationId = createOwner(actor);
         String kind = normalizeKind(request.setKind());
         requireBusinessKind(kind, "created by clients");
         String code = requireCode(request.code());
@@ -92,7 +108,8 @@ public class PlatformOptionSetService {
         OptionSetDto created = repository.insert(code, name,
                 overlays(request.translations(), "name", request.nameAr()),
                 request.sortOrder() == null ? 0 : request.sortOrder(),
-                targetStatus == null ? "ACTIVE" : targetStatus, kind, domainKey);
+                targetStatus == null ? "ACTIVE" : targetStatus, kind, domainKey,
+                ownerOrganisationId);
         authoring.publish("OPTION_SET", created.id(), Map.of("name", name));
         audit.record(actor, "OPTION_SET_CREATED", "OPTION_SET", created.id(), null, created, null, http);
         return withCapabilities(created, actor);
@@ -101,8 +118,8 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionSetDto update(CurrentUser actor, String id, OptionSetRequest request,
                                HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
+        requireSetWrite(actor, existing);
         requireBusinessKind(existing.setKind(), "renamed or updated by clients");
         if (existing.codeLocked()) {
             throw codesLocked();
@@ -134,8 +151,8 @@ public class PlatformOptionSetService {
 
     @Transactional
     public OptionSetDto retire(CurrentUser actor, String id, HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
+        requireSetWrite(actor, existing);
         requireBusinessKind(existing.setKind(), "retired by clients");
         if (existing.codeLocked()) {
             throw codesLocked();
@@ -149,8 +166,8 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionValueDto addValue(CurrentUser actor, String setId, OptionValueRequest request,
                                    HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireSetWrite(actor, set);
         requireBusinessKind(set.setKind(), "edited by clients");
         if (set.codeLocked()) {
             throw codesLocked();
@@ -179,8 +196,8 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionValueDto updateValue(CurrentUser actor, String setId, String valueId,
                                       OptionValueUpdateRequest request, HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireSetWrite(actor, set);
         requireBusinessKind(set.setKind(), "edited by clients");
         OptionValueDto existing = repository.findValue(valueId).orElseThrow(ApiException::notFound);
         if (set.codeLocked() && request.status() != null && !request.status().isBlank()
@@ -208,8 +225,8 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionValueDto retireValue(CurrentUser actor, String setId, String valueId,
                                       String replacementCode, HttpServletRequest http) {
-        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireSetWrite(actor, set);
         requireBusinessKind(set.setKind(), "edited by clients");
         if (set.codeLocked()) {
             throw codesLocked();
@@ -243,8 +260,10 @@ public class PlatformOptionSetService {
     }
 
     @Transactional
-    public List<OptionValueDto> reorderValues(String setId, List<String> orderedIds) {
+    public List<OptionValueDto> reorderValues(CurrentUser actor, String setId,
+                                              List<String> orderedIds) {
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireSetWrite(actor, set);
         requireBusinessKind(set.setKind(), "reordered by clients");
         if (orderedIds != null && !orderedIds.isEmpty()) {
             repository.reorderValues(setId, orderedIds);
@@ -310,12 +329,101 @@ public class PlatformOptionSetService {
         return OptionSetScopes.forField(fieldId);
     }
 
+    // ------------------------------------------------------- O5-01 ownership
+
+    /** Platform authority (any PLATFORM_* sub-role) sees every option set. */
+    private static boolean isPlatformCaller(CurrentUser actor) {
+        return actor != null && actor.platformRole() != null;
+    }
+
+    /**
+     * O5-01 visibility rule (§18): platform admins see all; a tenant sees
+     * platform-global sets (no owner) plus its own organisation's sets.
+     * Another organisation's set is indistinguishable from a missing one.
+     */
+    private static boolean isVisible(OptionSetDto set, CurrentUser actor) {
+        if (set == null) {
+            return false;
+        }
+        if (isPlatformCaller(actor)) {
+            return true;
+        }
+        String owner = set.organisationId();
+        if (owner == null || owner.isBlank()) {
+            return true;
+        }
+        return actor != null && actor.organisationId() != null
+                && owner.equals(actor.organisationId().toString());
+    }
+
+    private static OptionSetDto requireVisible(OptionSetDto set, CurrentUser actor) {
+        if (!isVisible(set, actor)) {
+            throw ApiException.notFound();
+        }
+        return set;
+    }
+
+    /**
+     * O5-01 write rule: platform-global sets are platform-OWNER only;
+     * tenant-owned sets are writable only by their organisation's
+     * OWNER/ADMIN. Visibility is checked first, so a cross-tenant id is a
+     * neutral 404, and a tenant touching a global set gets the plain 403.
+     */
+    private static void requireSetWrite(CurrentUser actor, OptionSetDto set) {
+        requireVisible(set, actor);
+        if (isGlobal(set)) {
+            actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+            return;
+        }
+        if (!ownsSet(actor, set)) {
+            throw ApiException.forbidden();
+        }
+        actor.requireOrgPermission(OrgPermission.ORG_OPTION_SETS);
+    }
+
+    /** O5-01 create owner: the session organisation for tenants, NULL for platform. */
+    private static UUID createOwner(CurrentUser actor) {
+        if (isPlatformCaller(actor)) {
+            actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+            return null;
+        }
+        actor.requireOrgPermission(OrgPermission.ORG_OPTION_SETS);
+        return actor.requireOrg();
+    }
+
+    /** Tenant entry point: an organisation-scoped role is required to manage org sets. */
+    private static void requireOrgRole(CurrentUser actor) {
+        if (actor == null || actor.effectiveOrgRole() == null) {
+            throw ApiException.forbidden();
+        }
+        actor.requireOrg();
+    }
+
+    private static boolean isGlobal(OptionSetDto set) {
+        return set.organisationId() == null || set.organisationId().isBlank();
+    }
+
+    private static boolean ownsSet(CurrentUser actor, OptionSetDto set) {
+        return actor != null && actor.organisationId() != null
+                && !isGlobal(set)
+                && set.organisationId().equals(actor.organisationId().toString());
+    }
+
     /** Fills caller-dependent capabilities onto a set read from the repository. */
     private static OptionSetDto withCapabilities(OptionSetDto dto, CurrentUser actor) {
-        boolean canWrite = actor != null && PlatformPermission.forRole(actor.platformRole())
-                .contains(PlatformPermission.MASTER_WRITE);
         return dto.withCapabilities(
-                OptionSetCapabilities.of(dto.setKind(), dto.codeLocked(), canWrite));
+                OptionSetCapabilities.of(dto.setKind(), dto.codeLocked(), canWrite(dto, actor)));
+    }
+
+    private static boolean canWrite(OptionSetDto set, CurrentUser actor) {
+        if (!isVisible(set, actor)) {
+            return false;
+        }
+        if (isGlobal(set)) {
+            return actor != null && PlatformPermission.forRole(actor.platformRole())
+                    .contains(PlatformPermission.MASTER_WRITE);
+        }
+        return ownsSet(actor, set) && actor.hasOrgPermission(OrgPermission.ORG_OPTION_SETS);
     }
 
     private static String normalizeStatus(String status) {

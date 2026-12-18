@@ -167,12 +167,18 @@ public final class PlatformMasterDtos {
             Map<String, Map<String, String>> translations,
             String nameEn,
             String nameAr,
-            OptionSetCapabilities capabilities
+            OptionSetCapabilities capabilities,
+            /**
+             * O5-01: owning organisation id; null/blank = platform-global
+             * (visible to every tenant, writable by platform admins only).
+             */
+            String organisationId
     ) {
 
         public OptionSetDto withCapabilities(OptionSetCapabilities caps) {
             return new OptionSetDto(id, code, name, status, sortOrder, setKind, domainKey,
-                    codeLocked, valuesCount, values, translations, nameEn, nameAr, caps);
+                    codeLocked, valuesCount, values, translations, nameEn, nameAr, caps,
+                    organisationId);
         }
     }
 

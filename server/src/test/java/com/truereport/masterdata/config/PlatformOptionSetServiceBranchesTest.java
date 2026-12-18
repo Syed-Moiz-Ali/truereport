@@ -21,6 +21,7 @@ import org.mockito.Mockito;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -55,7 +56,7 @@ class PlatformOptionSetServiceBranchesTest {
     private static OptionSetDto setDto(boolean codeLocked, String status) {
         return new OptionSetDto("set-1", "SEVERITY", "Severity", status, 1, "CHECKLIST", "severity",
                 codeLocked, 2, List.of(), Map.of(), "Severity", null,
-                PlatformMasterDtos.OptionSetCapabilities.readOnly("CHECKLIST", codeLocked));
+                PlatformMasterDtos.OptionSetCapabilities.readOnly("CHECKLIST", codeLocked), null);
     }
 
     private static OptionValueDto valueDto(String id, String code, String status, String labelKey) {
@@ -72,7 +73,7 @@ class PlatformOptionSetServiceBranchesTest {
         localizer = Mockito.mock(ContentLocalizer.class);
         languageContext = Mockito.mock(RequestLanguageContext.class);
         authoring = Mockito.mock(ContentAuthoring.class);
-        actor = Mockito.mock(CurrentUser.class);
+        actor = new CurrentUser(UUID.randomUUID(), "owner@test", "PLATFORM_OWNER", null, null);
         http = Mockito.mock(HttpServletRequest.class);
         Mockito.when(languageContext.activeLanguage()).thenReturn("en");
         Mockito.when(translations.source(any(), anyString(), any())).thenAnswer(invocation -> {
@@ -408,14 +409,14 @@ class PlatformOptionSetServiceBranchesTest {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "ACTIVE")));
         Mockito.when(repository.values("set-1")).thenReturn(List.of(valueDto("v1", "MINOR", "ACTIVE", null)));
 
-        assertEquals(1, service.reorderValues("set-1", List.of()).size());
-        assertEquals(1, service.reorderValues("set-1", null).size());
+        assertEquals(1, service.reorderValues(actor, "set-1", List.of()).size());
+        assertEquals(1, service.reorderValues(actor, "set-1", null).size());
         Mockito.verify(repository, Mockito.never()).reorderValues(anyString(), any());
 
-        service.reorderValues("set-1", List.of("v2", "v1"));
+        service.reorderValues(actor, "set-1", List.of("v2", "v1"));
         Mockito.verify(repository).reorderValues("set-1", List.of("v2", "v1"));
 
         Mockito.when(repository.findById("ghost")).thenReturn(Optional.empty());
-        assertThrows(ApiException.class, () -> service.reorderValues("ghost", List.of("v1")));
+        assertThrows(ApiException.class, () -> service.reorderValues(actor, "ghost", List.of("v1")));
     }
 }

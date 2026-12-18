@@ -1000,6 +1000,7 @@ class OptionSet {
     this.codeLocked = false,
     this.valuesCount = 0,
     this.capabilities = OptionSetCapabilities.none,
+    this.organisationId = '',
     String? nameEn,
   }) : _legacyName = nameEn ?? '';
 
@@ -1028,6 +1029,12 @@ class OptionSet {
 
   /// O1-01 write capabilities for this set and the signed-in caller.
   final OptionSetCapabilities capabilities;
+
+  /// O5-01 owning organisation id; empty = platform-global set.
+  final String organisationId;
+
+  /// True when a tenant organisation owns this set instead of the platform.
+  bool get isTenantOwned => organisationId.trim().isNotEmpty;
 
   final String _legacyName;
 
@@ -1073,6 +1080,7 @@ class OptionSet {
             json['capabilities'] as Map<String, dynamic>,
           )
         : OptionSetCapabilities.none,
+    organisationId: _str(json['organisationId']),
   );
 }
 

@@ -30,7 +30,7 @@ class OptionSetRetireAliasTest {
     private static OptionSetDto set(String id) {
         return new OptionSetDto(id, "SET", "Set", "ACTIVE", 0,
                 "CHECKLIST", null, false, 1, List.of(), Map.of(), "Set", "Set",
-                PlatformMasterDtos.OptionSetCapabilities.readOnly("CHECKLIST", false));
+                PlatformMasterDtos.OptionSetCapabilities.readOnly("CHECKLIST", false), null);
     }
 
     private static OptionValueDto value(String id, String code) {

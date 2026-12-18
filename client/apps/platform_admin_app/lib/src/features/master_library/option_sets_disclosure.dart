@@ -136,6 +136,14 @@ class OptionSetDetailsBody extends ConsumerWidget {
               child: Text(set.domainKey, style: type.meta),
             ),
           ),
+        if (set.isTenantOwned)
+          row(
+            strings(PlatformAdminKeys.activityEntityWorkshop),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(set.organisationId, style: type.meta),
+            ),
+          ),
         row(
           strings(PlatformAdminKeys.pageTranslationReviewTitle),
           Text('$translated/$targets', style: type.meta),

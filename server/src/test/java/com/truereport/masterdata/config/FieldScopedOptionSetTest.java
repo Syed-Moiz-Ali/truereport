@@ -49,7 +49,7 @@ class FieldScopedOptionSetTest {
     private static OptionSetDto set(String domainKey) {
         return new OptionSetDto("set-1", "FIELD_SET", "Field set", "ACTIVE", 0, "BUSINESS",
                 domainKey, false, 0, List.of(), Map.of(), "Field set", "Field set",
-                OptionSetCapabilities.readOnly("BUSINESS", false));
+                OptionSetCapabilities.readOnly("BUSINESS", false), null);
     }
 
     private static OptionSetRequest request(String domainKey) {
@@ -87,13 +87,13 @@ class FieldScopedOptionSetTest {
         Mockito.when(repository.findByCode("FIELD_SET")).thenReturn(Optional.empty());
         Mockito.when(repository.issueFieldExists("f1")).thenReturn(true);
         Mockito.when(repository.insert(eq("FIELD_SET"), eq("Field set"), any(), eq(0),
-                eq("ACTIVE"), eq("BUSINESS"), eq("FIELD:f1"))).thenReturn(set("FIELD:f1"));
+                eq("ACTIVE"), eq("BUSINESS"), eq("FIELD:f1"), isNull())).thenReturn(set("FIELD:f1"));
 
         OptionSetDto result = service.create(OWNER, request(" field:f1 "), http);
 
         assertEquals("FIELD:f1", result.domainKey());
         Mockito.verify(repository).insert(eq("FIELD_SET"), eq("Field set"), any(), eq(0),
-                eq("ACTIVE"), eq("BUSINESS"), eq("FIELD:f1"));
+                eq("ACTIVE"), eq("BUSINESS"), eq("FIELD:f1"), isNull());
     }
 
     @Test
@@ -108,7 +108,7 @@ class FieldScopedOptionSetTest {
         assertEquals(422, error.status().value());
         assertEquals("ghost", error.properties().get("fieldId"));
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
-                Mockito.anyInt(), anyString(), anyString(), any());
+                Mockito.anyInt(), anyString(), anyString(), any(), any());
     }
 
     @Test
@@ -121,7 +121,7 @@ class FieldScopedOptionSetTest {
             assertEquals(422, error.status().value(), domainKey);
         }
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
-                Mockito.anyInt(), anyString(), anyString(), any());
+                Mockito.anyInt(), anyString(), anyString(), any(), any());
     }
 
     // -------------------------------------------------------------------- list

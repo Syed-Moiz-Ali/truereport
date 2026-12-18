@@ -20,6 +20,12 @@ enum OptionSetKindFilter { all, checklist, statuses, enums }
 /// Status filter of the Inspection Options listing.
 enum OptionSetStatusFilter { all, active, draft, retired }
 
+/// O5-01 ownership filter: platform-global sets vs tenant-owned ones.
+///
+/// Only offered when the loaded listing actually mixes scopes (the page
+/// decides) - a filter that can never split a list is noise.
+enum OptionSetScopeFilter { all, global, tenant }
+
 /// Sort orders the listing can honour from today's DTO.
 ///
 /// Usage and updated-date sorts need server fields the DTO does not carry
@@ -44,6 +50,13 @@ bool _matchesStatus(
   OptionSetStatusFilter.retired => set.status.trim().toUpperCase() == 'RETIRED',
 };
 
+bool _matchesScope(OptionSet set, OptionSetScopeFilter filter) =>
+    switch (filter) {
+      OptionSetScopeFilter.all => true,
+      OptionSetScopeFilter.global => !set.isTenantOwned,
+      OptionSetScopeFilter.tenant => set.isTenantOwned,
+    };
+
 /// Search across set identity and embedded values.
 bool _matchesQuery(OptionSet set, String needle) {
   if (needle.isEmpty) return true;
@@ -60,6 +73,7 @@ List<OptionSet> selectOptionSets(
   String query = '',
   OptionSetKindFilter kind = OptionSetKindFilter.all,
   OptionSetStatusFilter status = OptionSetStatusFilter.all,
+  OptionSetScopeFilter scope = OptionSetScopeFilter.all,
   OptionSetSort sort = OptionSetSort.nameAsc,
 }) {
   final needle = query.trim().toLowerCase();
@@ -67,6 +81,7 @@ List<OptionSet> selectOptionSets(
     for (final set in sets)
       if (_matchesKind(set, kind) &&
           _matchesStatus(set, status) &&
+          _matchesScope(set, scope) &&
           _matchesQuery(set, needle))
         set,
   ];
@@ -88,6 +103,23 @@ String optionSetKindLabel(
   OptionSetKind.status => strings(PlatformAdminKeys.tabOptionSetsStatuses),
   OptionSetKind.enumeration => strings(PlatformAdminKeys.tabOptionSetsEnums),
 };
+
+/// Frozen-key label of a scope filter value.
+///
+/// The honest short labels do not exist in the frozen ARB universe yet, so
+/// this reuses the closest existing ones; needed at the next re-freeze:
+/// `optionSets.scope.all` ("All scopes"), `optionSets.scope.global`
+/// ("Global"), `optionSets.scope.organisation` ("Organisation").
+String optionSetScopeLabel(UiStrings strings, OptionSetScopeFilter value) =>
+    switch (value) {
+      OptionSetScopeFilter.all => strings(CommonKeys.filterAll),
+      OptionSetScopeFilter.global => strings(
+        PlatformAdminKeys.pageLanguagesAppCommon,
+      ),
+      OptionSetScopeFilter.tenant => strings(
+        PlatformAdminKeys.activityEntityWorkshop,
+      ),
+    };
 
 /// Localized display name with the served English source as fallback.
 String optionSetTitle(OptionSet set, String languageCode) {

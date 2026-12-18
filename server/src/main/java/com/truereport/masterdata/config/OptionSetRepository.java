@@ -4,6 +4,7 @@ import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionSetDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionValueDto;
 import com.truereport.shared.i18n.OptionLabelKeys;
+import com.truereport.shared.uuid.UuidBinaryConverter;
 import com.truereport.shared.uuid.UuidV7;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 @Repository
 public class OptionSetRepository {
@@ -28,45 +30,49 @@ public class OptionSetRepository {
 
     public List<OptionSetDto> findAll() {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked
+                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked,
+                       organisation_id
                 FROM platform_option_sets ORDER BY sort_order, code
                 """, (rs, i) -> optionSet(rs.getString("id"), rs.getString("code"),
                 rs.getString("name"), rs.getString("status"), rs.getInt("sort_order"),
                 rs.getString("set_kind"), rs.getString("domain_key"),
-                rs.getBoolean("code_locked")));
+                rs.getBoolean("code_locked"), rs.getBytes("organisation_id")));
     }
 
     public Optional<OptionSetDto> findById(String id) {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked
+                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked,
+                       organisation_id
                 FROM platform_option_sets WHERE id = ?
                 """, (rs, i) -> optionSet(rs.getString("id"), rs.getString("code"),
                 rs.getString("name"), rs.getString("status"), rs.getInt("sort_order"),
                 rs.getString("set_kind"), rs.getString("domain_key"),
-                rs.getBoolean("code_locked")), id)
+                rs.getBoolean("code_locked"), rs.getBytes("organisation_id")), id)
                 .stream().findFirst();
     }
 
     public Optional<OptionSetDto> findByCode(String code) {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked
+                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked,
+                       organisation_id
                 FROM platform_option_sets WHERE code = ?
                 """, (rs, i) -> optionSet(rs.getString("id"), rs.getString("code"),
                 rs.getString("name"), rs.getString("status"), rs.getInt("sort_order"),
                 rs.getString("set_kind"), rs.getString("domain_key"),
-                rs.getBoolean("code_locked")), code)
+                rs.getBoolean("code_locked"), rs.getBytes("organisation_id")), code)
                 .stream().findFirst();
     }
 
     /** O3-02: field-scoped sets for one field ({@code domain_key = FIELD:{fieldId}}). */
     public List<OptionSetDto> findByDomainKey(String domainKey) {
         return jdbc.query("""
-                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked
+                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked,
+                       organisation_id
                 FROM platform_option_sets WHERE domain_key = ? ORDER BY sort_order, code
                 """, (rs, i) -> optionSet(rs.getString("id"), rs.getString("code"),
                 rs.getString("name"), rs.getString("status"), rs.getInt("sort_order"),
                 rs.getString("set_kind"), rs.getString("domain_key"),
-                rs.getBoolean("code_locked")), domainKey);
+                rs.getBoolean("code_locked"), rs.getBytes("organisation_id")), domainKey);
     }
 
     /**
@@ -100,14 +106,16 @@ public class OptionSetRepository {
 
     public OptionSetDto insert(String code, String name,
                                Map<String, Map<String, String>> fieldTranslations, int sortOrder,
-                               String status, String setKind, String domainKey) {
+                               String status, String setKind, String domainKey,
+                               UUID organisationId) {
         String id = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_option_sets
-                    (id, code, name, status, sort_order, set_kind, domain_key,
+                    (id, code, name, status, sort_order, set_kind, domain_key, organisation_id,
                      created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, id, code, name, status, sortOrder, setKind, domainKey);
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, id, code, name, status, sortOrder, setKind, domainKey,
+                UuidBinaryConverter.toBytes(organisationId));
         translations.saveOverlays("OPTION_SET", id, fieldTranslations, "APPROVED");
         return findById(id).orElseThrow();
     }
@@ -276,17 +284,19 @@ public class OptionSetRepository {
 
     private OptionSetDto optionSet(String id, String code, String name, String status,
                                    int sortOrder, String setKind, String domainKey,
-                                   boolean codeLocked) {
+                                   boolean codeLocked, byte[] organisationId) {
         Map<String, Map<String, String>> fieldTranslations =
                 translations.view("OPTION_SET", id, Map.of("name", name == null ? "" : name));
         String nameAr = translations.resolve("OPTION_SET", id, "name", "ar",
                 name == null ? "" : name);
         List<OptionValueDto> values = values(id);
         String kind = setKind == null ? "CHECKLIST" : setKind;
+        UUID owner = UuidBinaryConverter.fromBytes(organisationId);
         return new OptionSetDto(id, code, name, status, sortOrder,
                 kind, domainKey, codeLocked,
                 values.size(), values, fieldTranslations, name, nameAr,
-                PlatformMasterDtos.OptionSetCapabilities.readOnly(kind, codeLocked));
+                PlatformMasterDtos.OptionSetCapabilities.readOnly(kind, codeLocked),
+                owner == null ? null : owner.toString());
     }
 
     private OptionValueDto optionValue(String id, String code, String label, String status,

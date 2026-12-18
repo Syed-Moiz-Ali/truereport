@@ -339,7 +339,7 @@ class OptionSnapshotRegressionTest {
 
     private OptionFixture seedOptionSet(String labelEn, String labelAr) {
         OptionSetDto set = optionSets.insert("O401SET" + RUN, "O401 set " + RUN,
-                null, 0, "ACTIVE", "BUSINESS", null);
+                null, 0, "ACTIVE", "BUSINESS", null, null);
         OptionValueDto keep = optionSets.insertValue(set.id(), "KEEP", labelEn,
                 "option.o401.keep", null, 1, null, "ACTIVE");
         OptionValueDto alt = optionSets.insertValue(set.id(), "ALT", "Alternate",

@@ -4,40 +4,49 @@ import 'package:l10n/l10n.dart';
 import '../../ui/pt_primitives.dart';
 import 'option_sets_logic.dart';
 
-/// Search, kind/status filters and sort of the Inspection Options listing.
+/// Search, kind/status/scope filters and sort of the Inspection Options
+/// listing.
 ///
-/// Scope filtering waits for tenant-owned sets (O5) - there is no scope
-/// field in today's DTO, so none is invented here.
+/// The O5-01 scope filter only renders when the loaded sets mix ownership
+/// (`showScope`): with one scope it could never split the list, and its short
+/// labels still come from frozen keys (see [optionSetScopeLabel]).
 class OptionSetsFilterBar extends StatelessWidget {
   const OptionSetsFilterBar({
     super.key,
     required this.query,
     required this.kind,
     required this.status,
+    required this.scope,
     required this.sort,
     required this.searchController,
     required this.onQueryChanged,
     required this.onKindChanged,
     required this.onStatusChanged,
+    required this.onScopeChanged,
     required this.onSortToggled,
     required this.onClear,
+    this.showScope = false,
   });
 
   final String query;
   final OptionSetKindFilter kind;
   final OptionSetStatusFilter status;
+  final OptionSetScopeFilter scope;
   final OptionSetSort sort;
   final TextEditingController searchController;
   final ValueChanged<String> onQueryChanged;
   final ValueChanged<OptionSetKindFilter> onKindChanged;
   final ValueChanged<OptionSetStatusFilter> onStatusChanged;
+  final ValueChanged<OptionSetScopeFilter> onScopeChanged;
   final VoidCallback onSortToggled;
   final VoidCallback onClear;
+  final bool showScope;
 
   bool get _hasFilters =>
       query.trim().isNotEmpty ||
       kind != OptionSetKindFilter.all ||
-      status != OptionSetStatusFilter.all;
+      status != OptionSetStatusFilter.all ||
+      scope != OptionSetScopeFilter.all;
 
   String _kindLabel(UiStrings strings, OptionSetKindFilter value) =>
       switch (value) {
@@ -131,6 +140,18 @@ class OptionSetsFilterBar extends StatelessWidget {
                 onChanged: onStatusChanged,
               ),
             ),
+            if (showScope)
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: PtSegmented<OptionSetScopeFilter>(
+                  key: const Key('option-sets-scope-filter'),
+                  values: OptionSetScopeFilter.values,
+                  selected: scope,
+                  scrollable: true,
+                  labelOf: (value) => optionSetScopeLabel(strings, value),
+                  onChanged: onScopeChanged,
+                ),
+              ),
           ],
         ),
       ],

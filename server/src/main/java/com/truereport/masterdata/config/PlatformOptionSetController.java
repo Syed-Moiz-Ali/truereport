@@ -49,8 +49,8 @@ public class PlatformOptionSetController {
     }
 
     @GetMapping("/{id}/values")
-    public List<OptionValueDto> values(@PathVariable String id) {
-        return service.values(id);
+    public List<OptionValueDto> values(JwtAuthenticationToken authentication, @PathVariable String id) {
+        return service.values(currentUserService.require(authentication), id);
     }
 
     @PostMapping
@@ -103,6 +103,7 @@ public class PlatformOptionSetController {
     public List<OptionValueDto> reorderValues(JwtAuthenticationToken authentication,
                                               @PathVariable String id,
                                               @RequestBody ReorderCodesRequest request) {
-        return service.reorderValues(id, request == null ? List.of() : request.orderedCodes());
+        return service.reorderValues(currentUserService.require(authentication), id,
+                request == null ? List.of() : request.orderedCodes());
     }
 }

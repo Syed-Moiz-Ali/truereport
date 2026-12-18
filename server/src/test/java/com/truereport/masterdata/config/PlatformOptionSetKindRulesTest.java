@@ -67,7 +67,7 @@ class PlatformOptionSetKindRulesTest {
     private static OptionSetDto set(String kind, boolean codeLocked, String status) {
         return new OptionSetDto("set-1", "SET", "Set", status, 1, kind, "domain", codeLocked,
                 1, List.of(), Map.of(), "Set", "Set",
-                OptionSetCapabilities.readOnly(kind, codeLocked));
+                OptionSetCapabilities.readOnly(kind, codeLocked), null);
     }
 
     private static OptionSetRequest setRequest(String code, String name, String status,
@@ -105,7 +105,7 @@ class PlatformOptionSetKindRulesTest {
         Mockito.when(repository.findByCode("PAINT")).thenReturn(Optional.empty());
         OptionSetDto created = set("BUSINESS", false);
         Mockito.when(repository.insert(eq("PAINT"), eq("Paint"), any(), eq(0), eq("ACTIVE"),
-                eq("BUSINESS"), isNull())).thenReturn(created);
+                eq("BUSINESS"), isNull(), isNull())).thenReturn(created);
 
         OptionSetDto result = service.create(OWNER,
                 setRequest("paint", " Paint ", null, "business"), http);
@@ -122,12 +122,12 @@ class PlatformOptionSetKindRulesTest {
     void createWithoutKindDefaultsToChecklist() {
         Mockito.when(repository.findByCode("PAINT")).thenReturn(Optional.empty());
         Mockito.when(repository.insert(anyString(), anyString(), any(), anyInt(), anyString(),
-                eq("CHECKLIST"), isNull())).thenReturn(set("CHECKLIST", false));
+                eq("CHECKLIST"), isNull(), isNull())).thenReturn(set("CHECKLIST", false));
 
         service.create(OWNER, setRequest("PAINT", "Paint", "DRAFT", null), http);
 
         Mockito.verify(repository).insert(eq("PAINT"), eq("Paint"), any(), eq(0), eq("DRAFT"),
-                eq("CHECKLIST"), isNull());
+                eq("CHECKLIST"), isNull(), isNull());
     }
 
     @Test
@@ -142,7 +142,7 @@ class PlatformOptionSetKindRulesTest {
             assertEquals("BACKEND_LOCKED", error.properties().get("reason"));
         }
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
-                anyInt(), anyString(), anyString(), any());
+                anyInt(), anyString(), anyString(), any(), any());
     }
 
     @Test
@@ -158,7 +158,7 @@ class PlatformOptionSetKindRulesTest {
                 () -> service.create(SUPPORT, setRequest("PAINT", "X", null, "CHECKLIST"), http));
         assertEquals(403, error.status().value());
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
-                anyInt(), anyString(), anyString(), any());
+                anyInt(), anyString(), anyString(), any(), any());
     }
 
     @Test
@@ -250,7 +250,7 @@ class PlatformOptionSetKindRulesTest {
         assertEquals("OPTION_SET_BACKEND_DEFINED", assertThrows(ApiException.class,
                 () -> service.retireValue(OWNER, "set-1", "v1", null, http)).code());
         assertEquals("OPTION_SET_BACKEND_DEFINED", assertThrows(ApiException.class,
-                () -> service.reorderValues("set-1", List.of("v1"))).code());
+                () -> service.reorderValues(OWNER, "set-1", List.of("v1"))).code());
     }
 
     @Test
@@ -263,7 +263,7 @@ class PlatformOptionSetKindRulesTest {
                 () -> service.retireValue(OWNER, "set-1", "v1", null, http)).code());
 
         Mockito.when(repository.values("set-1")).thenReturn(List.of());
-        service.reorderValues("set-1", List.of("v1"));
+        service.reorderValues(OWNER, "set-1", List.of("v1"));
         Mockito.verify(repository).reorderValues("set-1", List.of("v1"));
     }
 

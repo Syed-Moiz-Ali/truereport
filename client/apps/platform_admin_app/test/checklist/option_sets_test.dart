@@ -72,6 +72,8 @@ final Map<String, String> optionSetsTestMessages = <String, String>{
   'button.delete': 'Delete',
   'auditSort': 'Sort',
   'label.details': 'Details',
+  'activity.entity.workshop': 'Workshop',
+  'page.languages.app.common': 'Shared',
 };
 
 Map<String, dynamic> capabilities({
@@ -135,6 +137,7 @@ OptionSet optionSetFixture({
   String kind = 'CHECKLIST',
   String status = 'ACTIVE',
   bool codeLocked = false,
+  String organisationId = '',
   Map<String, dynamic>? capabilities,
   Map<String, Map<String, String>> translations = const {},
   List<Map<String, dynamic>> values = const [],
@@ -146,6 +149,7 @@ OptionSet optionSetFixture({
   'sortOrder': 1,
   'setKind': kind,
   'codeLocked': codeLocked,
+  'organisationId': organisationId,
   'valuesCount': values.length,
   'translations': translations,
   'capabilities': capabilities ?? ownerCapabilities,
@@ -341,6 +345,7 @@ Future<GoRouter> pumpOptionSetsRouter(
             initialQuery: state.uri.queryParameters['q'] ?? '',
             initialKind: state.uri.queryParameters['kind'],
             initialStatus: state.uri.queryParameters['status'],
+            initialScope: state.uri.queryParameters['scope'],
             initialSort: state.uri.queryParameters['sort'],
           ),
         ),
@@ -464,6 +469,62 @@ void main() {
       router.routeInformationProvider.value.uri.queryParameters['sort'],
       'desc',
     );
+    expect(
+      find.byKey(const Key('option-sets-scope-filter')),
+      findsNothing,
+      reason: 'one scope cannot be filtered',
+    );
+  });
+
+  testWidgets('scope filter appears for mixed ownership and filters the list', (
+    tester,
+  ) async {
+    final api = RecordingOptionSetsApi(
+      sets: [
+        optionSetFixture(id: 'set-g', code: 'GLOBAL_SET', name: 'Global set'),
+        optionSetFixture(
+          id: 'set-t',
+          code: 'TENANT_SET',
+          name: 'Tenant set',
+          organisationId: '0198f0a0-0000-7000-8000-00000000000a',
+        ),
+      ],
+    );
+    final router = await pumpOptionSetsRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+    );
+
+    expect(find.byKey(const Key('option-sets-scope-filter')), findsOneWidget);
+    expect(_rowCodes(tester), ['GLOBAL_SET', 'TENANT_SET']);
+    expect(
+      find.byKey(const Key('option-set-tenant-TENANT_SET')),
+      findsOneWidget,
+      reason: 'tenant-owned sets carry the ownership pill',
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('option-sets-scope-filter')),
+        matching: find.text('Workshop'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_rowCodes(tester), ['TENANT_SET']);
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['scope'],
+      'tenant',
+    );
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('option-sets-scope-filter')),
+        matching: find.text('Shared'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(_rowCodes(tester), ['GLOBAL_SET']);
   });
 
   testWidgets('legacy ?tab= deep link maps onto the kind filter', (

@@ -36,6 +36,7 @@ class OptionSetsPage extends ConsumerStatefulWidget {
     this.initialQuery = '',
     this.initialKind,
     this.initialStatus,
+    this.initialScope,
     this.initialSort,
   });
 
@@ -45,6 +46,7 @@ class OptionSetsPage extends ConsumerStatefulWidget {
   final String initialQuery;
   final String? initialKind;
   final String? initialStatus;
+  final String? initialScope;
   final String? initialSort;
 
   @override
@@ -55,6 +57,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
   late final TextEditingController _search;
   late OptionSetKindFilter _kind;
   late OptionSetStatusFilter _status;
+  late OptionSetScopeFilter _scope;
   late OptionSetSort _sort;
   String? _selectedSetId;
   String _query = '';
@@ -68,6 +71,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
     _search = TextEditingController(text: _query);
     _kind = _parseKind(widget.initialKind) ?? _kindFromTab(widget.initialTab);
     _status = _parseStatus(widget.initialStatus);
+    _scope = _parseScope(widget.initialScope);
     _sort = widget.initialSort == 'desc'
         ? OptionSetSort.nameDesc
         : OptionSetSort.nameAsc;
@@ -118,12 +122,19 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
     _ => OptionSetStatusFilter.all,
   };
 
+  OptionSetScopeFilter _parseScope(String? raw) => switch (raw?.trim()) {
+    'global' => OptionSetScopeFilter.global,
+    'tenant' => OptionSetScopeFilter.tenant,
+    _ => OptionSetScopeFilter.all,
+  };
+
   String _routeFor({String? setId, String? query}) {
     final params = <String, String>{
       if (setId != null && setId.isNotEmpty) 'set': setId,
       if ((query ?? _query).isNotEmpty) 'q': query ?? _query,
       if (_kind != OptionSetKindFilter.all) 'kind': _kind.name,
       if (_status != OptionSetStatusFilter.all) 'status': _status.name,
+      if (_scope != OptionSetScopeFilter.all) 'scope': _scope.name,
       if (_sort == OptionSetSort.nameDesc) 'sort': 'desc',
     };
     return Uri(
@@ -156,12 +167,19 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
       _search.clear();
       _kind = OptionSetKindFilter.all;
       _status = OptionSetStatusFilter.all;
+      _scope = OptionSetScopeFilter.all;
     });
     _replaceUrl(query: '');
   }
 
   bool get _canCreate =>
       platformWriteVisible(ref.watch(platformSubRoleProvider));
+
+  /// The scope filter is offered only when the listing actually mixes
+  /// platform-global and tenant-owned sets.
+  static bool _showScopeFilter(List<OptionSet> sets) =>
+      sets.any((set) => set.isTenantOwned) &&
+      sets.any((set) => !set.isTenantOwned);
 
   Future<void> _openCreate() async {
     final sets = ref.read(optionSetsProvider).asData?.value ?? const [];
@@ -233,6 +251,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
       query: _query,
       kind: _kind,
       status: _status,
+      scope: _scope,
       sort: _sort,
     ).any((set) => set.id == setId);
     setState(() {
@@ -240,6 +259,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
       if (!visible) {
         _kind = OptionSetKindFilter.all;
         _status = OptionSetStatusFilter.all;
+        _scope = OptionSetScopeFilter.all;
       }
     });
     _replaceUrl(setId: setId);
@@ -497,7 +517,11 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
                   query: _query,
                   kind: _kind,
                   status: _status,
+                  scope: _scope,
                   sort: _sort,
+                  showScope: _showScopeFilter(
+                    setsAsync.asData?.value ?? const [],
+                  ),
                   searchController: _search,
                   onQueryChanged: (value) {
                     setState(() => _query = value);
@@ -509,6 +533,10 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
                   },
                   onStatusChanged: (value) {
                     setState(() => _status = value);
+                    _replaceUrl();
+                  },
+                  onScopeChanged: (value) {
+                    setState(() => _scope = value);
                     _replaceUrl();
                   },
                   onSortToggled: () {
@@ -571,6 +599,7 @@ class _OptionSetsPageState extends ConsumerState<OptionSetsPage> {
       query: _query,
       kind: _kind,
       status: _status,
+      scope: _scope,
       sort: _sort,
     );
     if (filtered.isEmpty) {

@@ -188,6 +188,15 @@ class OptionSetRow extends ConsumerWidget {
                       label: '${set.effectiveValuesCount}',
                       showDot: false,
                     ),
+                    if (set.isTenantOwned)
+                      PtPill(
+                        key: Key('option-set-tenant-${set.code}'),
+                        label: strings(
+                          PlatformAdminKeys.activityEntityWorkshop,
+                        ),
+                        tone: PtTone.info,
+                        showDot: false,
+                      ),
                     if (system)
                       PtPill(
                         label: strings(

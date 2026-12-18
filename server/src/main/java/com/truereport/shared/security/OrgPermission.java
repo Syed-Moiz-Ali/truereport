@@ -41,7 +41,13 @@ public enum OrgPermission {
      * (create/list/deactivate/test ping, delivery log).
      * M5-enterprise §J grants it to ORG_OWNER and ORG_ADMIN only.
      */
-    WEBHOOKS_MANAGE;
+    WEBHOOKS_MANAGE,
+    /**
+     * O5-01: manage the organisation's own option sets (create, edit,
+     * retire, values). Platform-global sets stay platform-only, so this
+     * never widens to them. ORG_OWNER and ORG_ADMIN only (§18 ownership).
+     */
+    ORG_OPTION_SETS;
 
     private static final Set<OrgPermission> OWNER_ADMIN_PERMISSIONS = Set.of(values());
 
