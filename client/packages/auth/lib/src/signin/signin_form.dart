@@ -36,6 +36,9 @@ class SigninForm extends StatelessWidget {
     required this.autofocusEmail,
     this.forgotLabel,
     this.onForgot,
+    this.signUpPrompt,
+    this.signUpLabel,
+    this.onSignUp,
   });
 
   final GlobalKey<FormState> formKey;
@@ -56,6 +59,12 @@ class SigninForm extends StatelessWidget {
   final bool autofocusEmail;
   final String? forgotLabel;
   final VoidCallback? onForgot;
+
+  /// Optional sign-up entry (workshop app, M7-03). The prompt is the lead-in
+  /// ("Don't have an account?") and [signUpLabel] is the action.
+  final String? signUpPrompt;
+  final String? signUpLabel;
+  final VoidCallback? onSignUp;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +184,30 @@ class SigninForm extends StatelessWidget {
                 copy.help,
                 style: ws.meta.copyWith(color: ws.muted),
               ),
+              if (onSignUp != null) ...[
+                SizedBox(height: spacing.sm),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (signUpPrompt != null)
+                      Text(
+                        signUpPrompt!,
+                        style: ws.meta.copyWith(color: ws.muted),
+                      ),
+                    TextButton(
+                      key: const Key('sign-in-signup'),
+                      onPressed: submitting ? null : onSignUp,
+                      child: Text(
+                        signUpLabel ?? '',
+                        style: ws.meta.copyWith(
+                          color: ws.accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ],

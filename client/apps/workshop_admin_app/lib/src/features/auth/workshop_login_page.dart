@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 
 /// Workshop Admin sign-in — the shared "bay" (`packages/auth`).
@@ -182,6 +183,12 @@ class _WorkshopLoginPageState extends ConsumerState<WorkshopLoginPage> {
       validateCode: (_) => null,
       forgotLabel: t(WorkshopAdminKeys.forgotPassword),
       onForgot: _showForgotPassword,
+      signUpPrompt: t(WorkshopAdminKeys.dontHaveAccount),
+      signUpLabel: t(WorkshopAdminKeys.signUp),
+      onSignUp: () {
+        // Direct-pump tests have no GoRouter; the real app always does.
+        GoRouter.maybeOf(context)?.go('/signup');
+      },
     );
   }
 }

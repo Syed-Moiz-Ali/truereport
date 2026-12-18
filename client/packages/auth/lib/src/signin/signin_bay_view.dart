@@ -38,6 +38,9 @@ class SignInBayView extends StatelessWidget {
     this.languageControl,
     this.forgotLabel,
     this.onForgot,
+    this.signUpPrompt,
+    this.signUpLabel,
+    this.onSignUp,
     super.key,
   });
 
@@ -60,6 +63,9 @@ class SignInBayView extends StatelessWidget {
   final Widget Function(bool onAccent)? languageControl;
   final String? forgotLabel;
   final VoidCallback? onForgot;
+  final String? signUpPrompt;
+  final String? signUpLabel;
+  final VoidCallback? onSignUp;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +94,9 @@ class SignInBayView extends StatelessWidget {
         autofocusEmail: autofocusEmail ?? split,
         forgotLabel: forgotLabel,
         onForgot: onForgot,
+        signUpPrompt: signUpPrompt,
+        signUpLabel: signUpLabel,
+        onSignUp: onSignUp,
       ),
     );
 

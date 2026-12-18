@@ -14,6 +14,7 @@ import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart
 import 'package:workshop_admin_app/src/features/jobs/review/job_review_page.dart';
 import 'package:workshop_admin_app/src/features/jobs/setup/job_setup_page.dart';
 import 'package:workshop_admin_app/src/features/notifications/notifications_page.dart';
+import 'package:workshop_admin_app/src/features/onboarding/signup_wizard_page.dart';
 import 'package:workshop_admin_app/src/features/overview/overview_page.dart';
 import 'package:workshop_admin_app/src/features/reports/job_report_page.dart';
 import 'package:workshop_admin_app/src/features/settings/billing/billing_page.dart';
@@ -30,6 +31,14 @@ import 'package:workshop_admin_app/src/tenant_scope.dart';
 /// ORG-scope landing: a branch must be chosen before branch screens
 /// (branch endpoints reject ORG tokens, M1 spec §G.2).
 const String selectBranchLocation = '/workshop/select-branch';
+
+/// M7-03 public signup routes: reachable signed out, left once signed in.
+const String signupLocation = '/signup';
+const String signupVerifyLocation = '/signup/verify';
+
+/// True for the signup wizard routes (M7-03).
+bool isSignupLocation(String location) =>
+    location == signupLocation || location == signupVerifyLocation;
 
 /// Router-closure memory for the jobs query restore.
 ///
@@ -75,7 +84,10 @@ String? workshopRedirect({
     return null;
   }
   if (session == null) {
-    return location == '/signin' ? null : '/signin';
+    if (location == '/signin' || isSignupLocation(location)) {
+      return null;
+    }
+    return '/signin';
   }
   if (!isWorkshopAppRole(session.role)) {
     return location == '/unauthorized' ? null : '/unauthorized';
@@ -88,6 +100,7 @@ String? workshopRedirect({
   // Signed-in landing resolves to the routed Overview tab; unknown paths
   // fall through to the 404 (QB-6) instead of being swallowed.
   if (location == '/signin' ||
+      isSignupLocation(location) ||
       location == '/' ||
       location == '/workshop' ||
       location == selectBranchLocation) {
@@ -161,6 +174,21 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WorkshopLoginPage(),
       ),
       GoRoute(
+        path: signupLocation,
+        builder: (context, state) => const SignupWizardPage(),
+        routes: [
+          // The emailed link is {PUBLIC_BASE_URL}/signup/verify?token=... -
+          // the web app resolves it directly; mobile has no deep-link handler
+          // (F-41), so the wizard also accepts a pasted token.
+          GoRoute(
+            path: 'verify',
+            builder: (context, state) => SignupWizardPage(
+              initialToken: state.uri.queryParameters['token'],
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
         path: '/workshop',
         redirect: (context, state) => WorkshopSection.overview.location,
       ),
@@ -172,6 +200,7 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
             path: '/workshop/overview',
             builder: (context, state) => OverviewPage(
               onOpenJobs: () => context.go(WorkshopSection.jobs.location),
+              onOpenNewJob: () => context.go('/workshop/jobs/new'),
               onOpenJobsStatus: (status) => context.go(
                 Uri(
                   path: WorkshopSection.jobs.location,

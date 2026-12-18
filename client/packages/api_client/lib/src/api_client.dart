@@ -146,6 +146,7 @@ class ApiClient {
   static bool isAnonymousPath(String path) {
     final normalized = path.split('?').first;
     return normalized.startsWith('/api/v1/i18n/') ||
+        normalized.startsWith('/api/v1/public/') ||
         normalized == '/api/v1/auth/login' ||
         normalized == '/api/v1/auth/refresh' ||
         normalized == '/api/v1/auth/2fa/verify' ||

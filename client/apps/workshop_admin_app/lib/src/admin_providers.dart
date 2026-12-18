@@ -1,4 +1,5 @@
 import 'package:workshop_admin_app/src/admin_api.dart';
+import 'package:workshop_admin_app/src/features/onboarding/onboarding_checklist_store.dart';
 import 'package:workshop_admin_app/src/features/settings/billing/billing_models.dart';
 import 'package:workshop_admin_app/src/features/settings/integrations/integration_models.dart';
 import 'package:workshop_admin_app/src/models.dart';
@@ -86,6 +87,11 @@ ProviderScope workshopAppScope({
         };
       }),
       referenceApiProvider.overrideWith((ref) => ref.watch(apiClientProvider)),
+      // M7-03: the first-run checklist dismissal survives restarts in the app
+      // (tests keep the in-memory default).
+      onboardingChecklistStoreProvider.overrideWithValue(
+        SharedPreferencesOnboardingChecklistStore(),
+      ),
       // M1-10/W-G8: persist the taxonomy cache like the technician app, so
       // statuses/enums survive a restart and stay readable offline. The
       // server is still the source of truth on every refresh.

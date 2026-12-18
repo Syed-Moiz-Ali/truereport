@@ -16,6 +16,12 @@ class ApiEndpoints {
   String get authPasswordRequest => '$_root/auth/password/request';
   String get authPasswordReset => '$_root/auth/password/reset';
 
+  // M7-03 self-signup (M7-01/M7-02 server endpoints, M7-go-to-market §F).
+  String get signupRequestVerification =>
+      '$_root/public/signup/request-verification';
+  String get signupVerify => '$_root/public/signup/verify';
+  String get signupComplete => '$_root/public/signup/complete';
+
   // M1-06 switch protocol (M1-03 server endpoints): re-bind the session's
   // active scope on the current refresh family.
   String get authSelectOrganisation => '$_root/auth/select-organisation';

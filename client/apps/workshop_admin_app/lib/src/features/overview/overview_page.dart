@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:workshop_admin_app/src/features/jobs/record/job_record_page.dart';
+import 'package:workshop_admin_app/src/features/onboarding/onboarding_checklist.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
 import 'package:workshop_admin_app/src/ui/ws_palette.dart';
 import 'package:workshop_admin_app/src/ui/ws_primitives.dart';
@@ -11,12 +12,13 @@ import 'package:workshop_admin_app/src/ui/ws_tokens.dart';
 import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
-/// Workshop Overview ("The Bench") — command centre composed from `Ws*`
+/// Workshop Overview ("The Bench") â€” command centre composed from `Ws*`
 /// primitives and real API data (`cleanJobCountsProvider`, `cleanJobsProvider`,
 /// `workshopDashboardProvider`).
 class OverviewPage extends ConsumerStatefulWidget {
   const OverviewPage({
     this.onOpenJobs,
+    this.onOpenNewJob,
     this.onOpenJobsStatus,
     this.onOpenStaff,
     this.onOpenTemplates,
@@ -24,6 +26,9 @@ class OverviewPage extends ConsumerStatefulWidget {
   });
 
   final VoidCallback? onOpenJobs;
+
+  /// First-run shortcut straight into job creation (falls back to the list).
+  final VoidCallback? onOpenNewJob;
   final ValueChanged<String>? onOpenJobsStatus;
   final VoidCallback? onOpenStaff;
   final VoidCallback? onOpenTemplates;
@@ -113,6 +118,15 @@ class _OverviewPageState extends ConsumerState<OverviewPage> {
                     onRefresh: refresh,
                   ),
                   const SizedBox(height: 20),
+                  if (counts != null)
+                    OnboardingChecklist(
+                      jobCount: counts.total,
+                      technicianCount: insights?.staff.technicians,
+                      onCreateJob:
+                          widget.onOpenNewJob ?? widget.onOpenJobs ?? () {},
+                      onOpenStaff: widget.onOpenStaff ?? () {},
+                      onOpenTemplates: widget.onOpenTemplates ?? () {},
+                    ),
                   if (isInitialLoading)
                     const _OverviewSkeleton()
                   else if (hasCountsError)

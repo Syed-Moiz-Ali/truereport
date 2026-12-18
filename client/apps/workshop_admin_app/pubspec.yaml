@@ -36,6 +36,7 @@ dependencies:
     path: ../../packages/l10n
   reference_data:
     path: ../../packages/reference_data
+  shared_preferences: 2.5.6
 
 dev_dependencies:
   flutter_lints: 6.0.0
@@ -44,7 +45,6 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   http: 1.6.0
-  shared_preferences: 2.5.6
 
 flutter:
   uses-material-design: true

@@ -143,6 +143,56 @@ class AuthController extends AsyncNotifier<Session?> {
     }
   }
 
+  /// M7-03: asks the server to mail a signup verification link.
+  ///
+  /// No session state changes here: the response is neutral (202) whether a
+  /// mail was sent, the account already exists or the address is blocked.
+  Future<void> requestSignupVerification(String email, {String? captchaToken}) {
+    return _repository.requestSignupVerification(
+      email,
+      captchaToken: captchaToken,
+    );
+  }
+
+  /// M7-03: exchanges the emailed token for the completion credential.
+  Future<SignupVerification> verifySignup(String token) {
+    return _repository.verifySignup(token);
+  }
+
+  /// M7-03: creates the organisation and signs the owner in (auto-login).
+  ///
+  /// On success the session state is set exactly like [signIn], so the router
+  /// moves the user into the app (branch selection first for ORG scope).
+  Future<AuthResult> completeSignup({
+    required String completionToken,
+    required String orgName,
+    required String branchName,
+    required String ownerName,
+    required String password,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      final result = await _repository.completeSignup(
+        completionToken: completionToken,
+        orgName: orgName,
+        branchName: branchName,
+        ownerName: ownerName,
+        password: password,
+      );
+      if (result is AuthSuccess) {
+        state = AsyncData(result.session);
+      } else {
+        state = const AsyncData(null);
+      }
+      return result;
+    } catch (error, stackTrace) {
+      // The wizard stays open on failure (it is a signed-out route), so the
+      // error state cannot strand a protected screen.
+      state = AsyncError(error, stackTrace);
+      rethrow;
+    }
+  }
+
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,

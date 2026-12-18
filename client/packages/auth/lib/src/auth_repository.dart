@@ -22,6 +22,20 @@ final class AuthChallenge extends AuthResult {
   final String challengeToken;
 }
 
+/// M7-03: the short-lived credential returned by the signup verify step.
+///
+/// The server rotates the emailed token into this one (M7-01), so the emailed
+/// link is single-use and [completionToken] is what the complete form sends.
+final class SignupVerification {
+  const SignupVerification({
+    required this.completionToken,
+    required this.expiresInSeconds,
+  });
+
+  final String completionToken;
+  final int expiresInSeconds;
+}
+
 /// Owns the stored session and every credential round-trip.
 ///
 /// Session lifecycle (all paths end in either a usable session or sign-in):
@@ -183,6 +197,67 @@ class AuthRepository {
     final json = await _api.post(
       _endpoints.authVerifyTwoFactor,
       body: <String, dynamic>{'challengeToken': challengeToken, 'code': code},
+    );
+    return _handleAuthJson(json);
+  }
+
+  /// M7-03: starts the public signup flow (M7-01 §F).
+  ///
+  /// The server answers 202 neutrally - an existing account, a disposable
+  /// domain and a fresh address look identical - so the UI must never infer
+  /// anything from a success beyond "check the inbox".
+  Future<void> requestSignupVerification(
+    String email, {
+    String? captchaToken,
+  }) async {
+    await _api.post(
+      _endpoints.signupRequestVerification,
+      body: <String, dynamic>{
+        'email': email.trim(),
+        if (captchaToken != null && captchaToken.isNotEmpty)
+          'captchaToken': captchaToken,
+      },
+    );
+  }
+
+  /// M7-03: exchanges the emailed signup token for the completion credential.
+  ///
+  /// Token problems surface as [AppFailure]s: `SIGNUP_TOKEN_INVALID`
+  /// (expired/unknown) and `SIGNUP_TOKEN_USED` (already redeemed).
+  Future<SignupVerification> verifySignup(String token) async {
+    final json = await _api.post(
+      _endpoints.signupVerify,
+      body: <String, dynamic>{'token': token.trim()},
+    );
+    return SignupVerification(
+      completionToken: json['completionToken'] as String? ?? '',
+      expiresInSeconds: (json['expiresInSeconds'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  /// M7-03: provisions the owner's organisation and signs them in.
+  ///
+  /// The M7-01 response is the ordinary login `AuthResponse`, so the session
+  /// is stored exactly like a sign-in (auto-login as ORG_OWNER). A rejected
+  /// token surfaces as `SIGNUP_TOKEN_INVALID`, an already-registered mailbox
+  /// as `USER_EMAIL_EXISTS` (409, only after the email was proven) and a weak
+  /// password as `PASSWORD_POLICY_VIOLATION` (422, the token stays live).
+  Future<AuthResult> completeSignup({
+    required String completionToken,
+    required String orgName,
+    required String branchName,
+    required String ownerName,
+    required String password,
+  }) async {
+    final json = await _api.post(
+      _endpoints.signupComplete,
+      body: <String, dynamic>{
+        'completionToken': completionToken,
+        'orgName': orgName.trim(),
+        'branchName': branchName.trim(),
+        'ownerName': ownerName.trim(),
+        'password': password,
+      },
     );
     return _handleAuthJson(json);
   }

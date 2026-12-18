@@ -185,6 +185,42 @@ void main() {
       );
     });
 
+    test('signed out keeps the signup wizard routes', () {
+      for (final location in [signupLocation, signupVerifyLocation]) {
+        expect(
+          workshopRedirect(loading: false, session: null, location: location),
+          isNull,
+          reason: location,
+        );
+      }
+    });
+
+    test('signed in leaves the signup wizard routes', () {
+      final admin = _session(Role.workshopAdmin);
+      expect(
+        workshopRedirect(
+          loading: false,
+          session: admin,
+          location: signupLocation,
+        ),
+        WorkshopSection.overview.location,
+      );
+      // ORG scope still resolves the branch first.
+      final orgOwner = _session(
+        Role.orgOwner,
+        activeOrganisationId: 'org-1',
+        scope: AuthScope.org,
+      );
+      expect(
+        workshopRedirect(
+          loading: false,
+          session: orgOwner,
+          location: signupVerifyLocation,
+        ),
+        selectBranchLocation,
+      );
+    });
+
     test('legacy session without active ids keeps the old landing', () {
       final legacy = _session(Role.workshopAdmin);
       expect(
