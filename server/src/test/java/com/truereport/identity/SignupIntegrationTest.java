@@ -2,6 +2,7 @@ package com.truereport.identity;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.mail.Message;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
@@ -76,6 +77,8 @@ class SignupIntegrationTest {
     private TransactionTemplate transactionTemplate;
     @Autowired
     private jakarta.persistence.EntityManager entityManager;
+    @Autowired
+    private MeterRegistry meterRegistry;
 
     @LocalServerPort
     private int port;
@@ -251,9 +254,16 @@ class SignupIntegrationTest {
         assertEquals(0, count("SELECT COUNT(*) FROM organisations WHERE name = ?", orgName));
         assertEquals(0, count("SELECT COUNT(*) FROM users WHERE email_normalized = ?", email));
 
+        double completedBefore = meterRegistry
+                .counter("truereport.signup.complete", "result", "completed").count();
         ResponseEntity<String> completed = call("/api/v1/public/signup/complete",
                 completeBody(credential, orgName, branchName, PASSWORD));
         assertEquals(201, completed.getStatusCode().value(), completed.getBody());
+        // M7-08 activation: the org-provisioning completion is the funnel's
+        // conversion step and is counted exactly once.
+        assertEquals(completedBefore + 1, meterRegistry
+                        .counter("truereport.signup.complete", "result", "completed").count(),
+                "signup completion counter");
         JsonNode session = json(completed);
         String accessToken = session.get("accessToken").asText();
         assertNotNull(session.get("refreshToken").asText());

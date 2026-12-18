@@ -15,7 +15,7 @@ the actuator private).
 | Path | Purpose |
 |---|---|
 | `deploy/observability/prometheus/prometheus.yml` | Scrape config: API at `api:8080`, bearer token from a secret file, self-scrape |
-| `deploy/observability/prometheus/alerts.yml` | 15 alert rules (API, DB pool, storage, backups, auth, delivery, webhooks, billing, reports) |
+| `deploy/observability/prometheus/alerts.yml` | 16 alert rules (API, DB pool, storage, backups, auth, delivery, webhooks, billing, reports, signup captcha) |
 | `deploy/observability/alertmanager/alertmanager.yml` | Routing, grouping, placeholder webhook receiver, inhibition |
 | `deploy/observability/grafana/provisioning/` | Datasource (`uid: prometheus`) and dashboard provider |
 | `deploy/observability/grafana/dashboards/` | `api-overview.json` and `business.json` |
@@ -97,6 +97,9 @@ table and the code cannot drift.
 | `truereport.signup.request` | `truereport_signup_request_total` | counter | `result` (sent, existing_account, rate_limited) - M7-01 |
 | `truereport.signup.verify` | `truereport_signup_verify_total` | counter | `result` (verified, invalid, used) - M7-01 |
 | `truereport.signup.complete` | `truereport_signup_complete_total` | counter | `result` (completed, invalid, email_exists) - M7-01 |
+| `truereport.first.job.created` | `truereport_first_job_created_total` | counter | `source` (ADMIN, TECHNICIAN) - M7-08, once per organisation, demo tenant excluded |
+| `truereport.first.report.published` | `truereport_first_report_published_total` | counter | - - M7-08, once per organisation, demo tenant excluded |
+| `truereport.demo.login` | `truereport_demo_login_total` | counter | - - M7-08, sign-ins into the demo tenant |
 | `truereport.apikey.auth` | `truereport_apikey_auth_total` | counter | `result` |
 | `truereport.sso.login` | `truereport_sso_login_total` | counter | `result` (started, succeeded, failed) |
 | `truereport.billing.webhook` | `truereport_billing_webhook_total` | counter | `provider`, `status` (invalid, processed) |
@@ -161,6 +164,7 @@ alertmanager amtool check-config /etc/alertmanager/alertmanager.yml`).
 | `TrueReportWebhookDeliveryDead` | warning | `increase(truereport_webhook_deliveries_total{status="DEAD"}[30m]) > 0` |
 | `TrueReportBillingWebhookInvalid` | warning | `increase(truereport_billing_webhook_total{status="invalid"}[15m]) > 0` |
 | `TrueReportReportGenerationFailed` | warning | `increase(truereport_report_generation_total{status="failed"}[15m]) > 0` |
+| `TrueReportSignupCaptchaUnavailable` | warning | `sum(rate(truereport_signup_request_total{result="captcha_unavailable"}[15m])) > 0` for 5m - only exists when captcha is enabled and failing |
 
 Thresholds are starting points for the pilot, not SLAs; tune them against
 real traffic and record the change in the branch review.
@@ -191,7 +195,10 @@ Grafana is provisioned read-only (`allowUiUpdates: false`): change the JSON in
   outcome, delivery-provider webhooks, org webhook deliveries, billing gateway
   webhooks, auth rate limiting, password-reset outcomes, SSO/API-key auth,
   report generation, push notifications, evidence storage, legacy bridge
-  traffic, branding activity, and a text panel listing the metric gaps.
+  traffic, branding activity, the signup/activation funnel (signup
+  requested/verified/completed, first job, first published report, demo
+  logins) with the 24h completion ratio, and a text panel listing the metric
+  gaps.
 
 Adding a panel or rule is safe only with a real metric: `node
 tools/gate_observability.js` (wired into `npm run gate`) extracts every
@@ -220,8 +227,18 @@ must be listed here).
 
 ## 10. Known gaps and follow-ups
 
-- No `truereport.jobs.*` meters: "jobs created by source" and job-create
-  failure alerts need a meter in the job creation service first.
+- No `truereport.jobs.*` meters: "all jobs created by source" and job-create
+  failure alerts need a meter in the job creation service first (M7-08 added
+  only the first-job-per-organisation funnel counter).
+- **Onboarding completed is not counted (M7-08):** the M7-03 wizard is
+  client-side only (SharedPreferences resume) and emits no server event - an
+  onboarding-state endpoint would be needed first.
+- **Active-organisation gauge deferred (M7-08):** "orgs with jobs in the last
+  30d" has no `created_at`-leading index for a cheap query and a gauge needs a
+  scheduled refresh worker (like the storage gauge); a per-scrape DB count was
+  rejected.
+- **No funnel-drop alert yet:** no defensible threshold exists before pilot
+  traffic; only the signup-captcha-outage alert ships.
 - No billing sweep/dunning counters: only the gateway webhook is counted.
 - No worker-lease metric (M6-05): starvation/expiry is invisible to Prometheus.
 - Host disk/memory outside the app's storage gauge needs node_exporter -

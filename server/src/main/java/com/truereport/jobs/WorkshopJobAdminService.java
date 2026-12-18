@@ -74,6 +74,7 @@ import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
 import com.truereport.tenancy.WorkshopRole;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -208,6 +209,7 @@ public class WorkshopJobAdminService {
     private final EntitlementService entitlements;
     private final OutboxWriter outbox;
     private final com.truereport.push.PushSender push;
+    private final MeterRegistry meterRegistry;
 
     public WorkshopJobAdminService(
             PlatformJobStore store,
@@ -232,7 +234,8 @@ public class WorkshopJobAdminService {
             @Value("${truereport.report.public-base-url:}") String publicBaseUrl,
             EntitlementService entitlements,
             OutboxWriter outbox,
-            com.truereport.push.PushSender push) {
+            com.truereport.push.PushSender push,
+            MeterRegistry meterRegistry) {
         this.store = store;
         this.creation = creation;
         this.notificationInbox = notificationInbox;
@@ -258,6 +261,7 @@ public class WorkshopJobAdminService {
         this.entitlements = entitlements;
         this.outbox = outbox;
         this.push = push;
+        this.meterRegistry = meterRegistry;
     }
 
     // ------------------------------------------------------------- templates
@@ -1404,6 +1408,10 @@ public class WorkshopJobAdminService {
         // an explicit flag.
         boolean pdfDownload = request == null || request.pdfDownloadEnabled() == null
                 || request.pdfDownloadEnabled();
+        // M7-08 activation: decided before the publish writes published_at
+        // (one EXISTS on the org index, demo tenant excluded).
+        boolean firstPublication = organisationId != null
+                && store.isFirstPublicationForOrganisation(organisationId);
         store.revokeAllLinks(jobId, "Replaced by publication");
         String token = tokens.newToken();
         store.insertLink(jobId, version.id(), tokens.hash(token), tokens.encrypt(token),
@@ -1440,6 +1448,9 @@ public class WorkshopJobAdminService {
         }
         PublicLinkDto dto = linkDto(job, store.activeLink(jobId).orElseThrow(), true);
         storeIdempotent(actorId, endpoint, idempotencyKey, 200, dto);
+        if (firstPublication) {
+            meterRegistry.counter("truereport.first.report.published").increment();
+        }
         return dto;
     }
 

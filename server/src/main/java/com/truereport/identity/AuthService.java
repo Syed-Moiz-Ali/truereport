@@ -515,6 +515,13 @@ public class AuthService {
 
     private AuthResponse completeLogin(User user) {
         Selection selection = resolveLoginSelection(user);
+        // M7-08 activation: a successful sign-in into the demo tenant, so the
+        // sales funnel can tell demo interest from real signups (the demo is
+        // excluded from every other business metric).
+        if (selection.organisationId() != null && organisations.findById(selection.organisationId())
+                .map(Organisation::isDemo).orElse(false)) {
+            meterRegistry.counter("truereport.demo.login").increment();
+        }
         IssuedRefreshToken refresh = newRefreshToken(user, UuidV7.generate(), selection);
         String access = issueAccess(user, selection, refresh.token().getId());
         auditService.recordActor(user.getId(), selection.role(),

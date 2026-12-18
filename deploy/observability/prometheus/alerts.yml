@@ -163,3 +163,13 @@ groups:
           summary: 'Report generation failed in the last 15m'
           description: 'A report failed to render. Check the API log for the job id and the template/evidence it referenced.'
           runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportSignupCaptchaUnavailable
+        expr: 'sum(rate(truereport_signup_request_total{job="truereport-api", result="captcha_unavailable"}[15m])) > 0'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Signup captcha provider is unreachable - signups fail closed'
+          description: 'Signup requests that need a captcha are getting 503 SIGNUP_CAPTCHA_UNAVAILABLE. The series only exists when captcha is enabled and failing: check the provider/verify URL health, or deliberately disable captcha. Nothing fires while captcha stays off (Q95 default).'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'

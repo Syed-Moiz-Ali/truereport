@@ -147,9 +147,36 @@
       "type": "timeseries"
     },
     {
-      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 48},
-      "id": 13,
-      "options": {"content": "## Not yet instrumented (deliberate)\n\nNo metric exists yet, so no panel or alert pretends otherwise:\n\n- **Jobs created by source** - no `truereport.jobs.*` meter in the server code.\n- **Billing sweep / dunning failures** - the sweep has no meter (only the gateway webhook is counted).\n- **Worker lease starvation** - leases (M6-05) expose no Micrometer metric.\n\nAdd the meter in the owning service first, then a panel here and an alert - `tools/gate_observability.js` only accepts metric names that exist in the server source.", "mode": "markdown"},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 48},
+      "id": 14,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (result) (increase(truereport_signup_request_total{job=\"truereport-api\"}[15m]))", "legendFormat": "requested {{result}}", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (result) (increase(truereport_signup_verify_total{job=\"truereport-api\"}[15m]))", "legendFormat": "verified {{result}}", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (result) (increase(truereport_signup_complete_total{job=\"truereport-api\"}[15m]))", "legendFormat": "completed {{result}}", "range": true, "refId": "C"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (source) (increase(truereport_first_job_created_total{job=\"truereport-api\"}[15m]))", "legendFormat": "first job {{source}}", "range": true, "refId": "D"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum (increase(truereport_first_report_published_total{job=\"truereport-api\"}[15m]))", "legendFormat": "first report published", "range": true, "refId": "E"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum (increase(truereport_demo_login_total{job=\"truereport-api\"}[15m]))", "legendFormat": "demo logins", "range": true, "refId": "F"}
+      ],
+      "title": "Signup and activation funnel",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 48},
+      "id": 15,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum(increase(truereport_signup_complete_total{job=\"truereport-api\", result=\"completed\"}[24h])) / clamp_min(sum(increase(truereport_signup_request_total{job=\"truereport-api\", result=\"sent\"}[24h])), 1)", "instant": false, "legendFormat": "complete / requested", "range": true, "refId": "A"}],
+      "title": "Signup completion ratio, 24h",
+      "type": "stat"
+    },
+    {
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 56},
+      "id": 16,
+      "options": {"content": "## Not yet instrumented (deliberate)\n\nNo metric exists yet, so no panel or alert pretends otherwise:\n\n- **Onboarding completed** - the M7-03 wizard is client-side only (SharedPreferences resume); there is no server event to count without an onboarding-state endpoint.\n- **Active organisations (jobs in last 30d)** - no created_at-leading index exists for a cheap query, and a gauge needs a scheduled refresh worker like the storage gauge; deferred rather than scraping the DB on every scrape.\n- **A funnel-drop alert** - no defensible threshold exists before pilot traffic; only the captcha-outage alert ships.\n- **Billing sweep / dunning failures** - the sweep has no meter (only the gateway webhook is counted).\n- **Worker lease starvation** - leases (M6-05) expose no Micrometer metric.\n\nAdd the meter in the owning service first, then a panel here and an alert - `tools/gate_observability.js` only accepts metric names that exist in the server source.", "mode": "markdown"},
       "title": "Metric gaps",
       "type": "text"
     }

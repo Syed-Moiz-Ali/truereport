@@ -25,6 +25,7 @@ import com.truereport.tenancy.WorkshopMembership;
 import com.truereport.tenancy.WorkshopMembershipRepository;
 import com.truereport.tenancy.WorkshopRepository;
 import com.truereport.tenancy.WorkshopRole;
+import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -81,6 +82,7 @@ public class JobCreationService {
     private final OutboxWriter outbox;
     private final PushSender push;
     private final RateLimitStore rateLimitStore;
+    private final MeterRegistry meterRegistry;
 
     public JobCreationService(
             PlatformJobStore store,
@@ -96,7 +98,8 @@ public class JobCreationService {
             UsageService usage,
             OutboxWriter outbox,
             PushSender push,
-            RateLimitStore rateLimitStore) {
+            RateLimitStore rateLimitStore,
+            MeterRegistry meterRegistry) {
         this.store = store;
         this.memberships = memberships;
         this.workshops = workshops;
@@ -110,6 +113,7 @@ public class JobCreationService {
         this.outbox = outbox;
         this.push = push;
         this.rateLimitStore = rateLimitStore;
+        this.meterRegistry = meterRegistry;
     }
 
     /** JC-02 seam: technician self-created job (no HTTP endpoint in JC-01). */
@@ -192,6 +196,13 @@ public class JobCreationService {
         boolean consent = Boolean.TRUE.equals(request.consentGranted());
         String status = technicianId != null ? "ASSIGNED"
                 : (scheduledAt != null ? "SCHEDULED" : "DRAFT");
+        // M7-08 activation: "first job" is decided before the insert by one
+        // EXISTS on the org index (demo tenant excluded); the counter fires
+        // after everything else succeeded (same in-transaction convention as
+        // the other business counters - a rollback can over-count by one,
+        // billing meters stay the transactional rows).
+        boolean firstJob = organisationId != null
+                && store.isFirstJobForOrganisation(organisationId);
         String reference = reference(workshopId);
         String source = actorKind.name();
         String jobId =
@@ -275,6 +286,9 @@ public class JobCreationService {
             outbox.publish("JOB", jobId, WebhookEventType.JOB_CREATED, organisationId,
                     Map.of("jobId", jobId, "reference", reference, "status", status,
                             "workshopId", workshopId));
+        }
+        if (firstJob) {
+            meterRegistry.counter("truereport.first.job.created", "source", source).increment();
         }
         return created;
     }

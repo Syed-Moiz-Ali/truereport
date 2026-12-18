@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Clean workshop job store. Reads and writes only platform_* job tables and the
@@ -416,6 +417,33 @@ public class PlatformJobStore {
                 WHERE workshop_id = ? AND published_at IS NOT NULL
                   AND published_at >= ? AND published_at < ?
                 """, Long.class, workshopId, from, to));
+    }
+
+    /**
+     * M7-08 activation funnel: true when this organisation has no job yet.
+     * The demo tenant never counts (M7-go-to-market §C excludes it from
+     * metrics) - the {@code is_demo} flag, never the slug, decides. One
+     * EXISTS on {@code ix_platform_jobs_organisation_created}, so the check
+     * stays cheap on every create; no schema change is needed.
+     */
+    public boolean isFirstJobForOrganisation(UUID organisationId) {
+        Integer value = jdbc.queryForObject("""
+                SELECT NOT EXISTS (SELECT 1 FROM platform_jobs WHERE organisation_id = ?)
+                   AND NOT EXISTS (SELECT 1 FROM organisations
+                                   WHERE id = UNHEX(REPLACE(?, '-', '')) AND is_demo = TRUE)
+                """, Integer.class, organisationId.toString(), organisationId.toString());
+        return value != null && value == 1;
+    }
+
+    /** M7-08: same rule for the organisation's first PUBLISHED report. */
+    public boolean isFirstPublicationForOrganisation(UUID organisationId) {
+        Integer value = jdbc.queryForObject("""
+                SELECT NOT EXISTS (SELECT 1 FROM platform_jobs
+                                   WHERE organisation_id = ? AND published_at IS NOT NULL)
+                   AND NOT EXISTS (SELECT 1 FROM organisations
+                                   WHERE id = UNHEX(REPLACE(?, '-', '')) AND is_demo = TRUE)
+                """, Integer.class, organisationId.toString(), organisationId.toString());
+        return value != null && value == 1;
     }
 
     public List<GradeCountRow> gradeCounts(String workshopId, LocalDateTime from) {
