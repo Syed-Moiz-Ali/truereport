@@ -257,9 +257,7 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
   }
 
   void _advanceToNext() {
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
     final next = widget.nextItemCode;
     if (next == null) {
       widget.onClose();
@@ -271,8 +269,7 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
   }
 
   void _skip() {
-    _controller.skip();
-    _advanceToNext();
+    if (_controller.skip()) _runSave(advance: true);
   }
 
   bool get _showSavedNote =>
@@ -343,8 +340,8 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
       footer: ItemSaveBar(
         readOnly: readOnly,
         saving: c.busy && !readOnly,
-        skipLabel: readOnly ? null : t(TechnicianKeys.technicianItemSkip),
-        onSkip: readOnly ? null : _skip,
+        skipLabel: c.canSkip ? t(TechnicianKeys.technicianItemSkip) : null,
+        onSkip: c.canSkip ? _skip : null,
         primaryLabel: readOnly
             ? t(TechnicianKeys.technicianItemClose)
             : widget.nextItemCode == null

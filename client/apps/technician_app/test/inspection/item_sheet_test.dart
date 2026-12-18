@@ -30,6 +30,8 @@ const _bundle = <String, String>{
   'technicianSafetyCritical': 'Safety critical',
   'technicianItemMoreOptions': 'More options',
   'technicianItemSkip': 'Skip',
+  'reason': 'Reason',
+  'commonReasonRequired': 'A reason is required.',
   'technicianItemSaveNext': 'Save & next',
   'technicianItemClose': 'Close',
   'technicianItemUseSuggestion': 'Use',
@@ -316,12 +318,19 @@ ChecklistItem _richItem({
   int sortOrder = 1,
   String? categoryCode,
   bool allowFreeTextNote = false,
+  bool safetyCritical = true,
   int minNotes = 0,
   int minPhotos = 0,
   String? requiredEvidenceType,
   List<MeasurementBand> measurementBands = const [],
   List<ScoreBand> scoreBands = const [],
   List<IssueField> issueFields = const [],
+  List<String> resultOptions = const [
+    'NO_ISSUE_OBSERVED',
+    'ATTENTION_RECOMMENDED',
+    'DEFECT_FOUND',
+    'NOT_APPLICABLE',
+  ],
   Assessment? assessment,
 }) {
   return ChecklistItem(
@@ -337,7 +346,7 @@ ChecklistItem _richItem({
     standardSpecAr: '>= 4 مم',
     measurementUnit: measurementBands.isNotEmpty ? 'mm' : null,
     sensorTool: null,
-    safetyCritical: true,
+    safetyCritical: safetyCritical,
     multiPoint: false,
     multiPointIndexes: const [],
     allowFreeTextNote: allowFreeTextNote,
@@ -353,12 +362,7 @@ ChecklistItem _richItem({
         requiredEvidenceType: requiredEvidenceType,
       ),
     ],
-    resultOptions: const [
-      'NO_ISSUE_OBSERVED',
-      'ATTENTION_RECOMMENDED',
-      'DEFECT_FOUND',
-      'NOT_APPLICABLE',
-    ],
+    resultOptions: resultOptions,
     issueFields: issueFields,
     measurementBands: measurementBands,
     scoreBands: scoreBands,
@@ -629,7 +633,7 @@ void main() {
   );
 
   testWidgets(
-    'Save & next advances; last item closes; Skip skips without save',
+    'Save & next advances; last item closes; Skip persists NOT_CHECKED',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1.0;
@@ -644,7 +648,11 @@ void main() {
         tester.view.resetPhysicalSize();
         tester.view.resetDevicePixelRatio();
       });
-      final item1 = _richItem(code: 'item-1', sortOrder: 1);
+      final item1 = _richItem(
+        code: 'item-1',
+        sortOrder: 1,
+        safetyCritical: false,
+      );
       final item2 = _richItem(code: 'item-2', sortOrder: 2);
       final checklist = _buildChecklist(customItems: [item1, item2]);
 
@@ -661,10 +669,13 @@ void main() {
       await tester.tap(find.byKey(const Key('job-board-primary')));
       await tester.pumpAndSettle();
 
-      // Skip on item-1 advances to item-2 without saving.
+      // T-01: Skip on item-1 persists SKIPPED_TEMP through the ordinary save
+      // path, then advances to item-2.
       await tester.tap(find.byKey(const Key('item-sheet-skip')));
       await tester.pumpAndSettle();
-      expect(api.saves, isEmpty);
+      expect(api.saves, hasLength(1));
+      expect(api.saves.single.request.resultCode, 'NOT_CHECKED');
+      expect(find.text('Brake pads'), findsWidgets);
 
       // Save & next on last item (item-2) saves and closes back to board.
       await tester.tap(
@@ -681,7 +692,8 @@ void main() {
         matching: find.byType(Text),
       );
       expect(err, findsNothing);
-      expect(api.saves.length, greaterThanOrEqualTo(1));
+      expect(api.saves, hasLength(greaterThanOrEqualTo(2)));
+      expect(api.saves.first.request.resultCode, 'NOT_CHECKED');
       expect(find.byType(ItemSheetPage), findsNothing);
       expect(find.byType(TechnicianJobBoardPage), findsOneWidget);
     },
@@ -1827,6 +1839,82 @@ void main() {
 
     expect(api.saves, hasLength(1));
     expect(api.saves.single.request.resultCode, 'NOT_APPLICABLE');
+  });
+
+  testWidgets('safety-critical item hides the skip affordance', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: _buildChecklist(customItems: [_richItem(code: 'item-1')]),
+        includeBoardRoute: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('item-sheet-skip')), findsNothing);
+  });
+
+  testWidgets('unable to inspect requires a reason before saving', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final api = _FakeApi();
+    final item1 = _richItem(
+      code: 'item-1',
+      safetyCritical: false,
+      resultOptions: const ['NO_ISSUE_OBSERVED', 'COULD_NOT_VERIFY'],
+    );
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: _buildChecklist(customItems: [item1]),
+        includeBoardRoute: false,
+        api: api,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-result-more-options')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-COULD_NOT_VERIFY')),
+    );
+    await tester.pumpAndSettle();
+
+    // The reason section appears and the primary stays disabled empty.
+    expect(find.byKey(const Key('item-skip-reason')), findsOneWidget);
+    final primary = tester.widget<TorqueButton>(
+      find.byKey(const Key('item-sheet-primary')),
+    );
+    expect(primary.onPressed, isNull);
+    expect(api.saves, isEmpty);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('item-skip-reason')),
+        matching: find.byType(TextField),
+      ),
+      'Caliper bolt seized',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('item-sheet-primary')));
+    await tester.pumpAndSettle();
+    expect(api.saves, isNotEmpty);
+    expect(api.saves.last.request.resultCode, 'COULD_NOT_VERIFY');
+    expect(api.saves.last.request.reasonCode, 'Caliper bolt seized');
   });
 
   testWidgets('read-only DEFECT_FOUND result pill uses danger tone', (

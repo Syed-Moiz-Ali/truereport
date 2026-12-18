@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_logic.dart';
 import 'package:technician_app/src/features/inspection/item_payload.dart';
+import 'package:technician_app/src/features/inspection/item_skip_state.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
 import 'support/item_sheet_fixture.dart';
@@ -35,33 +36,80 @@ ItemAssessmentController _controller(
 
 void main() {
   group('skip loss', () {
-    // DEFECT T0-01: skip() only flips an in-memory flag
-    // (item_assessment_controller.dart:365-366) and the host navigates away
-    // with no payload (item_sheet_form.dart:273-276), so the item stays
-    // unfinished and the state is lost on reload. Fixed in T-01.
-    test('skip is memory-only: nothing is armed, persisted or rebuilt', () {
+    // T0-01 pinned: skip() only flipped an in-memory flag and the host
+    // navigated away with no payload, so a reload lost it and the item
+    // stayed unfinished.
+    // T-01 FIXED: skip() enters SKIPPED_TEMP, arms auto-save and rides the
+    // ordinary assessment payload as the canonical NOT_CHECKED result, so
+    // the state survives reload/exit/sync. Safety-critical items are
+    // refused (config gate).
+    test('skip is persisted: armed, saved and rebuilt after reload', () async {
+      AssessmentRequest? sent;
       var saves = 0;
+      final item = _brakesWith({'safetyCritical': false});
       final c = _controller(
-        _brakesItem(),
+        item,
         saver: (request, key) async {
           saves++;
-          return itemSheetSavedDefectAssessment();
+          sent = request;
+          return itemSheetSavedDefectAssessment(
+            resultCode: 'NOT_CHECKED',
+            severityCode: '',
+            issueValues: const [],
+          );
         },
       )..skip();
 
-      expect(c.skipped, isTrue);
-      expect(c.autoSaveArmed, isFalse);
-      expect(saves, 0);
+      expect(c.skipState, ItemSkipState.skippedTemp);
+      expect(c.selectedResultCode, 'NOT_CHECKED');
+      expect(c.autoSaveArmed, isTrue, reason: 'skip arms the payload path');
+      expect(c.blocksCompletion, isTrue, reason: 'skipped is not done');
+      expect(saves, 0, reason: 'armed first, saved by the host/auto-save');
 
-      // No result was recorded, so no request can even be built.
+      expect(await c.save(), isA<ItemSaveSuccess>());
+      expect(saves, 1);
+      expect(sent!.resultCode, 'NOT_CHECKED');
+
+      // Reload (the sheet re-seeds from the served/offline item) keeps it.
+      final reloaded = _controller(
+        _brakesWith({
+          'safetyCritical': false,
+          'assessment': itemSheetSavedDefectAssessment(
+            resultCode: 'NOT_CHECKED',
+            severityCode: '',
+            issueValues: const [],
+          ).toJson(),
+        }),
+      );
+      expect(reloaded.skipState, ItemSkipState.skippedTemp);
+      expect(reloaded.selectedResultCode, 'NOT_CHECKED');
+    });
+
+    test('safety-critical items cannot skip', () {
+      final c = _controller(_brakesItem())..skip();
+      expect(c.skipState, ItemSkipState.none);
       expect(c.selectedResultCode, isNull);
-      expect(c.buildRequest, throwsA(anything));
+      expect(c.autoSaveArmed, isFalse);
+    });
 
-      // Reload (the sheet re-seeds from the served item) loses the flag.
-      final reloaded = _controller(c.item);
-      expect(reloaded.skipped, isFalse);
-      expect(reloaded.selectedResultCode, isNull);
-      expect(reloaded.item.assessment, isNull);
+    test('unable needs a reason; N/A is final and does not block', () {
+      final unable = _controller(_brakesWith({'safetyCritical': false}))
+        ..markUnableToInspect('');
+      expect(unable.skipState, ItemSkipState.unableToInspect);
+      expect(unable.blocksCompletion, isTrue);
+      expect(unable.reasonMissing, isTrue);
+      expect(unable.canSave, isFalse);
+      unable.setSkipReason('Caliper bolt seized');
+      expect(unable.canSave, isTrue, reason: 'no readings/evidence needed');
+      final request = unable.buildRequest();
+      expect(request.resultCode, 'COULD_NOT_VERIFY');
+      expect(request.reasonCode, 'Caliper bolt seized');
+
+      final na = _controller(_brakesWith({'safetyCritical': false}))
+        ..markNotApplicable();
+      expect(na.skipState, ItemSkipState.notApplicable);
+      expect(na.blocksCompletion, isFalse);
+      expect(na.canSave, isTrue);
     });
   });
 

@@ -10,6 +10,7 @@ import 'package:technician_app/src/features/inspection/item_validation.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_logic.dart';
 import 'package:technician_app/src/features/inspection/item_payload.dart';
+import 'package:technician_app/src/features/inspection/item_skip_state.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
 import 'support/item_sheet_fixture.dart';
@@ -528,9 +529,17 @@ void main() {
       expect(c.autoSaveArmed, isTrue);
     });
 
-    test('skip marks skipped without saving', () {
-      final c = _freshController()..skip();
-      expect(c.skipped, isTrue);
+    test('skip enters the persisted state and arms autosave', () {
+      final base = _brakesItem();
+      final nonSafety = ChecklistItem.fromJson({
+        ...base.toJson(),
+        'safetyCritical': false,
+      });
+      final c = _freshController(item: nonSafety);
+      expect(c.skip(), isTrue);
+      expect(c.skipState, ItemSkipState.skippedTemp);
+      expect(c.selectedResultCode, 'NOT_CHECKED');
+      expect(c.autoSaveArmed, isTrue);
     });
   });
 }

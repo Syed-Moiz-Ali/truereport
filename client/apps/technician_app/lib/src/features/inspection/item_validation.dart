@@ -39,6 +39,7 @@ String validationIssueCopy(
     ItemValidationKind.noteTooShort => t(TechnicianKeys.technicianNotesHint, {
       'count': controller.minNotesChars,
     }),
+    ItemValidationKind.reasonRequired => t(TechnicianKeys.commonReasonRequired),
     ItemValidationKind.readOnlyBlocked => t(
       TechnicianKeys.technicianJobReadOnly,
     ),

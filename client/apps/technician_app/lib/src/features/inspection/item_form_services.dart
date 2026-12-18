@@ -68,6 +68,7 @@ Future<void> queueAssessmentOffline(
       'severityCode': request.severityCode,
       'notesEn': request.notesEn,
       'notesAr': request.notesAr,
+      'reasonCode': request.reasonCode,
       'state': 'LOCAL_ONLY',
       'clientRevision': request.clientRevision,
       'serverRevision': 0,

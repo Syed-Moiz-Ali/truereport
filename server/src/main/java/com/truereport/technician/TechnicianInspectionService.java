@@ -109,6 +109,14 @@ public class TechnicianInspectionService {
             "NO_ISSUE_OBSERVED", "ATTENTION_RECOMMENDED", "DEFECT_FOUND", "NOT_CHECKED",
             "NOT_APPLICABLE", "COULD_NOT_VERIFY"));
 
+    /** T-01: skip/N-A/unable states carried as existing canonical results. */
+    static final Set<String> NON_INSPECTION_RESULTS = Set.of(
+            "NOT_CHECKED", "NOT_APPLICABLE", "COULD_NOT_VERIFY");
+
+    /** T-01: non-inspection states that block sign-off (N/A is final). */
+    static final Set<String> BLOCKING_NON_INSPECTION_RESULTS = Set.of(
+            "NOT_CHECKED", "COULD_NOT_VERIFY");
+
     private static final Map<String, Integer> RESULT_RANK = Map.of(
             "NO_ISSUE_OBSERVED", 0,
             "NOT_APPLICABLE", 1,
@@ -548,8 +556,16 @@ public class TechnicianInspectionService {
                         "The item has not been assessed"));
                 continue;
             }
+            BlockerDto stateBlocker = nonInspectionBlocker(assessment);
+            if (stateBlocker != null) {
+                blockers.add(stateBlocker);
+                continue;
+            }
             assessed++;
-            blockers.addAll(evidenceBlockers(job, item, pinned.configs().get(item.itemCode()), assessment));
+            if (!"NOT_APPLICABLE".equals(assessment.resultCode())) {
+                blockers.addAll(evidenceBlockers(job, item,
+                        pinned.configs().get(item.itemCode()), assessment));
+            }
         }
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
@@ -588,7 +604,14 @@ public class TechnicianInspectionService {
             }
             ItemConfig config = pinned.configs().get(item.itemCode());
             findings.add(assessmentDto(job, assessment, config));
-            blockers.addAll(evidenceBlockers(job, item, config, assessment));
+            BlockerDto stateBlocker = nonInspectionBlocker(assessment);
+            if (stateBlocker != null) {
+                blockers.add(stateBlocker);
+                continue;
+            }
+            if (!"NOT_APPLICABLE".equals(assessment.resultCode())) {
+                blockers.addAll(evidenceBlockers(job, item, config, assessment));
+            }
         }
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
@@ -762,7 +785,15 @@ public class TechnicianInspectionService {
                         "The item has not been assessed"));
                 continue;
             }
-            blockers.addAll(evidenceBlockers(job, item, pinned.configs().get(item.itemCode()), assessment));
+            BlockerDto stateBlocker = nonInspectionBlocker(assessment);
+            if (stateBlocker != null) {
+                blockers.add(stateBlocker);
+                continue;
+            }
+            if (!"NOT_APPLICABLE".equals(assessment.resultCode())) {
+                blockers.addAll(evidenceBlockers(job, item,
+                        pinned.configs().get(item.itemCode()), assessment));
+            }
         }
         if (!job.signaturePresent()) {
             blockers.add(new BlockerDto("SIGNATURE_MISSING", null,
@@ -1615,11 +1646,27 @@ public class TechnicianInspectionService {
         List<FieldIssue> issues = new ArrayList<>();
         List<String> allowedResults = resultOptions(item.resultOptionsJson());
         String result = trimToNull(request.resultCode());
+        boolean nonInspection = result != null && NON_INSPECTION_RESULTS.contains(result);
         if (result == null) {
             issues.add(issue("resultCode", "RESULT_REQUIRED", "error.technician.resultRequired"));
-        } else if (!allowedResults.contains(result)) {
+        } else if (!allowedResults.contains(result) && !nonInspection) {
             issues.add(issue("resultCode", "RESULT_NOT_ALLOWED",
                     "error.technician.resultNotAllowed"));
+        }
+        if (nonInspection && item.safetyCritical() && !"NOT_APPLICABLE".equals(result)) {
+            issues.add(issue("resultCode", "SAFETY_ITEM_CANNOT_SKIP",
+                    "error.technician.safetyItemCannotSkip"));
+        }
+        if ("COULD_NOT_VERIFY".equals(result) && isBlank(request.reasonCode())) {
+            issues.add(issue("reasonCode", "SKIP_REASON_REQUIRED",
+                    "error.technician.skipReasonRequired"));
+        }
+
+        // T-01: a skip/N-A/unable state carries no readings, issue values or
+        // evidence - only the reason rules above apply.
+        if (nonInspection) {
+            failItemValidation(issues);
+            return new Validation(result, result, null, null, List.of());
         }
 
         List<MeasurementWithBand> measurements = new ArrayList<>();
@@ -1733,6 +1780,18 @@ public class TechnicianInspectionService {
             throw ApiException.validation(code, "Item validation failed", issues);
         }
         return new Validation(result, suggestedResult, suggestedScore, score, measurements);
+    }
+
+    private void failItemValidation(List<FieldIssue> issues) {
+        if (issues.isEmpty()) {
+            return;
+        }
+        boolean evidenceOnly = issues.stream().allMatch(value ->
+                "EVIDENCE_RULE_NOT_MET".equals(value.code())
+                        || "EVIDENCE_TYPE_REQUIRED".equals(value.code())
+                        || "NOTES_MIN_LENGTH".equals(value.code()));
+        String code = evidenceOnly ? "EVIDENCE_RULE_NOT_MET" : "ITEM_VALIDATION_FAILED";
+        throw ApiException.validation(code, "Item validation failed", issues);
     }
 
     private void validateIssueValues(ItemRow item, ItemConfig config, AssessmentRequest request,
@@ -1867,6 +1926,21 @@ public class TechnicianInspectionService {
                 || field.dependsOnValueCode().equals(value.optionValueCode()));
     }
 
+    /**
+     * T-01: a skipped or unverifiable item is not done even though an
+     * assessment row exists. N/A is a final answer and returns null.
+     */
+    private BlockerDto nonInspectionBlocker(AssessmentRow assessment) {
+        if (!BLOCKING_NON_INSPECTION_RESULTS.contains(assessment.resultCode())) {
+            return null;
+        }
+        return "NOT_CHECKED".equals(assessment.resultCode())
+                ? new BlockerDto("ITEM_SKIPPED", assessment.itemCode(),
+                        "The item was skipped and must be inspected")
+                : new BlockerDto("ITEM_UNABLE_TO_INSPECT", assessment.itemCode(),
+                        "The item could not be inspected");
+    }
+
     private List<BlockerDto> evidenceBlockers(JobRow job, ItemRow item, ItemConfig config,
                                               AssessmentRow assessment) {
         List<BlockerDto> blockers = new ArrayList<>();
@@ -1962,7 +2036,15 @@ public class TechnicianInspectionService {
         List<String> safetyFailures = new ArrayList<>();
         for (ItemRow item : items) {
             AssessmentRow assessment = assessments.get(item.itemCode());
-            if (assessment == null || assessment.score() == null) {
+            if (assessment == null) {
+                return new ScoreResult(null, null, false, null);
+            }
+            // T-01: non-inspection states neither score nor block the
+            // average (skip/unable are already completion blockers).
+            if (NON_INSPECTION_RESULTS.contains(assessment.resultCode())) {
+                continue;
+            }
+            if (assessment.score() == null) {
                 return new ScoreResult(null, null, false, null);
             }
             categoryScores.computeIfAbsent(item.categoryId(), key -> new ArrayList<>())
@@ -1971,6 +2053,9 @@ public class TechnicianInspectionService {
             if (item.safetyCritical() && "DEFECT_FOUND".equals(assessment.resultCode())) {
                 safetyFailures.add(item.itemCode());
             }
+        }
+        if (categoryScores.isEmpty()) {
+            return new ScoreResult(null, null, false, null);
         }
         BigDecimal weightTotal = categoryWeights.values().stream()
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

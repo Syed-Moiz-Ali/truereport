@@ -19,6 +19,8 @@ import 'item_notes_section.dart';
 import 'item_readonly_section.dart';
 import 'item_report_line.dart';
 import 'item_result_section.dart';
+import 'item_skip_reason_section.dart';
+import 'item_skip_state.dart';
 
 /// Body composition for the item sheet (T4): instruction/spec, then
 /// Result → Measurement → Issue details → Report line → Evidence →
@@ -186,7 +188,12 @@ class ItemSheetBody extends ConsumerWidget {
     ];
     final rest = [
       for (final code in item.resultOptions)
-        if (!primaryCodes.contains(code)) code,
+        if (!primaryCodes.contains(code) &&
+            // T-01 config gate: a safety-critical item never offers the
+            // skip/unable workflow states (the server rejects them too).
+            !(item.safetyCritical &&
+                (code == skippedResultCode || code == unableResultCode)))
+          code,
     ];
     ItemResultOptionData viewFor(String code) => ItemResultOptionData(
       code: code,
@@ -238,6 +245,15 @@ class ItemSheetBody extends ConsumerWidget {
               : null,
           error: c.fieldErrors['resultCode']?.messageFor(language),
         ),
+        if (c.skipState == ItemSkipState.notApplicable ||
+            c.skipState == ItemSkipState.unableToInspect) ...[
+          const SizedBox(height: TorqueTokens.s16),
+          ItemSkipReasonSection(
+            controller: c,
+            enabled: !c.busy,
+            onChanged: onChanged,
+          ),
+        ],
         if (c.suggestedResultCode != null &&
             c.suggestedResultCode != c.selectedResultCode) ...[
           const SizedBox(height: TorqueTokens.s12),

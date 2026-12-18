@@ -327,6 +327,13 @@ extension ItemAssessmentDerived on ItemAssessmentController {
     if (result == null || result.isEmpty) {
       return const [ItemValidationIssue.resultRequired()];
     }
+    if (isSkipState) {
+      // T-01: a skip/N-A/unable state carries no readings, issue values or
+      // evidence; only the unable state needs its reason.
+      return reasonMissing
+          ? const [ItemValidationIssue(ItemValidationKind.reasonRequired)]
+          : const [];
+    }
     final issues = <ItemValidationIssue>[];
     if (!measurementsComplete) {
       final missingIndex = measurementIndexes.firstWhere(

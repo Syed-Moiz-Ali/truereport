@@ -36,12 +36,14 @@ Assessment itemSheetSavedDefectAssessment({
   String severityCode = 'MAJOR',
   List<IssueValue>? issueValues,
   String? notesEn,
+  String resultCode = 'DEFECT_FOUND',
+  String? reasonCode,
 }) {
   return Assessment(
     id: 'a-1',
     itemCode: 'AC_COOLING',
     itemVersionId: 'iv-1',
-    resultCode: 'DEFECT_FOUND',
+    resultCode: resultCode,
     severityCode: severityCode,
     score: 30,
     suggestedResultCode: null,
@@ -52,7 +54,7 @@ Assessment itemSheetSavedDefectAssessment({
     serverRevision: 1,
     notesEn: notesEn,
     notesAr: null,
-    reasonCode: null,
+    reasonCode: reasonCode,
     version: 1,
     issueValues:
         issueValues ??

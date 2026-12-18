@@ -1,6 +1,8 @@
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
+import 'item_skip_state.dart';
+
 /// Payload construction for item assessments (T4): the exact
 /// `AssessmentRequest` the legacy sheet built, factored out of the
 /// controller so both stay under the 400-line cap. Pure functions over
@@ -202,6 +204,7 @@ AssessmentRequest buildAssessmentRequest({
   required String? severityCode,
   required String? notesEn,
   required String? notesAr,
+  String? reasonCode,
   required int clientRevision,
   required List<IssueValue> issueValues,
   required List<Measurement> measurements,
@@ -214,6 +217,7 @@ AssessmentRequest buildAssessmentRequest({
     severityCode: severityCode,
     notesEn: notesEn,
     notesAr: notesAr,
+    reasonCode: reasonCode,
     issueValues: issueValues,
     measurements: measurements,
   );
@@ -244,6 +248,10 @@ ItemAssessmentController seedItemAssessmentController({
   );
   final saved = item.assessment;
   c.selectedResultCode = saved?.resultCode;
+  c.skipState = skipStateForResult(saved?.resultCode);
+  if (c.isSkipState) {
+    c.skipReason = saved?.reasonCode;
+  }
   c.score = saved?.score;
   c.notesEn = saved?.notesEn;
   c.notesAr = saved?.notesAr;

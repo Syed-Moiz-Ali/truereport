@@ -2,7 +2,11 @@ import 'package:technician_app/src/inspection_models.dart';
 import 'package:uuid/uuid.dart';
 
 import 'item_assessment_logic.dart';
+import 'item_assessment_outcome.dart';
 import 'item_payload.dart';
+import 'item_skip_state.dart';
+
+export 'item_assessment_outcome.dart';
 
 /// Persistence seams injected by the host (same API/offline paths the
 /// legacy sheet used). Pure typedefs keep this controller widget-free.
@@ -13,65 +17,6 @@ typedef AssessmentSaver = Future<Assessment> Function(
 typedef OfflineAssessmentQueuer = Future<void> Function(
   AssessmentRequest request,
 );
-
-/// Typed validation reasons (T4): the UI maps each to copy and can
-/// point at the offending section via fieldCode/valueIndex.
-enum ItemValidationKind {
-  resultRequired,
-  measurementRequired,
-  scoreOutOfRange,
-  evidenceRequired,
-  issueFieldRequired,
-  noteRequired,
-  noteTooShort,
-  readOnlyBlocked,
-}
-
-class ItemValidationIssue {
-  const ItemValidationIssue(this.kind, {this.fieldCode, this.valueIndex});
-  const ItemValidationIssue.readOnlyBlocked()
-    : kind = ItemValidationKind.readOnlyBlocked,
-      fieldCode = null,
-      valueIndex = null;
-  const ItemValidationIssue.resultRequired()
-    : kind = ItemValidationKind.resultRequired,
-      fieldCode = null,
-      valueIndex = null;
-
-  final ItemValidationKind kind;
-  final String? fieldCode;
-  final String? valueIndex;
-
-  @override
-  bool operator ==(Object other) =>
-      other is ItemValidationIssue &&
-      other.kind == kind &&
-      other.fieldCode == fieldCode &&
-      other.valueIndex == valueIndex;
-
-  @override
-  int get hashCode => Object.hash(kind, fieldCode, valueIndex);
-}
-
-/// Outcome of [ItemAssessmentController.save].
-sealed class ItemSaveOutcome {
-  const ItemSaveOutcome();
-}
-
-class ItemSaveSuccess extends ItemSaveOutcome {
-  const ItemSaveSuccess({required this.offline});
-  final bool offline;
-}
-
-class ItemSaveValidationFailed extends ItemSaveOutcome {
-  const ItemSaveValidationFailed(this.issues);
-  final List<ItemValidationIssue> issues;
-}
-
-class ItemSaveFailure extends ItemSaveOutcome {
-  const ItemSaveFailure({this.alreadyBusy = false});
-  final bool alreadyBusy;
-}
 
 /// Plain Dart state machine for one checklist item assessment (T4).
 /// Holds every form value, performs saves through injected persistence
@@ -125,7 +70,11 @@ class ItemAssessmentController {
   DateTime? lastSavedAt;
   bool savedOffline = false;
   bool autoSaveArmed = false;
-  bool skipped = false;
+
+  /// T-01 skip/N-A/unable state and its reason (persisted via the
+  /// assessment payload; [ItemSkipState.none] = NOT_DONE).
+  ItemSkipState skipState = ItemSkipState.none;
+  String? skipReason;
 
   String? get severityCode => severityCodeOf(
     item: item,
@@ -168,6 +117,14 @@ class ItemAssessmentController {
   void selectResult(String code) {
     final changed = code != selectedResultCode;
     selectedResultCode = code;
+    skipState = skipStateForResult(code);
+    if (skipState == ItemSkipState.none) {
+      skipReason = null;
+    } else {
+      score = null;
+      suggestedResultCode = null;
+      suggestedScore = null;
+    }
     scoreManuallyEdited = false;
     if (changed) {
       autoSaveArmed = true;
@@ -291,6 +248,7 @@ class ItemAssessmentController {
       severityCode: severityCode,
       notesEn: notesAllowed ? trimmedOrNull(notesEn) : null,
       notesAr: notesAllowed ? trimmedOrNull(notesAr) : null,
+      reasonCode: skipReason,
       clientRevision: _nowMillis(),
       issueValues: buildIssueValues(
         item: item,
@@ -362,6 +320,73 @@ class ItemAssessmentController {
     }
   }
 
-  /// Marks the item skipped; the host performs navigation (no payload).
-  void skip() => skipped = true;
+  // --- skip/N-A/unable (T-01) --------------------------------------------
+
+  /// Template/safety gate for the skip affordances.
+  bool get canSkip => !readOnly && !item.safetyCritical;
+
+  bool get isSkipState => skipState != ItemSkipState.none;
+
+  /// Mirror of the server completion rule: skipped and unable items are
+  /// not done; N/A is a final answer.
+  bool get blocksCompletion =>
+      skipState == ItemSkipState.skippedTemp ||
+      skipState == ItemSkipState.unableToInspect;
+
+  /// Whether the reason is mandatory for the current state.
+  bool get reasonRequired => skipState == ItemSkipState.unableToInspect;
+
+  bool get reasonMissing => reasonRequired && (skipReason?.isEmpty ?? true);
+
+  /// Marks the item SKIPPED_TEMP (persisted as canonical NOT_CHECKED).
+  /// Returns false when the state is not allowed (read-only or a
+  /// safety-critical item - the config gate). The host saves through
+  /// the normal payload path.
+  bool skip() {
+    if (!canSkip) {
+      return false;
+    }
+    _enterSkipState(ItemSkipState.skippedTemp, skippedResultCode);
+    return true;
+  }
+
+  /// Marks NOT_APPLICABLE with an optional reason; false when read-only.
+  /// Unlike the skip/unable workflow states this is an ordinary result a
+  /// template may explicitly offer for any item, safety-critical included.
+  bool markNotApplicable({String? reason}) {
+    if (readOnly) {
+      return false;
+    }
+    _enterSkipState(ItemSkipState.notApplicable, notApplicableResultCode);
+    skipReason = _trimmedReason(reason);
+    return true;
+  }
+
+  /// Marks UNABLE_TO_INSPECT - the reason is mandatory before saving.
+  bool markUnableToInspect(String reason) {
+    if (!canSkip) {
+      return false;
+    }
+    _enterSkipState(ItemSkipState.unableToInspect, unableResultCode);
+    skipReason = _trimmedReason(reason);
+    return true;
+  }
+
+  /// Reason text edits do not re-arm auto-save (same as notes; debounce
+  /// is T-02) - the host save bar persists the latest reason.
+  void setSkipReason(String text) => skipReason = _trimmedReason(text);
+
+  void _enterSkipState(ItemSkipState state, String resultCode) {
+    skipState = state;
+    selectedResultCode = resultCode;
+    score = null;
+    suggestedResultCode = null;
+    suggestedScore = null;
+    autoSaveArmed = true;
+  }
+
+  static String? _trimmedReason(String? value) {
+    final trimmed = value?.trim() ?? '';
+    return trimmed.isEmpty ? null : trimmed;
+  }
 }
