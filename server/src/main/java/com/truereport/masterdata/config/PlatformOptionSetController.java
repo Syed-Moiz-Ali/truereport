@@ -37,13 +37,13 @@ public class PlatformOptionSetController {
     }
 
     @GetMapping
-    public List<OptionSetDto> list() {
-        return service.list();
+    public List<OptionSetDto> list(JwtAuthenticationToken authentication) {
+        return service.list(currentUserService.require(authentication));
     }
 
     @GetMapping("/{id}")
-    public OptionSetDto get(@PathVariable String id) {
-        return service.get(id);
+    public OptionSetDto get(JwtAuthenticationToken authentication, @PathVariable String id) {
+        return service.get(id, currentUserService.require(authentication));
     }
 
     @GetMapping("/{id}/values")

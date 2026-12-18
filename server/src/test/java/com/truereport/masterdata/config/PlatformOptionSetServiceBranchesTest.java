@@ -53,8 +53,9 @@ class PlatformOptionSetServiceBranchesTest {
     private PlatformOptionSetService service;
 
     private static OptionSetDto setDto(boolean codeLocked, String status) {
-        return new OptionSetDto("set-1", "SEVERITY", "Severity", status, 1, "ENUM", "severity",
-                codeLocked, 2, List.of(), Map.of(), "Severity", null);
+        return new OptionSetDto("set-1", "SEVERITY", "Severity", status, 1, "CHECKLIST", "severity",
+                codeLocked, 2, List.of(), Map.of(), "Severity", null,
+                PlatformMasterDtos.OptionSetCapabilities.readOnly("CHECKLIST", codeLocked));
     }
 
     private static OptionValueDto valueDto(String id, String code, String status, String labelKey) {
@@ -98,7 +99,11 @@ class PlatformOptionSetServiceBranchesTest {
     }
 
     private static OptionSetRequest setRequest(String name, String nameEn, String status, Integer sortOrder) {
-        return new OptionSetRequest(null, name, sortOrder, null, nameEn, null, status);
+        return new OptionSetRequest(null, name, sortOrder, null, nameEn, null, status, null);
+    }
+
+    private static OptionSetRequest kindRequest(String kind) {
+        return new OptionSetRequest(null, "X", 1, null, null, null, null, kind);
     }
 
     // -------------------------------------------------------------- update
@@ -112,11 +117,11 @@ class PlatformOptionSetServiceBranchesTest {
     }
 
     @Test
-    void updateToRetiredIsRefusedAsBackendDefined() {
+    void updateToRetiredRequiresTheRetireEndpoint() {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "DRAFT")));
         ApiException error = assertThrows(ApiException.class,
                 () -> service.update(actor, "set-1", setRequest("X", null, "retired", 1), http));
-        assertEquals("OPTION_SET_BACKEND_DEFINED", error.code());
+        assertEquals("OPTION_SET_RETIRE_REQUIRED", error.code());
         Mockito.verify(repository, Mockito.never()).update(anyString(), any(), any(), any(), any());
     }
 
@@ -167,7 +172,7 @@ class PlatformOptionSetServiceBranchesTest {
     void updateUsesTranslatedSourceNameWhenPresent() {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "DRAFT")));
         var request = new OptionSetRequest(null, "Ignored", 1,
-                Map.of("name", Map.of("en", "Translated Name")), "Legacy", null, "DRAFT");
+                Map.of("name", Map.of("en", "Translated Name")), "Legacy", null, "DRAFT", null);
         service.update(actor, "set-1", request, http);
         Mockito.verify(repository).update(eq("set-1"), eq("Translated Name"), any(), eq(1), eq("DRAFT"));
     }
@@ -175,20 +180,29 @@ class PlatformOptionSetServiceBranchesTest {
     // -------------------------------------------------------- create/retire
 
     @Test
-    void createIsAlwaysBackendDefined() {
-        ApiException error = assertThrows(ApiException.class,
-                () -> service.create(actor, setRequest("X", null, null, 1), http));
-        assertEquals("OPTION_SET_BACKEND_DEFINED", error.code());
+    void createRejectsBackendDefinedKinds() {
+        for (String kind : List.of("STATUS", "ENUM")) {
+            ApiException error = assertThrows(ApiException.class,
+                    () -> service.create(actor, kindRequest(kind), http));
+            assertEquals("OPTION_SET_BACKEND_DEFINED", error.code());
+            assertEquals(kind, error.properties().get("kind"));
+        }
     }
 
     @Test
-    void retireUnknownSetIsNotFoundAndKnownSetIsRefused() {
+    void retireUnknownSetIsNotFoundAndKnownBusinessSetRetires() {
         Mockito.when(repository.findById("ghost")).thenReturn(Optional.empty());
         assertThrows(ApiException.class, () -> service.retire(actor, "ghost", http));
 
-        Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "ACTIVE")));
-        ApiException error = assertThrows(ApiException.class, () -> service.retire(actor, "set-1", http));
-        assertEquals("OPTION_SET_BACKEND_DEFINED", error.code());
+        OptionSetDto existing = setDto(false, "ACTIVE");
+        OptionSetDto retired = setDto(false, "RETIRED");
+        Mockito.when(repository.findById("set-1"))
+                .thenReturn(Optional.of(existing), Optional.of(retired));
+        var result = service.retire(actor, "set-1", http);
+        assertEquals("RETIRED", result.status());
+        Mockito.verify(repository).retire("set-1");
+        Mockito.verify(audit).record(eq(actor), eq("OPTION_SET_RETIRED"), eq("OPTION_SET"),
+                eq("set-1"), eq(existing), eq(retired), isNull(), eq(http));
     }
 
     // ------------------------------------------------------------ addValue

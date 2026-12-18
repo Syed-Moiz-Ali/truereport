@@ -22,7 +22,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -89,6 +91,7 @@ class MasterdataConfigCoverageTest {
     private final List<String> versionIds = new ArrayList<>();
     private final List<String> categoryIds = new ArrayList<>();
     private final List<String> optionValueIds = new ArrayList<>();
+    private final List<String> optionSetIds = new ArrayList<>();
 
     private RestClient client() {
         return RestClient.builder().baseUrl("http://localhost:" + port).build();
@@ -392,11 +395,32 @@ class MasterdataConfigCoverageTest {
         JsonNode sets = json("GET", "/api/v1/platform/master/option-sets", plat, null);
         assertTrue(sets.isArray() && sets.size() > 0, sets.toString());
         String setId = sets.get(0).path("id").asText();
+        assertTrue(sets.get(0).path("capabilities").path("canAddValue").asBoolean(),
+                "platform owner gets write capabilities: " + sets.get(0));
+        JsonNode statusSet = null;
+        for (JsonNode set : sets) {
+            if ("STATUS".equals(set.path("setKind").asText())) {
+                statusSet = set;
+                break;
+            }
+        }
+        assertNotNull(statusSet, "seeded STATUS taxonomy is listed");
+        assertFalse(statusSet.path("capabilities").path("canEdit").asBoolean(), statusSet.toString());
+        assertEquals("BACKEND_DEFINED",
+                statusSet.path("capabilities").path("lockedReason").asText(), statusSet.toString());
 
-        // Sets themselves are backend-defined.
+        // STATUS/ENUM sets are backend-defined; business sets are admin-managed.
         expectFail("OPTION_SET_BACKEND_DEFINED", 422, () -> raw("POST",
                 "/api/v1/platform/master/option-sets", plat,
-                Map.of("code", "FX4SET" + RUN, "name", "Fixture set")));
+                Map.of("code", "FX4SET" + RUN, "name", "Fixture set", "setKind", "STATUS")));
+
+        JsonNode createdSet = json("POST", "/api/v1/platform/master/option-sets", plat,
+                Map.of("code", "FX4BIZ" + RUN, "name", "Fixture business set",
+                        "setKind", "BUSINESS", "sortOrder", 900));
+        optionSetIds.add(createdSet.path("id").asText());
+        assertEquals("BUSINESS", createdSet.path("setKind").asText(), createdSet.toString());
+        assertTrue(createdSet.path("capabilities").path("canEdit").asBoolean(),
+                createdSet.toString());
 
         String code = "FX4V" + RUN;
         JsonNode value = json("POST", "/api/v1/platform/master/option-sets/" + setId + "/values",
@@ -458,6 +482,11 @@ class MasterdataConfigCoverageTest {
                         jdbc.update("DELETE FROM platform_option_values WHERE id = ?", vid);
                     } catch (RuntimeException ignored) {
                     }
+                }
+                for (String sid : optionSetIds) {
+                    jdbc.update("DELETE FROM platform_option_values WHERE option_set_id = ?", sid);
+                    jdbc.update("DELETE FROM content_translation WHERE entity_id = ?", sid);
+                    jdbc.update("DELETE FROM platform_option_sets WHERE id = ?", sid);
                 }
                 for (String cid : categoryIds) {
                     // Category create-time translations live in

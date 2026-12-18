@@ -141,6 +141,8 @@ class OptionSetRepositoryTest {
         assertEquals(1, sets.size());
         var set = sets.get(0);
         assertEquals("CHECKLIST", set.setKind(), "null set_kind defaults to CHECKLIST");
+        assertEquals("READ_ONLY_ROLE", set.capabilities().lockedReason(),
+                "repository mapping has no caller role");
         assertEquals(1, set.valuesCount());
         assertEquals("Minor", set.values().get(0).label());
         assertEquals("option.severity.minor", set.values().get(0).labelKey(),
@@ -171,10 +173,10 @@ class OptionSetRepositoryTest {
     void insertUpdateAndStatusWrites() throws Exception {
         stubQueries(List.of(setCols("set-1", "TEMP", "Temp", "CHECKLIST")), List.of());
 
-        var inserted = repository.insert("TEMP", "Temp", Map.of("name", Map.of("es", "Temporal")), 5, "DRAFT");
+        var inserted = repository.insert("TEMP", "Temp", Map.of("name", Map.of("es", "Temporal")), 5, "DRAFT", "BUSINESS");
         assertEquals("TEMP", inserted.code());
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_option_sets"),
-                anyString(), eq("TEMP"), eq("Temp"), eq("DRAFT"), eq(5));
+                anyString(), eq("TEMP"), eq("Temp"), eq("DRAFT"), eq(5), eq("BUSINESS"));
         Mockito.verify(translations).saveOverlays(eq("OPTION_SET"), anyString(), any(), eq("APPROVED"));
 
         repository.update("set-1", "Renamed", Map.of(), 7, "ACTIVE");

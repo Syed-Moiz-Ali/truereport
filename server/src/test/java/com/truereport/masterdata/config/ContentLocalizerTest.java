@@ -243,7 +243,8 @@ class ContentLocalizerTest {
         OptionValueDto value = new OptionValueDto("v1", "WORN", "Worn", "ACTIVE", 1,
                 null, Map.of(), "Worn", "مهترئ", "option.worn");
         OptionSetDto set = new OptionSetDto("s1", "ISSUE", "Issue type", "ACTIVE", 1,
-                "SELECT", null, false, 1, List.of(value), Map.of(), "Issue type", "نوع");
+                "SELECT", null, false, 1, List.of(value), Map.of(), "Issue type", "نوع",
+                PlatformMasterDtos.OptionSetCapabilities.readOnly("CHECKLIST", false));
 
         assertSame(set, localizer.optionSet(set, "en"));
         assertNull(localizer.optionSet(null, "es"));
@@ -252,6 +253,8 @@ class ContentLocalizerTest {
         assertEquals("es:Issue type", localized.name());
         assertEquals("es:Worn", localized.values().get(0).label());
         assertEquals("option.worn", localized.values().get(0).labelKey());
+        assertEquals(set.capabilities(), localized.capabilities(),
+                "capabilities survive localization");
 
         List<OptionValueDto> values = localizer.optionValues(List.of(value), "fr");
         assertEquals("fr:Worn", values.get(0).label());

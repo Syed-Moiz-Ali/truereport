@@ -225,7 +225,7 @@ public class ContentLocalizer {
                     dto.status(), dto.sortOrder(), dto.setKind(), dto.domainKey(),
                     dto.codeLocked(), dto.valuesCount(),
                     optionValues(dto.values(), lang, values),
-                    dto.translations(), dto.nameEn(), dto.nameAr()));
+                    dto.translations(), dto.nameEn(), dto.nameAr(), dto.capabilities()));
         }
         return result;
     }

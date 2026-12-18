@@ -65,13 +65,13 @@ public class OptionSetRepository {
 
     public OptionSetDto insert(String code, String name,
                                Map<String, Map<String, String>> fieldTranslations, int sortOrder,
-                               String status) {
+                               String status, String setKind) {
         String id = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_option_sets
-                    (id, code, name, status, sort_order, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, id, code, name, status, sortOrder);
+                    (id, code, name, status, sort_order, set_kind, created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, id, code, name, status, sortOrder, setKind);
         translations.saveOverlays("OPTION_SET", id, fieldTranslations, "APPROVED");
         return findById(id).orElseThrow();
     }
@@ -246,9 +246,11 @@ public class OptionSetRepository {
         String nameAr = translations.resolve("OPTION_SET", id, "name", "ar",
                 name == null ? "" : name);
         List<OptionValueDto> values = values(id);
+        String kind = setKind == null ? "CHECKLIST" : setKind;
         return new OptionSetDto(id, code, name, status, sortOrder,
-                setKind == null ? "CHECKLIST" : setKind, domainKey, codeLocked,
-                values.size(), values, fieldTranslations, name, nameAr);
+                kind, domainKey, codeLocked,
+                values.size(), values, fieldTranslations, name, nameAr,
+                PlatformMasterDtos.OptionSetCapabilities.readOnly(kind, codeLocked));
     }
 
     private OptionValueDto optionValue(String id, String code, String label, String status,

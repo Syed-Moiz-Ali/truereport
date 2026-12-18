@@ -1,5 +1,6 @@
 package com.truereport.masterdata.config;
 
+import com.truereport.masterdata.config.PlatformMasterDtos.OptionSetCapabilities;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionSetDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionSetRequest;
 import com.truereport.masterdata.config.PlatformMasterDtos.OptionValueDto;
@@ -49,14 +50,16 @@ public class PlatformOptionSetService {
     }
 
     @Transactional(readOnly = true)
-    public List<OptionSetDto> list() {
-        return localizer.optionSets(repository.findAll(), languageContext.activeLanguage());
+    public List<OptionSetDto> list(CurrentUser actor) {
+        return localizer.optionSets(repository.findAll(), languageContext.activeLanguage())
+                .stream().map(dto -> withCapabilities(dto, actor)).toList();
     }
 
     @Transactional(readOnly = true)
-    public OptionSetDto get(String id) {
-        return localizer.optionSet(repository.findById(id).orElseThrow(ApiException::notFound),
-                languageContext.activeLanguage());
+    public OptionSetDto get(String id, CurrentUser actor) {
+        return withCapabilities(localizer.optionSet(
+                repository.findById(id).orElseThrow(ApiException::notFound),
+                languageContext.activeLanguage()), actor);
     }
 
     @Transactional(readOnly = true)
@@ -68,10 +71,27 @@ public class PlatformOptionSetService {
     @Transactional
     public OptionSetDto create(CurrentUser actor, OptionSetRequest request, HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        // Option sets (including catalogue sets) are backend-defined. The route
-        // stays for contract compatibility but never writes a set.
-        throw ApiException.unprocessable("OPTION_SET_BACKEND_DEFINED",
-                "Option sets are backend-defined and cannot be created by clients");
+        String kind = normalizeKind(request.setKind());
+        requireBusinessKind(kind, "created by clients");
+        String code = requireCode(request.code());
+        if (repository.findByCode(code).isPresent()) {
+            throw ApiException.conflict("OPTION_SET_EXISTS", "Option set code already exists");
+        }
+        String name = request.translations() == null || request.translations().get("name") == null
+                ? firstNonBlank(request.name(), request.nameEn())
+                : source(request.translations(), "name", firstNonBlank(request.name(), request.nameEn()));
+        if (name == null) {
+            throw ApiException.validation("NAME_REQUIRED", "Name is required",
+                    List.of(FieldIssue.of("name", "REQUIRED", "error.field.invalid")));
+        }
+        String targetStatus = normalizeStatus(request.status());
+        OptionSetDto created = repository.insert(code, name,
+                overlays(request.translations(), "name", request.nameAr()),
+                request.sortOrder() == null ? 0 : request.sortOrder(),
+                targetStatus == null ? "ACTIVE" : targetStatus, kind);
+        authoring.publish("OPTION_SET", created.id(), Map.of("name", name));
+        audit.record(actor, "OPTION_SET_CREATED", "OPTION_SET", created.id(), null, created, null, http);
+        return withCapabilities(created, actor);
     }
 
     @Transactional
@@ -79,12 +99,16 @@ public class PlatformOptionSetService {
                                HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
+        requireBusinessKind(existing.setKind(), "renamed or updated by clients");
+        if (existing.codeLocked()) {
+            throw codesLocked();
+        }
         String name = request.translations() == null || request.translations().get("name") == null
                 ? firstNonBlank(request.name(), request.nameEn()) : source(request.translations(), "name", firstNonBlank(request.name(), request.nameEn()));
         String targetStatus = normalizeStatus(request.status());
         if ("RETIRED".equals(targetStatus)) {
-            throw ApiException.unprocessable("OPTION_SET_BACKEND_DEFINED",
-                    "Option sets are backend-defined and cannot be retired by clients");
+            throw ApiException.unprocessable("OPTION_SET_RETIRE_REQUIRED",
+                    "Retire an option set through the retire endpoint");
         }
         if (statusChangeToActive(existing.status(), targetStatus)) {
             translationGate.requireOverlaysApproved("OPTION_SET", id);
@@ -95,15 +119,21 @@ public class PlatformOptionSetService {
         OptionSetDto updated = repository.findById(id).orElse(existing);
         authoring.publish("OPTION_SET", id, Map.of("name", name == null ? updated.name() : name));
         audit.record(actor, "OPTION_SET_UPDATED", "OPTION_SET", id, existing, updated, null, http);
-        return updated;
+        return withCapabilities(updated, actor);
     }
 
     @Transactional
     public OptionSetDto retire(CurrentUser actor, String id, HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
-        repository.findById(id).orElseThrow(ApiException::notFound);
-        throw ApiException.unprocessable("OPTION_SET_BACKEND_DEFINED",
-                "Option sets are backend-defined and cannot be retired by clients");
+        OptionSetDto existing = repository.findById(id).orElseThrow(ApiException::notFound);
+        requireBusinessKind(existing.setKind(), "retired by clients");
+        if (existing.codeLocked()) {
+            throw codesLocked();
+        }
+        repository.retire(id);
+        OptionSetDto updated = repository.findById(id).orElse(existing);
+        audit.record(actor, "OPTION_SET_RETIRED", "OPTION_SET", id, existing, updated, null, http);
+        return withCapabilities(updated, actor);
     }
 
     @Transactional
@@ -111,6 +141,7 @@ public class PlatformOptionSetService {
                                    HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireBusinessKind(set.setKind(), "edited by clients");
         if (set.codeLocked()) {
             throw codesLocked();
         }
@@ -140,6 +171,7 @@ public class PlatformOptionSetService {
                                       OptionValueUpdateRequest request, HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireBusinessKind(set.setKind(), "edited by clients");
         OptionValueDto existing = repository.findValue(valueId).orElseThrow(ApiException::notFound);
         if (set.codeLocked() && request.status() != null && !request.status().isBlank()
                 && !request.status().trim().equalsIgnoreCase(existing.status())) {
@@ -168,6 +200,7 @@ public class PlatformOptionSetService {
                                       String replacementCode, HttpServletRequest http) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireBusinessKind(set.setKind(), "edited by clients");
         if (set.codeLocked()) {
             throw codesLocked();
         }
@@ -201,7 +234,8 @@ public class PlatformOptionSetService {
 
     @Transactional
     public List<OptionValueDto> reorderValues(String setId, List<String> orderedIds) {
-        repository.findById(setId).orElseThrow(ApiException::notFound);
+        OptionSetDto set = repository.findById(setId).orElseThrow(ApiException::notFound);
+        requireBusinessKind(set.setKind(), "reordered by clients");
         if (orderedIds != null && !orderedIds.isEmpty()) {
             repository.reorderValues(setId, orderedIds);
         }
@@ -211,6 +245,43 @@ public class PlatformOptionSetService {
     private static ApiException codesLocked() {
         return ApiException.unprocessable("OPTION_SET_CODES_LOCKED",
                 "Codes are backend-defined for this option set");
+    }
+
+    /** Defaults to the legacy CHECKLIST kind; only known kinds are accepted. */
+    private static String normalizeKind(String requested) {
+        if (requested == null || requested.isBlank()) {
+            return "CHECKLIST";
+        }
+        String kind = requested.trim().toUpperCase(Locale.ROOT);
+        if (!List.of("BUSINESS", "CHECKLIST", "STATUS", "ENUM").contains(kind)) {
+            throw ApiException.validation("OPTION_SET_KIND_INVALID",
+                    "Unknown option set kind",
+                    List.of(FieldIssue.of("setKind", "INVALID", "error.field.invalid")));
+        }
+        return kind;
+    }
+
+    /**
+     * STATUS/ENUM sets are backend-owned taxonomy: every write is refused with
+     * the kind named. BUSINESS/CHECKLIST sets remain admin-managed.
+     */
+    private static void requireBusinessKind(String kind, String action) {
+        if (OptionSetCapabilities.isBusinessKind(kind)) {
+            return;
+        }
+        String normalized = kind.trim().toUpperCase(Locale.ROOT);
+        throw ApiException.unprocessable("OPTION_SET_BACKEND_DEFINED",
+                        normalized + " option sets are backend-defined and cannot be " + action)
+                .property("kind", normalized)
+                .property("reason", "BACKEND_LOCKED");
+    }
+
+    /** Fills caller-dependent capabilities onto a set read from the repository. */
+    private static OptionSetDto withCapabilities(OptionSetDto dto, CurrentUser actor) {
+        boolean canWrite = actor != null && PlatformPermission.forRole(actor.platformRole())
+                .contains(PlatformPermission.MASTER_WRITE);
+        return dto.withCapabilities(
+                OptionSetCapabilities.of(dto.setKind(), dto.codeLocked(), canWrite));
     }
 
     private static String normalizeStatus(String status) {

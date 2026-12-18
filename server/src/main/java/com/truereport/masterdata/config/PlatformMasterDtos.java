@@ -143,8 +143,68 @@ public final class PlatformMasterDtos {
             List<OptionValueDto> values,
             Map<String, Map<String, String>> translations,
             String nameEn,
-            String nameAr
+            String nameAr,
+            OptionSetCapabilities capabilities
     ) {
+
+        public OptionSetDto withCapabilities(OptionSetCapabilities caps) {
+            return new OptionSetDto(id, code, name, status, sortOrder, setKind, domainKey,
+                    codeLocked, valuesCount, values, translations, nameEn, nameAr, caps);
+        }
+    }
+
+    /**
+     * O1-01: server-computed write capabilities for one set and caller.
+     * Clients render only allowed actions - no hardcoded lock lists.
+     * {@code lockedReason} is one of BACKEND_DEFINED (STATUS/ENUM),
+     * CODES_LOCKED (backend-owned catalogue codes) or READ_ONLY_ROLE.
+     */
+    public record OptionSetCapabilities(
+            boolean canCreate,
+            boolean canEdit,
+            boolean canRetire,
+            boolean canAddValue,
+            boolean canEditValue,
+            boolean canRetireValue,
+            boolean canReorderValues,
+            boolean canDuplicate,
+            String lockedReason
+    ) {
+
+        /** Repository/test view where no caller is known. */
+        public static OptionSetCapabilities readOnly(String kind, boolean codeLocked) {
+            return of(kind, codeLocked, false);
+        }
+
+        public static OptionSetCapabilities of(String kind, boolean codeLocked, boolean canWrite) {
+            boolean business = isBusinessKind(kind);
+            boolean writable = canWrite && business && !codeLocked;
+            String lockedReason = !business ? "BACKEND_DEFINED"
+                    : codeLocked ? "CODES_LOCKED"
+                    : !canWrite ? "READ_ONLY_ROLE" : null;
+            return new OptionSetCapabilities(
+                    canWrite && business,
+                    writable,
+                    writable,
+                    writable,
+                    canWrite && business,
+                    writable,
+                    canWrite && business,
+                    writable,
+                    lockedReason);
+        }
+
+        /**
+         * BUSINESS and CHECKLIST are the admin-managed kinds; legacy rows
+         * without a kind default to CHECKLIST. STATUS/ENUM are backend-locked.
+         */
+        public static boolean isBusinessKind(String kind) {
+            if (kind == null || kind.isBlank()) {
+                return true;
+            }
+            String normalized = kind.trim().toUpperCase(java.util.Locale.ROOT);
+            return "BUSINESS".equals(normalized) || "CHECKLIST".equals(normalized);
+        }
     }
 
     public record OptionSetRequest(
@@ -154,7 +214,8 @@ public final class PlatformMasterDtos {
             Map<String, Map<String, String>> translations,
             String nameEn,
             String nameAr,
-            String status
+            String status,
+            String setKind
     ) {
     }
 
