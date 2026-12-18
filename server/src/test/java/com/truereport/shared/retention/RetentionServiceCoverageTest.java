@@ -2,6 +2,7 @@ package com.truereport.shared.retention;
 
 import com.truereport.inspections.EvidenceAsset;
 import com.truereport.inspections.EvidenceAssetRepository;
+import com.truereport.shared.leases.WorkerLeaseService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * FULLTEST F2 (retention): RetentionService opt-in purges — disabled
@@ -159,22 +163,29 @@ class RetentionServiceCoverageTest {
         return value == null ? 0 : value;
     }
 
+    /** The lease is M6-05 plumbing; these tests run as the single instance. */
+    private static WorkerLeaseService leases() {
+        WorkerLeaseService leases = mock(WorkerLeaseService.class);
+        when(leases.tryAcquire(anyString())).thenReturn(true);
+        return leases;
+    }
+
     @Test
     void disabledRetentionIsNoopAndNegativePeriodsRejected() {
         UUID requestId = insertDelivery("DELIVERED", "old");
-        RetentionService disabled = new RetentionService(jdbc, false, 30, 30, 30, true);
+        RetentionService disabled = new RetentionService(jdbc, leases(), false, 30, 30, 30, true);
         disabled.run();
         assertEquals(1, count("SELECT COUNT(*) FROM delivery_requests WHERE id = UNHEX(REPLACE(?, '-', ''))",
                 requestId.toString()), "disabled retention deletes nothing");
 
         assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(jdbc, true, -1, 0, 0, false));
+                () -> new RetentionService(jdbc, leases(), true, -1, 0, 0, false));
         assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(jdbc, true, 0, -1, 0, false));
+                () -> new RetentionService(jdbc, leases(), true, 0, -1, 0, false));
         assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(jdbc, true, 0, 0, -1, false));
+                () -> new RetentionService(jdbc, leases(), true, 0, 0, -1, false));
 
-        RetentionService idle = new RetentionService(jdbc, true, 0, 0, 0, false);
+        RetentionService idle = new RetentionService(jdbc, leases(), true, 0, 0, 0, false);
         idle.run();
         assertEquals(1, count("SELECT COUNT(*) FROM delivery_requests WHERE id = UNHEX(REPLACE(?, '-', ''))",
                 requestId.toString()), "zero-day periods retain everything");
@@ -252,7 +263,7 @@ class RetentionServiceCoverageTest {
                 UUID.randomUUID().toString(), UUID.randomUUID().toString(),
                 UUID.randomUUID().toString());
 
-        RetentionService service = new RetentionService(jdbc, true, 30, 30, 30, true);
+        RetentionService service = new RetentionService(jdbc, leases(), true, 30, 30, 30, true);
         service.run();
 
         assertEquals(0, count("SELECT COUNT(*) FROM delivery_requests WHERE id = UNHEX(REPLACE(?, '-', ''))",

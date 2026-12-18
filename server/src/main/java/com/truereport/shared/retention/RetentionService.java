@@ -1,5 +1,6 @@
 package com.truereport.shared.retention;
 
+import com.truereport.shared.leases.WorkerLeaseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,13 +16,23 @@ import java.time.ZoneOffset;
  * Opt-in maintenance for legacy operational records. Zero days means retain
  * indefinitely. Current job evidence, reports, submission history and customer
  * PII are retained; this worker does not authorize their permanent removal.
+ *
+ * <p>The M6-05 worker lease {@value #WORKER_LEASE} is acquired and released in
+ * their own short transactions ({@link WorkerLeaseService} uses
+ * {@code REQUIRES_NEW}), so this class's long purge transaction never holds the
+ * lease row lock. A purge that outlives the lease TTL can overlap another
+ * instance; the deletes are idempotent, which is the at-least-once contract.
  */
 @Service
 public class RetentionService {
 
     private static final Logger log = LoggerFactory.getLogger(RetentionService.class);
 
+    /** M6-05 lease unit: one retention pass per instance at a time. */
+    static final String WORKER_LEASE = "retention";
+
     private final JdbcTemplate jdbc;
+    private final WorkerLeaseService leases;
     private final boolean enabled;
     private final int revokedLinkDays;
     private final int deliveryDays;
@@ -29,6 +40,7 @@ public class RetentionService {
     private final boolean deleteSoftDeletedEvidence;
 
     public RetentionService(JdbcTemplate jdbc,
+                            WorkerLeaseService leases,
                             @Value("${truereport.retention.enabled:false}") boolean enabled,
                             @Value("${truereport.retention.revoked-link-days:0}") int revokedLinkDays,
                             @Value("${truereport.retention.delivery-days:0}") int deliveryDays,
@@ -40,6 +52,7 @@ public class RetentionService {
             throw new IllegalArgumentException("Retention periods must be zero or positive days");
         }
         this.jdbc = jdbc;
+        this.leases = leases;
         this.enabled = enabled;
         this.revokedLinkDays = revokedLinkDays;
         this.deliveryDays = deliveryDays;
@@ -53,6 +66,17 @@ public class RetentionService {
         if (!enabled) {
             return;
         }
+        if (!leases.tryAcquire(WORKER_LEASE)) {
+            return;
+        }
+        try {
+            purge();
+        } finally {
+            leases.release(WORKER_LEASE);
+        }
+    }
+
+    private void purge() {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         int deliveryRows = 0;
         if (deliveryDays > 0) {

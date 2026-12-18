@@ -1,6 +1,7 @@
 package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.leases.WorkerLeaseService;
 import com.truereport.shared.mail.MailService;
 import com.truereport.tenancy.Organisation;
 import com.truereport.tenancy.OrganisationRepository;
@@ -52,7 +53,8 @@ import java.util.UUID;
  * <p>Email only - no push notifications (decision #3, card note). Recipients are
  * the organisation billing email with the contact email as fallback; fan-out to
  * org owners has no query in this repo yet and is a documented follow-up.
- * Multi-instance worker leases are M6-05, the same limitation as the sweep.
+ * Each tick runs under its own M6-05 worker lease ({@value #ROLLOVER_LEASE},
+ * {@value #DUNNING_LEASE}), so a second instance skips instead of repeating.
  * Toggles: {@code truereport.billing.rollover.enabled},
  * {@code truereport.billing.dunning.enabled} (both default true);
  * cadence {@code ...fixed-delay-ms} (default 1h, the tick is idempotent);
@@ -65,6 +67,10 @@ public class DunningScheduler {
 
     /** Audit actor for scheduler-driven rows: no human triggered them. */
     static final String SYSTEM_ACTOR = SuspensionSweep.SYSTEM_ACTOR;
+
+    /** M6-05 lease units: rollover and dunning tick independently. */
+    static final String ROLLOVER_LEASE = "rollover";
+    static final String DUNNING_LEASE = "dunning";
 
     public record RolloverResult(int rolledOver, int invoicesGenerated) {
     }
@@ -82,6 +88,7 @@ public class DunningScheduler {
     private final FieldAuditService audit;
     private final TransactionTemplate transaction;
     private final Clock clock;
+    private final WorkerLeaseService leases;
     private final boolean rolloverEnabled;
     private final boolean dunningEnabled;
     private final List<Integer> offsetsDays;
@@ -91,6 +98,7 @@ public class DunningScheduler {
                             OrganisationRepository organisations, InvoiceService invoiceService,
                             MailService mail, FieldAuditService audit,
                             PlatformTransactionManager transactionManager, Clock clock,
+                            WorkerLeaseService leases,
                             @Value("${truereport.billing.rollover.enabled:true}")
                             boolean rolloverEnabled,
                             @Value("${truereport.billing.dunning.enabled:true}")
@@ -107,6 +115,7 @@ public class DunningScheduler {
         this.audit = audit;
         this.transaction = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.leases = leases;
         this.rolloverEnabled = rolloverEnabled;
         this.dunningEnabled = dunningEnabled;
         this.offsetsDays = parseOffsets(offsetsDays);
@@ -146,10 +155,17 @@ public class DunningScheduler {
             return;
         }
         try {
-            RolloverResult result = runRolloverOnce();
-            if (result.rolledOver() > 0) {
-                LOG.info("Period rollover: {} subscription(s), {} invoice(s) minted",
-                        result.rolledOver(), result.invoicesGenerated());
+            if (!leases.tryAcquire(ROLLOVER_LEASE)) {
+                return;
+            }
+            try {
+                RolloverResult result = runRolloverOnce();
+                if (result.rolledOver() > 0) {
+                    LOG.info("Period rollover: {} subscription(s), {} invoice(s) minted",
+                            result.rolledOver(), result.invoicesGenerated());
+                }
+            } finally {
+                leases.release(ROLLOVER_LEASE);
             }
         } catch (RuntimeException exception) {
             LOG.warn("Period rollover failed: {}", exception.getMessage(), exception);
@@ -217,10 +233,17 @@ public class DunningScheduler {
             return;
         }
         try {
-            DunningResult result = runDunningOnce();
-            if (result.movedToPastDue() > 0 || result.remindersSent() > 0) {
-                LOG.info("Dunning: {} subscription(s) moved to PAST_DUE, {} reminder(s) sent",
-                        result.movedToPastDue(), result.remindersSent());
+            if (!leases.tryAcquire(DUNNING_LEASE)) {
+                return;
+            }
+            try {
+                DunningResult result = runDunningOnce();
+                if (result.movedToPastDue() > 0 || result.remindersSent() > 0) {
+                    LOG.info("Dunning: {} subscription(s) moved to PAST_DUE, {} reminder(s) sent",
+                            result.movedToPastDue(), result.remindersSent());
+                }
+            } finally {
+                leases.release(DUNNING_LEASE);
             }
         } catch (RuntimeException exception) {
             LOG.warn("Dunning failed: {}", exception.getMessage(), exception);

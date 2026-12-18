@@ -1,5 +1,6 @@
 package com.truereport.shared.storage;
 
+import com.truereport.shared.leases.WorkerLeaseService;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PostConstruct;
@@ -15,15 +16,21 @@ import java.nio.file.Path;
 @Component
 public class StorageMetrics {
 
+    /** M6-05 lease unit: one storage scan per instance at a time. */
+    static final String WORKER_LEASE = "storage-metrics";
+
     private final MeterRegistry meterRegistry;
     private final Path root;
+    private final WorkerLeaseService leases;
     private volatile long cachedUsedBytes;
 
     public StorageMetrics(MeterRegistry meterRegistry,
+                          WorkerLeaseService leases,
                           @Value("${truereport.storage.provider:local}") String provider,
                           @Value("${truereport.storage.root:}") String productionRoot,
                           @Value("${truereport.storage.local-root:./.truereport-storage}") String localRoot) {
         this.meterRegistry = meterRegistry;
+        this.leases = leases;
         String configured = provider.equalsIgnoreCase("filesystem") ? productionRoot : localRoot;
         this.root = configured == null || configured.isBlank()
                 ? null : Path.of(configured).toAbsolutePath().normalize();
@@ -40,12 +47,21 @@ public class StorageMetrics {
         Gauge.builder("truereport.storage.application.used.bytes", this, metrics -> metrics.cachedUsedBytes)
                 .description("Application object bytes under the storage root")
                 .register(meterRegistry);
-        refresh();
+        // Startup scan is unconditional: the gauge is per JVM, so each
+        // instance needs its own value even while another holds the lease.
+        cachedUsedBytes = scanUsedBytes();
     }
 
     @Scheduled(fixedDelayString = "${truereport.storage.metrics-refresh-ms:60000}")
     public void refresh() {
-        cachedUsedBytes = scanUsedBytes();
+        if (!leases.tryAcquire(WORKER_LEASE)) {
+            return;
+        }
+        try {
+            cachedUsedBytes = scanUsedBytes();
+        } finally {
+            leases.release(WORKER_LEASE);
+        }
     }
 
     private double freeBytes() {

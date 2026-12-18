@@ -1,6 +1,7 @@
 package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.leases.WorkerLeaseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,8 +38,9 @@ import java.util.Map;
  * because only the invoice knows the due date.
  *
  * <p>One short transaction per sweep pass (repo scheduler pattern from
- * {@code ContentTranslationWorker}); worker leases for multiple app instances
- * are M6-05. Toggle: {@code truereport.billing.sweep.enabled} (default true),
+ * {@code ContentTranslationWorker}); the M6-05 worker lease
+ * {@value #WORKER_LEASE} keeps a second app instance from running the same
+ * tick. Toggle: {@code truereport.billing.sweep.enabled} (default true),
  * cadence {@code truereport.billing.sweep.fixed-delay-ms} (default 1h).
  */
 @Service
@@ -49,6 +51,9 @@ public class SuspensionSweep {
     /** Audit actor for deadline-driven transitions: no human triggered them. */
     static final String SYSTEM_ACTOR = "SYSTEM";
 
+    /** M6-05 lease unit: one sweep tick per instance at a time. */
+    static final String WORKER_LEASE = "suspension-sweep";
+
     public record SweepResult(int movedToPastDue, int suspended) {
     }
 
@@ -57,6 +62,7 @@ public class SuspensionSweep {
     private final FieldAuditService audit;
     private final TransactionTemplate transaction;
     private final Clock clock;
+    private final WorkerLeaseService leases;
     private final boolean enabled;
 
     public SuspensionSweep(SubscriptionRepository subscriptions,
@@ -64,12 +70,14 @@ public class SuspensionSweep {
                            FieldAuditService audit,
                            PlatformTransactionManager transactionManager,
                            Clock clock,
+                           WorkerLeaseService leases,
                            @Value("${truereport.billing.sweep.enabled:true}") boolean enabled) {
         this.subscriptions = subscriptions;
         this.events = events;
         this.audit = audit;
         this.transaction = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.leases = leases;
         this.enabled = enabled;
     }
 
@@ -79,10 +87,17 @@ public class SuspensionSweep {
             return;
         }
         try {
-            SweepResult result = runOnce();
-            if (result.movedToPastDue() > 0 || result.suspended() > 0) {
-                LOG.info("Subscription sweep: {} moved to PAST_DUE, {} suspended",
-                        result.movedToPastDue(), result.suspended());
+            if (!leases.tryAcquire(WORKER_LEASE)) {
+                return;
+            }
+            try {
+                SweepResult result = runOnce();
+                if (result.movedToPastDue() > 0 || result.suspended() > 0) {
+                    LOG.info("Subscription sweep: {} moved to PAST_DUE, {} suspended",
+                            result.movedToPastDue(), result.suspended());
+                }
+            } finally {
+                leases.release(WORKER_LEASE);
             }
         } catch (RuntimeException exception) {
             LOG.warn("Subscription sweep failed: {}", exception.getMessage(), exception);

@@ -4,6 +4,7 @@ import com.truereport.shared.i18n.ContentTranslationStore.RegistryField;
 import com.truereport.shared.i18n.ContentTranslationStore.TranslationRow;
 import com.truereport.shared.i18n.TranslationGlossaryStore.Entry;
 import com.truereport.shared.i18n.TranslationJobStore.JobRow;
+import com.truereport.shared.leases.WorkerLeaseService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -25,11 +26,16 @@ import java.util.Map;
 /**
  * Single worker loop with short claim/persist transactions. The provider call
  * runs outside any transaction; a provider failure never rolls back the claim.
+ * The M6-05 worker lease {@value #WORKER_LEASE} serialises scheduled passes
+ * across instances; the per-row claim remains the exactly-once boundary.
  */
 @Service
 public class ContentTranslationWorker {
 
     private static final Logger log = LoggerFactory.getLogger(ContentTranslationWorker.class);
+
+    /** M6-05 lease unit: one translation pass per instance at a time. */
+    static final String WORKER_LEASE = "content-translation";
 
     /** A hostile {@code Retry-After} must not park the worker for a day. */
     private static final long MAX_RATE_LIMIT_PAUSE_SECONDS = 900;
@@ -44,6 +50,7 @@ public class ContentTranslationWorker {
     private final TranslationGlossaryStore glossary;
     private final ObjectProvider<TranslationProvider> provider;
     private final TransactionTemplate transaction;
+    private final WorkerLeaseService leases;
     private final boolean enabled;
     private final boolean skipLocked;
     private final int batchSize;
@@ -65,6 +72,7 @@ public class ContentTranslationWorker {
                                     ObjectProvider<TranslationProvider> provider,
                                     PlatformTransactionManager transactionManager,
                                     DataSource dataSource,
+                                    WorkerLeaseService leases,
                                     @Value("${truereport.i18n.translation.worker-enabled:true}")
                                     boolean enabled,
                                     @Value("${truereport.i18n.translation.batch-size:25}")
@@ -85,6 +93,7 @@ public class ContentTranslationWorker {
         this.glossary = glossary;
         this.provider = provider;
         this.transaction = new TransactionTemplate(transactionManager);
+        this.leases = leases;
         this.enabled = enabled;
         this.batchSize = Math.max(1, batchSize);
         this.maxAttempts = Math.max(1, maxAttempts);
@@ -99,7 +108,14 @@ public class ContentTranslationWorker {
             return;
         }
         try {
-            workOnce();
+            if (!leases.tryAcquire(WORKER_LEASE)) {
+                return;
+            }
+            try {
+                workOnce();
+            } finally {
+                leases.release(WORKER_LEASE);
+            }
         } catch (RuntimeException exception) {
             log.warn("Translation worker pass failed: {}", exception.getMessage(), exception);
         }

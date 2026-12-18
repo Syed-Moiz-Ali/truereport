@@ -1,6 +1,7 @@
 package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.leases.WorkerLeaseService;
 import com.truereport.shared.mail.MailService;
 import com.truereport.tenancy.Organisation;
 import com.truereport.tenancy.OrganisationRepository;
@@ -54,6 +55,7 @@ class DunningSchedulerTest {
     private InvoiceService invoiceService;
     private MailService mail;
     private FieldAuditService audit;
+    private WorkerLeaseService leases;
     private DunningScheduler scheduler;
 
     /** Stands in for the append-only table so re-runs see the first run's rows. */
@@ -69,6 +71,7 @@ class DunningSchedulerTest {
         invoiceService = mock(InvoiceService.class);
         mail = mock(MailService.class);
         audit = mock(FieldAuditService.class);
+        leases = mock(WorkerLeaseService.class);
         storedEvents.clear();
         when(events.save(any(SubscriptionEvent.class))).thenAnswer(invocation -> {
             SubscriptionEvent event = invocation.getArgument(0);
@@ -83,7 +86,7 @@ class DunningSchedulerTest {
                         .toList());
         scheduler = new DunningScheduler(subscriptions, invoices, events, counters,
                 organisations, invoiceService, mail, audit,
-                mock(PlatformTransactionManager.class), CLOCK, true, true, "1,7,13");
+                mock(PlatformTransactionManager.class), CLOCK, leases, true, true, "1,7,13");
     }
 
     private static Subscription subscription(SubscriptionStatus status,
@@ -322,7 +325,7 @@ class DunningSchedulerTest {
     void aConfiguredOffsetControlsWhenTheReminderGoesOut() {
         DunningScheduler onlyDayThree = new DunningScheduler(subscriptions, invoices, events,
                 counters, organisations, invoiceService, mail, audit,
-                mock(PlatformTransactionManager.class), CLOCK, true, true, "3");
+                mock(PlatformTransactionManager.class), CLOCK, leases, true, true, "3");
         Subscription active = subscription(SubscriptionStatus.ACTIVE,
                 NOW.minusMonths(1), NOW.plusDays(10), null);
         Invoice invoice = issuedInvoice(active.getId(), NOW.minusDays(4));
@@ -357,7 +360,7 @@ class DunningSchedulerTest {
     void thePropertyTogglesDisableBothScheduledRuns() {
         DunningScheduler disabled = new DunningScheduler(subscriptions, invoices, events,
                 counters, organisations, invoiceService, mail, audit,
-                mock(PlatformTransactionManager.class), CLOCK, false, false, "1,7,13");
+                mock(PlatformTransactionManager.class), CLOCK, leases, false, false, "1,7,13");
 
         disabled.scheduledRollover();
         disabled.scheduledDunning();

@@ -2,6 +2,7 @@ package com.truereport.shared.i18n;
 
 import com.truereport.shared.i18n.ContentTranslationStore.TranslationRow;
 import com.truereport.shared.i18n.TranslationJobStore.JobRow;
+import com.truereport.shared.leases.WorkerLeaseService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -50,6 +51,7 @@ class ContentTranslationWorkerBranchesTest {
     private TranslationProvider provider;
     private PlatformTransactionManager txManager;
     private DataSource dataSource;
+    private WorkerLeaseService leases;
     private ContentTranslationWorker worker;
 
     @BeforeEach
@@ -68,6 +70,7 @@ class ContentTranslationWorkerBranchesTest {
         txManager = Mockito.mock(PlatformTransactionManager.class);
         Mockito.when(txManager.getTransaction(any())).thenReturn(Mockito.mock(TransactionStatus.class));
         dataSource = mysqlDataSource();
+        leases = Mockito.mock(WorkerLeaseService.class);
 
         Mockito.when(languages.defaultLanguage()).thenReturn("en");
         Mockito.when(languages.languages()).thenReturn(List.of("en", "es"));
@@ -84,7 +87,7 @@ class ContentTranslationWorkerBranchesTest {
         Mockito.when(sources.lenientMachineGuards(anyString())).thenReturn(false);
 
         worker = new ContentTranslationWorker(translations, jobs, sources, changes, languages,
-                service, protector, glossary, providerSource, txManager, dataSource,
+                service, protector, glossary, providerSource, txManager, dataSource, leases,
                 true, 25, 3, 30, 300);
     }
 
@@ -128,7 +131,9 @@ class ContentTranslationWorkerBranchesTest {
     @Test
     void scheduledContainsRuntimeFailures() {
         Mockito.when(providerSource.getIfAvailable()).thenThrow(new RuntimeException("boom"));
+        Mockito.when(leases.tryAcquire(Mockito.anyString())).thenReturn(true);
         worker.scheduled(); // must swallow and log, never propagate
+        Mockito.verify(leases).release(ContentTranslationWorker.WORKER_LEASE);
     }
 
     @Test
@@ -271,7 +276,7 @@ class ContentTranslationWorkerBranchesTest {
         Mockito.when(broken.getConnection()).thenThrow(new java.sql.SQLException("no db"));
         ContentTranslationWorker tolerant = new ContentTranslationWorker(translations, jobs, sources,
                 changes, languages, service, protector, glossary, providerSource, txManager, broken,
-                true, 25, 3, 30, 300);
+                leases, true, 25, 3, 30, 300);
 
         Mockito.when(providerSource.getIfAvailable()).thenReturn(null);
         assertEquals(0, tolerant.workOnce());

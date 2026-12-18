@@ -1,6 +1,7 @@
 package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.leases.WorkerLeaseService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -41,6 +43,7 @@ class SuspensionSweepTest {
     private SubscriptionRepository subscriptions;
     private SubscriptionEventRepository events;
     private FieldAuditService audit;
+    private WorkerLeaseService leases;
     private SuspensionSweep sweep;
 
     @BeforeEach
@@ -48,8 +51,10 @@ class SuspensionSweepTest {
         subscriptions = mock(SubscriptionRepository.class);
         events = mock(SubscriptionEventRepository.class);
         audit = mock(FieldAuditService.class);
+        leases = mock(WorkerLeaseService.class);
+        when(leases.tryAcquire(anyString())).thenReturn(true);
         sweep = new SuspensionSweep(subscriptions, events, audit,
-                mock(PlatformTransactionManager.class), CLOCK, true);
+                mock(PlatformTransactionManager.class), CLOCK, leases, true);
     }
 
     private static Subscription subscription(SubscriptionStatus status,
@@ -174,11 +179,23 @@ class SuspensionSweepTest {
     @Test
     void thePropertyToggleDisablesTheScheduledRun() {
         SuspensionSweep disabled = new SuspensionSweep(subscriptions, events, audit,
-                mock(PlatformTransactionManager.class), CLOCK, false);
+                mock(PlatformTransactionManager.class), CLOCK, leases, false);
 
         disabled.scheduled();
 
+        verifyNoInteractions(subscriptions, events, audit, leases);
+    }
+
+    @Test
+    void anotherInstancesLeaseSkipsTheScheduledRun() {
+        WorkerLeaseService heldElsewhere = mock(WorkerLeaseService.class);
+        SuspensionSweep other = new SuspensionSweep(subscriptions, events, audit,
+                mock(PlatformTransactionManager.class), CLOCK, heldElsewhere, true);
+
+        other.scheduled();
+
         verifyNoInteractions(subscriptions, events, audit);
+        verify(heldElsewhere, never()).release(anyString());
     }
 
     @Test
@@ -192,5 +209,6 @@ class SuspensionSweepTest {
         sweep.scheduled();
 
         verify(events).save(any(SubscriptionEvent.class));
+        verify(leases).release(SuspensionSweep.WORKER_LEASE);
     }
 }
