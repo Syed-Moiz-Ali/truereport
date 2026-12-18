@@ -166,6 +166,19 @@ staging and production promote the same artifact by digest with
 configuration (variable/secret names), staging -> verify -> production flow,
 approval owner and rollback: [`IMAGE-PIPELINE.md`](IMAGE-PIPELINE.md).
 
+## Observability (M6-07)
+
+The optional `observability` profile adds Prometheus, Alertmanager and
+Grafana with the alert rules and dashboards provisioned from
+`deploy/observability/`:
+
+```powershell
+docker compose --profile observability up -d
+```
+
+Scrape authentication, dashboards, alert routing, the backup-freshness
+metric and the ops checklist: [`OBSERVABILITY.md`](OBSERVABILITY.md).
+
 ## Security notes
 
 - LibreTranslate has **no authentication** in this setup. It is intentionally

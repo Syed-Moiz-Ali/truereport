@@ -30,6 +30,7 @@ const GATE_SCRIPTS = [
   'gate_proxy_config.js',
   'gate_staging_config.js',
   'gate_image_pipeline.js',
+  'gate_observability.js',
 ];
 
 function normalize(text) {

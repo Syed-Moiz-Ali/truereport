@@ -129,6 +129,68 @@ services:
     networks:
       - internal
 
+  # Observability stack (M6-07): Prometheus scrapes the API's
+  # /actuator/prometheus over the private network, Alertmanager routes the
+  # rules in deploy/observability/prometheus/alerts.yml, Grafana serves the
+  # provisioned dashboards. Opt-in via the "observability" profile:
+  #   docker compose --profile observability up -d
+  # Every UI port is bound to OBS_BIND (loopback by default) - reach it over
+  # an SSH tunnel. Setup, scrape auth and the secret files: OBSERVABILITY.md.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    restart: unless-stopped
+    profiles: ["observability"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+    ports:
+      - "${OBS_BIND:-127.0.0.1}:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/rules/alerts.yml:ro
+      # api-token (scrape bearer, see OBSERVABILITY.md §3). Read-only.
+      - ${OBS_SECRETS_DIR:-./observability/secrets}:/etc/prometheus/secrets:ro
+      - prometheus-data:/prometheus
+    networks:
+      - internal
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    restart: unless-stopped
+    profiles: ["observability"]
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    ports:
+      - "${OBS_BIND:-127.0.0.1}:${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      # webhook-url (receiver endpoint from ALERT_WEBHOOK_URL). Read-only.
+      - ${OBS_SECRETS_DIR:-./observability/secrets}:/etc/alertmanager/secrets:ro
+      - alertmanager-data:/alertmanager
+    networks:
+      - internal
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    restart: unless-stopped
+    profiles: ["observability"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      # Set GRAFANA_ADMIN_PASSWORD before exposing the UI beyond loopback.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    ports:
+      - "${OBS_BIND:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    networks:
+      - internal
+
   # Edge reverse proxy (M6-01): terminates TLS for the apex and every
   # {tenant}.{apex} subdomain with a wildcard certificate issued on the host
   # (DNS-01), redirects HTTP to HTTPS, caps request bodies at 60MB and
@@ -164,6 +226,9 @@ volumes:
   truereport-storage:
   caddy-data:
   caddy-config:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
 
 networks:
   internal:

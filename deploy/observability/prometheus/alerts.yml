@@ -1,0 +1,165 @@
+# Prometheus alerting rules for TrueReport (M6-07).
+#
+# Every metric referenced here is real: the truereport_* names are emitted by
+# the server's Micrometer meters (see OBSERVABILITY.md §4 for the inventory),
+# the http_server_requests/hikaricp/jvm/process names are standard Spring Boot
+# Actuator metrics, `up` is Prometheus itself, and
+# truereport_backup_last_success_timestamp_seconds is written by
+# backup-freshness-textfile.sh from the M6-02 .last-success marker.
+# tools/gate_observability.js fails the build if a rule references a metric
+# that does not exist.
+#
+# Loaded by /etc/prometheus/rules/*.yml (see prometheus.yml).
+
+groups:
+  - name: truereport-api
+    rules:
+      - alert: TrueReportApiDown
+        expr: 'up{job="truereport-api"} == 0'
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'TrueReport API scrape target is down'
+          description: 'Prometheus cannot scrape api:8080 (process down, network unreachable, or the scrape token was rejected with 401/403). Check the api container and the api-token secret file.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportApiHigh5xxRate
+        expr: 'sum(rate(http_server_requests_seconds_count{job="truereport-api", status=~"5.."}[5m])) / clamp_min(sum(rate(http_server_requests_seconds_count{job="truereport-api"}[5m])), 0.001) > 0.05'
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'TrueReport API 5xx ratio above 5% for 5m'
+          description: 'More than 5% of HTTP server responses are 5xx. Inspect the API logs and the failing URI on the API overview dashboard.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportApiHighLatencyP95
+        expr: 'histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="truereport-api"}[5m]))) > 2'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'TrueReport API p95 latency above 2s for 10m'
+          description: 'The 95th percentile of HTTP server latency is above 2 seconds. Check the DB pool and slow URIs on the API overview dashboard.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportDbPoolSaturated
+        expr: 'max by (pool) (hikaricp_connections_active{job="truereport-api"}) / max by (pool) (hikaricp_connections_max{job="truereport-api"}) > 0.9'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'HikariCP pool above 90% utilisation for 10m'
+          description: 'Active connections are above 90% of the pool maximum for 10 minutes. Look for long-running queries or a connection leak before raising maximum-pool-size.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportDbPoolTimeouts
+        expr: 'increase(hikaricp_connections_timeout_total{job="truereport-api"}[10m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'HikariCP connection acquisition timed out'
+          description: 'At least one connection request timed out in the last 10 minutes: the pool is exhausted. Check for blocked transactions and the DB pool panel.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportStorageFreeLow
+        expr: 'truereport_storage_free_bytes{job="truereport-api"} / truereport_storage_capacity_bytes{job="truereport-api"} < 0.30'
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Evidence storage disk below 30% free (70% used)'
+          description: 'The filesystem holding evidence storage is more than 70% used. Plan a disk expansion (M6-12 sizing review) before uploads fail.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportStorageFreeCritical
+        expr: 'truereport_storage_free_bytes{job="truereport-api"} / truereport_storage_capacity_bytes{job="truereport-api"} < 0.15'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Evidence storage disk below 15% free (85% used)'
+          description: 'The filesystem holding evidence storage is more than 85% used. Expand the disk now; the production free-space guard will start refusing writes.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportBackupStale
+        expr: 'time() - truereport_backup_last_success_timestamp_seconds > 36 * 3600'
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'No successful backup for more than 36 hours'
+          description: 'The M6-02 .last-success marker is older than 36h (RPO is 24h). Check the backup cron/systemd timer and BACKUP-RESTORE.md before touching retention.'
+          runbook: 'deploy/OBSERVABILITY.md#7-backup-freshness-metric'
+
+      - alert: TrueReportBackupMetricMissing
+        expr: 'absent(truereport_backup_last_success_timestamp_seconds)'
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Backup freshness metric is not being collected'
+          description: 'The textfile collector has never produced truereport_backup_last_success_timestamp_seconds, so the backup alert cannot fire. Install backup-freshness-textfile.sh (OBSERVABILITY.md §7) or silence this rule knowingly.'
+          runbook: 'deploy/OBSERVABILITY.md#7-backup-freshness-metric'
+
+      - alert: TrueReportAuthRateLimitedSpike
+        expr: 'sum(rate(truereport_auth_rate_limited_total{job="truereport-api"}[5m])) > 1'
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Auth rate limiting sustained above 1/s for 10m'
+          description: 'Sustained auth throttling: either a credential-stuffing attempt or a client retry loop. Check the path breakdown on the Business dashboard.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportDeliveryDeadLetter
+        expr: 'increase(truereport_delivery_dead_letter_total{job="truereport-api"}[30m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'A delivery was dead-lettered in the last 30m'
+          description: 'A delivery exhausted its retry budget. Inspect the delivery attempt error and the provider status before retrying.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportDeliveryWebhookRejected
+        expr: 'increase(truereport_delivery_webhook_total{job="truereport-api", status="invalid"}[15m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Delivery provider webhook failed signature verification'
+          description: 'A delivery webhook with an invalid signature arrived: rotate/verify the provider secret if this is not a probe.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportWebhookDeliveryDead
+        expr: 'increase(truereport_webhook_deliveries_total{job="truereport-api", status="DEAD"}[30m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'An outgoing org webhook reached DEAD in the last 30m'
+          description: 'A subscriber endpoint kept failing until the retry budget ran out. Contact the org owner or check the endpoint on the Business dashboard.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportBillingWebhookInvalid
+        expr: 'increase(truereport_billing_webhook_total{job="truereport-api", status="invalid"}[15m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Billing gateway webhook failed signature verification'
+          description: 'An invalid billing webhook was rejected. If the gateway rotated its secret, update it in the deploy environment.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'
+
+      - alert: TrueReportReportGenerationFailed
+        expr: 'increase(truereport_report_generation_total{job="truereport-api", status="failed"}[15m]) > 0'
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Report generation failed in the last 15m'
+          description: 'A report failed to render. Check the API log for the job id and the template/evidence it referenced.'
+          runbook: 'deploy/OBSERVABILITY.md#6-alert-inventory'

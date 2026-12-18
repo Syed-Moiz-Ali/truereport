@@ -1,0 +1,168 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum(rate(truereport_sms_sent_total{job=\"truereport-api\"}[5m]))", "legendFormat": "sms sent", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum(rate(truereport_sms_failed_total{job=\"truereport-api\"}[5m]))", "legendFormat": "sms failed", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum(rate(truereport_whatsapp_sent_total{job=\"truereport-api\"}[5m]))", "legendFormat": "whatsapp sent", "range": true, "refId": "C"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum(rate(truereport_whatsapp_failed_total{job=\"truereport-api\"}[5m]))", "legendFormat": "whatsapp failed", "range": true, "refId": "D"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum(rate(truereport_delivery_dead_letter_total{job=\"truereport-api\"}[5m]))", "legendFormat": "dead letter", "range": true, "refId": "E"}
+      ],
+      "title": "Deliveries by channel and outcome",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (status) (rate(truereport_delivery_webhook_total{job=\"truereport-api\"}[5m]))", "legendFormat": "{{status}}", "range": true, "refId": "A"}],
+      "title": "Delivery provider webhooks by status",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "id": 3,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (status) (rate(truereport_webhook_deliveries_total{job=\"truereport-api\"}[5m]))", "legendFormat": "{{status}}", "range": true, "refId": "A"}],
+      "title": "Org webhook deliveries by status",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "id": 4,
+      "options": {"colorMode": "value", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (status) (increase(truereport_billing_webhook_total{job=\"truereport-api\"}[1h]))", "instant": true, "legendFormat": "{{status}}", "range": false, "refId": "A"}],
+      "title": "Billing gateway webhooks, last 1h",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "id": 5,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (path) (rate(truereport_auth_rate_limited_total{job=\"truereport-api\"}[5m]))", "legendFormat": "{{path}}", "range": true, "refId": "A"}],
+      "title": "Auth rate limiting by path",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "id": 6,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (outcome) (rate(truereport_auth_password_reset_total{job=\"truereport-api\"}[15m]))", "legendFormat": "{{outcome}}", "range": true, "refId": "A"}],
+      "title": "Password reset by outcome",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 24},
+      "id": 7,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (result) (rate(truereport_sso_login_total{job=\"truereport-api\"}[15m]))", "legendFormat": "sso {{result}}", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (result) (rate(truereport_apikey_auth_total{job=\"truereport-api\"}[15m]))", "legendFormat": "api key {{result}}", "range": true, "refId": "B"}
+      ],
+      "title": "SSO and API-key authentication",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 24},
+      "id": 8,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (status) (rate(truereport_report_generation_total{job=\"truereport-api\"}[15m]))", "legendFormat": "report {{status}}", "range": true, "refId": "A"}],
+      "title": "Report generation by status",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 32},
+      "id": 9,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (platform) (rate(truereport_push_sent_total{job=\"truereport-api\"}[15m]))", "legendFormat": "sent {{platform}}", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (reason) (rate(truereport_push_failed_total{job=\"truereport-api\"}[15m]))", "legendFormat": "failed {{reason}}", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (reason) (rate(truereport_push_skipped_total{job=\"truereport-api\"}[15m]))", "legendFormat": "skipped {{reason}}", "range": true, "refId": "C"}
+      ],
+      "title": "Push notifications",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "bytes"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 32},
+      "id": 10,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "truereport_storage_application_used_bytes{job=\"truereport-api\"}", "legendFormat": "evidence used", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "truereport_storage_free_bytes{job=\"truereport-api\"}", "legendFormat": "disk free", "range": true, "refId": "B"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "truereport_storage_capacity_bytes{job=\"truereport-api\"}", "legendFormat": "disk capacity", "range": true, "refId": "C"}
+      ],
+      "title": "Evidence storage",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 40},
+      "id": 11,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (outcome) (rate(legacy_endpoint_total{job=\"truereport-api\"}[5m]))", "legendFormat": "{{outcome}}", "range": true, "refId": "A"}],
+      "title": "Legacy jobs bridge traffic (M2-05 retirement evidence)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "fieldConfig": {"defaults": {"mappings": [], "unit": "ops"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 40},
+      "id": 12,
+      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (branded) (rate(truereport_branding_public_fetches_total{job=\"truereport-api\"}[15m]))", "legendFormat": "public branding branded={{branded}}", "range": true, "refId": "A"},
+        {"datasource": {"type": "prometheus", "uid": "prometheus"}, "editorMode": "code", "expr": "sum by (field) (rate(truereport_branding_updated_total{job=\"truereport-api\"}[15m]))", "legendFormat": "branding updated {{field}}", "range": true, "refId": "B"}
+      ],
+      "title": "Branding activity",
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {"h": 6, "w": 24, "x": 0, "y": 48},
+      "id": 13,
+      "options": {"content": "## Not yet instrumented (deliberate)\n\nNo metric exists yet, so no panel or alert pretends otherwise:\n\n- **Jobs created by source** - no `truereport.jobs.*` meter in the server code.\n- **Billing sweep / dunning failures** - the sweep has no meter (only the gateway webhook is counted).\n- **Worker lease starvation** - leases (M6-05) expose no Micrometer metric.\n\nAdd the meter in the owning service first, then a panel here and an alert - `tools/gate_observability.js` only accepts metric names that exist in the server source.", "mode": "markdown"},
+      "title": "Metric gaps",
+      "type": "text"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["truereport", "business"],
+  "templating": {"list": []},
+  "time": {"from": "now-24h", "to": "now"},
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "TrueReport business",
+  "uid": "truereport-business",
+  "version": 1,
+  "weekStart": ""
+}

@@ -1,0 +1,60 @@
+# Alertmanager routing for TrueReport (M6-07).
+#
+# The receiver URL is a SECRET and is never in this file: it is read from
+#   /etc/alertmanager/secrets/webhook-url
+# mounted from ${OBS_SECRETS_DIR:-deploy/observability/secrets}/webhook-url.
+# The deploy-side env name is ALERT_WEBHOOK_URL (deploy/.env.example); ops
+# writes its value into that file (see OBSERVABILITY.md §5). Alertmanager
+# does not expand environment variables itself.
+#
+# Validate before reloading (no running server needed):
+#   amtool check-config alertmanager.yml
+
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default
+  group_by: [alertname, job, severity]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # Page-worthy alerts repeat sooner; the webhook is the same placeholder
+    # receiver until a real pager integration exists.
+    - matchers: ['severity="critical"']
+      receiver: critical
+      group_wait: 10s
+      repeat_interval: 1h
+
+receivers:
+  - name: default
+    webhook_configs:
+      - url_file: /etc/alertmanager/secrets/webhook-url
+        send_resolved: true
+        max_alerts: 20
+
+  - name: critical
+    webhook_configs:
+      - url_file: /etc/alertmanager/secrets/webhook-url
+        send_resolved: true
+        max_alerts: 20
+
+inhibit_rules:
+  # API down explains everything else about that target: keep only the cause.
+  - name: api-down-inhibits-api-symptoms
+    source_matchers: ['alertname="TrueReportApiDown"']
+    target_matchers: ['severity=~"warning|critical"']
+    equal: [job]
+
+  # A full disk is the critical form of the same condition.
+  - name: storage-critical-inhibits-warning
+    source_matchers: ['alertname="TrueReportStorageFreeCritical"']
+    target_matchers: ['alertname="TrueReportStorageFreeLow"']
+    equal: [job]
+
+  # A missing backup metric makes the stale-backup alert meaningless.
+  - name: backup-metric-missing-inhibits-stale
+    source_matchers: ['alertname="TrueReportBackupMetricMissing"']
+    target_matchers: ['alertname="TrueReportBackupStale"']
+    equal: [job]

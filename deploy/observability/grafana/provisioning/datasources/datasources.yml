@@ -1,0 +1,20 @@
+# Grafana datasource provisioning (M6-07).
+#
+# Prometheus runs in the same compose project on the private network, so the
+# datasource needs no credentials. The uid is fixed because every dashboard
+# JSON references it.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      timeInterval: 15s
+      # The Prometheus data source keeps the scrape interval in sync with
+      # rate() windows ($__rate_interval) when this is set.
+      httpMethod: POST
