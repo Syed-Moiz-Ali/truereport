@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Technicians and the app - TrueReport help</title>
+  <meta name="description" content="Invite technicians, set roles and branches, and understand offline sync in the technician app.">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta property="og:title" content="Technicians and the app - TrueReport help">
+  <meta property="og:description" content="Staff roles, branch scope, offline sync and conflict resolution.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../config.js" defer></script>
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell site-header__inner">
+      <a class="brand" href="../index.html">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="9" fill="currentColor"></rect>
+          <path d="M9.5 16.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>TrueReport</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../help.html" aria-current="page">Help</a>
+        <a class="button button--small button--primary" data-signup href="https://admin.your-domain.com/signup">Start free trial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="shell page-head__inner">
+        <p class="eyebrow">Help centre &middot; Team</p>
+        <h1>Technicians and the app</h1>
+        <p class="lead">Invite the team, give each person the right role and branch, and know what happens when a technician works offline.</p>
+        <p class="card__meta">6 min read &middot; Updated 18 Dec 2026</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell prose">
+        <h2>Invite a technician</h2>
+        <p>In the workshop admin app open <strong>Staff</strong> and add a person: name, email, role and the branch they belong to. They receive an invitation by email and set their own password - nobody, including an admin, can see it afterwards.</p>
+
+        <h2>Roles in plain words</h2>
+        <ul>
+          <li><strong>Workshop owner</strong> - everything, including billing and the organisation's data export and deletion requests.</li>
+          <li><strong>Workshop admin</strong> - runs branches, staff, jobs, templates and reports.</li>
+          <li><strong>Technician</strong> - sees and inspects the jobs assigned to them.</li>
+        </ul>
+        <p>Access is limited to the branch a person belongs to. A technician in one branch does not see another branch's jobs, customers or reports.</p>
+
+        <h2>The technician app</h2>
+        <p>The technician signs in on a phone or tablet and gets a list of assigned work. Opening a job shows the checklist with the items, required readings and required evidence. Photos, video and the signature are captured in the app; the inspection is submitted when the checklist is complete.</p>
+
+        <h2>Working offline</h2>
+        <p>The technician app is built offline-first, because inspections happen in basements, yards and lifts:</p>
+        <ul>
+          <li>Checklist answers, photos, videos and signatures are stored on the device first, then sent to the server.</li>
+          <li>The sync screen shows what is pending and what has been uploaded. Nothing is discarded silently.</li>
+          <li>When two versions of the same item disagree, the app raises a <strong>sync conflict</strong> with a side-by-side diff for a person to resolve - the app never picks a winner on its own.</li>
+        </ul>
+        <div class="callout">
+          <strong>Tip for the workshop.</strong>
+          <p>Keep the tablet charged and let the app sync before a shift ends. Pending uploads are safe on the device, but they are only in the workshop's reports once they have synced.</p>
+        </div>
+
+        <h2>What a technician never sees</h2>
+        <p>Billing, other branches, other technicians' jobs, and the organisation's export or delete controls. Those stay with the owner and admin roles.</p>
+
+        <nav class="article-nav" aria-label="Help navigation">
+          <a class="button button--ghost" href="first-job.html">Previous: your first job</a>
+          <a class="button button--ghost" href="../help.html">All help articles</a>
+          <a class="button button--ghost" href="templates.html">Next: templates</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <p>&copy; 2026 TrueReport. Vehicle inspection software for workshops.</p>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="../pricing.html">Pricing</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../help.html">Help</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../dpa.html">DPA</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,12 +1,14 @@
 /*
- * Marketing site checks (M7-05) - no framework, no dependencies:
+ * Marketing site checks (M7-05, M7-06) - no framework, no dependencies:
  *
  *   node --test marketing/test/
  *
  * Covers what a static file can get wrong on its own: balanced HTML,
  * document basics, in-page anchors, local links that resolve, basic
  * accessibility rules, and the pricing page's contract with the public plans
- * endpoint (fetch path + fallback copy). The repo gate
+ * endpoint (fetch path + fallback copy). M7-06 adds the legal pages (they are
+ * drafts, carry the banner, and no legal assertion goes unmarked) and the
+ * help centre (every article is linked and links back). The repo gate
  * (tools/gate_marketing_site.js) covers deploy secrets/trackers and Caddy.
  */
 const test = require('node:test');
@@ -15,10 +17,21 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
-const PAGES = fs
-  .readdirSync(ROOT)
-  .filter((name) => name.endsWith('.html'))
-  .sort();
+
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name === 'test' || entry.name === 'node_modules') continue;
+      walk(full, out);
+    } else if (entry.name.endsWith('.html')) {
+      out.push(path.relative(ROOT, full).replace(/\\/g, '/'));
+    }
+  }
+  return out;
+}
+
+const PAGES = walk(ROOT).sort();
 
 const VOID = new Set([
   'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
@@ -61,7 +74,7 @@ function localHrefs(html) {
 }
 
 test('every page is well-formed and accessible at the basics', () => {
-  assert.ok(PAGES.length >= 4, `expected the full page set, found ${PAGES.join(', ')}`);
+  assert.ok(PAGES.length >= 10, `expected the full page set, found ${PAGES.join(', ')}`);
   for (const name of PAGES) {
     const html = read(name);
     assert.match(html, /^<!doctype html>/i, `${name}: doctype`);
@@ -88,13 +101,78 @@ test('every page is well-formed and accessible at the basics', () => {
 test('local links and in-page anchors resolve', () => {
   for (const name of PAGES) {
     const html = read(name);
+    const pageDir = path.dirname(path.join(ROOT, name));
     for (const ref of localHrefs(html)) {
-      assert.ok(fs.existsSync(path.join(ROOT, ref)), `${name}: ${ref} exists`);
+      assert.ok(fs.existsSync(path.resolve(pageDir, ref)), `${name}: ${ref} exists`);
     }
     const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     for (const anchor of html.matchAll(/href="#([^"]+)"/g)) {
       assert.ok(ids.has(anchor[1]), `${name}: #${anchor[1]} targets an existing id`);
     }
+  }
+});
+
+test('every footer carries the help and legal routes', () => {
+  for (const name of PAGES) {
+    const html = read(name);
+    const footer = /<footer class="site-footer">([\s\S]*?)<\/footer>/.exec(html);
+    assert.ok(footer, `${name}: footer exists`);
+    const base = name.includes('/') ? '../' : '';
+    for (const target of ['help.html', 'terms.html', 'privacy.html', 'dpa.html']) {
+      assert.ok(footer[1].includes(`href="${base}${target}"`),
+        `${name}: footer links ${target}`);
+    }
+  }
+});
+
+test('legal pages are clearly drafts and no legal assertion is unmarked', () => {
+  const LEGAL = ['terms.html', 'privacy.html', 'dpa.html'];
+  for (const name of LEGAL) {
+    const html = read(name);
+    assert.match(html, /class="draft-banner"/, `${name}: draft banner is present`);
+    assert.match(html, /DRAFT - founder\/legal review required/i,
+      `${name}: the banner says it is a draft needing review`);
+    assert.match(html, /not legal advice/i, `${name}: the banner says it is not legal advice`);
+    assert.match(html, /<strong>Version:<\/strong> DRAFT/,
+      `${name}: the version stamp says DRAFT`);
+
+    const markers = (html.match(/\[FOUNDER-LEGAL\]/g) || []).length;
+    assert.ok(markers >= 5, `${name}: has placeholder markers for founder/legal (${markers})`);
+
+    const withoutBanner = html.replace(/<aside class="draft-banner"[\s\S]*?<\/aside>/g, '');
+    for (const paragraph of withoutBanner.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)) {
+      const text = paragraph[1];
+      if (/\b(shall|governed by)\b/i.test(text)) {
+        assert.ok(text.includes('[FOUNDER-LEGAL]'),
+          `${name}: legal assertion carries [FOUNDER-LEGAL]: ${text.replace(/<[^>]+>/g, '').slice(0, 120)}`);
+      }
+    }
+  }
+});
+
+test('privacy policy describes the real retention classes', () => {
+  const html = read('privacy.html');
+  for (const term of ['Audit records', 'Backups', '14 daily + 4 weekly', 'Exports']) {
+    assert.ok(html.includes(term), `privacy.html covers ${term}`);
+  }
+});
+
+test('DPA lists the subprocessor categories that exist in the product', () => {
+  const html = read('dpa.html');
+  for (const term of ['SMTP email', 'Payment gateway', 'LibreTranslate', 'Hosting and infrastructure']) {
+    assert.ok(html.includes(term), `dpa.html lists ${term}`);
+  }
+});
+
+test('help centre links every article and every article links back', () => {
+  const articles = PAGES.filter((name) => name.startsWith('help/') && name !== 'help.html');
+  assert.ok(articles.length >= 6, `expected the article set, found ${articles.join(', ')}`);
+  const index = read('help.html');
+  for (const article of articles) {
+    assert.ok(index.includes(`href="${article}"`), `help.html links ${article}`);
+    const page = read(article);
+    assert.ok(page.includes('href="../help.html"'), `${article} links back to the help centre`);
+    assert.match(page, /class="article-nav"/, `${article} has article navigation`);
   }
 });
 

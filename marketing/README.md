@@ -8,6 +8,8 @@ JavaScript, no framework and no build step. Everything is served as-is.
 | `index.html` | Landing page: hero, value props, offline + report features, CTA |
 | `pricing.html` | Pricing page - plan cards fetched from the API at runtime |
 | `about.html`, `contact.html` | Minimal supporting pages |
+| `help.html`, `help/*.html` | Help centre index and articles (getting started, first job, technicians, templates, billing, FAQ) |
+| `terms.html`, `privacy.html`, `dpa.html` | Legal templates - **DRAFT**, founder/legal review required before publication |
 | `styles.css` | The whole design system (tokens, layout, components) |
 | `app.js` | Sign-up CTA wiring + the pricing fetch/render/fallback |
 | `config.js` | Runtime constants: apex domain, API base, signup URL |
@@ -35,6 +37,21 @@ app's `/signup` route (M7-03).
 
 `apiBaseUrl` is empty on purpose: the site and the API share the apex origin,
 so the pricing fetch is same-origin and needs no CORS.
+
+## Legal pages are drafts (M7-06)
+
+`terms.html`, `privacy.html` and `dpa.html` are **templates**, not published legal
+documents. Each page carries a DRAFT banner and marks every unconfirmed
+paragraph with `[FOUNDER-LEGAL]`; placeholders like `[COMPANY LEGAL NAME]`,
+`[ADDRESS]` and `[JURISDICTION]` are deliberate. The content is written from the
+product's real data practices (data classification, encryption, the retention
+registry, backup rotation, subprocessor categories), but the legal positions -
+governing law, liability, transfer mechanism, breach runbook - are founder and
+counsel decisions (Q92, Q94). Do not remove the banner or publish a page before
+a lawyer has reviewed it and the version date is set.
+
+The help centre (`help.html` and `help/*.html`) is product documentation and can
+be published as-is; it describes the shipped flows.
 
 ## Local preview
 

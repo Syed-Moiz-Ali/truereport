@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your first job - TrueReport help</title>
+  <meta name="description" content="Create a job, assign a technician, review the inspection and deliver the report in TrueReport.">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta property="og:title" content="Your first job - TrueReport help">
+  <meta property="og:description" content="The inspection lifecycle from job creation to delivered report.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../config.js" defer></script>
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell site-header__inner">
+      <a class="brand" href="../index.html">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="9" fill="currentColor"></rect>
+          <path d="M9.5 16.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>TrueReport</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="../pricing.html">Pricing</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../help.html" aria-current="page">Help</a>
+        <a class="button button--small button--primary" data-signup href="https://admin.your-domain.com/signup">Start free trial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="shell page-head__inner">
+        <p class="eyebrow">Help centre &middot; Jobs</p>
+        <h1>Your first job, end to end</h1>
+        <p class="lead">Create the job, assign the technician, review the evidence and deliver the report.</p>
+        <p class="card__meta">8 min read &middot; Updated 18 Dec 2026</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell prose">
+        <h2>Before you start</h2>
+        <ul>
+          <li>You are signed in to the workshop admin app for the right branch.</li>
+          <li>A checklist template exists for the inspection type.</li>
+          <li>The technician has been invited and has installed the technician app.</li>
+        </ul>
+
+        <h2>1. Create the job</h2>
+        <p>Open <strong>Jobs</strong> and start a new job. Fill in the customer details (name, phone, email) and the vehicle details (plate, VIN, make, model, year), then choose the checklist template and any scheduling information. Save it as a draft while it is incomplete - a draft is not visible to technicians.</p>
+        <p>Customer and vehicle identifiers are stored encrypted; enter them exactly as you would on paper.</p>
+
+        <h2>2. Publish and assign</h2>
+        <p>Publish the job when the details are complete, then assign it to a technician from the assign sheet. The job moves from scheduled to assigned, and it appears in that technician's app - and only for their branch.</p>
+
+        <h2>3. The technician inspects</h2>
+        <p>On the phone or tablet the technician opens the job and works through the checklist: each item gets a result, readings where the template asks for them, notes, and the photos or video the template requires. Required evidence cannot be skipped. At the end the technician signs the inspection and submits it.</p>
+        <div class="callout">
+          <strong>Offline is normal.</strong>
+          <p>If the signal drops mid-inspection, nothing is lost: answers, photos and the signature are queued on the device and sync when the connection returns. The technician can watch the queue in the sync screen.</p>
+        </div>
+
+        <h2>4. Review the inspection</h2>
+        <p>Back in the workshop admin, open the job and review what came in: findings, measurements, photos and video, and the technician's notes. This is your quality checkpoint - if something is missing, the technician can be asked to complete it before the report goes out.</p>
+
+        <h2>5. Deliver the report</h2>
+        <p>Once the job is completed and approved, TrueReport generates the branded PDF report from the captured evidence. You can:</p>
+        <ul>
+          <li>share the public report link - a capability link with a long random token, so treat it as confidential;</li>
+          <li>email the report to the customer from the job;</li>
+          <li>send it through SMS, WhatsApp or a webhook if your workshop has configured those channels.</li>
+        </ul>
+        <p>Report links can be revoked. A customer who receives a link can open the report without an account.</p>
+
+        <h2>Keeping track</h2>
+        <p>The jobs list shows each job's status, so you can see at a glance what is a draft, what is waiting on a technician and what is ready to deliver. The job record page keeps the history together - including what was delivered and when.</p>
+
+        <nav class="article-nav" aria-label="Help navigation">
+          <a class="button button--ghost" href="getting-started.html">Previous: getting started</a>
+          <a class="button button--ghost" href="../help.html">All help articles</a>
+          <a class="button button--ghost" href="technicians.html">Next: technicians</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <p>&copy; 2026 TrueReport. Vehicle inspection software for workshops.</p>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="../pricing.html">Pricing</a>
+        <a href="../about.html">About</a>
+        <a href="../contact.html">Contact</a>
+        <a href="../help.html">Help</a>
+        <a href="../terms.html">Terms</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../dpa.html">DPA</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

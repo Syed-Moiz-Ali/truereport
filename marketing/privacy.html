@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy - TrueReport</title>
+  <meta name="description" content="TrueReport privacy policy (draft template - founder and legal review required before publication).">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta property="og:title" content="Privacy policy - TrueReport">
+  <meta property="og:description" content="What TrueReport does with personal data, written from the product's actual data practices.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell site-header__inner">
+      <a class="brand" href="index.html">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="9" fill="currentColor"></rect>
+          <path d="M9.5 16.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>TrueReport</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="pricing.html">Pricing</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="help.html">Help</a>
+        <a class="button button--small button--primary" data-signup href="https://admin.your-domain.com/signup">Start free trial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="shell page-head__inner">
+        <p class="eyebrow">Legal</p>
+        <h1>Privacy policy</h1>
+        <p class="lead">What personal data TrueReport handles, why, how long we keep it and how a workshop gets it back or deletes it - written from the product's actual data practices.</p>
+        <p class="legal-meta">
+          <span><strong>Version:</strong> DRAFT 0.1 - not published</span>
+          <span><strong>Last updated:</strong> <code>[DATE]</code></span>
+          <span><strong>Regimes:</strong> UAE PDPL <code>[FOUNDER-LEGAL]</code> - GDPR where it applies</span>
+        </p>
+
+        <aside class="draft-banner" role="note" aria-labelledby="draft-heading">
+          <p class="draft-banner__title" id="draft-heading">DRAFT - founder/legal review required</p>
+          <p>This page is a template prepared from how the product actually works. It is not legal advice and must not be published as-is. Every paragraph marked <code>[FOUNDER-LEGAL]</code> needs a decision or review by the founder and a qualified lawyer, and the jurisdiction-specific content (UAE / PDPL) must be completed before launch.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell legal-layout">
+        <nav class="toc" aria-label="On this page">
+          <p class="toc__title">On this page</p>
+          <ol>
+            <li><a href="#who">Who we are</a></li>
+            <li><a href="#scope">What this policy covers</a></li>
+            <li><a href="#data">Data we handle</a></li>
+            <li><a href="#why">Why we process it</a></li>
+            <li><a href="#retention">How long we keep it</a></li>
+            <li><a href="#security">How we protect it</a></li>
+            <li><a href="#sharing">Who we share it with</a></li>
+            <li><a href="#rights">Your rights</a></li>
+            <li><a href="#transfers">International transfers</a></li>
+            <li><a href="#cookies">Cookies and this website</a></li>
+            <li><a href="#children">Children</a></li>
+            <li><a href="#contact">Changes and contact</a></li>
+          </ol>
+        </nav>
+
+        <div class="prose">
+          <h2 id="who">1. Who we are</h2>
+          <p>TrueReport is a vehicle-inspection software business based in the United Arab Emirates. The legal entity that is responsible for your data is <code>[COMPANY LEGAL NAME]</code>, <code>[ADDRESS]</code>. <code>[FOUNDER-LEGAL]</code></p>
+          <p>For the account, billing and website data described here, we act as the data controller. For the inspection contents a workshop uploads about its own customers and vehicles, the workshop is the controller and we act as its processor - that relationship is covered by the <a class="link" href="dpa.html">data processing agreement</a>. <code>[FOUNDER-LEGAL]</code></p>
+
+          <h2 id="scope">2. What this policy covers</h2>
+          <p>This policy covers the marketing site, the workshop admin app, the technician app, the platform admin console, the API and the reports and messages we send. It does not cover a workshop's own use of the data it collects, or a customer's own systems.</p>
+
+          <h2 id="data">3. Data we handle</h2>
+          <p>These are the data classes the product actually stores, from the platform's data classification:</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Class</th><th>Examples</th><th>Where it lives</th><th>Protection</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Customer PII</td><td>Customer name, phone, email</td><td>MySQL (inspection jobs)</td><td>AES-GCM envelope encryption; keys from the environment</td></tr>
+                <tr><td>Vehicle identifiers</td><td>VIN, plate number</td><td>MySQL</td><td>AES-GCM envelope encryption (make, model and year are not treated as PII)</td></tr>
+                <tr><td>Evidence</td><td>Photos, video, signatures</td><td>File storage, per-workshop prefixes</td><td>EXIF stripped from generated derivatives; 50&nbsp;MB caps</td></tr>
+                <tr><td>Credentials</td><td>Passwords, refresh tokens, API keys, SSO secrets, device tokens</td><td>MySQL</td><td>Argon2 passwords; SHA-256 token hashes; AES-GCM secret encryption</td></tr>
+                <tr><td>Public report links</td><td><code>/r/{token}</code> capability links</td><td>MySQL - hash only</td><td>32-byte random token, SHA-256 at rest, rate-limited</td></tr>
+                <tr><td>Workshop metadata</td><td>Organisation, branches, memberships, jobs</td><td>MySQL</td><td>Tenant-scoped access enforced by the API</td></tr>
+                <tr><td>Audit records</td><td>Administrative and security actions</td><td>MySQL</td><td>Single writer; kept as legal evidence</td></tr>
+                <tr><td>Backups</td><td>Database dump and storage archive</td><td>Ops backup target</td><td>AES-256 encryption, key held outside the repository</td></tr>
+                <tr><td>Technical logs</td><td>Request metadata</td><td>Log aggregation</td><td>No request bodies or headers; PII sanitised</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>We also collect account data (your name, email, workshop and branch names), billing records, and messages you send to support.</p>
+
+          <h2 id="why">4. Why we process it</h2>
+          <p>We process data to provide the service (inspections, reports, delivery, team management, payments), to keep it secure and reliable (authentication, rate limiting, audit, backups, error tracking), to support you, and to meet legal obligations. <code>[FOUNDER-LEGAL]</code></p>
+          <p>The legal bases under the UAE PDPL and, where it applies, the GDPR - consent, contract, legal obligation, legitimate interests - are <code>[FOUNDER-LEGAL]</code> to be confirmed with counsel. We do not sell personal data, and the marketing site carries no advertising trackers.</p>
+
+          <h2 id="retention">5. How long we keep it</h2>
+          <p>Retention is a policy registry, not a guess. Each workshop can set its own retention days and a separate evidence retention, and a legal hold can block deletion entirely. The platform defaults are below - the numbers marked <code>[FOUNDER-LEGAL]</code> are the current proposed defaults and are still awaiting legal confirmation (Q92).</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Data</th><th>Default</th><th>Notes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Inspection records and reports</td><td>Workshop setting; platform default 365 days (proposed) <code>[FOUNDER-LEGAL]</code></td><td>Finalised job evidence is never purged by the retention sweep</td></tr>
+                <tr><td>Evidence files</td><td>Workshop evidence setting, falling back to its retention setting</td><td>A legal hold blocks deletion; soft-deleted evidence on non-finalised jobs is purged after 365 days</td></tr>
+                <tr><td>Audit records</td><td>Kept indefinitely</td><td>Never purged - archived as legal evidence</td></tr>
+                <tr><td>Public share links</td><td>90 days after revoke/abandon</td><td>Active links are never purged</td></tr>
+                <tr><td>Report PDF documents</td><td>365 days</td><td>Only failed documents and cancelled/rejected jobs; finalised reports are kept</td></tr>
+                <tr><td>Delivery records</td><td>365 days</td><td>Terminal deliveries only</td></tr>
+                <tr><td>Resolved sync conflicts</td><td>180 days</td><td>Open conflicts are never purged</td></tr>
+                <tr><td>Webhook deliveries</td><td>90 days</td><td>Sent/failed/dead only; pending retries are kept</td></tr>
+                <tr><td>Idempotency keys</td><td>30 days</td><td>Replay window</td></tr>
+                <tr><td>Read notifications</td><td>180 days</td><td>Unread are kept</td></tr>
+                <tr><td>Expired refresh tokens</td><td>30 days</td><td>Reuse-detection window</td></tr>
+                <tr><td>Exports</td><td>7 days</td><td>Download links are single-use and expire in 15 minutes</td></tr>
+                <tr><td>Backups</td><td>14 daily + 4 weekly</td><td>Deleted data ages out with the rotation window</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>After a confirmed organisation deletion, the organisation and its branches are disabled, memberships are disabled, customer and vehicle fields are anonymised, public links are revoked, and the audit trail is kept. Backups are not rewritten; they expire by rotation. <code>[FOUNDER-LEGAL]</code></p>
+
+          <h2 id="security">6. How we protect it</h2>
+          <ul>
+            <li>TLS at the edge with HSTS, content-type protection, frame denial and a strict referrer policy.</li>
+            <li>Customer and vehicle identifiers encrypted with AES-GCM envelope encryption; passwords hashed with Argon2; tokens stored only as SHA-256 hashes.</li>
+            <li>Tenant scoping in every request: a workshop's data is resolved from the authenticated user, never from ids supplied by the client.</li>
+            <li>Role-based access for platform staff; audit records for administrative actions.</li>
+            <li>Encrypted backups and a documented restore drill.</li>
+            <li>Rate limits on sign-in, public report links, signup and the API.</li>
+          </ul>
+          <p>No system is perfectly secure. If we ever become aware of a personal-data breach, we will notify the affected workshops and the competent authority as required. The notification path and the 72-hour runbook are <code>[FOUNDER-LEGAL]</code> and owned by the founder (Q94).</p>
+
+          <h2 id="sharing">7. Who we share it with</h2>
+          <p>We share data with service providers only to run the product: hosting and infrastructure, email delivery (SMTP), optional SMS, WhatsApp and push channels, optional translation, and payments. The current categories, what each receives and their status are listed in Annex B of the <a class="link" href="dpa.html">data processing agreement</a>. Providers that are still to be selected are marked there. <code>[FOUNDER-LEGAL]</code></p>
+          <p>We also disclose data if the law requires it, or to a customer-configured webhook endpoint - which is the workshop's own destination, not a provider of ours.</p>
+
+          <h2 id="rights">8. Your rights</h2>
+          <p>Depending on where you live, you may have the right to be informed, to access, correct, export, restrict or object to processing, and to request deletion. Under the UAE PDPL these rights are <code>[FOUNDER-LEGAL]</code> to be mapped with counsel.</p>
+          <p>In the product, a workshop owner can already exercise the core data rights:</p>
+          <ul>
+            <li><strong>Export:</strong> an owner requests a full export - organisation profile, branches, users (roles only, no credentials), jobs with customer data, report snapshots, evidence manifest and files, and invoices - and downloads it as a zip within 7 days.</li>
+            <li><strong>Deletion:</strong> an owner submits a deletion request, which the platform operator reviews and confirms; the organisation is then soft-deleted and personal data anonymised as described above.</li>
+          </ul>
+          <p>There is no self-service screen for this yet - the owner-only endpoints exist and support can guide you through them. For any other request, contact <a class="link" href="mailto:support@your-domain.com">support@your-domain.com</a>. <code>[FOUNDER-LEGAL]</code> response times and identity checks.</p>
+
+          <h2 id="transfers">9. International transfers</h2>
+          <p>Our deployment is designed to run on infrastructure we control, but providers (email, payments, optional messaging) may process data outside the UAE. Any cross-border transfer needs a lawful transfer mechanism under the PDPL. <code>[FOUNDER-LEGAL]</code> hosting region, provider locations and transfer safeguards are to be confirmed.</p>
+
+          <h2 id="cookies">10. Cookies and this website</h2>
+          <p>This marketing site uses no analytics or advertising cookies - it loads no third-party scripts at all. The web apps use the storage a web app needs to keep you signed in, and the technician app stores queued inspection work on the device so it can continue offline. <code>[FOUNDER-LEGAL]</code> the cookie notice, if one is required.</p>
+
+          <h2 id="children">11. Children</h2>
+          <p>TrueReport is a business tool and is not directed at children. Accounts require you to be at least 18. <code>[FOUNDER-LEGAL]</code></p>
+
+          <h2 id="contact">12. Changes and contact</h2>
+          <p>We publish a new version of this policy when it changes, with a version number and date. Questions or requests: <a class="link" href="mailto:support@your-domain.com">support@your-domain.com</a>, or write to <code>[COMPANY LEGAL NAME]</code>, <code>[ADDRESS]</code>. <code>[FOUNDER-LEGAL]</code> the data-protection contact or DPO, if one is appointed (Q94).</p>
+
+          <nav class="article-nav" aria-label="Legal pages">
+            <a class="button button--ghost" href="terms.html">Terms of service</a>
+            <a class="button button--ghost" href="dpa.html">Data processing agreement</a>
+            <a class="button button--ghost" href="help.html">Help centre</a>
+          </nav>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <p>&copy; 2026 TrueReport. Vehicle inspection software for workshops.</p>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="pricing.html">Pricing</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="help.html">Help</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="dpa.html">DPA</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

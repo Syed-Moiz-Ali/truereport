@@ -65,7 +65,7 @@ http://{$APEX_DOMAIN}, http://*.{$APEX_DOMAIN} {
 	# with marketing/.
 	@apexMarketing {
 		host {$APEX_DOMAIN}
-		path / /index.html /pricing.html /about.html /contact.html /styles.css /app.js /config.js /favicon.svg
+		path / /index.html /pricing.html /about.html /contact.html /help.html /terms.html /privacy.html /dpa.html /help/* /styles.css /app.js /config.js /favicon.svg
 	}
 	handle @apexMarketing {
 		root * /srv/marketing
