@@ -938,6 +938,53 @@ enum OptionSetKind {
 /// Enum sets whose codes the backend owns even when the payload omits it.
 const backendDefinedEnumCodes = <String>{'SEVERITY', 'UNIT', 'YES_NO'};
 
+/// O1-01: server-computed write capabilities for one set and caller.
+///
+/// The UI renders only allowed actions; it keeps no lock list of its own.
+/// [lockedReason] is one of BACKEND_DEFINED, CODES_LOCKED or READ_ONLY_ROLE.
+@immutable
+class OptionSetCapabilities {
+  const OptionSetCapabilities({
+    this.canCreate = false,
+    this.canEdit = false,
+    this.canRetire = false,
+    this.canAddValue = false,
+    this.canEditValue = false,
+    this.canRetireValue = false,
+    this.canReorderValues = false,
+    this.canDuplicate = false,
+    this.lockedReason = '',
+  });
+
+  /// Conservative default for payloads that predate the capabilities field.
+  static const OptionSetCapabilities none = OptionSetCapabilities();
+
+  final bool canCreate;
+  final bool canEdit;
+  final bool canRetire;
+  final bool canAddValue;
+  final bool canEditValue;
+  final bool canRetireValue;
+  final bool canReorderValues;
+  final bool canDuplicate;
+  final String lockedReason;
+
+  bool get isLocked => lockedReason.isNotEmpty;
+
+  factory OptionSetCapabilities.fromJson(Map<String, dynamic> json) =>
+      OptionSetCapabilities(
+        canCreate: _bool(json['canCreate']),
+        canEdit: _bool(json['canEdit']),
+        canRetire: _bool(json['canRetire']),
+        canAddValue: _bool(json['canAddValue']),
+        canEditValue: _bool(json['canEditValue']),
+        canRetireValue: _bool(json['canRetireValue']),
+        canReorderValues: _bool(json['canReorderValues']),
+        canDuplicate: _bool(json['canDuplicate']),
+        lockedReason: _str(json['lockedReason']),
+      );
+}
+
 @immutable
 class OptionSet {
   const OptionSet({
@@ -952,6 +999,7 @@ class OptionSet {
     this.domainKey = '',
     this.codeLocked = false,
     this.valuesCount = 0,
+    this.capabilities = OptionSetCapabilities.none,
     String? nameEn,
   }) : _legacyName = nameEn ?? '';
 
@@ -977,6 +1025,9 @@ class OptionSet {
 
   /// Number of values reported by the catalogue summary.
   final int valuesCount;
+
+  /// O1-01 write capabilities for this set and the signed-in caller.
+  final OptionSetCapabilities capabilities;
 
   final String _legacyName;
 
@@ -1017,6 +1068,11 @@ class OptionSet {
     domainKey: _str(json['domainKey']),
     codeLocked: _bool(json['codeLocked']),
     valuesCount: _int(json['valuesCount']),
+    capabilities: json['capabilities'] is Map<String, dynamic>
+        ? OptionSetCapabilities.fromJson(
+            json['capabilities'] as Map<String, dynamic>,
+          )
+        : OptionSetCapabilities.none,
   );
 }
 

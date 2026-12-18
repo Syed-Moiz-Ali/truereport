@@ -1,60 +1,62 @@
+import 'package:api_client/api_client.dart';
 import 'package:core/core.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
+import 'package:platform_admin_app/src/features/master_library/option_sets_list.dart';
 import 'package:platform_admin_app/src/features/master_library/option_sets_page.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
-import 'package:platform_admin_app/src/ui/pt_primitives.dart';
 
 import '../support/overrides.dart';
-import 'checklist_test.dart';
 
 final Map<String, String> optionSetsTestMessages = <String, String>{
-  ...checklistTestMessages,
   'tab.checklist.optionSets': 'Option sets',
+  'tab.checklist.issueOptions': 'Issue Options',
   'tab.optionSets.checklist': 'Checklist',
   'tab.optionSets.statuses': 'Statuses',
   'tab.optionSets.enums': 'Enums',
-  'optionSets.checklist.helper': 'Reusable choices for checklist items.',
-  'optionSets.statuses.helper': 'Workflow and inspection status families.',
-  'optionSets.enums.helper': 'System-owned enumeration catalogs.',
-  'filter.optionSets.searchChecklist': 'Search checklist sets',
-  'filter.optionSets.searchStatuses': 'Search status sets',
-  'filter.optionSets.searchEnums': 'Search enum sets',
-  'optionSets.empty.checklist': 'No checklist option sets',
-  'optionSets.empty.statuses': 'No status sets',
-  'optionSets.empty.enums': 'No enum sets',
-  'button.optionSet.add': 'Add set',
+  'page.issueOptions.helper': 'Option sets define the choices technicians pick when reporting an issue.',
+  'filter.optionSets.search': 'Search option sets',
+  'filter.content.all': 'All',
+  'filter.content.active': 'Active',
+  'checklist.status.active': 'Active',
+  'checklist.status.draft': 'Draft',
+  'checklist.status.retired': 'Retired',
+  'button.clearFilters': 'Clear filters',
+  'button.optionSet.add': 'Add option set',
   'button.optionValue.add': 'Add value',
   'button.optionValue.edit': 'Edit value',
   'button.retire': 'Retire',
   'button.content.activate': 'Activate',
   'dialog.retire.confirm': 'Retire this item?',
   'section.optionSet.values': 'Values',
-  'checklist.optionSets.emptyValues': 'No values in this set yet.',
-  'optionSets.backendDefined.badge': 'Backend defined',
+  'checklist.optionSets.emptyValues': 'No option values configured yet.',
+  'checklist.optionSets.emptyTitle': 'No option sets yet',
+  'checklist.optionSets.emptyBody': 'Option sets provide standardized selection choices for inspection items.',
+  'optionSets.backendDefined.badge': 'Backend-defined',
   'optionSets.backendDefined.helper':
-      'Codes are owned by the backend and cannot be added or retired.',
-  'optionSets.codeImmutable': 'Code cannot be changed.',
-  'field.item.labelEn': 'Name (English)',
-  'field.issue.code': 'Code',
+      'Codes are fixed by the backend. You can edit labels and order.',
+  'optionSets.codeImmutable': 'Codes cannot be changed after creation.',
+  'field.item.labelEn': 'Label (English)',
+  'field.issue.code': 'Field code',
   'field.category.order': 'Order',
-  'field.optionValue.label': 'Label (English)',
+  'field.optionValue.label': 'Label',
   'field.optionValue.code': 'Value code',
-  'field.optionValue.description': 'Description',
   'page.translationReview.title': 'Translations',
+  'reference.errorExists': 'That code already exists.',
   'reference.tone.success': 'Success',
   'reference.tone.warning': 'Warning',
   'reference.tone.danger': 'Danger',
   'reference.tone.info': 'Info',
   'reference.tone.neutral': 'Neutral',
-  'validation.required': 'Required.',
-  'empty.title': 'Nothing here',
-  'empty.search': 'No matching sets',
+  'validation.required': 'Required',
+  'empty.title': 'No data yet',
+  'empty.search': 'No results',
   'filter.search': 'Search',
   'button.save': 'Save',
   'button.cancel': 'Cancel',
@@ -63,117 +65,145 @@ final Map<String, String> optionSetsTestMessages = <String, String>{
   'button.retry': 'Retry',
   'button.moveUp': 'Move up',
   'button.moveDown': 'Move down',
+  'button.copy': 'Copy',
+  'button.delete': 'Delete',
+  'auditSort': 'Sort',
+  'label.details': 'Details',
 };
 
-final List<OptionSet> w4gOptionSetsFixture = <OptionSet>[
-  OptionSet.fromJson(const <String, dynamic>{
-    'id': 'set-1',
-    'code': 'FLUID_CONDITION',
-    'name': 'Fluid condition',
-    'status': 'ACTIVE',
-    'sortOrder': 1,
-    'setKind': 'CHECKLIST',
-    'valuesCount': 2,
-    'values': <Map<String, dynamic>>[
-      <String, dynamic>{
-        'id': 'val-1',
-        'code': 'CLEAN',
-        'label': 'Clean',
-        'status': 'ACTIVE',
-        'sortOrder': 0,
-      },
-      <String, dynamic>{
-        'id': 'val-2',
-        'code': 'DARK',
-        'label': 'Dark',
-        'status': 'ACTIVE',
-        'sortOrder': 1,
-      },
-    ],
-  }),
-  OptionSet.fromJson(const <String, dynamic>{
-    'id': 'set-2',
-    'code': 'TYRE_SIDEWALL',
-    'name': 'Tyre sidewall',
-    'status': 'ACTIVE',
-    'sortOrder': 2,
-    'setKind': 'CHECKLIST',
-    'valuesCount': 1,
-    'values': <Map<String, dynamic>>[
-      <String, dynamic>{
-        'id': 'val-3',
-        'code': 'INTACT',
-        'label': 'Intact',
-        'status': 'ACTIVE',
-        'sortOrder': 0,
-      },
-    ],
-  }),
-  OptionSet.fromJson(const <String, dynamic>{
-    'id': 'set-status-1',
-    'code': 'JOB_STATUS',
-    'name': 'Job status',
-    'status': 'ACTIVE',
-    'sortOrder': 1,
-    'setKind': 'STATUS',
-    'valuesCount': 2,
-    'values': <Map<String, dynamic>>[
-      <String, dynamic>{
-        'id': 'st-1',
-        'code': 'IN_PROGRESS',
-        'label': 'In progress',
-        'status': 'ACTIVE',
-        'sortOrder': 0,
-        'tone': 'info',
-        'icon': 'clock',
-      },
-      <String, dynamic>{
-        'id': 'st-2',
-        'code': 'APPROVED',
-        'label': 'Approved',
-        'status': 'ACTIVE',
-        'sortOrder': 1,
-        'tone': 'success',
-        'icon': 'check',
-      },
-    ],
-  }),
-  OptionSet.fromJson(const <String, dynamic>{
-    'id': 'set-enum-1',
-    'code': 'SEVERITY',
-    'name': 'Severity',
-    'status': 'ACTIVE',
-    'sortOrder': 1,
-    'setKind': 'ENUM',
-    'codeLocked': true,
-    'valuesCount': 2,
-    'values': <Map<String, dynamic>>[
-      <String, dynamic>{
-        'id': 'en-1',
-        'code': 'MINOR',
-        'label': 'Minor',
-        'status': 'ACTIVE',
-        'sortOrder': 0,
-        'tone': 'warning',
-      },
-      <String, dynamic>{
-        'id': 'en-2',
-        'code': 'CRITICAL',
-        'label': 'Critical',
-        'status': 'ACTIVE',
-        'sortOrder': 1,
-        'tone': 'danger',
-      },
-    ],
-  }),
+Map<String, dynamic> capabilities({
+  bool canCreate = true,
+  bool canEdit = true,
+  bool canRetire = true,
+  bool canAddValue = true,
+  bool canEditValue = true,
+  bool canRetireValue = true,
+  bool canReorderValues = true,
+  bool canDuplicate = true,
+  String lockedReason = '',
+}) => <String, dynamic>{
+  'canCreate': canCreate,
+  'canEdit': canEdit,
+  'canRetire': canRetire,
+  'canAddValue': canAddValue,
+  'canEditValue': canEditValue,
+  'canRetireValue': canRetireValue,
+  'canReorderValues': canReorderValues,
+  'canDuplicate': canDuplicate,
+  'lockedReason': lockedReason,
+};
+
+final Map<String, dynamic> ownerCapabilities = capabilities();
+final Map<String, dynamic> backendCapabilities = capabilities(
+  canCreate: false,
+  canEdit: false,
+  canRetire: false,
+  canAddValue: false,
+  canEditValue: false,
+  canRetireValue: false,
+  canReorderValues: false,
+  canDuplicate: false,
+  lockedReason: 'BACKEND_DEFINED',
+);
+final Map<String, dynamic> codesLockedCapabilities = capabilities(
+  canEdit: false,
+  canRetire: false,
+  canAddValue: false,
+  canRetireValue: false,
+  canDuplicate: false,
+  lockedReason: 'CODES_LOCKED',
+);
+final Map<String, dynamic> readOnlyCapabilities = capabilities(
+  canCreate: false,
+  canEdit: false,
+  canRetire: false,
+  canAddValue: false,
+  canEditValue: false,
+  canRetireValue: false,
+  canReorderValues: false,
+  canDuplicate: false,
+  lockedReason: 'READ_ONLY_ROLE',
+);
+
+OptionSet optionSetFixture({
+  required String id,
+  required String code,
+  required String name,
+  String kind = 'CHECKLIST',
+  String status = 'ACTIVE',
+  bool codeLocked = false,
+  Map<String, dynamic>? capabilities,
+  Map<String, Map<String, String>> translations = const {},
+  List<Map<String, dynamic>> values = const [],
+}) => OptionSet.fromJson(<String, dynamic>{
+  'id': id,
+  'code': code,
+  'name': name,
+  'status': status,
+  'sortOrder': 1,
+  'setKind': kind,
+  'codeLocked': codeLocked,
+  'valuesCount': values.length,
+  'translations': translations,
+  'capabilities': capabilities ?? ownerCapabilities,
+  'values': values,
+});
+
+List<Map<String, dynamic>> valueRows(List<String> codes) =>
+    <Map<String, dynamic>>[
+      for (var i = 0; i < codes.length; i++)
+        <String, dynamic>{
+          'id': 'val-$i',
+          'code': codes[i],
+          'label': codes[i].toLowerCase(),
+          'status': 'ACTIVE',
+          'sortOrder': i,
+        },
+    ];
+
+final List<OptionSet> optionSetsFixture = <OptionSet>[
+  optionSetFixture(
+    id: 'set-1',
+    code: 'FLUID_CONDITION',
+    name: 'Fluid condition',
+    translations: const {
+      'name': {'ar': 'حالة السائل'},
+    },
+    values: valueRows(const ['CLEAN', 'DARK']),
+  ),
+  optionSetFixture(
+    id: 'set-2',
+    code: 'TYRE_SIDEWALL',
+    name: 'Tyre sidewall',
+    status: 'DRAFT',
+    values: valueRows(const ['INTACT']),
+  ),
+  optionSetFixture(
+    id: 'set-status-1',
+    code: 'JOB_STATUS',
+    name: 'Job status',
+    kind: 'STATUS',
+    capabilities: backendCapabilities,
+    values: valueRows(const ['IN_PROGRESS', 'APPROVED']),
+  ),
+  optionSetFixture(
+    id: 'set-enum-1',
+    code: 'SEVERITY',
+    name: 'Severity',
+    kind: 'ENUM',
+    codeLocked: true,
+    capabilities: codesLockedCapabilities,
+    values: valueRows(const ['MINOR', 'CRITICAL']),
+  ),
 ];
 
 class _RecordingOptionSetsApi implements PlatformConfigApi {
   _RecordingOptionSetsApi({List<OptionSet>? sets, this.setsError})
-    : sets = sets ?? w4gOptionSetsFixture;
+    : sets = sets ?? optionSetsFixture;
 
   final List<OptionSet> sets;
   final Object? setsError;
+  Object? createError;
   final List<Map<String, dynamic>> createSetCalls = [];
   final List<({String id, Map<String, dynamic> body})> updateSetCalls = [];
   final List<String> retireSetCalls = [];
@@ -181,6 +211,7 @@ class _RecordingOptionSetsApi implements PlatformConfigApi {
   final List<({String setId, String valueId, Map<String, dynamic> body})>
   updateValueCalls = [];
   final List<({String setId, String valueId})> retireValueCalls = [];
+  final List<({String setId, List<String> ids})> reorderCalls = [];
 
   @override
   Future<List<OptionSet>> optionSets() async {
@@ -191,6 +222,7 @@ class _RecordingOptionSetsApi implements PlatformConfigApi {
   @override
   Future<OptionSet> createOptionSet(Map<String, dynamic> body) async {
     createSetCalls.add(body);
+    if (createError != null) throw createError!;
     return OptionSet(
       id: 'set-new',
       code: body['code'] as String,
@@ -203,7 +235,10 @@ class _RecordingOptionSetsApi implements PlatformConfigApi {
   }
 
   @override
-  Future<OptionSet> updateOptionSet(String id, Map<String, dynamic> body) async {
+  Future<OptionSet> updateOptionSet(
+    String id,
+    Map<String, dynamic> body,
+  ) async {
     updateSetCalls.add((id: id, body: body));
     return sets.first;
   }
@@ -239,7 +274,7 @@ class _RecordingOptionSetsApi implements PlatformConfigApi {
     updateValueCalls.add((setId: setId, valueId: valueId, body: body));
     return OptionValue(
       id: valueId,
-      code: body['code'] as String,
+      code: body['code'] as String? ?? 'CODE',
       label: body['label'] as String,
       status: 'ACTIVE',
       sortOrder: body['sortOrder'] as int? ?? 0,
@@ -258,6 +293,15 @@ class _RecordingOptionSetsApi implements PlatformConfigApi {
   }
 
   @override
+  Future<List<OptionValue>> reorderOptionValues(
+    String setId,
+    List<String> ids,
+  ) async {
+    reorderCalls.add((setId: setId, ids: ids));
+    return sets.first.values;
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('Unexpected call: ${invocation.memberName}');
 }
@@ -269,6 +313,7 @@ Future<GoRouter> _pumpOptionSetsRouter(
   String initialLocation = '/checklist/option-sets',
   Locale locale = const Locale('en'),
   double textScale = 1.0,
+  Session? session,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -288,6 +333,9 @@ Future<GoRouter> _pumpOptionSetsRouter(
             initialTab: state.uri.queryParameters['tab'],
             initialSetId: state.uri.queryParameters['set'],
             initialQuery: state.uri.queryParameters['q'] ?? '',
+            initialKind: state.uri.queryParameters['kind'],
+            initialStatus: state.uri.queryParameters['status'],
+            initialSort: state.uri.queryParameters['sort'],
           ),
         ),
       ),
@@ -304,6 +352,7 @@ Future<GoRouter> _pumpOptionSetsRouter(
       retry: (_, _) => null,
       overrides: [
         ...platformBaseOverrides(
+          session: session ?? fixturePlatformSession,
           messages: optionSetsTestMessages,
           extra: [
             platformConfigApiProvider.overrideWithValue(api),
@@ -317,9 +366,8 @@ Future<GoRouter> _pumpOptionSetsRouter(
           locale: locale,
           routerConfig: router,
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: child!,
           ),
         ),
@@ -330,8 +378,16 @@ Future<GoRouter> _pumpOptionSetsRouter(
   return router;
 }
 
+Finder _input(Key key) =>
+    find.descendant(of: find.byKey(key), matching: find.byType(TextField));
+
+List<String> _rowCodes(WidgetTester tester) => tester
+    .widgetList<OptionSetRow>(find.byType(OptionSetRow))
+    .map((row) => row.set.code)
+    .toList();
+
 void main() {
-  testWidgets('kind tabs sync ?tab= URL and master-detail updates ?set=', (
+  testWidgets('kind/status filters, search and sort sync the URL', (
     tester,
   ) async {
     final api = _RecordingOptionSetsApi();
@@ -341,32 +397,70 @@ void main() {
       api: api,
     );
 
-    expect(find.byKey(const Key('option-set-row-FLUID_CONDITION')), findsOneWidget);
-    expect(find.byKey(const Key('option-values-pane-set-1')), findsOneWidget);
-    final addValueButton = tester.widget<PtButton>(
-      find.byKey(const Key('option-value-add')),
+    expect(_rowCodes(tester), [
+      'FLUID_CONDITION',
+      'JOB_STATUS',
+      'SEVERITY',
+      'TYRE_SIDEWALL',
+    ]);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('option-sets-kind-filter')),
+        matching: find.text('Statuses'),
+      ),
     );
-    expect(addValueButton.variant, PtButtonVariant.tonal);
-
-    await tester.tap(find.byKey(const Key('option-set-row-TYRE_SIDEWALL')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('option-values-pane-set-2')), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.queryParameters['set'], 'set-2');
+    expect(_rowCodes(tester), ['JOB_STATUS']);
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['kind'],
+      'statuses',
+    );
 
-    await tester.tap(find.text('Statuses (1)'));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('option-sets-kind-filter')),
+        matching: find.text('All'),
+      ),
+    );
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('option-sets-status-filter')),
+        matching: find.text('Draft'),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('option-set-row-JOB_STATUS')), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.queryParameters['tab'], 'statuses');
+    expect(_rowCodes(tester), ['TYRE_SIDEWALL']);
 
-    await tester.tap(find.text('Enums (1)'));
+    await tester.tap(find.byKey(const Key('option-sets-clear-filters')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('option-set-row-SEVERITY')), findsOneWidget);
-    expect(find.byKey(const Key('option-set-backend-defined-SEVERITY')), findsOneWidget);
-    expect(find.byKey(const Key('option-value-add')), findsNothing);
-    expect(find.byKey(const Key('option-value-retire-MINOR')), findsNothing);
+    expect(_rowCodes(tester).length, 4);
+
+    await tester.enterText(_input(const Key('option-sets-search')), 'severity');
+    await tester.pumpAndSettle();
+    expect(_rowCodes(tester), ['SEVERITY']);
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['q'],
+      'severity',
+    );
+
+    await tester.tap(find.byKey(const Key('option-sets-clear-filters')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('option-sets-sort')));
+    await tester.pumpAndSettle();
+    expect(_rowCodes(tester), [
+      'TYRE_SIDEWALL',
+      'SEVERITY',
+      'JOB_STATUS',
+      'FLUID_CONDITION',
+    ]);
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['sort'],
+      'desc',
+    );
   });
 
-  testWidgets('set CRUD: add with auto-slug, edit, and retire with confirm', (
+  testWidgets('legacy ?tab= deep link maps onto the kind filter', (
     tester,
   ) async {
     final api = _RecordingOptionSetsApi();
@@ -374,68 +468,242 @@ void main() {
       tester,
       size: const Size(1440, 900),
       api: api,
+      initialLocation: '/checklist/option-sets?tab=statuses',
+    );
+    expect(_rowCodes(tester), ['JOB_STATUS']);
+  });
+
+  testWidgets('dependency details stay collapsed until asked', (tester) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+
+    expect(find.byKey(const Key('option-set-details-body')), findsNothing);
+    await tester.tap(find.byKey(const Key('option-set-details-toggle')));
+    await tester.pumpAndSettle();
+    final body = find.byKey(const Key('option-set-details-body'));
+    expect(body, findsOneWidget);
+    expect(
+      find.descendant(of: body, matching: find.text('1/3')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('actions follow the capabilities DTO, never a client lock list', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+
+    // Owner-managed business set: every write action is offered.
+    await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-set-edit')), findsOneWidget);
+    expect(find.byKey(const Key('option-set-duplicate')), findsOneWidget);
+    expect(find.byKey(const Key('option-value-add')), findsOneWidget);
+    expect(find.byKey(const Key('option-set-retire')), findsOneWidget);
+
+    // Backend-defined family: no write action, reason shown.
+    await tester.tap(find.byKey(const Key('option-set-row-JOB_STATUS')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-set-edit')), findsNothing);
+    expect(find.byKey(const Key('option-set-duplicate')), findsNothing);
+    expect(find.byKey(const Key('option-value-add')), findsNothing);
+    expect(find.byKey(const Key('option-set-retire')), findsNothing);
+    expect(find.byKey(const Key('option-set-locked-banner')), findsOneWidget);
+    expect(
+      find.byKey(const Key('option-set-backend-defined-JOB_STATUS')),
+      findsOneWidget,
     );
 
-    // Add set
+    // Codes-locked catalogue: labels/order editable, add/retire not.
+    await tester.tap(find.byKey(const Key('option-set-row-SEVERITY')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-set-edit')), findsNothing);
+    expect(find.byKey(const Key('option-value-add')), findsNothing);
+    expect(find.byKey(const Key('option-value-edit-MINOR')), findsOneWidget);
+    expect(
+      find.byKey(const Key('option-value-move-down-MINOR')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('option-value-retire-MINOR')), findsNothing);
+    expect(find.byKey(const Key('option-set-locked-banner')), findsOneWidget);
+  });
+
+  testWidgets('read-only role hides actions without claiming a system lock', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi(
+      sets: [
+        optionSetFixture(
+          id: 'set-ro',
+          code: 'RO_SET',
+          name: 'Read only set',
+          capabilities: readOnlyCapabilities,
+          values: valueRows(const ['ONE']),
+        ),
+      ],
+    );
+    await _pumpOptionSetsRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      session: platformSessionWithSubRole('PLATFORM_SUPPORT_RO'),
+    );
+    expect(find.byKey(const Key('option-set-add')), findsNothing);
+    expect(find.byKey(const Key('option-set-edit')), findsNothing);
+    expect(find.byKey(const Key('option-set-locked-banner')), findsNothing);
+    expect(
+      find.byKey(const Key('option-set-backend-defined-RO_SET')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('create is BUSINESS-only with values and translations', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+
     await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('option-set-kind')), findsNothing);
+
     await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('option-set-name')),
-        matching: find.byType(TextField),
-      ),
+      _input(const Key('option-set-name')),
       'Brake Fluid Grade',
     );
     await tester.pumpAndSettle();
     expect(find.text('BRAKE_FLUID_GRADE'), findsOneWidget);
+
+    await tester.enterText(
+      _input(const Key('option-set-translation-ar')),
+      'درجة سائل الفرامل',
+    );
+    await tester.tap(find.byKey(const Key('option-set-draft-value-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('option-set-draft-value-0')),
+        matching: find.byType(TextField),
+      ),
+      'Low',
+    );
+    await tester.tap(find.byKey(const Key('option-set-draft-value-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('option-set-draft-value-1')),
+        matching: find.byType(TextField),
+      ),
+      'Full',
+    );
     await tester.tap(find.byKey(const Key('option-set-editor-save')));
     await tester.pumpAndSettle();
 
     expect(api.createSetCalls.length, 1);
     expect(api.createSetCalls.first['code'], 'BRAKE_FLUID_GRADE');
-    expect(api.createSetCalls.first['name'], 'Brake Fluid Grade');
-    expect(api.createSetCalls.first['setKind'], 'CHECKLIST');
+    expect(api.createSetCalls.first['setKind'], 'BUSINESS');
+    expect(
+      (api.createSetCalls.first['translations'] as Map)['name'],
+      containsPair('ar', 'درجة سائل الفرامل'),
+    );
+    expect(api.addValueCalls.length, 2);
+    expect(api.addValueCalls[0].body['code'], 'LOW');
+    expect(api.addValueCalls[0].body['sortOrder'], 0);
+    expect(api.addValueCalls[1].body['code'], 'FULL');
+    expect(api.addValueCalls[1].body['sortOrder'], 1);
+  });
 
-    // Edit set
-    await tester.tap(find.byKey(const Key('option-set-edit-FLUID_CONDITION')));
+  testWidgets('duplicate code is rejected inline before any API call', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    await tester.tap(find.byKey(const Key('option-set-add')));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('option-set-name')),
-        matching: find.byType(TextField),
-      ),
-      'Fluid condition v2',
+      _input(const Key('option-set-name')),
+      'Fluid condition',
     );
     await tester.tap(find.byKey(const Key('option-set-editor-save')));
     await tester.pumpAndSettle();
-    expect(api.updateSetCalls.length, 1);
-    expect(api.updateSetCalls.first.id, 'set-1');
-    expect(api.updateSetCalls.first.body['name'], 'Fluid condition v2');
-
-    // Retire set
-    await tester.tap(find.byKey(const Key('option-set-retire-TYRE_SIDEWALL')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('option-set-retire-confirm')));
-    await tester.pumpAndSettle();
-    expect(api.retireSetCalls, ['set-2']);
+    expect(find.text('That code already exists.'), findsOneWidget);
+    expect(api.createSetCalls, isEmpty);
   });
 
-  testWidgets('value CRUD, auto-slug, reorder, and retire', (tester) async {
-    final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-    );
+  testWidgets('422 field issues render inline on their field', (tester) async {
+    final api = _RecordingOptionSetsApi()
+      ..createError = const ApiFailure(
+        code: 'NAME_REQUIRED',
+        messageKey: 'error.validation.failed',
+        statusCode: 422,
+        errors: [
+          {
+            'field': 'name',
+            'code': 'REQUIRED',
+            'messageKey': '',
+            'messageEn': 'Name is required.',
+          },
+        ],
+      );
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    await tester.tap(find.byKey(const Key('option-set-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(_input(const Key('option-set-name')), 'Anything');
+    await tester.tap(find.byKey(const Key('option-set-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Name is required.'), findsOneWidget);
+    expect(find.byKey(const Key('option-set-editor-issues')), findsNothing);
+    expect(find.byKey(const Key('option-set-editor-sheet')), findsOneWidget);
+  });
 
-    // Add value
+  testWidgets('backend-defined 422 shows the truthful server message', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi()
+      ..createError = const ApiFailure(
+        code: 'OPTION_SET_BACKEND_DEFINED',
+        messageKey: 'error.validation.failed',
+        statusCode: 422,
+        detail: 'STATUS option sets are backend-defined and cannot be created by clients',
+      );
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    await tester.tap(find.byKey(const Key('option-set-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      _input(const Key('option-set-name')),
+      'Status thing',
+    );
+    await tester.tap(find.byKey(const Key('option-set-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('backend-defined'), findsOneWidget);
+  });
+
+  testWidgets('duplicate copies the set and its active values', (tester) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+    await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('option-set-duplicate')));
+    await tester.pumpAndSettle();
+
+    expect(api.createSetCalls.length, 1);
+    expect(api.createSetCalls.first['code'], 'FLUID_CONDITION_COPY');
+    expect(api.createSetCalls.first['setKind'], 'BUSINESS');
+    expect(api.addValueCalls.length, 2);
+    expect(api.addValueCalls[0].body['code'], 'CLEAN');
+  });
+
+  testWidgets('value add, edit, reorder and retire use real endpoints', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
+
     await tester.tap(find.byKey(const Key('option-value-add')));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('option-value-label')),
-        matching: find.byType(TextField),
-      ),
+      _input(const Key('option-value-label')),
       'Milky Emulsion',
     );
     await tester.pumpAndSettle();
@@ -445,60 +713,77 @@ void main() {
     expect(api.addValueCalls.length, 1);
     expect(api.addValueCalls.first.body['code'], 'MILKY_EMULSION');
 
-    // Edit value (code locked)
     await tester.tap(find.byKey(const Key('option-value-edit-CLEAN')));
     await tester.pumpAndSettle();
-    expect(find.text('Code cannot be changed.'), findsOneWidget);
+    expect(
+      find.text('Codes cannot be changed after creation.'),
+      findsOneWidget,
+    );
     await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('option-value-label')),
-        matching: find.byType(TextField),
-      ),
+      _input(const Key('option-value-label')),
       'Clear & Clean',
     );
     await tester.tap(find.byKey(const Key('option-value-editor-save')));
     await tester.pumpAndSettle();
     expect(api.updateValueCalls.length, 1);
-    expect(api.updateValueCalls.first.valueId, 'val-1');
-    expect(api.updateValueCalls.first.body['code'], 'CLEAN');
+    expect(api.updateValueCalls.first.valueId, 'val-0');
+    expect(api.updateValueCalls.first.body['label'], 'Clear & Clean');
 
-    // Reorder value
     await tester.tap(find.byKey(const Key('option-value-move-down-CLEAN')));
     await tester.pumpAndSettle();
-    expect(api.updateValueCalls.length, 3);
+    expect(api.reorderCalls.length, 1);
+    expect(api.reorderCalls.first.ids, ['DARK', 'CLEAN']);
 
-    // Retire value
     await tester.tap(find.byKey(const Key('option-value-retire-DARK')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('option-value-retire-confirm')));
     await tester.pumpAndSettle();
     expect(api.retireValueCalls.length, 1);
-    expect(api.retireValueCalls.first.valueId, 'val-2');
   });
 
-  testWidgets('phone opens full-height values sheet and floating add set', (
+  testWidgets('set edit and retire stay on the capability path', (
     tester,
   ) async {
     final api = _RecordingOptionSetsApi();
-    await _pumpOptionSetsRouter(
-      tester,
-      size: const Size(390, 844),
-      api: api,
-    );
+    await _pumpOptionSetsRouter(tester, size: const Size(1440, 900), api: api);
 
-    expect(find.byType(PtFloatingAction), findsOneWidget);
+    await tester.tap(find.byKey(const Key('option-set-edit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      _input(const Key('option-set-name')),
+      'Fluid condition v2',
+    );
+    await tester.tap(find.byKey(const Key('option-set-editor-save')));
+    await tester.pumpAndSettle();
+    expect(api.updateSetCalls.length, 1);
+    expect(api.updateSetCalls.first.id, 'set-1');
+    expect(api.updateSetCalls.first.body['name'], 'Fluid condition v2');
+
+    await tester.tap(find.byKey(const Key('option-set-retire')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('option-set-retire-confirm')));
+    await tester.pumpAndSettle();
+    expect(api.retireSetCalls, ['set-1']);
+  });
+
+  testWidgets('phone uses the values sheet, desktop keeps the master-detail', (
+    tester,
+  ) async {
+    final api = _RecordingOptionSetsApi();
+    await _pumpOptionSetsRouter(tester, size: const Size(390, 844), api: api);
+
+    expect(find.byKey(const Key('option-set-values-sheet')), findsNothing);
     await tester.tap(find.byKey(const Key('option-set-row-FLUID_CONDITION')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('option-set-values-sheet')), findsOneWidget);
     expect(find.byKey(const Key('option-value-row-CLEAN')), findsOneWidget);
-
     await tester.ensureVisible(find.byKey(const Key('option-set-sheet-back')));
     await tester.tap(find.byKey(const Key('option-set-sheet-back')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('option-set-values-sheet')), findsNothing);
   });
 
-  testWidgets('empty, no-results, error retry, RTL, and 200% scale', (
+  testWidgets('empty, error retry, RTL and 200% scale stay intact', (
     tester,
   ) async {
     final errorApi = _RecordingOptionSetsApi(
@@ -521,7 +806,7 @@ void main() {
       size: const Size(1440, 900),
       api: emptyApi,
     );
-    expect(find.byKey(const Key('option-sets-empty-kind')), findsOneWidget);
+    expect(find.byKey(const Key('option-sets-empty')), findsOneWidget);
 
     final api = _RecordingOptionSetsApi();
     await _pumpOptionSetsRouter(
@@ -532,17 +817,18 @@ void main() {
       textScale: 2.0,
     );
     expect(tester.takeException(), isNull);
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(const Key('option-sets-search')),
-        matching: find.byType(TextField),
-      ),
-      'zzzzzz',
-    );
+    await tester.enterText(_input(const Key('option-sets-search')), 'zzzzzz');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('option-sets-no-results')), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const Key('option-sets-clear-search')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('option-sets-clear-search')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('option-set-row-FLUID_CONDITION')), findsOneWidget);
+    expect(
+      find.byKey(const Key('option-set-row-FLUID_CONDITION')),
+      findsOneWidget,
+    );
   });
 }

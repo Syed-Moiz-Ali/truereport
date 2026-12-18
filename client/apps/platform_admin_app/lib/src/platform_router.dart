@@ -150,6 +150,9 @@ List<RouteBase> _consoleRoutes() {
         initialTab: state.uri.queryParameters['tab'],
         initialSetId: state.uri.queryParameters['set'],
         initialQuery: state.uri.queryParameters['q'] ?? '',
+        initialKind: state.uri.queryParameters['kind'],
+        initialStatus: state.uri.queryParameters['status'],
+        initialSort: state.uri.queryParameters['sort'],
       ),
     ),
     GoRoute(

@@ -20,7 +20,7 @@ void main() {
     extra: [
       optionSetsProvider.overrideWith((_) {
         if (neverComplete) return Completer<List<OptionSet>>().future;
-        return Future.value(sets ?? w4gOptionSetsFixture);
+        return Future.value(sets ?? optionSetsFixture);
       }),
     ],
   );
@@ -111,16 +111,16 @@ void main() {
     await expectShot(tester, 'goldens/option_sets_empty.png');
   });
 
-  testWidgets('option_sets_values', (tester) async {
+  testWidgets('option_sets_locked_detail', (tester) async {
     await pumpShot(
       tester,
       size: const Size(1440, 900),
       overrides: overrides(),
       messages: optionSetsTestMessages,
-      child: const OptionSetsPage(initialTab: 'enums'),
+      child: const OptionSetsPage(initialSetId: 'set-status-1'),
     );
     expectNoEmptyText(tester);
-    await expectShot(tester, 'goldens/option_sets_values.png');
+    await expectShot(tester, 'goldens/option_sets_locked_detail.png');
   });
 
   testWidgets('option_sets_set_editor', (tester) async {

@@ -532,6 +532,15 @@ class PlatformConfigActions {
     return result;
   }
 
+  Future<List<OptionValue>> reorderOptionValues(
+    String setId,
+    List<String> orderedCodes,
+  ) async {
+    final result = await _api.reorderOptionValues(setId, orderedCodes);
+    _invalidateAll();
+    return result;
+  }
+
   Future<ReportDocumentType> saveDocumentType({
     String? id,
     required String code,
