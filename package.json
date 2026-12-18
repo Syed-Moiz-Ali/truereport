@@ -11,6 +11,7 @@
     "gate:staging": "node tools/gate_staging_config.js",
     "gate:image": "node tools/gate_image_pipeline.js",
     "gate:observability": "node tools/gate_observability.js",
+    "gate:storage": "node tools/gate_storage_review.js",
     "gate": "node tools/gate_all.js"
   }
 }

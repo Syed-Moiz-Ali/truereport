@@ -1,0 +1,1080 @@
+{
+  "generatedAt": "2026-12-18T03:21:24.193Z",
+  "date": "2026-12-18",
+  "schema": "truereport",
+  "host": "127.0.0.1:3306",
+  "source": "information_schema.TABLES (InnoDB estimates; rows are approximate)",
+  "totals": {
+    "tables": 118,
+    "rows": 211497,
+    "dataBytes": 211156992,
+    "indexBytes": 94273536,
+    "totalBytes": 305430528
+  },
+  "modules": [
+    {
+      "module": "jobs",
+      "tables": 17,
+      "rows": 4265,
+      "dataBytes": 132349952,
+      "indexBytes": 5390336,
+      "totalBytes": 137740288,
+      "share": 0.45097092586632337
+    },
+    {
+      "module": "audit",
+      "tables": 2,
+      "rows": 89941,
+      "dataBytes": 28311552,
+      "indexBytes": 28803072,
+      "totalBytes": 57114624,
+      "share": 0.18699710331509495
+    },
+    {
+      "module": "content-translation",
+      "tables": 7,
+      "rows": 26536,
+      "dataBytes": 12779520,
+      "indexBytes": 31883264,
+      "totalBytes": 44662784,
+      "share": 0.1462289453921253
+    },
+    {
+      "module": "auth",
+      "tables": 5,
+      "rows": 39345,
+      "dataBytes": 6963200,
+      "indexBytes": 12173312,
+      "totalBytes": 19136512,
+      "share": 0.06265422165003755
+    },
+    {
+      "module": "reports",
+      "tables": 8,
+      "rows": 7562,
+      "dataBytes": 11108352,
+      "indexBytes": 2113536,
+      "totalBytes": 13221888,
+      "share": 0.04328934663662697
+    },
+    {
+      "module": "idempotency",
+      "tables": 2,
+      "rows": 6967,
+      "dataBytes": 6324224,
+      "indexBytes": 3735552,
+      "totalBytes": 10059776,
+      "share": 0.032936380216714946
+    },
+    {
+      "module": "templates",
+      "tables": 17,
+      "rows": 15368,
+      "dataBytes": 3801088,
+      "indexBytes": 5111808,
+      "totalBytes": 8912896,
+      "share": 0.029181418302757216
+    },
+    {
+      "module": "notifications",
+      "tables": 1,
+      "rows": 7319,
+      "dataBytes": 2637824,
+      "indexBytes": 1589248,
+      "totalBytes": 4227072,
+      "share": 0.013839716768587062
+    },
+    {
+      "module": "tenancy",
+      "tables": 8,
+      "rows": 5491,
+      "dataBytes": 2080768,
+      "indexBytes": 868352,
+      "totalBytes": 2949120,
+      "share": 0.00965561635017702
+    },
+    {
+      "module": "evidence",
+      "tables": 4,
+      "rows": 1268,
+      "dataBytes": 1736704,
+      "indexBytes": 737280,
+      "totalBytes": 2473984,
+      "share": 0.008099989271537388
+    },
+    {
+      "module": "webhooks",
+      "tables": 3,
+      "rows": 1855,
+      "dataBytes": 1622016,
+      "indexBytes": 212992,
+      "totalBytes": 1835008,
+      "share": 0.006007939062332368
+    },
+    {
+      "module": "billing",
+      "tables": 9,
+      "rows": 2292,
+      "dataBytes": 491520,
+      "indexBytes": 409600,
+      "totalBytes": 901120,
+      "share": 0.002950327218109645
+    },
+    {
+      "module": "masterdata",
+      "tables": 16,
+      "rows": 621,
+      "dataBytes": 360448,
+      "indexBytes": 409600,
+      "totalBytes": 770048,
+      "share": 0.002521188713657333
+    },
+    {
+      "module": "other",
+      "tables": 7,
+      "rows": 2191,
+      "dataBytes": 311296,
+      "indexBytes": 311296,
+      "totalBytes": 622592,
+      "share": 0.002038407896148482
+    },
+    {
+      "module": "delivery",
+      "tables": 3,
+      "rows": 470,
+      "dataBytes": 131072,
+      "indexBytes": 245760,
+      "totalBytes": 376832,
+      "share": 0.001233773200300397
+    },
+    {
+      "module": "sso",
+      "tables": 3,
+      "rows": 0,
+      "dataBytes": 49152,
+      "indexBytes": 98304,
+      "totalBytes": 147456,
+      "share": 0.00048278081750885096
+    },
+    {
+      "module": "exports",
+      "tables": 3,
+      "rows": 0,
+      "dataBytes": 49152,
+      "indexBytes": 81920,
+      "totalBytes": 131072,
+      "share": 0.000429138504452312
+    },
+    {
+      "module": "device-tokens",
+      "tables": 1,
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 65536,
+      "totalBytes": 81920,
+      "share": 0.00026821156528269497
+    },
+    {
+      "module": "leases",
+      "tables": 1,
+      "rows": 6,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "totalBytes": 32768,
+      "share": 0.000107284626113078
+    },
+    {
+      "module": "rate-limits",
+      "tables": 1,
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "totalBytes": 32768,
+      "share": 0.000107284626113078
+    }
+  ],
+  "tables": [
+    {
+      "table": "platform_job_checklists",
+      "rows": 150,
+      "dataBytes": 69746688,
+      "indexBytes": 32768,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_job_submissions",
+      "rows": 84,
+      "dataBytes": 58212352,
+      "indexBytes": 16384,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_audit_events",
+      "rows": 51795,
+      "dataBytes": 20430848,
+      "indexBytes": 18317312,
+      "module": "audit"
+    },
+    {
+      "table": "content_translation_job",
+      "rows": 24078,
+      "dataBytes": 7356416,
+      "indexBytes": 18038784,
+      "module": "content-translation"
+    },
+    {
+      "table": "content_translation",
+      "rows": 2295,
+      "dataBytes": 5341184,
+      "indexBytes": 13729792,
+      "module": "content-translation"
+    },
+    {
+      "table": "refresh_tokens",
+      "rows": 39079,
+      "dataBytes": 6832128,
+      "indexBytes": 12042240,
+      "module": "auth"
+    },
+    {
+      "table": "audit_events",
+      "rows": 38146,
+      "dataBytes": 7880704,
+      "indexBytes": 10485760,
+      "module": "audit"
+    },
+    {
+      "table": "platform_jobs",
+      "rows": 1348,
+      "dataBytes": 3407872,
+      "indexBytes": 4292608,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_idempotency_keys",
+      "rows": 1964,
+      "dataBytes": 4734976,
+      "indexBytes": 1572864,
+      "module": "idempotency"
+    },
+    {
+      "table": "report_versions",
+      "rows": 2286,
+      "dataBytes": 5783552,
+      "indexBytes": 311296,
+      "module": "reports"
+    },
+    {
+      "table": "platform_assessment_issue_values",
+      "rows": 9864,
+      "dataBytes": 1589248,
+      "indexBytes": 3178496,
+      "module": "templates"
+    },
+    {
+      "table": "platform_notifications",
+      "rows": 7319,
+      "dataBytes": 2637824,
+      "indexBytes": 1589248,
+      "module": "notifications"
+    },
+    {
+      "table": "account_idempotency_keys",
+      "rows": 5003,
+      "dataBytes": 1589248,
+      "indexBytes": 2162688,
+      "module": "idempotency"
+    },
+    {
+      "table": "platform_assessment_measurements",
+      "rows": 4106,
+      "dataBytes": 1589248,
+      "indexBytes": 835584,
+      "module": "templates"
+    },
+    {
+      "table": "platform_public_links",
+      "rows": 1382,
+      "dataBytes": 1589248,
+      "indexBytes": 802816,
+      "module": "reports"
+    },
+    {
+      "table": "platform_evidence_assets",
+      "rows": 892,
+      "dataBytes": 1556480,
+      "indexBytes": 622592,
+      "module": "evidence"
+    },
+    {
+      "table": "platform_report_versions",
+      "rows": 1437,
+      "dataBytes": 1589248,
+      "indexBytes": 327680,
+      "module": "reports"
+    },
+    {
+      "table": "users",
+      "rows": 2677,
+      "dataBytes": 1589248,
+      "indexBytes": 262144,
+      "module": "tenancy"
+    },
+    {
+      "table": "platform_outbox_events",
+      "rows": 1855,
+      "dataBytes": 1589248,
+      "indexBytes": 147456,
+      "module": "webhooks"
+    },
+    {
+      "table": "inspection_final_snapshots",
+      "rows": 740,
+      "dataBytes": 1589248,
+      "indexBytes": 49152,
+      "module": "reports"
+    },
+    {
+      "table": "platform_report_documents",
+      "rows": 1689,
+      "dataBytes": 507904,
+      "indexBytes": 524288,
+      "module": "reports"
+    },
+    {
+      "table": "inspection_jobs",
+      "rows": 1276,
+      "dataBytes": 425984,
+      "indexBytes": 540672,
+      "module": "jobs"
+    },
+    {
+      "table": "workshop_memberships",
+      "rows": 1493,
+      "dataBytes": 196608,
+      "indexBytes": 360448,
+      "module": "tenancy"
+    },
+    {
+      "table": "reports",
+      "rows": 2039,
+      "dataBytes": 212992,
+      "indexBytes": 262144,
+      "module": "other"
+    },
+    {
+      "table": "subscriptions",
+      "rows": 1143,
+      "dataBytes": 180224,
+      "indexBytes": 212992,
+      "module": "billing"
+    },
+    {
+      "table": "platform_template_items",
+      "rows": 322,
+      "dataBytes": 98304,
+      "indexBytes": 245760,
+      "module": "templates"
+    },
+    {
+      "table": "platform_assessments",
+      "rows": 348,
+      "dataBytes": 131072,
+      "indexBytes": 196608,
+      "module": "templates"
+    },
+    {
+      "table": "organisations",
+      "rows": 1159,
+      "dataBytes": 212992,
+      "indexBytes": 81920,
+      "module": "tenancy"
+    },
+    {
+      "table": "platform_job_status_history",
+      "rows": 863,
+      "dataBytes": 180224,
+      "indexBytes": 114688,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_evidence_rules",
+      "rows": 554,
+      "dataBytes": 114688,
+      "indexBytes": 147456,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_issue_fields",
+      "rows": 224,
+      "dataBytes": 98304,
+      "indexBytes": 163840,
+      "module": "templates"
+    },
+    {
+      "table": "subscription_events",
+      "rows": 1143,
+      "dataBytes": 196608,
+      "indexBytes": 65536,
+      "module": "billing"
+    },
+    {
+      "table": "delivery_webhook_events",
+      "rows": 463,
+      "dataBytes": 98304,
+      "indexBytes": 98304,
+      "module": "delivery"
+    },
+    {
+      "table": "evidence_assets",
+      "rows": 296,
+      "dataBytes": 114688,
+      "indexBytes": 65536,
+      "module": "evidence"
+    },
+    {
+      "table": "platform_job_results",
+      "rows": 185,
+      "dataBytes": 98304,
+      "indexBytes": 81920,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_option_values",
+      "rows": 203,
+      "dataBytes": 81920,
+      "indexBytes": 98304,
+      "module": "templates"
+    },
+    {
+      "table": "delivery_requests",
+      "rows": 4,
+      "dataBytes": 16384,
+      "indexBytes": 114688,
+      "module": "delivery"
+    },
+    {
+      "table": "platform_item_versions",
+      "rows": 48,
+      "dataBytes": 49152,
+      "indexBytes": 65536,
+      "module": "templates"
+    },
+    {
+      "table": "consent_records",
+      "rows": 266,
+      "dataBytes": 81920,
+      "indexBytes": 16384,
+      "module": "auth"
+    },
+    {
+      "table": "device_tokens",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 65536,
+      "module": "device-tokens"
+    },
+    {
+      "table": "invoices",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 65536,
+      "module": "billing"
+    },
+    {
+      "table": "platform_job_assignments",
+      "rows": 159,
+      "dataBytes": 65536,
+      "indexBytes": 16384,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_job_review_comments",
+      "rows": 151,
+      "dataBytes": 65536,
+      "indexBytes": 16384,
+      "module": "jobs"
+    },
+    {
+      "table": "api_keys",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "auth"
+    },
+    {
+      "table": "assessments",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "jobs"
+    },
+    {
+      "table": "invitations",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "tenancy"
+    },
+    {
+      "table": "job_assignments",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "jobs"
+    },
+    {
+      "table": "localized_content",
+      "rows": 130,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "content-translation"
+    },
+    {
+      "table": "org_sso_identities",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "sso"
+    },
+    {
+      "table": "platform_evidence_derivatives",
+      "rows": 79,
+      "dataBytes": 49152,
+      "indexBytes": 16384,
+      "module": "evidence"
+    },
+    {
+      "table": "platform_items",
+      "rows": 39,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "templates"
+    },
+    {
+      "table": "platform_template_categories",
+      "rows": 85,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "templates"
+    },
+    {
+      "table": "platform_templates",
+      "rows": 18,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "templates"
+    },
+    {
+      "table": "platform_translations",
+      "rows": 8,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "content-translation"
+    },
+    {
+      "table": "public_share_links",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "reports"
+    },
+    {
+      "table": "sso_login_states",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "sso"
+    },
+    {
+      "table": "webhook_deliveries",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 49152,
+      "module": "webhooks"
+    },
+    {
+      "table": "delivery_attempts",
+      "rows": 3,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "delivery"
+    },
+    {
+      "table": "evidence_derivatives",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "evidence"
+    },
+    {
+      "table": "findings",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "jobs"
+    },
+    {
+      "table": "inspection_item_snapshots",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "jobs"
+    },
+    {
+      "table": "master_inspection_items",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "masterdata"
+    },
+    {
+      "table": "org_data_export_jobs",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "exports"
+    },
+    {
+      "table": "org_data_export_links",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "exports"
+    },
+    {
+      "table": "organisation_membership_branches",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "tenancy"
+    },
+    {
+      "table": "organisation_memberships",
+      "rows": 40,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "tenancy"
+    },
+    {
+      "table": "password_reset_tokens",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "auth"
+    },
+    {
+      "table": "platform_categories",
+      "rows": 12,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_grade_boundaries",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "templates"
+    },
+    {
+      "table": "platform_issue_field_options",
+      "rows": 17,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "templates"
+    },
+    {
+      "table": "platform_job_signatures",
+      "rows": 17,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_option_sets",
+      "rows": 32,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "templates"
+    },
+    {
+      "table": "platform_score_bands",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "templates"
+    },
+    {
+      "table": "report_generation_jobs",
+      "rows": 5,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "reports"
+    },
+    {
+      "table": "status_transition",
+      "rows": 20,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "jobs"
+    },
+    {
+      "table": "totp_recovery_codes",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "auth"
+    },
+    {
+      "table": "workshops",
+      "rows": 65,
+      "dataBytes": 16384,
+      "indexBytes": 32768,
+      "module": "tenancy"
+    },
+    {
+      "table": "equipment",
+      "rows": 16,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "flyway_schema_history",
+      "rows": 121,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "other"
+    },
+    {
+      "table": "inspection_status_history",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "jobs"
+    },
+    {
+      "table": "invoice_lines",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "billing"
+    },
+    {
+      "table": "master_categories",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "master_dropdown_values",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "master_dropdowns",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "master_item_versions",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "master_reasons",
+      "rows": 2,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "org_backfill_report",
+      "rows": 57,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "tenancy"
+    },
+    {
+      "table": "org_data_delete_requests",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "exports"
+    },
+    {
+      "table": "payment_records",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "billing"
+    },
+    {
+      "table": "payment_webhook_events",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "billing"
+    },
+    {
+      "table": "plans",
+      "rows": 3,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "billing"
+    },
+    {
+      "table": "platform_document_types",
+      "rows": 11,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_dropdown_values",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_dropdowns",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_equipment",
+      "rows": 16,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_guide_images",
+      "rows": 6,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_job_approvals",
+      "rows": 11,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_job_media",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "jobs"
+    },
+    {
+      "table": "platform_measurement_bands",
+      "rows": 38,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "templates"
+    },
+    {
+      "table": "platform_reasons",
+      "rows": 2,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "masterdata"
+    },
+    {
+      "table": "platform_releases",
+      "rows": 3,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "other"
+    },
+    {
+      "table": "platform_scoring_rules",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "templates"
+    },
+    {
+      "table": "platform_sync_conflicts",
+      "rows": 2,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "other"
+    },
+    {
+      "table": "platform_template_versions",
+      "rows": 24,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "templates"
+    },
+    {
+      "table": "rate_limit_buckets",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "rate-limits"
+    },
+    {
+      "table": "report_artifacts",
+      "rows": 22,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "reports"
+    },
+    {
+      "table": "translation_glossary",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "content-translation"
+    },
+    {
+      "table": "webhook_subscriptions",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "webhooks"
+    },
+    {
+      "table": "worker_leases",
+      "rows": 6,
+      "dataBytes": 16384,
+      "indexBytes": 16384,
+      "module": "leases"
+    },
+    {
+      "table": "data_retention_policy",
+      "rows": 13,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "other"
+    },
+    {
+      "table": "guide_images",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "masterdata"
+    },
+    {
+      "table": "invoice_sequences",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "billing"
+    },
+    {
+      "table": "organisation_sso_configs",
+      "rows": 0,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "sso"
+    },
+    {
+      "table": "platform_change_requests",
+      "rows": 12,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "other"
+    },
+    {
+      "table": "platform_languages",
+      "rows": 8,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "content-translation"
+    },
+    {
+      "table": "platform_user_language_preferences",
+      "rows": 1,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "other"
+    },
+    {
+      "table": "translatable_field",
+      "rows": 16,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "content-translation"
+    },
+    {
+      "table": "usage_counters",
+      "rows": 2,
+      "dataBytes": 16384,
+      "indexBytes": 0,
+      "module": "billing"
+    }
+  ],
+  "storage": {
+    "root": "E:\\syed_moiz_ali\\bitlogix\\truereport\\server\\.truereport-storage",
+    "files": 18193,
+    "bytes": 1504236499,
+    "prefixes": [
+      {
+        "prefix": "platform-reports",
+        "files": 3222,
+        "bytes": 734252078
+      },
+      {
+        "prefix": "server__truereport-storage",
+        "files": 1157,
+        "bytes": 415790350
+      },
+      {
+        "prefix": "reports",
+        "files": 1041,
+        "bytes": 189847627
+      },
+      {
+        "prefix": "platform-evidence",
+        "files": 12173,
+        "bytes": 163618450
+      },
+      {
+        "prefix": "test",
+        "files": 270,
+        "bytes": 488610
+      },
+      {
+        "prefix": "vehicle-photo",
+        "files": 33,
+        "bytes": 175514
+      },
+      {
+        "prefix": "platform-signatures",
+        "files": 169,
+        "bytes": 54734
+      },
+      {
+        "prefix": "guide",
+        "files": 127,
+        "bytes": 8505
+      },
+      {
+        "prefix": "fx4-pub-8b712394",
+        "files": 1,
+        "bytes": 631
+      }
+    ],
+    "freeBytes": 47571030016,
+    "capacityBytes": 130804609024
+  },
+  "growth": null,
+  "flags": []
+}
