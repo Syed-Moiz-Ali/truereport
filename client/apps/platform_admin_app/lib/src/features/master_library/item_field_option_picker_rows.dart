@@ -27,7 +27,7 @@ class PickerNoneRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.symmetric(
             horizontal: 8,
-            vertical: 10,
+            vertical: 12,
           ),
           child: Row(
             children: [
@@ -187,7 +187,7 @@ class PickerValueRow extends StatelessWidget {
       key: Key('issue-field-picker-value-$setCode-${value.code}'),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(40, 10, 16, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(40, 12, 16, 12),
         child: Row(
           children: [
             const Icon(
