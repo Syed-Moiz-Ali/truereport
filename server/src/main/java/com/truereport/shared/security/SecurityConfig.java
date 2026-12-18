@@ -125,6 +125,9 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/prometheus")
                                 .hasAnyRole("PLATFORM_ADMIN", "PLATFORM_OWNER")
                         .requestMatchers(HttpMethod.GET, "/r/**", "/report/**", "/reset-password").permitAll()
+                        // M7-01: public self-signup (POST) - throttled by the
+                        // auth filter's signup bucket, neutral responses.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/public/signup/**").permitAll()
                         // M4-05: public branding by slug (platform defaults for unknown slugs).
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/languages").permitAll()

@@ -159,8 +159,45 @@ class AuthRateLimitFilterTest {
     }
 
     @Test
-    void spoofedXForwardedForDoesNotResetTheBucketByDefault() throws Exception {
-        for (int i = 0; i < 30; i++) {
+    void signupBucketUsesItsOwnHourlyWindow() throws Exception {
+        // M7-01: 5 per hour, independent from the shared 10-minute window.
+        AuthRateLimitFilter hourly = new AuthRateLimitFilter(
+                new ClientIpResolver(0),
+                new SecurityProblemWriter(new ObjectMapper()),
+                meterRegistry,
+                auditService,
+                clock,
+                Duration.ofMinutes(10),
+                30, 5, 10, 60, 10, 30,
+                Duration.ofHours(1), 5);
+        for (int i = 0; i < 5; i++) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            hourly.doFilter(request("POST", "/api/v1/public/signup/request-verification", "203.0.113.9"),
+                    response, (req, res) -> passed.add((HttpServletRequest) req));
+            assertEquals(200, response.getStatus(), "attempt " + (i + 1) + " must pass");
+        }
+        MockHttpServletResponse blocked = new MockHttpServletResponse();
+        hourly.doFilter(request("POST", "/api/v1/public/signup/request-verification", "203.0.113.9"),
+                blocked, (req, res) -> passed.add((HttpServletRequest) req));
+        assertEquals(429, blocked.getStatus());
+
+        // 11 minutes later the 10-minute buckets would reset; signup has not.
+        now.set(START.plus(Duration.ofMinutes(11)));
+        MockHttpServletResponse stillBlocked = new MockHttpServletResponse();
+        hourly.doFilter(request("POST", "/api/v1/public/signup/request-verification", "203.0.113.9"),
+                stillBlocked, (req, res) -> passed.add((HttpServletRequest) req));
+        assertEquals(429, stillBlocked.getStatus());
+
+        // Past the hour the sliding window is empty again.
+        now.set(START.plus(Duration.ofMinutes(61)));
+        MockHttpServletResponse recovered = new MockHttpServletResponse();
+        hourly.doFilter(request("POST", "/api/v1/public/signup/request-verification", "203.0.113.9"),
+                recovered, (req, res) -> passed.add((HttpServletRequest) req));
+        assertEquals(200, recovered.getStatus());
+    }
+
+    @Test
+    void spoofedXForwardedForDoesNotResetTheBucketByDefault() throws Exception {        for (int i = 0; i < 30; i++) {
             attempt(request("POST", "/api/v1/auth/login", "203.0.113.9"));
         }
         MockHttpServletRequest spoofed = request("POST", "/api/v1/auth/login", "203.0.113.9");

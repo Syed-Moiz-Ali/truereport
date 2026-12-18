@@ -94,6 +94,9 @@ table and the code cannot drift.
 | `truereport.auth.rate_limited` | `truereport_auth_rate_limited_total` | counter | `path` (limiter bucket) |
 | `truereport.auth.password_reset` | `truereport_auth_password_reset_total` | counter | `outcome` (requested, requested_unknown, policy_failed, completed, used, invalid) |
 | `truereport.auth.scope_selected` | `truereport_auth_scope_selected_total` | counter | `scope` |
+| `truereport.signup.request` | `truereport_signup_request_total` | counter | `result` (sent, existing_account, rate_limited) - M7-01 |
+| `truereport.signup.verify` | `truereport_signup_verify_total` | counter | `result` (verified, invalid, used) - M7-01 |
+| `truereport.signup.complete` | `truereport_signup_complete_total` | counter | `result` (completed, invalid, email_exists) - M7-01 |
 | `truereport.apikey.auth` | `truereport_apikey_auth_total` | counter | `result` |
 | `truereport.sso.login` | `truereport_sso_login_total` | counter | `result` (started, succeeded, failed) |
 | `truereport.billing.webhook` | `truereport_billing_webhook_total` | counter | `provider`, `status` (invalid, processed) |

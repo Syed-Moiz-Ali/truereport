@@ -31,7 +31,9 @@ import java.util.Map;
  * Breach -> 429 RATE_LIMITED via {@link SecurityProblemWriter} with a
  * Retry-After header. Buckets: login 30, password/request 5,
  * password/reset 10, refresh 60, 2fa 10, sso (GET start + callback) 30 per
- * window (defaults tunable via truereport.auth.rate-limit.*). Raw IPs are
+ * window (defaults tunable via truereport.auth.rate-limit.*). The public
+ * signup bucket (M7-01) keeps its own window: 5 per hour by default
+ * (truereport.signup.rate-limit.ip-max/ip-window, M7 §E). Raw IPs are
  * never logged or audited — only their SHA-256 hash.
  *
  * <p>M6-06: the attempt log lives in the shared {@link RateLimitStore}
@@ -49,12 +51,14 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private final FieldAuditService auditService;
     private final RateLimitStore rateLimitStore;
     private final Duration window;
+    private final Duration signupWindow;
     private final int loginMax;
     private final int passwordRequestMax;
     private final int passwordResetMax;
     private final int refreshMax;
     private final int twoFactorMax;
     private final int ssoMax;
+    private final int signupMax;
 
     @Autowired
     public AuthRateLimitFilter(ClientIpResolver clientIpResolver,
@@ -72,19 +76,24 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
                                @Value("${truereport.auth.rate-limit.two-factor-max-attempts:10}")
                                int twoFactorMax,
                                @Value("${truereport.auth.rate-limit.sso-max-attempts:30}")
-                               int ssoMax) {
+                               int ssoMax,
+                               @Value("${truereport.signup.rate-limit.ip-window:PT1H}")
+                               Duration signupWindow,
+                               @Value("${truereport.signup.rate-limit.ip-max:5}") int signupMax) {
         this.clientIpResolver = clientIpResolver;
         this.problemWriter = problemWriter;
         this.meterRegistry = meterRegistry;
         this.auditService = auditService;
         this.rateLimitStore = rateLimitStore;
         this.window = window;
+        this.signupWindow = signupWindow;
         this.loginMax = loginMax;
         this.passwordRequestMax = passwordRequestMax;
         this.passwordResetMax = passwordResetMax;
         this.refreshMax = refreshMax;
         this.twoFactorMax = twoFactorMax;
         this.ssoMax = ssoMax;
+        this.signupMax = signupMax;
     }
 
     /** Keeps the pre-M6-06 signature for tests: its own in-memory store on the same clock. */
@@ -102,7 +111,27 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
                                int ssoMax) {
         this(clientIpResolver, problemWriter, meterRegistry, auditService,
                 new InMemoryRateLimitStore(clock), window, loginMax, passwordRequestMax,
-                passwordResetMax, refreshMax, twoFactorMax, ssoMax);
+                passwordResetMax, refreshMax, twoFactorMax, ssoMax, Duration.ofHours(1), 5);
+    }
+
+    /** Test constructor with explicit signup budget (M7-01). */
+    public AuthRateLimitFilter(ClientIpResolver clientIpResolver,
+                               SecurityProblemWriter problemWriter,
+                               MeterRegistry meterRegistry,
+                               FieldAuditService auditService,
+                               Clock clock,
+                               Duration window,
+                               int loginMax,
+                               int passwordRequestMax,
+                               int passwordResetMax,
+                               int refreshMax,
+                               int twoFactorMax,
+                               int ssoMax,
+                               Duration signupWindow,
+                               int signupMax) {
+        this(clientIpResolver, problemWriter, meterRegistry, auditService,
+                new InMemoryRateLimitStore(clock), window, loginMax, passwordRequestMax,
+                passwordResetMax, refreshMax, twoFactorMax, ssoMax, signupWindow, signupMax);
     }
 
     static String bucketOf(HttpServletRequest request) {
@@ -129,6 +158,10 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         if (uri.startsWith("/api/v1/auth/2fa/")) {
             return "two-factor";
         }
+        // M7-01: the public signup surface shares one per-IP bucket.
+        if (uri.startsWith("/api/v1/public/signup/")) {
+            return "signup";
+        }
         return null;
     }
 
@@ -139,8 +172,14 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             case "password-reset" -> passwordResetMax;
             case "refresh" -> refreshMax;
             case "sso" -> ssoMax;
+            case "signup" -> signupMax;
             default -> twoFactorMax;
         };
+    }
+
+    /** The signup bucket runs on its own (hourly) window; every other bucket shares one. */
+    private Duration windowFor(String bucket) {
+        return "signup".equals(bucket) ? signupWindow : window;
     }
 
     @Override
@@ -158,7 +197,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         }
         String ip = clientIpResolver.resolve(request);
         RateLimitStore.Decision decision = rateLimitStore.hit(
-                "auth:" + bucket + "|" + ip, window, maxFor(bucket));
+                "auth:" + bucket + "|" + ip, windowFor(bucket), maxFor(bucket));
         if (decision.allowed()) {
             filterChain.doFilter(request, response);
             return;

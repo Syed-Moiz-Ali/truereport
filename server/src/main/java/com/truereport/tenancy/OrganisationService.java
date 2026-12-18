@@ -105,9 +105,7 @@ public class OrganisationService {
         CreateOrganisationRequest.OwnerInput ownerInput = request.owner();
         String name = orgInput.name().trim();
         String requestedSlug = trimToNull(orgInput.slug());
-        String branchName = request.branch().name().trim();
         String ownerEmail = ownerInput.email().trim();
-        String displayName = ownerInput.displayName().trim();
         String temporaryPassword = ownerInput.temporaryPassword();
 
         List<FieldIssue> issues = new ArrayList<>();
@@ -137,15 +135,53 @@ public class OrganisationService {
                     "An account with this email cannot own an organisation");
         }
 
+        OrganisationCreatedDto response = provision(new ProvisionInput(name, requestedSlug,
+                timezone, trimToNull(orgInput.contactEmail()), trimToNull(orgInput.billingEmail()),
+                request.branch().name().trim(), ownerEmail, ownerInput.displayName().trim(),
+                temporaryPassword), actor, http);
+        idempotency.store(actorId, IDEMPOTENCY_ENDPOINT, key, 201, response);
+        return response;
+    }
+
+    /**
+     * M7-01: the provisioning core shared by the platform create path and
+     * public signup - organisation + first branch + owner (memberships only
+     * when the email already belongs to an eligible user, otherwise a new
+     * ACTIVE user with the given password) + the M3-01 trial hook, all in the
+     * caller's transaction. Callers own authorization, idempotency and their
+     * own request validation; nothing here trusts client-supplied ids.
+     * A null {@code requestedSlug} derives a unique slug from the name.
+     */
+    @Transactional
+    public OrganisationCreatedDto provision(ProvisionInput input, CurrentUser auditActor,
+                                            HttpServletRequest http) {
+        String name = input.name().trim();
+        String requestedSlug = trimToNull(input.requestedSlug());
+        String branchName = input.branchName().trim();
+        String ownerEmail = input.ownerEmail().trim();
+        String displayName = input.ownerDisplayName().trim();
+        String temporaryPassword = input.ownerPassword();
+
+        if (requestedSlug != null && organisations.existsBySlug(requestedSlug)) {
+            throw validation(List.of(new FieldIssue("organisation.slug", "SLUG_TAKEN",
+                    "error.slug.taken", null,
+                    OrganisationSlugs.suggestion(requestedSlug, organisations::existsBySlug))));
+        }
+        User owner = users.findByEmailNormalized(User.normalizeEmail(ownerEmail)).orElse(null);
+        if (owner != null && (owner.isPlatformAdmin() || owner.getStatus() != UserStatus.ACTIVE)) {
+            throw ApiException.conflict("USER_EMAIL_EXISTS",
+                    "An account with this email cannot own an organisation");
+        }
+
         String slug = requestedSlug != null
                 ? requestedSlug
                 : OrganisationSlugs.unique(name, organisations::existsBySlug);
         Organisation organisation = new Organisation(name, slug);
-        if (timezone != null) {
-            organisation.setTimezone(timezone);
+        if (input.timezone() != null) {
+            organisation.setTimezone(input.timezone());
         }
-        String contactEmail = trimToNull(orgInput.contactEmail());
-        String billingEmail = trimToNull(orgInput.billingEmail());
+        String contactEmail = trimToNull(input.contactEmail());
+        String billingEmail = trimToNull(input.billingEmail());
         if (contactEmail != null) {
             organisation.setContactEmail(contactEmail);
         }
@@ -198,13 +234,17 @@ public class OrganisationService {
         after.put("branchName", branch.getName());
         after.put("ownerUserId", owner.getId().toString());
         after.put("ownerMembershipId", ownerMembership.getId().toString());
-        audit.record(actor, "ORG_CREATED", "ORGANISATION", organisation.getId().toString(),
+        audit.record(auditActor, "ORG_CREATED", "ORGANISATION", organisation.getId().toString(),
                 null, after, null, http, organisation.getId(), branch.getId());
 
-        OrganisationCreatedDto response = new OrganisationCreatedDto(
-                toDto(organisation), toDto(branch), ownerMembership.getId());
-        idempotency.store(actorId, IDEMPOTENCY_ENDPOINT, key, 201, response);
-        return response;
+        return new OrganisationCreatedDto(toDto(organisation), toDto(branch),
+                ownerMembership.getId());
+    }
+
+    /** Plain-value inputs for {@link #provision}; platform-only fields may be null. */
+    public record ProvisionInput(String name, String requestedSlug, String timezone,
+                                 String contactEmail, String billingEmail, String branchName,
+                                 String ownerEmail, String ownerDisplayName, String ownerPassword) {
     }
 
     @Transactional(readOnly = true)
