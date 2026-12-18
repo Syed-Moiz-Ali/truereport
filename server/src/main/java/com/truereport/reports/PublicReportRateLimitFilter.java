@@ -1,5 +1,6 @@
 package com.truereport.reports;
 
+import com.truereport.shared.ratelimit.RateLimitStore;
 import com.truereport.shared.security.ClientIpResolver;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -12,22 +13,28 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.time.Duration;
 
+/**
+ * Per-IP throttle for the public report pages (M0-07, M6-06): the attempt log
+ * lives in the shared {@link RateLimitStore} under {@code public-report:<ip>},
+ * 240 requests per minute, so a second API instance counts the same budget
+ * when {@code RATE_LIMIT_STORE=jdbc}. Breach = neutral 429 page with
+ * Retry-After (fail-open to the neutral page, never a stack trace).
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 10)
 public class PublicReportRateLimitFilter extends OncePerRequestFilter {
 
     private static final int LIMIT = 240;
-    private static final long WINDOW_MILLIS = 60_000;
-    private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
+    private static final Duration WINDOW = Duration.ofMinutes(1);
+    private final RateLimitStore rateLimitStore;
     private final ClientIpResolver clientIpResolver;
 
-    public PublicReportRateLimitFilter(ClientIpResolver clientIpResolver) {
+    public PublicReportRateLimitFilter(ClientIpResolver clientIpResolver,
+                                       RateLimitStore rateLimitStore) {
         this.clientIpResolver = clientIpResolver;
+        this.rateLimitStore = rateLimitStore;
     }
 
     @Override
@@ -42,20 +49,15 @@ public class PublicReportRateLimitFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
         String key = clientIp(request);
-        long now = System.currentTimeMillis();
-        Deque<Long> values = hits.computeIfAbsent(key, ignored -> new ArrayDeque<>());
-        synchronized (values) {
-            while (!values.isEmpty() && values.peekFirst() < now - WINDOW_MILLIS) {
-                values.removeFirst();
-            }
-            if (values.size() >= LIMIT) {
-                response.setStatus(429);
-                response.setHeader("Retry-After", "60");
-                response.setContentType("text/html;charset=UTF-8");
-                response.getWriter().write(neutralPage(request));
-                return;
-            }
-            values.addLast(now);
+        RateLimitStore.Decision decision = rateLimitStore.hit(
+                "public-report:" + key, WINDOW, LIMIT);
+        if (!decision.allowed()) {
+            response.setStatus(429);
+            // Fixed header kept from the pre-M6-06 response.
+            response.setHeader("Retry-After", "60");
+            response.setContentType("text/html;charset=UTF-8");
+            response.getWriter().write(neutralPage(request));
+            return;
         }
         filterChain.doFilter(request, response);
     }

@@ -202,6 +202,13 @@ truereport:
     # bounds how long a crashed instance's lease blocks the others; a tick
     # longer than the TTL may overlap, which the idempotent workers tolerate.
     ttl-ms: ${WORKER_LEASE_TTL_MS:600000}
+  rate-limit:
+    # M6-06: where limiter state lives. memory (default) = per instance,
+    # exactly the previous in-memory behaviour; jdbc = the shared
+    # rate_limit_buckets table (V186) for a multi-instance deployment.
+    # jdbc is NOT enabled by default - flip it only when a second API
+    # instance exists.
+    store: ${RATE_LIMIT_STORE:memory}
   pii:
     keys: ${APP_PII_KEYS:}
     active-key-id: ${APP_PII_ACTIVE_KEY_ID:v1}

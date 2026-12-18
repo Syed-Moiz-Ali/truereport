@@ -15,6 +15,7 @@ import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
 import com.truereport.shared.i18n.LanguageCatalog;
 import com.truereport.shared.outbox.OutboxWriter;
+import com.truereport.shared.ratelimit.RateLimitStore;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.uuid.UuidV7;
@@ -31,18 +32,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * JC-01 shared job-creation core, extracted from
@@ -83,7 +80,7 @@ public class JobCreationService {
     private final UsageService usage;
     private final OutboxWriter outbox;
     private final PushSender push;
-    private final Map<String, Deque<Instant>> createAttempts = new ConcurrentHashMap<>();
+    private final RateLimitStore rateLimitStore;
 
     public JobCreationService(
             PlatformJobStore store,
@@ -98,7 +95,8 @@ public class JobCreationService {
             EntitlementService entitlements,
             UsageService usage,
             OutboxWriter outbox,
-            PushSender push) {
+            PushSender push,
+            RateLimitStore rateLimitStore) {
         this.store = store;
         this.memberships = memberships;
         this.workshops = workshops;
@@ -111,6 +109,7 @@ public class JobCreationService {
         this.usage = usage;
         this.outbox = outbox;
         this.push = push;
+        this.rateLimitStore = rateLimitStore;
     }
 
     /** JC-02 seam: technician self-created job (no HTTP endpoint in JC-01). */
@@ -324,20 +323,12 @@ public class JobCreationService {
     }
 
     private void checkCreateRateLimit(String userId) {
-        Instant now = clock.instant();
-        Deque<Instant> attempts =
-                createAttempts.computeIfAbsent(userId, ignored -> new ArrayDeque<>());
-        synchronized (attempts) {
-            Instant cutoff = now.minus(RATE_WINDOW);
-            while (!attempts.isEmpty() && !attempts.peekFirst().isAfter(cutoff)) {
-                attempts.removeFirst();
-            }
-            if (attempts.size() >= ratePerUserPerHour) {
-                throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "JOB_CREATE_RATE_LIMITED",
-                        "error.job.createRateLimited",
-                        "Too many jobs created in the last hour; try again later");
-            }
-            attempts.addLast(now);
+        RateLimitStore.Decision decision = rateLimitStore.hit(
+                "job-create:" + userId, RATE_WINDOW, ratePerUserPerHour);
+        if (!decision.allowed()) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "JOB_CREATE_RATE_LIMITED",
+                    "error.job.createRateLimited",
+                    "Too many jobs created in the last hour; try again later");
         }
     }
 

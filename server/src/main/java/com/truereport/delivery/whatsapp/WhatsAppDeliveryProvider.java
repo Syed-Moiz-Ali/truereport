@@ -2,7 +2,10 @@ package com.truereport.delivery.whatsapp;
 
 import com.truereport.delivery.DeliveryProvider;
 import com.truereport.delivery.sms.E164;
+import com.truereport.shared.ratelimit.InMemoryRateLimitStore;
+import com.truereport.shared.ratelimit.RateLimitStore;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
@@ -42,13 +45,21 @@ public class WhatsAppDeliveryProvider implements DeliveryProvider {
     private final WhatsAppRecipientLimiter limiter;
     private final MeterRegistry meterRegistry;
 
+    @Autowired
     public WhatsAppDeliveryProvider(WhatsAppProvider provider, MeterRegistry meterRegistry,
-                                    Clock clock,
                                     @Value("${truereport.whatsapp.rate-per-recipient-per-hour:20}")
-                                    int ratePerRecipientPerHour) {
+                                    int ratePerRecipientPerHour,
+                                    RateLimitStore rateLimitStore) {
         this.provider = provider;
         this.meterRegistry = meterRegistry;
-        this.limiter = new WhatsAppRecipientLimiter(ratePerRecipientPerHour, clock);
+        this.limiter = new WhatsAppRecipientLimiter(ratePerRecipientPerHour, rateLimitStore);
+    }
+
+    /** Keeps the pre-M6-06 signature for tests: its own in-memory store on the same clock. */
+    public WhatsAppDeliveryProvider(WhatsAppProvider provider, MeterRegistry meterRegistry,
+                                    Clock clock, int ratePerRecipientPerHour) {
+        this(provider, meterRegistry, ratePerRecipientPerHour,
+                new InMemoryRateLimitStore(clock));
     }
 
     @Override

@@ -1,7 +1,10 @@
 package com.truereport.delivery.sms;
 
 import com.truereport.delivery.DeliveryProvider;
+import com.truereport.shared.ratelimit.InMemoryRateLimitStore;
+import com.truereport.shared.ratelimit.RateLimitStore;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.stereotype.Component;
@@ -33,12 +36,21 @@ public class SmsDeliveryProvider implements DeliveryProvider {
     private final SmsRecipientLimiter limiter;
     private final MeterRegistry meterRegistry;
 
-    public SmsDeliveryProvider(SmsProvider provider, MeterRegistry meterRegistry, Clock clock,
+    @Autowired
+    public SmsDeliveryProvider(SmsProvider provider, MeterRegistry meterRegistry,
                                @Value("${truereport.sms.rate-per-recipient-per-hour:20}")
-                               int ratePerRecipientPerHour) {
+                               int ratePerRecipientPerHour,
+                               RateLimitStore rateLimitStore) {
         this.provider = provider;
         this.meterRegistry = meterRegistry;
-        this.limiter = new SmsRecipientLimiter(ratePerRecipientPerHour, clock);
+        this.limiter = new SmsRecipientLimiter(ratePerRecipientPerHour, rateLimitStore);
+    }
+
+    /** Keeps the pre-M6-06 signature for tests: its own in-memory store on the same clock. */
+    public SmsDeliveryProvider(SmsProvider provider, MeterRegistry meterRegistry, Clock clock,
+                               int ratePerRecipientPerHour) {
+        this(provider, meterRegistry, ratePerRecipientPerHour,
+                new InMemoryRateLimitStore(clock));
     }
 
     @Override

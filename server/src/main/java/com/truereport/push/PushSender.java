@@ -1,6 +1,7 @@
 package com.truereport.push;
 
 import com.truereport.billing.EntitlementService;
+import com.truereport.shared.ratelimit.RateLimitStore;
 import com.truereport.shared.security.SecretCipher;
 import com.truereport.tenancy.Workshop;
 import com.truereport.tenancy.WorkshopRepository;
@@ -65,6 +66,7 @@ public class PushSender {
                       MeterRegistry meters,
                       Clock clock,
                       PlatformTransactionManager transactionManager,
+                      RateLimitStore rateLimitStore,
                       @Value("${truereport.push.rate-per-user-per-minute:30}")
                       int ratePerUserPerMinute) {
         this.tokens = tokens;
@@ -76,7 +78,7 @@ public class PushSender {
         this.clock = clock;
         this.newTransaction = new TransactionTemplate(transactionManager);
         this.newTransaction.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        this.rateLimiter = new PushRateLimiter(ratePerUserPerMinute, clock);
+        this.rateLimiter = new PushRateLimiter(ratePerUserPerMinute, rateLimitStore);
     }
 
     /**

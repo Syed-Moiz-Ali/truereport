@@ -110,7 +110,7 @@ class ApiKeyAuthenticationFilterTest {
         when(keys.validate(RAW)).thenReturn(Optional.of(principal("jobs:read")));
         String bucketKey = java.util.HexFormat.of().formatHex(ApiKeyService.hash(RAW));
         for (int i = 0; i < 8; i++) {
-            assertTrue(limiter.acquire(bucketKey, T0).allowed());
+            assertTrue(limiter.acquire(bucketKey).allowed());
         }
         MockHttpServletResponse response = new MockHttpServletResponse();
         MockFilterChain chain = new MockFilterChain();

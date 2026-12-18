@@ -1,6 +1,8 @@
 package com.truereport.shared.security;
 
 import com.truereport.shared.audit.FieldAuditService;
+import com.truereport.shared.ratelimit.InMemoryRateLimitStore;
+import com.truereport.shared.ratelimit.RateLimitStore;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -8,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -18,12 +21,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.HexFormat;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Per-IP throttling for pre-auth endpoints (M0-07, spec rule 5/§L.4).
@@ -34,18 +33,21 @@ import java.util.concurrent.ConcurrentHashMap;
  * password/reset 10, refresh 60, 2fa 10, sso (GET start + callback) 30 per
  * window (defaults tunable via truereport.auth.rate-limit.*). Raw IPs are
  * never logged or audited — only their SHA-256 hash.
+ *
+ * <p>M6-06: the attempt log lives in the shared {@link RateLimitStore}
+ * (key {@code auth:<bucket>|<ip>}), so the limiter is unchanged when a second
+ * instance flips {@code RATE_LIMIT_STORE} to jdbc.
  */
 @Component
 public class AuthRateLimitFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(AuthRateLimitFilter.class);
-    static final int MAX_TRACKED_KEYS = 10_000;
 
     private final ClientIpResolver clientIpResolver;
     private final SecurityProblemWriter problemWriter;
     private final MeterRegistry meterRegistry;
     private final FieldAuditService auditService;
-    private final Clock clock;
+    private final RateLimitStore rateLimitStore;
     private final Duration window;
     private final int loginMax;
     private final int passwordRequestMax;
@@ -53,13 +55,13 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private final int refreshMax;
     private final int twoFactorMax;
     private final int ssoMax;
-    private final Map<String, Deque<Instant>> hits = new ConcurrentHashMap<>();
 
+    @Autowired
     public AuthRateLimitFilter(ClientIpResolver clientIpResolver,
                                SecurityProblemWriter problemWriter,
                                MeterRegistry meterRegistry,
                                FieldAuditService auditService,
-                               Clock clock,
+                               RateLimitStore rateLimitStore,
                                @Value("${truereport.auth.rate-limit.window:PT10M}") Duration window,
                                @Value("${truereport.auth.rate-limit.login-max-attempts:30}") int loginMax,
                                @Value("${truereport.auth.rate-limit.password-request-max-attempts:5}")
@@ -75,7 +77,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         this.problemWriter = problemWriter;
         this.meterRegistry = meterRegistry;
         this.auditService = auditService;
-        this.clock = clock;
+        this.rateLimitStore = rateLimitStore;
         this.window = window;
         this.loginMax = loginMax;
         this.passwordRequestMax = passwordRequestMax;
@@ -83,6 +85,24 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         this.refreshMax = refreshMax;
         this.twoFactorMax = twoFactorMax;
         this.ssoMax = ssoMax;
+    }
+
+    /** Keeps the pre-M6-06 signature for tests: its own in-memory store on the same clock. */
+    public AuthRateLimitFilter(ClientIpResolver clientIpResolver,
+                               SecurityProblemWriter problemWriter,
+                               MeterRegistry meterRegistry,
+                               FieldAuditService auditService,
+                               Clock clock,
+                               Duration window,
+                               int loginMax,
+                               int passwordRequestMax,
+                               int passwordResetMax,
+                               int refreshMax,
+                               int twoFactorMax,
+                               int ssoMax) {
+        this(clientIpResolver, problemWriter, meterRegistry, auditService,
+                new InMemoryRateLimitStore(clock), window, loginMax, passwordRequestMax,
+                passwordResetMax, refreshMax, twoFactorMax, ssoMax);
     }
 
     static String bucketOf(HttpServletRequest request) {
@@ -137,29 +157,13 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
             return;
         }
         String ip = clientIpResolver.resolve(request);
-        Instant now = clock.instant();
-        String key = bucket + "|" + ip;
-        Deque<Instant> attempts = hits.computeIfAbsent(key, ignored -> new ArrayDeque<>());
-        boolean breached;
-        long retryAfterSeconds = 0;
-        synchronized (attempts) {
-            Instant cutoff = now.minus(window);
-            while (!attempts.isEmpty() && !attempts.peekFirst().isAfter(cutoff)) {
-                attempts.removeFirst();
-            }
-            breached = attempts.size() >= maxFor(bucket);
-            if (breached) {
-                retryAfterSeconds = Math.max(1,
-                        Duration.between(now, attempts.peekFirst().plus(window)).getSeconds());
-            } else {
-                attempts.addLast(now);
-            }
-        }
-        evictExpiredIfOversized(now);
-        if (!breached) {
+        RateLimitStore.Decision decision = rateLimitStore.hit(
+                "auth:" + bucket + "|" + ip, window, maxFor(bucket));
+        if (decision.allowed()) {
             filterChain.doFilter(request, response);
             return;
         }
+        long retryAfterSeconds = decision.retryAfterSeconds();
         String ipHash = sha256Hex(ip);
         meterRegistry.counter("truereport.auth.rate_limited", "path", bucket).increment();
         // ipHash only in metadata; request passed nowhere, so no raw IP is
@@ -170,27 +174,9 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         problemWriter.commenceRateLimited(request, response, retryAfterSeconds);
     }
 
-    private void evictExpiredIfOversized(Instant now) {
-        if (hits.size() <= MAX_TRACKED_KEYS) {
-            return;
-        }
-        Instant cutoff = now.minus(window);
-        for (Map.Entry<String, Deque<Instant>> entry : hits.entrySet()) {
-            Deque<Instant> attempts = entry.getValue();
-            synchronized (attempts) {
-                while (!attempts.isEmpty() && !attempts.peekFirst().isAfter(cutoff)) {
-                    attempts.removeFirst();
-                }
-                if (attempts.isEmpty()) {
-                    hits.remove(entry.getKey(), attempts);
-                }
-            }
-        }
-    }
-
-    /** Visible for tests: current number of tracked (bucket, IP) keys. */
+    /** Visible for tests: current number of tracked (bucket, IP) keys in the in-memory store. */
     int trackedKeys() {
-        return hits.size();
+        return rateLimitStore instanceof InMemoryRateLimitStore memory ? memory.trackedKeys() : -1;
     }
 
     private String sha256Hex(String value) {

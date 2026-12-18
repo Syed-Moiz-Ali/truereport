@@ -1,78 +1,36 @@
 package com.truereport.delivery.sms;
 
-import java.time.Clock;
+import com.truereport.shared.ratelimit.RateLimitStore;
+
 import java.time.Duration;
-import java.time.Instant;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * M5-05: in-memory token bucket per SMS recipient (M5-enterprise §J abuse
- * limits). The delivery service already limits one workshop to
- * {@code DELIVERY_RATE_LIMIT_PER_HOUR} sends per recipient; this limiter is
- * the platform-wide guard so the same number cannot be texted from many
- * branches. Capacity/refill are {@code SMS_RATE_PER_RECIPIENT_PER_HOUR}
- * (default 20). State is per JVM instance (M6 externalises it) and idle
- * buckets are evicted so the map stays bounded.
+ * M5-05: per-recipient abuse limit for SMS (M5-enterprise §J). The delivery
+ * service already limits one workshop to {@code DELIVERY_RATE_LIMIT_PER_HOUR}
+ * sends per recipient; this limiter is the platform-wide guard so the same
+ * number cannot be texted from many branches. Capacity/refill are
+ * {@code SMS_RATE_PER_RECIPIENT_PER_HOUR} (default 20); M6-06 moved the bucket
+ * into the shared {@link RateLimitStore} (key {@code sms:<e164>}), per instance
+ * by default and shareable with {@code RATE_LIMIT_STORE=jdbc}.
  */
 public class SmsRecipientLimiter {
 
-    static final int MAX_TRACKED_RECIPIENTS = 10_000;
-    private static final Duration EVICTION_AGE = Duration.ofHours(1);
+    private static final Duration WINDOW = Duration.ofHours(1);
 
     public record Decision(boolean allowed, long retryAfterSeconds) {
     }
 
-    private static final class Bucket {
-        private double tokens;
-        private Instant updatedAt;
+    private final int permitsPerHour;
+    private final RateLimitStore rateLimitStore;
 
-        private Bucket(double tokens, Instant updatedAt) {
-            this.tokens = tokens;
-            this.updatedAt = updatedAt;
-        }
-    }
-
-    private final double permitsPerHour;
-    private final Clock clock;
-    private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
-
-    public SmsRecipientLimiter(int permitsPerHour, Clock clock) {
+    public SmsRecipientLimiter(int permitsPerHour, RateLimitStore rateLimitStore) {
         this.permitsPerHour = Math.max(1, permitsPerHour);
-        this.clock = clock;
+        this.rateLimitStore = rateLimitStore;
     }
 
     public Decision acquire(String recipient) {
-        Instant now = clock.instant();
-        Bucket bucket = buckets.computeIfAbsent(recipient,
-                ignored -> new Bucket(permitsPerHour, now));
-        synchronized (bucket) {
-            double elapsedSeconds = Math.max(0,
-                    Duration.between(bucket.updatedAt, now).toMillis() / 1000.0);
-            bucket.tokens = Math.min(permitsPerHour,
-                    bucket.tokens + elapsedSeconds * permitsPerHour / 3600.0);
-            bucket.updatedAt = now;
-            if (bucket.tokens < 1.0) {
-                double missing = 1.0 - bucket.tokens;
-                long retryAfter = (long) Math.ceil(missing * 3600.0 / permitsPerHour);
-                return new Decision(false, Math.max(1, retryAfter));
-            }
-            bucket.tokens -= 1.0;
-        }
-        evictIdle(now);
-        return new Decision(true, 0);
-    }
-
-    private void evictIdle(Instant now) {
-        if (buckets.size() <= MAX_TRACKED_RECIPIENTS) {
-            return;
-        }
-        Instant cutoff = now.minus(EVICTION_AGE);
-        buckets.entrySet().removeIf(entry -> {
-            Bucket bucket = entry.getValue();
-            synchronized (bucket) {
-                return bucket.updatedAt.isBefore(cutoff);
-            }
-        });
+        RateLimitStore.Decision decision = rateLimitStore.acquire(
+                "sms:" + recipient, permitsPerHour, WINDOW);
+        return new Decision(decision.allowed(), decision.retryAfterSeconds());
     }
 }
