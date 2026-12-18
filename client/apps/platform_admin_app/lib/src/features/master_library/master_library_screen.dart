@@ -16,6 +16,7 @@ import '../../ui/pt_tokens.dart';
 import '../checklist/checklist_chrome.dart';
 import '../checklist/checklist_status.dart';
 import '../localization/translation_row_badge.dart';
+import 'master_item_error_messages.dart';
 
 /// Checklist items index (`/checklist/items?q=&category=&status=`) built from
 /// Control Room primitives inside [PtShell].
@@ -44,6 +45,7 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
   late String _search;
   late String _categoryId;
   late String _status;
+  final Set<String> _duplicating = <String>{};
 
   @override
   void initState() {
@@ -129,6 +131,40 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
     try {
       context.go(route);
     } catch (_) {}
+  }
+
+  Future<void> _duplicate(PlatformItem item) async {
+    if (_duplicating.contains(item.id)) return;
+    setState(() => _duplicating.add(item.id));
+    final strings = ref.read(uiStringsProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final detail = await ref
+          .read(platformConfigActionsProvider)
+          .duplicateItem(item.id);
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: PtPalette.accent,
+            content: Text(strings(PlatformAdminKeys.toastItemCreated)),
+          ),
+        );
+      _navigate('/checklist/items/${detail.item.id}/edit');
+    } catch (error) {
+      if (!mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            backgroundColor: PtPalette.danger,
+            content: Text(itemCreateFailureMessage(strings, error)),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _duplicating.remove(item.id));
+    }
   }
 
   @override
@@ -270,6 +306,8 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                   categoryById: categoryById,
                   languageCode: languageCode,
                   statusCatalog: statusCatalog,
+                  duplicating: _duplicating,
+                  onDuplicate: _duplicate,
                   onOpen: (item) =>
                       _navigate('/checklist/items/${item.id}/edit'),
                 );
@@ -281,6 +319,8 @@ class _MasterLibraryScreenState extends ConsumerState<MasterLibraryScreen> {
                 categoryById: categoryById,
                 languageCode: languageCode,
                 statusCatalog: statusCatalog,
+                duplicating: _duplicating,
+                onDuplicate: _duplicate,
                 onOpen: (item) => _navigate('/checklist/items/${item.id}/edit'),
               );
             },
@@ -526,6 +566,8 @@ class _ItemsDesktopTable extends StatelessWidget {
     required this.categoryById,
     required this.languageCode,
     required this.statusCatalog,
+    required this.duplicating,
+    required this.onDuplicate,
     required this.onOpen,
   });
 
@@ -534,6 +576,8 @@ class _ItemsDesktopTable extends StatelessWidget {
   final Map<String, PlatformCategory> categoryById;
   final String languageCode;
   final List<ReferenceRecord> statusCatalog;
+  final Set<String> duplicating;
+  final ValueChanged<PlatformItem> onDuplicate;
   final ValueChanged<PlatformItem> onOpen;
 
   @override
@@ -602,7 +646,7 @@ class _ItemsDesktopTable extends StatelessWidget {
                     style: type.micro,
                   ),
                 ),
-                const SizedBox(width: 24),
+                const SizedBox(width: _rowActionsWidth),
               ],
             ),
           ),
@@ -613,6 +657,8 @@ class _ItemsDesktopTable extends StatelessWidget {
               strings: strings,
               categoryName: _categoryName(item, categoryById, languageCode),
               statusCatalog: statusCatalog,
+              duplicating: duplicating.contains(item.id),
+              onDuplicate: () => onDuplicate(item),
               onTap: () => onOpen(item),
             ),
           ],
@@ -628,6 +674,8 @@ class _ItemDesktopRow extends ConsumerWidget {
     required this.strings,
     required this.categoryName,
     required this.statusCatalog,
+    required this.duplicating,
+    required this.onDuplicate,
     required this.onTap,
   });
 
@@ -635,6 +683,8 @@ class _ItemDesktopRow extends ConsumerWidget {
   final UiStrings strings;
   final String categoryName;
   final List<ReferenceRecord> statusCatalog;
+  final bool duplicating;
+  final VoidCallback onDuplicate;
   final VoidCallback onTap;
 
   @override
@@ -749,12 +799,25 @@ class _ItemDesktopRow extends ConsumerWidget {
                       )
                     : Text(_emptyDash, style: type.meta),
               ),
-              const SizedBox(
-                width: 24,
-                child: Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: PtPalette.muted,
+              SizedBox(
+                width: _rowActionsWidth,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    PtIconButton(
+                      key: Key('checklist-item-duplicate-${item.id}'),
+                      icon: Icons.copy_all_rounded,
+                      semanticLabel: strings(
+                        PlatformAdminKeys.buttonTemplateDuplicate,
+                      ),
+                      onPressed: duplicating ? null : onDuplicate,
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: PtPalette.muted,
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -765,6 +828,8 @@ class _ItemDesktopRow extends ConsumerWidget {
   }
 }
 
+const double _rowActionsWidth = 72;
+
 class _ItemsPhoneList extends StatelessWidget {
   const _ItemsPhoneList({
     required this.items,
@@ -772,6 +837,8 @@ class _ItemsPhoneList extends StatelessWidget {
     required this.categoryById,
     required this.languageCode,
     required this.statusCatalog,
+    required this.duplicating,
+    required this.onDuplicate,
     required this.onOpen,
   });
 
@@ -780,6 +847,8 @@ class _ItemsPhoneList extends StatelessWidget {
   final Map<String, PlatformCategory> categoryById;
   final String languageCode;
   final List<ReferenceRecord> statusCatalog;
+  final Set<String> duplicating;
+  final ValueChanged<PlatformItem> onDuplicate;
   final ValueChanged<PlatformItem> onOpen;
 
   @override
@@ -799,6 +868,8 @@ class _ItemsPhoneList extends StatelessWidget {
               strings: strings,
               categoryName: _categoryName(items[i], categoryById, languageCode),
               statusCatalog: statusCatalog,
+              duplicating: duplicating.contains(items[i].id),
+              onDuplicate: () => onDuplicate(items[i]),
               onTap: () => onOpen(items[i]),
             ),
           ],
@@ -814,6 +885,8 @@ class _ItemPhoneRow extends ConsumerWidget {
     required this.strings,
     required this.categoryName,
     required this.statusCatalog,
+    required this.duplicating,
+    required this.onDuplicate,
     required this.onTap,
   });
 
@@ -821,6 +894,8 @@ class _ItemPhoneRow extends ConsumerWidget {
   final UiStrings strings;
   final String categoryName;
   final List<ReferenceRecord> statusCatalog;
+  final bool duplicating;
+  final VoidCallback onDuplicate;
   final VoidCallback onTap;
 
   @override
@@ -872,6 +947,14 @@ class _ItemPhoneRow extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
+                PtIconButton(
+                  key: Key('checklist-item-duplicate-${item.id}'),
+                  icon: Icons.copy_all_rounded,
+                  semanticLabel: strings(
+                    PlatformAdminKeys.buttonTemplateDuplicate,
+                  ),
+                  onPressed: duplicating ? null : onDuplicate,
+                ),
                 const Icon(
                   Icons.chevron_right_rounded,
                   size: 18,

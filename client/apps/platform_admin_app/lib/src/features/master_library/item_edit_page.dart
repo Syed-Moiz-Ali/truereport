@@ -61,6 +61,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
   bool _creatingDraft = false;
   bool _publishing = false;
   bool _retiring = false;
+  bool _duplicating = false;
   bool _savingStep = false;
 
   final _basicsKey = GlobalKey<_BasicsSectionState>();
@@ -219,6 +220,25 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
       _showToast(itemCreateFailureMessage(strings, error), isError: true);
     } finally {
       if (mounted) setState(() => _publishing = false);
+    }
+  }
+
+  Future<void> _duplicate(PlatformItem item) async {
+    if (_duplicating) return;
+    setState(() => _duplicating = true);
+    final strings = ref.read(uiStringsProvider);
+    try {
+      final detail = await ref
+          .read(platformConfigActionsProvider)
+          .duplicateItem(item.id);
+      if (!mounted) return;
+      _showToast(strings(PlatformAdminKeys.toastItemCreated));
+      _navigate('/checklist/items/${detail.item.id}/edit');
+    } catch (error) {
+      if (!mounted) return;
+      _showToast(itemCreateFailureMessage(strings, error), isError: true);
+    } finally {
+      if (mounted) setState(() => _duplicating = false);
     }
   }
 
@@ -497,49 +517,55 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
     final canCreateDraft = detail.draftVersion == null;
     final canRetire = item.status != 'RETIRED';
 
-    final overflowMenu = (canViewLive || canCreateDraft || canRetire)
-        ? PopupMenuButton<String>(
-            key: const Key('item-edit-overflow'),
-            icon: const Icon(Icons.more_vert_rounded),
-            tooltip: strings(PlatformAdminKeys.buttonItemRetire),
-            onSelected: (choice) {
-              switch (choice) {
-                case 'draft':
-                  _createDraft();
-                case 'live':
-                  if (published != null) {
-                    setState(() => _selectedVersionId = published.id);
-                  }
-                case 'retire':
-                  _retire(item);
-              }
-            },
-            itemBuilder: (_) => [
-              if (canCreateDraft)
-                PopupMenuItem<String>(
-                  value: 'draft',
-                  enabled: !_creatingDraft,
-                  child: Text(strings(CommonKeys.buttonCreateDraft)),
-                ),
-              if (canViewLive)
-                PopupMenuItem<String>(
-                  value: 'live',
-                  child: Text(
-                    '${strings(PlatformAdminKeys.statusPublished)} · v${published.versionNo}',
-                  ),
-                ),
-              if (canRetire)
-                PopupMenuItem<String>(
-                  value: 'retire',
-                  enabled: !_retiring,
-                  child: Text(
-                    strings(PlatformAdminKeys.buttonItemRetire),
-                    style: type.body.copyWith(color: PtPalette.danger),
-                  ),
-                ),
-            ],
-          )
-        : null;
+    final overflowMenu = PopupMenuButton<String>(
+      key: const Key('item-edit-overflow'),
+      icon: const Icon(Icons.more_vert_rounded),
+      tooltip: strings(PlatformAdminKeys.buttonTemplateDuplicate),
+      onSelected: (choice) {
+        switch (choice) {
+          case 'draft':
+            _createDraft();
+          case 'live':
+            if (published != null) {
+              setState(() => _selectedVersionId = published.id);
+            }
+          case 'duplicate':
+            _duplicate(item);
+          case 'retire':
+            _retire(item);
+        }
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem<String>(
+          key: const Key('item-edit-duplicate'),
+          value: 'duplicate',
+          enabled: !_duplicating,
+          child: Text(strings(PlatformAdminKeys.buttonTemplateDuplicate)),
+        ),
+        if (canCreateDraft)
+          PopupMenuItem<String>(
+            value: 'draft',
+            enabled: !_creatingDraft,
+            child: Text(strings(CommonKeys.buttonCreateDraft)),
+          ),
+        if (canViewLive)
+          PopupMenuItem<String>(
+            value: 'live',
+            child: Text(
+              '${strings(PlatformAdminKeys.statusPublished)} · v${published.versionNo}',
+            ),
+          ),
+        if (canRetire)
+          PopupMenuItem<String>(
+            value: 'retire',
+            enabled: !_retiring,
+            child: Text(
+              strings(PlatformAdminKeys.buttonItemRetire),
+              style: type.body.copyWith(color: PtPalette.danger),
+            ),
+          ),
+      ],
+    );
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -602,7 +628,7 @@ class _ItemEditPageState extends ConsumerState<ItemEditPage> {
             ],
           ),
         ),
-        ?overflowMenu,
+        overflowMenu,
         if (isDesktop && primaryAction != null) ...[
           const SizedBox(width: 8),
           primaryAction,

@@ -168,6 +168,7 @@ class _RecordingConfigApi implements PlatformConfigApi {
   final List<Map<String, dynamic>> createCategoryCalls = [];
   final List<({String id, Map<String, dynamic> body})> updateCategoryCalls = [];
   final List<String> retireCategoryCalls = [];
+  final List<String> duplicateCalls = [];
 
   @override
   Future<List<PlatformCategory>> categories() async {
@@ -182,18 +183,22 @@ class _RecordingConfigApi implements PlatformConfigApi {
     String status = '',
   }) async {
     if (itemsError != null) throw itemsError!;
-    return itemsList.where((item) {
-      if (categoryId.isNotEmpty && item.categoryId != categoryId) return false;
-      if (status.isNotEmpty && item.status.toUpperCase() != status) {
-        return false;
-      }
-      if (search.isNotEmpty) {
-        final q = search.toLowerCase();
-        return item.label.toLowerCase().contains(q) ||
-            item.code.toLowerCase().contains(q);
-      }
-      return true;
-    }).toList(growable: false);
+    return itemsList
+        .where((item) {
+          if (categoryId.isNotEmpty && item.categoryId != categoryId) {
+            return false;
+          }
+          if (status.isNotEmpty && item.status.toUpperCase() != status) {
+            return false;
+          }
+          if (search.isNotEmpty) {
+            final q = search.toLowerCase();
+            return item.label.toLowerCase().contains(q) ||
+                item.code.toLowerCase().contains(q);
+          }
+          return true;
+        })
+        .toList(growable: false);
   }
 
   @override
@@ -234,6 +239,28 @@ class _RecordingConfigApi implements PlatformConfigApi {
   Future<PlatformCategory> retireCategory(String id) async {
     retireCategoryCalls.add(id);
     return w4aCategoriesFixture.first;
+  }
+
+  @override
+  Future<PlatformItemDetail> duplicateItem(String itemId) async {
+    duplicateCalls.add(itemId);
+    return PlatformItemDetail.fromJson(const <String, dynamic>{
+      'item': <String, dynamic>{
+        'id': 'item-copy',
+        'stableCode': 'ENG_OIL_LEAK_COPY',
+        'categoryId': 'cat-1',
+        'label': 'Engine oil leak check (copy)',
+        'status': 'DRAFT',
+      },
+      'versions': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'id': 'iv-copy',
+          'versionNo': 1,
+          'status': 'DRAFT',
+          'label': 'Engine oil leak check (copy)',
+        },
+      ],
+    });
   }
 
   @override
@@ -296,9 +323,7 @@ Future<GoRouter> _pumpChecklistRouter(
       retry: (_, _) => null,
       overrides: platformBaseOverrides(
         messages: checklistTestMessages,
-        extra: [
-          platformConfigApiProvider.overrideWithValue(api),
-        ],
+        extra: [platformConfigApiProvider.overrideWithValue(api)],
       ),
       child: UiStringsScope(
         strings: UiStrings.fromRemoteEnglish(checklistTestMessages),
@@ -321,9 +346,46 @@ Future<GoRouter> _pumpChecklistRouter(
 }
 
 void main() {
-  testWidgets('items index syncs URL filters, shows counts, and routes to editor', (
-    tester,
-  ) async {
+  testWidgets(
+    'items index syncs URL filters, shows counts, and routes to editor',
+    (tester) async {
+      final api = _RecordingConfigApi();
+      final router = await _pumpChecklistRouter(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/checklist/items',
+        api: api,
+      );
+
+      expect(find.text('2 items · 1 published · 1 draft'), findsOneWidget);
+      expect(find.byKey(const Key('checklist-items-table')), findsOneWidget);
+      expect(find.text('Engine oil leak check'), findsOneWidget);
+      expect(find.text('Brake pad thickness'), findsOneWidget);
+      expect(find.text('Config health · 1 issue'), findsOneWidget);
+
+      await tester.tap(
+        find.byKey(const Key('checklist-items-status-PUBLISHED')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        GoRouterState.of(tester.element(find.byType(MasterLibraryScreen)))
+            .uri
+            .queryParameters['status'],
+        'PUBLISHED',
+      );
+      expect(find.text('Engine oil leak check'), findsOneWidget);
+      expect(find.text('Brake pad thickness'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('checklist-item-row-item-1')));
+      await tester.pumpAndSettle();
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/checklist/items/item-1/edit',
+      );
+    },
+  );
+
+  testWidgets('duplicate row action opens the new draft item', (tester) async {
     final api = _RecordingConfigApi();
     final router = await _pumpChecklistRouter(
       tester,
@@ -332,80 +394,72 @@ void main() {
       api: api,
     );
 
-    expect(find.text('2 items · 1 published · 1 draft'), findsOneWidget);
-    expect(find.byKey(const Key('checklist-items-table')), findsOneWidget);
-    expect(find.text('Engine oil leak check'), findsOneWidget);
-    expect(find.text('Brake pad thickness'), findsOneWidget);
-    expect(find.text('Config health · 1 issue'), findsOneWidget);
-
-    await tester.tap(find.byKey(const Key('checklist-items-status-PUBLISHED')));
+    await tester.tap(find.byKey(const Key('checklist-item-duplicate-item-1')));
     await tester.pumpAndSettle();
-    expect(
-      GoRouterState.of(
-        tester.element(find.byType(MasterLibraryScreen)),
-      ).uri.queryParameters['status'],
-      'PUBLISHED',
-    );
-    expect(find.text('Engine oil leak check'), findsOneWidget);
-    expect(find.text('Brake pad thickness'), findsNothing);
 
-    await tester.tap(find.byKey(const Key('checklist-item-row-item-1')));
-    await tester.pumpAndSettle();
+    expect(api.duplicateCalls, <String>['item-1']);
     expect(
       router.routeInformationProvider.value.uri.path,
-      '/checklist/items/item-1/edit',
+      '/checklist/items/item-copy/edit',
     );
   });
 
-  testWidgets('items 390 has zero overflow and empty/no-results/error states work', (
-    tester,
-  ) async {
-    final api = _RecordingConfigApi();
-    await _pumpChecklistRouter(
-      tester,
-      size: const Size(390, 844),
-      initialLocation: '/checklist/items',
-      api: api,
-    );
-    expect(tester.takeException(), isNull);
-    expect(find.byKey(const Key('checklist-items-phone-list')), findsOneWidget);
-    final rowRect = tester.getRect(
-      find.byKey(const Key('checklist-item-row-item-1')),
-    );
-    expect(rowRect.right, lessThanOrEqualTo(390.0));
+  testWidgets(
+    'items 390 has zero overflow and empty/no-results/error states work',
+    (tester) async {
+      final api = _RecordingConfigApi();
+      await _pumpChecklistRouter(
+        tester,
+        size: const Size(390, 844),
+        initialLocation: '/checklist/items',
+        api: api,
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byKey(const Key('checklist-items-phone-list')),
+        findsOneWidget,
+      );
+      final rowRect = tester.getRect(
+        find.byKey(const Key('checklist-item-row-item-1')),
+      );
+      expect(rowRect.right, lessThanOrEqualTo(390.0));
 
-    // No results + Clear filters
-    await _pumpChecklistRouter(
-      tester,
-      size: const Size(1440, 900),
-      initialLocation: '/checklist/items?q=nonexistent',
-      api: api,
-    );
-    expect(find.byKey(const Key('checklist-items-no-results')), findsOneWidget);
-    await tester.tap(
-      find.byKey(const Key('checklist-items-clear-filters-btn')),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Engine oil leak check'), findsOneWidget);
+      // No results + Clear filters
+      await _pumpChecklistRouter(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/checklist/items?q=nonexistent',
+        api: api,
+      );
+      expect(
+        find.byKey(const Key('checklist-items-no-results')),
+        findsOneWidget,
+      );
+      await tester.tap(
+        find.byKey(const Key('checklist-items-clear-filters-btn')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Engine oil leak check'), findsOneWidget);
 
-    // Error state
-    await _pumpChecklistRouter(
-      tester,
-      size: const Size(1440, 900),
-      initialLocation: '/checklist/items',
-      api: _RecordingConfigApi(itemsError: StateError('net')),
-    );
-    expect(find.byKey(const Key('checklist-items-error')), findsOneWidget);
+      // Error state
+      await _pumpChecklistRouter(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/checklist/items',
+        api: _RecordingConfigApi(itemsError: StateError('net')),
+      );
+      expect(find.byKey(const Key('checklist-items-error')), findsOneWidget);
 
-    // Empty state
-    await _pumpChecklistRouter(
-      tester,
-      size: const Size(1440, 900),
-      initialLocation: '/checklist/items',
-      api: _RecordingConfigApi(itemsList: const <PlatformItem>[]),
-    );
-    expect(find.byKey(const Key('checklist-items-empty')), findsOneWidget);
-  });
+      // Empty state
+      await _pumpChecklistRouter(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/checklist/items',
+        api: _RecordingConfigApi(itemsList: const <PlatformItem>[]),
+      );
+      expect(find.byKey(const Key('checklist-items-empty')), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'category draft revision pre-fills the editor and activates from the row',
@@ -582,72 +636,79 @@ void main() {
     expect(find.byKey(const Key('categories-error')), findsOneWidget);
   });
 
-  testWidgets('ChecklistTabBar shows all four labels without overflow at 390, 1024, and 1440', (
-    tester,
-  ) async {
-    final api = _RecordingConfigApi();
-    for (final size in const <Size>[
-      Size(390, 844),
-      Size(1024, 768),
-      Size(1440, 900),
-    ]) {
+  testWidgets(
+    'ChecklistTabBar shows all four labels without overflow at 390, 1024, and 1440',
+    (tester) async {
+      final api = _RecordingConfigApi();
+      for (final size in const <Size>[
+        Size(390, 844),
+        Size(1024, 768),
+        Size(1440, 900),
+      ]) {
+        await _pumpChecklistRouter(
+          tester,
+          size: size,
+          initialLocation: '/checklist/items',
+          api: api,
+        );
+        expect(tester.takeException(), isNull);
+        for (final label in const [
+          'Items',
+          'Categories',
+          'Option sets',
+          'Templates',
+        ]) {
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('checklist-tab-strip')),
+              matching: find.text(label),
+            ),
+            findsOneWidget,
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'floating primary renders above dock at 390 and inline at 1024/1440',
+    (tester) async {
+      final api = _RecordingConfigApi();
       await _pumpChecklistRouter(
         tester,
-        size: size,
+        size: const Size(390, 844),
         initialLocation: '/checklist/items',
         api: api,
       );
-      expect(tester.takeException(), isNull);
-      for (final label in const ['Items', 'Categories', 'Option sets', 'Templates']) {
+      final fabFinder = find.byType(PtFloatingAction);
+      final dockFinder = find.byKey(const Key('pt-shell-dock'));
+      expect(fabFinder, findsOneWidget);
+      expect(dockFinder, findsOneWidget);
+      expect(
+        tester.getRect(fabFinder).bottom,
+        lessThanOrEqualTo(tester.getRect(dockFinder).top),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SingleChildScrollView).first,
+          matching: find.byKey(const Key('checklist-items-new-btn')),
+        ),
+        findsNothing,
+      );
+
+      for (final size in const <Size>[Size(1024, 768), Size(1440, 900)]) {
+        await _pumpChecklistRouter(
+          tester,
+          size: size,
+          initialLocation: '/checklist/items',
+          api: api,
+        );
+        expect(find.byType(PtFloatingAction), findsNothing);
         expect(
-          find.descendant(
-            of: find.byKey(const Key('checklist-tab-strip')),
-            matching: find.text(label),
-          ),
+          find.byKey(const Key('checklist-items-new-btn')),
           findsOneWidget,
         );
       }
-    }
-  });
-
-  testWidgets('floating primary renders above dock at 390 and inline at 1024/1440', (
-    tester,
-  ) async {
-    final api = _RecordingConfigApi();
-    await _pumpChecklistRouter(
-      tester,
-      size: const Size(390, 844),
-      initialLocation: '/checklist/items',
-      api: api,
-    );
-    final fabFinder = find.byType(PtFloatingAction);
-    final dockFinder = find.byKey(const Key('pt-shell-dock'));
-    expect(fabFinder, findsOneWidget);
-    expect(dockFinder, findsOneWidget);
-    expect(
-      tester.getRect(fabFinder).bottom,
-      lessThanOrEqualTo(tester.getRect(dockFinder).top),
-    );
-    expect(
-      find.descendant(
-        of: find.byType(SingleChildScrollView).first,
-        matching: find.byKey(const Key('checklist-items-new-btn')),
-      ),
-      findsNothing,
-    );
-
-    for (final size in const <Size>[Size(1024, 768), Size(1440, 900)]) {
-      await _pumpChecklistRouter(
-        tester,
-        size: size,
-        initialLocation: '/checklist/items',
-        api: api,
-      );
-      expect(find.byType(PtFloatingAction), findsNothing);
-      expect(
-        find.byKey(const Key('checklist-items-new-btn')),
-        findsOneWidget,
-      );
-    }
-  });
+    },
+  );
 }

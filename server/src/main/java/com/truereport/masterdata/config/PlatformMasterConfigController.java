@@ -64,6 +64,13 @@ public class PlatformMasterConfigController {
         return masterContentService.createDraft(currentUserService.require(authentication), id);
     }
 
+    @PostMapping("/items/{id}/duplicate")
+    public ItemDetailDto duplicateItem(JwtAuthenticationToken authentication,
+                                       @PathVariable UUID id,
+                                       HttpServletRequest http) {
+        return itemService.duplicateItem(currentUserService.require(authentication), id, http);
+    }
+
     @GetMapping("/items/{id}/metadata")
     public ItemMetadataDto metadata(@PathVariable UUID id) {
         return itemService.metadata(id);

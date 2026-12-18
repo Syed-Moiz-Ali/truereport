@@ -612,6 +612,59 @@ public class PlatformContentStore {
         return itemDetail(itemId);
     }
 
+    /**
+     * C3-01: duplicates the latest version of an item into a brand-new DRAFT
+     * item (new item/version identity, own lifecycle). Every child row is
+     * re-inserted under the new version id - translations, issue fields,
+     * bands, evidence rules and list payloads - so the copy shares no rows
+     * with the original. Option-set references stay shared.
+     */
+    public ItemDetailDto duplicateItem(UUID sourceItemId, String stableCode) {
+        ItemRow source = item(sourceItemId.toString()).orElseThrow(ApiException::notFound);
+        VersionRow version = latestVersion(source.id())
+                .orElseThrow(() -> ApiException.conflict("NO_VERSION", "Item has no version"));
+        String itemId = UuidV7.generate().toString();
+        String versionId = UuidV7.generate().toString();
+        jdbc.update("""
+                INSERT INTO platform_items
+                    (id, stable_code, category_id, status, current_published_version_id,
+                     sample_data, sort_order, created_at, updated_at, version)
+                VALUES (?, ?, ?, 'DRAFT', NULL, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, itemId, stableCode, source.categoryId(), source.sampleData(),
+                source.sortOrder());
+        jdbc.update("""
+                INSERT INTO platform_item_versions
+                    (id, item_id, version_no, status, label, instruction, standard_spec,
+                     measurement_unit, sensor_tool,
+                     safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
+                     result_options_json, severity_policy_json, applicability_json, reason_codes_json,
+                     note_requirement, evidence_requirement, min_photos, equipment_ids_json,
+                     guide_image_id, published_at, published_by, created_at, updated_at, version)
+                SELECT ?, ?, 1, 'DRAFT', ?, instruction, standard_spec,
+                       measurement_unit, sensor_tool,
+                       safety_critical, multi_point, max_tyre_age_years, allow_free_text_note,
+                       result_options_json, severity_policy_json, applicability_json,
+                       reason_codes_json, note_requirement, evidence_requirement, min_photos,
+                       equipment_ids_json, guide_image_id, NULL, NULL,
+                       CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0
+                FROM platform_item_versions WHERE id = ?
+                """, versionId, itemId, copyLabel(version.label()), version.id());
+        translations.saveOverlays("ITEM", versionId,
+                translations.view("ITEM", version.id(), itemSources(version)), "APPROVED");
+        itemConfig.copyVersionConfig(version.id(), versionId);
+        return itemDetail(UUID.fromString(itemId));
+    }
+
+    private static String copyLabel(String label) {
+        String base = label == null ? "" : label.trim();
+        if (base.toLowerCase().endsWith("(copy)")) {
+            return base;
+        }
+        String suffix = " (copy)";
+        int keep = 200 - suffix.length();
+        return (base.length() > keep ? base.substring(0, keep) : base) + suffix;
+    }
+
     public VersionRow updateTranslation(UUID itemId, UUID versionId, String locale,
                                         String label, String instruction) {
         requireDraft(itemId, versionId);

@@ -345,6 +345,11 @@ class PlatformConfigApi {
     return PlatformItemDetail.fromJson(_map(data));
   }
 
+  Future<PlatformItemDetail> duplicateItem(String itemId) async {
+    final data = await _api.postDynamic(_endpoints.itemDuplicate(itemId));
+    return PlatformItemDetail.fromJson(_map(data));
+  }
+
   Future<PlatformItemDetail> createItemVersion(String itemId) async {
     final data = await _api.postDynamic(_endpoints.itemVersions(itemId));
     return PlatformItemDetail.fromJson(_map(data));

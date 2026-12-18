@@ -397,6 +397,12 @@ class PlatformConfigActions {
     return result;
   }
 
+  Future<PlatformItemDetail> duplicateItem(String itemId) async {
+    final result = await _api.duplicateItem(itemId);
+    _invalidateAll();
+    return result;
+  }
+
   Future<ItemMetadata> saveMetadata(
     String itemId,
     ItemMetadata metadata,

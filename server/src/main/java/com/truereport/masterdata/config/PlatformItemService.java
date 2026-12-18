@@ -1,5 +1,6 @@
 package com.truereport.masterdata.config;
 
+import com.truereport.masterdata.api.ItemDetailDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.EvidenceRuleDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.ItemConfigDto;
@@ -98,6 +99,40 @@ public class PlatformItemService {
                 itemConfig.evidenceRules(versionId.toString()),
                 itemConfig.issueFields(versionId.toString()),
                 itemConfig.measurementBands(versionId.toString()));
+    }
+
+    /**
+     * C3-01: duplicates an item's latest version as an independent DRAFT with
+     * a new identity, a {@code _COPY} stable code and a "(copy)" label. Lives
+     * server-side (not a client-orchestrated create) so the version payload and
+     * every child config row are copied in one transaction with no half-copied
+     * item on failure.
+     */
+    @Transactional
+    public ItemDetailDto duplicateItem(CurrentUser actor, UUID itemId,
+                                       HttpServletRequest http) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        ItemRow source = content.item(itemId.toString()).orElseThrow(ApiException::notFound);
+        String stableCode = duplicateCode(source.stableCode());
+        ItemDetailDto detail = content.duplicateItem(itemId, stableCode);
+        Map<String, Object> after = new LinkedHashMap<>();
+        after.put("newItemId", detail.item().id().toString());
+        after.put("stableCode", stableCode);
+        audit.record(actor, "MASTER_ITEM_DUPLICATED", "MASTER_ITEM", itemId.toString(),
+                null, after, null, http);
+        return detail;
+    }
+
+    private String duplicateCode(String sourceCode) {
+        String root = sourceCode == null || sourceCode.isBlank() ? "ITEM" : sourceCode.trim();
+        for (int n = 1; ; n++) {
+            String suffix = n == 1 ? "_COPY" : "_COPY" + n;
+            int keep = Math.min(root.length(), 60 - suffix.length());
+            String candidate = root.substring(0, keep) + suffix;
+            if (content.itemByCode(candidate).isEmpty()) {
+                return candidate;
+            }
+        }
     }
 
     @Transactional

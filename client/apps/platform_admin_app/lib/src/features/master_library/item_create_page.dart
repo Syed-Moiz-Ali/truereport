@@ -1,4 +1,4 @@
-import 'package:core/core.dart';
+﻿import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +14,10 @@ import '../../ui/pt_tokens.dart';
 import '../localization/inline_translation_models.dart';
 import '../localization/inline_translation_tabs.dart';
 import '../localization/translation_issue_dialog.dart';
+import 'item_create_advanced_card.dart';
 import 'item_parameter_pickers.dart';
+import 'item_preset_chooser.dart';
+import 'item_presets.dart';
 import 'master_item_error_messages.dart';
 
 /// New checklist item flow (`/checklist/items/new`) built from Control Room
@@ -37,13 +40,13 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   final _categoryFocus = FocusNode();
   final _labelFocus = FocusNode();
 
+  final _advancedKey = GlobalKey<ItemCreateAdvancedCardState>();
+
   String _categoryId = '';
   String _measurementUnit = '';
   String _sensorTool = '';
   bool _codeTouched = false;
-  bool _safetyCritical = false;
-  bool _multiPoint = false;
-  late bool _advancedOpen;
+  ItemPreset _preset = ItemPreset.checklist;
   bool _saving = false;
   Map<String, Map<String, String>> _translations = const {};
 
@@ -55,7 +58,6 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   @override
   void initState() {
     super.initState();
-    _advancedOpen = widget.initialAdvancedOpen;
     _labelController.addListener(_onLabelChanged);
     _codeController.addListener(_onFieldEdited);
     _instructionController.addListener(_onFieldEdited);
@@ -99,6 +101,14 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
     try {
       context.go(route);
     } catch (_) {}
+  }
+
+  /// Opens the editor step the chosen preset emphasises: bands for
+  /// measurement, evidence for visual, issue fields for functional/checklist.
+  void _openEditor(String itemId) {
+    _navigate(
+      '/checklist/items/$itemId/edit?step=${_preset.defaults.nextStep}',
+    );
   }
 
   void _showSnack(String message, {bool isError = false}) {
@@ -151,16 +161,23 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   Future<void> _save({required bool publish}) async {
     final strings = ref.read(uiStringsProvider);
     if (!_validateAndFocus(strings)) return;
+    if (!(_advancedKey.currentState?.validate() ?? true)) return;
     if (_saving) return;
 
     setState(() => _saving = true);
     try {
       final actions = ref.read(platformConfigActionsProvider);
       final enumRecords = await ref.read(enumsProvider('result').future);
-      final resultOptions = <String>[
+      final servedOptions = <String>[
         for (final r in enumRecords)
           if (r.selectable) r.code,
       ];
+      final advanced =
+          _advancedKey.currentState?.values ??
+          ItemAdvancedValues.defaults(_preset);
+      final chosenOptions = advanced.resultOptions
+          .where(servedOptions.contains)
+          .toList(growable: false);
 
       final PlatformItemDetail detail;
       try {
@@ -169,23 +186,25 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
           'categoryId': _categoryId,
           'label': _labelController.text.trim(),
           'instruction': _instructionController.text.trim(),
-          'standardSpec': '',
+          'standardSpec': advanced.standardSpec,
           'sampleData': false,
-          'resultOptions': resultOptions,
-          'severityPolicy': '{}',
-          'applicability': '{}',
+          'resultOptions': chosenOptions.isEmpty
+              ? servedOptions
+              : chosenOptions,
+          'severityPolicy': advanced.severityPolicy,
+          'applicability': advanced.applicability,
           'reasonCodes': const <String>[],
-          'noteRequirement': 'NONE',
-          'evidenceRequirement': 'NONE',
-          'minPhotos': 0,
+          'noteRequirement': advanced.noteRequirement,
+          'evidenceRequirement': advanced.evidenceRequirement,
+          'minPhotos': advanced.minPhotos,
           'equipmentIds': const <String>[],
           'guideImageId': null,
           'measurementUnit': _measurementUnit,
           'sensorTool': _sensorTool,
-          'safetyCritical': _safetyCritical,
-          'multiPoint': _multiPoint,
-          'maxTyreAgeYears': null,
-          'allowFreeTextNote': false,
+          'safetyCritical': advanced.safetyCritical,
+          'multiPoint': advanced.multiPoint,
+          'maxTyreAgeYears': advanced.maxTyreAgeYears,
+          'allowFreeTextNote': advanced.allowFreeTextNote,
           'sortOrder': 0,
           if (_translations.isNotEmpty) 'translations': _translations,
         });
@@ -208,7 +227,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
             _showSnack(itemCreateFailureMessage(strings, error), isError: true);
           }
           if (!mounted) return;
-          _navigate('/checklist/items/${detail.item.id}/edit');
+          _openEditor(detail.item.id);
           return;
         }
       }
@@ -219,7 +238,7 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
             ? strings(PlatformAdminKeys.toastItemPublished)
             : strings(PlatformAdminKeys.toastItemCreated),
       );
-      _navigate('/checklist/items/${detail.item.id}/edit');
+      _openEditor(detail.item.id);
     } catch (error) {
       if (!mounted) return;
       setState(() => _serverError = itemCreateFailureMessage(strings, error));
@@ -416,90 +435,34 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
               helperText: strings(PlatformAdminKeys.fieldItemInstructionHelper),
               controller: _instructionController,
             ),
-            const SizedBox(height: 16),
-            if (isTabletUp)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: unitField),
-                  const SizedBox(width: 12),
-                  Expanded(child: sensorField),
-                ],
-              )
-            else ...[
-              unitField,
+            if (_preset.defaults.showsMeasurement) ...[
               const SizedBox(height: 16),
-              sensorField,
+              if (isTabletUp)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: unitField),
+                    const SizedBox(width: 12),
+                    Expanded(child: sensorField),
+                  ],
+                )
+              else ...[
+                unitField,
+                const SizedBox(height: 16),
+                sensorField,
+              ],
             ],
           ],
         ),
       ),
     );
 
-    final advancedCard = PtSurface(
-      key: const Key('item-new-advanced-card'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
-            key: const Key('item-new-advanced-toggle'),
-            onTap: () => setState(() => _advancedOpen = !_advancedOpen),
-            borderRadius: BorderRadius.circular(PtShape.control),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        strings(PlatformAdminKeys.sectionItemCreateOptional),
-                        style: type.panelTitle,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        strings(
-                          PlatformAdminKeys.sectionItemCreateOptionalBody,
-                        ),
-                        style: type.meta,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  _advancedOpen
-                      ? Icons.expand_less_rounded
-                      : Icons.expand_more_rounded,
-                  color: PtPalette.muted,
-                ),
-              ],
-            ),
-          ),
-          if (_advancedOpen) ...[
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _ToggleChip(
-                  key: const Key('item-new-toggle-safety'),
-                  label: strings(PlatformAdminKeys.badgeSafetyCritical),
-                  selected: _safetyCritical,
-                  onTap: () =>
-                      setState(() => _safetyCritical = !_safetyCritical),
-                ),
-                _ToggleChip(
-                  key: const Key('item-new-toggle-multipoint'),
-                  label: strings(PlatformAdminKeys.fieldItemMultiPoint),
-                  selected: _multiPoint,
-                  onTap: () => setState(() => _multiPoint = !_multiPoint),
-                ),
-              ],
-            ),
-          ],
-        ],
-      ),
+    final advancedCard = ItemCreateAdvancedCard(
+      key: _advancedKey,
+      preset: _preset,
+      unitField: unitField,
+      sensorField: sensorField,
+      initiallyOpen: widget.initialAdvancedOpen,
     );
 
     final selectedCategory = categories
@@ -548,11 +511,11 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
                       label: selectedCategory.nameFor(languageCode),
                       showDot: false,
                     ),
-                    if (_safetyCritical)
-                      PtPill(
-                        label: strings(PlatformAdminKeys.badgeSafetyCritical),
-                        tone: PtTone.warning,
-                      ),
+                    PtPill(
+                      label: _preset.title(strings),
+                      tone: PtTone.info,
+                      showDot: false,
+                    ),
                     if (_measurementUnit.isNotEmpty)
                       PtPill(label: _measurementUnit, showDot: false),
                     if (_sensorTool.isNotEmpty)
@@ -590,6 +553,12 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
     final mainColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        ItemPresetChooser(
+          strings: strings,
+          selected: _preset,
+          onSelected: (preset) => setState(() => _preset = preset),
+        ),
+        const SizedBox(height: 16),
         identityCard,
         const SizedBox(height: 16),
         contentCard,
@@ -687,56 +656,3 @@ class _ItemCreatePageState extends ConsumerState<ItemCreatePage> {
   }
 }
 
-class _ToggleChip extends StatelessWidget {
-  const _ToggleChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.ptType;
-    return Material(
-      color: selected ? PtPalette.accentSoft : PtPalette.card,
-      borderRadius: BorderRadius.circular(PtShape.pill),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(PtShape.pill),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 40),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(PtShape.pill),
-            border: Border.all(
-              color: selected ? PtPalette.accent : PtPalette.border,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                size: 16,
-                color: selected ? PtPalette.accent : PtPalette.muted,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: type.meta.copyWith(
-                  color: selected ? PtPalette.accent : PtPalette.ink,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

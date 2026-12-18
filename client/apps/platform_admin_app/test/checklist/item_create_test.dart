@@ -1,4 +1,4 @@
-import 'package:core/core.dart';
+﻿import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,7 @@ import 'package:l10n/ui_strings.dart';
 import 'package:platform_admin_app/main.dart';
 import 'package:platform_admin_app/src/features/checklist/checklist_chrome.dart';
 import 'package:platform_admin_app/src/features/master_library/item_create_page.dart';
+import 'package:platform_admin_app/src/features/master_library/item_presets.dart';
 import 'package:platform_admin_app/src/platform_config_api.dart';
 import 'package:platform_admin_app/src/platform_config_models.dart';
 import 'package:platform_admin_app/src/platform_providers.dart';
@@ -30,8 +31,7 @@ final Map<String, String> itemCreateTestMessages = <String, String>{
   'section.item.create.preview': 'Live preview',
   'section.item.create.previewBody': 'How this item appears in the library.',
   'section.item.create.next': 'What happens next',
-  'section.item.create.nextBody':
-      'Configure evidence rules, issue fields, measurement bands, and translations before publishing.',
+  'section.item.create.nextBody': 'Configure evidence rules, issue fields, measurement bands, and translations before publishing.',
   'field.item.code': 'Stable code',
   'field.item.codeHelper': 'Uppercase identifier, max 60 chars.',
   'field.category.select': 'Select category',
@@ -225,10 +225,45 @@ Future<GoRouter> _pumpCreateRouter(
           enumsProvider('result').overrideWith(
             (_) async => const <ReferenceRecord>[
               ReferenceRecord(
-                code: 'PASS',
+                code: 'NO_ISSUE_OBSERVED',
                 labelKey: 'resultPass',
                 tone: 'success',
                 order: 1,
+                selectable: true,
+              ),
+              ReferenceRecord(
+                code: 'ATTENTION_RECOMMENDED',
+                labelKey: 'resultAttention',
+                tone: 'warning',
+                order: 2,
+                selectable: true,
+              ),
+              ReferenceRecord(
+                code: 'DEFECT_FOUND',
+                labelKey: 'resultDefect',
+                tone: 'danger',
+                order: 3,
+                selectable: true,
+              ),
+              ReferenceRecord(
+                code: 'NOT_CHECKED',
+                labelKey: 'resultNotChecked',
+                tone: 'neutral',
+                order: 4,
+                selectable: true,
+              ),
+              ReferenceRecord(
+                code: 'NOT_APPLICABLE',
+                labelKey: 'resultNotApplicable',
+                tone: 'neutral',
+                order: 5,
+                selectable: true,
+              ),
+              ReferenceRecord(
+                code: 'COULD_NOT_VERIFY',
+                labelKey: 'resultCouldNotVerify',
+                tone: 'neutral',
+                order: 6,
                 selectable: true,
               ),
             ],
@@ -247,9 +282,8 @@ Future<GoRouter> _pumpCreateRouter(
             GlobalWidgetsLocalizations.delegate,
           ],
           builder: (context, inner) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(textScaler: TextScaler.linear(textScale)),
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
             child: inner ?? const SizedBox.shrink(),
           ),
           routerConfig: router,
@@ -271,20 +305,25 @@ Future<void> _fillRequiredFields(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
 
+  await tester.ensureVisible(find.byKey(const Key('item-new-category')));
+  await tester.pumpAndSettle();
   await tester.tap(find.byKey(const Key('item-new-category')));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Engine & Drivetrain').last);
   await tester.pumpAndSettle();
 }
 
+Future<void> _tapPublish(WidgetTester tester) async {
+  final button = find.byKey(const Key('item-create-publish'));
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+}
+
 void main() {
   testWidgets('validation requires code, category, and label', (tester) async {
     final api = _RecordingCreateApi();
-    await _pumpCreateRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-    );
+    await _pumpCreateRouter(tester, size: const Size(1440, 900), api: api);
 
     await tester.tap(find.byKey(const Key('item-create-draft')));
     await tester.pumpAndSettle();
@@ -316,15 +355,11 @@ void main() {
     );
 
     await _fillRequiredFields(tester);
-    final advancedToggle = find.byKey(const Key('item-new-advanced-toggle'));
-    await tester.ensureVisible(advancedToggle);
-    await tester.pumpAndSettle();
-    await tester.tap(advancedToggle);
-    await tester.pumpAndSettle();
+    // Checklist preset opens Advanced by default; no toggle tap needed.
     await tester.ensureVisible(find.byKey(const Key('item-new-toggle-safety')));
     await tester.tap(find.byKey(const Key('item-new-toggle-safety')));
     await tester.tap(find.byKey(const Key('item-new-toggle-multipoint')));
-    expect(find.byKey(const Key('item-new-toggle-freetext')), findsNothing);
+    expect(find.byKey(const Key('item-new-toggle-freetext')), findsOneWidget);
     expect(find.byKey(const Key('item-new-unit')), findsOneWidget);
     expect(find.byKey(const Key('item-new-sensor')), findsOneWidget);
     await tester.pumpAndSettle();
@@ -355,7 +390,7 @@ void main() {
     expect(payload['severityPolicy'], '{}');
     expect(payload['applicability'], '{}');
     expect(payload['reasonCodes'], const <String>[]);
-    expect(payload['noteRequirement'], 'NONE');
+    expect(payload['noteRequirement'], 'OPTIONAL');
     expect(payload['evidenceRequirement'], 'NONE');
     expect(payload['minPhotos'], 0);
     expect(payload['equipmentIds'], const <String>[]);
@@ -385,7 +420,7 @@ void main() {
     );
 
     await _fillRequiredFields(tester);
-    await tester.tap(find.byKey(const Key('item-create-publish')));
+    await _tapPublish(tester);
     await tester.pumpAndSettle();
 
     expect(api.createCalls.length, 1);
@@ -396,38 +431,39 @@ void main() {
     );
   });
 
-  testWidgets('TRANSLATION_REVIEW_REQUIRED shows dialog and routes as draft without duplicate create', (
-    tester,
-  ) async {
-    final api = _RecordingCreateApi(
-      publishError: const AppFailure(
-        statusCode: 409,
-        code: 'TRANSLATION_REVIEW_REQUIRED',
-        messageKey: 'dialog.translationIssues.body',
-      ),
-    );
-    final router = await _pumpCreateRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-    );
+  testWidgets(
+    'TRANSLATION_REVIEW_REQUIRED shows dialog and routes as draft without duplicate create',
+    (tester) async {
+      final api = _RecordingCreateApi(
+        publishError: const AppFailure(
+          statusCode: 409,
+          code: 'TRANSLATION_REVIEW_REQUIRED',
+          messageKey: 'dialog.translationIssues.body',
+        ),
+      );
+      final router = await _pumpCreateRouter(
+        tester,
+        size: const Size(1440, 900),
+        api: api,
+      );
 
-    await _fillRequiredFields(tester);
-    await tester.tap(find.byKey(const Key('item-create-publish')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
+      await _fillRequiredFields(tester);
+      await _tapPublish(tester);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Translations need review'), findsOneWidget);
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
+      expect(find.text('Translations need review'), findsOneWidget);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
 
-    expect(api.createCalls.length, 1);
-    expect(api.publishCalls.length, 1);
-    expect(
-      router.routeInformationProvider.value.uri.path,
-      '/checklist/items/item-created/edit',
-    );
-  });
+      expect(api.createCalls.length, 1);
+      expect(api.publishCalls.length, 1);
+      expect(
+        router.routeInformationProvider.value.uri.path,
+        '/checklist/items/item-created/edit',
+      );
+    },
+  );
 
   testWidgets('publish failure routes to editor without duplicate create', (
     tester,
@@ -440,7 +476,7 @@ void main() {
     );
 
     await _fillRequiredFields(tester);
-    await tester.tap(find.byKey(const Key('item-create-publish')));
+    await _tapPublish(tester);
     await tester.pumpAndSettle();
 
     expect(api.createCalls.length, 1);
@@ -451,48 +487,160 @@ void main() {
     );
   });
 
-  testWidgets('phone uses floating primary above dock, desktop uses header primary, RTL/200 clean', (
+  testWidgets(
+    'preset matrix: measurement shows in content, other presets keep it in Advanced',
+    (tester) async {
+      final api = _RecordingCreateApi();
+      await _pumpCreateRouter(tester, size: const Size(1440, 900), api: api);
+
+      Finder inContent(String key) => find.descendant(
+        of: find.byKey(const Key('item-new-content-card')),
+        matching: find.byKey(Key(key)),
+      );
+      Finder inAdvanced(String key) => find.descendant(
+        of: find.byKey(const Key('item-new-advanced-card')),
+        matching: find.byKey(Key(key)),
+      );
+
+      // Checklist default: measurement is reachable through Advanced only.
+      expect(inContent('item-new-unit'), findsNothing);
+      expect(inAdvanced('item-new-unit'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('item-new-preset-measurement')));
+      await tester.pumpAndSettle();
+      expect(inContent('item-new-unit'), findsOneWidget);
+      expect(inContent('item-new-sensor'), findsOneWidget);
+      expect(inAdvanced('item-new-unit'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('item-new-preset-visual')));
+      await tester.pumpAndSettle();
+      expect(inContent('item-new-unit'), findsNothing);
+      // Visual collapses Advanced; the fields stay reachable by expanding it.
+      expect(find.byKey(const Key('item-new-unit')), findsNothing);
+      await tester.ensureVisible(
+        find.byKey(const Key('item-new-advanced-toggle')),
+      );
+      await tester.tap(find.byKey(const Key('item-new-advanced-toggle')));
+      await tester.pumpAndSettle();
+      expect(inAdvanced('item-new-unit'), findsOneWidget);
+      expect(inAdvanced('item-new-sensor'), findsOneWidget);
+      for (final section in const <String>[
+        'item-new-advanced-behaviour',
+        'item-new-advanced-measurement',
+        'item-new-advanced-results',
+        'item-new-advanced-metadata',
+      ]) {
+        expect(find.byKey(Key(section)), findsOneWidget, reason: section);
+      }
+      expect(find.byKey(const Key('item-new-preset-advanced')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('item-new-preset-functional')));
+      await tester.pumpAndSettle();
+      expect(inContent('item-new-unit'), findsNothing);
+    },
+  );
+
+  testWidgets('each preset creates a valid item with its defaults', (
     tester,
   ) async {
-    final api = _RecordingCreateApi();
-    await _pumpCreateRouter(
-      tester,
-      size: const Size(390, 844),
-      api: api,
-    );
-    expect(find.text('New item'), findsOneWidget);
-    expect(find.byType(ChecklistTabBar), findsNothing);
-    expect(find.byType(PtFloatingAction), findsOneWidget);
-    expect(
-      tester.getRect(find.byType(PtFloatingAction)).bottom,
-      lessThanOrEqualTo(
-        tester.getRect(find.byKey(const Key('pt-shell-dock'))).top,
-      ),
-    );
-    expect(find.byKey(const Key('item-create-draft')), findsOneWidget);
+    // The server-side allowed sets; a preset may only emit these values
+    // (RESULT_OPTIONS / NOTE_REQUIREMENTS / EVIDENCE_REQUIREMENTS).
+    const serverResultCodes = <String>{
+      'NO_ISSUE_OBSERVED',
+      'ATTENTION_RECOMMENDED',
+      'DEFECT_FOUND',
+      'NOT_CHECKED',
+      'NOT_APPLICABLE',
+      'COULD_NOT_VERIFY',
+    };
+    const serverEvidence = <String>{
+      'NONE',
+      'OPTIONAL',
+      'REQUIRED',
+      'REQUIRED_MIN_N',
+    };
+    const serverNote = <String>{'NONE', 'OPTIONAL', 'REQUIRED'};
 
-    await _pumpCreateRouter(
-      tester,
-      size: const Size(1440, 900),
-      api: api,
-    );
-    expect(find.text('New item'), findsOneWidget);
-    expect(find.byType(ChecklistTabBar), findsNothing);
-    expect(find.byType(PtFloatingAction), findsNothing);
-    expect(find.byKey(const Key('item-create-publish')), findsOneWidget);
+    for (final preset in ItemPreset.values) {
+      final api = _RecordingCreateApi();
+      await _pumpCreateRouter(tester, size: const Size(1440, 900), api: api);
+      await tester.tap(find.byKey(Key('item-new-preset-${preset.slug}')));
+      await tester.pumpAndSettle();
+      await _fillRequiredFields(tester);
+      await tester.ensureVisible(find.byKey(const Key('item-create-draft')));
+      await tester.tap(find.byKey(const Key('item-create-draft')));
+      await tester.pumpAndSettle();
 
-    await pumpShot(
-      tester,
-      size: const Size(390, 844),
-      locale: const Locale('ar'),
-      textScale: 2.0,
-      overrides: platformBaseOverrides(
-        messages: itemCreateTestMessages,
-        extra: [platformConfigApiProvider.overrideWithValue(api)],
-      ),
-      messages: itemCreateTestMessages,
-      child: const ItemCreatePage(),
-    );
-    expect(tester.takeException(), isNull);
+      expect(api.createCalls.length, 1, reason: preset.slug);
+      final payload = api.createCalls.single;
+      final defaults = preset.defaults;
+      expect(
+        payload['evidenceRequirement'],
+        defaults.evidenceRequirement,
+        reason: preset.slug,
+      );
+      expect(payload['minPhotos'], defaults.minPhotos, reason: preset.slug);
+      expect(
+        payload['noteRequirement'],
+        defaults.noteRequirement,
+        reason: preset.slug,
+      );
+      expect(payload['multiPoint'], defaults.multiPoint, reason: preset.slug);
+
+      final options = (payload['resultOptions'] as List).cast<String>();
+      expect(options, isNotEmpty, reason: preset.slug);
+      expect(
+        options.every(serverResultCodes.contains),
+        isTrue,
+        reason: '${preset.slug}: $options',
+      );
+      if (defaults.resultOptions.isNotEmpty) {
+        expect(
+          options.toSet(),
+          defaults.resultOptions.toSet(),
+          reason: preset.slug,
+        );
+      }
+      expect(serverEvidence.contains(payload['evidenceRequirement']), isTrue);
+      expect(serverNote.contains(payload['noteRequirement']), isTrue);
+    }
   });
+
+  testWidgets(
+    'phone uses floating primary above dock, desktop uses header primary, RTL/200 clean',
+    (tester) async {
+      final api = _RecordingCreateApi();
+      await _pumpCreateRouter(tester, size: const Size(390, 844), api: api);
+      expect(find.text('New item'), findsOneWidget);
+      expect(find.byType(ChecklistTabBar), findsNothing);
+      expect(find.byType(PtFloatingAction), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(PtFloatingAction)).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(const Key('pt-shell-dock'))).top,
+        ),
+      );
+      expect(find.byKey(const Key('item-create-draft')), findsOneWidget);
+
+      await _pumpCreateRouter(tester, size: const Size(1440, 900), api: api);
+      expect(find.text('New item'), findsOneWidget);
+      expect(find.byType(ChecklistTabBar), findsNothing);
+      expect(find.byType(PtFloatingAction), findsNothing);
+      expect(find.byKey(const Key('item-create-publish')), findsOneWidget);
+
+      await pumpShot(
+        tester,
+        size: const Size(390, 844),
+        locale: const Locale('ar'),
+        textScale: 2.0,
+        overrides: platformBaseOverrides(
+          messages: itemCreateTestMessages,
+          extra: [platformConfigApiProvider.overrideWithValue(api)],
+        ),
+        messages: itemCreateTestMessages,
+        child: const ItemCreatePage(),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

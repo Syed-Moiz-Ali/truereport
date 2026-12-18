@@ -313,6 +313,8 @@ class ApiEndpoints {
   String get itemsReorder => '$_root/platform/master/items/reorder';
   String itemDraft(String itemId) =>
       '$_root/platform/master/items/$itemId/draft';
+  String itemDuplicate(String itemId) =>
+      '$_root/platform/master/items/$itemId/duplicate';
   String itemMetadata(String itemId) =>
       '$_root/platform/master/items/$itemId/metadata';
   String itemVersionConfig(String itemId, String versionId) =>

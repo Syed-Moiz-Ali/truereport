@@ -100,10 +100,44 @@ void main() {
       messages: itemCreateTestMessages,
       child: const ItemCreatePage(),
     );
-    await tester.tap(find.byKey(const Key('item-create-publish')));
+    final publish = find.byKey(const Key('item-create-publish'));
+    await tester.ensureVisible(publish);
+    await tester.pumpAndSettle();
+    await tester.tap(publish);
     await tester.pumpAndSettle();
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_new_validation.png');
+  });
+
+  testWidgets('item_new_preset_measurement_1440', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: overrides,
+      messages: itemCreateTestMessages,
+      child: const ItemCreatePage(),
+    );
+    await tester.tap(find.byKey(const Key('item-new-preset-measurement')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('item-new-unit')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_new_preset_measurement_1440.png');
+  });
+
+  testWidgets('item_new_preset_visual_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides,
+      messages: itemCreateTestMessages,
+      child: const ItemCreatePage(),
+    );
+    await tester.tap(find.byKey(const Key('item-new-preset-visual')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_new_preset_visual_390_rtl.png');
   });
 
   testWidgets('item_new_advanced_open', (tester) async {
