@@ -92,15 +92,7 @@ class OptionSetRow extends ConsumerWidget {
     final statusTone = ptToneFromString(
       referenceRecordForStatus(checklistRecords, set.status)?.tone,
     );
-    final kindLabel = switch (set.kind) {
-      OptionSetKind.checklist => strings(
-        PlatformAdminKeys.tabOptionSetsChecklist,
-      ),
-      OptionSetKind.status => strings(PlatformAdminKeys.tabOptionSetsStatuses),
-      OptionSetKind.enumeration => strings(
-        PlatformAdminKeys.tabOptionSetsEnums,
-      ),
-    };
+    final kindLabel = optionSetKindLabel(strings, set.kind);
     final translated = optionSetTranslatedLanguages(set);
     final targets = optionSetTranslationTargets;
     final system = isSystemOptionSet(set);

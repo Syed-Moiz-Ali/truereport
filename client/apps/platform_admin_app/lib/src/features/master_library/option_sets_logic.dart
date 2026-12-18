@@ -79,6 +79,16 @@ List<OptionSet> selectOptionSets(
   return result;
 }
 
+/// Localized label of a set's taxonomy family (the kind badge copy).
+String optionSetKindLabel(
+  UiStrings strings,
+  OptionSetKind kind,
+) => switch (kind) {
+  OptionSetKind.checklist => strings(PlatformAdminKeys.tabOptionSetsChecklist),
+  OptionSetKind.status => strings(PlatformAdminKeys.tabOptionSetsStatuses),
+  OptionSetKind.enumeration => strings(PlatformAdminKeys.tabOptionSetsEnums),
+};
+
 /// Localized display name with the served English source as fallback.
 String optionSetTitle(OptionSet set, String languageCode) {
   final localized = set.nameFor(languageCode).trim();

@@ -9,6 +9,7 @@ import '../../reference_status_lookup.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
+import 'item_field_option_picker.dart';
 import 'master_item_error_messages.dart';
 
 /// Auto-slugs an uppercase `A-Z0-9_` field code from an English [label].
@@ -533,7 +534,6 @@ class _IssueFieldEditorSheetState
   late final TextEditingController _maxValue;
   late final TextEditingController _decimalPlaces;
   final _labelFocus = FocusNode();
-  final _optionSetFocus = FocusNode();
   final _minFocus = FocusNode();
   final _maxFocus = FocusNode();
   final _decimalsFocus = FocusNode();
@@ -588,11 +588,24 @@ class _IssueFieldEditorSheetState
     _maxValue.dispose();
     _decimalPlaces.dispose();
     _labelFocus.dispose();
-    _optionSetFocus.dispose();
     _minFocus.dispose();
     _maxFocus.dispose();
     _decimalsFocus.dispose();
     super.dispose();
+  }
+
+  /// Opens the option-set picker; a created value/set comes back selected.
+  Future<void> _pickOptionSet() async {
+    final picked = await showIssueFieldOptionPicker(
+      context: context,
+      selectedCode: _optionSetCode,
+      fieldId: widget.initial?.id,
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _optionSetCode = picked;
+      _optionSetError = null;
+    });
   }
 
   List<String> _dependencyValuesFor(String parentCode) {
@@ -693,10 +706,7 @@ class _IssueFieldEditorSheetState
       _labelFocus.requestFocus();
       return;
     }
-    if (optionErr != null) {
-      _optionSetFocus.requestFocus();
-      return;
-    }
+    if (optionErr != null) return;
     if (minErr != null) {
       _minFocus.requestFocus();
       return;
@@ -888,56 +898,16 @@ class _IssueFieldEditorSheetState
                       ),
                     if (usesOptions) ...[
                       const SizedBox(height: 14),
-                      Text(
-                        '${strings(PlatformAdminKeys.fieldIssueOptionSet)} *',
-                        style: type.meta.copyWith(color: PtPalette.ink),
-                      ),
-                      const SizedBox(height: 6),
-                      DropdownButtonFormField<String>(
+                      IssueFieldOptionPickerField(
                         key: const Key('issue-field-option-set'),
-                        focusNode: _optionSetFocus,
-                        initialValue:
-                            widget.optionSets.any(
-                              (s) => s.code == _optionSetCode,
-                            )
-                            ? _optionSetCode
-                            : '',
-                        isExpanded: true,
-                        style: type.body,
-                        decoration: _dropdownDecoration(
-                          hasError: _optionSetError != null,
-                        ),
-                        items: [
-                          DropdownMenuItem<String>(
-                            value: '',
-                            child: Text(
-                              strings(PlatformAdminKeys.labelEvidenceTypeNone),
-                              style: type.body.copyWith(color: PtPalette.muted),
-                            ),
-                          ),
-                          for (final set in widget.optionSets)
-                            DropdownMenuItem<String>(
-                              value: set.code,
-                              child: Text(
-                                set.nameFor(languageCode).isNotEmpty
-                                    ? set.nameFor(languageCode)
-                                    : set.code,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (v) => setState(() {
-                          _optionSetCode = v ?? '';
-                          _optionSetError = null;
-                        }),
+                        label:
+                            '${strings(PlatformAdminKeys.fieldIssueOptionSet)} *',
+                        languageCode: languageCode,
+                        selectedSet: selectedSet,
+                        selectedCode: _optionSetCode,
+                        errorText: _optionSetError,
+                        onTap: _pickOptionSet,
                       ),
-                      if (_optionSetError != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          _optionSetError!,
-                          style: type.micro.copyWith(color: PtPalette.danger),
-                        ),
-                      ],
                       if (allowedValues.isNotEmpty) ...[
                         const SizedBox(height: 10),
                         Wrap(

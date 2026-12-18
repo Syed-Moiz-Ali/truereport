@@ -14,11 +14,81 @@ import 'checklist_test.dart';
 import 'item_create_test.dart';
 import 'item_edit_test.dart';
 
+/// Picker shot catalogue: the standard fixture with write capabilities plus a
+/// field-scoped set for `if-1`, so the golden shows every affordance the
+/// picker can render.
+final List<OptionSet> pickerOptionSetsFixture = <OptionSet>[
+  for (final set in w4eOptionSetsFixture)
+    if (set.code == 'SEVERITY_TIER')
+      OptionSet.fromJson(const <String, dynamic>{
+        'id': 'os-sev',
+        'code': 'SEVERITY_TIER',
+        'name': 'Severity Tier',
+        'status': 'ACTIVE',
+        'setKind': 'CHECKLIST',
+        'values': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'id': 'sv-1',
+            'code': 'MINOR',
+            'label': 'Minor',
+            'status': 'ACTIVE',
+            'sortOrder': 1,
+          },
+          <String, dynamic>{
+            'id': 'sv-2',
+            'code': 'MODERATE',
+            'label': 'Moderate',
+            'status': 'ACTIVE',
+            'sortOrder': 2,
+          },
+          <String, dynamic>{
+            'id': 'sv-3',
+            'code': 'CRITICAL',
+            'label': 'Critical',
+            'status': 'ACTIVE',
+            'sortOrder': 3,
+          },
+        ],
+        'capabilities': <String, dynamic>{
+          'canCreate': true,
+          'canAddValue': true,
+        },
+      })
+    else
+      set,
+  OptionSet.fromJson(const <String, dynamic>{
+    'id': 'os-sev-field',
+    'code': 'SEVERITY_FIELD',
+    'name': 'Severity (this field)',
+    'status': 'ACTIVE',
+    'setKind': 'CHECKLIST',
+    'domainKey': 'FIELD:if-1',
+    'values': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'id': 'sf-1',
+        'code': 'LOW',
+        'label': 'Low',
+        'status': 'ACTIVE',
+        'sortOrder': 1,
+      },
+      <String, dynamic>{
+        'id': 'sf-2',
+        'code': 'HIGH',
+        'label': 'High',
+        'status': 'ACTIVE',
+        'sortOrder': 2,
+      },
+    ],
+    'capabilities': <String, dynamic>{'canCreate': true, 'canAddValue': true},
+  }),
+];
+
 void main() {
   List<Override> overrides({
     PlatformItemDetail? detail,
     ItemConfig? config,
     Object? detailError,
+    List<OptionSet>? optionSets,
   }) => platformBaseOverrides(
     messages: itemEditTestMessages,
     extra: [
@@ -30,7 +100,9 @@ void main() {
       itemConfigProvider(
         ItemVersionKey('item-1', (detail ?? w4cDraftDetail).versions.first.id),
       ).overrideWith((_) async => config ?? w4cConfig),
-      optionSetsProvider.overrideWith((_) async => w4eOptionSetsFixture),
+      optionSetsProvider.overrideWith(
+        (_) async => optionSets ?? w4eOptionSetsFixture,
+      ),
       equipmentProvider.overrideWith((_) async => w4c1EquipmentFixture),
       enumsProvider('result').overrideWith((_) async => w4dResultRecords),
       enumsProvider('evidence-type')
@@ -328,6 +400,74 @@ void main() {
     await tester.pumpAndSettle();
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_field_number.png');
+  });
+
+  Future<void> pumpPicker(WidgetTester tester, Size size) async {
+    await pumpShot(
+      tester,
+      size: size,
+      overrides: overrides(
+        config: w4eFieldsConfig,
+        optionSets: pickerOptionSetsFixture,
+      ),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await tester.tap(find.byKey(const Key('issue-field-edit-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('issue-field-option-set')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+  }
+
+  testWidgets('item_field_option_picker_1440', (tester) async {
+    await pumpPicker(tester, const Size(1440, 900));
+    await expectShot(tester, 'goldens/item_field_option_picker_1440.png');
+  });
+
+  testWidgets('item_field_option_picker_390', (tester) async {
+    await pumpPicker(tester, const Size(390, 844));
+    await expectShot(tester, 'goldens/item_field_option_picker_390.png');
+  });
+
+  testWidgets('item_field_option_picker_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(
+        config: w4eFieldsConfig,
+        optionSets: pickerOptionSetsFixture,
+      ),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await tester.tap(find.byKey(const Key('issue-field-edit-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('issue-field-option-set')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_field_option_picker_390_rtl.png');
+  });
+
+  testWidgets('item_field_option_picker_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: overrides(
+        config: w4eFieldsConfig,
+        optionSets: pickerOptionSetsFixture,
+      ),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'fields'),
+    );
+    await tester.tap(find.byKey(const Key('issue-field-edit-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('issue-field-option-set')));
+    await tester.pumpAndSettle();
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_field_option_picker_390_200.png');
   });
 
   testWidgets('item_edit_bands', (tester) async {
