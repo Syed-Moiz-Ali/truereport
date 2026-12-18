@@ -168,7 +168,26 @@ reaches the API and gets the API's own answer, e.g. `401`/`404`, never `413`).
    TTL. HSTS is cached by browsers for up to a year after the first HTTPS
    response, so test on a staging host before enabling it on the real apex.
 
-## 8. Known limits
+## 8. Marketing site on the apex (M7-05)
+
+`marketing/` is a static site (no build step) mounted read-only into the proxy
+at `/srv/marketing`. On the apex only, the `@apexMarketing` matcher in the
+Caddyfile serves the known static assets with `file_server`; every other path
+(`/api/*`, report links, `/reset-password`, ...) and every tenant subdomain
+keeps proxying to the API exactly as before.
+`tools/gate_marketing_site.js` keeps the asset list in sync with the folder.
+
+- Edit files in `marketing/` and restart the proxy
+  (`docker compose --profile edge restart proxy`) - the bind mount is
+  read-only, so no image rebuild is needed.
+- The pricing page reads `GET /api/v1/public/plans` from the same origin (the
+  apex proxies `/api/*`), so no CORS configuration is required.
+- Q97: the apex domain is a founder decision - `marketing/config.js` uses the
+  `your-domain.com` placeholder until it lands.
+- Adding a page or asset requires adding its path to the `@apexMarketing`
+  matcher; the gate fails otherwise.
+
+## 9. Known limits
 
 - `docker compose config` and `caddy validate` cannot run in this repo's
   Windows dev environment (no Docker or Caddy installed); the config shape is

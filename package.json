@@ -12,6 +12,7 @@
     "gate:image": "node tools/gate_image_pipeline.js",
     "gate:observability": "node tools/gate_observability.js",
     "gate:storage": "node tools/gate_storage_review.js",
+    "gate:marketing": "node tools/gate_marketing_site.js",
     "gate": "node tools/gate_all.js"
   }
 }

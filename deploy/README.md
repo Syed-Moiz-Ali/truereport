@@ -77,8 +77,10 @@ docker compose logs -f proxy
 
 With the proxy on, set `API_BIND=127.0.0.1` and `TRUSTED_PROXY_HOPS=1` in
 `.env` and recreate the API (`docker compose up -d api`), so the proxy is the
-only public entry point. DNS, wildcard certificate issuance and rollback are
-covered in [`REVERSE-PROXY.md`](REVERSE-PROXY.md).
+only public entry point. The apex also serves the static marketing site from
+`marketing/` (M7-05); tenant subdomains stay fully proxied. DNS, wildcard
+certificate issuance and rollback are covered in
+[`REVERSE-PROXY.md`](REVERSE-PROXY.md).
 
 ## 3. Verify
 

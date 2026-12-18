@@ -222,6 +222,8 @@ services:
       - "${HTTPS_PORT:-443}:443/udp" # HTTP/3
     volumes:
       - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Marketing site (M7-05), served on the apex only (see Caddyfile).
+      - ../marketing:/srv/marketing:ro
       # Wildcard certificate material from the host, read-only.
       - ${TLS_DIR:-./proxy/certs}:/etc/caddy/certs:ro
       - caddy-data:/data

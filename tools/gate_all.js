@@ -32,6 +32,7 @@ const GATE_SCRIPTS = [
   'gate_image_pipeline.js',
   'gate_observability.js',
   'gate_storage_review.js',
+  'gate_marketing_site.js',
 ];
 
 function normalize(text) {

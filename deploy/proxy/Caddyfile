@@ -58,11 +58,27 @@ http://{$APEX_DOMAIN}, http://*.{$APEX_DOMAIN} {
 	}
 	respond @actuatorPrivate 404
 
+	# Marketing site on the apex (M7-05): only the known static assets are
+	# served from /srv/marketing (mounted read-only in compose); everything
+	# else - API, report links, reset-password - keeps proxying exactly as
+	# before. tools/gate_marketing_site.js keeps this path list in sync
+	# with marketing/.
+	@apexMarketing {
+		host {$APEX_DOMAIN}
+		path / /index.html /pricing.html /about.html /contact.html /styles.css /app.js /config.js /favicon.svg
+	}
+	handle @apexMarketing {
+		root * /srv/marketing
+		file_server
+	}
+
 	# No SSE/WebSocket endpoints exist today; flush_interval -1 means a
 	# future streaming endpoint or a long report download is never
 	# buffered. Caddy's defaults (no hard read/write limit, 1m idle reset
 	# on progress) keep slow 50MB mobile uploads alive.
-	reverse_proxy api:8080 {
-		flush_interval -1
+	handle {
+		reverse_proxy api:8080 {
+			flush_interval -1
+		}
 	}
 }

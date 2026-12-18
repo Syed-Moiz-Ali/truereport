@@ -119,6 +119,10 @@ expectMatch(CADDYFILE, caddyAll, /reverse_proxy api:8080/, 'upstream is the API 
 expectMatch(CADDYFILE, caddyAll, /flush_interval -1/, 'streaming/large responses are not buffered');
 expectMatch(CADDYFILE, caddyAll, /not path \/actuator\/health/, 'actuator health stays public');
 expectMatch(CADDYFILE, caddyAll, /respond @actuatorPrivate 404/, 'non-health actuator (Prometheus) is private');
+// M7-05: the marketing site is served on the apex from the mounted dir;
+// every other host and path keeps proxying to the API.
+expectMatch(CADDYFILE, caddyAll, /@apexMarketing\s*\{[\s\S]*?host \{\$APEX_DOMAIN\}[\s\S]*?\}/, 'marketing handler is apex-only');
+expectMatch(CADDYFILE, caddyAll, /handle @apexMarketing \{[\s\S]*?root \* \/srv\/marketing[\s\S]*?file_server[\s\S]*?\}/, 'marketing files are served statically');
 
 // Body limit: at least 50MiB (decision #10 / M1-08), parsed from the config.
 const bodyMatch = caddy && /request_body\s*\{[^}]*max_size\s+([^\n}]+)/.exec(caddy);
@@ -147,6 +151,7 @@ expectMatch(COMPOSE, proxy, /TLS_KEY_PATH:/, 'TLS_KEY_PATH is wired');
 expectMatch(COMPOSE, proxy, /"\$\{HTTP_PORT:-80\}:80"/, 'port 80 is published');
 expectMatch(COMPOSE, proxy, /"\$\{HTTPS_PORT:-443\}:443"/, 'port 443 is published');
 expectMatch(COMPOSE, proxy, /\.\/proxy\/Caddyfile:\/etc\/caddy\/Caddyfile:ro/, 'Caddyfile is mounted read-only');
+expectMatch(COMPOSE, proxy, /\.\.\/marketing:\/srv\/marketing:ro/, 'marketing site is mounted read-only');
 expectMatch(COMPOSE, proxy, /:\/etc\/caddy\/certs:ro/, 'certificate directory is mounted read-only');
 const api = block(compose, 'api');
 expectMatch(COMPOSE, api, /API_BIND/, 'API port binding is configurable for edge deployments');

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing - TrueReport</title>
+  <meta name="description" content="TrueReport pricing for vehicle workshops: Starter, Growth and Enterprise plans in AED, excluding VAT.">
+  <meta name="theme-color" content="#f6f5f1">
+  <meta property="og:title" content="Pricing - TrueReport">
+  <meta property="og:description" content="Plans for every workshop size, in AED excluding VAT.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell site-header__inner">
+      <a class="brand" href="index.html">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="9" fill="currentColor"></rect>
+          <path d="M9.5 16.5l4.5 4.5 8.5-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>TrueReport</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="pricing.html" aria-current="page">Pricing</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a class="button button--small button--primary" data-signup href="https://admin.your-domain.com/signup">Start free trial</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <div class="shell page-head__inner">
+        <p class="eyebrow">Pricing</p>
+        <h1>Plans for every workshop size</h1>
+        <p class="lead">Start with a 14-day trial on Starter. Prices are in AED and exclude VAT - the VAT rate shown on each plan is added to your invoice.</p>
+      </div>
+    </section>
+
+    <section class="section section--plans" aria-labelledby="plans-heading">
+      <div class="shell">
+        <h2 id="plans-heading" class="visually-hidden">Available plans</h2>
+        <div class="plans-grid" data-plans hidden></div>
+        <div class="plans-fallback" data-plans-fallback role="status">
+          <p class="plans-fallback__title">Pricing is temporarily unavailable.</p>
+          <p>We could not load the latest plans just now. <a href="contact.html">Contact us</a> for a quote, or try again in a moment.</p>
+          <button class="button button--ghost" type="button" data-plans-retry>Try again</button>
+        </div>
+        <p class="plans-note">All prices are per workshop, per month, in AED excluding VAT. Billed monthly unless agreed otherwise.</p>
+      </div>
+    </section>
+
+    <section class="section section--tinted" aria-labelledby="faq-heading">
+      <div class="shell faq">
+        <h2 id="faq-heading">Common questions</h2>
+        <details>
+          <summary>Is there a free trial?</summary>
+          <p>Yes - every new workshop starts on a 14-day Starter trial. Signing up does not require a card.</p>
+        </details>
+        <details>
+          <summary>Do the prices include VAT?</summary>
+          <p>No. The prices are shown in AED excluding VAT. The VAT rate on each plan card is added to your invoice.</p>
+        </details>
+        <details>
+          <summary>What happens when the trial ends?</summary>
+          <p>Pick the plan that fits your workshop to keep everything running. If no subscription is active, access is limited until one is - contact us and we will help you choose.</p>
+        </details>
+        <details>
+          <summary>Can I change plans later?</summary>
+          <p>Yes. Your plan follows your workshop's size - contact us when you grow and we will move you up.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="shell cta-band__inner">
+        <div>
+          <h2>Ready to try it on your own jobs?</h2>
+          <p>Create your workshop account and run your first inspection today.</p>
+        </div>
+        <div class="actions">
+          <a class="button button--inverse" data-signup href="https://admin.your-domain.com/signup">Start free trial</a>
+          <a class="button button--outline-inverse" href="contact.html">Talk to us</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <p>&copy; 2026 TrueReport. Vehicle inspection software for workshops.</p>
+      <nav class="site-footer__nav" aria-label="Footer">
+        <a href="pricing.html">Pricing</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <template id="plan-template">
+    <article class="plan-card">
+      <h3 class="plan-card__name" data-plan-name></h3>
+      <p class="plan-card__price">
+        <span class="plan-card__currency" data-plan-currency></span>
+        <span class="plan-card__amount" data-plan-price></span>
+        <span class="plan-card__period">/ month</span>
+      </p>
+      <p class="plan-card__vat" data-plan-vat></p>
+      <ul class="plan-card__limits" data-plan-limits></ul>
+      <a class="button button--primary plan-card__cta" data-signup href="https://admin.your-domain.com/signup">Start free trial</a>
+    </article>
+  </template>
+</body>
+</html>
