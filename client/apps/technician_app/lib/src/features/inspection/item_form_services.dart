@@ -8,6 +8,7 @@ import 'package:technician_app/src/technician_providers.dart';
 
 import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
+import 'item_payload.dart';
 
 /// Host-side services for the item form (T4): persistence seams,
 /// post-save invalidations, failure copy, and focus/field-controller
@@ -36,6 +37,51 @@ TextEditingController issueFieldControllerFor({
       return ctrl;
     },
   );
+}
+
+/// Creates one measurement text controller (and focus node) per
+/// measurement index, seeded from the controller's stored values.
+void seedMeasurementControllers({
+  required ItemAssessmentController controller,
+  required Map<String?, TextEditingController> controllers,
+  required Map<String?, FocusNode> focuses,
+  required void Function(String? index) onChanged,
+}) {
+  for (final index in controller.measurementIndexes) {
+    final ctrl = TextEditingController();
+    final value = controller.measurements[index];
+    if (value != null) {
+      ctrl.text = formatItemNumber(value);
+    }
+    ctrl.addListener(() => onChanged(index));
+    controllers[index] = ctrl;
+    focuses[index] = FocusNode();
+  }
+}
+
+/// Disposes every text controller and focus node the item sheet owns.
+void disposeItemSheetControls({
+  required Map<String?, TextEditingController> measurements,
+  required Map<String?, FocusNode> measurementFocuses,
+  required Map<String, Map<String?, TextEditingController>> fieldControllers,
+  required Map<String, Map<String?, FocusNode>> fieldFocusNodes,
+}) {
+  for (final controller in measurements.values) {
+    controller.dispose();
+  }
+  for (final focus in measurementFocuses.values) {
+    focus.dispose();
+  }
+  for (final map in fieldControllers.values) {
+    for (final controller in map.values) {
+      controller.dispose();
+    }
+  }
+  for (final map in fieldFocusNodes.values) {
+    for (final focus in map.values) {
+      focus.dispose();
+    }
+  }
 }
 
 /// Online save seam (legacy path, unchanged).

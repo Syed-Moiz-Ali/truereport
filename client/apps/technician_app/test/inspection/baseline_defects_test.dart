@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_logic.dart';
 import 'package:technician_app/src/features/inspection/item_payload.dart';
+import 'package:technician_app/src/features/inspection/item_skip_actions.dart';
 import 'package:technician_app/src/features/inspection/item_skip_state.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
@@ -114,25 +115,64 @@ void main() {
   });
 
   group('autosave hole', () {
-    // DEFECT T0-01: NUMBER/TEXT edits deliberately do not arm auto-save
-    // (item_assessment_controller.dart:216-219, legacy parity) while the
-    // sheet auto-saves only when autoSaveArmed (item_sheet_form.dart:307-311),
-    // so leaving the screen loses the input. Fixed in T-02.
+    // DEFECT T0-01: NUMBER/TEXT edits deliberately did not arm auto-save
+    // (item_assessment_controller.dart, legacy parity) while the sheet
+    // auto-saved only when autoSaveArmed, so leaving the screen lost the
+    // input.
+    // T-02 FIXED: TEXT and valid NUMBER writes arm auto-save like options
+    // and measurements; an unparseable NUMBER never does because the
+    // payload builder would silently drop it.
+    IssueField odometer() => const IssueField(
+      fieldCode: 'ODOMETER',
+      labelEn: 'Odometer',
+      labelAr: 'العداد',
+      inputType: 'NUMBER',
+      optionSetCode: null,
+      allowedOptionCodes: [],
+      required: false,
+      requiredForStatuses: [],
+      minValue: null,
+      maxValue: null,
+      decimalPlaces: null,
+      unitSetCode: null,
+      dependsOnFieldCode: null,
+      dependsOnValueCode: null,
+      allowMultiple: false,
+      allowFreeText: false,
+      sortOrder: 3,
+      options: [],
+    );
+
+    ChecklistItem brakesWithOdometer() {
+      final base = _brakesItem();
+      return ChecklistItem.fromJson({
+        ...base.toJson(),
+        'issueFields': [
+          ...base.issueFields.map((field) => field.toJson()),
+          odometer().toJson(),
+        ],
+      });
+    }
+
     test(
-      'text/number writes never arm autosave; options and measurements do',
+      'text and valid number writes arm autosave; invalid numbers do not',
       () {
-        final c = _controller(_brakesItem());
+        final c = _controller(brakesWithOdometer());
 
-        // TEXT and NUMBER fields share this write path
-        // (item_form_services.dart:32-34).
+        // TEXT and NUMBER share this write path (item_form_services.dart).
         c.setTextValue('LOCATION', null, 'Front left wheel well');
-        expect(c.autoSaveArmed, isFalse, reason: 'TEXT edit is not autosaved');
+        expect(c.autoSaveArmed, isTrue, reason: 'T-02: TEXT is autosaved');
 
+        c.autoSaveArmed = false;
         c.setTextValue('ODOMETER', null, '12345');
+        expect(c.autoSaveArmed, isTrue, reason: 'a valid NUMBER is autosaved');
+
+        c.autoSaveArmed = false;
+        c.setTextValue('ODOMETER', null, '12abc');
         expect(
           c.autoSaveArmed,
           isFalse,
-          reason: 'NUMBER edit is not autosaved',
+          reason: 'an unparseable NUMBER is never persisted',
         );
 
         c.setOptionValue('SEVERITY', null, 'MAJOR');

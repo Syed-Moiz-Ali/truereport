@@ -141,6 +141,9 @@ const _bundle = <String, String>{
   'retryAction': 'Retry',
   'cancel': 'Cancel',
   'delete': 'Delete',
+  'button.cancel': 'Cancel',
+  'button.discard': 'Discard',
+  'technicianSaveAndFinish': 'Save & finish',
   'commonYes': 'Yes',
   'commonNo': 'No',
   'resultNoIssue': 'No issue observed',
@@ -267,11 +270,12 @@ class _FakeCapture implements EvidenceCaptureService {
 Checklist _buildChecklist({
   String status = 'IN_PROGRESS',
   List<ChecklistItem>? customItems,
+  String? jobId,
 }) {
   final base = fixtures.checklist(completed: 1);
   final j = base.job;
   final job = JobSummary(
-    id: j.id,
+    id: jobId ?? j.id,
     reference: j.reference,
     status: status,
     reviewStatus: j.reviewStatus,
@@ -405,11 +409,14 @@ Widget _mountRoute({
   Locale locale = const Locale('en'),
   double textScale = 1.0,
   GoRouter? existingRouter,
+  OfflineStore? store,
 }) {
-  final store = OfflineStore(
-    OfflineDatabase(NativeDatabase.memory()),
-    strictScope: false,
-  );
+  final offlineStore =
+      store ??
+      OfflineStore(
+        OfflineDatabase(NativeDatabase.memory()),
+        strictScope: false,
+      );
   final fakeApi = api ?? _FakeApi();
   final router =
       existingRouter ??
@@ -453,7 +460,7 @@ Widget _mountRoute({
 
   return ProviderScope(
     overrides: [
-      offlineStoreProvider.overrideWithValue(store),
+      offlineStoreProvider.overrideWithValue(offlineStore),
       technicianApiProvider.overrideWithValue(fakeApi),
       evidenceCaptureServiceProvider.overrideWithValue(
         capture ?? _FakeCapture(),
@@ -2371,5 +2378,285 @@ void main() {
     expect(find.text('Choose a result or enter a reading'), findsOneWidget);
     expect(find.text('Choose a result first'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  // --- T-02: autosave text/number, exit protection, crash recovery --------
+
+  const locationField = IssueField(
+    fieldCode: 'LOCATION',
+    labelEn: 'Location',
+    labelAr: 'الموقع',
+    inputType: 'TEXT',
+    optionSetCode: null,
+    allowedOptionCodes: [],
+    required: false,
+    requiredForStatuses: [],
+    minValue: null,
+    maxValue: null,
+    decimalPlaces: null,
+    unitSetCode: null,
+    dependsOnFieldCode: null,
+    dependsOnValueCode: null,
+    allowMultiple: false,
+    allowFreeText: true,
+    sortOrder: 1,
+    options: [],
+  );
+  const odometerField = IssueField(
+    fieldCode: 'ODOMETER',
+    labelEn: 'Odometer',
+    labelAr: 'العداد',
+    inputType: 'NUMBER',
+    optionSetCode: null,
+    allowedOptionCodes: [],
+    required: false,
+    requiredForStatuses: [],
+    minValue: null,
+    maxValue: null,
+    decimalPlaces: null,
+    unitSetCode: null,
+    dependsOnFieldCode: null,
+    dependsOnValueCode: null,
+    allowMultiple: false,
+    allowFreeText: false,
+    sortOrder: 2,
+    options: [],
+  );
+
+  void sizePhone(WidgetTester tester) {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+  }
+
+  testWidgets('TEXT autosave persists the typed value as a sync op', (
+    tester,
+  ) async {
+    sizePhone(tester);
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
+    final api = _FakeApi(failSaveWithNetwork: true);
+    final item1 = _richItem(code: 'item-1', issueFields: [locationField]);
+    final checklist = _buildChecklist(customItems: [item1]);
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        store: store,
+        evidence: [_evidence('PHOTO', 'ev-1')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')),
+    );
+    await tester.pumpAndSettle();
+
+    final field = find.byKey(
+      const ValueKey<String>('issue-field-LOCATION-single'),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, 'Front left wheel well');
+    await tester.pumpAndSettle();
+
+    final ops = await store.pendingOperations(jobId: 'job-1');
+    expect(ops, hasLength(1), reason: 'the autosave queued one clean op');
+    final mutation = (ops.single.payload['mutation'] as Map)
+        .cast<String, dynamic>();
+    final issueValues = (mutation['issueValues'] as List).cast<Map>();
+    expect(
+      issueValues.any((value) => value['textValue'] == 'Front left wheel well'),
+      isTrue,
+      reason: 'the typed TEXT rides the queued mutation',
+    );
+  });
+
+  testWidgets('invalid NUMBER text is never autosaved', (tester) async {
+    sizePhone(tester);
+    final api = _FakeApi();
+    final item1 = _richItem(code: 'item-1', issueFields: [odometerField]);
+    final checklist = _buildChecklist(customItems: [item1]);
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        evidence: [_evidence('PHOTO', 'ev-1')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')),
+    );
+    await tester.pumpAndSettle();
+    expect(api.saves, hasLength(1), reason: 'result selection autosaved');
+
+    final field = find.byKey(
+      const ValueKey<String>('issue-field-ODOMETER-single'),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, '12abc');
+    await tester.pumpAndSettle();
+    expect(
+      api.saves,
+      hasLength(1),
+      reason: 'a half-typed/unparseable number must not be persisted',
+    );
+
+    await tester.enterText(field, '12345');
+    await tester.pumpAndSettle();
+    expect(api.saves, hasLength(2));
+    expect(api.saves.last.request.issueValues.single.numericValue, 12345);
+  });
+
+  testWidgets('closing with unsaved changes asks: stay, discard, or save', (
+    tester,
+  ) async {
+    sizePhone(tester);
+    final api = _FakeApi();
+    final item1 = _richItem(code: 'item-1', issueFields: [locationField]);
+    final checklist = _buildChecklist(customItems: [item1]);
+
+    await tester.pumpWidget(
+      _mountRoute(checklist: checklist, includeBoardRoute: false, api: api),
+    );
+    await tester.pumpAndSettle();
+
+    // No result selected: the edit cannot autosave and stays pending.
+    final field = find.byKey(
+      const ValueKey<String>('issue-field-LOCATION-single'),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, 'Typed but unsaved');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-exit-discard')), findsOneWidget);
+
+    // Stay keeps the sheet and its input.
+    await tester.tap(find.byKey(const Key('item-exit-stay')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemSheetPage), findsOneWidget);
+    expect(find.byKey(const Key('item-exit-discard')), findsNothing);
+    expect(find.text('Typed but unsaved'), findsOneWidget);
+
+    // Hardware back is guarded by the same PopScope.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('item-exit-discard')), findsOneWidget);
+
+    // Discard leaves without a save.
+    await tester.tap(find.byKey(const Key('item-exit-discard')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ItemSheetPage), findsNothing);
+    expect(find.byType(TechnicianJobBoardPage), findsOneWidget);
+    expect(api.saves, isEmpty);
+  });
+
+  testWidgets('save and finish from the exit dialog saves then closes', (
+    tester,
+  ) async {
+    sizePhone(tester);
+    final api = _FakeApi();
+    final item1 = _richItem(code: 'item-1', allowFreeTextNote: true);
+    final checklist = _buildChecklist(customItems: [item1]);
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        evidence: [_evidence('PHOTO', 'ev-1')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-NO_ISSUE_OBSERVED')),
+    );
+    await tester.pumpAndSettle();
+    expect(api.saves, hasLength(1));
+
+    // Notes persist on the save path only, so the sheet stays dirty.
+    await tester.ensureVisible(find.byKey(const Key('item-notes-en')));
+    await tester.enterText(find.byKey(const Key('item-notes-en')), 'Checked');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.close).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('item-exit-save')));
+    await tester.pumpAndSettle();
+
+    expect(api.saves, hasLength(2));
+    expect(api.saves.last.request.notesEn, 'Checked');
+    expect(find.byType(ItemSheetPage), findsNothing);
+  });
+
+  testWidgets('crash simulation: typed TEXT is recovered from the store', (
+    tester,
+  ) async {
+    sizePhone(tester);
+    final store = OfflineStore(
+      OfflineDatabase(NativeDatabase.memory()),
+      strictScope: false,
+    );
+    final api = _FakeApi(failSaveWithNetwork: true);
+    final item1 = _richItem(code: 'item-1', issueFields: [locationField]);
+    final checklist = _buildChecklist(customItems: [item1], jobId: 'job-1');
+    // What the app cached when the job was opened.
+    await store.saveCleanChecklist(checklist);
+
+    await tester.pumpWidget(
+      _mountRoute(
+        checklist: checklist,
+        includeBoardRoute: false,
+        api: api,
+        store: store,
+        evidence: [_evidence('PHOTO', 'ev-1')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('item-result-ATTENTION_RECOMMENDED')),
+    );
+    await tester.pumpAndSettle();
+    final field = find.byKey(
+      const ValueKey<String>('issue-field-LOCATION-single'),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, 'Recovered after crash');
+    await tester.pumpAndSettle();
+
+    final cached = await store.loadCleanChecklist('job-1');
+    final cachedItem = cached!.items.firstWhere((i) => i.itemCode == 'item-1');
+    expect(
+      cachedItem.assessment?.issueValues.any(
+        (value) => value.textValue == 'Recovered after crash',
+      ),
+      isTrue,
+      reason: 'autosave wrote the text into the cached checklist row',
+    );
+
+    // Crash: tear the tree down without close/save, then reopen from store.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      _mountRoute(checklist: cached, includeBoardRoute: false, store: store),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Recovered after crash'), findsOneWidget);
   });
 }

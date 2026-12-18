@@ -1,6 +1,7 @@
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
+import 'item_skip_actions.dart';
 import 'item_skip_state.dart';
 
 /// Payload construction for item assessments (T4): the exact

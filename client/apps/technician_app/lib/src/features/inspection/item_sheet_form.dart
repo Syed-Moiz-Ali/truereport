@@ -12,12 +12,14 @@ import 'package:technician_app/src/technician_providers.dart';
 import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
 import 'item_evidence_actions.dart';
+import 'item_exit_guard.dart';
 import 'item_form_services.dart';
 import 'item_payload.dart';
 import 'item_readonly_section.dart';
 import 'item_save_bar.dart';
 import 'item_sheet_body.dart';
 import 'item_sheet_frame.dart';
+import 'item_skip_actions.dart';
 import 'item_validation.dart';
 
 /// Stateful host for one item assessment (T4): text controllers,
@@ -107,16 +109,12 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     );
     _score.text = _controller.score?.toString() ?? '';
     _score.addListener(_onScoreChanged);
-    for (final index in _controller.measurementIndexes) {
-      final controller = TextEditingController();
-      final value = _controller.measurements[index];
-      if (value != null) {
-        controller.text = formatItemNumber(value);
-      }
-      controller.addListener(() => _onMeasurementChanged(index));
-      _measurements[index] = controller;
-      _measurementFocuses[index] = FocusNode();
-    }
+    seedMeasurementControllers(
+      controller: _controller,
+      controllers: _measurements,
+      focuses: _measurementFocuses,
+      onChanged: _onMeasurementChanged,
+    );
   }
 
   bool _syncingNotes = false;
@@ -181,19 +179,12 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     _scoreFocus.dispose();
     _notes.dispose();
     _notesFocus.dispose();
-    final disposables = <Object>[
-      ..._measurements.values,
-      ..._measurementFocuses.values,
-      for (final map in _fieldControllers.values) ...map.values,
-      for (final map in _fieldFocusNodes.values) ...map.values,
-    ];
-    for (final d in disposables) {
-      if (d is TextEditingController) {
-        d.dispose();
-      } else if (d is FocusNode) {
-        d.dispose();
-      }
-    }
+    disposeItemSheetControls(
+      measurements: _measurements,
+      measurementFocuses: _measurementFocuses,
+      fieldControllers: _fieldControllers,
+      fieldFocusNodes: _fieldFocusNodes,
+    );
     super.dispose();
   }
 
@@ -272,6 +263,14 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
     if (_controller.skip()) _runSave(advance: true);
   }
 
+  Future<void> _requestExit() => handleItemSheetExit(
+    context: context,
+    isDirty: () => _controller.hasUnsavedChanges,
+    canSave: () => _controller.canSave,
+    save: () => _runSave(advance: false),
+    close: widget.onClose,
+  );
+
   bool get _showSavedNote =>
       _controller.lastSavedAt != null &&
       !_controller.autoSaveArmed &&
@@ -335,7 +334,9 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
           ? t(TechnicianKeys.technicianSafetyCritical)
           : null,
       progress: widget.progressValue,
-      onClose: widget.onClose,
+      onClose: _requestExit,
+      canPop: !c.hasUnsavedChanges,
+      onPopBlocked: _requestExit,
       scrollController: _scrollController,
       footer: ItemSaveBar(
         readOnly: readOnly,

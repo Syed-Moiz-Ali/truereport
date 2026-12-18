@@ -10,6 +10,7 @@ import 'package:technician_app/src/features/inspection/item_validation.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
 import 'package:technician_app/src/features/inspection/item_assessment_logic.dart';
 import 'package:technician_app/src/features/inspection/item_payload.dart';
+import 'package:technician_app/src/features/inspection/item_skip_actions.dart';
 import 'package:technician_app/src/features/inspection/item_skip_state.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
@@ -521,10 +522,11 @@ void main() {
       expect(c.busy, isFalse);
     });
 
-    test('text edits do not arm autosave; measurement edits do', () {
+    test('text edits arm autosave; measurement edits do too', () {
       final c = _freshController();
       c.setTextValue('LOCATION', null, 'Front left');
-      expect(c.autoSaveArmed, isFalse);
+      expect(c.autoSaveArmed, isTrue);
+      c.autoSaveArmed = false;
       c.setMeasurement(null, 2);
       expect(c.autoSaveArmed, isTrue);
     });

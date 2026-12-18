@@ -16,6 +16,8 @@ class ItemSheetFrame extends StatelessWidget {
     this.safetyBadgeLabel,
     this.progress,
     this.scrollController,
+    this.canPop = true,
+    this.onPopBlocked,
     super.key,
   });
 
@@ -29,6 +31,11 @@ class ItemSheetFrame extends StatelessWidget {
   /// 0..1 strip value (item position / total).
   final double? progress;
   final ScrollController? scrollController;
+
+  /// When false, a hardware back / route pop is intercepted and
+  /// [onPopBlocked] runs instead (T-02 exit protection).
+  final bool canPop;
+  final VoidCallback? onPopBlocked;
 
   @override
   Widget build(BuildContext context) {
@@ -150,19 +157,25 @@ class ItemSheetFrame extends StatelessWidget {
       ),
     );
 
-    return Scaffold(
-      backgroundColor: TorquePalette.transparent,
-      resizeToAvoidBottomInset: true,
-      body: SafeArea(
-        bottom: false,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onClose,
-          child: ColoredBox(
-            color: TorquePalette.ink.withValues(alpha: 0.36),
-            child: Align(
-              alignment: centered ? Alignment.center : Alignment.bottomCenter,
-              child: GestureDetector(onTap: () {}, child: sheet),
+    return PopScope(
+      canPop: canPop,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onPopBlocked?.call();
+      },
+      child: Scaffold(
+        backgroundColor: TorquePalette.transparent,
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          bottom: false,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onClose,
+            child: ColoredBox(
+              color: TorquePalette.ink.withValues(alpha: 0.36),
+              child: Align(
+                alignment: centered ? Alignment.center : Alignment.bottomCenter,
+                child: GestureDetector(onTap: () {}, child: sheet),
+              ),
             ),
           ),
         ),
