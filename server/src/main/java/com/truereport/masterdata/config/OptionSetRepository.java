@@ -58,6 +58,41 @@ public class OptionSetRepository {
                 .stream().findFirst();
     }
 
+    /** O3-02: field-scoped sets for one field ({@code domain_key = FIELD:{fieldId}}). */
+    public List<OptionSetDto> findByDomainKey(String domainKey) {
+        return jdbc.query("""
+                SELECT id, code, name, status, sort_order, set_kind, domain_key, code_locked
+                FROM platform_option_sets WHERE domain_key = ? ORDER BY sort_order, code
+                """, (rs, i) -> optionSet(rs.getString("id"), rs.getString("code"),
+                rs.getString("name"), rs.getString("status"), rs.getInt("sort_order"),
+                rs.getString("set_kind"), rs.getString("domain_key"),
+                rs.getBoolean("code_locked")), domainKey);
+    }
+
+    /**
+     * O3-02: option-set code -&gt; scoped issue-field id, for every field-specific
+     * set ({@code domain_key = FIELD:{id}}). Used to reject cross-field references.
+     */
+    public Map<String, String> fieldScopeBySetCode() {
+        Map<String, String> scopes = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT code, domain_key FROM platform_option_sets
+                WHERE domain_key LIKE 'FIELD:%'
+                """, (rs, i) -> {
+            scopes.put(rs.getString("code"), OptionSetScopes.fieldId(rs.getString("domain_key")));
+            return "";
+        });
+        return scopes;
+    }
+
+    /** O3-02: a field scope must name a real issue-field row. */
+    public boolean issueFieldExists(String fieldId) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM platform_issue_fields WHERE id = ?",
+                Integer.class, fieldId);
+        return count != null && count > 0;
+    }
+
     public Set<String> optionSetCodes() {
         return new LinkedHashSet<>(jdbc.query("SELECT code FROM platform_option_sets",
                 (rs, i) -> rs.getString(1)));
@@ -65,27 +100,28 @@ public class OptionSetRepository {
 
     public OptionSetDto insert(String code, String name,
                                Map<String, Map<String, String>> fieldTranslations, int sortOrder,
-                               String status, String setKind) {
+                               String status, String setKind, String domainKey) {
         String id = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_option_sets
-                    (id, code, name, status, sort_order, set_kind, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
-                """, id, code, name, status, sortOrder, setKind);
+                    (id, code, name, status, sort_order, set_kind, domain_key,
+                     created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, id, code, name, status, sortOrder, setKind, domainKey);
         translations.saveOverlays("OPTION_SET", id, fieldTranslations, "APPROVED");
         return findById(id).orElseThrow();
     }
 
     public void update(String id, String name,
                        Map<String, Map<String, String>> fieldTranslations, Integer sortOrder,
-                       String status) {
+                       String status, String domainKey) {
         jdbc.update("""
                 UPDATE platform_option_sets
                 SET name = COALESCE(?, name), status = COALESCE(?, status),
-                    sort_order = COALESCE(?, sort_order), updated_at = CURRENT_TIMESTAMP,
-                    version = version + 1
+                    sort_order = COALESCE(?, sort_order), domain_key = COALESCE(?, domain_key),
+                    updated_at = CURRENT_TIMESTAMP, version = version + 1
                 WHERE id = ?
-                """, name, status, sortOrder, id);
+                """, name, status, sortOrder, domainKey, id);
         translations.saveOverlays("OPTION_SET", id, fieldTranslations, "APPROVED");
     }
 

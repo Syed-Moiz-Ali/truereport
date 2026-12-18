@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public final class ConfigValidators {
@@ -63,7 +64,8 @@ public final class ConfigValidators {
         }
     }
 
-    public static void validateIssueFields(List<IssueFieldDto> fields, Set<String> optionSetCodes) {
+    public static void validateIssueFields(List<IssueFieldDto> fields, Set<String> optionSetCodes,
+                                           Map<String, String> fieldScopeBySetCode) {
         if (fields == null || fields.isEmpty()) {
             return;
         }
@@ -95,6 +97,16 @@ public final class ConfigValidators {
                     && !optionSetCodes.contains(field.optionSetCode())) {
                 issues.add(FieldIssue.of(field.fieldCode() + ".optionSetCode", "OPTION_SET_UNKNOWN",
                         "error.issueFields.invalid"));
+            }
+            // O3-02: a field-specific set (domain_key = FIELD:{id}) may only be
+            // referenced by the field it belongs to - never across fields, and
+            // never from a field that has no id yet.
+            String scopedFieldId = field.optionSetCode() == null
+                    ? null : fieldScopeBySetCode.get(field.optionSetCode());
+            if (scopedFieldId != null && (field.id() == null || field.id().isBlank()
+                    || !field.id().equals(scopedFieldId))) {
+                issues.add(FieldIssue.of(field.fieldCode() + ".optionSetCode",
+                        "OPTION_SET_FIELD_MISMATCH", "error.issueFields.invalid"));
             }
             if (field.requiredForStatuses() != null) {
                 for (String status : field.requiredForStatuses()) {

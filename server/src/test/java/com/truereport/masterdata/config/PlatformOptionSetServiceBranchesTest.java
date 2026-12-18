@@ -99,11 +99,11 @@ class PlatformOptionSetServiceBranchesTest {
     }
 
     private static OptionSetRequest setRequest(String name, String nameEn, String status, Integer sortOrder) {
-        return new OptionSetRequest(null, name, sortOrder, null, nameEn, null, status, null);
+        return new OptionSetRequest(null, name, sortOrder, null, nameEn, null, status, null, null);
     }
 
     private static OptionSetRequest kindRequest(String kind) {
-        return new OptionSetRequest(null, "X", 1, null, null, null, null, kind);
+        return new OptionSetRequest(null, "X", 1, null, null, null, null, kind, null);
     }
 
     // -------------------------------------------------------------- update
@@ -122,7 +122,8 @@ class PlatformOptionSetServiceBranchesTest {
         ApiException error = assertThrows(ApiException.class,
                 () -> service.update(actor, "set-1", setRequest("X", null, "retired", 1), http));
         assertEquals("OPTION_SET_RETIRE_REQUIRED", error.code());
-        Mockito.verify(repository, Mockito.never()).update(anyString(), any(), any(), any(), any());
+        Mockito.verify(repository, Mockito.never()).update(anyString(), any(), any(), any(), any(),
+                any());
     }
 
     @Test
@@ -142,7 +143,8 @@ class PlatformOptionSetServiceBranchesTest {
         var result = service.update(actor, "set-1", setRequest("  Severity  ", null, "active", 3), http);
         assertEquals("ACTIVE", result.status());
         Mockito.verify(translationGate).requireOverlaysApproved("OPTION_SET", "set-1");
-        Mockito.verify(repository).update(eq("set-1"), eq("Severity"), any(), eq(3), eq("ACTIVE"));
+        Mockito.verify(repository).update(eq("set-1"), eq("Severity"), any(), eq(3), eq("ACTIVE"),
+                isNull());
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Map<String, String>> published = ArgumentCaptor.forClass(Map.class);
         Mockito.verify(authoring).publish(eq("OPTION_SET"), eq("set-1"), published.capture());
@@ -158,23 +160,27 @@ class PlatformOptionSetServiceBranchesTest {
         service.update(actor, "set-1", setRequest("Severity", null, "ACTIVE", 1), http);
         service.update(actor, "set-1", setRequest("Severity", null, null, 1), http);
         Mockito.verify(translationGate, Mockito.never()).requireOverlaysApproved(anyString(), anyString());
-        Mockito.verify(repository, Mockito.times(2)).update(eq("set-1"), any(), any(), eq(1), any());
+        Mockito.verify(repository, Mockito.times(2)).update(eq("set-1"), any(), any(), eq(1), any(),
+                any());
     }
 
     @Test
     void updateFallsBackToLegacyEnglishName() {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "DRAFT")));
         service.update(actor, "set-1", setRequest(null, "Legacy Name", "DRAFT", 2), http);
-        Mockito.verify(repository).update(eq("set-1"), eq("Legacy Name"), any(), eq(2), eq("DRAFT"));
+        Mockito.verify(repository).update(eq("set-1"), eq("Legacy Name"), any(), eq(2), eq("DRAFT"),
+                isNull());
     }
 
     @Test
     void updateUsesTranslatedSourceNameWhenPresent() {
         Mockito.when(repository.findById("set-1")).thenReturn(Optional.of(setDto(false, "DRAFT")));
         var request = new OptionSetRequest(null, "Ignored", 1,
-                Map.of("name", Map.of("en", "Translated Name")), "Legacy", null, "DRAFT", null);
+                Map.of("name", Map.of("en", "Translated Name")), "Legacy", null, "DRAFT", null,
+                null);
         service.update(actor, "set-1", request, http);
-        Mockito.verify(repository).update(eq("set-1"), eq("Translated Name"), any(), eq(1), eq("DRAFT"));
+        Mockito.verify(repository).update(eq("set-1"), eq("Translated Name"), any(), eq(1),
+                eq("DRAFT"), isNull());
     }
 
     // -------------------------------------------------------- create/retire

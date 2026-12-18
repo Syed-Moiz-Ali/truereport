@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -37,8 +38,9 @@ public class PlatformOptionSetController {
     }
 
     @GetMapping
-    public List<OptionSetDto> list(JwtAuthenticationToken authentication) {
-        return service.list(currentUserService.require(authentication));
+    public List<OptionSetDto> list(JwtAuthenticationToken authentication,
+                                   @RequestParam(required = false) String issueFieldId) {
+        return service.list(currentUserService.require(authentication), issueFieldId);
     }
 
     @GetMapping("/{id}")

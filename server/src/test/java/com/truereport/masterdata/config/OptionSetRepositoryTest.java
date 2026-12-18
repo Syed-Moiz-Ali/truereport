@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 
 /**
  * FULLTEST F2 (masterdata/config): OptionSetRepository mapping and write
@@ -173,15 +174,15 @@ class OptionSetRepositoryTest {
     void insertUpdateAndStatusWrites() throws Exception {
         stubQueries(List.of(setCols("set-1", "TEMP", "Temp", "CHECKLIST")), List.of());
 
-        var inserted = repository.insert("TEMP", "Temp", Map.of("name", Map.of("es", "Temporal")), 5, "DRAFT", "BUSINESS");
+        var inserted = repository.insert("TEMP", "Temp", Map.of("name", Map.of("es", "Temporal")), 5, "DRAFT", "BUSINESS", null);
         assertEquals("TEMP", inserted.code());
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_option_sets"),
-                anyString(), eq("TEMP"), eq("Temp"), eq("DRAFT"), eq(5), eq("BUSINESS"));
+                anyString(), eq("TEMP"), eq("Temp"), eq("DRAFT"), eq(5), eq("BUSINESS"), isNull());
         Mockito.verify(translations).saveOverlays(eq("OPTION_SET"), anyString(), any(), eq("APPROVED"));
 
-        repository.update("set-1", "Renamed", Map.of(), 7, "ACTIVE");
+        repository.update("set-1", "Renamed", Map.of(), 7, "ACTIVE", "FIELD:f1");
         Mockito.verify(jdbc).update(Mockito.contains("UPDATE platform_option_sets"),
-                eq("Renamed"), eq("ACTIVE"), eq(7), eq("set-1"));
+                eq("Renamed"), eq("ACTIVE"), eq(7), eq("FIELD:f1"), eq("set-1"));
         Mockito.verify(translations, Mockito.times(1)).saveOverlays(eq("OPTION_SET"), eq("set-1"), any(), eq("APPROVED"));
 
         repository.setStatus("set-1", "DRAFT");
@@ -278,5 +279,48 @@ class OptionSetRepositoryTest {
                 eq("field-1"), eq("v-old"));
         Mockito.verify(jdbc).update(Mockito.contains("UPDATE platform_issue_field_options SET option_value_id = ?"),
                 eq("v-new"), eq("field-2"), eq("v-old"));
+    }
+
+    // ------------------------------------------------- field-scoped sets (O3-02)
+
+    @Test
+    void findByDomainKeyFiltersAndKeepsDomainKeyInDto() throws Exception {
+        stubQueries(List.of(setCols("set-f", "FIELD_SET", "Field Set", "BUSINESS")), List.of());
+
+        var sets = repository.findByDomainKey("FIELD:f1");
+
+        assertEquals(1, sets.size());
+        assertEquals("severity", sets.get(0).domainKey(),
+                "domain_key is served on the DTO the picker reads");
+        Mockito.verify(jdbc).query(Mockito.contains("WHERE domain_key = ?"),
+                any(RowMapper.class), eq("FIELD:f1"));
+    }
+
+    @Test
+    void fieldScopeBySetCodeMapsOnlyFieldDomains() {
+        Mockito.when(jdbc.query(Mockito.contains("domain_key LIKE 'FIELD:%'"), any(RowMapper.class)))
+                .thenAnswer(invocation -> {
+                    RowMapper<Object> mapper = invocation.getArgument(1);
+                    return List.of(
+                            mapper.mapRow(rs(Map.of("code", "FS_A", "domain_key", "FIELD:f1"),
+                                    Map.of()), 0),
+                            mapper.mapRow(rs(Map.of("code", "FS_B", "domain_key", "field:f2"),
+                                    Map.of()), 0));
+                });
+
+        var scopes = repository.fieldScopeBySetCode();
+
+        assertEquals(Map.of("FS_A", "f1", "FS_B", "f2"), scopes);
+    }
+
+    @Test
+    void issueFieldExistsCountsRowsWithNullFallback() {
+        Mockito.when(jdbc.queryForObject(Mockito.contains("FROM platform_issue_fields WHERE id = ?"),
+                        eq(Integer.class), eq("f1")))
+                .thenReturn(1, 0, null);
+
+        assertTrue(repository.issueFieldExists("f1"));
+        assertFalse(repository.issueFieldExists("f1"));
+        assertFalse(repository.issueFieldExists("f1"), "null count reads as missing");
     }
 }

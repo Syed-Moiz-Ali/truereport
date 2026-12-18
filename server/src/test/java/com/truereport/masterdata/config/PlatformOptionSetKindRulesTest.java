@@ -72,7 +72,7 @@ class PlatformOptionSetKindRulesTest {
 
     private static OptionSetRequest setRequest(String code, String name, String status,
                                                String setKind) {
-        return new OptionSetRequest(code, name, 0, null, null, null, status, setKind);
+        return new OptionSetRequest(code, name, 0, null, null, null, status, setKind, null);
     }
 
     private static OptionValueRequest valueRequest(String code) {
@@ -105,7 +105,7 @@ class PlatformOptionSetKindRulesTest {
         Mockito.when(repository.findByCode("PAINT")).thenReturn(Optional.empty());
         OptionSetDto created = set("BUSINESS", false);
         Mockito.when(repository.insert(eq("PAINT"), eq("Paint"), any(), eq(0), eq("ACTIVE"),
-                eq("BUSINESS"))).thenReturn(created);
+                eq("BUSINESS"), isNull())).thenReturn(created);
 
         OptionSetDto result = service.create(OWNER,
                 setRequest("paint", " Paint ", null, "business"), http);
@@ -122,12 +122,12 @@ class PlatformOptionSetKindRulesTest {
     void createWithoutKindDefaultsToChecklist() {
         Mockito.when(repository.findByCode("PAINT")).thenReturn(Optional.empty());
         Mockito.when(repository.insert(anyString(), anyString(), any(), anyInt(), anyString(),
-                eq("CHECKLIST"))).thenReturn(set("CHECKLIST", false));
+                eq("CHECKLIST"), isNull())).thenReturn(set("CHECKLIST", false));
 
         service.create(OWNER, setRequest("PAINT", "Paint", "DRAFT", null), http);
 
         Mockito.verify(repository).insert(eq("PAINT"), eq("Paint"), any(), eq(0), eq("DRAFT"),
-                eq("CHECKLIST"));
+                eq("CHECKLIST"), isNull());
     }
 
     @Test
@@ -142,7 +142,7 @@ class PlatformOptionSetKindRulesTest {
             assertEquals("BACKEND_LOCKED", error.properties().get("reason"));
         }
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
-                anyInt(), anyString(), anyString());
+                anyInt(), anyString(), anyString(), any());
     }
 
     @Test
@@ -158,7 +158,7 @@ class PlatformOptionSetKindRulesTest {
                 () -> service.create(SUPPORT, setRequest("PAINT", "X", null, "CHECKLIST"), http));
         assertEquals(403, error.status().value());
         Mockito.verify(repository, Mockito.never()).insert(anyString(), anyString(), any(),
-                anyInt(), anyString(), anyString());
+                anyInt(), anyString(), anyString(), any());
     }
 
     @Test
@@ -190,7 +190,8 @@ class PlatformOptionSetKindRulesTest {
                         Optional.of(existing), Optional.of(retired));
 
         service.update(OWNER, "set-1", setRequest("PAINT", "Renamed", null, null), http);
-        Mockito.verify(repository).update(eq("set-1"), eq("Renamed"), any(), eq(0), isNull());
+        Mockito.verify(repository).update(eq("set-1"), eq("Renamed"), any(), eq(0), isNull(),
+                isNull());
 
         OptionSetDto result = service.retire(OWNER, "set-1", http);
         assertEquals("RETIRED", result.status());
@@ -318,15 +319,15 @@ class PlatformOptionSetKindRulesTest {
     void listAndGetEnrichCapabilitiesForCallerRole() {
         Mockito.when(repository.findAll()).thenReturn(List.of(set("CHECKLIST", false)));
 
-        OptionSetDto ownerView = service.list(OWNER).get(0);
+        OptionSetDto ownerView = service.list(OWNER, null).get(0);
         assertTrue(ownerView.capabilities().canCreate());
         assertTrue(ownerView.capabilities().canEdit());
 
-        OptionSetDto supportView = service.list(SUPPORT).get(0);
+        OptionSetDto supportView = service.list(SUPPORT, null).get(0);
         assertFalse(supportView.capabilities().canEdit());
         assertEquals("READ_ONLY_ROLE", supportView.capabilities().lockedReason());
 
-        OptionSetDto workshopView = service.list(WORKSHOP).get(0);
+        OptionSetDto workshopView = service.list(WORKSHOP, null).get(0);
         assertFalse(workshopView.capabilities().canCreate());
         assertFalse(workshopView.capabilities().canEdit());
 

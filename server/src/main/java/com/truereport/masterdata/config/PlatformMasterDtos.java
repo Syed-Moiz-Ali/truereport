@@ -238,7 +238,8 @@ public final class PlatformMasterDtos {
             String nameEn,
             String nameAr,
             String status,
-            String setKind
+            String setKind,
+            String domainKey
     ) {
     }
 

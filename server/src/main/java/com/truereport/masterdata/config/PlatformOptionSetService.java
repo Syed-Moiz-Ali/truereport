@@ -50,8 +50,11 @@ public class PlatformOptionSetService {
     }
 
     @Transactional(readOnly = true)
-    public List<OptionSetDto> list(CurrentUser actor) {
-        return localizer.optionSets(repository.findAll(), languageContext.activeLanguage())
+    public List<OptionSetDto> list(CurrentUser actor, String issueFieldId) {
+        List<OptionSetDto> sets = issueFieldId == null || issueFieldId.isBlank()
+                ? repository.findAll()
+                : repository.findByDomainKey(OptionSetScopes.forField(issueFieldId));
+        return localizer.optionSets(sets, languageContext.activeLanguage())
                 .stream().map(dto -> withCapabilities(dto, actor)).toList();
     }
 
@@ -85,10 +88,11 @@ public class PlatformOptionSetService {
                     List.of(FieldIssue.of("name", "REQUIRED", "error.field.invalid")));
         }
         String targetStatus = normalizeStatus(request.status());
+        String domainKey = normalizeFieldDomainKey(request.domainKey());
         OptionSetDto created = repository.insert(code, name,
                 overlays(request.translations(), "name", request.nameAr()),
                 request.sortOrder() == null ? 0 : request.sortOrder(),
-                targetStatus == null ? "ACTIVE" : targetStatus, kind);
+                targetStatus == null ? "ACTIVE" : targetStatus, kind, domainKey);
         authoring.publish("OPTION_SET", created.id(), Map.of("name", name));
         audit.record(actor, "OPTION_SET_CREATED", "OPTION_SET", created.id(), null, created, null, http);
         return withCapabilities(created, actor);
@@ -113,9 +117,15 @@ public class PlatformOptionSetService {
         if (statusChangeToActive(existing.status(), targetStatus)) {
             translationGate.requireOverlaysApproved("OPTION_SET", id);
         }
+        String domainKey = normalizeFieldDomainKey(request.domainKey());
+        if (domainKey != null && !domainKey.equalsIgnoreCase(existing.domainKey())
+                && repository.optionSetInUse(id)) {
+            throw ApiException.conflict("OPTION_SET_IN_USE",
+                    "An option set in use cannot be re-scoped to another field");
+        }
         repository.update(id, name,
                 overlays(request.translations(), "name", request.nameAr()),
-                request.sortOrder(), targetStatus);
+                request.sortOrder(), targetStatus, domainKey);
         OptionSetDto updated = repository.findById(id).orElse(existing);
         authoring.publish("OPTION_SET", id, Map.of("name", name == null ? updated.name() : name));
         audit.record(actor, "OPTION_SET_UPDATED", "OPTION_SET", id, existing, updated, null, http);
@@ -274,6 +284,30 @@ public class PlatformOptionSetService {
                         normalized + " option sets are backend-defined and cannot be " + action)
                 .property("kind", normalized)
                 .property("reason", "BACKEND_LOCKED");
+    }
+
+    /**
+     * O3-02: the only client-settable domain scope is field-specific
+     * ({@code FIELD:{issueFieldId}}), and the field must exist. Issue fields
+     * are platform master data, so the field id namespace is the whole
+     * context check available before tenant ownership (O5).
+     */
+    private String normalizeFieldDomainKey(String requested) {
+        String value = blankToNull(requested);
+        if (value == null) {
+            return null;
+        }
+        String fieldId = OptionSetScopes.fieldId(value);
+        if (fieldId == null || fieldId.isBlank()) {
+            throw ApiException.unprocessable("OPTION_SET_DOMAIN_KEY_INVALID",
+                    "Only field-specific domain keys are supported (FIELD:{issueFieldId})");
+        }
+        if (!repository.issueFieldExists(fieldId)) {
+            throw ApiException.unprocessable("OPTION_SET_FIELD_UNKNOWN",
+                            "Field-scoped option set must reference an existing issue field")
+                    .property("fieldId", fieldId);
+        }
+        return OptionSetScopes.forField(fieldId);
     }
 
     /** Fills caller-dependent capabilities onto a set read from the repository. */

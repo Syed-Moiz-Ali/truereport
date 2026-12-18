@@ -486,6 +486,19 @@ class MasterdataConfigCoverageTest {
         assertFalse(statusSet.path("capabilities").path("canEdit").asBoolean(), statusSet.toString());
         assertEquals("BACKEND_DEFINED",
                 statusSet.path("capabilities").path("lockedReason").asText(), statusSet.toString());
+        assertTrue(statusSet.has("domainKey") && !statusSet.path("domainKey").asText().isEmpty(),
+                "domainKey is served on the DTO: " + statusSet);
+
+        // O3-02: field-specific sets scope by domain_key = FIELD:{issueFieldId};
+        // an unknown field is refused and the per-field listing filter is served.
+        expectFail("OPTION_SET_FIELD_UNKNOWN", 422, () -> raw("POST",
+                "/api/v1/platform/master/option-sets", plat,
+                Map.of("code", "FX4FIELD" + RUN, "name", "Fixture field set",
+                        "setKind", "BUSINESS", "domainKey", "FIELD:" + UUID.randomUUID())));
+        JsonNode fieldSets = json("GET",
+                "/api/v1/platform/master/option-sets?issueFieldId=" + UUID.randomUUID(),
+                plat, null);
+        assertTrue(fieldSets.isArray() && fieldSets.isEmpty(), fieldSets.toString());
 
         // STATUS/ENUM sets are backend-defined; business sets are admin-managed.
         expectFail("OPTION_SET_BACKEND_DEFINED", 422, () -> raw("POST",
