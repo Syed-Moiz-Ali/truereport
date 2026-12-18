@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.localization.DynamicContentTranslations;
 import com.truereport.masterdata.api.CategoryDto;
+import com.truereport.masterdata.api.CategoryVersionDto;
 import com.truereport.masterdata.api.GuideImageDto;
 import com.truereport.masterdata.api.ItemDetailDto;
 import com.truereport.masterdata.api.ItemSummaryDto;
@@ -49,6 +50,12 @@ public class PlatformContentStore {
                               String status, int sortOrder) {
     }
 
+    /** C1-01 draft revision of a category; overlays live under this id. */
+    public record CategoryVersionRow(String id, String categoryId, int versionNo,
+                                     String status, String name, int sortOrder,
+                                     LocalDateTime publishedAt, String publishedBy) {
+    }
+
     public record ItemRow(String id, String stableCode, String categoryId, String categoryName,
                           String status, String currentPublishedVersionId,
                           boolean sampleData, int sortOrder) {
@@ -77,17 +84,24 @@ public class PlatformContentStore {
             rs.getString("status"), rs.getInt("sort_order"));
 
     public List<CategoryDto> categories() {
+        Map<String, CategoryVersionRow> drafts = new LinkedHashMap<>();
+        for (CategoryVersionRow draft : categoryVersionsByStatus("DRAFT")) {
+            drafts.putIfAbsent(draft.categoryId(), draft);
+        }
         return jdbc.query("""
                 SELECT id, code, name, status, sort_order
                 FROM platform_categories ORDER BY sort_order, code
-                """, CATEGORY_MAPPER).stream().map(row -> toCategoryDto(row, countItems(row.id()))).toList();
+                """, CATEGORY_MAPPER).stream()
+                .map(row -> toCategoryDto(row, countItems(row.id()), drafts.get(row.id())))
+                .toList();
     }
 
     public List<CategoryDto> activeCategories() {
         return jdbc.query("""
                 SELECT id, code, name, status, sort_order
                 FROM platform_categories WHERE status = 'ACTIVE' ORDER BY sort_order, code
-                """, CATEGORY_MAPPER).stream().map(row -> toCategoryDto(row, countItems(row.id()))).toList();
+                """, CATEGORY_MAPPER).stream()
+                .map(row -> toCategoryDto(row, countItems(row.id()), null)).toList();
     }
 
     public Optional<CategoryRow> category(String id) {
@@ -115,7 +129,7 @@ public class PlatformContentStore {
                 VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, id, code, name, status, sortOrder);
         translations.saveOverlays("CATEGORY", id, fieldTranslations, "APPROVED");
-        return toCategoryDto(category(id).orElseThrow(), 0);
+        return toCategoryDto(category(id).orElseThrow(), 0, null);
     }
 
     public CategoryDto updateCategory(String id, String name,
@@ -131,7 +145,8 @@ public class PlatformContentStore {
                 sortOrder == null ? current.sortOrder() : sortOrder,
                 status == null ? current.status() : status, id);
         translations.saveOverlays("CATEGORY", id, fieldTranslations, "APPROVED");
-        return toCategoryDto(category(id).orElseThrow(), countItems(id));
+        return toCategoryDto(category(id).orElseThrow(), countItems(id),
+                draftCategoryVersion(id).orElse(null));
     }
 
     public void setCategoryStatus(String id, String status) {
@@ -142,10 +157,23 @@ public class PlatformContentStore {
     }
 
     public void retireCategory(String id) {
+        discardDraftIfPresent(id);
+        jdbc.update("""
+                UPDATE platform_category_versions SET status = 'RETIRED',
+                    updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE category_id = ? AND status = 'ACTIVE'
+                """, id);
         jdbc.update("""
                 UPDATE platform_categories SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP,
                     version = version + 1 WHERE id = ?
                 """, id);
+    }
+
+    private void discardDraftIfPresent(String categoryId) {
+        draftCategoryVersion(categoryId).ifPresent(draft -> {
+            translations.deleteAll("CATEGORY", draft.id());
+            jdbc.update("DELETE FROM platform_category_versions WHERE id = ?", draft.id());
+        });
     }
 
     public void reorderCategories(List<String> orderedIds) {
@@ -166,7 +194,7 @@ public class PlatformContentStore {
 
     public CategoryDto categoryDto(String id) {
         CategoryRow row = category(id).orElseThrow(ApiException::notFound);
-        return toCategoryDto(row, countItems(id));
+        return toCategoryDto(row, countItems(id), draftCategoryVersion(id).orElse(null));
     }
 
     public ItemVersionDto itemVersionDto(String versionId) {
@@ -177,13 +205,217 @@ public class PlatformContentStore {
         return translations.view("CATEGORY", row.id(), Map.of("name", safe(row.name())));
     }
 
-    private CategoryDto toCategoryDto(CategoryRow row, long itemCount) {
+    // -------------------------------------------------- category revisions
+
+    private static final RowMapper<CategoryVersionRow> CATEGORY_VERSION_MAPPER = (rs, i) ->
+            new CategoryVersionRow(rs.getString("id"), rs.getString("category_id"),
+                    rs.getInt("version_no"), rs.getString("status"), rs.getString("name"),
+                    rs.getInt("sort_order"),
+                    rs.getObject("published_at", LocalDateTime.class),
+                    rs.getString("published_by"));
+
+    private static final String CATEGORY_VERSION_SELECT = """
+            SELECT id, category_id, version_no, status, name, sort_order,
+                   published_at, published_by
+            FROM platform_category_versions
+            """;
+
+    public List<CategoryVersionRow> categoryVersions(String categoryId) {
+        return jdbc.query(CATEGORY_VERSION_SELECT
+                        + " WHERE category_id = ? ORDER BY version_no DESC",
+                CATEGORY_VERSION_MAPPER, categoryId);
+    }
+
+    public Optional<CategoryVersionRow> categoryVersion(String versionId) {
+        return jdbc.query(CATEGORY_VERSION_SELECT + " WHERE id = ?",
+                CATEGORY_VERSION_MAPPER, versionId).stream().findFirst();
+    }
+
+    public CategoryVersionDto categoryVersionDto(String versionId) {
+        return toCategoryVersionDto(categoryVersion(versionId)
+                .orElseThrow(ApiException::notFound));
+    }
+
+    /** The single editable revision, if one exists (mirrors the item single-draft rule). */
+    public Optional<CategoryVersionRow> draftCategoryVersion(String categoryId) {
+        return jdbc.query(CATEGORY_VERSION_SELECT
+                        + " WHERE category_id = ? AND status = 'DRAFT' ORDER BY version_no DESC",
+                CATEGORY_VERSION_MAPPER, categoryId).stream().findFirst();
+    }
+
+    public Optional<CategoryVersionRow> activeCategoryVersion(String categoryId) {
+        return jdbc.query(CATEGORY_VERSION_SELECT
+                        + " WHERE category_id = ? AND status = 'ACTIVE' ORDER BY version_no DESC",
+                CATEGORY_VERSION_MAPPER, categoryId).stream().findFirst();
+    }
+
+    private List<CategoryVersionRow> categoryVersionsByStatus(String status) {
+        return jdbc.query(CATEGORY_VERSION_SELECT
+                + " WHERE status = ? ORDER BY category_id, version_no DESC",
+                CATEGORY_VERSION_MAPPER, status);
+    }
+
+    /**
+     * Creates the draft revision of a category, copying the live source text
+     * and overlays through the same overlay mechanism the item draft uses.
+     * One draft per category: a second create is a 409 conflict.
+     */
+    public CategoryVersionRow createCategoryDraft(String categoryId) {
+        CategoryRow category = category(categoryId).orElseThrow(ApiException::notFound);
+        if (draftCategoryVersion(categoryId).isPresent()) {
+            throw ApiException.conflict("CATEGORY_DRAFT_EXISTS",
+                    "A draft revision already exists; edit or discard it first");
+        }
+        Integer maxVersion = jdbc.queryForObject("""
+                SELECT COALESCE(MAX(version_no), 0) FROM platform_category_versions
+                WHERE category_id = ?
+                """, Integer.class, categoryId);
+        String draftId = UuidV7.generate().toString();
+        jdbc.update("""
+                INSERT INTO platform_category_versions
+                    (id, category_id, version_no, status, name, sort_order,
+                     published_at, published_by, created_at, updated_at, version)
+                VALUES (?, ?, ?, 'DRAFT', ?, ?, NULL, NULL,
+                        CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
+                """, draftId, categoryId, (maxVersion == null ? 0 : maxVersion) + 1,
+                category.name(), category.sortOrder());
+        translations.saveOverlays("CATEGORY", draftId,
+                translations.view("CATEGORY", categoryId,
+                        Map.of("name", safe(category.name()))), "APPROVED");
+        return categoryVersion(draftId).orElseThrow();
+    }
+
+    public CategoryVersionRow updateCategoryDraft(String versionId, String name,
+                                                  Integer sortOrder,
+                                                  Map<String, Map<String, String>> fieldTranslations) {
+        CategoryVersionRow draft = requireCategoryDraftById(versionId);
+        jdbc.update("""
+                UPDATE platform_category_versions
+                SET name = ?, sort_order = ?, updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE id = ?
+                """, name, sortOrder == null ? draft.sortOrder() : sortOrder, versionId);
+        // Q125: a source edit outsources every stored overlay of the field to STALE
+        // before the request translations are upserted against the new hash.
+        translations.markSourceChanged("CATEGORY", versionId,
+                Map.of("name", name == null ? "" : name));
+        translations.saveOverlays("CATEGORY", versionId, fieldTranslations, "APPROVED");
+        return categoryVersion(versionId).orElseThrow();
+    }
+
+    public CategoryVersionRow requireCategoryDraft(String categoryId, String versionId) {
+        CategoryVersionRow version = categoryVersion(versionId).orElseThrow(ApiException::notFound);
+        if (!version.categoryId().equals(categoryId)) {
+            throw ApiException.notFound();
+        }
+        return requireDraftStatus(version);
+    }
+
+    private CategoryVersionRow requireCategoryDraftById(String versionId) {
+        return requireDraftStatus(categoryVersion(versionId).orElseThrow(ApiException::notFound));
+    }
+
+    private static CategoryVersionRow requireDraftStatus(CategoryVersionRow version) {
+        if (!"DRAFT".equals(version.status())) {
+            throw ApiException.conflict("VERSION_IMMUTABLE",
+                    "Only draft revisions can be changed");
+        }
+        return version;
+    }
+
+    /**
+     * Promotes an approved draft into the ACTIVE row: live columns first, then
+     * the version history, then the overlay set (so the active read path keeps
+     * serving the approved text keyed by the category id).
+     */
+    public CategoryVersionRow promoteCategoryDraft(String categoryId, String versionId,
+                                                   UUID actorId) {
+        CategoryVersionRow draft = requireCategoryDraft(categoryId, versionId);
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        jdbc.update("""
+                UPDATE platform_categories
+                SET name = ?, sort_order = ?, status = 'ACTIVE',
+                    updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE id = ?
+                """, draft.name(), draft.sortOrder(), categoryId);
+        jdbc.update("""
+                UPDATE platform_category_versions
+                SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE category_id = ? AND status = 'ACTIVE'
+                """, categoryId);
+        jdbc.update("""
+                UPDATE platform_category_versions
+                SET status = 'ACTIVE', published_at = ?, published_by = ?,
+                    updated_at = CURRENT_TIMESTAMP, version = version + 1
+                WHERE id = ?
+                """, now, actorId == null ? null : actorId.toString(), versionId);
+        promoteOverlays(versionId, categoryId);
+        return categoryVersion(versionId).orElseThrow();
+    }
+
+    /** Copies the revision overlay set onto the live category id (upsert per row). */
+    private void promoteOverlays(String versionId, String categoryId) {
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT field_name, lang, body, origin, status, source_lang, source_hash,
+                       provider, reviewed_by, reviewed_at
+                FROM content_translation
+                WHERE entity_type = 'CATEGORY' AND entity_id = ?
+                """, versionId);
+        for (Map<String, Object> row : rows) {
+            Object field = row.get("field_name");
+            Object lang = row.get("lang");
+            int updated = jdbc.update("""
+                    UPDATE content_translation
+                    SET body = ?, origin = ?, status = ?, source_lang = ?, source_hash = ?,
+                        provider = ?, reviewed_by = ?, reviewed_at = ?,
+                        updated_at = CURRENT_TIMESTAMP
+                    WHERE entity_type = 'CATEGORY' AND entity_id = ?
+                      AND field_name = ? AND lang = ?
+                    """, row.get("body"), row.get("origin"), row.get("status"),
+                    row.get("source_lang"), row.get("source_hash"), row.get("provider"),
+                    row.get("reviewed_by"), row.get("reviewed_at"), categoryId, field, lang);
+            if (updated == 0) {
+                jdbc.update("""
+                        INSERT INTO content_translation
+                            (id, entity_type, entity_id, field_name, lang, body, origin, status,
+                             source_lang, source_hash, provider, reviewed_by, reviewed_at,
+                             created_at, updated_at)
+                        VALUES (?, 'CATEGORY', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                                CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                        """, UuidV7.generate().toString(), categoryId, field, lang,
+                        row.get("body"), row.get("origin"), row.get("status"),
+                        row.get("source_lang"), row.get("source_hash"), row.get("provider"),
+                        row.get("reviewed_by"), row.get("reviewed_at"));
+            }
+        }
+    }
+
+    public void discardCategoryDraft(String categoryId, String versionId) {
+        CategoryVersionRow draft = requireCategoryDraft(categoryId, versionId);
+        translations.deleteAll("CATEGORY", draft.id());
+        jdbc.update("DELETE FROM platform_category_versions WHERE id = ?", draft.id());
+    }
+
+    private CategoryVersionDto toCategoryVersionDto(CategoryVersionRow row) {
+        Map<String, Map<String, String>> fieldTranslations = translations.view("CATEGORY",
+                row.id(), Map.of("name", safe(row.name())));
+        String labelAr = translations.resolve("CATEGORY", row.id(), "name", "ar",
+                safe(row.name()));
+        return new CategoryVersionDto(UUID.fromString(row.id()),
+                UUID.fromString(row.categoryId()), row.versionNo(), row.status(), row.name(),
+                row.sortOrder(), fieldTranslations, row.name(), labelAr,
+                row.publishedAt() == null ? "" : row.publishedAt().toString(),
+                safe(row.publishedBy()));
+    }
+
+    private CategoryDto toCategoryDto(CategoryRow row, long itemCount,
+                                      CategoryVersionRow draft) {
         Map<String, Map<String, String>> fieldTranslations = categoryTranslations(row);
         String labelAr = translations.resolve("CATEGORY", row.id(), "name", "ar",
                 safe(row.name()));
         return new CategoryDto(UUID.fromString(row.id()), row.code(), row.status(), row.sortOrder(),
                 row.name(), itemCount, row.code(), "ACTIVE".equals(row.status()),
-                fieldTranslations, row.name(), labelAr, null, null);
+                fieldTranslations, row.name(), labelAr, null, null,
+                draft == null ? null : toCategoryVersionDto(draft));
     }
 
     // --------------------------------------------------------------- items

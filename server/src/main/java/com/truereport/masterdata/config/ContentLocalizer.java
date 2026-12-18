@@ -74,7 +74,7 @@ public class ContentLocalizer {
                     values.getOrDefault("name", safe(dto.name())), dto.itemCount(), dto.code(),
                     dto.active(), dto.translations(), dto.nameEn(), dto.nameAr(),
                     blankToNull(values.get("description")),
-                    statuses.get(dto.id().toString())));
+                    statuses.get(dto.id().toString()), dto.draft()));
         }
         return result;
     }

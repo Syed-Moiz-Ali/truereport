@@ -110,6 +110,7 @@ class PlatformCategory {
     required this.itemCount,
     this.name = '',
     this.translations = const {},
+    this.draft,
     String? nameEn,
     String? labelEn,
   }) : _legacyName = nameEn ?? labelEn ?? '';
@@ -127,6 +128,10 @@ class PlatformCategory {
 
   /// `field -> language -> text` overlay. Source text is never duplicated in.
   final Map<String, Map<String, String>> translations;
+
+  /// C1-01 pending revision, when the server reports one. Edits land here
+  /// until activation promotes them; the fields above stay the ACTIVE row.
+  final PlatformCategoryDraft? draft;
 
   final String _legacyName;
 
@@ -155,6 +160,11 @@ class PlatformCategory {
         active: json['active'] as bool? ?? _str(json['status']) == 'ACTIVE',
         itemCount: _int(json['itemCount']),
         translations: _translationMap(json['translations']),
+        draft: json['draft'] is Map<String, dynamic>
+            ? PlatformCategoryDraft.fromJson(
+                json['draft'] as Map<String, dynamic>,
+              )
+            : null,
       );
 
   Map<String, dynamic> toRequestJson() => {
@@ -164,6 +174,33 @@ class PlatformCategory {
     'active': active,
     'status': status,
   };
+}
+
+/// C1-01 draft revision of a category: the overlay set that activation will
+/// promote onto the ACTIVE row once every live language is reviewed.
+class PlatformCategoryDraft {
+  const PlatformCategoryDraft({
+    required this.id,
+    required this.name,
+    required this.sortOrder,
+    this.versionNo = 0,
+    this.translations = const {},
+  });
+
+  final String id;
+  final String name;
+  final int sortOrder;
+  final int versionNo;
+  final Map<String, Map<String, String>> translations;
+
+  factory PlatformCategoryDraft.fromJson(Map<String, dynamic> json) =>
+      PlatformCategoryDraft(
+        id: _str(json['id']),
+        name: _legacy(json['name'], json['nameEn']),
+        sortOrder: _int(json['sortOrder']),
+        versionNo: _int(json['versionNo']),
+        translations: _translationMap(json['translations']),
+      );
 }
 
 @immutable

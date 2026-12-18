@@ -407,6 +407,63 @@ void main() {
     expect(find.byKey(const Key('checklist-items-empty')), findsOneWidget);
   });
 
+  testWidgets(
+    'category draft revision pre-fills the editor and activates from the row',
+    (tester) async {
+      const draft = PlatformCategoryDraft(
+        id: 'ver-1',
+        name: 'Engine Systems (draft)',
+        sortOrder: 11,
+        translations: <String, Map<String, String>>{
+          'name': <String, String>{'ar': 'Ù…Ø³ÙˆØ¯Ø©'},
+        },
+      );
+      const category = PlatformCategory(
+        id: 'cat-9',
+        code: 'ENGINE',
+        name: 'Engine & Drivetrain',
+        status: 'ACTIVE',
+        sortOrder: 10,
+        active: true,
+        itemCount: 0,
+        draft: draft,
+      );
+      final api = _RecordingConfigApi(
+        categoriesList: const <PlatformCategory>[category],
+      );
+      await _pumpChecklistRouter(
+        tester,
+        size: const Size(1440, 900),
+        initialLocation: '/checklist/categories',
+        api: api,
+      );
+
+      // The pending revision is visible on the row.
+      expect(find.text('Draft'), findsOneWidget);
+
+      // Editing opens the draft, not the ACTIVE values.
+      await tester.tap(find.byKey(const Key('category-edit-cat-9')));
+      await tester.pumpAndSettle();
+      final nameField = find.descendant(
+        of: find.byKey(const Key('category-field-name')),
+        matching: find.byType(TextField),
+      );
+      expect(
+        tester.widget<TextField>(nameField).controller!.text,
+        'Engine Systems (draft)',
+      );
+      await tester.tap(find.byKey(const Key('category-sheet-cancel')));
+      await tester.pumpAndSettle();
+
+      // With a draft pending, the row action activates it (same PUT contract).
+      await tester.tap(find.byKey(const Key('category-retire-cat-9')));
+      await tester.pumpAndSettle();
+      expect(
+        api.updateCategoryCalls.single.body['name'],
+        'Engine Systems (draft)',
+      );
+    },
+  );
   testWidgets('categories list, add, edit, and retire call expected APIs', (
     tester,
   ) async {

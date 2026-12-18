@@ -65,6 +65,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       builder: (_) => _CategoryFormSheet(
         strings: strings,
         category: category,
+        draft: category?.draft,
         onSave: (draft) async {
           await ref
               .read(platformConfigActionsProvider)
@@ -146,8 +147,8 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           .saveCategory(
             id: category.id,
             code: category.code,
-            name: category.nameEn,
-            sortOrder: category.sortOrder,
+            name: category.draft?.name ?? category.nameEn,
+            sortOrder: category.draft?.sortOrder ?? category.sortOrder,
             active: true,
           );
       ref.invalidate(categoriesProvider);
@@ -315,6 +316,7 @@ class _CategoryRow extends ConsumerWidget {
         referenceStatusLabelFrom(strings, statusRecord) ??
         checklistStatusLabel(ref, statusCode);
     final statusTone = ptToneFromString(statusRecord?.tone);
+    final canRetire = category.active && category.draft == null;
     final countLabel = strings(PlatformAdminKeys.checklistCategoriesItemCount, {
       'count': '${category.itemCount}',
     });
@@ -342,6 +344,8 @@ class _CategoryRow extends ConsumerWidget {
           children: [
             PtPill(label: statusLabel, tone: statusTone),
             PtPill(label: countLabel, showDot: false),
+            if (category.draft != null)
+              PtPill(label: checklistStatusLabel(ref, 'DRAFT')),
             TranslationRowBadge(
               strings: strings,
               translations: category.translations,
@@ -373,16 +377,16 @@ class _CategoryRow extends ConsumerWidget {
         ),
         PtIconButton(
           key: Key('category-retire-${category.id}'),
-          icon: category.active
+          icon: canRetire
               ? Icons.block_outlined
               : Icons.check_circle_outline_rounded,
           semanticLabel: strings(
-            category.active
+            canRetire
                 ? PlatformAdminKeys.dialogCategoryRetireTitle
                 : PlatformAdminKeys.buttonContentActivate,
           ),
-          color: category.active ? PtPalette.danger : PtPalette.accent,
-          onPressed: busy ? null : (category.active ? onRetire : onActivate),
+          color: canRetire ? PtPalette.danger : PtPalette.accent,
+          onPressed: busy ? null : (canRetire ? onRetire : onActivate),
         ),
       ],
     );
@@ -443,10 +447,12 @@ class _CategoryFormSheet extends StatefulWidget {
     required this.onSave,
     required this.onError,
     this.category,
+    this.draft,
   });
 
   final UiStrings strings;
   final PlatformCategory? category;
+  final PlatformCategoryDraft? draft;
   final Future<void> Function(_CategoryDraft draft) onSave;
   final Future<void> Function(Object error) onError;
 
@@ -470,8 +476,16 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
   void initState() {
     super.initState();
     _code = TextEditingController(text: widget.category?.code ?? '');
-    _name = TextEditingController(text: widget.category?.nameEn ?? '');
-    _order = TextEditingController(text: '${widget.category?.sortOrder ?? 10}');
+    _name = TextEditingController(
+      text: widget.draft?.name ?? widget.category?.nameEn ?? '',
+    );
+    _order = TextEditingController(
+      text: '${widget.draft?.sortOrder ?? widget.category?.sortOrder ?? 10}',
+    );
+    _translations =
+        widget.draft?.translations ??
+        widget.category?.translations ??
+        const <String, Map<String, String>>{};
   }
 
   @override
@@ -554,10 +568,8 @@ class _CategoryFormSheetState extends State<_CategoryFormSheet> {
               InlineTranslationTabs(
                 key: const Key('category-translation-tabs'),
                 entityType: 'CATEGORY',
-                entityId: widget.category?.id,
-                initialTranslations:
-                    widget.category?.translations ??
-                    const <String, Map<String, String>>{},
+                entityId: widget.draft?.id ?? widget.category?.id,
+                initialTranslations: _translations,
                 fields: [
                   TranslationFieldSpec(
                     field: 'name',

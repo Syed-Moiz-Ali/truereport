@@ -32,6 +32,14 @@ public class ContentSourceCatalog {
             "DOCUMENT_TYPE", "platform_document_types",
             "ISSUE_FIELD", "platform_issue_fields");
 
+    /**
+     * C1-01: category draft revisions keep their source text and overlays under
+     * the revision id, so CATEGORY ids resolve against both tables. Active rows
+     * stay in platform_categories; only the draft revision is listed as a
+     * source (promoted revisions are already copied onto the category id).
+     */
+    private static final String CATEGORY_VERSIONS = "platform_category_versions";
+
     private static final Map<String, Map<String, String>> PLATFORM_COLUMNS = Map.of(
             "CATEGORY", Map.of("name", "name"),
             "ITEM", Map.of("label", "label", "instruction", "instruction",
@@ -73,13 +81,20 @@ public class ContentSourceCatalog {
         }
         String table = PLATFORM_TABLES.get(entityType);
         if (table != null) {
-            Integer count = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM " + table + " WHERE id = ?", Integer.class, entityId);
-            return count != null && count > 0;
+            if (rowExists(table, entityId)) {
+                return true;
+            }
+            return isCategory(entityType) && rowExists(CATEGORY_VERSIONS, entityId);
         }
         return legacy(entityType)
                 .map(source -> source.exists(entityType, entityId))
                 .orElse(false);
+    }
+
+    private boolean rowExists(String table, String entityId) {
+        Integer count = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM " + table + " WHERE id = ?", Integer.class, entityId);
+        return count != null && count > 0;
     }
 
     /** English source text for a field, or {@code null} when the field has no source column. */
@@ -90,17 +105,25 @@ public class ContentSourceCatalog {
             if (column == null) {
                 return null;
             }
-            try {
-                return jdbc.queryForObject(
-                        "SELECT " + column + " FROM " + table + " WHERE id = ?",
-                        String.class, entityId);
-            } catch (EmptyResultDataAccessException exception) {
-                return null;
+            String value = sourceValue(table, column, entityId);
+            if (value == null && isCategory(entityType)) {
+                return sourceValue(CATEGORY_VERSIONS, column, entityId);
             }
+            return value;
         }
         return legacy(entityType)
                 .map(source -> source.source(entityType, entityId, field, sourceLang))
                 .orElse(null);
+    }
+
+    private String sourceValue(String table, String column, String entityId) {
+        try {
+            return jdbc.queryForObject(
+                    "SELECT " + column + " FROM " + table + " WHERE id = ?",
+                    String.class, entityId);
+        } catch (EmptyResultDataAccessException exception) {
+            return null;
+        }
     }
 
     /** Writes the canonical source text (used by TO_CANONICAL jobs). */
@@ -111,13 +134,22 @@ public class ContentSourceCatalog {
             if (column == null) {
                 return false;
             }
-            return jdbc.update("UPDATE " + table + " SET " + column + " = ? WHERE id = ?",
-                    text, entityId) > 0;
+            int updated = jdbc.update("UPDATE " + table + " SET " + column + " = ? WHERE id = ?",
+                    text, entityId);
+            if (updated == 0 && isCategory(entityType)) {
+                updated = jdbc.update("UPDATE " + CATEGORY_VERSIONS + " SET " + column
+                        + " = ? WHERE id = ?", text, entityId);
+            }
+            return updated > 0;
         }
         return legacy(entityType)
                 .map(source -> source.updateSource(entityType, entityId, field, text,
                         languages.defaultLanguage()))
                 .orElse(false);
+    }
+
+    private static boolean isCategory(String entityType) {
+        return "CATEGORY".equals(entityType);
     }
 
     public List<Source> sources(String entityType, String field, String sourceLang) {
@@ -152,6 +184,23 @@ public class ContentSourceCatalog {
                         """.formatted(column, column, column),
                         (rs, i) -> new Source(rs.getString("id"),
                                 rs.getString("source_text")));
+            }
+            if (isCategory(entityType)) {
+                List<Source> sources = new java.util.ArrayList<>(jdbc.query("""
+                        SELECT id, %s AS source_text FROM platform_categories
+                        WHERE %s IS NOT NULL AND %s <> ''
+                        ORDER BY id
+                        """.formatted(column, column, column),
+                        (rs, i) -> new Source(rs.getString("id"),
+                                rs.getString("source_text"))));
+                sources.addAll(jdbc.query("""
+                        SELECT id, %s AS source_text FROM platform_category_versions
+                        WHERE status = 'DRAFT' AND %s IS NOT NULL AND %s <> ''
+                        ORDER BY id
+                        """.formatted(column, column, column),
+                        (rs, i) -> new Source(rs.getString("id"),
+                                rs.getString("source_text"))));
+                return sources;
             }
             return jdbc.query("""
                     SELECT id, %s AS source_text FROM %s
@@ -246,6 +295,16 @@ public class ContentSourceCatalog {
                     JOIN platform_option_sets s ON s.id = v.option_set_id
                     WHERE s.code_locked = FALSE
                       AND v.%s IS NOT NULL AND v.%s <> ''
+                    """.formatted(column, column));
+        }
+        if (isCategory(entityType)) {
+            return count("""
+                    SELECT COUNT(*) FROM platform_categories
+                    WHERE %s IS NOT NULL AND %s <> ''
+                    """.formatted(column, column))
+                    + count("""
+                    SELECT COUNT(*) FROM platform_category_versions
+                    WHERE status = 'DRAFT' AND %s IS NOT NULL AND %s <> ''
                     """.formatted(column, column));
         }
         return count("""

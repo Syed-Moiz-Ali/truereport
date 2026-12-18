@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.masterdata.api.CatalogItemRequest;
 import com.truereport.masterdata.api.CategoryDto;
 import com.truereport.masterdata.api.CategoryRequest;
+import com.truereport.masterdata.api.CategoryVersionDto;
 import com.truereport.masterdata.api.DropdownDto;
 import com.truereport.masterdata.api.DropdownValueDto;
 import com.truereport.masterdata.api.EquipmentDto;
@@ -23,6 +24,7 @@ import com.truereport.masterdata.config.ContentLocalizer;
 import com.truereport.masterdata.config.ItemConfigRepository;
 import com.truereport.masterdata.config.PlatformContentStore;
 import com.truereport.masterdata.config.PlatformContentStore.CategoryRow;
+import com.truereport.masterdata.config.PlatformContentStore.CategoryVersionRow;
 import com.truereport.masterdata.config.PlatformContentStore.GuideImageRow;
 import com.truereport.masterdata.config.PlatformContentStore.ItemRow;
 import com.truereport.masterdata.config.PlatformContentStore.VersionRow;
@@ -163,29 +165,134 @@ public class MasterContentService {
     public CategoryDto updateCategory(CurrentUser actor, UUID id, CategoryRequest request) {
         actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
         CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
-        String status = request.status();
-        if (request.active() != null) {
-            status = request.active() ? "ACTIVE" : "RETIRED";
-        }
+        String status = requestedStatus(request);
         if (status != null && !Set.of("ACTIVE", "DRAFT", "RETIRED").contains(status)) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_STATUS",
                     "error.status.invalid", "Invalid category status");
         }
-        if ("ACTIVE".equals(status) && !"ACTIVE".equals(current.status())) {
-            translationGate.requireOverlaysApproved("CATEGORY", id.toString(),
-                    TranslationFieldRegistry.fieldsFor("CATEGORY"));
+        if ("RETIRED".equals(status)) {
+            return retireCategory(actor, id);
         }
+        boolean wantsActive = "ACTIVE".equals(status);
+        // C1-01: edits never mutate the ACTIVE row. They land on the single draft
+        // revision; activation is what promotes it after the overlay gate passes.
+        CategoryVersionRow draft = content.draftCategoryVersion(id.toString())
+                .orElseGet(() -> content.createCategoryDraft(id.toString()));
         String name = request.translations() == null || request.translations().get("name") == null
                 ? firstNonBlank(request.name(), resolveLabelEn(request))
                 : source(request.translations(), "name", firstNonBlank(request.name(), resolveLabelEn(request)));
-        CategoryDto updated = content.updateCategory(id.toString(), name,
+        if (name.isBlank()) {
+            name = draft.name();
+        }
+        content.updateCategoryDraft(draft.id(), name, request.sortOrder(),
                 translations.mergeLegacy(providedTranslations(request.translations()),
-                        Map.of("name", firstNonBlank(request.nameAr(), request.labelAr()))),
-                request.sortOrder(), status);
-        authoring.publish("CATEGORY", id.toString(), Map.of("name", name));
-        audit(actor, "MASTER_CATEGORY_UPDATED", "CATEGORY", id,
-                Map.of("code", updated.code(), "status", updated.status()));
-        return updated;
+                        Map.of("name", firstNonBlank(request.nameAr(), request.labelAr()))));
+        authoring.publish("CATEGORY", draft.id(), Map.of("name", name));
+        audit(actor, "MASTER_CATEGORY_DRAFT_UPDATED", "CATEGORY", id,
+                Map.of("code", current.code(), "version", String.valueOf(draft.versionNo())));
+        if (wantsActive) {
+            return activateCategoryDraft(actor, id, UUID.fromString(draft.id()));
+        }
+        return content.categoryDto(id.toString());
+    }
+
+    /** C1-01: admin edit context - active row plus its pending draft revision. */
+    @Transactional(readOnly = true)
+    public CategoryDto category(UUID id) {
+        return content.categoryDto(id.toString());
+    }
+
+    @Transactional(readOnly = true)
+    public List<CategoryVersionDto> categoryVersions(UUID id) {
+        content.category(id.toString()).orElseThrow(ApiException::notFound);
+        return content.categoryVersions(id.toString()).stream()
+                .map(version -> content.categoryVersionDto(version.id())).toList();
+    }
+
+    @Transactional
+    public CategoryVersionDto createCategoryDraft(CurrentUser actor, UUID id) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        CategoryRow current = content.category(id.toString()).orElseThrow(ApiException::notFound);
+        if ("RETIRED".equals(current.status())) {
+            throw ApiException.conflict("CATEGORY_RETIRED", "Retired categories cannot be edited");
+        }
+        CategoryVersionRow draft = content.createCategoryDraft(id.toString());
+        audit(actor, "MASTER_CATEGORY_DRAFT_CREATED", "CATEGORY", id,
+                Map.of("code", current.code(), "version", String.valueOf(draft.versionNo())));
+        return content.categoryVersionDto(draft.id());
+    }
+
+    @Transactional
+    public CategoryVersionDto updateCategoryDraft(CurrentUser actor, UUID id, UUID versionId,
+                                                  CategoryRequest request) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        content.requireCategoryDraft(id.toString(), versionId.toString());
+        String name = request.translations() == null || request.translations().get("name") == null
+                ? firstNonBlank(request.name(), resolveLabelEn(request))
+                : source(request.translations(), "name",
+                        firstNonBlank(request.name(), resolveLabelEn(request)));
+        if (name.isBlank()) {
+            name = content.categoryVersion(versionId.toString()).orElseThrow().name();
+        }
+        CategoryVersionRow updated = content.updateCategoryDraft(versionId.toString(), name,
+                request.sortOrder(),
+                translations.mergeLegacy(providedTranslations(request.translations()),
+                        Map.of("name", firstNonBlank(request.nameAr(), request.labelAr()))));
+        authoring.publish("CATEGORY", updated.id(), Map.of("name", name));
+        audit(actor, "MASTER_CATEGORY_DRAFT_UPDATED", "CATEGORY", id,
+                Map.of("version", String.valueOf(updated.versionNo())));
+        return content.categoryVersionDto(updated.id());
+    }
+
+    /**
+     * C1-01 activation gate. Keeps the L3-02 overlay requirement but returns a
+     * structured 409 whose rows name the exact locale/state and the next action
+     * instead of the old dead end (edit applied, activation impossible).
+     */
+    @Transactional
+    public CategoryDto activateCategoryDraft(CurrentUser actor, UUID id, UUID versionId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        CategoryVersionRow draft = content.requireCategoryDraft(id.toString(), versionId.toString());
+        List<com.truereport.shared.i18n.TranslationReviewRequiredException.Issue> blockers =
+                translationGate.overlayIssues("CATEGORY", draft.id(),
+                                TranslationFieldRegistry.fieldsFor("CATEGORY")).stream()
+                        .map(issue -> new com.truereport.shared.i18n.TranslationReviewRequiredException.Issue(
+                                issue.entityType(), issue.entityId(), issue.field(), issue.lang(),
+                                issue.reason(), issue.covered(), issue.required(),
+                                nextAction(issue.field(), issue.lang(), issue.reason())))
+                        .toList();
+        if (!blockers.isEmpty()) {
+            throw new com.truereport.shared.i18n.TranslationReviewRequiredException(blockers);
+        }
+        content.promoteCategoryDraft(id.toString(), versionId.toString(), actor.userId());
+        audit(actor, "MASTER_CATEGORY_ACTIVATED", "CATEGORY", id,
+                Map.of("version", String.valueOf(draft.versionNo())));
+        return content.categoryDto(id.toString());
+    }
+
+    @Transactional
+    public void discardCategoryDraft(CurrentUser actor, UUID id, UUID versionId) {
+        actor.requirePlatformPermission(PlatformPermission.MASTER_WRITE);
+        content.discardCategoryDraft(id.toString(), versionId.toString());
+        audit(actor, "MASTER_CATEGORY_DRAFT_DISCARDED", "CATEGORY", id,
+                Map.of("version", versionId.toString()));
+    }
+
+    private static String requestedStatus(CategoryRequest request) {
+        if (request.active() != null) {
+            return request.active() ? "ACTIVE" : "RETIRED";
+        }
+        return request.status();
+    }
+
+    private static String nextAction(String field, String lang, String reason) {
+        String target = (lang == null || lang.isBlank() ? "the live" : lang) + " translation of " + field;
+        return switch (reason == null ? "" : reason) {
+            case "MISSING" -> "Add the " + target + ", get it reviewed, then activate again";
+            case "STALE" -> "Re-author the " + target + " against the new source text, "
+                    + "get it reviewed, then activate again";
+            default -> "Review and approve the " + target + ", then activate again";
+        };
     }
 
     @Transactional

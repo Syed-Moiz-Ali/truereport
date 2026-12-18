@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -52,6 +53,48 @@ public class MasterContentController {
                                       @PathVariable UUID id,
                                       @Valid @RequestBody CategoryRequest request) {
         return service.updateCategory(currentUserService.require(authentication), id, request);
+    }
+
+    @GetMapping("/categories/{id}")
+    public CategoryDto category(@PathVariable UUID id) {
+        return service.category(id);
+    }
+
+    @GetMapping("/categories/{id}/versions")
+    public List<CategoryVersionDto> categoryVersions(@PathVariable UUID id) {
+        return service.categoryVersions(id);
+    }
+
+    @PostMapping("/categories/{id}/versions")
+    public ResponseEntity<CategoryVersionDto> createCategoryDraft(
+            JwtAuthenticationToken authentication, @PathVariable UUID id) {
+        return ResponseEntity.status(201).body(
+                service.createCategoryDraft(currentUserService.require(authentication), id));
+    }
+
+    @PutMapping("/categories/{id}/versions/{versionId}")
+    public CategoryVersionDto updateCategoryDraft(JwtAuthenticationToken authentication,
+                                                  @PathVariable UUID id,
+                                                  @PathVariable UUID versionId,
+                                                  @Valid @RequestBody CategoryRequest request) {
+        return service.updateCategoryDraft(currentUserService.require(authentication), id,
+                versionId, request);
+    }
+
+    @PostMapping("/categories/{id}/versions/{versionId}/activate")
+    public CategoryDto activateCategoryDraft(JwtAuthenticationToken authentication,
+                                             @PathVariable UUID id,
+                                             @PathVariable UUID versionId) {
+        return service.activateCategoryDraft(currentUserService.require(authentication), id,
+                versionId);
+    }
+
+    @DeleteMapping("/categories/{id}/versions/{versionId}")
+    public ResponseEntity<Void> discardCategoryDraft(JwtAuthenticationToken authentication,
+                                                     @PathVariable UUID id,
+                                                     @PathVariable UUID versionId) {
+        service.discardCategoryDraft(currentUserService.require(authentication), id, versionId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/categories/{id}/retire")

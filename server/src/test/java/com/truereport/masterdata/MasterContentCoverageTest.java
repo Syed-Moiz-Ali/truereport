@@ -191,8 +191,11 @@ class MasterContentCoverageTest {
 
         JsonNode renamed = json("PUT", "/api/v1/platform/master/categories/" + draftCat, plat,
                 Map.of("name", "Renamed fixture D1", "sortOrder", 7, "status", "DRAFT"));
-        assertEquals("Renamed fixture D1", renamed.path("name").asText());
-        assertEquals(7, renamed.path("sortOrder").asInt());
+        // C1-01: the edit lands on the draft revision; the ACTIVE row is untouched.
+        assertEquals("Master fixture D1", renamed.path("name").asText());
+        assertEquals("Renamed fixture D1", renamed.path("draft").path("name").asText());
+        assertEquals(7, renamed.path("draft").path("sortOrder").asInt());
+        assertEquals("DRAFT", renamed.path("draft").path("status").asText());
 
         // Retire is blocked while the category still holds items.
         String inUseCat = createCategory(plat, "U1", true);

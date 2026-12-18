@@ -85,6 +85,9 @@ public class ApiExceptionHandler {
                 mapped.put("covered", issue.covered());
                 mapped.put("required", issue.required());
             }
+            if (issue.nextAction() != null) {
+                mapped.put("nextAction", issue.nextAction());
+            }
             issues.add(mapped);
         }
         detail.setProperty("translationIssues", issues);
