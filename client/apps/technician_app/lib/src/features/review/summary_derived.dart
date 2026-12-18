@@ -1,5 +1,6 @@
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/option_labels.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 
@@ -151,7 +152,7 @@ String severityLabelOf(
 ) {
   final code = (assessment.severityCode ?? '').trim();
   final upper = code.toUpperCase();
-  final field = item.field('SEVERITY');
+  final field = item.fieldByRole(FieldRole.severity);
   if (field != null && upper.isNotEmpty) {
     for (final option in field.options) {
       if (option.code.toUpperCase() == upper) {

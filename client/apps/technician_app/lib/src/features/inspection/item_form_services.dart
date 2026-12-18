@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 
@@ -178,7 +179,7 @@ void focusFirstInvalidItemField(
     return;
   }
   for (final field in controller.item.issueFields) {
-    if (field.fieldCode == 'MEASUREMENT' ||
+    if (field.role == FieldRole.measurement ||
         (field.inputType == 'TEXT' && !field.allowFreeText)) {
       continue;
     }

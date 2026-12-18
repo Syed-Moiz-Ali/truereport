@@ -1,3 +1,4 @@
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:uuid/uuid.dart';
 
@@ -148,11 +149,14 @@ class ItemAssessmentController {
       autoSaveArmed = true;
       pruneStaleSelections();
     }
-    final severityField = item.field('SEVERITY');
+    final severityField = item.fieldByRole(FieldRole.severity);
     if (severityField != null && severityCode == null) {
       final offered = optionsFor(severityField);
       if (offered.length == 1) {
-        final slot = optionValues.putIfAbsent('SEVERITY', () => {});
+        final slot = optionValues.putIfAbsent(
+          severityField.fieldCode,
+          () => {},
+        );
         for (final index in indexesFor(severityField)) {
           slot[index] = offered.first.code;
         }

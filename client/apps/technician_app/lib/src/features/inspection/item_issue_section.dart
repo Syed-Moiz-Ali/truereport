@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/option_labels.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -41,7 +42,7 @@ class ItemIssueSection extends StatelessWidget {
     final widgets = <Widget>[];
 
     for (final field in c.item.issueFields) {
-      if (field.fieldCode == 'MEASUREMENT' ||
+      if (field.role == FieldRole.measurement ||
           (field.inputType == 'TEXT' && !field.allowFreeText)) {
         continue;
       }

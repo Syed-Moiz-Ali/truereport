@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/inspection/finding_note.dart';
 import 'package:technician_app/src/features/inspection/option_labels.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'item_assessment_controller.dart';
 import 'item_assessment_logic.dart';
 
-Map<String, String> _segmentLabels(UiStrings t) => {
-  'ISSUE_TYPE': t(TechnicianKeys.technicianSegmentIssueType),
-  'LOCATION': t(TechnicianKeys.technicianSegmentLocation),
-  'COMPONENT': t(TechnicianKeys.technicianSegmentComponent),
-  'CONDITION': t(TechnicianKeys.technicianSegmentCondition),
-  'CAUSE': t(TechnicianKeys.technicianSegmentCause),
-  'ACTION': t(TechnicianKeys.technicianSegmentAction),
-  'URGENCY': t(TechnicianKeys.technicianSegmentUrgency),
-  'DTC_COUNT': t(TechnicianKeys.technicianSegmentDtcCount),
-  'DTC_CODE': t(TechnicianKeys.technicianSegmentDtcCode),
+Map<FieldRole, String> _segmentLabels(UiStrings t) => {
+  FieldRole.issueType: t(TechnicianKeys.technicianSegmentIssueType),
+  FieldRole.location: t(TechnicianKeys.technicianSegmentLocation),
+  FieldRole.component: t(TechnicianKeys.technicianSegmentComponent),
+  FieldRole.condition: t(TechnicianKeys.technicianSegmentCondition),
+  FieldRole.cause: t(TechnicianKeys.technicianSegmentCause),
+  FieldRole.corrective: t(TechnicianKeys.technicianSegmentAction),
+  FieldRole.urgency: t(TechnicianKeys.technicianSegmentUrgency),
+  FieldRole.dtcCount: t(TechnicianKeys.technicianSegmentDtcCount),
+  FieldRole.dtcCode: t(TechnicianKeys.technicianSegmentDtcCode),
 };
 
 String composeItemReportLine({
@@ -29,7 +30,8 @@ String composeItemReportLine({
   final c = controller;
   final values = <FindingNoteValue>[];
   for (final field in item.issueFields) {
-    if (field.fieldCode == 'MEASUREMENT' || field.fieldCode == 'SEVERITY') {
+    if (field.role == FieldRole.measurement ||
+        field.role == FieldRole.severity) {
       continue;
     }
     final options = c.optionsFor(field);
@@ -50,6 +52,7 @@ String composeItemReportLine({
           values.add(
             FindingNoteValue(
               fieldCode: field.fieldCode,
+              fieldRole: field.fieldRole,
               label: field.labelFor(language),
               valueIndex: index,
               optionCode: code,
@@ -75,6 +78,7 @@ String composeItemReportLine({
             values.add(
               FindingNoteValue(
                 fieldCode: field.fieldCode,
+                fieldRole: field.fieldRole,
                 label: field.labelFor(language),
                 valueIndex: index,
                 optionCode: code,
@@ -92,6 +96,7 @@ String composeItemReportLine({
           values.add(
             FindingNoteValue(
               fieldCode: field.fieldCode,
+              fieldRole: field.fieldRole,
               label: field.labelFor(language),
               valueIndex: index,
               numericValue: field.inputType == 'NUMBER'

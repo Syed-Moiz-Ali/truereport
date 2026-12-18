@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/option_labels.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 import 'package:technician_app/src/ui_helpers.dart';
@@ -19,7 +20,7 @@ String? severityLabelFor(
   ItemAssessmentController controller,
 ) {
   final code = controller.severityCode;
-  final field = controller.item.field('SEVERITY');
+  final field = controller.item.fieldByRole(FieldRole.severity);
   if (code == null || field == null) {
     return null;
   }
@@ -96,7 +97,7 @@ class ItemReadOnlySection extends StatelessWidget {
       ));
     }
     for (final field in item.issueFields) {
-      if (field.fieldCode == 'MEASUREMENT' ||
+      if (field.role == FieldRole.measurement ||
           (field.inputType == 'TEXT' && !field.allowFreeText)) {
         continue;
       }

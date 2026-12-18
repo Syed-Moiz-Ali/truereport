@@ -1,10 +1,17 @@
 /// Pure composer for the customer-facing finding report line built from
 /// structured technician selections. Mirrors `FindingNoteComposer.java`.
+///
+/// C4-01: fields are ordered and labelled by their [FieldRole] metadata; a
+/// field without one falls back to the legacy code mapping, so existing
+/// snapshots compose exactly as before.
 library;
+
+import 'package:technician_app/src/field_role.dart';
 
 class FindingNoteValue {
   const FindingNoteValue({
     required this.fieldCode,
+    this.fieldRole,
     this.label,
     this.valueIndex,
     this.optionCode,
@@ -16,6 +23,9 @@ class FindingNoteValue {
   });
 
   final String fieldCode;
+
+  /// C4-01 served role metadata (null on old cached snapshots).
+  final String? fieldRole;
   final String? label;
   final String? valueIndex;
   final String? optionCode;
@@ -24,6 +34,9 @@ class FindingNoteValue {
   final String? unitCode;
   final String? textValue;
   final int sortOrder;
+
+  /// C4-01 dual-read role: metadata first, legacy code mapping second.
+  FieldRole? get role => FieldRole.resolve(fieldRole, fieldCode);
 }
 
 const Set<String> _reportableResults = {
@@ -31,46 +44,34 @@ const Set<String> _reportableResults = {
   'DEFECT_FOUND',
 };
 
-// gate-allow: codes - report-line field order, not taxonomy (mirrors server FindingNoteComposer).
-const List<String> _headOrder = ['LOCATION', 'COMPONENT', 'ISSUE_TYPE'];
-
-// gate-allow: codes - report-line field order, not taxonomy (mirrors server FindingNoteComposer).
-const List<String> _tailFixedOrder = [
-  'CONDITION',
-  'CAUSE',
-  'ACTION',
-  'URGENCY',
+const List<FieldRole> _headOrder = [
+  FieldRole.location,
+  FieldRole.component,
+  FieldRole.issueType,
 ];
 
-// gate-allow: codes - report-line field order, not taxonomy (mirrors server FindingNoteComposer).
-const List<String> _dtcOrder = ['DTC_COUNT', 'DTC_CODE'];
+const List<FieldRole> _tailFixedOrder = [
+  FieldRole.condition,
+  FieldRole.cause,
+  FieldRole.corrective,
+  FieldRole.urgency,
+];
 
-const Set<String> _excludedFields = {'SEVERITY', 'MEASUREMENT'};
+const List<FieldRole> _dtcOrder = [FieldRole.dtcCount, FieldRole.dtcCode];
 
-// Standard segment codes whose labels come from the caller via
-// standardLabels (resolved through TechnicianKeys — see
-// _segmentLabels in item_report_line.dart). Multiword labels
-// (ISSUE_TYPE, DTC_COUNT, DTC_CODE) have no English defaults here.
-const Set<String> _standardSegmentCodes = {
-  'ISSUE_TYPE',
-  'LOCATION',
-  'COMPONENT',
-  'CONDITION',
-  'CAUSE',
-  'ACTION',
-  'URGENCY',
-  'DTC_COUNT',
-  'DTC_CODE',
+const Set<FieldRole> _excludedRoles = {
+  FieldRole.severity,
+  FieldRole.measurement,
 };
 
 // Last-resort English fallbacks for the single-word standard labels.
-const Map<String, String> _defaultEnglishLabels = {
-  'LOCATION': 'Location',
-  'COMPONENT': 'Component',
-  'CONDITION': 'Condition',
-  'CAUSE': 'Cause',
-  'ACTION': 'Action',
-  'URGENCY': 'Urgency',
+const Map<FieldRole, String> _defaultEnglishLabels = {
+  FieldRole.location: 'Location',
+  FieldRole.component: 'Component',
+  FieldRole.condition: 'Condition',
+  FieldRole.cause: 'Cause',
+  FieldRole.corrective: 'Action',
+  FieldRole.urgency: 'Urgency',
 };
 
 const int _maxLength = 400;
@@ -81,7 +82,7 @@ String composeFindingNote({
   required String language,
   required String? resultCode,
   required List<FindingNoteValue> values,
-  Map<String, String> standardLabels = const <String, String>{},
+  Map<FieldRole, String> standardLabels = const <FieldRole, String>{},
 }) {
   if (resultCode == null ||
       !_reportableResults.contains(resultCode) ||
@@ -109,10 +110,10 @@ List<String> _buildHead(List<FindingNoteValue> values) {
   final headParts = <String>[];
   final seenParts = <String>{};
 
-  for (final code in _headOrder) {
+  for (final role in _headOrder) {
     final fieldTexts = <String>{};
     for (final v in values) {
-      if (v.fieldCode != code) {
+      if (v.role != role) {
         continue;
       }
       final text = _nonBlank(v.optionLabel) ?? _nonBlank(v.textValue);
@@ -133,19 +134,19 @@ List<String> _buildHead(List<FindingNoteValue> values) {
 
 List<String> _buildTail(
   List<FindingNoteValue> values,
-  Map<String, String> standardLabels,
+  Map<FieldRole, String> standardLabels,
 ) {
   final segments = <String>[];
   final seenSegments = <String>{};
 
-  for (final code in _tailFixedOrder) {
-    _addTailField(values, code, standardLabels, segments, seenSegments);
+  for (final role in _tailFixedOrder) {
+    _addTailRole(values, role, standardLabels, segments, seenSegments);
   }
 
+  // Custom SELECT / TEXT fields (no role, or a role the note does not
+  // render) ordered by sortOrder, then field code.
   final custom =
-      values
-          .where((v) => !_isKnownNonCustom(v.fieldCode))
-          .toList(growable: false)
+      values.where((v) => !_isRenderedByRole(v.role)).toList(growable: false)
         ..sort((a, b) {
           final cmp = a.sortOrder.compareTo(b.sortOrder);
           return cmp != 0 ? cmp : a.fieldCode.compareTo(b.fieldCode);
@@ -156,50 +157,44 @@ List<String> _buildTail(
     customGroups.putIfAbsent(v.fieldCode, () => <FindingNoteValue>[]).add(v);
   }
   for (final group in customGroups.values) {
-    _addTailGroup(
-      group.first.fieldCode,
-      group,
-      standardLabels,
-      segments,
-      seenSegments,
-    );
+    _addTailGroup(null, group, standardLabels, segments, seenSegments);
   }
 
-  for (final code in _dtcOrder) {
-    _addTailField(values, code, standardLabels, segments, seenSegments);
+  for (final role in _dtcOrder) {
+    _addTailRole(values, role, standardLabels, segments, seenSegments);
   }
   return segments;
 }
 
-bool _isKnownNonCustom(String code) =>
-    _headOrder.contains(code) ||
-    _tailFixedOrder.contains(code) ||
-    _dtcOrder.contains(code) ||
-    _excludedFields.contains(code);
+/// Roles the note renders in a fixed position (or deliberately excludes).
+bool _isRenderedByRole(FieldRole? role) =>
+    role != null &&
+    (_headOrder.contains(role) ||
+        _tailFixedOrder.contains(role) ||
+        _dtcOrder.contains(role) ||
+        _excludedRoles.contains(role));
 
-void _addTailField(
+void _addTailRole(
   List<FindingNoteValue> values,
-  String fieldCode,
-  Map<String, String> standardLabels,
+  FieldRole role,
+  Map<FieldRole, String> standardLabels,
   List<String> segments,
   Set<String> seenSegments,
 ) {
-  final matching = values
-      .where((v) => v.fieldCode == fieldCode)
-      .toList(growable: false);
+  final matching = values.where((v) => v.role == role).toList(growable: false);
   if (matching.isNotEmpty) {
-    _addTailGroup(fieldCode, matching, standardLabels, segments, seenSegments);
+    _addTailGroup(role, matching, standardLabels, segments, seenSegments);
   }
 }
 
 void _addTailGroup(
-  String fieldCode,
+  FieldRole? role,
   List<FindingNoteValue> group,
-  Map<String, String> standardLabels,
+  Map<FieldRole, String> standardLabels,
   List<String> segments,
   Set<String> seenSegments,
 ) {
-  final label = _resolveLabel(fieldCode, group.first.label, standardLabels);
+  final label = _resolveLabel(role, group.first.label, standardLabels);
   if (label == null) {
     return;
   }
@@ -220,16 +215,19 @@ void _addTailGroup(
 }
 
 String? _resolveLabel(
-  String fieldCode,
+  FieldRole? role,
   String? customLabel,
-  Map<String, String> standardLabels,
+  Map<FieldRole, String> standardLabels,
 ) {
-  if (_standardSegmentCodes.contains(fieldCode)) {
-    final provided = _nonBlank(standardLabels[fieldCode]);
+  if (role != null) {
+    final provided = _nonBlank(standardLabels[role]);
     if (provided != null) {
       return provided;
     }
-    return _defaultEnglishLabels[fieldCode];
+    final fallback = _defaultEnglishLabels[role];
+    if (fallback != null) {
+      return fallback;
+    }
   }
   return _nonBlank(customLabel);
 }

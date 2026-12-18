@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:technician_app/src/features/inspection/finding_note.dart';
+import 'package:technician_app/src/field_role.dart';
 
 const Map<String, Map<String, String>> _bundleByLang = {
   'en': {
@@ -51,6 +52,20 @@ const Map<String, Map<String, String>> _bundleByLang = {
   },
 };
 
+/// The contract bundle is keyed by legacy field code; the composer keys labels
+/// by role (C4-01), so map each code through the same legacy mapping.
+Map<FieldRole, String> _labelsFor(String language) {
+  final bundle = _bundleByLang[language] ?? const <String, String>{};
+  final labels = <FieldRole, String>{};
+  for (final entry in bundle.entries) {
+    final role = FieldRole.legacyFromCode(entry.key);
+    if (role != null) {
+      labels[role] = entry.value;
+    }
+  }
+  return labels;
+}
+
 File _contractFile() {
   for (final candidate in const [
     'docs/contracts/finding-note-cases.json',
@@ -94,7 +109,7 @@ void main() {
         language: language,
         resultCode: resultCode,
         values: values,
-        standardLabels: _bundleByLang[language] ?? const <String, String>{},
+        standardLabels: _labelsFor(language),
       );
       expect(actual, c['expected'] as String, reason: 'Case $name');
     }

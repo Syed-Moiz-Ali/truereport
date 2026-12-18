@@ -1,4 +1,5 @@
 import 'package:technician_app/src/features/inspection/item_assessment_controller.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
 import 'item_skip_actions.dart';
@@ -57,7 +58,7 @@ String? severityCodeOf({
   required Map<String, Map<String?, String>> optionValues,
   required Map<String, Map<String?, Set<String>>> multiValues,
 }) {
-  final field = item.field('SEVERITY');
+  final field = item.fieldByRole(FieldRole.severity);
   if (field == null) {
     return null;
   }
@@ -98,7 +99,7 @@ List<IssueValue> buildIssueValues({
 }) {
   final values = <IssueValue>[];
   for (final field in item.issueFields) {
-    if (field.fieldCode == 'MEASUREMENT') {
+    if (field.role == FieldRole.measurement) {
       continue;
     }
     if (field.inputType == 'TEXT' && !field.allowFreeText) {
@@ -257,6 +258,8 @@ ItemAssessmentController seedItemAssessmentController({
   c.notesEn = saved?.notesEn;
   c.notesAr = saved?.notesAr;
   for (final measurement in saved?.measurements ?? const <Measurement>[]) {
+    // Wire identity, not taxonomy: the measurement payload is always keyed
+    // 'MEASUREMENT' (the server contract; T-07 revisits dynamic fields).
     if (measurement.fieldCode == 'MEASUREMENT' &&
         measurement.numericValue != null) {
       c.measurements[measurement.valueIndex] = measurement.numericValue!;
@@ -264,7 +267,7 @@ ItemAssessmentController seedItemAssessmentController({
   }
   for (final value in saved?.issueValues ?? const <IssueValue>[]) {
     final field = item.field(value.fieldCode);
-    if (field == null || value.fieldCode == 'MEASUREMENT') {
+    if (field == null || field.role == FieldRole.measurement) {
       continue;
     }
     if (value.optionValueCode != null) {
@@ -274,7 +277,7 @@ ItemAssessmentController seedItemAssessmentController({
             .putIfAbsent(value.valueIndex, () => <String>{})
             .add(value.optionValueCode!);
       } else {
-        final resolved = field.fieldCode == 'SEVERITY'
+        final resolved = field.role == FieldRole.severity
             ? resolveSeverityOptionCode(field, value.optionValueCode!)
             : value.optionValueCode;
         if (resolved != null) {
@@ -295,14 +298,15 @@ ItemAssessmentController seedItemAssessmentController({
     }
   }
   final savedSeverity = saved?.severityCode;
-  final severityField = item.field('SEVERITY');
+  final severityField = item.fieldByRole(FieldRole.severity);
   if (savedSeverity != null &&
       savedSeverity.isNotEmpty &&
       c.severityCode == null &&
       severityField != null) {
     final resolved = resolveSeverityOptionCode(severityField, savedSeverity);
     if (resolved != null) {
-      c.optionValues.putIfAbsent('SEVERITY', () => {})[null] = resolved;
+      c.optionValues.putIfAbsent(severityField.fieldCode, () => {})[null] =
+          resolved;
     }
   }
   c.recomputeSuggestion();

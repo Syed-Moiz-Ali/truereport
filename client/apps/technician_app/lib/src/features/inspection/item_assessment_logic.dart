@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:technician_app/src/field_role.dart';
 import 'package:technician_app/src/inspection_models.dart';
 
 import 'item_assessment_controller.dart';
@@ -146,7 +147,7 @@ extension ItemAssessmentDerived on ItemAssessmentController {
       (isMulti(field) ||
           field.inputType == 'NUMBER' ||
           field.inputType == 'MULTI_SELECT' ||
-          field.fieldCode == 'LOCATION');
+          field.role == FieldRole.location);
 
   List<String?> indexesFor(IssueField field) =>
       isIndexed(field) ? item.multiPointIndexes.cast<String?>() : [null];
@@ -155,7 +156,7 @@ extension ItemAssessmentDerived on ItemAssessmentController {
     final options = field.options
         .where((option) => field.isAllowed(option.code))
         .toList(growable: false);
-    if (field.fieldCode == 'SEVERITY') {
+    if (field.role == FieldRole.severity) {
       const minor = {'MINOR', 'MODERATE'};
       const major = {'MAJOR', 'SAFETY_CRITICAL'};
       final Set<String>? wanted = selectedResultCode == 'ATTENTION_RECOMMENDED'
@@ -355,7 +356,7 @@ extension ItemAssessmentDerived on ItemAssessmentController {
       );
     }
     for (final field in item.issueFields) {
-      if (field.fieldCode == 'MEASUREMENT' ||
+      if (field.role == FieldRole.measurement ||
           (field.inputType == 'TEXT' && !field.allowFreeText)) {
         continue;
       }

@@ -6,6 +6,8 @@
 
 import 'package:api_client/api_client.dart';
 
+import 'field_role.dart';
+
 String _string(dynamic value, [String fallback = '']) {
   if (value == null) {
     return fallback;
@@ -479,6 +481,7 @@ class IssueOption {
 class IssueField {
   const IssueField({
     required this.fieldCode,
+    this.fieldRole,
     required this.labelEn,
     required this.labelAr,
     required this.inputType,
@@ -499,6 +502,10 @@ class IssueField {
   });
 
   final String fieldCode;
+
+  /// C4-01 semantic role metadata (null = no stored role; the legacy code
+  /// mapping still resolves a role for old snapshots).
+  final String? fieldRole;
   final String labelEn;
   final String labelAr;
   final String inputType;
@@ -517,8 +524,12 @@ class IssueField {
   final bool allowFreeText;
   final int sortOrder;
 
+  /// C4-01 dual-read role: served metadata first, legacy code second.
+  FieldRole? get role => FieldRole.resolve(fieldRole, fieldCode);
+
   factory IssueField.fromJson(Map<String, dynamic> json) => IssueField(
     fieldCode: _string(json['fieldCode']),
+    fieldRole: _stringOrNull(json['fieldRole']),
     labelEn: _string(json['labelEn']),
     labelAr: _string(json['labelAr']),
     inputType: _string(json['inputType']),
@@ -540,6 +551,7 @@ class IssueField {
 
   Map<String, dynamic> toJson() => {
     'fieldCode': fieldCode,
+    'fieldRole': fieldRole,
     'labelEn': labelEn,
     'labelAr': labelAr,
     'inputType': inputType,
@@ -982,6 +994,17 @@ class ChecklistItem {
   IssueField? field(String fieldCode) {
     for (final field in issueFields) {
       if (field.fieldCode == fieldCode) {
+        return field;
+      }
+    }
+    return null;
+  }
+
+  /// C4-01: the field serving a semantic role (metadata first, legacy code
+  /// fallback via [IssueField.role]); null when the item has no such field.
+  IssueField? fieldByRole(FieldRole role) {
+    for (final field in issueFields) {
+      if (field.role == role) {
         return field;
       }
     }
