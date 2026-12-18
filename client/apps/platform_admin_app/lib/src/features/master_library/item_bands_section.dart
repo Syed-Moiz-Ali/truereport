@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
@@ -9,20 +11,9 @@ import '../../reference_status_lookup.dart';
 import '../../ui/pt_palette.dart';
 import '../../ui/pt_primitives.dart';
 import '../../ui/pt_tokens.dart';
+import 'item_band_diagnostics.dart';
 import 'item_parameter_pickers.dart';
-
-/// Formats a numeric bound without unnecessary trailing decimals.
-String formatBandNumber(double value) {
-  if (value.isNaN || value.isInfinite) return '0';
-  if (value == value.roundToDouble()) {
-    return value.round().toString();
-  }
-  var text = value.toStringAsFixed(4);
-  while (text.contains('.') && (text.endsWith('0') || text.endsWith('.'))) {
-    text = text.substring(0, text.length - 1);
-  }
-  return text;
-}
+import 'measurement_band_rules.dart';
 
 /// Derives a read-only measurement band label from its bounds, direction, and unit.
 String deriveBandLabel({
@@ -164,6 +155,29 @@ class MeasurementBandsSectionState
       .where((f) => f.inputType == 'NUMBER' && f.unitSetCode.isNotEmpty)
       .toList(growable: false);
 
+  /// Same rules the UI shows and the save enforces, from current providers.
+  MeasurementBandReport _currentReport() {
+    final unitsAsync = ref.read(measurementUnitsProvider);
+    final units = unitsAsync.asData?.value ?? const <OptionValue>[];
+    return analyzeMeasurementBands(
+      bands: _bands,
+      issueFields: widget.issueFields,
+      servedUnits: {for (final unit in units) storedMeasurementUnitValue(unit)},
+      unitsLoaded: unitsAsync.hasValue,
+    );
+  }
+
+  String _fieldLabelFor(UiStrings strings, String fieldCode, String lang) {
+    final field = widget.issueFields
+        .where((f) => f.fieldCode == fieldCode)
+        .firstOrNull;
+    final localized = field?.labelFor(lang).trim() ?? '';
+    if (localized.isNotEmpty) return localized;
+    return fieldCode == 'MEASUREMENT'
+        ? strings(PlatformAdminKeys.stepItemMeasurements)
+        : fieldCode;
+  }
+
   /// Opens the sheet to add a new measurement band.
   Future<void> addBand() async {
     if (!widget.editable) return;
@@ -177,10 +191,7 @@ class MeasurementBandsSectionState
 
   Future<void> _editBand(int index) async {
     if (!widget.editable) return;
-    final updated = await _openEditor(
-      initial: _bands[index],
-      editIndex: index,
-    );
+    final updated = await _openEditor(initial: _bands[index], editIndex: index);
     if (updated == null || !mounted) return;
     setState(() {
       final next = [..._bands];
@@ -245,30 +256,20 @@ class MeasurementBandsSectionState
   }
 
   /// Validates and saves the current list of measurement bands.
+  ///
+  /// Errors block the write (the server rejects the same list); warnings
+  /// (gaps, legacy units, fields without a band) do not.
   Future<void> save() async {
     if (_saving || !widget.editable) return;
     final strings = ref.read(uiStringsProvider);
 
-    for (var i = 0; i < _bands.length; i++) {
-      final b = _bands[i];
-      if (b.unitCode.trim().isEmpty || b.minValue > b.maxValue) {
-        setState(() => _error = strings(CommonKeys.validationRequired));
-        return;
-      }
-      for (var j = i + 1; j < _bands.length; j++) {
-        final other = _bands[j];
-        if (b.fieldCode == other.fieldCode &&
-            b.direction == other.direction &&
-            bandsOverlap(
-              b.minValue,
-              b.maxValue,
-              other.minValue,
-              other.maxValue,
-            )) {
-          setState(() => _error = strings(CommonKeys.errorGeneric));
-          return;
-        }
-      }
+    if (_currentReport().hasErrors) {
+      setState(
+        () => _error = strings(
+          PlatformAdminKeys.healthCheckMeasurementBandsDescription,
+        ),
+      );
+      return;
     }
 
     setState(() {
@@ -306,6 +307,19 @@ class MeasurementBandsSectionState
         .watch(enumsProvider(measurementDirectionEnum))
         .value;
     final resultRecords = ref.watch(enumsProvider('result')).value;
+    final unitsAsync = ref.watch(measurementUnitsProvider);
+    final units = unitsAsync.asData?.value ?? const <OptionValue>[];
+    final report = analyzeMeasurementBands(
+      bands: _bands,
+      issueFields: widget.issueFields,
+      servedUnits: {for (final unit in units) storedMeasurementUnitValue(unit)},
+      unitsLoaded: unitsAsync.hasValue,
+    );
+    final listLevel = report.listLevel;
+    final bandErrors = report.errors.any((issue) => issue.bandIndex != null);
+    final bandWarnings = report.warnings.any(
+      (issue) => issue.bandIndex != null,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,6 +364,36 @@ class MeasurementBandsSectionState
             message: _error!,
           ),
         ],
+        if (bandErrors) ...[
+          const SizedBox(height: 16),
+          PtBanner(
+            key: const Key('measurement-bands-errors'),
+            tone: PtTone.danger,
+            message: strings(
+              PlatformAdminKeys.healthCheckMeasurementBandsDescription,
+            ),
+          ),
+        ],
+        if (!bandErrors && bandWarnings) ...[
+          const SizedBox(height: 16),
+          PtBanner(
+            key: const Key('measurement-bands-warnings'),
+            tone: PtTone.warning,
+            message: strings(
+              PlatformAdminKeys.healthCheckMeasurementBandsDescription,
+            ),
+          ),
+        ],
+        if (listLevel.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          BandIssueList(
+            key: const Key('measurement-bands-field-issues'),
+            strings: strings,
+            issues: listLevel,
+            fieldLabelFor: (code) =>
+                _fieldLabelFor(strings, code, languageCode),
+          ),
+        ],
         const SizedBox(height: 16),
         if (_bands.isEmpty)
           PtEmpty(
@@ -382,6 +426,7 @@ class MeasurementBandsSectionState
                     languageCode: languageCode,
                     directionRecords: directionRecords,
                     resultRecords: resultRecords,
+                    issues: report.forBand(i),
                   ),
                 ],
               ],
@@ -396,7 +441,7 @@ class MeasurementBandsSectionState
               label: strings(CommonKeys.buttonSave),
               variant: PtButtonVariant.tonal,
               busy: _saving,
-              onPressed: _saving ? null : save,
+              onPressed: _saving || report.hasErrors ? null : save,
             ),
           ),
         ],
@@ -413,6 +458,7 @@ class MeasurementBandsSectionState
     required String languageCode,
     required Iterable<ReferenceRecord>? directionRecords,
     required Iterable<ReferenceRecord>? resultRecords,
+    List<MeasurementBandIssue> issues = const <MeasurementBandIssue>[],
   }) {
     final matchingField = widget.issueFields
         .where((f) => f.fieldCode == band.fieldCode)
@@ -506,16 +552,27 @@ class MeasurementBandsSectionState
             spacing: 8,
             runSpacing: 6,
             children: [
-              PtPill(
-                key: Key('band-label-$index'),
-                label: derivedLabel,
-                tone: PtTone.info,
-                showDot: false,
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: PtPill(
+                  key: Key('band-label-$index'),
+                  label: derivedLabel,
+                  tone: PtTone.info,
+                  showDot: false,
+                ),
               ),
               PtPill(label: dirLabel, showDot: false),
               PtPill(label: resultLabel, tone: resultTone),
             ],
           ),
+          if (issues.isNotEmpty)
+            BandIssueList(
+              key: Key('band-issues-$index'),
+              strings: strings,
+              issues: issues,
+              fieldLabelFor: (code) =>
+                  _fieldLabelFor(strings, code, languageCode),
+            ),
         ],
       ),
     );
@@ -574,6 +631,10 @@ class _MeasurementBandEditorSheetState
   String? _minError;
   String? _maxError;
   String? _overlapError;
+  String? _precisionError;
+
+  int get _allowedDecimals =>
+      allowedBandDecimals(_fieldCode, widget.numericFields);
 
   List<String> get _selectableDirections => widget.directionRecords
       .map((r) => r.code)
@@ -658,6 +719,7 @@ class _MeasurementBandEditorSheetState
     String? minErr;
     String? maxErr;
     String? overlapErr;
+    String? precisionErr;
 
     if (unit.isEmpty) {
       unitErr = strings(CommonKeys.validationRequired);
@@ -668,18 +730,32 @@ class _MeasurementBandEditorSheetState
     if (maxVal == null) {
       maxErr = strings(CommonKeys.validationRequired);
     }
-    if (minVal != null && maxVal != null && minVal > maxVal) {
+    if (minVal != null && maxVal != null && minVal >= maxVal) {
       minErr ??= strings(CommonKeys.validationRequired);
+    }
+    if (minVal != null && maxVal != null) {
+      final scale = math.max(
+        bandDecimalScale(minVal),
+        bandDecimalScale(maxVal),
+      );
+      if (scale > _allowedDecimals) {
+        precisionErr =
+            '${strings(PlatformAdminKeys.fieldIssueDecimalPlaces)}: '
+            '$_allowedDecimals ($scale)';
+      }
     }
     if (unitErr == null && minErr == null && maxErr == null) {
       final hasOverlap = widget.otherBands.any(
         (other) =>
             other.fieldCode == _fieldCode &&
+            other.unitCode.trim() == unit &&
             other.direction == _direction &&
             bandsOverlap(minVal!, maxVal!, other.minValue, other.maxValue),
       );
       if (hasOverlap) {
-        overlapErr = strings(CommonKeys.errorGeneric);
+        overlapErr = strings(
+          PlatformAdminKeys.healthCheckMeasurementBandsDescription,
+        );
       }
     }
 
@@ -688,13 +764,14 @@ class _MeasurementBandEditorSheetState
       _minError = minErr;
       _maxError = maxErr;
       _overlapError = overlapErr;
+      _precisionError = precisionErr;
     });
 
     if (unitErr != null) {
       _unitFocus.requestFocus();
       return;
     }
-    if (minErr != null || overlapErr != null) {
+    if (minErr != null || overlapErr != null || precisionErr != null) {
       _minFocus.requestFocus();
       return;
     }
@@ -775,9 +852,7 @@ class _MeasurementBandEditorSheetState
 
     final unitItems = <DropdownMenuItem<String>>[
       if (_unitCode.isNotEmpty &&
-          !widget.units.any(
-            (u) => storedMeasurementUnitValue(u) == _unitCode,
-          ))
+          !widget.units.any((u) => storedMeasurementUnitValue(u) == _unitCode))
         DropdownMenuItem<String>(
           value: _unitCode,
           child: Text(_unitCode, overflow: TextOverflow.ellipsis),
@@ -846,6 +921,7 @@ class _MeasurementBandEditorSheetState
                           setState(() {
                             _fieldCode = v;
                             _overlapError = null;
+                            _precisionError = null;
                           });
                         }
                       },
@@ -900,6 +976,7 @@ class _MeasurementBandEditorSheetState
                             onChanged: (_) => setState(() {
                               _minError = null;
                               _overlapError = null;
+                              _precisionError = null;
                             }),
                           ),
                         ),
@@ -914,10 +991,23 @@ class _MeasurementBandEditorSheetState
                             onChanged: (_) => setState(() {
                               _maxError = null;
                               _overlapError = null;
+                              _precisionError = null;
                             }),
                           ),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _precisionError ??
+                          '${strings(PlatformAdminKeys.fieldIssueDecimalPlaces)}: '
+                              '$_allowedDecimals',
+                      key: const Key('band-precision'),
+                      style: type.micro.copyWith(
+                        color: _precisionError != null
+                            ? PtPalette.danger
+                            : PtPalette.muted,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -990,11 +1080,14 @@ class _MeasurementBandEditorSheetState
                           strings(PlatformAdminKeys.fieldItemStandardSpecEn),
                           style: type.meta.copyWith(color: PtPalette.muted),
                         ),
-                        PtPill(
-                          key: const Key('band-derived-label'),
-                          label: _liveLabel,
-                          tone: PtTone.info,
-                          showDot: false,
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: PtPill(
+                            key: const Key('band-derived-label'),
+                            label: _liveLabel,
+                            tone: PtTone.info,
+                            showDot: false,
+                          ),
                         ),
                       ],
                     ),

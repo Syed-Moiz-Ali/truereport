@@ -413,6 +413,14 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
             children: [
               PtPill(label: inputLabel, tone: PtTone.info, showDot: false),
               if (setLabel != null) PtPill(label: setLabel, showDot: false),
+              if (field.inputType == 'NUMBER')
+                PtPill(
+                  key: Key('issue-field-decimals-pill-${field.fieldCode}'),
+                  label:
+                      '${strings(PlatformAdminKeys.fieldIssueDecimalPlaces)}: '
+                      '${field.decimalPlaces}',
+                  showDot: false,
+                ),
               if (field.required)
                 PtPill(
                   label: strings(CommonKeys.validationRequired),
@@ -521,6 +529,7 @@ class _IssueFieldEditorSheetState
   final _optionSetFocus = FocusNode();
   final _minFocus = FocusNode();
   final _maxFocus = FocusNode();
+  final _decimalsFocus = FocusNode();
 
   late String _fieldCode;
   late String _inputType;
@@ -536,6 +545,7 @@ class _IssueFieldEditorSheetState
   String? _optionSetError;
   String? _minError;
   String? _maxError;
+  String? _decimalsError;
 
   bool get _isEditingExisting =>
       widget.initial != null && widget.initial!.fieldCode.trim().isNotEmpty;
@@ -574,6 +584,7 @@ class _IssueFieldEditorSheetState
     _optionSetFocus.dispose();
     _minFocus.dispose();
     _maxFocus.dispose();
+    _decimalsFocus.dispose();
     super.dispose();
   }
 
@@ -628,6 +639,7 @@ class _IssueFieldEditorSheetState
     String? optionErr;
     String? minErr;
     String? maxErr;
+    String? decimalsErr;
 
     if (label.isEmpty || code.isEmpty) {
       labelErr = strings(CommonKeys.validationRequired);
@@ -652,8 +664,13 @@ class _IssueFieldEditorSheetState
       if (rawMax.isNotEmpty && parsedMax == null) {
         maxErr = strings(CommonKeys.validationRequired);
       }
-      if (parsedMin != null && parsedMax != null && parsedMin > parsedMax) {
+      if (parsedMin != null && parsedMax != null && parsedMin >= parsedMax) {
         minErr ??= strings(CommonKeys.validationRequired);
+      }
+      final rawDecimals = _decimalPlaces.text.trim();
+      final decimals = rawDecimals.isEmpty ? 0 : int.tryParse(rawDecimals);
+      if (decimals == null || decimals < 0 || decimals > 3) {
+        decimalsErr = strings(CommonKeys.validationRequired);
       }
     }
 
@@ -662,6 +679,7 @@ class _IssueFieldEditorSheetState
       _optionSetError = optionErr;
       _minError = minErr;
       _maxError = maxErr;
+      _decimalsError = decimalsErr;
     });
 
     if (labelErr != null) {
@@ -678,6 +696,10 @@ class _IssueFieldEditorSheetState
     }
     if (maxErr != null) {
       _maxFocus.requestFocus();
+      return;
+    }
+    if (decimalsErr != null) {
+      _decimalsFocus.requestFocus();
       return;
     }
 
@@ -1017,6 +1039,10 @@ class _IssueFieldEditorSheetState
                                   PlatformAdminKeys.fieldIssueDecimalPlaces,
                                 ),
                                 controller: _decimalPlaces,
+                                focusNode: _decimalsFocus,
+                                errorText: _decimalsError,
+                                onChanged: (_) =>
+                                    setState(() => _decimalsError = null),
                               ),
                             ),
                           ),

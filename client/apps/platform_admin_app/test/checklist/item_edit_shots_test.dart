@@ -27,10 +27,7 @@ void main() {
         return detail ?? w4cDraftDetail;
       }),
       itemConfigProvider(
-        ItemVersionKey(
-          'item-1',
-          (detail ?? w4cDraftDetail).versions.first.id,
-        ),
+        ItemVersionKey('item-1', (detail ?? w4cDraftDetail).versions.first.id),
       ).overrideWith((_) async => config ?? w4cConfig),
       optionSetsProvider.overrideWith((_) async => w4eOptionSetsFixture),
       equipmentProvider.overrideWith((_) async => w4c1EquipmentFixture),
@@ -367,6 +364,19 @@ void main() {
     );
     expectNoEmptyText(tester);
     await expectShot(tester, 'goldens/item_edit_bands_390_rtl.png');
+  });
+
+  testWidgets('item_edit_bands_invalid_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: overrides(config: w4fInvalidBandsConfig),
+      messages: itemEditTestMessages,
+      child: const ItemEditPage(itemId: 'item-1', stepSlug: 'bands'),
+    );
+    expectNoEmptyText(tester);
+    await expectShot(tester, 'goldens/item_edit_bands_invalid_390_rtl.png');
   });
 
   testWidgets('item_edit_bands_390_200', (tester) async {

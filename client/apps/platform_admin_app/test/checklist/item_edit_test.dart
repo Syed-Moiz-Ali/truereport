@@ -105,6 +105,12 @@ final Map<String, String> itemEditTestMessages = <String, String>{
   'help.step.measurements': 'Ranges that turn a measured value into a result.',
   'directionHigherIsBetter': 'Higher is better',
   'directionLowerIsBetter': 'Lower is better',
+  'checklist.health.check.measurementBands': 'Measurement band continuity',
+  'health.check.measurementBands.description':
+      'Bands are contiguous and non-overlapping',
+  'health.check.numericMeasurements.description':
+      'Numeric items have measurement bands',
+  'legacyUnitPickFromList': 'Legacy unit - pick one from the list',
   'checklist.templates.readinessReady': 'Ready to publish',
   'checklist.builder.publishBlockedTitle': 'Not ready to publish',
   'button.delete': 'Delete',
@@ -193,7 +199,7 @@ final ItemConfig w4fBandsConfig = ItemConfig.fromJson(const <String, dynamic>{
     'itemId': 'item-1',
     'measurementUnit': 'bar',
     'sensorTool': 'Pressure Tester',
-    'standardSpec': '2.5-4.5 bar / >= 3 mm',
+    'standardSpec': '2.5-4.5 bar / 3-5 mm',
     'safetyCritical': true,
     'multiPoint': false,
     'allowFreeTextNote': false,
@@ -262,13 +268,47 @@ final ItemConfig w4fBandsConfig = ItemConfig.fromJson(const <String, dynamic>{
       'unitCode': 'mm',
       'direction': 'HIGHER_IS_BETTER',
       'minValue': 3.0,
-      'maxValue': 3.0,
+      'maxValue': 5.0,
       'resultCode': 'PASS',
-      'label': '>= 3 mm',
+      'label': '3-5 mm',
       'sortOrder': 1,
     },
   ],
 });
+
+ItemConfig bandsConfigWith(List<MeasurementBand> bands) => ItemConfig(
+  metadata: w4fBandsConfig.metadata,
+  evidenceRules: w4fBandsConfig.evidenceRules,
+  issueFields: w4fBandsConfig.issueFields,
+  measurementBands: bands,
+);
+
+MeasurementBand editBand({
+  String field = 'MEASUREMENT',
+  String unit = 'bar',
+  double min = 0,
+  double max = 1,
+  int sort = 0,
+}) => MeasurementBand(
+  fieldCode: field,
+  unitCode: unit,
+  direction: 'HIGHER_IS_BETTER',
+  minValue: min,
+  maxValue: max,
+  resultCode: 'PASS',
+  sortOrder: sort,
+);
+
+final ItemConfig w4fGapBandsConfig = bandsConfigWith([
+  editBand(min: 2.5, max: 4.5),
+  editBand(min: 6, max: 8, sort: 1),
+]);
+
+final ItemConfig w4fInvalidBandsConfig = bandsConfigWith([
+  editBand(min: 2.5, max: 4.5),
+  editBand(min: 4, max: 6, sort: 1),
+  editBand(field: 'PAD_THICKNESS', unit: 'mm', min: 2.55, max: 4.5, sort: 2),
+]);
 
 final ItemConfig w4eFieldsConfig = ItemConfig.fromJson(const <String, dynamic>{
   'metadata': <String, dynamic>{
@@ -1350,7 +1390,7 @@ void main() {
         find.byKey(const Key('item-edit-legacy-standard-note')),
         findsNothing,
       );
-      expect(find.text('2.5-4.5 bar / >= 3 mm'), findsOneWidget);
+      expect(find.text('2.5-4.5 bar / 3-5 mm'), findsOneWidget);
     },
   );
 
@@ -1440,11 +1480,11 @@ void main() {
       expect(api.measurementBandsCalls.length, 1);
       expect(api.measurementBandsCalls.first.length, 2);
       expect(api.measurementBandsCalls.first[0].fieldCode, 'PAD_THICKNESS');
-      expect(api.measurementBandsCalls.first[0].label, '>= 3 mm');
+      expect(api.measurementBandsCalls.first[0].label, '3-5 mm');
       expect(api.measurementBandsCalls.first[1].fieldCode, 'MEASUREMENT');
       expect(api.measurementBandsCalls.first[1].label, '2.5-4.5 bar');
       expect(api.metadataCalls.length, 1);
-      expect(api.metadataCalls.first.standardSpec, '>= 3 mm / 2.5-4.5 bar');
+      expect(api.metadataCalls.first.standardSpec, '3-5 mm / 2.5-4.5 bar');
 
       // Phone uses floating "Add band"
       await _pumpEditRouter(
@@ -1458,6 +1498,185 @@ void main() {
       expect(find.byType(PtFloatingAction), findsOneWidget);
     },
   );
+
+  testWidgets('band gap shows a warning but still saves', (tester) async {
+    final api = _RecordingEditApi(config: w4fGapBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=bands',
+    );
+
+    expect(find.byKey(const Key('measurement-bands-warnings')), findsOneWidget);
+    expect(find.byKey(const Key('measurement-bands-errors')), findsNothing);
+    expect(
+      find.textContaining('Measurement band continuity: 4.5'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('measurement-bands-save')));
+    await tester.pumpAndSettle();
+
+    expect(api.measurementBandsCalls.length, 1);
+    expect(api.measurementBandsCalls.first.length, 2);
+  });
+
+  testWidgets('band overlap and precision errors block the save', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4fInvalidBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=bands',
+    );
+
+    expect(find.byKey(const Key('measurement-bands-errors')), findsOneWidget);
+    expect(find.byKey(const Key('band-issues-1')), findsOneWidget);
+    expect(find.byKey(const Key('band-issues-2')), findsOneWidget);
+    expect(find.textContaining('Decimals: 1'), findsWidgets);
+
+    final save = tester.widget<PtButton>(
+      find.byKey(const Key('measurement-bands-save')),
+    );
+    expect(save.onPressed, isNull);
+
+    await tester.tap(find.byKey(const Key('item-edit-primary')));
+    await tester.pumpAndSettle();
+    expect(api.measurementBandsCalls, isEmpty);
+  });
+
+  testWidgets('band editor rejects equal bounds and excess precision', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4fBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=bands',
+    );
+
+    await tester.tap(find.byKey(const Key('band-edit-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-editor-sheet')), findsOneWidget);
+    expect(find.text('Decimals: 3'), findsOneWidget);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('band-min')),
+        matching: find.byType(TextField),
+      ),
+      '4.5',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('band-max')),
+        matching: find.byType(TextField),
+      ),
+      '4.5',
+    );
+    await tester.tap(find.byKey(const Key('band-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-editor-sheet')), findsOneWidget);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('band-min')),
+        matching: find.byType(TextField),
+      ),
+      '4.5001',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('band-max')),
+        matching: find.byType(TextField),
+      ),
+      '6',
+    );
+    await tester.tap(find.byKey(const Key('band-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-editor-sheet')), findsOneWidget);
+    expect(find.text('Decimals: 3 (4)'), findsOneWidget);
+  });
+
+  testWidgets('band editor unit picker lists the served UNIT values', (
+    tester,
+  ) async {
+    final api = _RecordingEditApi(config: w4fBandsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=bands',
+    );
+
+    await tester.tap(find.byKey(const Key('band-edit-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('band-unit')));
+    await tester.pumpAndSettle();
+    expect(find.text('mm'), findsOneWidget);
+    await tester.tap(find.text('mm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('band-editor-sheet')), findsNothing);
+  });
+
+  testWidgets('issue field decimals are validated and shown', (tester) async {
+    final api = _RecordingEditApi(config: w4eFieldsConfig);
+    await _pumpEditRouter(
+      tester,
+      size: const Size(1440, 900),
+      api: api,
+      initialLocation: '/checklist/items/item-1/edit?step=fields',
+    );
+
+    expect(
+      find.byKey(const Key('issue-field-decimals-pill-PAD_THICKNESS')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('issue-field-edit-1')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('issue-field-decimals')),
+        matching: find.byType(TextField),
+      ),
+      '4',
+    );
+    await tester.tap(find.byKey(const Key('issue-field-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
+
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('issue-field-decimals')),
+        matching: find.byType(TextField),
+      ),
+      '1',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('issue-field-min')),
+        matching: find.byType(TextField),
+      ),
+      '5',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const Key('issue-field-max')),
+        matching: find.byType(TextField),
+      ),
+      '5',
+    );
+    await tester.tap(find.byKey(const Key('issue-field-editor-save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('issue-field-editor-sheet')), findsOneWidget);
+  });
 
   testWidgets(
     'review step shows counts, derived standard, translations, and readiness',
@@ -1474,7 +1693,7 @@ void main() {
         find.byKey(const Key('item-edit-review-standard')),
         findsOneWidget,
       );
-      expect(find.text('2.5-4.5 bar / >= 3 mm'), findsOneWidget);
+      expect(find.text('2.5-4.5 bar / 3-5 mm'), findsOneWidget);
       expect(
         find.byKey(const Key('item-edit-review-translations-status')),
         findsOneWidget,
