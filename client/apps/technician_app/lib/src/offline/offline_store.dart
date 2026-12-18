@@ -122,6 +122,14 @@ class OfflineStore {
         for (final column in offlineScopeColumns) column: 'TEXT',
       });
     }
+    // T-04: additive columns, ensured at open exactly like the evidence
+    // extras above, so an existing v2 database upgrades without a schema
+    // version bump (Q134 keeps the hand-written schema).
+    await _ensureColumns('sync_operations', {'next_attempt_at': 'INTEGER'});
+    await _ensureColumns('sync_conflicts', {
+      'resolution': 'TEXT',
+      'resolved_at': 'INTEGER',
+    });
     for (final ddl in offlineScopeIndexes.values) {
       await db.customStatement(ddl);
     }
@@ -567,6 +575,7 @@ class OfflineStore {
     required AssessmentRequest request,
     required Map<String, dynamic> assessment,
     String? idempotencyKey,
+    bool preserveConflict = true,
   }) async {
     _requireScopeForWrite();
     await _ensure();
@@ -622,6 +631,7 @@ class OfflineStore {
         'baseVersion': request.baseVersion,
         'mutation': mutation.toJson(),
       },
+      preserveConflict: preserveConflict,
     );
     await _updateCachedChecklistItem(
       jobId,
@@ -704,6 +714,11 @@ class OfflineStore {
     );
   }
 
+  /// Persists one server conflict. T-04: never destroys evidence already
+  /// recorded for the same conflict id - a later 409 without a server
+  /// payload (or a retry) must not overwrite the in-band server/client
+  /// payloads captured earlier. A resolved row keeps its state; only open
+  /// rows are refreshed.
   Future<void> recordSyncConflict({
     required String jobId,
     required Conflict conflict,
@@ -712,11 +727,19 @@ class OfflineStore {
     await _ensure();
     final now = DateTime.now().millisecondsSinceEpoch;
     await db.customStatement(
-      'INSERT OR REPLACE INTO sync_conflicts '
+      'INSERT INTO sync_conflicts '
       '(id, job_id, item_code, client_revision, server_revision, '
       'server_payload_json, client_payload_json, state, created_at, updated_at'
       '$_scopeColumns) '
-      "VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?$_scopePlaceholders)",
+      "VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?$_scopePlaceholders) "
+      'ON CONFLICT(id) DO UPDATE SET '
+      'server_payload_json = COALESCE('
+      'excluded.server_payload_json, sync_conflicts.server_payload_json), '
+      'client_payload_json = COALESCE('
+      'excluded.client_payload_json, sync_conflicts.client_payload_json), '
+      'server_revision = MAX('
+      'excluded.server_revision, sync_conflicts.server_revision), '
+      'updated_at = excluded.updated_at',
       [
         'conflict-$jobId-${conflict.itemCode}-${conflict.clientRevision}',
         jobId,
@@ -768,13 +791,20 @@ class OfflineStore {
         .toList(growable: false);
   }
 
-  Future<void> resolveConflict(String id) async {
+  /// Marks a conflict resolved and records the audit trail: which option
+  /// was chosen ([resolution], e.g. `KEEP_LOCAL` / `USE_SERVER`) and when.
+  Future<void> resolveConflict(
+    String id, {
+    String resolution = 'DISMISSED',
+  }) async {
     _requireScopeForWrite();
     await _ensure();
+    final now = DateTime.now().millisecondsSinceEpoch;
     await db.customStatement(
-      'UPDATE sync_conflicts SET state = ?, updated_at = ? WHERE id = ?'
+      'UPDATE sync_conflicts SET state = ?, resolution = ?, resolved_at = ?, '
+      'updated_at = ? WHERE id = ?'
       '$_scopeAnd',
-      ['RESOLVED', DateTime.now().millisecondsSinceEpoch, id, ..._scopeArgs()],
+      ['RESOLVED', resolution, now, now, id, ..._scopeArgs()],
     );
   }
 
@@ -794,7 +824,7 @@ class OfflineStore {
       itemCode: conflict.itemCode,
       assessment: _decodePayloadMap(conflict.serverPayloadJson),
     );
-    await resolveConflict(conflict.id);
+    await resolveConflict(conflict.id, resolution: 'USE_SERVER');
   }
 
   /// "Keep mine" (T6, additive): re-queue the local payload with the
@@ -842,8 +872,9 @@ class OfflineStore {
       request: request,
       assessment: localAssessment,
       idempotencyKey: 'resolve-keep-${conflict.id}',
+      preserveConflict: false,
     );
-    await resolveConflict(conflict.id);
+    await resolveConflict(conflict.id, resolution: 'KEEP_LOCAL');
   }
 
   Future<SyncConflictRecord?> _openConflictById(String id) async {
@@ -1199,7 +1230,7 @@ class OfflineStore {
     final filter = _where(<String>[if (jobId != null) 'job_id = ?']);
     final rows = await db
         .customSelect(
-          'SELECT id, job_id, operation_type, payload, state, attempts, last_error, created_at '
+          'SELECT id, job_id, operation_type, payload, state, attempts, last_error, created_at, next_attempt_at '
           'FROM sync_operations '
           '${filter}ORDER BY created_at ASC',
           variables: _whereVariables(
@@ -1222,6 +1253,11 @@ class OfflineStore {
             createdAt: DateTime.fromMillisecondsSinceEpoch(
               row.data['created_at'] as int,
             ),
+            nextAttemptAt: row.data['next_attempt_at'] == null
+                ? null
+                : DateTime.fromMillisecondsSinceEpoch(
+                    row.data['next_attempt_at'] as int,
+                  ),
           ),
         )
         .toList(growable: false);
@@ -1241,22 +1277,28 @@ class OfflineStore {
     return rows.first.data['total'] as int;
   }
 
+  /// Updates one queued operation. Every explicit state change reschedules:
+  /// pass [nextAttemptAt] for a backoff deadline, omit it to retry now
+  /// (manual retry, conflict resolution, in-flight attempt).
   Future<void> setOperationState(
     String id,
     String state, {
     String? error,
     int? attempts,
+    DateTime? nextAttemptAt,
   }) async {
     _requireScopeForWrite();
     await _ensure();
     await db.customStatement(
       'UPDATE sync_operations SET state = ?, last_error = ?, '
-      'attempts = COALESCE(?, attempts), updated_at = ? WHERE id = ?'
+      'attempts = COALESCE(?, attempts), next_attempt_at = ?, updated_at = ? '
+      'WHERE id = ?'
       '$_scopeAnd',
       [
         state,
         error,
         attempts,
+        nextAttemptAt?.millisecondsSinceEpoch,
         DateTime.now().millisecondsSinceEpoch,
         id,
         ..._scopeArgs(),
@@ -1278,15 +1320,35 @@ class OfflineStore {
     required String jobId,
     required String type,
     required Map<String, dynamic> payload,
+    bool preserveConflict = true,
   }) async {
     _requireScopeForWrite();
     await _ensure();
     final now = DateTime.now().millisecondsSinceEpoch;
+    // T-04 state-machine guard: re-saving an item must never reset an
+    // unresolved CONFLICT operation back to PENDING (that would silently
+    // replay it and could overwrite the preserved conflict payloads). The
+    // payload still follows the latest local edit; attempts, error and the
+    // backoff deadline stay. Conflict resolution explicitly passes
+    // [preserveConflict] = false to re-queue the chosen local payload.
+    final conflictGuard = preserveConflict
+        ? "sync_operations.state = 'CONFLICT'"
+        : '0';
     await db.customStatement(
-      'INSERT OR REPLACE INTO sync_operations '
+      'INSERT INTO sync_operations '
       '(id, job_id, operation_type, payload, state, attempts, last_error, created_at, updated_at'
       '$_scopeColumns) '
-      "VALUES (?, ?, ?, ?, 'PENDING', 0, NULL, ?, ?$_scopePlaceholders)",
+      "VALUES (?, ?, ?, ?, 'PENDING', 0, NULL, ?, ?$_scopePlaceholders) "
+      'ON CONFLICT(id) DO UPDATE SET '
+      'payload = excluded.payload, updated_at = excluded.updated_at, '
+      'state = CASE WHEN $conflictGuard '
+      'THEN sync_operations.state ELSE excluded.state END, '
+      'attempts = CASE WHEN $conflictGuard '
+      'THEN sync_operations.attempts ELSE excluded.attempts END, '
+      'last_error = CASE WHEN $conflictGuard '
+      'THEN sync_operations.last_error ELSE excluded.last_error END, '
+      'next_attempt_at = CASE WHEN $conflictGuard '
+      'THEN sync_operations.next_attempt_at ELSE excluded.next_attempt_at END',
       [id, jobId, type, jsonEncode(payload), now, now, ..._scopeValues()],
     );
   }

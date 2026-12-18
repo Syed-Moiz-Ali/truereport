@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:technician_app/src/features/sync/item_sync_state.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 /// Data for one agenda row / done row.
@@ -12,6 +13,7 @@ class BayCompactCarData {
     required this.statusLabel,
     required this.statusTone,
     required this.progressText,
+    this.syncState,
   });
 
   final String id;
@@ -22,6 +24,9 @@ class BayCompactCarData {
   final String statusLabel;
   final TorqueStatusTone statusTone;
   final String progressText;
+
+  /// Local outbox state of this job (T-04), null when nothing is queued.
+  final ItemSyncState? syncState;
 }
 
 /// Plate pill: sunken plate with tabular plate text.

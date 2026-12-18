@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/sync/item_sync_badge.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'bay_format.dart';
@@ -339,6 +340,8 @@ TorqueAgendaRow _bayAgendaRow(
           style: context.torque.type.meta.copyWith(color: TorquePalette.muted),
           maxLines: 2,
         ),
+        if (data.syncState != null)
+          ItemSyncBadge(state: data.syncState!, compact: true),
       ],
     ),
     trailing: Column(

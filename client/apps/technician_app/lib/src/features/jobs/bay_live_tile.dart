@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:technician_app/src/features/sync/item_sync_badge.dart';
+import 'package:technician_app/src/features/sync/item_sync_state.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'bay_job_tile.dart';
@@ -19,6 +21,7 @@ class BayLiveCarData {
     required this.progressText,
     required this.actionLabel,
     required this.openJobLabel,
+    this.syncState,
     this.startedMeta,
   });
 
@@ -35,6 +38,9 @@ class BayLiveCarData {
   final String progressText;
   final String actionLabel;
   final String openJobLabel;
+
+  /// Local outbox state of this job (T-04), null when nothing is queued.
+  final ItemSyncState? syncState;
 
   /// Pre-localized "Started HH:mm" meta line, or null when not started.
   final String? startedMeta;
@@ -98,6 +104,8 @@ class BayLiveTile extends StatelessWidget {
                     maxLines: 1,
                   ),
                   Text(data.jobRef, style: type.meta.tabular()),
+                  if (data.syncState != null)
+                    ItemSyncBadge(state: data.syncState!, compact: true),
                 ],
               ),
             ],

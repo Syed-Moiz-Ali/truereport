@@ -17,6 +17,7 @@ class ApiFailure extends AppFailure {
     super.traceId,
     super.statusCode,
     super.detail,
+    super.retryAfter,
     this.errors = const <Map<String, dynamic>>[],
   });
 
@@ -524,6 +525,9 @@ class ApiClient {
     }
     final status = error.response?.statusCode;
     final data = error.response?.data;
+    final retryAfter = parseRetryAfter(
+      error.response?.headers.value('retry-after'),
+    );
     if (data is Map<String, dynamic>) {
       final problem = ProblemDetails.fromJson(data);
       return ApiFailure(
@@ -532,6 +536,7 @@ class ApiClient {
         traceId: problem.traceId,
         statusCode: problem.status ?? status,
         detail: problem.detail,
+        retryAfter: retryAfter,
         errors: _errorList(data['errors']),
       );
     }
@@ -539,6 +544,7 @@ class ApiClient {
       code: error.type.name.toUpperCase(),
       messageKey: 'error.network',
       statusCode: status,
+      retryAfter: retryAfter,
     );
   }
 

@@ -10,6 +10,7 @@ class SyncOperation {
     required this.attempts,
     required this.lastError,
     required this.createdAt,
+    this.nextAttemptAt,
   });
 
   final String id;
@@ -21,21 +22,36 @@ class SyncOperation {
   final String? lastError;
   final DateTime createdAt;
 
+  /// Persisted backoff deadline (T-04): the earliest next automatic retry.
+  /// Null means "retry now" (never failed, or manually re-queued).
+  final DateTime? nextAttemptAt;
+
   bool get isPending =>
       state == 'PENDING' || state == 'FAILED' || state == 'SYNCING';
   bool get isConflict => state == 'CONFLICT';
 
-  SyncOperation copyWith({String? state, int? attempts, String? lastError}) =>
-      SyncOperation(
-        id: id,
-        jobId: jobId,
-        type: type,
-        payload: payload,
-        state: state ?? this.state,
-        attempts: attempts ?? this.attempts,
-        lastError: lastError ?? this.lastError,
-        createdAt: createdAt,
-      );
+  /// Whether an automatic drain must skip this operation for now.
+  bool isDeferredAt(DateTime now) {
+    final due = nextAttemptAt;
+    return due != null && due.isAfter(now);
+  }
+
+  SyncOperation copyWith({
+    String? state,
+    int? attempts,
+    String? lastError,
+    DateTime? nextAttemptAt,
+  }) => SyncOperation(
+    id: id,
+    jobId: jobId,
+    type: type,
+    payload: payload,
+    state: state ?? this.state,
+    attempts: attempts ?? this.attempts,
+    lastError: lastError ?? this.lastError,
+    createdAt: createdAt,
+    nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
+  );
 }
 
 /// `offline_jobs.state` values (JC-05).

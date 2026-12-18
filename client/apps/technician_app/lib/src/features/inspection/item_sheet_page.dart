@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/features/jobs/queue/queue_model.dart';
+import 'package:technician_app/src/features/sync/item_sync_badge.dart';
+import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -136,11 +138,13 @@ class TechnicianItemPage extends ConsumerWidget {
     final next = (index >= 0 && index < ordered.length - 1)
         ? ordered[index + 1]
         : null;
+    final syncState = ref.watch(itemSyncStatesProvider(jobId))[item.itemCode];
 
     return ItemSheetForm(
       key: ValueKey('$jobId-${item.itemCode}-${item.assessment?.version ?? 0}'),
       jobId: jobId,
       item: item,
+      syncBadge: syncState == null ? null : ItemSyncBadge(state: syncState),
       readOnly: verbFor(checklist.job) == QueueVerb.view,
       eyebrow: _eyebrow(
         checklist,

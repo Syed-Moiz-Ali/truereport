@@ -164,7 +164,7 @@ class _FakeSyncService implements SyncService {
   final List<SyncOperation> ops;
 
   @override
-  Future<SyncReport> syncAll() async {
+  Future<SyncReport> syncAll({bool respectBackoff = false}) async {
     ops.clear();
     return const SyncReport(synced: 1, failed: 0, conflicts: 0);
   }

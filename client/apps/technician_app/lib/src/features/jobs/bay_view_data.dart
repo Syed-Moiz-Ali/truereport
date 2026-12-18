@@ -1,5 +1,6 @@
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:technician_app/src/features/sync/item_sync_state.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/reference_ui.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -49,6 +50,7 @@ BayViewData deriveBayViewData({
   required List<ReferenceRecord> statuses,
   required bool statusesReady,
   required bool isDoneView,
+  Map<String, ItemSyncState> syncStates = const <String, ItemSyncState>{},
 }) {
   final startedTime = focus == null ? null : bayStartedTime(focus);
   final liveData = focus == null
@@ -74,6 +76,7 @@ BayViewData deriveBayViewData({
               ? t(TechnicianKeys.start)
               : t(TechnicianKeys.technicianDeckContinueAction),
           openJobLabel: t(TechnicianKeys.jobsOpenJob),
+          syncState: syncStates[focus.id],
           startedMeta: startedTime == null
               ? null
               : t(TechnicianKeys.technicianBayStartedAt, {'time': startedTime}),
@@ -89,6 +92,7 @@ BayViewData deriveBayViewData({
         ? referenceStatusCodeLabel(statuses, job.status, strings: t)
         : '—',
     statusTone: bayToneFor(job),
+    syncState: syncStates[job.id],
     progressText: t(TechnicianKeys.technicianBayItemsOf, {
       'done': '${job.completedItems}',
       'total': '${job.totalItems}',

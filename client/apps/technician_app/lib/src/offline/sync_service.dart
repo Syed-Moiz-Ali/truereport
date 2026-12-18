@@ -4,47 +4,42 @@ import 'package:core/core.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/offline/offline_models.dart';
 import 'package:technician_app/src/offline/offline_store.dart';
+import 'package:technician_app/src/offline/sync_backoff.dart';
+import 'package:technician_app/src/offline/sync_report.dart';
 import 'package:technician_app/src/technician_api.dart';
 
-class SyncReport {
-  const SyncReport({
-    required this.synced,
-    required this.failed,
-    required this.conflicts,
-    this.rejected = 0,
-    this.held = 0,
-  });
-
-  final int synced;
-  final int failed;
-  final int conflicts;
-
-  /// JC-05: operations the server permanently rejected (retained for retry).
-  final int rejected;
-
-  /// JC-05: operations held because their locally created job has not
-  /// reached the server yet.
-  final int held;
-}
+export 'package:technician_app/src/offline/sync_report.dart' show SyncReport;
 
 class SyncService {
-  SyncService(this._api, this._store);
+  SyncService(
+    this._api,
+    this._store, {
+    this.backoff = const SyncBackoffPolicy(),
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
 
   final TechnicianApi _api;
   final OfflineStore _store;
+  final SyncBackoffPolicy backoff;
+  final DateTime Function() _now;
 
-  Future<SyncReport> syncAll() async {
+  /// Automatic drains (connectivity regained, background flush) pass
+  /// [respectBackoff] so operations still inside their persisted retry
+  /// window are deferred; manual drains retry immediately.
+  Future<SyncReport> syncAll({bool respectBackoff = false}) async {
     var synced = 0;
     var failed = 0;
     var conflicts = 0;
     var rejected = 0;
     var held = 0;
+    final now = _now();
 
     // Phase 1 (JC-05): local job creates first. A successful create remaps
     // its dependents from the local id to the server id, so phase 2 reads
     // the queue again below.
     for (final operation in await _store.pendingOperations()) {
       if (operation.type != 'job_create') continue;
+      if (respectBackoff && operation.isDeferredAt(now)) continue;
       final outcome = await _drain(operation, <String>{});
       synced += outcome.synced;
       failed += outcome.failed;
@@ -52,13 +47,11 @@ class SyncService {
       rejected += outcome.rejected;
     }
 
-    // Phase 2: everything else. FIX.3/D-C2 drain order: assessments always
-    // drain before evidence for the same item, so evidence attaches to an
-    // already-saved assessment. If an assessment fails or conflicts in this
-    // run, its evidence stays queued untouched (never uploaded against a
-    // missing assessment, so no orphan server rows); it drains on a later run
-    // once resolved. JC-05: ops of a job whose create has not succeeded are
-    // held - never sent, state untouched, creation order preserved.
+    // Phase 2: everything else. Assessments drain before evidence for the
+    // same item (evidence attaches to an already-saved assessment; if the
+    // assessment fails or conflicts its evidence stays queued untouched).
+    // JC-05: ops of a job whose create has not succeeded are held - never
+    // sent, state untouched, creation order preserved.
     final unsyncedJobs = await _store.unsyncedLocalJobIds();
     final blockedItems = <String>{};
     final operations = List<SyncOperation>.of(await _store.pendingOperations())
@@ -71,6 +64,13 @@ class SyncService {
       if (operation.type == 'job_create') continue;
       if (unsyncedJobs.contains(operation.jobId)) {
         held += 1;
+        continue;
+      }
+      if (respectBackoff && operation.isDeferredAt(now)) {
+        // Evidence waits too: never upload against an unsent assessment.
+        if (operation.type == 'assessment_clean') {
+          blockedItems.add(_itemKey(operation));
+        }
         continue;
       }
       final outcome = await _drain(operation, blockedItems);
@@ -87,6 +87,10 @@ class SyncService {
       held: held,
     );
   }
+
+  /// Persisted backoff deadline for the next attempt after a failure.
+  DateTime _nextAttempt(int attempts, {Duration? retryAfter}) =>
+      _now().add(backoff.delayFor(attempts: attempts, retryAfter: retryAfter));
 
   /// Re-queues rejected job creates in the active scope (suspended
   /// organisation reactivated, branch toggle re-enabled, template fixed) and
@@ -133,12 +137,15 @@ class SyncService {
       if (operation.type == 'assessment_clean') {
         blockedItems.add(_itemKey(operation));
       }
+      final attempts = operation.attempts + 1;
       if (isConflict) {
+        // Conflicts are resolved by the technician, never retried on a
+        // deadline: no backoff is scheduled for them.
         await _store.setOperationState(
           operation.id,
           'CONFLICT',
           error: error.code,
-          attempts: operation.attempts + 1,
+          attempts: attempts,
         );
         return (synced: 0, failed: 0, conflicts: 1, rejected: 0);
       }
@@ -146,7 +153,8 @@ class SyncService {
         operation.id,
         'FAILED',
         error: error.code,
-        attempts: operation.attempts + 1,
+        attempts: attempts,
+        nextAttemptAt: _nextAttempt(attempts, retryAfter: error.retryAfter),
       );
       return (synced: 0, failed: 1, conflicts: 0, rejected: 0);
     } on Object {
@@ -156,11 +164,13 @@ class SyncService {
       if (operation.type == 'job_create') {
         await _store.markLocalJobPending(_localIdOf(operation));
       }
+      final attempts = operation.attempts + 1;
       await _store.setOperationState(
         operation.id,
         'FAILED',
         error: 'NETWORK',
-        attempts: operation.attempts + 1,
+        attempts: attempts,
+        nextAttemptAt: _nextAttempt(attempts),
       );
       return (synced: 0, failed: 1, conflicts: 0, rejected: 0);
     }

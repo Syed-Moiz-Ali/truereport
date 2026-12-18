@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:technician_app/src/features/sync/item_sync_badge.dart';
+import 'package:technician_app/src/features/sync/item_sync_state.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 /// Immutable checklist item summary rendered as a [JobItemRow].
@@ -14,6 +16,7 @@ class JobBoardItem {
     this.current = false,
     this.safetyCritical = false,
     this.safetyLabel = '',
+    this.syncState,
   });
 
   final String itemCode;
@@ -32,6 +35,9 @@ class JobBoardItem {
 
   /// Localized semantics label for the safety icon ('' when not critical).
   final String safetyLabel;
+
+  /// Local outbox state of this item (T-04), null when nothing is queued.
+  final ItemSyncState? syncState;
 }
 
 /// Checklist item row on the shared [TorqueAgendaRow] compact variant
@@ -89,6 +95,8 @@ class JobItemRow extends StatelessWidget {
                 color: TorquePalette.danger,
               ),
             ),
+          if (item.syncState != null)
+            ItemSyncBadge(state: item.syncState!, compact: true),
         ],
       ),
       trailing: Row(

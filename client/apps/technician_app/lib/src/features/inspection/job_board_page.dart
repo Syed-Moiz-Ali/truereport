@@ -6,6 +6,7 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/assignment_invitation.dart';
 import 'package:technician_app/src/features/jobs/bay_format.dart';
 import 'package:technician_app/src/features/jobs/queue/queue_model.dart';
+import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -19,9 +20,7 @@ import 'job_next_action.dart';
 import 'job_photo_gate.dart';
 import 'job_section_tile.dart';
 
-/// Live `/jobs/:id` page wired to [technicianChecklistProvider] and
-/// [vehiclePhotoProvider] (Torque rebuild, T3). Sections tap model:
-/// filter — selecting a section shows only its items.
+/// `/jobs/:id` board wired to the checklist and vehicle-photo providers.
 class TechnicianJobBoardPage extends ConsumerStatefulWidget {
   const TechnicianJobBoardPage({required this.jobId, super.key});
 
@@ -78,6 +77,7 @@ class _TechnicianJobBoardPageState
     final checklistAsync = ref.watch(technicianChecklistProvider(widget.jobId));
     final photoAsync = ref.watch(vehiclePhotoProvider(widget.jobId));
     final pendingOpsAsync = ref.watch(pendingOperationsProvider);
+    final itemSyncStates = ref.watch(itemSyncStatesProvider(widget.jobId));
     final online = ref.watch(connectivityProvider).value ?? true;
     final results = ref.watch(enumsProvider('result')).asData?.value;
     final backButton = _backButton(context);
@@ -141,8 +141,8 @@ class _TechnicianJobBoardPageState
       job.reference,
     ].join(' · ');
 
-    // Photo-gate capture flow (user-initiated only; the missing-photo case
-    // is a non-blocking banner on the board, never a modal on entry).
+    // Photo-gate capture flow (user-initiated only; missing photo is a
+    // non-blocking banner on the board, never a modal on entry).
     if (_photoPromptOpen) {
       return JobPhotoGateScaffold(
         vehicle: vehicle,
@@ -248,6 +248,7 @@ class _TechnicianJobBoardPageState
             safetyLabel: item.safetyCritical
                 ? t(TechnicianKeys.technicianSafetyCritical)
                 : '',
+            syncState: itemSyncStates[item.itemCode],
           );
         }(),
     ];

@@ -5,6 +5,7 @@ class AppFailure implements Exception {
     this.traceId,
     this.statusCode,
     this.detail,
+    this.retryAfter,
   });
 
   final String code;
@@ -12,6 +13,9 @@ class AppFailure implements Exception {
   final String? traceId;
   final int? statusCode;
   final String? detail;
+
+  /// Server-requested wait before retrying (HTTP `Retry-After`), when sent.
+  final Duration? retryAfter;
 
   @override
   String toString() => 'AppFailure(code: $code, messageKey: $messageKey)';

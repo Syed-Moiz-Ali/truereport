@@ -183,7 +183,7 @@ class _FakeSyncService implements SyncService {
   Future<SyncReport> Function()? handler;
 
   @override
-  Future<SyncReport> syncAll() async {
+  Future<SyncReport> syncAll({bool respectBackoff = false}) async {
     calls++;
     final custom = handler;
     if (custom != null) {
@@ -233,6 +233,7 @@ class _FakeOfflineStore implements OfflineStore {
     String state, {
     String? error,
     int? attempts,
+    DateTime? nextAttemptAt,
   }) async {
     updatedStates.add((id, state));
     final index = operations.indexWhere((op) => op.id == id);
@@ -241,6 +242,7 @@ class _FakeOfflineStore implements OfflineStore {
         state: state,
         attempts: attempts,
         lastError: error,
+        nextAttemptAt: nextAttemptAt,
       );
     }
   }

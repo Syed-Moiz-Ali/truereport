@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
+import 'package:technician_app/src/features/sync/sync_providers.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -22,7 +23,6 @@ import 'queue/queue_model.dart';
 class TechnicianBayPage extends ConsumerStatefulWidget {
   const TechnicianBayPage({super.key, this.now});
 
-  /// Pinned clock for deterministic tests and screenshots.
   final DateTime? now;
 
   @override
@@ -155,13 +155,12 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
     final locale = Localizations.localeOf(context).toString();
     final now = widget.now ?? DateTime.now();
 
-    // Template details are refreshed in the background for offline checklists
-    // (founder decision 2026-12-10); failures are swallowed.
+    // Background template refresh (founder 2026-12-10); failures swallowed.
     ref.watch(templatePrefetchProvider);
 
     ref.listen<AsyncValue<bool>>(connectivityProvider, (previous, next) {
       if (next.value == true && previous?.value == false) {
-        ref.read(syncServiceProvider).syncAll().then((_) {
+        ref.read(syncServiceProvider).syncAll(respectBackoff: true).then((_) {
           ref
             ..invalidate(syncQueueStatusProvider)
             ..invalidate(pendingOperationsProvider)
@@ -234,6 +233,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
       statuses: statuses,
       statusesReady: statusesAsync.hasValue,
       isDoneView: isDoneView,
+      syncStates: ref.watch(jobSyncStatesProvider),
     );
     final liveData = view.liveData;
     final nextUpCar = view.nextUpCar;

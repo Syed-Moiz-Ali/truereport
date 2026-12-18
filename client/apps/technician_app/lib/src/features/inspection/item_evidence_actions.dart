@@ -57,7 +57,9 @@ class ItemEvidenceActions {
     if (queue.isBusy) {
       return;
     }
-    final report = await ref.read(syncServiceProvider).syncAll();
+    final report = await ref
+        .read(syncServiceProvider)
+        .syncAll(respectBackoff: true);
     ref.invalidate(syncQueueStatusProvider);
     if (!isMounted()) {
       return;

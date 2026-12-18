@@ -22,9 +22,7 @@ import 'item_sheet_frame.dart';
 import 'item_skip_actions.dart';
 import 'item_validation.dart';
 
-/// Stateful host for one item assessment (T4): text controllers,
-/// evidence queue/actions, auto-save triggers and navigation.
-/// Behaviour ported 1:1 from the legacy form state.
+/// Item assessment host (T4): controllers, evidence, auto-save, navigation.
 class ItemSheetForm extends ConsumerStatefulWidget {
   const ItemSheetForm({
     required this.jobId,
@@ -34,6 +32,7 @@ class ItemSheetForm extends ConsumerStatefulWidget {
     required this.onClose,
     this.nextItemCode,
     this.progressValue,
+    this.syncBadge,
     super.key,
   });
 
@@ -43,6 +42,9 @@ class ItemSheetForm extends ConsumerStatefulWidget {
   final bool readOnly;
   final String? nextItemCode;
   final double? progressValue;
+
+  /// Local outbox badge for this item (T-04), forwarded to the sheet frame.
+  final Widget? syncBadge;
   final VoidCallback onClose;
 
   @override
@@ -130,8 +132,7 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
       _notes.text = _controller.currentNote;
       _notes.addListener(_onNotesChanged);
     } else if (_notesLanguage != language) {
-      // Locale switched: re-seed from the other slot (never during
-      // build — the text listener would setState mid-build).
+      // Locale switched: re-seed from the other slot, never mid-build.
       _notesLanguage = language;
       _controller.noteLanguage = language;
       _syncingNotes = true;
@@ -333,6 +334,7 @@ class _ItemSheetFormState extends ConsumerState<ItemSheetForm> {
       safetyBadgeLabel: item.safetyCritical
           ? t(TechnicianKeys.technicianSafetyCritical)
           : null,
+      syncBadge: widget.syncBadge,
       progress: widget.progressValue,
       onClose: _requestExit,
       canPop: !c.hasUnsavedChanges,

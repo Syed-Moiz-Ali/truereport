@@ -14,6 +14,7 @@ class ItemSheetFrame extends StatelessWidget {
     required this.footer,
     required this.child,
     this.safetyBadgeLabel,
+    this.syncBadge,
     this.progress,
     this.scrollController,
     this.canPop = true,
@@ -27,6 +28,9 @@ class ItemSheetFrame extends StatelessWidget {
   final Widget footer;
   final Widget child;
   final String? safetyBadgeLabel;
+
+  /// Local outbox badge for this item (T-04), shown beside the safety chip.
+  final Widget? syncBadge;
 
   /// 0..1 strip value (item position / total).
   final double? progress;
@@ -106,14 +110,23 @@ class ItemSheetFrame extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (safetyBadgeLabel != null &&
-                    safetyBadgeLabel!.isNotEmpty) ...[
+                if ((safetyBadgeLabel ?? '').isNotEmpty ||
+                    syncBadge != null) ...[
                   const SizedBox(height: TorqueTokens.s4),
                   Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: TorqueStatusChip(
-                      label: safetyBadgeLabel!,
-                      tone: TorqueStatusTone.blocked,
+                    child: Wrap(
+                      spacing: TorqueTokens.s8,
+                      runSpacing: TorqueTokens.s4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if ((safetyBadgeLabel ?? '').isNotEmpty)
+                          TorqueStatusChip(
+                            label: safetyBadgeLabel!,
+                            tone: TorqueStatusTone.blocked,
+                          ),
+                        ?syncBadge,
+                      ],
                     ),
                   ),
                 ],
