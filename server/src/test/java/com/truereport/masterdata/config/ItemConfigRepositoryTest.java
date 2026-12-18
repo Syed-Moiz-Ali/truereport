@@ -68,6 +68,7 @@ class ItemConfigRepositoryTest {
         Map<String, Object> cols = new LinkedHashMap<>();
         cols.put("id", "f1");
         cols.put("field_code", "SEVERITY");
+        cols.put("field_role", "SEVERITY");
         cols.put("label", "Severity");
         cols.put("input_type", "SELECT");
         cols.put("option_set_code", "SEVERITY");
@@ -188,7 +189,8 @@ class ItemConfigRepositoryTest {
     }
 
     private static IssueFieldDto fieldDto(String id, String optionSetCode, List<String> allowed) {
-        return new IssueFieldDto(id, "SEVERITY", null, "SELECT", optionSetCode, null, true,
+        return new IssueFieldDto(id, "SEVERITY", "SEVERITY", null, "SELECT", optionSetCode,
+                null, true,
                 List.of("DEFECT_FOUND"), new BigDecimal("1.5"), null, null, null, null, false, true,
                 null, allowed, Map.of(), "Severity EN", "الخطورة");
     }
@@ -201,6 +203,7 @@ class ItemConfigRepositoryTest {
         assertEquals(List.of("DEFECT_FOUND"), field.requiredForStatuses());
         assertEquals(List.of("MINOR"), field.allowedValues());
         assertEquals("ar:Severity", field.labelAr());
+        assertEquals("SEVERITY", field.fieldRole());
         assertEquals(new BigDecimal("1.5"), field.minValue());
     }
 
@@ -223,7 +226,8 @@ class ItemConfigRepositoryTest {
         repository.replaceIssueFields("v1", List.of(fieldDto("f-keep", null, null)));
         ArgumentCaptor<Object> idCaptor = ArgumentCaptor.forClass(Object.class);
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_issue_fields"),
-                idCaptor.capture(), eq("v1"), eq("SEVERITY"), eq("Severity EN"), eq("SELECT"),
+                idCaptor.capture(), eq("v1"), eq("SEVERITY"), eq("SEVERITY"), eq("Severity EN"),
+                eq("SELECT"),
                 org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(), eq(true),
                 anyString(), any(), any(), eq(0), any(), any(),
                 eq(false), eq(true), eq(0));
@@ -252,7 +256,8 @@ class ItemConfigRepositoryTest {
                 anyString(), eq("v-to"), eq("DEFECT_FOUND"), eq(2), eq(0), eq(5), eq("PHOTO"), eq(3), eq(null));
         Mockito.verify(jdbc).update(eq("DELETE FROM platform_issue_fields WHERE item_version_id = ?"), eq("v-to"));
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_issue_fields"),
-                anyString(), eq("v-to"), eq("SEVERITY"), any(), eq("SELECT"), any(), any(), eq(true),
+                anyString(), eq("v-to"), eq("SEVERITY"), eq("SEVERITY"), any(), eq("SELECT"),
+                any(), any(), eq(true),
                 anyString(), any(), any(), eq(2), any(), any(), eq(false), eq(true), eq(4));
         Mockito.verify(jdbc).update(eq("DELETE FROM platform_measurement_bands WHERE item_version_id = ?"), eq("v-to"));
     }
@@ -344,7 +349,8 @@ class ItemConfigRepositoryTest {
         failing.replaceIssueFields("v1", List.of(fieldDto("f-1", null, null)));
 
         Mockito.verify(jdbc).update(Mockito.contains("INSERT INTO platform_issue_fields"),
-                eq("f-1"), eq("v1"), eq("SEVERITY"), eq("Severity EN"), eq("SELECT"),
+                eq("f-1"), eq("v1"), eq("SEVERITY"), eq("SEVERITY"), eq("Severity EN"),
+                eq("SELECT"),
                 org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(), eq(true),
                 eq("[]"), any(), any(), eq(0), any(), any(), eq(false), eq(true), eq(0));
     }

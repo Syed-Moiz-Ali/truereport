@@ -180,6 +180,53 @@ class FindingNoteComposerTest {
         assertEquals("ltr", findings.get(1).get("noteDir"));
     }
 
+    @Test
+    void explicitFieldRoleDrivesOrderingWithoutAnyMagicCode() {
+        List<FindingNoteComposer.NoteValue> values = List.of(
+                new FindingNoteComposer.NoteValue(
+                        "F_CUSTOM_LOC", "LOCATION", "Location", null, "FL", "Front Left",
+                        null, null, null, 9),
+                new FindingNoteComposer.NoteValue(
+                        "F_CUSTOM_ACT", "CORRECTIVE", "Recommended Action", null, "REPLACE",
+                        "Replace", null, null, null, 8),
+                new FindingNoteComposer.NoteValue(
+                        "F_CUSTOM_DTC", "DTC_CODE", "DTC Code", null, null, "P0420",
+                        null, null, null, 7));
+        assertEquals("Front Left. Action: Replace. DTC code: P0420.",
+                FindingNoteComposer.compose("en", "DEFECT_FOUND", values));
+    }
+
+    @Test
+    void storedRoleWinsOverTheLegacyCode() {
+        List<FindingNoteComposer.NoteValue> values = List.of(
+                new FindingNoteComposer.NoteValue(
+                        "CONDITION", "CORRECTIVE", "Legacy Condition", null, null, null,
+                        null, null, "Worn", 1),
+                new FindingNoteComposer.NoteValue(
+                        "SEVERITY", "CONDITION", "Severity", null, null, "Major",
+                        null, null, null, 2));
+        assertEquals("Condition: Major. Action: Worn.",
+                FindingNoteComposer.compose("en", "DEFECT_FOUND", values));
+    }
+
+    @Test
+    void excludedRolesStayOutOfTheNote() {
+        List<FindingNoteComposer.NoteValue> values = List.of(
+                new FindingNoteComposer.NoteValue(
+                        "CUSTOM_SEV", "SEVERITY", "Severity", null, null, "MAJOR",
+                        null, null, null, 1));
+        assertEquals("", FindingNoteComposer.compose("en", "DEFECT_FOUND", values));
+    }
+
+    @Test
+    void fieldWithoutRoleStaysCustomAndNeverCrashes() {
+        List<FindingNoteComposer.NoteValue> values = List.of(
+                new FindingNoteComposer.NoteValue(
+                        "ODOMETER", "Odometer", null, null, null, null, null, "12000", 4));
+        assertEquals("Odometer: 12000.",
+                FindingNoteComposer.compose("en", "DEFECT_FOUND", values));
+    }
+
     private static String textOrNull(JsonNode node, String field) {
         JsonNode child = node.path(field);
         return child.isMissingNode() || child.isNull() ? null : child.asText();

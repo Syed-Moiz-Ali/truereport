@@ -8,6 +8,7 @@ import com.truereport.masterdata.config.PlatformMasterDtos.EvidenceRuleDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.MeasurementBandDto;
 import com.truereport.shared.i18n.OptionLabelKeys;
+import com.truereport.shared.taxonomy.FieldRole;
 import com.truereport.shared.uuid.UuidV7;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -415,7 +416,11 @@ public class DefaultChecklistSeeder {
                                 List<String> statuses, BigDecimal min, BigDecimal max, int decimals,
                                 String dependsField, String dependsValue, boolean multiple,
                                 boolean freeText, int sortOrder, List<String> allowed) {
-        return new IssueFieldDto(id, fieldCode, label, inputType, optionSet, unitSet, required,
+        // C4-01: stamp the transition role so fresh databases match V192's
+        // backfill; custom codes intentionally keep a NULL role.
+        FieldRole role = FieldRole.legacyFromCode(fieldCode);
+        return new IssueFieldDto(id, fieldCode, role == null ? null : role.name(), label,
+                inputType, optionSet, unitSet, required,
                 statuses, min, max, decimals, dependsField, dependsValue, multiple, freeText,
                 sortOrder, allowed, Map.of(), label, labelAr);
     }

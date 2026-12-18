@@ -706,6 +706,7 @@ class IssueField {
   const IssueField({
     this.id,
     required this.fieldCode,
+    this.fieldRole = '',
     required this.inputType,
     required this.optionSetCode,
     required this.unitSetCode,
@@ -727,6 +728,9 @@ class IssueField {
 
   final String? id;
   final String fieldCode;
+
+  /// C4-01 semantic role metadata (null/empty = no role, legacy code fallback).
+  final String fieldRole;
 
   /// Plain English source label.
   final String label;
@@ -757,6 +761,7 @@ class IssueField {
   factory IssueField.fromJson(Map<String, dynamic> json) => IssueField(
     id: json['id'] == null ? null : _str(json['id']),
     fieldCode: _str(json['fieldCode']),
+    fieldRole: _str(json['fieldRole']),
     label: _legacy(json['label'], json['labelEn']),
     inputType: _str(json['inputType']),
     optionSetCode: _str(json['optionSetCode']),
@@ -778,6 +783,7 @@ class IssueField {
   Map<String, dynamic> toJson() => {
     'id': id,
     'fieldCode': fieldCode,
+    'fieldRole': fieldRole.isEmpty ? null : fieldRole,
     'label': labelEn,
     'labelEn': labelEn,
     'inputType': inputType,

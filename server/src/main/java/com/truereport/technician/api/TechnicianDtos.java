@@ -91,7 +91,7 @@ public final class TechnicianDtos {
     }
 
     public record IssueFieldDto(
-            String fieldCode, String labelEn, String labelAr, String inputType,
+            String fieldCode, String fieldRole, String labelEn, String labelAr, String inputType,
             String optionSetCode, List<OptionDto> options, List<String> allowedOptionCodes,
             boolean required, List<String> requiredForStatuses, BigDecimal minValue,
             BigDecimal maxValue, int decimalPlaces, String unitSetCode,

@@ -1,5 +1,7 @@
 package com.truereport.reports;
 
+import com.truereport.shared.taxonomy.FieldRole;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,6 +14,11 @@ import java.util.Set;
 /**
  * Pure composer for the customer-facing finding report line built from
  * structured technician selections. No Spring or DB dependencies.
+ *
+ * <p>C4-01: fields are ordered and labelled by their {@link FieldRole}
+ * metadata; a field without a stored role falls back to the legacy code
+ * mapping ({@link FieldRole#resolve}) so existing content behaves exactly
+ * as before.
  */
 public final class FindingNoteComposer {
 
@@ -24,39 +31,39 @@ public final class FindingNoteComposer {
             "DEFECT_FOUND"
     );
 
-    private static final List<String> HEAD_ORDER = List.of(
-            "LOCATION",
-            "COMPONENT",
-            "ISSUE_TYPE"
+    private static final List<FieldRole> HEAD_ORDER = List.of(
+            FieldRole.LOCATION,
+            FieldRole.COMPONENT,
+            FieldRole.ISSUE_TYPE
     );
 
-    private static final List<String> TAIL_FIXED_ORDER = List.of(
-            "CONDITION",
-            "CAUSE",
-            "ACTION",
-            "URGENCY"
+    private static final List<FieldRole> TAIL_FIXED_ORDER = List.of(
+            FieldRole.CONDITION,
+            FieldRole.CAUSE,
+            FieldRole.CORRECTIVE,
+            FieldRole.URGENCY
     );
 
-    private static final List<String> DTC_ORDER = List.of(
-            "DTC_COUNT",
-            "DTC_CODE"
+    private static final List<FieldRole> DTC_ORDER = List.of(
+            FieldRole.DTC_COUNT,
+            FieldRole.DTC_CODE
     );
 
-    private static final Set<String> EXCLUDED_FIELDS = Set.of(
-            "SEVERITY",
-            "MEASUREMENT"
+    private static final Set<FieldRole> EXCLUDED_ROLES = Set.of(
+            FieldRole.SEVERITY,
+            FieldRole.MEASUREMENT
     );
 
-    private static final Map<String, String> STANDARD_LABEL_KEYS = Map.of(
-            "ISSUE_TYPE", "issueType",
-            "LOCATION", "location",
-            "COMPONENT", "component",
-            "CONDITION", "condition",
-            "CAUSE", "cause",
-            "ACTION", "action",
-            "URGENCY", "urgency",
-            "DTC_COUNT", "dtcCount",
-            "DTC_CODE", "dtcCode"
+    private static final Map<FieldRole, String> STANDARD_LABEL_KEYS = Map.of(
+            FieldRole.ISSUE_TYPE, "issueType",
+            FieldRole.LOCATION, "location",
+            FieldRole.COMPONENT, "component",
+            FieldRole.CONDITION, "condition",
+            FieldRole.CAUSE, "cause",
+            FieldRole.CORRECTIVE, "action",
+            FieldRole.URGENCY, "urgency",
+            FieldRole.DTC_COUNT, "dtcCount",
+            FieldRole.DTC_CODE, "dtcCode"
     );
 
     private FindingNoteComposer() {
@@ -64,6 +71,7 @@ public final class FindingNoteComposer {
 
     public record NoteValue(
             String fieldCode,
+            String fieldRole,
             String label,
             String valueIndex,
             String optionCode,
@@ -81,10 +89,30 @@ public final class FindingNoteComposer {
                 String optionLabel,
                 BigDecimal numericValue,
                 String unitCode,
+                String textValue,
+                int sortOrder
+        ) {
+            this(fieldCode, null, label, valueIndex, optionCode, optionLabel,
+                    numericValue, unitCode, textValue, sortOrder);
+        }
+
+        public NoteValue(
+                String fieldCode,
+                String label,
+                String valueIndex,
+                String optionCode,
+                String optionLabel,
+                BigDecimal numericValue,
+                String unitCode,
                 String textValue
         ) {
             this(fieldCode, label, valueIndex, optionCode, optionLabel,
                     numericValue, unitCode, textValue, 0);
+        }
+
+        /** C4-01 dual-read role: metadata first, legacy code mapping second. */
+        public FieldRole role() {
+            return FieldRole.resolve(fieldRole, fieldCode);
         }
     }
 
@@ -114,10 +142,10 @@ public final class FindingNoteComposer {
         List<String> headParts = new ArrayList<>();
         Set<String> seenParts = new LinkedHashSet<>();
 
-        for (String code : HEAD_ORDER) {
+        for (FieldRole role : HEAD_ORDER) {
             LinkedHashSet<String> fieldTexts = new LinkedHashSet<>();
             for (NoteValue v : values) {
-                if (!code.equals(v.fieldCode())) {
+                if (role != v.role()) {
                     continue;
                 }
                 String text = nonBlank(v.optionLabel()) != null
@@ -142,14 +170,15 @@ public final class FindingNoteComposer {
         List<String> segments = new ArrayList<>();
         Set<String> seenSegments = new LinkedHashSet<>();
 
-        for (String code : TAIL_FIXED_ORDER) {
-            addTailField(language, values, code, segments, seenSegments);
+        for (FieldRole role : TAIL_FIXED_ORDER) {
+            addTailRole(language, values, role, segments, seenSegments);
         }
 
-        // Custom SELECT / TEXT fields ordered by sortOrder
+        // Custom SELECT / TEXT fields (no role, or a role the note does not
+        // render) ordered by sortOrder
         Map<String, List<NoteValue>> customGroups = new LinkedHashMap<>();
         List<NoteValue> sorted = values.stream()
-                .filter(v -> v.fieldCode() != null && !isKnownNonCustom(v.fieldCode()))
+                .filter(v -> v.fieldCode() != null && !isRenderedByRole(v.role()))
                 .sorted(Comparator.comparingInt(NoteValue::sortOrder)
                         .thenComparing(NoteValue::fieldCode))
                 .toList();
@@ -157,48 +186,50 @@ public final class FindingNoteComposer {
             customGroups.computeIfAbsent(v.fieldCode(), k -> new ArrayList<>()).add(v);
         }
         for (List<NoteValue> group : customGroups.values()) {
-            addTailGroup(language, group.get(0).fieldCode(), group, segments, seenSegments);
+            addTailGroup(language, null, group, segments, seenSegments);
         }
 
-        for (String code : DTC_ORDER) {
-            addTailField(language, values, code, segments, seenSegments);
+        for (FieldRole role : DTC_ORDER) {
+            addTailRole(language, values, role, segments, seenSegments);
         }
         return segments;
     }
 
-    private static boolean isKnownNonCustom(String code) {
-        return HEAD_ORDER.contains(code)
-                || TAIL_FIXED_ORDER.contains(code)
-                || DTC_ORDER.contains(code)
-                || EXCLUDED_FIELDS.contains(code);
-    }
-
-    private static void addTailField(
+    private static void addTailRole(
             String language,
             List<NoteValue> values,
-            String fieldCode,
+            FieldRole role,
             List<String> segments,
             Set<String> seenSegments
     ) {
         List<NoteValue> matching = new ArrayList<>();
         for (NoteValue v : values) {
-            if (fieldCode.equals(v.fieldCode())) {
+            if (role == v.role()) {
                 matching.add(v);
             }
         }
         if (!matching.isEmpty()) {
-            addTailGroup(language, fieldCode, matching, segments, seenSegments);
+            addTailGroup(language, role, matching, segments, seenSegments);
         }
+    }
+
+    /** Roles the note renders in a fixed position (or deliberately excludes). */
+    private static boolean isRenderedByRole(FieldRole role) {
+        return role != null
+                && (HEAD_ORDER.contains(role)
+                        || TAIL_FIXED_ORDER.contains(role)
+                        || DTC_ORDER.contains(role)
+                        || EXCLUDED_ROLES.contains(role));
     }
 
     private static void addTailGroup(
             String language,
-            String fieldCode,
+            FieldRole role,
             List<NoteValue> group,
             List<String> segments,
             Set<String> seenSegments
     ) {
-        String label = resolveLabel(language, fieldCode, group.get(0).label());
+        String label = resolveLabel(language, role, group.get(0).label());
         if (label == null) {
             return;
         }
@@ -218,8 +249,8 @@ public final class FindingNoteComposer {
         }
     }
 
-    private static String resolveLabel(String language, String fieldCode, String customLabel) {
-        String key = STANDARD_LABEL_KEYS.get(fieldCode);
+    private static String resolveLabel(String language, FieldRole role, String customLabel) {
+        String key = role == null ? null : STANDARD_LABEL_KEYS.get(role);
         if (key != null) {
             String bundleLabel = nonBlank(ReportMessages.label(language, key));
             if (bundleLabel != null) {

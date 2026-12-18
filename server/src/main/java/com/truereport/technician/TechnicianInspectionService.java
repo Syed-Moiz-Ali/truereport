@@ -18,6 +18,7 @@ import com.truereport.shared.idempotency.IdempotencyService;
 import com.truereport.shared.outbox.OutboxWriter;
 import com.truereport.shared.security.CurrentUser;
 import com.truereport.shared.storage.ObjectStorage;
+import com.truereport.shared.taxonomy.FieldRole;
 import com.truereport.shared.taxonomy.JobStatuses;
 import com.truereport.shared.time.InstantTimes;
 import com.truereport.shared.time.WallClockTimes;
@@ -1454,7 +1455,8 @@ public class TechnicianInspectionService {
                         option.sortOrder(), option.labelKey(),
                         localization.optionLabel(option.id(), option.labelEn())))
                 .toList();
-        return new IssueFieldDto(row.fieldCode(), row.labelEn(), row.labelAr(), row.inputType(),
+        return new IssueFieldDto(row.fieldCode(), row.fieldRole(), row.labelEn(),
+                row.labelAr(), row.inputType(),
                 row.optionSetCode(), options, options.stream().map(OptionDto::code).toList(),
                 row.required(), stringList(row.requiredForStatusesJson()), row.minValue(),
                 row.maxValue(), row.decimalPlaces(), row.unitSetCode(), row.dependsOnFieldCode(),
@@ -1817,7 +1819,7 @@ public class TechnicianInspectionService {
         for (IssueFieldDef definition : config.issueFields()) {
             IssueFieldRow field = definition.row();
             List<IssueValueDto> values = provided.getOrDefault(field.fieldCode(), List.of());
-            if ("MEASUREMENT".equals(field.fieldCode())
+            if (FieldRole.MEASUREMENT == FieldRole.resolve(field.fieldRole(), field.fieldCode())
                     || ("TEXT".equals(field.inputType()) && !field.allowFreeText())) {
                 if (values.isEmpty()) {
                     continue;

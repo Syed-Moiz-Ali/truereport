@@ -121,7 +121,8 @@ public class TechnicianStore {
     }
 
     public record IssueFieldRow(
-            String id, String fieldCode, String labelEn, String labelAr, String inputType,
+            String id, String fieldCode, String fieldRole, String labelEn, String labelAr,
+            String inputType,
             String optionSetId, String optionSetCode, String unitSetId, String unitSetCode,
             boolean required, String requiredForStatusesJson, BigDecimal minValue,
             BigDecimal maxValue, int decimalPlaces, String dependsOnFieldCode,
@@ -523,7 +524,7 @@ public class TechnicianStore {
 
     public List<IssueFieldRow> issueFields(String itemVersionId) {
         return jdbc.query("""
-                SELECT f.id, f.field_code,
+                SELECT f.id, f.field_code, f.field_role,
                        f.label AS label_en,
                        (SELECT body FROM content_translation pt
                         WHERE pt.entity_type = 'ISSUE_FIELD' AND pt.entity_id = f.id
@@ -540,7 +541,8 @@ public class TechnicianStore {
                 WHERE f.item_version_id = ?
                 ORDER BY f.sort_order, f.field_code
                 """, (rs, i) -> new IssueFieldRow(
-                rs.getString("id"), rs.getString("field_code"), rs.getString("label_en"),
+                rs.getString("id"), rs.getString("field_code"), rs.getString("field_role"),
+                rs.getString("label_en"),
                 rs.getString("label_ar"), rs.getString("input_type"),
                 rs.getString("option_set_id"), rs.getString("option_set_code"),
                 rs.getString("unit_set_id"), rs.getString("unit_set_code"),

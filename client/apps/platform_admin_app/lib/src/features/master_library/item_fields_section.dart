@@ -121,6 +121,7 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
     return IssueField(
       id: field.id,
       fieldCode: field.fieldCode,
+      fieldRole: field.fieldRole,
       label: field.label,
       translations: field.translations,
       inputType: field.inputType,
@@ -412,6 +413,12 @@ class IssueFieldsSectionState extends ConsumerState<IssueFieldsSection> {
             runSpacing: 6,
             children: [
               PtPill(label: inputLabel, tone: PtTone.info, showDot: false),
+              if (field.fieldRole.isNotEmpty)
+                PtPill(
+                  key: Key('issue-field-role-pill-${field.fieldCode}'),
+                  label: field.fieldRole,
+                  showDot: false,
+                ),
               if (setLabel != null) PtPill(label: setLabel, showDot: false),
               if (field.inputType == 'NUMBER')
                 PtPill(
@@ -717,6 +724,7 @@ class _IssueFieldEditorSheetState
       IssueField(
         id: widget.initial?.id,
         fieldCode: code,
+        fieldRole: widget.initial?.fieldRole ?? '',
         label: label,
         translations: widget.initial?.translations ?? const {},
         inputType: _inputType,

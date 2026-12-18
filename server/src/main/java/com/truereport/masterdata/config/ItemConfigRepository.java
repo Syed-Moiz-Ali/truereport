@@ -185,7 +185,7 @@ public class ItemConfigRepository {
 
     public List<IssueFieldDto> issueFields(String versionId) {
         List<IssueFieldDto> fields = jdbc.query("""
-                SELECT f.id, f.field_code, f.label, f.input_type,
+                SELECT f.id, f.field_code, f.field_role, f.label, f.input_type,
                        os.code AS option_set_code, us.code AS unit_set_code, f.is_required,
                        f.required_for_statuses_json, f.min_value, f.max_value, f.decimal_places,
                        f.depends_on_field_code, f.depends_on_value_code, f.allow_multiple,
@@ -201,7 +201,8 @@ public class ItemConfigRepository {
                     "ISSUE_FIELD", id, Map.of("label", safe(label)));
             String labelAr = translations.resolve("ISSUE_FIELD", id, "label", "ar", safe(label));
             return new IssueFieldDto(
-                    id, rs.getString("field_code"), label, rs.getString("input_type"),
+                    id, rs.getString("field_code"), rs.getString("field_role"),
+                    label, rs.getString("input_type"),
                     rs.getString("option_set_code"), rs.getString("unit_set_code"),
                     rs.getBoolean("is_required"),
                     parseStringList(rs.getString("required_for_statuses_json")),
@@ -231,14 +232,14 @@ public class ItemConfigRepository {
             String label = firstNonBlank(field.label(), field.labelEn());
             jdbc.update("""
                     INSERT INTO platform_issue_fields
-                        (id, item_version_id, field_code, label, input_type,
+                        (id, item_version_id, field_code, field_role, label, input_type,
                          option_set_id, unit_set_id, is_required, required_for_statuses_json,
                          min_value, max_value, decimal_places, depends_on_field_code,
                          depends_on_value_code, allow_multiple, allow_free_text, sort_order,
                          created_at, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                             CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-                    """, fieldId, versionId, field.fieldCode(), label,
+                    """, fieldId, versionId, field.fieldCode(), field.fieldRole(), label,
                     field.inputType(), optionSetId(field.optionSetCode()), optionSetId(field.unitSetCode()),
                     Boolean.TRUE.equals(field.required()), toJson(field.requiredForStatuses()),
                     field.minValue(), field.maxValue(),
@@ -268,7 +269,8 @@ public class ItemConfigRepository {
         replaceEvidenceRules(toVersionId, evidenceRules(fromVersionId));
         List<IssueFieldDto> copies = issueFields(fromVersionId).stream()
                 .map(field -> new IssueFieldDto(
-                        null, field.fieldCode(), field.label(), field.inputType(),
+                        null, field.fieldCode(), field.fieldRole(), field.label(),
+                        field.inputType(),
                         field.optionSetCode(), field.unitSetCode(), field.required(),
                         field.requiredForStatuses(), field.minValue(), field.maxValue(),
                         field.decimalPlaces(), field.dependsOnFieldCode(), field.dependsOnValueCode(),

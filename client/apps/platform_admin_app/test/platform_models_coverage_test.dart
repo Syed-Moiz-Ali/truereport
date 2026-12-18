@@ -238,12 +238,15 @@ void main() {
       final field = IssueField.fromJson({
         'id': 9,
         'fieldCode': 'SEVERITY',
+        'fieldRole': 'SEVERITY',
         'labelEn': 'Severity',
         'required': true,
         'minValue': '1.5',
         'allowedValues': ['MINOR', 2],
       });
       expect(field.id, '9');
+      expect(field.fieldRole, 'SEVERITY');
+      expect(field.toJson()['fieldRole'], 'SEVERITY');
       expect(field.minValue, 1.5);
       expect(field.maxValue, isNull);
       expect(field.allowedValues, ['MINOR', '2']);
@@ -251,6 +254,8 @@ void main() {
 
       final emptyField = IssueField.fromJson({'fieldCode': 'X'});
       expect(emptyField.id, isNull);
+      expect(emptyField.fieldRole, '');
+      expect(emptyField.toJson()['fieldRole'], isNull);
       expect(emptyField.toJson()['optionSetCode'], isNull);
       expect(emptyField.toJson()['dependsOnFieldCode'], isNull);
     });

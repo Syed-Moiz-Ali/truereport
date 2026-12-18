@@ -4,6 +4,7 @@ import com.truereport.masterdata.config.PlatformMasterDtos.IssueFieldDto;
 import com.truereport.masterdata.config.PlatformMasterDtos.MeasurementBandDto;
 import com.truereport.shared.error.ApiException;
 import com.truereport.shared.error.FieldIssue;
+import com.truereport.shared.taxonomy.FieldRole;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -78,6 +79,11 @@ public final class ConfigValidators {
             }
             if (!INPUT_TYPES.contains(field.inputType())) {
                 issues.add(FieldIssue.of(field.fieldCode() + ".inputType", "INPUT_TYPE_INVALID",
+                        "error.issueFields.invalid"));
+            }
+            if (field.fieldRole() != null && !field.fieldRole().isBlank()
+                    && FieldRole.parse(field.fieldRole()) == null) {
+                issues.add(FieldIssue.of(field.fieldCode() + ".fieldRole", "FIELD_ROLE_INVALID",
                         "error.issueFields.invalid"));
             }
             boolean needsOptions = "SELECT".equals(field.inputType()) || "MULTI_SELECT".equals(field.inputType());

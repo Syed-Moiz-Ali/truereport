@@ -84,6 +84,7 @@ public final class PlatformMasterDtos {
     public record IssueFieldDto(
             String id,
             String fieldCode,
+            String fieldRole,
             String label,
             String inputType,
             String optionSetCode,
