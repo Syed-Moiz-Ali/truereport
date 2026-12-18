@@ -189,15 +189,16 @@ void main() {
     // Server resolution mirrored from TechnicianInspectionService:
     // a null score on a banded result gets the band default (the
     // `if (scoreBand != null)` block) and a null score on an unbanded result
-    // gets defaultScore() 100/70/40 for PASS/ATTENTION/DEFECT. Re-read both
-    // blocks when T-03 lands.
+    // gets defaultScore() 100/70/40 for PASS/ATTENTION/DEFECT. T-03 landed:
+    // the client mirrors this exact order (item_score.dart) and the server
+    // stays authoritative.
     const serverPassDefault = 100;
     const serverDefectBandDefault = 30;
 
-    // DEFECT T0-01: PASS has no score band, so the client sends score null;
-    // the server fills its approved default (100) and the stored assessment
-    // is not what the technician saw. Fixed in T-03.
-    test('PASS without a score band: client null vs server 100', () {
+    // T-03 FIXED: PASS has no score band, so the client used to send score
+    // null while the server filled its approved default (100). The client
+    // now submits the same resolved default.
+    test('T-03: PASS without a score band submits the server default 100', () {
       final item = _brakesWith({
         'scoreBands': const <Object>[],
         'measurementBands': const <Object>[],
@@ -216,14 +217,15 @@ void main() {
       final client = c.buildRequest().score;
       expect(
         (client: client, server: serverPassDefault),
-        (client: null, server: 100),
+        (client: 100, server: 100),
       );
     });
 
-    // DEFECT T0-01: clearing the score field leaves the client score null
-    // and still saveable (scoreValid ignores a null value) while the server
-    // re-applies the result band default. Fixed in T-03.
-    test('cleared score on DEFECT: client null vs server band default 30', () {
+    // T-03 FIXED: clearing the score field used to leave a saveable null
+    // that the server silently replaced with the result band default. A
+    // banded result now blocks save until the field carries a value.
+    test('T-03: cleared score on DEFECT blocks save instead of a silent '
+        'band default', () {
       final item = _brakesWith({
         'evidenceRules': [
           const EvidenceRule(
@@ -239,12 +241,17 @@ void main() {
       c.setMeasurement(null, 2);
       c.setOptionValue('SEVERITY', null, 'MAJOR');
       c.setScore(null); // the score field was cleared
-      expect(c.canSave, isTrue);
-      final client = c.buildRequest().score;
+      expect(c.canSave, isFalse);
       expect(
-        (client: client, server: serverDefectBandDefault),
-        (client: null, server: 30),
+        c.validationIssues.map((issue) => issue.kind),
+        contains(ItemValidationKind.scoreRequired),
       );
+
+      // Re-entering the band default saves exactly the value the server
+      // would have resolved on its own.
+      c.setScore(serverDefectBandDefault);
+      expect(c.canSave, isTrue);
+      expect(c.buildRequest().score, serverDefectBandDefault);
     });
   });
 }

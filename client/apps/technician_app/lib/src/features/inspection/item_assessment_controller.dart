@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 import 'item_assessment_logic.dart';
 import 'item_assessment_outcome.dart';
 import 'item_payload.dart';
+import 'item_score.dart';
 import 'item_skip_state.dart';
 
 export 'item_assessment_outcome.dart';
@@ -276,7 +277,15 @@ class ItemAssessmentController {
     return buildAssessmentRequest(
       item: item,
       resultCode: selectedResultCode!,
-      score: score,
+      // T-03: submit exactly the score the server would resolve (band
+      // default, measurement suggestion, per-result default) - the server
+      // stays authoritative and never sees a null it would silently fill.
+      score: resolveAssessmentScore(
+        resultCode: selectedResultCode,
+        scoreBand: scoreBandForResult(item, selectedResultCode),
+        submittedScore: score,
+        measurementSuggestedScore: suggestedScore,
+      ),
       severityCode: severityCode,
       notesEn: notesAllowed ? trimmedOrNull(notesEn) : null,
       notesAr: notesAllowed ? trimmedOrNull(notesAr) : null,

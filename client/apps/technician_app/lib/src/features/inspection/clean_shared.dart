@@ -14,9 +14,9 @@ export 'item_assessment_logic.dart'
         EvidenceRequirement,
         resultSeverityRank,
         worstBandForValues,
-        scoreBandForResult,
         isNetworkFailure,
         fieldErrorsByCode;
+export 'item_score.dart' show scoreBandForResult;
 
 /// Stable category icon mapping. The server sends an `iconCode`; widgets must
 /// never infer an icon from a category label.

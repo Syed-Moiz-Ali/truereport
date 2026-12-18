@@ -24,6 +24,7 @@ String validationIssueCopy(
     ItemValidationKind.measurementRequired => t(
       TechnicianKeys.technicianMeasurementRequired,
     ),
+    ItemValidationKind.scoreRequired => t(TechnicianKeys.requiredField),
     ItemValidationKind.scoreOutOfRange => t(
       TechnicianKeys.technicianScoreOutOfRange,
       {

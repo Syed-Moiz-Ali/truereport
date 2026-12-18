@@ -3,6 +3,7 @@ import 'package:technician_app/src/inspection_models.dart';
 
 import 'item_assessment_controller.dart';
 import 'item_payload.dart';
+import 'item_score.dart';
 import 'item_skip_actions.dart';
 
 /// Evidence minimums per result (mirrors server `requirements()`:
@@ -103,15 +104,6 @@ MeasurementBand? worstBandForValues(
     }
   }
   return worst;
-}
-
-ScoreBand? scoreBandForResult(ChecklistItem item, String? resultCode) {
-  for (final band in item.scoreBands) {
-    if (band.resultCode == resultCode) {
-      return band;
-    }
-  }
-  return null;
 }
 
 bool isNetworkFailure(Object failure) {
@@ -282,6 +274,11 @@ extension ItemAssessmentDerived on ItemAssessmentController {
   ScoreBand? get selectedScoreBand =>
       scoreBandForResult(item, selectedResultCode);
 
+  /// T-03: a banded result always stores a score (the server resolves a
+  /// null to the band default), so a cleared field blocks save instead of
+  /// saving null and having the server silently replace it.
+  bool get scoreMissing => selectedScoreBand != null && score == null;
+
   bool get scoreValid {
     final band = selectedScoreBand;
     final value = score;
@@ -347,7 +344,9 @@ extension ItemAssessmentDerived on ItemAssessmentController {
         ),
       );
     }
-    if (!scoreValid) {
+    if (scoreMissing) {
+      issues.add(const ItemValidationIssue(ItemValidationKind.scoreRequired));
+    } else if (!scoreValid) {
       issues.add(const ItemValidationIssue(ItemValidationKind.scoreOutOfRange));
     }
     if (!evidenceSatisfied) {

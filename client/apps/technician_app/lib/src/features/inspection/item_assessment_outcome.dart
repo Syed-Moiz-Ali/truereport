@@ -3,6 +3,7 @@
 enum ItemValidationKind {
   resultRequired,
   measurementRequired,
+  scoreRequired,
   scoreOutOfRange,
   evidenceRequired,
   issueFieldRequired,

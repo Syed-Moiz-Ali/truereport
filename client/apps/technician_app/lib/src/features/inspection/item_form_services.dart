@@ -173,7 +173,7 @@ void focusFirstInvalidItemField(
       }
     }
   }
-  if (!controller.scoreValid) {
+  if (controller.scoreMissing || !controller.scoreValid) {
     scoreFocus.requestFocus();
     return;
   }

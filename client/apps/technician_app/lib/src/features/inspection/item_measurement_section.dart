@@ -146,7 +146,9 @@ class ItemMeasurementSection extends StatelessWidget {
             'min': scoreBand.minScore,
             'max': scoreBand.maxScore,
           }),
-          errorText: !c.scoreValid
+          errorText: c.scoreMissing
+              ? t(TechnicianKeys.requiredField)
+              : !c.scoreValid
               ? t(TechnicianKeys.technicianScoreOutOfRange, {
                   'min': scoreBand.minScore,
                   'max': scoreBand.maxScore,
