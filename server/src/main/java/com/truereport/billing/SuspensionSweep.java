@@ -2,6 +2,7 @@ package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.leases.WorkerLeaseService;
+import com.truereport.tenancy.OrganisationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -59,6 +60,7 @@ public class SuspensionSweep {
 
     private final SubscriptionRepository subscriptions;
     private final SubscriptionEventRepository events;
+    private final OrganisationRepository organisations;
     private final FieldAuditService audit;
     private final TransactionTemplate transaction;
     private final Clock clock;
@@ -67,6 +69,7 @@ public class SuspensionSweep {
 
     public SuspensionSweep(SubscriptionRepository subscriptions,
                            SubscriptionEventRepository events,
+                           OrganisationRepository organisations,
                            FieldAuditService audit,
                            PlatformTransactionManager transactionManager,
                            Clock clock,
@@ -74,6 +77,7 @@ public class SuspensionSweep {
                            @Value("${truereport.billing.sweep.enabled:true}") boolean enabled) {
         this.subscriptions = subscriptions;
         this.events = events;
+        this.organisations = organisations;
         this.audit = audit;
         this.transaction = new TransactionTemplate(transactionManager);
         this.clock = clock;
@@ -113,7 +117,7 @@ public class SuspensionSweep {
     private SweepResult sweep(LocalDateTime now) {
         int pastDue = 0;
         for (Subscription subscription : subscriptions.findByStatus(SubscriptionStatus.TRIALING)) {
-            if (!subscription.isTrialExpired(now)) {
+            if (isDemo(subscription) || !subscription.isTrialExpired(now)) {
                 continue;
             }
             LocalDateTime graceEnd = SubscriptionLifecycle.graceEnd(subscription.getTrialEndsAt());
@@ -132,7 +136,7 @@ public class SuspensionSweep {
         // before this query, so a late sweep can move trial -> grace ->
         // suspended in one pass instead of waiting for the next tick.
         for (Subscription subscription : subscriptions.findByStatus(SubscriptionStatus.PAST_DUE)) {
-            if (!subscription.isGraceExpired(now)) {
+            if (isDemo(subscription) || !subscription.isGraceExpired(now)) {
                 continue;
             }
             subscription.suspend();
@@ -146,5 +150,13 @@ public class SuspensionSweep {
             suspended++;
         }
         return new SweepResult(pastDue, suspended);
+    }
+
+    /**
+     * M7-04: the demo tenant is a sales fixture, not a customer - it never
+     * leaves its trial through the sweep (the flag decides, not the slug).
+     */
+    private boolean isDemo(Subscription subscription) {
+        return organisations.existsByIdAndIsDemoTrue(subscription.getOrganisationId());
     }
 }

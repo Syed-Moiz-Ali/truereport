@@ -245,6 +245,21 @@ truereport:
     # bounds how long a crashed instance's lease blocks the others; a tick
     # longer than the TTL may overlap, which the idempotent workers tolerate.
     ttl-ms: ${WORKER_LEASE_TTL_MS:600000}
+  demo:
+    # M7-04: sales demo tenant. Identified by organisations.is_demo (V189),
+    # excluded from billing meters and the suspension sweep. Credentials are
+    # public-by-design and come from the environment ONLY (never committed):
+    # DEMO_SEED_PASSWORD must satisfy the password policy. Refresh is off by
+    # default; the cron is in server local time and runs under a worker lease.
+    slug: ${DEMO_ORG_SLUG:demo}
+    name: ${DEMO_ORG_NAME:Demo}
+    branch-name: ${DEMO_BRANCH_NAME:Demo Workshop}
+    admin-email: ${DEMO_ADMIN_EMAIL:demo.admin@demo.truereport.test}
+    technician-email: ${DEMO_TECHNICIAN_EMAIL:demo.tech@demo.truereport.test}
+    password: ${DEMO_SEED_PASSWORD:}
+    refresh:
+      enabled: ${DEMO_REFRESH_ENABLED:false}
+      cron: ${DEMO_REFRESH_CRON:0 0 3 * * MON}
   rate-limit:
     # M6-06: where limiter state lives. memory (default) = per instance,
     # exactly the previous in-memory behaviour; jdbc = the shared

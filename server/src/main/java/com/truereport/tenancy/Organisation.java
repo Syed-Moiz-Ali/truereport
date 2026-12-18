@@ -69,6 +69,13 @@ public class Organisation extends BaseEntity {
     @Column(name = "support_email", length = 320)
     private String supportEmail;
 
+    /**
+     * M7-04: the sales demo tenant. Excluded from billing meters and the
+     * suspension sweep, and the only organisation the demo refresh may wipe.
+     */
+    @Column(name = "is_demo", nullable = false)
+    private boolean isDemo;
+
     protected Organisation() {
     }
 
@@ -190,5 +197,13 @@ public class Organisation extends BaseEntity {
 
     public void setSupportEmail(String supportEmail) {
         this.supportEmail = supportEmail;
+    }
+
+    public boolean isDemo() {
+        return isDemo;
+    }
+
+    public void setDemo(boolean demo) {
+        this.isDemo = demo;
     }
 }

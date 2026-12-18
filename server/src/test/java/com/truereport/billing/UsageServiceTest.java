@@ -1,5 +1,6 @@
 package com.truereport.billing;
 
+import com.truereport.tenancy.OrganisationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,12 +31,14 @@ class UsageServiceTest {
     private final UUID orgId = UUID.randomUUID();
 
     private UsageCounterRepository counters;
+    private OrganisationRepository organisations;
     private UsageService service;
 
     @BeforeEach
     void setUp() {
         counters = mock(UsageCounterRepository.class);
-        service = new UsageService(counters, Clock.fixed(NOW, ZoneOffset.UTC));
+        organisations = mock(OrganisationRepository.class);
+        service = new UsageService(counters, organisations, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -79,7 +82,7 @@ class UsageServiceTest {
         LocalDate january = LocalDate.of(2026, 1, 1);
         when(counters.findJobsCreated(orgId, january)).thenReturn(Optional.of(50));
 
-        UsageService february = new UsageService(counters,
+        UsageService february = new UsageService(counters, organisations,
                 Clock.fixed(Instant.parse("2026-02-03T00:00:00Z"), ZoneOffset.UTC));
         when(counters.findJobsCreated(orgId, LocalDate.of(2026, 2, 1))).thenReturn(Optional.empty());
         when(counters.findDeliveriesSent(orgId, LocalDate.of(2026, 2, 1))).thenReturn(Optional.empty());
@@ -113,5 +116,20 @@ class UsageServiceTest {
         assertEquals(0, service.jobsCreated(orgId));
         assertEquals(0, service.deliveriesSent(orgId));
         assertEquals(0L, service.storageBytes(orgId));
+    }
+
+    @Test
+    void theDemoTenantIsExcludedFromEveryMeter() {
+        // M7-04 §G.5: the is_demo flag - not the slug - excludes the tenant.
+        when(organisations.existsByIdAndIsDemoTrue(orgId)).thenReturn(true);
+
+        service.incrementJobs(orgId);
+        service.incrementDeliveries(orgId);
+        service.addStorageBytes(orgId, 4096);
+
+        verify(counters, never()).insertIfAbsent(any(), any(), any());
+        verify(counters, never()).increment(any(), any(), org.mockito.ArgumentMatchers.anyInt(),
+                org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong(),
+                any());
     }
 }

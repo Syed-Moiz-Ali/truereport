@@ -1,5 +1,6 @@
 package com.truereport.billing;
 
+import com.truereport.tenancy.OrganisationRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,10 +25,13 @@ import java.util.UUID;
 public class UsageService {
 
     private final UsageCounterRepository counters;
+    private final OrganisationRepository organisations;
     private final Clock clock;
 
-    public UsageService(UsageCounterRepository counters, Clock clock) {
+    public UsageService(UsageCounterRepository counters, OrganisationRepository organisations,
+                        Clock clock) {
         this.counters = counters;
+        this.organisations = organisations;
         this.clock = clock;
     }
 
@@ -79,6 +83,11 @@ public class UsageService {
     }
 
     private void increment(UUID organisationId, int jobs, int deliveries, long storageBytes) {
+        // M7-04 (§G.5): the demo tenant is excluded from every billing meter -
+        // the flag, never the slug, decides. Real organisations are unaffected.
+        if (organisations.existsByIdAndIsDemoTrue(organisationId)) {
+            return;
+        }
         LocalDate period = currentPeriodStart();
         LocalDateTime now = LocalDateTime.now(clock);
         counters.insertIfAbsent(organisationId, period, now);

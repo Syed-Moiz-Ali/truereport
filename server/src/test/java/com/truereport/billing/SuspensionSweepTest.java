@@ -2,6 +2,7 @@ package com.truereport.billing;
 
 import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.leases.WorkerLeaseService;
+import com.truereport.tenancy.OrganisationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -42,6 +43,7 @@ class SuspensionSweepTest {
 
     private SubscriptionRepository subscriptions;
     private SubscriptionEventRepository events;
+    private OrganisationRepository organisations;
     private FieldAuditService audit;
     private WorkerLeaseService leases;
     private SuspensionSweep sweep;
@@ -50,10 +52,11 @@ class SuspensionSweepTest {
     void setUp() {
         subscriptions = mock(SubscriptionRepository.class);
         events = mock(SubscriptionEventRepository.class);
+        organisations = mock(OrganisationRepository.class);
         audit = mock(FieldAuditService.class);
         leases = mock(WorkerLeaseService.class);
         when(leases.tryAcquire(anyString())).thenReturn(true);
-        sweep = new SuspensionSweep(subscriptions, events, audit,
+        sweep = new SuspensionSweep(subscriptions, events, organisations, audit,
                 mock(PlatformTransactionManager.class), CLOCK, leases, true);
     }
 
@@ -177,9 +180,25 @@ class SuspensionSweepTest {
     }
 
     @Test
+    void theDemoTenantIsNeverMovedOutOfItsTrial() {
+        // M7-04: the demo org is a sales fixture - the sweep leaves it alone.
+        Subscription expired = subscription(SubscriptionStatus.TRIALING, NOW.minusDays(1), null);
+        when(subscriptions.findByStatus(SubscriptionStatus.TRIALING))
+                .thenReturn(List.of(expired));
+        when(subscriptions.findByStatus(SubscriptionStatus.PAST_DUE)).thenReturn(List.of());
+        when(organisations.existsByIdAndIsDemoTrue(ORG)).thenReturn(true);
+
+        SuspensionSweep.SweepResult result = sweep.runOnce();
+
+        assertEquals(new SuspensionSweep.SweepResult(0, 0), result);
+        assertEquals(SubscriptionStatus.TRIALING, expired.getStatus());
+        verifyNoInteractions(events, audit);
+    }
+
+    @Test
     void thePropertyToggleDisablesTheScheduledRun() {
-        SuspensionSweep disabled = new SuspensionSweep(subscriptions, events, audit,
-                mock(PlatformTransactionManager.class), CLOCK, leases, false);
+        SuspensionSweep disabled = new SuspensionSweep(subscriptions, events, organisations,
+                audit, mock(PlatformTransactionManager.class), CLOCK, leases, false);
 
         disabled.scheduled();
 
@@ -189,8 +208,8 @@ class SuspensionSweepTest {
     @Test
     void anotherInstancesLeaseSkipsTheScheduledRun() {
         WorkerLeaseService heldElsewhere = mock(WorkerLeaseService.class);
-        SuspensionSweep other = new SuspensionSweep(subscriptions, events, audit,
-                mock(PlatformTransactionManager.class), CLOCK, heldElsewhere, true);
+        SuspensionSweep other = new SuspensionSweep(subscriptions, events, organisations,
+                audit, mock(PlatformTransactionManager.class), CLOCK, heldElsewhere, true);
 
         other.scheduled();
 
