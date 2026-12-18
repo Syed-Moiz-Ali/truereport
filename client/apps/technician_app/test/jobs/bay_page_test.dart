@@ -5,7 +5,9 @@ library;
 
 import 'dart:async';
 
+import 'package:auth/auth.dart';
 import 'package:design_system/design_system.dart';
+import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -139,10 +141,33 @@ List<JobSummary> _sampleJobs() => [
   ),
 ];
 
+class _SignedIn extends AuthController {
+  @override
+  Future<Session?> build() async => const Session(
+    accessToken: 't',
+    refreshToken: 'r',
+    user: User(
+      id: 'tech-17',
+      email: 'omar@test.ae',
+      displayName: 'Omar Haddad',
+      platformAdmin: false,
+      totpEnabled: false,
+    ),
+    memberships: <Membership>[
+      Membership(
+        workshopId: 'ws-1',
+        workshopName: 'Al Quoz Auto Care',
+        role: Role.technician,
+      ),
+    ],
+  );
+}
+
 Future<void> _pumpBay(
   WidgetTester tester, {
   required Future<JobSummaryPage> Function(TechnicianJobsQuery q) onPage,
   Future<List<ReferenceRecord>> Function()? onStatuses,
+  AuthController Function()? auth,
   Size size = const Size(390, 844),
   bool online = true,
   bool rtl = false,
@@ -181,6 +206,7 @@ Future<void> _pumpBay(
   ];
 
   final overrides = [
+    if (auth != null) authControllerProvider.overrideWith(auth),
     offlineStoreProvider.overrideWithValue(store),
     technicianJobPageProvider.overrideWith((ref, q) => onPage(q)),
     statusesProvider('job').overrideWith(
@@ -369,6 +395,8 @@ void main() {
     final jobs = _sampleJobs();
     await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
 
+    await tester.ensureVisible(find.text('Done today · 1'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Done today · 1'));
     await tester.pumpAndSettle();
 
@@ -418,6 +446,8 @@ void main() {
       find.text('Offline. Changes are saved on this phone.'),
       findsOneWidget,
     );
+    // No jobs: no ready/active/done groups to summarize.
+    expect(find.byKey(const Key('bay-group-summary')), findsNothing);
     // Shift header + KPI strip stay with real zeroes.
     expect(find.byKey(const Key('bay-kpi-strip')), findsOneWidget);
     expect(
@@ -723,6 +753,8 @@ void main() {
     await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.textContaining('Done today'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Done today'));
     await tester.pumpAndSettle();
     expect(find.byType(BayDoneRow), findsWidgets);
@@ -736,6 +768,44 @@ void main() {
     const footerTop = 844 - TorqueTokens.dockHeight - 44;
     final rowRect = tester.getRect(find.byType(BayDoneRow).last);
     expect(rowRect.bottom, lessThanOrEqualTo(footerTop));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('board groups show honest ready/active/done counts', (
+    tester,
+  ) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(tester, onPage: (q) async => _pageOf(jobs, q));
+
+    expect(find.byKey(const Key('bay-group-summary')), findsOneWidget);
+    // 1 IN_PROGRESS, 2 ASSIGNED, 1 PENDING_REVIEW - from the same buckets
+    // as the rendered rows.
+    expect(find.text('1 in progress'), findsOneWidget);
+    expect(find.text('2 to start'), findsOneWidget);
+    expect(find.text('1 done'), findsOneWidget);
+  });
+
+  testWidgets('assigned workshop is read-only: no selector or switcher', (
+    tester,
+  ) async {
+    final jobs = _sampleJobs();
+    await _pumpBay(
+      tester,
+      size: const Size(1024, 768),
+      auth: _SignedIn.new,
+      onPage: (q) async => _pageOf(jobs, q),
+    );
+
+    expect(find.textContaining('Al Quoz Auto Care'), findsWidgets);
+    // 2026-12-16: technicians never switch; the surface has no selector.
+    expect(find.byWidgetPredicate((w) => w is PopupMenuButton), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is DropdownButton), findsNothing);
+    await tester.tap(
+      find.textContaining('Al Quoz Auto Care').first,
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Al Quoz Auto Care'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }

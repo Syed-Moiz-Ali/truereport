@@ -19,6 +19,7 @@ import 'job_item_row.dart';
 import 'job_next_action.dart';
 import 'job_photo_gate.dart';
 import 'job_section_tile.dart';
+import 'job_start_panel.dart';
 
 /// `/jobs/:id` board wired to the checklist and vehicle-photo providers.
 class TechnicianJobBoardPage extends ConsumerStatefulWidget {
@@ -35,6 +36,11 @@ class _TechnicianJobBoardPageState
     extends ConsumerState<TechnicianJobBoardPage> {
   String? _selectedCategoryCode;
   bool _photoPromptOpen = false;
+
+  /// Explicit Start gate: a ready job stays locked until the technician
+  /// starts it. Nothing is sent to the server here - the job's IN_PROGRESS
+  /// transition still happens on the first saved item (no start endpoint).
+  bool _started = false;
 
   /// Measured pinned-footer height (T3.1): the scroll list keeps
   /// footer-height + 16 bottom padding so the last row is never covered.
@@ -55,21 +61,6 @@ class _TechnicianJobBoardPageState
     ref.invalidate(technicianChecklistProvider(widget.jobId));
   }
 
-  Widget _backButton(BuildContext context) {
-    return TorqueIconButton(
-      key: const Key('job-board-back'),
-      icon: Icons.arrow_back,
-      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-      onPressed: () {
-        if (context.canPop()) {
-          context.pop();
-        } else {
-          context.go('/jobs');
-        }
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
@@ -80,7 +71,7 @@ class _TechnicianJobBoardPageState
     final itemSyncStates = ref.watch(itemSyncStatesProvider(widget.jobId));
     final online = ref.watch(connectivityProvider).value ?? true;
     final results = ref.watch(enumsProvider('result')).asData?.value;
-    final backButton = _backButton(context);
+    final backButton = jobBoardBackButton(context);
     final zeroProgressLabel = t(TechnicianKeys.technicianBayItemsOf, {
       'done': '0',
       'total': '0',
@@ -88,41 +79,25 @@ class _TechnicianJobBoardPageState
 
     if (checklistAsync.isLoading && !checklistAsync.hasError ||
         checklistAsync.value == null && !checklistAsync.hasError) {
-      return JobBoardFrameScaffold(
+      return jobBoardLoadingFrame(
         vehicle: t(TechnicianKeys.technicianJobLoading),
         plate: '---',
-        done: 0,
-        total: 0,
-        progressSemanticLabel: zeroProgressLabel,
+        meta: '',
         leading: backButton,
-        body: JobSkeletonBody(
-          loadingLabel: t(TechnicianKeys.technicianJobLoading),
-        ),
+        loadingLabel: t(TechnicianKeys.technicianJobLoading),
+        progressSemanticLabel: zeroProgressLabel,
       );
     }
 
     if (checklistAsync.hasError || checklistAsync.value == null) {
-      return JobBoardFrameScaffold(
+      return jobBoardErrorFrame(
         vehicle: widget.jobId,
-        plate: '---',
-        done: 0,
-        total: 0,
-        progressSemanticLabel: zeroProgressLabel,
         leading: backButton,
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(TorqueTokens.s24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: TorqueError(
-                message: t(TechnicianKeys.genericError),
-                retryLabel: t(TechnicianKeys.retry),
-                onRetry: () =>
-                    ref.invalidate(technicianChecklistProvider(widget.jobId)),
-              ),
-            ),
-          ),
-        ),
+        message: t(TechnicianKeys.genericError),
+        retryLabel: t(TechnicianKeys.retry),
+        onRetry: () =>
+            ref.invalidate(technicianChecklistProvider(widget.jobId)),
+        progressSemanticLabel: zeroProgressLabel,
       );
     }
 
@@ -141,6 +116,34 @@ class _TechnicianJobBoardPageState
       job.reference,
     ].join(' · ');
 
+    // Explicit Start: a ready job renders only the start hero - no section,
+    // item or summary is reachable - until the technician starts it.
+    // Opening the job never starts it; already-started or already-answered
+    // work (offline saves keep the cached status) is never re-gated.
+    final needsStart =
+        jobStartRequired(job) &&
+        !_started &&
+        job.startedAt == null &&
+        completedCount == 0;
+    if (needsStart) {
+      return JobBoardFrameScaffold(
+        vehicle: vehicle,
+        plate: plate.isEmpty ? '---' : plate,
+        meta: fullMeta,
+        done: completedCount,
+        total: totalCount,
+        progressSemanticLabel: t(TechnicianKeys.technicianBayItemsOf, {
+          'done': '$completedCount',
+          'total': '$totalCount',
+        }),
+        leading: backButton,
+        body: JobStartPanel(
+          job: job,
+          onStart: () => setState(() => _started = true),
+        ),
+      );
+    }
+
     // Photo-gate capture flow (user-initiated only; missing photo is a
     // non-blocking banner on the board, never a modal on entry).
     if (_photoPromptOpen) {
@@ -154,17 +157,13 @@ class _TechnicianJobBoardPageState
 
     // Photo still loading with nothing answered yet: skeleton board.
     if (photoAsync.isLoading && !photoAsync.hasError && completedCount == 0) {
-      return JobBoardFrameScaffold(
+      return jobBoardLoadingFrame(
         vehicle: vehicle,
         plate: plate.isEmpty ? '---' : plate,
         meta: fullMeta,
-        done: 0,
-        total: 0,
-        progressSemanticLabel: zeroProgressLabel,
         leading: backButton,
-        body: JobSkeletonBody(
-          loadingLabel: t(TechnicianKeys.technicianJobLoading),
-        ),
+        loadingLabel: t(TechnicianKeys.technicianJobLoading),
+        progressSemanticLabel: zeroProgressLabel,
       );
     }
 

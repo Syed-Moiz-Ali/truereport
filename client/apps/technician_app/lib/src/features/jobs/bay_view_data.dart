@@ -38,6 +38,9 @@ typedef BayViewData = ({
   int kpiDone,
   int kpiLeft,
   int kpiOverdue,
+  int groupToStart,
+  int groupActive,
+  int groupDone,
 });
 
 /// Derives every number and tile datum the board renders from the same
@@ -119,6 +122,8 @@ BayViewData deriveBayViewData({
       buckets.upcoming.length +
       buckets.unfinished.length;
   final kpiOverdue = buckets.unfinished.length;
+  // Ready / active / done grouping from the same buckets as the list, so
+  // the group counts can never disagree with the rows.
   return (
     liveData: liveData,
     nextUpCar: nextUpCar,
@@ -128,5 +133,8 @@ BayViewData deriveBayViewData({
     kpiDone: kpiDone,
     kpiLeft: kpiLeft,
     kpiOverdue: kpiOverdue,
+    groupToStart: buckets.toStartCount,
+    groupActive: buckets.inProgressCount,
+    groupDone: buckets.doneToday.length,
   );
 }

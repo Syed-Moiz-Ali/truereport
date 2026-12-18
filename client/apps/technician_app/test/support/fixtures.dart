@@ -48,6 +48,7 @@ JobSummary jobSummary({
   int completedItems = 0,
   int totalItems = 30,
   int version = 4,
+  String assignmentStatus = 'ACCEPTED',
 }) => JobSummary(
   id: id,
   reference: reference,
@@ -77,6 +78,7 @@ JobSummary jobSummary({
   completedItems: completedItems,
   totalItems: totalItems,
   version: version,
+  assignmentStatus: assignmentStatus,
 );
 
 /// Builds one summary blocker (the reason completion is refused).

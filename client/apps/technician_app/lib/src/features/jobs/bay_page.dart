@@ -151,7 +151,6 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
-    final type = context.torque.type;
     final locale = Localizations.localeOf(context).toString();
     final now = widget.now ?? DateTime.now();
 
@@ -278,35 +277,7 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
           onNotifications: () => context.push('/inbox'),
           onNewJob: () => context.push('/jobs/new'),
         ),
-        if (!online && !loading)
-          Container(
-            width: double.infinity,
-            color: TorquePalette.surfaceMuted,
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              TorqueTokens.s16,
-              TorqueTokens.s8,
-              TorqueTokens.s16,
-              TorqueTokens.s8,
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.cloud_off_outlined,
-                  size: 16,
-                  color: TorquePalette.muted,
-                ),
-                const SizedBox(width: TorqueTokens.s8),
-                Flexible(
-                  child: Text(
-                    t(TechnicianKeys.offlineBanner),
-                    style: type.meta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        if (!online && !loading) const BayOfflineBanner(),
         Expanded(
           child: RefreshIndicator(
             color: TorquePalette.accent,
@@ -344,6 +315,9 @@ class _TechnicianBayPageState extends ConsumerState<TechnicianBayPage> {
                           nextUpCar: nextUpCar,
                           laterCars: laterCars,
                           doneCars: doneCars,
+                          groupToStart: view.groupToStart,
+                          groupActive: view.groupActive,
+                          groupDone: view.groupDone,
                           doneSummaryLabel: doneCars.isEmpty
                               ? null
                               : t(TechnicianKeys.technicianBayDoneRow, {

@@ -17,6 +17,7 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/assignment_invitation.dart';
 import 'package:technician_app/src/features/inspection/job_board_page.dart';
 import 'package:technician_app/src/features/inspection/job_item_row.dart';
+import 'package:technician_app/src/features/inspection/job_start_panel.dart';
 import 'package:technician_app/src/features/inspection/job_next_action.dart';
 import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
 import 'package:technician_app/src/features/jobs/queue/jobs_queue_format.dart';
@@ -73,6 +74,8 @@ const _enBundle = <String, String>{
   'jobDetailAssignment': 'Assignment',
   'assignmentInvitation': 'Review the job details and accept to start.',
   'assignmentDeclineReason': 'Reason for declining',
+  'startInspection': 'Start inspection',
+  'technicianStartHint': 'Start the inspection when the vehicle and customer details are confirmed.',
 };
 
 const _results = <ReferenceRecord>[
@@ -483,6 +486,8 @@ void main() {
     expect(find.byType(AssignmentInvitation), findsOneWidget);
     expect(find.text(queueVehicleLabel(checklist.job)), findsOneWidget);
     expect(find.text('Accept job'), findsOneWidget);
+    // The invitation decides the assignment; the Start gate comes after.
+    expect(find.byKey(const Key('job-start-panel')), findsNothing);
 
     await tester.tap(find.byKey(const Key('assignment-decline')));
     await tester.pumpAndSettle();
@@ -491,6 +496,74 @@ void main() {
     await tester.tap(find.byKey(const Key('assignment-decline-confirm')));
     await tester.pumpAndSettle();
     expect(find.text('Enter a reason to decline'), findsOneWidget);
+  });
+
+  test('jobStartRequired gates ready, accepted jobs only', () {
+    expect(jobStartRequired(fixtures.jobSummary(status: 'ASSIGNED')), isTrue);
+    expect(jobStartRequired(fixtures.jobSummary(status: 'SCHEDULED')), isTrue);
+    expect(jobStartRequired(fixtures.jobSummary(status: 'DRAFT')), isTrue);
+    expect(
+      jobStartRequired(fixtures.jobSummary(status: 'IN_PROGRESS')),
+      isFalse,
+    );
+    expect(
+      jobStartRequired(fixtures.jobSummary(status: 'PENDING_REVIEW')),
+      isFalse,
+    );
+    expect(
+      jobStartRequired(
+        fixtures.jobSummary(status: 'ASSIGNED', assignmentStatus: 'INVITED'),
+      ),
+      isFalse,
+    );
+  });
+
+  testWidgets('ready job is locked behind the explicit Start gate', (
+    tester,
+  ) async {
+    final pushed = <String>[];
+    final checklist = _makeChecklist(status: 'ASSIGNED', answeredCount: 0);
+
+    await tester.pumpWidget(_mount(checklist: checklist, pushedRoutes: pushed));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('job-start-panel')), findsOneWidget);
+    expect(find.byKey(const Key('job-start-action')), findsOneWidget);
+    // No section, item or summary is reachable before Start.
+    expect(find.byType(JobItemRow), findsNothing);
+    expect(find.byKey(const Key('job-board-items')), findsNothing);
+    expect(find.byKey(const Key('job-board-summary-action')), findsNothing);
+    expect(pushed, isEmpty);
+  });
+
+  testWidgets('Start unlocks the board and only then opens an item', (
+    tester,
+  ) async {
+    final pushed = <String>[];
+    final checklist = _makeChecklist(status: 'ASSIGNED', answeredCount: 0);
+
+    await tester.pumpWidget(_mount(checklist: checklist, pushedRoutes: pushed));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('job-start-action')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('job-start-panel')), findsNothing);
+    expect(find.byType(JobItemRow), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('job-board-primary')));
+    await tester.pumpAndSettle();
+    expect(pushed.single, startsWith('/jobs/job-1/items/'));
+  });
+
+  testWidgets('in-progress job has no Start gate', (tester) async {
+    await tester.pumpWidget(
+      _mount(checklist: _makeChecklist(answeredCount: 5)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('job-start-panel')), findsNothing);
+    expect(find.byType(JobItemRow), findsWidgets);
   });
 
   testWidgets('photo banner is non-blocking; Add opens the gate', (

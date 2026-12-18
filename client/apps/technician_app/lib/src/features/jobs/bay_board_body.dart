@@ -5,6 +5,7 @@ import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'bay_format.dart';
 import 'bay_board_empty.dart';
+import 'bay_group_summary.dart';
 import 'bay_job_tile.dart';
 import 'bay_live_tile.dart';
 
@@ -23,6 +24,9 @@ class BayBoardBody extends StatelessWidget {
     required this.nextUpCar,
     required this.laterCars,
     required this.doneCars,
+    required this.groupToStart,
+    required this.groupActive,
+    required this.groupDone,
     required this.doneSummaryLabel,
     required this.doneExpanded,
     required this.expandedLater,
@@ -49,6 +53,11 @@ class BayBoardBody extends StatelessWidget {
   final BayCompactCarData? nextUpCar;
   final List<BayCompactCarData> laterCars;
   final List<BayCompactCarData> doneCars;
+
+  /// Ready / active / done counts from the same buckets as the rows.
+  final int groupToStart;
+  final int groupActive;
+  final int groupDone;
   final String? doneSummaryLabel;
   final bool doneExpanded;
   final bool expandedLater;
@@ -150,11 +159,21 @@ class BayBoardBody extends StatelessWidget {
         : laterCars.take(_laterCap).toList();
     final hiddenCount = laterCars.length - visibleLater.length;
     final groupByHour = visibleLater.length > 3;
+    final hasGroups =
+        !isDoneView && (groupToStart + groupActive + groupDone) > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (hasGroups) ...[
+          BayGroupSummary(
+            toStart: groupToStart,
+            active: groupActive,
+            done: groupDone,
+          ),
+          const SizedBox(height: TorqueTokens.s16),
+        ],
         if (liveData != null) ...[
           BayLiveTile(data: liveData!, onOpen: () => onOpenJob(liveData!.id)),
         ],

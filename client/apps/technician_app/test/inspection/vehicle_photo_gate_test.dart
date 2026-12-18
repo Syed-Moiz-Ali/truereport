@@ -265,7 +265,11 @@ void main() {
   ) async {
     final uploaded = _Uploaded();
     final api = _PhotoFakeApi(uploaded);
-    final checklist = fixtures.checklist();
+    // T-08: the explicit Start gate owns ready jobs; this flow is the
+    // already-started board.
+    final checklist = fixtures.checklist(
+      job: fixtures.jobSummary(status: 'IN_PROGRESS'),
+    );
     Summary summary() => Summary(
       jobId: 'job-1',
       status: 'SCHEDULED',

@@ -2,6 +2,46 @@ import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
+/// Offline notice above the board. Lives beside the shift header so the
+/// bay page stays under the 400-line cap.
+class BayOfflineBanner extends StatelessWidget {
+  const BayOfflineBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = UiStrings.of(context);
+    final type = context.torque.type;
+    return Container(
+      width: double.infinity,
+      color: TorquePalette.surfaceMuted,
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        TorqueTokens.s16,
+        TorqueTokens.s8,
+        TorqueTokens.s16,
+        TorqueTokens.s8,
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.cloud_off_outlined,
+            size: 16,
+            color: TorquePalette.muted,
+          ),
+          const SizedBox(width: TorqueTokens.s8),
+          Flexible(
+            child: Text(
+              t(TechnicianKeys.offlineBanner),
+              style: type.meta,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Bay shift header (T2.5): sticky canvas header with title + technician,
 /// filter/bell actions, localized date micro-line, and the KPI strip
 /// (JOBS / DONE / LEFT / OVERDUE from the same loaded jobs as the list).

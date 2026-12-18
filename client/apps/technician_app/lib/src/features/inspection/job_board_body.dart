@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
 import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/vehicle_photo_gate.dart';
@@ -63,6 +64,78 @@ class JobBoardFrameScaffold extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Back action shared by every job-board state. Lives here so the page
+/// stays under the 400-line cap.
+Widget jobBoardBackButton(BuildContext context) {
+  return TorqueIconButton(
+    key: const Key('job-board-back'),
+    icon: Icons.arrow_back,
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    onPressed: () {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/jobs');
+      }
+    },
+  );
+}
+
+/// Loading frame shared by the initial checklist load and the photo load:
+/// identical header chrome around the skeleton body.
+Widget jobBoardLoadingFrame({
+  required String vehicle,
+  required String plate,
+  required String meta,
+  required Widget leading,
+  required String loadingLabel,
+  required String progressSemanticLabel,
+}) {
+  return JobBoardFrameScaffold(
+    vehicle: vehicle,
+    plate: plate,
+    meta: meta,
+    done: 0,
+    total: 0,
+    progressSemanticLabel: progressSemanticLabel,
+    leading: leading,
+    body: JobSkeletonBody(loadingLabel: loadingLabel),
+  );
+}
+
+/// Error frame shared by the checklist load failure: header chrome around
+/// the designed retry panel.
+Widget jobBoardErrorFrame({
+  required String vehicle,
+  required Widget leading,
+  required String message,
+  required String retryLabel,
+  required VoidCallback onRetry,
+  required String progressSemanticLabel,
+}) {
+  return JobBoardFrameScaffold(
+    vehicle: vehicle,
+    plate: '---',
+    done: 0,
+    total: 0,
+    progressSemanticLabel: progressSemanticLabel,
+    leading: leading,
+    body: Center(
+      child: Padding(
+        padding: const EdgeInsets.all(TorqueTokens.s24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: TorqueError(
+            message: message,
+            retryLabel: retryLabel,
+            onRetry: onRetry,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Loading skeleton board: label line, section tiles, item rows.
