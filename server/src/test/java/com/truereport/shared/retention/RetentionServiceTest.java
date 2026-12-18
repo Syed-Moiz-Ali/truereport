@@ -1,8 +1,11 @@
 package com.truereport.shared.retention;
 
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.leases.WorkerLeaseService;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -17,20 +20,27 @@ class RetentionServiceTest {
         return leases;
     }
 
+    private static RetentionService service(JdbcTemplate jdbc, boolean enabled,
+                                            Map<String, Integer> days) {
+        DataRetentionPolicyStore policies = mock(DataRetentionPolicyStore.class);
+        when(policies.all()).thenReturn(Map.of());
+        return new RetentionService(jdbc, leases(), policies,
+                new RetentionProperties(enabled, false, null, days),
+                mock(FieldAuditService.class));
+    }
+
     @Test
     void disabledRetentionNeverTouchesRecordsEvenWhenPeriodsAreConfigured() {
         var jdbc = mock(JdbcTemplate.class);
-        new RetentionService(jdbc, leases(), false, 30, 30, 30, true).run();
+        service(jdbc, false, Map.of("delivery-records", 30)).run();
         verifyNoInteractions(jdbc);
     }
 
     @Test
     void negativePeriodsAreRejectedRatherThanBecomingAnUnexpectedCutoff() {
         assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(mock(JdbcTemplate.class), leases(), true, -1, 0, 0, false));
+                () -> new RetentionProperties(true, false, null, Map.of("delivery-records", -1)));
         assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(mock(JdbcTemplate.class), leases(), true, 0, -1, 0, false));
-        assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(mock(JdbcTemplate.class), leases(), true, 0, 0, -1, true));
+                () -> new RetentionProperties(true, false, null, Map.of("public-share-links", -1)));
     }
 }

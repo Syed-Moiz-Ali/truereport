@@ -2,6 +2,7 @@ package com.truereport.shared.retention;
 
 import com.truereport.inspections.EvidenceAsset;
 import com.truereport.inspections.EvidenceAssetRepository;
+import com.truereport.shared.audit.FieldAuditService;
 import com.truereport.shared.leases.WorkerLeaseService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import java.sql.PreparedStatement;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -170,22 +172,32 @@ class RetentionServiceCoverageTest {
         return leases;
     }
 
+    /** Explicit day overrides only - the policy table defaults are covered elsewhere. */
+    private RetentionService service(boolean enabled, int revokedLinkDays, int deliveryDays,
+                                     int softDeletedEvidenceDays, boolean deleteSoftDeleted) {
+        DataRetentionPolicyStore policies = mock(DataRetentionPolicyStore.class);
+        when(policies.all()).thenReturn(Map.of());
+        Map<String, Integer> days = Map.of(
+                "public-share-links", revokedLinkDays,
+                "delivery-records", deliveryDays,
+                "soft-deleted-evidence", deleteSoftDeleted ? softDeletedEvidenceDays : 0);
+        return new RetentionService(jdbc, leases(), policies,
+                new RetentionProperties(enabled, false, null, days),
+                mock(FieldAuditService.class));
+    }
+
     @Test
     void disabledRetentionIsNoopAndNegativePeriodsRejected() {
         UUID requestId = insertDelivery("DELIVERED", "old");
-        RetentionService disabled = new RetentionService(jdbc, leases(), false, 30, 30, 30, true);
+        RetentionService disabled = service(false, 30, 30, 30, true);
         disabled.run();
         assertEquals(1, count("SELECT COUNT(*) FROM delivery_requests WHERE id = UNHEX(REPLACE(?, '-', ''))",
                 requestId.toString()), "disabled retention deletes nothing");
 
         assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(jdbc, leases(), true, -1, 0, 0, false));
-        assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(jdbc, leases(), true, 0, -1, 0, false));
-        assertThrows(IllegalArgumentException.class,
-                () -> new RetentionService(jdbc, leases(), true, 0, 0, -1, false));
+                () -> new RetentionProperties(true, false, null, Map.of("delivery-records", -1)));
 
-        RetentionService idle = new RetentionService(jdbc, leases(), true, 0, 0, 0, false);
+        RetentionService idle = service(true, 0, 0, 0, false);
         idle.run();
         assertEquals(1, count("SELECT COUNT(*) FROM delivery_requests WHERE id = UNHEX(REPLACE(?, '-', ''))",
                 requestId.toString()), "zero-day periods retain everything");
@@ -263,8 +275,8 @@ class RetentionServiceCoverageTest {
                 UUID.randomUUID().toString(), UUID.randomUUID().toString(),
                 UUID.randomUUID().toString());
 
-        RetentionService service = new RetentionService(jdbc, leases(), true, 30, 30, 30, true);
-        service.run();
+        RetentionService retention = service(true, 30, 30, 30, true);
+        retention.run();
 
         assertEquals(0, count("SELECT COUNT(*) FROM delivery_requests WHERE id = UNHEX(REPLACE(?, '-', ''))",
                 oldDelivery.toString()), "old delivered request purged");
