@@ -13,6 +13,7 @@ import 'package:workshop_admin_app/src/features/settings/org_settings_card.dart'
 import 'package:workshop_admin_app/src/features/settings/settings_integrations_card.dart';
 import 'package:workshop_admin_app/src/features/settings/settings_scope_header.dart';
 import 'package:workshop_admin_app/src/features/settings/settings_sections.dart';
+import 'package:workshop_admin_app/src/features/settings/support/support_settings_card.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_form_rules.dart';
 import 'package:workshop_admin_app/src/features/staff/staff_helpers.dart';
 import 'package:workshop_admin_app/src/tenant_scope.dart';
@@ -117,6 +118,8 @@ class WorkshopSettingsPage extends ConsumerWidget {
         const _SettingsLanguageCard(),
         const SizedBox(height: 16),
         const _SettingsPasswordCard(),
+        const SizedBox(height: 16),
+        const SupportSettingsCard(),
         const SizedBox(height: 16),
         _SettingsSessionCard(
           onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),

@@ -1,5 +1,5 @@
 /*
- * Marketing site checks (M7-05, M7-06) - no framework, no dependencies:
+ * Marketing site checks (M7-05, M7-06, M7-07) - no framework, no dependencies:
  *
  *   node --test marketing/test/
  *
@@ -112,13 +112,13 @@ test('local links and in-page anchors resolve', () => {
   }
 });
 
-test('every footer carries the help and legal routes', () => {
+test('every footer carries the help, support and legal routes', () => {
   for (const name of PAGES) {
     const html = read(name);
     const footer = /<footer class="site-footer">([\s\S]*?)<\/footer>/.exec(html);
     assert.ok(footer, `${name}: footer exists`);
     const base = name.includes('/') ? '../' : '';
-    for (const target of ['help.html', 'terms.html', 'privacy.html', 'dpa.html']) {
+    for (const target of ['help.html', 'support.html', 'terms.html', 'privacy.html', 'dpa.html']) {
       assert.ok(footer[1].includes(`href="${base}${target}"`),
         `${name}: footer links ${target}`);
     }
@@ -174,6 +174,22 @@ test('help centre links every article and every article links back', () => {
     assert.ok(page.includes('href="../help.html"'), `${article} links back to the help centre`);
     assert.match(page, /class="article-nav"/, `${article} has article navigation`);
   }
+});
+
+test('support page covers channels, response target, escalation, status and disclosure', () => {
+  const html = read('support.html');
+  assert.match(html, /href="mailto:support@your-domain\.com"/, 'support mailbox is a mailto link');
+  assert.match(html, /href="mailto:security@your-domain\.com"/, 'security reports have their own mailbox');
+  assert.match(html, /one business day/i, 'the first-response target is published');
+  assert.match(html, /not a contractual service level/i, 'the target is labelled as an aspiration');
+  assert.match(html, /ESCALATION/, 'the escalation marker is documented');
+  assert.match(html, /status\.your-domain\.com/, 'the status page placeholder is documented');
+  assert.match(html, /not live yet/i, 'the status page is honestly marked as a placeholder');
+  assert.match(html, /Report a security issue/i, 'responsible disclosure is linked from the page');
+  assert.match(html, /never a public issue tracker/i, 'security issues are not sent to public trackers');
+  assert.match(html, /privacy\.html/, 'data questions point at the privacy policy');
+  assert.match(html, /dpa\.html/, 'data questions point at the DPA');
+  assert.ok(read('help.html').includes('href="support.html"'), 'the help centre links the support page');
 });
 
 test('pricing page is wired to the public plans endpoint with a fallback', () => {

@@ -9,6 +9,7 @@ JavaScript, no framework and no build step. Everything is served as-is.
 | `pricing.html` | Pricing page - plan cards fetched from the API at runtime |
 | `about.html`, `contact.html` | Minimal supporting pages |
 | `help.html`, `help/*.html` | Help centre index and articles (getting started, first job, technicians, templates, billing, FAQ) |
+| `support.html` | Support process: channels, response target, escalation, status placeholder, security disclosure |
 | `terms.html`, `privacy.html`, `dpa.html` | Legal templates - **DRAFT**, founder/legal review required before publication |
 | `styles.css` | The whole design system (tokens, layout, components) |
 | `app.js` | Sign-up CTA wiring + the pricing fetch/render/fallback |
@@ -52,6 +53,21 @@ a lawyer has reviewed it and the version date is set.
 
 The help centre (`help.html` and `help/*.html`) is product documentation and can
 be published as-is; it describes the shipped flows.
+
+## Support process (M7-07)
+
+`support.html` is the public support page: contact channels, the
+1-business-day first-response target (an aspiration, explicitly not a
+contractual service level), the escalation path, the service-status
+placeholder and the responsible security-disclosure route. The internal
+playbook is `docs/SUPPORT.md` (triage levels, reply templates, engineering
+escalation, data requests, disclosure).
+
+The mailbox addresses (`support@`, `sales@`, `security@`) still use the
+`your-domain.com` placeholder. **Q98 (support mailbox address + published
+response target) is a founder decision** - the playbook marks every SLA as TBD
+until it lands, and the workshop app reads the mailbox from
+`--dart-define=SUPPORT_EMAIL` (default `support@your-domain.com`).
 
 ## Local preview
 

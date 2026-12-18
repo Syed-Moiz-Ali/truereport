@@ -69,6 +69,12 @@ const Map<String, String> _en = <String, String>{
   'staffPasswordStrengthWeak': 'Weak',
   'staffPasswordStrengthFair': 'Fair',
   'staffPasswordStrengthStrong': 'Strong',
+  'platformHelpTitle': 'Help & support',
+  'platformHelpBody': 'Contact platform support or read the admin guide.',
+  'platformHelpDocs': 'Open admin guide',
+  'templatesVersionTitle': 'Version {version}',
+  'copy': 'Copy',
+  'copied': 'Copied to clipboard',
 };
 
 const Map<String, String> _ar = <String, String>{

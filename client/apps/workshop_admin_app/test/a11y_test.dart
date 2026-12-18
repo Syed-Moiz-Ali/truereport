@@ -125,11 +125,12 @@ void main() {
 
     await tester.drag(
       find.byKey(const Key('settings-screen')),
-      const Offset(0, -400),
+      const Offset(0, -800),
     );
     await tester.pumpAndSettle();
     final trigger = find.byKey(const Key('settings-sign-out'));
     await tester.ensureVisible(trigger);
+    await tester.pumpAndSettle();
     await tester.tap(trigger);
     await tester.pumpAndSettle();
 
