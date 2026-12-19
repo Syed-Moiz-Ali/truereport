@@ -1,6 +1,7 @@
 package com.truereport.jobs;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.truereport.identity.User;
 import com.truereport.identity.UserRepository;
@@ -2047,6 +2048,11 @@ public class WorkshopJobAdminService {
                 for (var item : category.path("items")) localizeReportItem(item, byCode, language);
             }
             for (var item : root.path("keyFindings")) localizeReportItem(item, byCode, language);
+            // TPL6-01: the stage section repeats item rows; localize them with
+            // the rest of the report so the stage table never mixes languages.
+            for (var stage : root.path("stages")) {
+                for (var item : stage.path("items")) localizeReportItem(item, byCode, language);
+            }
             if (original.equals(objectMapper.writeValueAsString(root))) return version;
             int next = store.nextReportVersionNo(job.id());
             root.put("reportVersion", next);
@@ -2132,6 +2138,7 @@ public class WorkshopJobAdminService {
         }
         List<Map<String, Object>> categories = new ArrayList<>();
         List<Map<String, Object>> keyFindings = new ArrayList<>();
+        Map<String, Map<String, Object>> itemsByCode = new LinkedHashMap<>();
         for (Map.Entry<String, List<ReportItemRow>> entry : grouped.entrySet()) {
             List<Map<String, Object>> items = new ArrayList<>();
             for (ReportItemRow row : entry.getValue()) {
@@ -2209,6 +2216,7 @@ public class WorkshopJobAdminService {
                             return value;
                         }).toList());
                 items.add(item);
+                itemsByCode.put(row.itemCode(), item);
                 if ("DEFECT_FOUND".equals(row.resultCode())
                         || "ATTENTION_RECOMMENDED".equals(row.resultCode())) {
                     keyFindings.add(item);
@@ -2341,12 +2349,69 @@ public class WorkshopJobAdminService {
         snapshot.put("safetyCapReason", score.capReason());
         snapshot.put("keyFindings", keyFindings);
         snapshot.put("categories", categories);
+        snapshot.put("stages", stages(job, itemsByCode));
         snapshot.put("notChecked", List.of());
         snapshot.put("limitations", com.truereport.reports.ReportMessages.limitations(language));
         snapshot.put("disclaimer", com.truereport.reports.ReportMessages.disclaimer(language));
         snapshot.put("verificationHash", null);
         snapshot.put("language", language);
         return json(snapshot);
+    }
+
+    /**
+     * TPL6-01: stage grouping for the report. The stages (names, order,
+     * prerequisite, item membership) come from the pinned checklist of the
+     * job, never from the live template rows, so a later template edit cannot
+     * change a stored report. A pinned item without a report row is shown as
+     * not checked - a blocked or missing entry is never reported as passed.
+     */
+    private List<Map<String, Object>> stages(JobRow job,
+                                             Map<String, Map<String, Object>> itemsByCode) {
+        Optional<String> pinned = store.pinnedChecklistSnapshot(job.id());
+        if (pinned.isEmpty()) {
+            return List.of();
+        }
+        var root = readJson(pinned.get(), "CHECKLIST_SNAPSHOT_INVALID",
+                "The pinned checklist cannot be read");
+        List<Map<String, Object>> stages = new ArrayList<>();
+        for (var stage : root.path("stages")) {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", stage.path("code").asText());
+            row.put("nameEn", stage.path("nameEn").asText());
+            row.put("nameAr", stage.path("nameAr").asText(""));
+            row.put("sortOrder", stage.path("sortOrder").asInt());
+            var prerequisite = stage.path("prerequisiteStageCode");
+            row.put("prerequisiteStageCode",
+                    prerequisite.isMissingNode() || prerequisite.isNull()
+                            ? null : prerequisite.asText());
+            List<Map<String, Object>> stageItems = new ArrayList<>();
+            for (var code : stage.path("itemCodes")) {
+                Map<String, Object> item = itemsByCode.get(code.asText());
+                stageItems.add(item != null ? item : unassessedItem(code.asText()));
+            }
+            row.put("items", stageItems);
+            stages.add(row);
+        }
+        return stages;
+    }
+
+    /** Honest placeholder: no assessment row means not checked, never passed. */
+    private static Map<String, Object> unassessedItem(String itemCode) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("stableCode", itemCode);
+        item.put("labelEn", itemCode);
+        item.put("resultCode", "NOT_CHECKED");
+        item.put("reasonCode", "");
+        item.put("reasonText", "");
+        return item;
+    }
+
+    private JsonNode readJson(String json, String code, String message) {
+        try {
+            return objectMapper.readTree(json);
+        } catch (JsonProcessingException exception) {
+            throw ApiException.conflict(code, message);
+        }
     }
 
     private static int severityRank(String severity) {

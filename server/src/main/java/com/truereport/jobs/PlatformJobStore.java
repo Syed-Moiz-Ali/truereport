@@ -1255,6 +1255,16 @@ public class PlatformJobStore {
                 jobId);
     }
 
+    /**
+     * TPL6-01: the frozen checklist snapshot of the job (stages included).
+     * Read-only here so the report can group by the pinned stages instead of
+     * the live template rows.
+     */
+    public Optional<String> pinnedChecklistSnapshot(String jobId) {
+        return jdbc.query("SELECT snapshot_json FROM platform_job_checklists WHERE job_id = ?",
+                (rs, i) -> rs.getString(1), jobId).stream().findFirst();
+    }
+
     public record MeasurementRow(
             String fieldCode, String valueIndex, java.math.BigDecimal numericValue,
             String unitCode, String resultCode, Integer score) {

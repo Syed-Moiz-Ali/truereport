@@ -886,6 +886,40 @@ table.checklist tr:nth-child(even) td {
 }
 
 /* ============================================================
+   INSPECTION STAGES (TPL6-01)
+   ============================================================ */
+.stage-note {
+  background: var(--attention-bg);
+  color: var(--attention);
+  border-radius: 4px;
+  padding: 2.5mm 4mm;
+  font-size: 7.5pt;
+  margin-bottom: 4mm;
+}
+.stage-section {
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  margin-bottom: 5mm;
+  overflow: hidden;
+  break-inside: avoid;
+}
+.stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3mm;
+  background: var(--surface-mid);
+  padding: 3mm 4mm;
+}
+.stage-name { font-size: 9pt; font-weight: 700; color: var(--on-surface); }
+.stage-meta { display: flex; gap: 3mm; align-items: center; }
+.stage-prereq { padding: 2mm 4mm 0; }
+.badge-blocked { background: var(--attention-bg); color: var(--attention); }
+.sc-blocked { background: var(--attention-bg); color: var(--attention); }
+.stage-blocked-text { color: var(--attention); font-weight: 700; }
+table.checklist tr.stage-blocked-row td { background: #FFFBEB; }
+
+/* ============================================================
    VERIFICATION PAGE (LAST)
    ============================================================ */
 .verification-page {
@@ -1601,6 +1635,71 @@ html[dir="rtl"] table.checklist th { text-align: right; }
   </div>
 
 </div>
+
+
+<!-- ============================================================
+     INSPECTION STAGES (TPL6-01)
+     ============================================================ -->
+<div class="page content-page" th:if="${r.stages != null and !#lists.isEmpty(r.stages)}">
+
+  <div class="page-header-strip">
+    <div class="page-header-brand">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <span th:text="${r.brand.headerName}">TrueReport™</span>
+    </div>
+    <span class="page-header-title" th:text="${r.en.stages}">Inspection stages</span>
+    <span class="page-header-num ltr" th:text="${r.reportNumber}"></span>
+  </div>
+
+  <div class="stage-note" th:text="${r.en.stageBlockedNote}">Blocked checks are shown with their recorded reason and are never counted as passed.</div>
+
+  <div th:each="stage : ${r.stages}" class="stage-section">
+    <div class="stage-header">
+      <div>
+        <span class="stage-name" th:text="${stage.name}">Pre-drive</span>
+        <span class="small muted" th:text="'[' + ${stage.code} + ']'">[pre-drive]</span>
+      </div>
+      <div class="stage-meta">
+        <span class="small muted" th:text="${stage.totalCount} + ' ' + ${r.en.checks}">2 checks</span>
+        <span class="badge badge-blocked" th:if="${stage.blocked}" th:text="${stage.statusLabel}">Blocked</span>
+        <span class="badge badge-pass" th:unless="${stage.blocked}" th:text="${stage.statusLabel}">Complete</span>
+      </div>
+    </div>
+    <div class="small muted stage-prereq" th:if="${stage.prerequisiteName != null}"
+         th:text="${r.en.stagePrerequisite} + ': ' + ${stage.prerequisiteName}"></div>
+    <table class="checklist">
+      <thead>
+        <tr>
+          <th style="width:44%;" th:text="${r.en.check}">Check</th>
+          <th style="width:20%;text-align:center;" th:text="${r.en.status}">Status</th>
+          <th style="width:36%;" th:text="${r.en.reason}">Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="item : ${stage.items}" th:classappend="${item.blocked} ? 'stage-blocked-row' : ''">
+          <td><div class="chk-name" th:text="${item.label}">Item</div></td>
+          <td class="chk-status-cell">
+            <span class="status-circle"
+                  th:classappend="${item.blocked ? 'sc-blocked' : (item.resultCode == 'DEFECT_FOUND' ? 'sc-fail' : (item.resultCode == 'ATTENTION_RECOMMENDED' ? 'sc-attn' : 'sc-pass'))}">
+              <span th:if="${item.blocked}">⊘</span>
+              <span th:if="${!item.blocked and item.resultCode == 'NO_ISSUE_OBSERVED'}">✓</span>
+              <span th:if="${!item.blocked and item.resultCode == 'ATTENTION_RECOMMENDED'}">!</span>
+              <span th:if="${!item.blocked and item.resultCode == 'DEFECT_FOUND'}">✕</span>
+            </span>
+            <div class="small muted" style="margin-top:1mm;"
+                 th:classappend="${item.blocked} ? 'stage-blocked-text' : ''"
+                 th:text="${item.passFailStatus}">Blocked</div>
+          </td>
+          <td class="chk-metric-cell">
+            <span th:if="${item.blocked}" th:text="${item.blockedReason}">reason</span>
+            <span th:unless="${item.blocked}">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div><!-- /stages page -->
 
 
 <!-- ============================================================

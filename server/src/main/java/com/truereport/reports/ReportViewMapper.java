@@ -271,6 +271,7 @@ public class ReportViewMapper {
         root.put("inspectionSystems", List.of());
         List<Map<String, Object>> catListEn = categories(snapshot.categories(), byEvidence, language, true, null);
         root.put("categories", catListEn);
+        root.put("stages", stages(snapshot.stages(), language));
         int goodCatsEn = 0;
         int attentionCatsEn = 0;
         for (Map<String, Object> c : catListEn) {
@@ -729,6 +730,73 @@ public class ReportViewMapper {
             result.add(map);
         }
         return result;
+    }
+
+    /**
+     * TPL6-01: stage section model for the print template. Counts are derived
+     * from the frozen item results; a blocked entry (unable/not checked) is
+     * labelled blocked with its recorded reason and never counted as passed.
+     */
+    private List<Map<String, Object>> stages(List<ReportSnapshot.Stage> stages, String language) {
+        Map<String, String> nameByCode = new LinkedHashMap<>();
+        for (ReportSnapshot.Stage stage : stages) {
+            nameByCode.put(stage.code(), stageDisplayName(stage, language));
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (ReportSnapshot.Stage stage : stages) {
+            Map<String, Object> map = new LinkedHashMap<>();
+            map.put("code", stage.code());
+            map.put("name", nameByCode.get(stage.code()));
+            map.put("nameEn", stage.nameEn());
+            map.put("nameAr", stage.nameAr());
+            map.put("sortOrder", stage.sortOrder());
+            String prerequisite = stage.prerequisiteStageCode();
+            map.put("prerequisiteCode", prerequisite);
+            map.put("prerequisiteName", prerequisite == null
+                    ? null : nameByCode.getOrDefault(prerequisite, prerequisite));
+            List<Map<String, Object>> itemList =
+                    items(stage.items(), Map.of(), language, false, null);
+            int passed = 0;
+            int attention = 0;
+            int defect = 0;
+            int blocked = 0;
+            for (Map<String, Object> item : itemList) {
+                String rc = (String) item.get("resultCode");
+                boolean isBlocked = "COULD_NOT_VERIFY".equals(rc) || "NOT_CHECKED".equals(rc);
+                item.put("blocked", isBlocked);
+                item.put("blockedReason", isBlocked ? item.get("reason") : "");
+                if (isBlocked) {
+                    blocked++;
+                    item.put("passFailStatus", ReportMessages.label(language, "blocked"));
+                } else if ("NO_ISSUE_OBSERVED".equals(rc)) {
+                    passed++;
+                } else if ("ATTENTION_RECOMMENDED".equals(rc)) {
+                    attention++;
+                } else if ("DEFECT_FOUND".equals(rc)) {
+                    defect++;
+                }
+            }
+            map.put("items", itemList);
+            map.put("totalCount", itemList.size());
+            map.put("blockedCount", blocked);
+            map.put("passedCount", passed);
+            map.put("attentionCount", attention);
+            map.put("defectCount", defect);
+            map.put("blocked", blocked > 0);
+            map.put("statusLabel", ReportMessages.label(language,
+                    blocked > 0 ? "stageBlocked" : "stageComplete"));
+            result.add(map);
+        }
+        return result;
+    }
+
+    private String stageDisplayName(ReportSnapshot.Stage stage, String language) {
+        if (language != null && language.startsWith("ar")
+                && stage.nameAr() != null && !stage.nameAr().isBlank()) {
+            return stage.nameAr();
+        }
+        return stage.nameEn() == null || stage.nameEn().isBlank()
+                ? stage.code() : stage.nameEn();
     }
 
     private List<String> limitations() {

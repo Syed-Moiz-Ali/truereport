@@ -270,7 +270,7 @@ public class ReportService {
                 snapshot.safetyCapApplied(), snapshot.safetyCapReason(),
                 snapshot.keyFindings(), snapshot.categories(),
                 snapshot.notChecked(), snapshot.limitations(), snapshot.disclaimer(),
-                snapshot.verificationHash(), language.trim());
+                snapshot.verificationHash(), language.trim(), snapshot.stages());
     }
 
     public record ReportContext(Report report, ReportVersion version,

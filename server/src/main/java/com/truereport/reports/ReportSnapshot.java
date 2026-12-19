@@ -31,8 +31,43 @@ public record ReportSnapshot(
         List<String> limitations,
         String disclaimer,
         String verificationHash,
-        String language
+        String language,
+        List<Stage> stages
 ) {
+
+    public ReportSnapshot {
+        stages = stages == null ? List.of() : stages;
+    }
+
+    /** Compatibility constructor for callers that predate TPL6-01 stages. */
+    public ReportSnapshot(
+            String reportNumber,
+            int reportVersion,
+            String finalizedAt,
+            String publishedAt,
+            Vehicle vehicle,
+            Inspection inspection,
+            Workshop workshop,
+            Technician technician,
+            String customerName,
+            Coverage coverage,
+            Summary summary,
+            Integer score,
+            String gradeCode,
+            boolean safetyCapApplied,
+            String safetyCapReason,
+            List<ItemSnapshot> keyFindings,
+            List<Category> categories,
+            List<NotChecked> notChecked,
+            List<String> limitations,
+            String disclaimer,
+            String verificationHash,
+            String language) {
+        this(reportNumber, reportVersion, finalizedAt, publishedAt, vehicle, inspection, workshop,
+                technician, customerName, coverage, summary, score, gradeCode, safetyCapApplied,
+                safetyCapReason, keyFindings, categories, notChecked, limitations, disclaimer,
+                verificationHash, language, List.of());
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Vehicle(
@@ -211,5 +246,18 @@ public record ReportSnapshot(
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record NotChecked(String labelEn, String labelAr, String resultCode, String reason) {
+    }
+
+    /**
+     * TPL6-01: one pinned stage of the report with its item results. The stage
+     * data is frozen with the checklist pin; blocked entries keep their
+     * recorded reason and are never rewritten into a pass.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Stage(String code, String nameEn, String nameAr, Integer sortOrder,
+                        String prerequisiteStageCode, List<ItemSnapshot> items) {
+        public Stage {
+            items = items == null ? List.of() : items;
+        }
     }
 }

@@ -49,7 +49,7 @@ final class ReportSnapshotSupport {
                 snapshot.safetyCapApplied(), snapshot.safetyCapReason(),
                 snapshot.keyFindings(), snapshot.categories(),
                 snapshot.notChecked(), snapshot.limitations(), snapshot.disclaimer(),
-                snapshot.verificationHash(), snapshot.language());
+                snapshot.verificationHash(), snapshot.language(), snapshot.stages());
     }
 
     private static double coveragePercent(ReportSnapshot.Coverage coverage) {
