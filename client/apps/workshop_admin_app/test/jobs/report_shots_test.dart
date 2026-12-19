@@ -8,6 +8,7 @@ import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/home/workshop_admin_home.dart';
 import 'package:workshop_admin_app/src/features/reports/job_report_page.dart';
 import 'package:workshop_admin_app/src/models.dart';
+import 'package:workshop_admin_app/src/workshop_job_models.dart';
 import 'package:workshop_admin_app/src/workshop_job_providers.dart';
 
 import '../support/overrides.dart';
@@ -49,7 +50,8 @@ const Map<String, String> _enMessages = <String, String>{
   'jobsReportRetryGeneration': 'Retry generation',
   'jobsReportPreview': 'Preview',
   'jobsReportContentUnavailable': 'Report content unavailable',
-  'jobsReportSummaryNote': 'The PDF is the customer document; this is a summary.',
+  'jobsReportSummaryNote':
+      'The PDF is the customer document; this is a summary.',
   'jobsReportShowAllFindings': 'Show all {count}',
   'jobsReportVerification': 'Verification hash',
   'jobsVehicle': 'Vehicle',
@@ -74,8 +76,7 @@ const Map<String, String> _enMessages = <String, String>{
   'deliveryChannel': 'Channel',
   'deliveryLanguage': 'Language',
   'deliveryRestricted': 'Restricted to {count} approved recipients',
-  'deliveryRecipientBlocked':
-      'This recipient is not on the approved list. Add them in server configuration before sending.',
+  'deliveryRecipientBlocked': 'This recipient is not on the approved list. Add them in server configuration before sending.',
   'channelEmail': 'Email',
   'channelSms': 'SMS',
   'channelWhatsapp': 'WhatsApp',
@@ -89,6 +90,13 @@ const Map<String, String> _enMessages = <String, String>{
   'pubActive': 'Active',
   'delSent': 'Sent',
   'delFailed': 'Failed',
+  'jobsShare': 'Share',
+  'jobsDocumentLanguage': 'Language',
+  'jobsDocumentGeneratedAt': 'Generated',
+  'jobsRecordDocuments': 'Documents',
+  'jobsDocumentsTitle': 'Documents',
+  'documentStatusReady': 'Ready',
+  'documentStatusFailed': 'Failed',
 };
 
 const Map<String, String> _arMessages = <String, String>{
@@ -164,6 +172,13 @@ const Map<String, String> _arMessages = <String, String>{
   'pubActive': 'نشط',
   'delSent': 'تم الإرسال',
   'delFailed': 'فشل',
+  'jobsShare': 'مشاركة',
+  'jobsDocumentLanguage': 'اللغة',
+  'jobsDocumentGeneratedAt': 'تم الإنشاء',
+  'jobsRecordDocuments': 'المستندات',
+  'jobsDocumentsTitle': 'المستندات',
+  'documentStatusReady': 'جاهز',
+  'documentStatusFailed': 'فشل',
 };
 
 const ReportAdmin _readyReport = ReportAdmin(
@@ -335,6 +350,79 @@ List<Override> _shotOverrides({
       (ref, id) async =>
           fixturePendingJobs.items.first.copyWith(status: 'PUBLISHED'),
     ),
+    jobReviewProvider.overrideWith(
+      (ref, id) async => const JobReview(
+        jobId: 'job-1',
+        status: 'APPROVED',
+        itemsAssessed: 2,
+        itemsTotal: 2,
+        scorePreview: null,
+        gradePreview: null,
+        safetyCapPreview: null,
+        findings: <ReviewFinding>[
+          ReviewFinding(
+            itemVersionId: 'item-1',
+            stableCode: 'BRK-01',
+            label: 'Front brake pads',
+            resultCode: 'DEFECT',
+            score: null,
+            evidencePhotos: <dynamic>[],
+            evidenceVideos: <dynamic>[],
+            evidenceDocuments: <dynamic>[
+              <String, dynamic>{
+                'id': 'ev-doc-1',
+                'type': 'DOCUMENT',
+                'customerVisible': true,
+              },
+            ],
+            signaturePresent: false,
+            completedAt: null,
+            issueValues: <String, dynamic>{},
+          ),
+        ],
+      ),
+    ),
+    jobDocumentsProvider.overrideWith(
+      (ref, id) async => const <JobDocument>[
+        JobDocument(
+          id: 'doc-1',
+          documentTypeCode: 'PRIMARY',
+          nameEn: 'Inspection report',
+          nameAr: 'تقرير الفحص',
+          language: 'en',
+          status: 'READY',
+          bytes: 2048,
+          generatedAt: '2026-12-08T10:00:00Z',
+          error: null,
+          downloadUrl: null,
+        ),
+        JobDocument(
+          id: 'doc-0',
+          documentTypeCode: 'CERT',
+          nameEn: 'Legacy certificate',
+          nameAr: 'شهادة قديمة',
+          language: 'en',
+          status: 'FAILED',
+          bytes: null,
+          generatedAt: null,
+          error: 'Renderer failed',
+          downloadUrl: null,
+        ),
+      ],
+    ),
+    publicLinkProvider.overrideWith(
+      (ref, id) async => const PublicLink(
+        jobId: 'job-1',
+        status: 'ACTIVE',
+        publicUrl: 'https://truereport.app/r/abc123',
+        token: 'abc123',
+        qrUrl: null,
+        pdfDownloadEnabled: true,
+        activatedAt: null,
+        revokedAt: null,
+        revocationReason: null,
+      ),
+    ),
     reportProvider.overrideWith((ref, id) async => report),
     reportDeliveriesProvider.overrideWith((ref, id) async => deliveries),
     deliveryChannelsProvider.overrideWith(
@@ -496,7 +584,9 @@ void main() {
       size: const Size(1440, 900),
       overrides: <Override>[
         ...workshopOverrides(),
-        reportProvider.overrideWith((ref, id) => Completer<ReportAdmin>().future),
+        reportProvider.overrideWith(
+          (ref, id) => Completer<ReportAdmin>().future,
+        ),
       ],
       messages: _enMessages,
       child: _shellHost(),
@@ -675,6 +765,53 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/report_delivery_failed.png'),
+    );
+  });
+
+  Future<void> scrollToCards(WidgetTester tester, Key target) async {
+    await tester.scrollUntilVisible(
+      find.byKey(target),
+      400,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('report_cards_390_rtl', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      locale: const Locale('ar'),
+      overrides: _shotOverrides(),
+      messages: _arMessages,
+      child: _shellHost(),
+    );
+    await scrollToCards(tester, const Key('report-sharing-card'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/report_cards_390_rtl.png'),
+    );
+  });
+
+  testWidgets('report_cards_390_200', (tester) async {
+    await pumpShot(
+      tester,
+      size: const Size(390, 844),
+      textScale: 2.0,
+      overrides: _shotOverrides(),
+      messages: _enMessages,
+      child: _shellHost(),
+    );
+    // The summary card at 200%: language chips wrap, fact rows never clip.
+    await scrollToCards(tester, const Key('report-card'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/report_cards_390_200.png'),
     );
   });
 }

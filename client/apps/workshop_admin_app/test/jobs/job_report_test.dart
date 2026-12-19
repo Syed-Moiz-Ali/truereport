@@ -29,6 +29,11 @@ class _RecordingReportApi implements AdminApi {
   String? lastSendLanguage;
   int retryDeliveryCalls = 0;
   String? lastRetryDeliveryId;
+  int shareCalls = 0;
+  String? lastShareEvidenceId;
+  bool? lastShareVisible;
+  int pdfToggleCalls = 0;
+  bool? lastPdfToggle;
 
   @override
   Future<List<int>> reportPdf(String jobId) async {
@@ -40,6 +45,28 @@ class _RecordingReportApi implements AdminApi {
   Future<ReportAdmin> retryReport(String jobId) async {
     retryReportCalls++;
     return _readyReport;
+  }
+
+  @override
+  Future<ReportLinkResult> setPdfDownload(String jobId, bool enabled) async {
+    pdfToggleCalls++;
+    lastPdfToggle = enabled;
+    return ReportLinkResult(
+      state: 'ACTIVE',
+      publicUrl: null,
+      pdfDownloadEnabled: enabled,
+    );
+  }
+
+  @override
+  Future<void> setEvidenceCustomerVisibility(
+    String jobId,
+    String evidenceId, {
+    required bool customerVisible,
+  }) async {
+    shareCalls++;
+    lastShareEvidenceId = evidenceId;
+    lastShareVisible = customerVisible;
   }
 
   @override
@@ -124,6 +151,7 @@ const ReportAdmin _readyReport = ReportAdmin(
         'jobItemId': 'item-1',
         'itemCode': 'BRK-01',
         'labelEn': 'Front brake pads',
+        'labelAr': '╪¬┘è┘ä ╪º┘ä┘ü╪▒╪º┘à┘ä ╪º┘ä╪ú┘à╪º┘à┘è',
         'resultCode': 'DEFECT',
         'resultEn': 'Defect',
         'severityCode': 'SAFETY_CRITICAL',
@@ -148,6 +176,7 @@ const ReportAdmin _readyReport = ReportAdmin(
     'categories': <Map<String, dynamic>>[
       <String, dynamic>{
         'labelEn': 'Brakes & Suspension',
+        'labelAr': '╪º┘ä┘ü╪▒╪º┘à┘ä ┘ê╪º┘ä╪¬╪╣┘ä┘è┘é',
         'passedCount': 10,
         'attentionCount': 0,
         'defectCount': 1,
@@ -220,7 +249,8 @@ const Map<String, String> _messages = <String, String>{
   'jobsReportRetryGeneration': 'Retry generation',
   'jobsReportPreview': 'Preview',
   'jobsReportContentUnavailable': 'Report content unavailable',
-  'jobsReportSummaryNote': 'The PDF is the customer document; this is a summary.',
+  'jobsReportSummaryNote':
+      'The PDF is the customer document; this is a summary.',
   'jobsReportShowAllFindings': 'Show all {count}',
   'jobsReportVerification': 'Verification hash',
   'jobsVehicle': 'Vehicle',
@@ -251,8 +281,7 @@ const Map<String, String> _messages = <String, String>{
   'deliveryPdfAttached': 'PDF attached',
   'deliveryQueued': 'Delivery queued.',
   'deliveryRestricted': 'Restricted to {count} approved recipients',
-  'deliveryRecipientBlocked':
-      'This recipient is not on the approved list. Add them in server configuration before sending.',
+  'deliveryRecipientBlocked': 'This recipient is not on the approved list. Add them in server configuration before sending.',
   'retryDelivery': 'Retry delivery',
   'dashAgoMinutes': '{count} min ago',
   'dashAgoHours': '{count} h ago',
@@ -270,6 +299,8 @@ List<Override> _reportOverrides({
   Future<List<ReportDelivery>> Function()? deliveriesBuilder,
   AdminApi? api,
   DeliveryReadiness? readiness,
+  JobReview? review,
+  List<JobDocument>? documents,
 }) {
   final target =
       job ?? fixturePendingJobs.items.first.copyWith(status: 'PUBLISHED');
@@ -277,6 +308,36 @@ List<Override> _reportOverrides({
     ...workshopOverrides(),
     if (api != null) adminApiProvider.overrideWithValue(api),
     cleanJobProvider.overrideWith((ref, id) async => target),
+    jobReviewProvider.overrideWith(
+      (ref, id) async =>
+          review ??
+          const JobReview(
+            jobId: 'job-1',
+            status: 'APPROVED',
+            itemsAssessed: 0,
+            itemsTotal: 0,
+            scorePreview: null,
+            gradePreview: null,
+            safetyCapPreview: null,
+            findings: <ReviewFinding>[],
+          ),
+    ),
+    jobDocumentsProvider.overrideWith(
+      (ref, id) async => documents ?? const <JobDocument>[],
+    ),
+    publicLinkProvider.overrideWith(
+      (ref, id) async => const PublicLink(
+        jobId: 'job-1',
+        status: 'ACTIVE',
+        publicUrl: 'https://truereport.app/r/abc123',
+        token: 'abc123',
+        qrUrl: null,
+        pdfDownloadEnabled: true,
+        activatedAt: null,
+        revokedAt: null,
+        revocationReason: null,
+      ),
+    ),
     reportProvider.overrideWith(
       (ref, id) => reportBuilder != null
           ? reportBuilder()
@@ -336,6 +397,22 @@ List<Override> _reportOverrides({
             labelKey: 'delFailed',
             tone: 'danger',
             order: 1,
+          ),
+        ];
+      }
+      if (code == 'document') {
+        return const <ReferenceRecord>[
+          ReferenceRecord(
+            code: 'READY',
+            labelKey: 'documentStatusReady',
+            tone: 'success',
+            order: 1,
+          ),
+          ReferenceRecord(
+            code: 'FAILED',
+            labelKey: 'documentStatusFailed',
+            tone: 'danger',
+            order: 2,
           ),
         ];
       }
@@ -407,6 +484,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('PDF renderer crashed'), findsWidgets);
+    await tester.ensureVisible(
+      find.byKey(const Key('report-retry-generation')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('report-retry-generation')));
     await tester.pumpAndSettle();
     expect(api.retryReportCalls, 1);
@@ -456,7 +537,9 @@ void main() {
         findsNothing,
       );
 
-      await tester.tap(find.byKey(const Key('report-delivery-channel-whatsapp')));
+      await tester.tap(
+        find.byKey(const Key('report-delivery-channel-whatsapp')),
+      );
       await tester.tap(find.byKey(const Key('report-delivery-language-ar')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('report-send-submit')));
@@ -468,9 +551,9 @@ void main() {
     },
   );
 
-  testWidgets('send sheet blocks non-allowlisted recipient, allows listed channel', (
-    tester,
-  ) async {
+  testWidgets(
+    'send sheet blocks non-allowlisted recipient, allows listed channel',
+    (tester) async {
     final api = _RecordingReportApi();
     await pumpShot(
       tester,
@@ -509,7 +592,9 @@ void main() {
     expect(find.byKey(const Key('report-send-sheet')), findsOneWidget);
 
     // WhatsApp recipient is allowlisted: banner clears and send proceeds.
-    await tester.tap(find.byKey(const Key('report-delivery-channel-whatsapp')));
+      await tester.tap(
+        find.byKey(const Key('report-delivery-channel-whatsapp')),
+      );
     await tester.pumpAndSettle();
     expect(
       find.byKey(const Key('report-send-recipient-blocked')),
@@ -520,11 +605,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.sendCalls, 1);
     expect(api.lastSendChannel, 'WHATSAPP');
-  });
+    },
+  );
 
-  testWidgets('states: generating, no report yet, deliveries empty, deliveries error', (
-    tester,
-  ) async {
+  testWidgets(
+    'states: generating, no report yet, deliveries empty, deliveries error',
+    (tester) async {
     const generating = ReportAdmin(
       reportId: 'rep-1',
       jobId: 'job-1',
@@ -563,7 +649,8 @@ void main() {
     expect(find.byKey(const Key('report-generating-banner')), findsOneWidget);
     expect(find.byKey(const Key('report-download-pdf')), findsNothing);
     expect(find.byKey(const Key('report-deliveries-error')), findsOneWidget);
-  });
+    },
+  );
 
   testWidgets('no report yet shows empty state', (tester) async {
     await pumpShot(
@@ -584,9 +671,9 @@ void main() {
     expect(find.byKey(const Key('report-not-ready-empty')), findsOneWidget);
   });
 
-  testWidgets('route tests: record/publish -> report -> back, manage link, cold load, refresh', (
-    tester,
-  ) async {
+  testWidgets(
+    'route tests: record/publish -> report -> back, manage link, cold load, refresh',
+    (tester) async {
     final container = ProviderContainer(
       retry: (_, _) => null,
       overrides: _reportOverrides(
@@ -668,11 +755,12 @@ void main() {
       router.routeInformationProvider.value.uri.path,
       '/workshop/jobs/job-1/publish',
     );
-  });
+    },
+  );
 
-  testWidgets('preview shows score, grade, findings, categories, and evidence sheet', (
-    tester,
-  ) async {
+  testWidgets(
+    'preview shows score, grade, findings, categories, and evidence sheet',
+    (tester) async {
     final manyFindings = List<Map<String, dynamic>>.generate(
       7,
       (i) => <String, dynamic>{
@@ -726,7 +814,10 @@ void main() {
     expect(find.text('/ 100'), findsOneWidget);
     expect(find.byKey(const Key('report-preview-grade')), findsOneWidget);
     expect(find.text('B'), findsOneWidget);
-    expect(find.byKey(const Key('report-preview-safety-cap')), findsOneWidget);
+      expect(
+        find.byKey(const Key('report-preview-safety-cap')),
+        findsOneWidget,
+      );
     expect(find.text('Brake pad thickness below 3mm'), findsOneWidget);
     expect(find.text('Brakes & Suspension'), findsOneWidget);
     expect(find.text('Engine & Electrical'), findsOneWidget);
@@ -738,7 +829,9 @@ void main() {
       find.byKey(const Key('report-preview-show-all-findings')),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('report-preview-show-all-findings')));
+      await tester.tap(
+        find.byKey(const Key('report-preview-show-all-findings')),
+      );
     await tester.pumpAndSettle();
     expect(find.text('Finding item 5'), findsOneWidget);
     expect(find.text('Finding item 6'), findsOneWidget);
@@ -756,11 +849,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WsSheet), findsOneWidget);
     expect(find.byType(ReviewFindingDetails), findsOneWidget);
-  });
+    },
+  );
 
-  testWidgets('no-content empty state shows WsEmpty with Download PDF when pdfReady', (
-    tester,
-  ) async {
+  testWidgets(
+    'no-content empty state shows WsEmpty with Download PDF when pdfReady',
+    (tester) async {
     const noContent = ReportAdmin(
       reportId: 'rep-1',
       jobId: 'job-1',
@@ -794,7 +888,8 @@ void main() {
       find.byKey(const Key('report-preview-empty-download')),
       findsOneWidget,
     );
-  });
+    },
+  );
 
   testWidgets('exactly one Download action per width (1440 and 390)', (
     tester,
@@ -827,7 +922,7 @@ void main() {
         .getTopLeft(find.byKey(const Key('report-preview-surface')))
         .dy;
     final statusTop = tester
-        .getTopLeft(find.byKey(const Key('report-status-card')))
+        .getTopLeft(find.byKey(const Key('report-card')))
         .dy;
     expect(previewTop, lessThan(statusTop));
   });
@@ -884,5 +979,230 @@ void main() {
     expect(texts, contains('44 / 48'));
     expect(texts, contains('DXB 48210'));
     expect(texts, contains('JTMCY7AJ9N4******'));
+  });
+
+  testWidgets('one report card replaces the status, PDF and language cards', (
+    tester,
+  ) async {
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+
+    expect(find.byKey(const Key('report-card')), findsOneWidget);
+    expect(find.byKey(const Key('report-sharing-card')), findsOneWidget);
+    expect(find.byKey(const Key('report-status-card')), findsNothing);
+    expect(find.byKey(const Key('report-pdf-card')), findsNothing);
+    expect(find.byKey(const Key('report-language-card')), findsNothing);
+    expect(find.byKey(const Key('report-download-pdf')), findsOneWidget);
+  });
+
+  testWidgets(
+    'language switch re-renders the report independently of the UI locale',
+    (tester) async {
+      await pumpShot(
+        tester,
+        size: const Size(1440, 900),
+        locale: const Locale('ar'),
+        overrides: _reportOverrides(),
+        messages: _messages,
+        child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+      );
+
+      // The app chrome is Arabic, the report is English: the report content
+      // follows the report language, never the UI locale.
+      expect(find.text('Front brake pads'), findsOneWidget);
+      expect(find.text('╪¬┘è┘ä ╪º┘ä┘ü╪▒╪º┘à┘ä ╪º┘ä╪ú┘à╪º┘à┘è'), findsNothing);
+
+      await tester.ensureVisible(find.byKey(const Key('report-language-ar')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('report-language-ar')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('╪¬┘è┘ä ╪º┘ä┘ü╪▒╪º┘à┘ä ╪º┘ä╪ú┘à╪º┘à┘è'), findsOneWidget);
+      expect(find.text('╪º┘ä┘ü╪▒╪º┘à┘ä ┘ê╪º┘ä╪¬╪╣┘ä┘è┘é'), findsOneWidget);
+    },
+  );
+
+  testWidgets('retry is disabled while generating and absent when ready', (
+    tester,
+  ) async {
+    final api = _RecordingReportApi();
+    const generating = ReportAdmin(
+      reportId: 'rep-1',
+      jobId: 'job-1',
+      reportNumber: 'RPT-2026-0412',
+      version: 2,
+      generationStatus: 'PENDING',
+      generationError: null,
+      attempts: 1,
+      reportReady: false,
+      pdfReady: false,
+      pdfDownloadEnabled: true,
+      linkState: 'ACTIVE',
+      consentState: 'GRANTED',
+      publicUrl: null,
+      finalizedAt: '',
+      snapshotHash: 'hash',
+    );
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(report: generating, api: api),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+
+    expect(find.byKey(const Key('report-generating-banner')), findsOneWidget);
+    await tester.ensureVisible(
+      find.byKey(const Key('report-retry-generation')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-retry-generation')));
+    await tester.pumpAndSettle();
+    expect(api.retryReportCalls, 0);
+
+    // Fresh scope: a second pumpShot alone would keep the first overrides.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(api: api),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+    expect(find.byKey(const Key('report-retry-generation')), findsNothing);
+  });
+
+  testWidgets('sharing card toggles document visibility and PDF download', (
+    tester,
+  ) async {
+    final api = _RecordingReportApi();
+    const review = JobReview(
+      jobId: 'job-1',
+      status: 'APPROVED',
+      itemsAssessed: 1,
+      itemsTotal: 1,
+      scorePreview: null,
+      gradePreview: null,
+      safetyCapPreview: null,
+      findings: <ReviewFinding>[
+        ReviewFinding(
+          itemVersionId: 'item-1',
+          stableCode: 'BRK-01',
+          label: 'Front brake pads',
+          resultCode: 'DEFECT',
+          score: null,
+          evidencePhotos: <dynamic>[],
+          evidenceVideos: <dynamic>[],
+          evidenceDocuments: <dynamic>[
+            <String, dynamic>{
+              'id': 'ev-doc-1',
+              'type': 'DOCUMENT',
+              'customerVisible': false,
+            },
+          ],
+          signaturePresent: false,
+          completedAt: null,
+          issueValues: <String, dynamic>{},
+        ),
+      ],
+    );
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(api: api, review: review),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+
+    expect(
+      find.byKey(const Key('report-shared-documents-count')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('0/1'), findsOneWidget);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('evidence-share-ev-doc-1')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('evidence-share-ev-doc-1')));
+    await tester.pumpAndSettle();
+    expect(api.shareCalls, 1);
+    expect(api.lastShareEvidenceId, 'ev-doc-1');
+    expect(api.lastShareVisible, true);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('report-pdf-download-toggle')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-pdf-download-toggle')));
+    await tester.pumpAndSettle();
+    expect(api.pdfToggleCalls, 1);
+    expect(api.lastPdfToggle, false);
+  });
+
+  testWidgets('previous documents stay collapsed until opened', (tester) async {
+    const current = JobDocument(
+      id: 'doc-1',
+      documentTypeCode: 'PRIMARY',
+      nameEn: 'Inspection report',
+      nameAr: '╪¬┘é╪▒┘è╪▒ ╪º┘ä┘ü╪¡╪╡',
+      language: 'en',
+      status: 'READY',
+      bytes: 2048,
+      generatedAt: '2026-12-08T10:00:00Z',
+      error: null,
+      downloadUrl: null,
+    );
+    const legacy = JobDocument(
+      id: 'doc-0',
+      documentTypeCode: 'CERT',
+      nameEn: 'Legacy battery certificate',
+      nameAr: '╪┤┘ç╪º╪»╪⌐ ╪º┘ä╪¿╪╖╪º╪▒┘è╪⌐',
+      language: 'en',
+      status: 'FAILED',
+      bytes: null,
+      generatedAt: null,
+      error: 'Renderer failed',
+      downloadUrl: null,
+    );
+
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(documents: const <JobDocument>[current]),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+    expect(find.byKey(const Key('report-previous-documents')), findsNothing);
+
+    // Fresh scope: a second pumpShot alone would keep the first overrides.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reportOverrides(
+        documents: const <JobDocument>[current, legacy],
+      ),
+      messages: _messages,
+      child: const Scaffold(body: JobReportPage(jobId: 'job-1')),
+    );
+    expect(find.byKey(const Key('report-previous-documents')), findsOneWidget);
+    expect(find.text('Legacy battery certificate'), findsNothing);
+
+    await tester.ensureVisible(
+      find.byKey(const Key('report-previous-documents')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('report-previous-documents')));
+    await tester.pumpAndSettle();
+    expect(find.text('Legacy battery certificate'), findsOneWidget);
+    expect(find.text('Renderer failed'), findsNothing);
   });
 }

@@ -20,6 +20,7 @@ class ReportPreviewCard extends ConsumerStatefulWidget {
     required this.languages,
     this.busy = false,
     this.onDownloadPdf,
+    this.languageCode,
     super.key,
   });
 
@@ -28,12 +29,24 @@ class ReportPreviewCard extends ConsumerStatefulWidget {
   final bool busy;
   final VoidCallback? onDownloadPdf;
 
+  /// Report view language (R3-01). Independent of the app UI locale; when
+  /// null the locale keeps deciding, so existing callers are unchanged.
+  final String? languageCode;
+
   @override
   ConsumerState<ReportPreviewCard> createState() => _ReportPreviewCardState();
 }
 
 class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
   bool _showAllFindings = false;
+
+  /// The report content language: the explicit view language when the page
+  /// provides one, otherwise the app locale (unchanged for old callers).
+  String _contentLanguage(BuildContext context) {
+    final explicit = (widget.languageCode ?? '').trim();
+    if (explicit.isNotEmpty) return explicit;
+    return Localizations.localeOf(context).languageCode;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +56,9 @@ class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
     final content = report.content;
     final hasContent = content != null && content.isNotEmpty;
 
-    final langCode = (report.preferredLanguage ?? ReportData.text(content?['language'])).trim();
+    final langCode =
+        (report.preferredLanguage ?? ReportData.text(content?['language']))
+            .trim();
     final langLabel = langCode.isEmpty
         ? null
         : resolvedLanguageLabel(widget.languages, langCode);
@@ -131,6 +146,7 @@ class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
     final visibleFindings = _showAllFindings || findings.length <= 5
         ? findings
         : findings.take(5).toList(growable: false);
+    final contentLanguage = _contentLanguage(context);
 
     final facts = <_FactItem>[
       if (summary.vehicleLine.isNotEmpty)
@@ -172,10 +188,7 @@ class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
           value: summary.workshopName!,
         ),
       if (summary.scope != null)
-        _FactItem(
-          label: t(WorkshopAdminKeys.scope),
-          value: summary.scope!,
-        ),
+        _FactItem(label: t(WorkshopAdminKeys.scope), value: summary.scope!),
     ];
 
     final hash = (summary.verificationHash ?? '').trim();
@@ -193,7 +206,8 @@ class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
             const SizedBox(height: 16),
             WsBanner(
               key: const Key('report-preview-safety-cap'),
-              message: summary.safetyCapReason ??
+              message:
+                  summary.safetyCapReason ??
                   t(WorkshopAdminKeys.reportSafetyCapApplied),
               tone: WsTone.danger,
             ),
@@ -220,6 +234,7 @@ class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
                 item: visibleFindings[i],
                 results: results,
                 severities: severities,
+                languageCode: contentLanguage,
               ),
             ],
             if (findings.length > 5 && !_showAllFindings) ...[
@@ -247,7 +262,10 @@ class _ReportPreviewCardState extends ConsumerState<ReportPreviewCard> {
             const SizedBox(height: 12),
             for (var i = 0; i < summary.categories.length; i++) ...[
               if (i > 0) const SizedBox(height: 10),
-              _CategoryRow(category: summary.categories[i]),
+              _CategoryRow(
+                category: summary.categories[i],
+                languageCode: contentLanguage,
+              ),
             ],
           ],
           const SizedBox(height: 20),
@@ -381,11 +399,7 @@ class _HeroSummary extends StatelessWidget {
 }
 
 class _FactItem {
-  const _FactItem({
-    required this.label,
-    required this.value,
-    this.ltr = false,
-  });
+  const _FactItem({required this.label, required this.value, this.ltr = false});
 
   final String label;
   final String value;
@@ -487,19 +501,21 @@ class _FindingRow extends StatelessWidget {
     required this.item,
     required this.results,
     required this.severities,
+    required this.languageCode,
   });
 
   final String jobId;
   final Map<String, dynamic> item;
   final List<ReferenceRecord>? results;
   final List<ReferenceRecord>? severities;
+  final String languageCode;
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final type = context.wsType;
 
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final isAr = languageCode.toLowerCase().startsWith('ar');
     final labelEn = ReportData.localized(item, 'label');
     final labelAr = ReportData.text(item['labelAr']);
     final fallbackLabel = ReportData.text(item['label']);
@@ -545,7 +561,8 @@ class _FindingRow extends StatelessWidget {
     final videos = _rawList(item['evidenceVideos']);
     final rawCount = ReportData.integer(item['evidenceCount']);
     final evidenceCount = rawCount ?? (photos.length + videos.length);
-    final hasEvidence = evidenceCount > 0 || photos.isNotEmpty || videos.isNotEmpty;
+    final hasEvidence =
+        evidenceCount > 0 || photos.isNotEmpty || videos.isNotEmpty;
 
     final content = Container(
       padding: const EdgeInsets.all(12),
@@ -594,10 +611,7 @@ class _FindingRow extends StatelessWidget {
           ),
           if (note.isNotEmpty) ...[
             const SizedBox(height: 6),
-            Text(
-              note,
-              style: type.meta.copyWith(color: WsPalette.muted),
-            ),
+            Text(note, style: type.meta.copyWith(color: WsPalette.muted)),
           ],
         ],
       ),
@@ -669,15 +683,16 @@ class _FindingRow extends StatelessWidget {
 }
 
 class _CategoryRow extends StatelessWidget {
-  const _CategoryRow({required this.category});
+  const _CategoryRow({required this.category, required this.languageCode});
 
   final Map<String, dynamic> category;
+  final String languageCode;
 
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final type = context.wsType;
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final isAr = languageCode.toLowerCase().startsWith('ar');
     final labelEn = ReportData.localized(category, 'label');
     final labelAr = ReportData.text(category['labelAr']);
     final fallbackLabel = ReportData.text(category['label']);
@@ -773,7 +788,10 @@ List<dynamic> _rawList(dynamic value) =>
         tone: WsTone.info,
       );
     default:
-      return (label: raw.trim().isEmpty ? '—' : raw.trim(), tone: WsTone.neutral);
+      return (
+        label: raw.trim().isEmpty ? '—' : raw.trim(),
+        tone: WsTone.neutral,
+      );
   }
 }
 

@@ -79,7 +79,7 @@ class ReviewFindingDetails extends ConsumerWidget {
                     // R2-02: DOCUMENT evidence only appears on the customer
                     // report when shared - the switch starts hidden (Q135).
                     if (raw['type'] == 'DOCUMENT')
-                      _EvidenceVisibilityAction(jobId: jobId, evidence: raw),
+                      EvidenceVisibilityToggle(jobId: jobId, evidence: raw),
                   ],
                 ),
           ],
@@ -175,25 +175,28 @@ class ReviewFindingDetails extends ConsumerWidget {
   }
 }
 
-/// Per-document customer sharing toggle. The server owns the flag; the local
-/// state only mirrors the last accepted answer so the icon flips immediately
-/// inside the open sheet.
-class _EvidenceVisibilityAction extends ConsumerStatefulWidget {
-  const _EvidenceVisibilityAction({
+/// Per-document customer sharing toggle (R2-02).
+///
+/// The server owns the flag; the local state only mirrors the last accepted
+/// answer so the icon flips immediately. Reused by the review sheet and by the
+/// report page's sharing card (R3-01).
+class EvidenceVisibilityToggle extends ConsumerStatefulWidget {
+  const EvidenceVisibilityToggle({
     required this.jobId,
     required this.evidence,
+    super.key,
   });
 
   final String jobId;
   final Map evidence;
 
   @override
-  ConsumerState<_EvidenceVisibilityAction> createState() =>
-      _EvidenceVisibilityActionState();
+  ConsumerState<EvidenceVisibilityToggle> createState() =>
+      _EvidenceVisibilityToggleState();
 }
 
-class _EvidenceVisibilityActionState
-    extends ConsumerState<_EvidenceVisibilityAction> {
+class _EvidenceVisibilityToggleState
+    extends ConsumerState<EvidenceVisibilityToggle> {
   late bool _visible = widget.evidence['customerVisible'] == true;
   bool _busy = false;
 

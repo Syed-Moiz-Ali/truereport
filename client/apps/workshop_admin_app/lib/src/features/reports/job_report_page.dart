@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:l10n/ui_strings.dart';
@@ -8,7 +9,10 @@ import 'package:workshop_admin_app/src/admin_providers.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/job_error_copy.dart';
 import 'package:workshop_admin_app/src/features/jobs/shared/reference_status.dart';
 import 'package:workshop_admin_app/src/features/reports/report_language_options.dart';
+import 'package:workshop_admin_app/src/features/reports/report_previous_documents.dart';
 import 'package:workshop_admin_app/src/features/reports/report_preview.dart';
+import 'package:workshop_admin_app/src/features/reports/report_sharing_card.dart';
+import 'package:workshop_admin_app/src/features/reports/report_summary_card.dart';
 import 'package:workshop_admin_app/src/models.dart';
 import 'package:workshop_admin_app/src/report_pdf_saver.dart';
 import 'package:workshop_admin_app/src/ui/ws_format.dart';
@@ -39,6 +43,10 @@ class JobReportPage extends ConsumerStatefulWidget {
 class _JobReportPageState extends ConsumerState<JobReportPage> {
   bool _busy = false;
   String? _error;
+
+  /// Report view/delivery language chosen in the one report card (R3-01).
+  /// Null = follow the report's own language, never the app UI locale.
+  String? _viewLanguage;
 
   void _back() {
     final router = GoRouter.maybeOf(context);
@@ -115,7 +123,7 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
       ref.invalidate(reportProvider(widget.jobId));
       ref.invalidate(jobDocumentsProvider(widget.jobId));
       ref.invalidate(cleanJobProvider(widget.jobId));
-      _toast(t(WorkshopAdminKeys.reportStatus));
+      _toast(t(WorkshopAdminKeys.jobsDocumentRetried));
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _error = jobErrorCopy(t, error));
@@ -124,6 +132,36 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
         setState(() => _busy = false);
       }
     }
+  }
+
+  Future<void> _togglePdf(bool enabled) async {
+    final t = UiStrings.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ref.read(adminApiProvider).setPdfDownload(widget.jobId, enabled);
+      if (!mounted) return;
+      ref.invalidate(reportProvider(widget.jobId));
+      ref.invalidate(publicLinkProvider(widget.jobId));
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _error = jobErrorCopy(t, error));
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
+
+  Future<void> _copyLink(ReportAdmin report) async {
+    final t = UiStrings.of(context);
+    final url = (report.publicUrl ?? '').trim();
+    if (url.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    _toast(t(WorkshopAdminKeys.linkCopied));
   }
 
   Future<void> _openSendSheet(ReportAdmin report) async {
@@ -144,7 +182,7 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
     }
     if (!mounted) return;
 
-    final preferred = (report.preferredLanguage ?? '').trim();
+    final preferred = (_viewLanguage ?? report.preferredLanguage ?? '').trim();
     final languageOptions = reportLanguageOptions(
       registry,
       preferred: preferred,
@@ -238,6 +276,13 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
     }
   }
 
+  String _resolvedViewLanguage(ReportAdmin report) {
+    final selected = (_viewLanguage ?? '').trim();
+    if (selected.isNotEmpty) return selected;
+    final reportLanguage = (report.preferredLanguage ?? '').trim();
+    return reportLanguage.isEmpty ? 'en' : reportLanguage;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
@@ -321,8 +366,13 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
                   wide: wide,
                   busy: _busy,
                   error: _error,
+                  viewLanguage: _resolvedViewLanguage(loadedReport),
                   onBack: _back,
                   onManageLink: _goToPublish,
+                  onCopyLink: () => _copyLink(loadedReport),
+                  onTogglePdf: _togglePdf,
+                  onLanguageChanged: (code) =>
+                      setState(() => _viewLanguage = code),
                   onDownloadPdf: _downloadPdf,
                   onRetryGeneration: _retryGeneration,
                   onSend: () => _openSendSheet(loadedReport),
@@ -379,13 +429,6 @@ class _JobReportPageState extends ConsumerState<JobReportPage> {
         onPressed: _downloadPdf,
       );
     }
-    if (report.generationStatus.trim().toUpperCase() == 'FAILED') {
-      return _ReportPrimary(
-        key: const Key('report-retry-generation'),
-        label: t(WorkshopAdminKeys.jobsReportRetryGeneration),
-        onPressed: _retryGeneration,
-      );
-    }
     return null;
   }
 }
@@ -412,8 +455,12 @@ class _ReportBody extends ConsumerWidget {
     required this.wide,
     required this.busy,
     required this.error,
+    required this.viewLanguage,
     required this.onBack,
     required this.onManageLink,
+    required this.onCopyLink,
+    required this.onTogglePdf,
+    required this.onLanguageChanged,
     required this.onDownloadPdf,
     required this.onRetryGeneration,
     required this.onSend,
@@ -428,8 +475,12 @@ class _ReportBody extends ConsumerWidget {
   final bool wide;
   final bool busy;
   final String? error;
+  final String viewLanguage;
   final VoidCallback onBack;
   final VoidCallback onManageLink;
+  final VoidCallback onCopyLink;
+  final ValueChanged<bool> onTogglePdf;
+  final ValueChanged<String> onLanguageChanged;
   final VoidCallback onDownloadPdf;
   final VoidCallback onRetryGeneration;
   final VoidCallback onSend;
@@ -437,31 +488,32 @@ class _ReportBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = UiStrings.of(context);
     final languages = ref.watch(workshopLanguagesProvider).asData?.value;
-    final genCode = report.generationStatus.trim().toUpperCase();
-    final isFailed = genCode == 'FAILED';
-    final isGenerating =
-        !report.pdfReady &&
-        !isFailed &&
-        (genCode == 'PENDING' ||
-            genCode == 'GENERATING' ||
-            !report.reportReady);
 
     final previewCard = ReportPreviewCard(
       report: report,
       languages: languages,
       busy: busy,
       onDownloadPdf: onDownloadPdf,
+      languageCode: viewLanguage,
     );
-    final statusCard = _StatusCard(
+    final summaryCard = ReportSummaryCard(
+      report: report,
+      languages: languages,
+      busy: busy,
+      languageCode: viewLanguage,
+      onLanguageChanged: onLanguageChanged,
+      onRetryGeneration: onRetryGeneration,
+    );
+    final sharingCard = ReportSharingCard(
+      jobId: report.jobId,
       report: report,
       busy: busy,
       onManageLink: onManageLink,
-      onRetryGeneration: onRetryGeneration,
+      onCopyLink: onCopyLink,
+      onTogglePdf: onTogglePdf,
     );
-    final pdfCard = _PdfCard(report: report);
-    final languageCard = _LanguageCard(report: report, languages: languages);
+    final historyCard = ReportPreviousDocuments(jobId: report.jobId);
     final deliveriesCard = _DeliveriesCard(
       jobId: report.jobId,
       deliveriesAsync: deliveriesAsync,
@@ -492,14 +544,6 @@ class _ReportBody extends ConsumerWidget {
             tone: WsTone.danger,
           ),
         ],
-        if (isGenerating) ...[
-          const SizedBox(height: 16),
-          WsBanner(
-            key: const Key('report-generating-banner'),
-            message: t(WorkshopAdminKeys.jobsReportStatusPending),
-            tone: WsTone.info,
-          ),
-        ],
         const SizedBox(height: 20),
         if (wide)
           Row(
@@ -513,11 +557,10 @@ class _ReportBody extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    statusCard,
+                    summaryCard,
                     const SizedBox(height: 16),
-                    pdfCard,
-                    const SizedBox(height: 16),
-                    languageCard,
+                    sharingCard,
+                    historyCard,
                     const SizedBox(height: 16),
                     deliveriesCard,
                   ],
@@ -528,11 +571,10 @@ class _ReportBody extends ConsumerWidget {
         else ...[
           previewCard,
           const SizedBox(height: 16),
-          statusCard,
+          summaryCard,
           const SizedBox(height: 16),
-          pdfCard,
-          const SizedBox(height: 16),
-          languageCard,
+          sharingCard,
+          historyCard,
           const SizedBox(height: 16),
           deliveriesCard,
         ],
@@ -631,162 +673,6 @@ class _ReportHeader extends StatelessWidget {
           onPressed: busy ? null : primary!.onPressed,
         ),
       ],
-    );
-  }
-}
-
-class _StatusCard extends ConsumerWidget {
-  const _StatusCard({
-    required this.report,
-    required this.busy,
-    required this.onManageLink,
-    required this.onRetryGeneration,
-  });
-
-  final ReportAdmin report;
-  final bool busy;
-  final VoidCallback onManageLink;
-  final VoidCallback onRetryGeneration;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = UiStrings.of(context);
-    final type = context.wsType;
-    final pubStatuses =
-        ref.watch(statusesProvider('publication')).value ??
-        const <ReferenceRecord>[];
-    final linkInfo = _resolveStatus(t, pubStatuses, report.linkState);
-    final genLabel = _generationStatusLabel(t, report.generationStatus);
-    final genError = (report.generationError ?? '').trim();
-    final hasConsent = report.consentState == 'GRANTED';
-
-    return WsSurface(
-      key: const Key('report-status-card'),
-      header: WsSectionHeader(title: t(WorkshopAdminKeys.jobsReportStatus)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _FactRow(
-            label: t(WorkshopAdminKeys.reportVersionLabel),
-            value: wsLtr('v${report.version}'),
-          ),
-          _FactRow(label: t(WorkshopAdminKeys.status), value: genLabel),
-          _FactRow(
-            label: t(WorkshopAdminKeys.jobsReportAttempts),
-            value: wsLtr('${report.attempts}'),
-          ),
-          _FactRow(
-            label: t(WorkshopAdminKeys.consentPublicLink),
-            value: hasConsent
-                ? t(WorkshopAdminKeys.consentGranted)
-                : t(WorkshopAdminKeys.consentNotGranted),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    t(WorkshopAdminKeys.jobsPublicationStatus),
-                    style: type.meta.copyWith(color: WsPalette.muted),
-                  ),
-                ),
-                WsPill(
-                  key: const Key('report-link-pill'),
-                  label: linkInfo.label,
-                  tone: linkInfo.tone,
-                ),
-              ],
-            ),
-          ),
-          if (genError.isNotEmpty) ...[
-            WsBanner(
-              key: const Key('report-generation-error-banner'),
-              message: genError,
-              tone: WsTone.danger,
-              actionLabel: t(WorkshopAdminKeys.retryAction),
-              onAction: busy ? null : onRetryGeneration,
-            ),
-            const SizedBox(height: 12),
-          ],
-          WsButton(
-            key: const Key('report-manage-link'),
-            label: t(WorkshopAdminKeys.jobsRecordCustomerLink),
-            variant: WsButtonVariant.tonal,
-            expand: true,
-            onPressed: onManageLink,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PdfCard extends StatelessWidget {
-  const _PdfCard({required this.report});
-
-  final ReportAdmin report;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    return WsSurface(
-      key: const Key('report-pdf-card'),
-      header: WsSectionHeader(title: t(WorkshopAdminKeys.pdfDownload)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _FactRow(
-            label: t(WorkshopAdminKeys.jobsReportStatus),
-            value: report.pdfReady
-                ? t(WorkshopAdminKeys.jobsReportStatusReady)
-                : t(WorkshopAdminKeys.jobsReportStatusPending),
-          ),
-          _FactRow(
-            label: t(WorkshopAdminKeys.pdfDownload),
-            value: report.pdfDownloadEnabled
-                ? t(WorkshopAdminKeys.commonYes)
-                : t(WorkshopAdminKeys.commonNo),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LanguageCard extends StatelessWidget {
-  const _LanguageCard({required this.report, required this.languages});
-
-  final ReportAdmin report;
-  final List<WorkshopLanguage>? languages;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = UiStrings.of(context);
-    final code = report.preferredLanguage ?? '';
-    final label = code.isEmpty
-        ? t(WorkshopAdminKeys.commonNotAvailable)
-        : (resolvedLanguageLabel(languages, code) ?? code.toUpperCase());
-
-    return WsSurface(
-      key: const Key('report-language-card'),
-      header: WsSectionHeader(title: t(WorkshopAdminKeys.deliveryLanguage)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _FactRow(
-            label: t(WorkshopAdminKeys.jobsFieldPreferredLanguage),
-            value: label,
-          ),
-          Text(
-            t(WorkshopAdminKeys.deliveryConsentHint),
-            style: context.wsType.meta.copyWith(color: WsPalette.muted),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -1102,33 +988,6 @@ class _SendDeliverySheetState extends State<_SendDeliverySheet> {
   }
 }
 
-class _FactRow extends StatelessWidget {
-  const _FactRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = context.wsType;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: type.meta.copyWith(color: WsPalette.muted),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(value, style: type.bodyStrong.copyWith(color: WsPalette.ink)),
-        ],
-      ),
-    );
-  }
-}
-
 class _ReportSkeleton extends StatelessWidget {
   const _ReportSkeleton();
 
@@ -1146,15 +1005,6 @@ class _ReportSkeleton extends StatelessWidget {
       ],
     );
   }
-}
-
-String _generationStatusLabel(UiStrings t, String code) {
-  return switch (code.trim().toUpperCase()) {
-    'READY' => t(WorkshopAdminKeys.jobsReportStatusReady),
-    'PENDING' || 'GENERATING' => t(WorkshopAdminKeys.jobsReportStatusPending),
-    'FAILED' => t(WorkshopAdminKeys.jobsReportStatusFailed),
-    _ => code,
-  };
 }
 
 String _channelLabel(UiStrings t, String code) {
