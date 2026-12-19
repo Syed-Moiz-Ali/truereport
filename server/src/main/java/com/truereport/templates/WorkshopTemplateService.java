@@ -10,6 +10,8 @@ import com.truereport.shared.i18n.RequestLanguageContext;
 import com.truereport.shared.i18n.TranslationReviewGate;
 import com.truereport.shared.jdbc.JdbcTime;
 import com.truereport.shared.security.CurrentUser;
+import com.truereport.shared.security.OrgPermission;
+import com.truereport.shared.uuid.UuidBinaryConverter;
 import com.truereport.shared.uuid.UuidV7;
 import com.truereport.templates.api.TemplateCategoryRequest;
 import com.truereport.templates.api.TemplateCategoryViewDto;
@@ -22,6 +24,7 @@ import com.truereport.templates.api.TemplateSummaryDto;
 import com.truereport.templates.api.TemplateVersionOptionDto;
 import com.truereport.templates.api.TemplateVersionSummaryDto;
 import com.truereport.templates.api.TemplateVersionViewDto;
+import com.truereport.templates.config.TemplateItemEligibility;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -41,8 +44,8 @@ import java.util.UUID;
 @Service
 public class WorkshopTemplateService {
 
-    private static final String SCOPE_PLATFORM = "PLATFORM";
-    private static final String SCOPE_WORKSHOP = "WORKSHOP";
+    private static final String SCOPE_ORGANISATION = TemplateAvailability.ORGANISATION;
+    private static final String SCOPE_WORKSHOP = TemplateAvailability.WORKSHOP;
 
     private final JdbcTemplate jdbc;
     private final MasterContentService masterContent;
@@ -70,18 +73,46 @@ public class WorkshopTemplateService {
         return list(caller, false);
     }
 
+    /**
+     * Branch management list (TPL2-01): the caller's own branch templates stay
+     * listed in every status (they are the editable ones) while ORGANISATION
+     * and PLATFORM rows follow the shared availability rule - active template
+     * with a current published version - and PLATFORM rows only when asked.
+     */
     @Transactional(readOnly = true)
     public List<TemplateSummaryDto> list(CurrentUser caller, boolean includePlatform) {
-        String workshopId = requireWorkshopAdmin(caller).toString();
-        List<TemplateRow> rows = jdbc.query("""
-                SELECT id, code, scope, workshop_id, name, description,
-                       service_type, vehicle_type, status, current_published_version_id, updated_at
-                FROM platform_templates
-                WHERE (scope = 'WORKSHOP' AND workshop_id = ?)
-                   OR (? = TRUE AND scope = 'PLATFORM' AND status = 'ACTIVE'
-                       AND current_published_version_id IS NOT NULL)
-                ORDER BY CASE WHEN scope = 'PLATFORM' THEN 0 ELSE 1 END, updated_at DESC, code
-                """, TEMPLATE_MAPPER, workshopId, includePlatform);
+        Owner owner = requireWorkshopAdmin(caller);
+        return summaries(jdbc.query("""
+                SELECT t.id, t.code, t.scope, t.workshop_id, t.name, t.description,
+                       t.service_type, t.vehicle_type, t.status, t.current_published_version_id,
+                       t.updated_at
+                FROM platform_templates t
+                WHERE %s
+                  AND (t.scope = 'WORKSHOP' OR %s)
+                  AND (t.scope <> 'PLATFORM' OR ? = TRUE)
+                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0
+                              WHEN t.scope = 'ORGANISATION' THEN 1 ELSE 2 END,
+                         t.updated_at DESC, t.code
+                """.formatted(TemplateAvailability.OWNER_SQL,
+                        TemplateAvailability.AVAILABLE_TEMPLATE_SQL),
+                TEMPLATE_MAPPER, withOwner(owner, includePlatform)));
+    }
+
+    /** Organisation management list: the caller's own ORGANISATION templates, any status. */
+    @Transactional(readOnly = true)
+    public List<TemplateSummaryDto> listForOrg(CurrentUser caller) {
+        Owner owner = requireOrgTemplateReader(caller);
+        return summaries(jdbc.query("""
+                SELECT t.id, t.code, t.scope, t.workshop_id, t.name, t.description,
+                       t.service_type, t.vehicle_type, t.status, t.current_published_version_id,
+                       t.updated_at
+                FROM platform_templates t
+                WHERE t.scope = 'ORGANISATION' AND t.organisation_id = ?
+                ORDER BY t.updated_at DESC, t.code
+                """, TEMPLATE_MAPPER, UuidBinaryConverter.toBytes(owner.organisationId())));
+    }
+
+    private List<TemplateSummaryDto> summaries(List<TemplateRow> rows) {
         if (rows.isEmpty()) {
             return List.of();
         }
@@ -119,60 +150,84 @@ public class WorkshopTemplateService {
 
     @Transactional(readOnly = true)
     public TemplateDetailDto detail(CurrentUser caller, UUID templateId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
-        return buildDetail(template, caller.organisationId());
+        Owner owner = requireWorkshopAdmin(caller);
+        return detail(owner, caller, templateId);
+    }
+
+    @Transactional(readOnly = true)
+    public TemplateDetailDto detailForOrg(CurrentUser caller, UUID templateId) {
+        Owner owner = requireOrgTemplateReader(caller);
+        return detail(owner, caller, templateId);
+    }
+
+    private TemplateDetailDto detail(Owner owner, CurrentUser caller, UUID templateId) {
+        TemplateRow template = requireReadableTemplate(owner, templateId.toString());
+        return buildDetail(owner, template, caller.organisationId());
     }
 
     @Transactional
     public TemplateDetailDto create(CurrentUser caller, TemplateCreateRequest request) {
-        UUID workshopId = requireWorkshopAdmin(caller);
+        return create(requireWorkshopAdmin(caller), caller, request);
+    }
+
+    /** Org admin creates an ORGANISATION-owned template; the scope is never a request field. */
+    @Transactional
+    public TemplateDetailDto createForOrg(CurrentUser caller, TemplateCreateRequest request) {
+        return create(requireOrgTemplateManager(caller), caller, request);
+    }
+
+    private TemplateDetailDto create(Owner owner, CurrentUser caller, TemplateCreateRequest request) {
         String name = request.name().trim();
-        assertUniqueWorkshopName(workshopId.toString(), name, null);
+        assertUniqueName(owner, name, null);
         String templateId = UuidV7.generate().toString();
-        String code = workshopCode(templateId);
-        String versionId = UuidV7.generate().toString();
+        String code = templateCode(owner, templateId);
         String serviceType = request.serviceType().trim();
         String vehicleType = trimToNull(request.vehicleType());
         jdbc.update("""
                 INSERT INTO platform_templates
                     (id, code, name, description, status, current_published_version_id,
-                     scope, workshop_id, service_type, vehicle_type, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, 'DRAFT', NULL, 'WORKSHOP', ?, ?, ?,
+                     scope, workshop_id, organisation_id, service_type, vehicle_type,
+                     created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, 'DRAFT', NULL, ?, ?, ?, ?, ?,
                         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, templateId, code, name, trimToNull(request.description()),
-                workshopId.toString(), serviceType, vehicleType);
+                owner.scope(), owner.workshopIdString(), ownerOrganisation(owner),
+                serviceType, vehicleType);
+        String versionId = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_template_versions
                     (id, template_id, version_no, status, published_at, published_by,
                      created_at, updated_at)
                 VALUES (?, ?, 1, 'DRAFT', NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 """, versionId, templateId);
-        audit(caller, workshopId, "TEMPLATE_CREATED", UUID.fromString(templateId),
+        audit(caller, owner, "TEMPLATE_CREATED", UUID.fromString(templateId),
                 Map.of("name", name));
-        return detail(caller, UUID.fromString(templateId));
+        return detail(owner, caller, UUID.fromString(templateId));
     }
 
     @Transactional
     public TemplateDetailDto cloneTemplate(CurrentUser caller, UUID sourceTemplateId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow source = requireReadableTemplate(workshopId.toString(), sourceTemplateId.toString());
+        Owner owner = requireWorkshopAdmin(caller);
+        String workshopId = owner.workshopId().toString();
+        TemplateRow source = requireReadableTemplate(owner, sourceTemplateId.toString());
         String sourceVersionId = source.currentPublishedVersionId();
         if (sourceVersionId == null) {
             sourceVersionId = latestVersion(source.id()).map(VersionRow::id).orElse(null);
         }
         String baseName = source.name() + " (Copy)";
-        String candidateName = uniqueWorkshopName(workshopId.toString(), baseName);
+        String candidateName = uniqueName(owner, baseName);
         String newTemplateId = UuidV7.generate().toString();
         String newVersionId = UuidV7.generate().toString();
         jdbc.update("""
                 INSERT INTO platform_templates
                     (id, code, name, description, status, current_published_version_id,
-                     scope, workshop_id, service_type, vehicle_type, created_at, updated_at, version)
-                VALUES (?, ?, ?, ?, 'DRAFT', NULL, 'WORKSHOP', ?, ?, ?,
+                     scope, workshop_id, organisation_id, service_type, vehicle_type,
+                     created_at, updated_at, version)
+                VALUES (?, ?, ?, ?, 'DRAFT', NULL, 'WORKSHOP', ?, ?, ?, ?,
                         CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
                 """, newTemplateId, workshopCode(newTemplateId), candidateName, source.description(),
-                workshopId.toString(), defaultServiceType(source.serviceType()), source.vehicleType());
+                workshopId, ownerOrganisation(owner), defaultServiceType(source.serviceType()),
+                source.vehicleType());
         jdbc.update("""
                 INSERT INTO platform_template_versions
                     (id, template_id, version_no, status, published_at, published_by,
@@ -182,15 +237,23 @@ public class WorkshopTemplateService {
         if (sourceVersionId != null) {
             copyVersionStructure(sourceVersionId, newVersionId);
         }
-        audit(caller, workshopId, "TEMPLATE_CLONED", UUID.fromString(newTemplateId),
+        audit(caller, owner, "TEMPLATE_CLONED", UUID.fromString(newTemplateId),
                 Map.of("sourceTemplateId", sourceTemplateId.toString(), "name", candidateName));
-        return detail(caller, UUID.fromString(newTemplateId));
+        return detail(owner, caller, UUID.fromString(newTemplateId));
     }
 
     @Transactional
     public TemplateDetailDto createDraft(CurrentUser caller, UUID templateId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        return createDraft(requireWorkshopAdmin(caller), caller, templateId);
+    }
+
+    @Transactional
+    public TemplateDetailDto createDraftForOrg(CurrentUser caller, UUID templateId) {
+        return createDraft(requireOrgTemplateManager(caller), caller, templateId);
+    }
+
+    private TemplateDetailDto createDraft(Owner owner, CurrentUser caller, UUID templateId) {
+        TemplateRow template = requireOwnedTemplate(owner, templateId.toString());
         if ("RETIRED".equals(template.status())) {
             throw ApiException.conflict("TEMPLATE_RETIRED", "Retired templates cannot be edited");
         }
@@ -208,15 +271,25 @@ public class WorkshopTemplateService {
                 VALUES (?, ?, ?, 'DRAFT', NULL, NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
                 """, draftId, template.id(), nextNo);
         copyVersionStructure(latest.id(), draftId);
-        audit(caller, workshopId, "TEMPLATE_DRAFT_CREATED", UUID.fromString(draftId),
+        audit(caller, owner, "TEMPLATE_DRAFT_CREATED", UUID.fromString(draftId),
                 Map.of("templateId", templateId.toString(), "version", Integer.toString(nextNo)));
-        return detail(caller, templateId);
+        return detail(owner, caller, templateId);
     }
 
     @Transactional
     public TemplateDetailDto saveDraft(CurrentUser caller, UUID templateId, TemplateDraftRequest request) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        return saveDraft(requireWorkshopAdmin(caller), caller, templateId, request);
+    }
+
+    @Transactional
+    public TemplateDetailDto saveDraftForOrg(CurrentUser caller, UUID templateId,
+                                             TemplateDraftRequest request) {
+        return saveDraft(requireOrgTemplateManager(caller), caller, templateId, request);
+    }
+
+    private TemplateDetailDto saveDraft(Owner owner, CurrentUser caller, UUID templateId,
+                                        TemplateDraftRequest request) {
+        TemplateRow template = requireOwnedTemplate(owner, templateId.toString());
         if ("RETIRED".equals(template.status())) {
             throw ApiException.conflict("TEMPLATE_RETIRED", "Retired templates cannot be edited");
         }
@@ -226,14 +299,15 @@ public class WorkshopTemplateService {
                         "Create a draft before saving template changes"));
 
         String name = request.name().trim();
-        assertUniqueWorkshopName(workshopId.toString(), name, template.id());
+        assertUniqueName(owner, name, template.id());
         jdbc.update("""
                 UPDATE platform_templates
                 SET name = ?, description = ?, service_type = ?, vehicle_type = ?,
                     updated_at = CURRENT_TIMESTAMP, version = version + 1
-                WHERE id = ? AND scope = 'WORKSHOP' AND workshop_id = ?
+                WHERE id = ? AND scope = ? AND workshop_id <=> ?
                 """, name, trimToNull(request.description()), request.serviceType().trim(),
-                trimToNull(request.vehicleType()), template.id(), workshopId.toString());
+                trimToNull(request.vehicleType()), template.id(), owner.scope(),
+                owner.workshopIdString());
 
         List<TemplateItemRequest> itemRequests = request.items() == null ? List.of() : request.items();
         Set<UUID> seenItems = new HashSet<>();
@@ -254,6 +328,12 @@ public class WorkshopTemplateService {
                             "Only approved, published master item versions can be added");
                 }
                 throw exception;
+            }
+            if (!TemplateItemEligibility.permits(eligibilityScope(owner),
+                    owner.organisationId(), published.organisationId())) {
+                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "TEMPLATE_ITEM_TENANT_SCOPED", "error.template.itemTenantScoped",
+                        "A master item version from another organisation cannot be added");
             }
             int sortOrder = itemReq.sortOrder() == null ? index : itemReq.sortOrder();
             preparedItems.add(new PreparedItem(published, sortOrder));
@@ -306,16 +386,28 @@ public class WorkshopTemplateService {
                     item.published().categoryId().toString(), item.sortOrder());
         }
 
-        audit(caller, workshopId, "TEMPLATE_DRAFT_SAVED", UUID.fromString(draft.id()),
+        audit(caller, owner, "TEMPLATE_DRAFT_SAVED", UUID.fromString(draft.id()),
                 Map.of("templateId", templateId.toString(),
                         "itemCount", Integer.toString(preparedItems.size())));
-        return detail(caller, templateId);
+        return detail(owner, caller, templateId);
     }
 
     @Transactional
     public TemplateDetailDto publish(CurrentUser caller, UUID templateId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        return publish(requireWorkshopAdmin(caller), caller, templateId);
+    }
+
+    /** Org admins publish ORGANISATION templates through the TPL1-02 governance row. */
+    @Transactional
+    public TemplateDetailDto publishForOrg(CurrentUser caller, UUID templateId) {
+        return publish(requireOrgTemplateManager(caller), caller, templateId);
+    }
+
+    private TemplateDetailDto publish(Owner owner, CurrentUser caller, UUID templateId) {
+        if (owner.isOrganisation()) {
+            TemplatePublishGovernance.require(TemplatePublishGovernance.Scope.ORGANISATION, caller);
+        }
+        TemplateRow template = requireOwnedTemplate(owner, templateId.toString());
         if ("RETIRED".equals(template.status())) {
             throw ApiException.conflict("TEMPLATE_RETIRED", "Retired templates cannot be published");
         }
@@ -366,17 +458,25 @@ public class WorkshopTemplateService {
                 WHERE id = ?
                 """, draft.id(), template.id());
 
-        audit(caller, workshopId, "TEMPLATE_PUBLISHED", UUID.fromString(draft.id()),
+        audit(caller, owner, "TEMPLATE_PUBLISHED", UUID.fromString(draft.id()),
                 Map.of("templateId", templateId.toString(),
                         "version", Integer.toString(draft.versionNo()),
                         "itemCount", Integer.toString(itemVersionIds.size())));
-        return detail(caller, templateId);
+        return detail(owner, caller, templateId);
     }
 
     @Transactional
     public TemplateDetailDto retire(CurrentUser caller, UUID templateId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireOwnedTemplate(workshopId.toString(), templateId.toString());
+        return retire(requireWorkshopAdmin(caller), caller, templateId);
+    }
+
+    @Transactional
+    public TemplateDetailDto retireForOrg(CurrentUser caller, UUID templateId) {
+        return retire(requireOrgTemplateManager(caller), caller, templateId);
+    }
+
+    private TemplateDetailDto retire(Owner owner, CurrentUser caller, UUID templateId) {
+        TemplateRow template = requireOwnedTemplate(owner, templateId.toString());
         jdbc.update("""
                 UPDATE platform_templates
                 SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP, version = version + 1
@@ -387,15 +487,27 @@ public class WorkshopTemplateService {
                 SET status = 'RETIRED', updated_at = CURRENT_TIMESTAMP
                 WHERE template_id = ? AND status <> 'RETIRED'
                 """, template.id());
-        audit(caller, workshopId, "TEMPLATE_RETIRED", templateId,
+        audit(caller, owner, "TEMPLATE_RETIRED", templateId,
                 Map.of("name", template.name()));
-        return detail(caller, templateId);
+        return detail(owner, caller, templateId);
     }
 
     @Transactional(readOnly = true)
     public TemplateVersionViewDto versionView(CurrentUser caller, UUID templateId, UUID versionId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
+        Owner owner = requireWorkshopAdmin(caller);
+        return versionView(owner, caller, templateId, versionId);
+    }
+
+    @Transactional(readOnly = true)
+    public TemplateVersionViewDto versionViewForOrg(CurrentUser caller, UUID templateId,
+                                                    UUID versionId) {
+        Owner owner = requireOrgTemplateReader(caller);
+        return versionView(owner, caller, templateId, versionId);
+    }
+
+    private TemplateVersionViewDto versionView(Owner owner, CurrentUser caller, UUID templateId,
+                                               UUID versionId) {
+        TemplateRow template = requireReadableTemplate(owner, templateId.toString());
         VersionRow version = findVersionForTemplate(template.id(), versionId.toString())
                 .orElseThrow(ApiException::notFound);
         return versionView(version, caller.organisationId());
@@ -403,8 +515,20 @@ public class WorkshopTemplateService {
 
     @Transactional(readOnly = true)
     public TemplateVersionViewDto preview(CurrentUser caller, UUID templateId, UUID versionId) {
-        UUID workshopId = requireWorkshopAdmin(caller);
-        TemplateRow template = requireReadableTemplate(workshopId.toString(), templateId.toString());
+        Owner owner = requireWorkshopAdmin(caller);
+        return preview(owner, caller, templateId, versionId);
+    }
+
+    @Transactional(readOnly = true)
+    public TemplateVersionViewDto previewForOrg(CurrentUser caller, UUID templateId,
+                                                UUID versionId) {
+        Owner owner = requireOrgTemplateReader(caller);
+        return preview(owner, caller, templateId, versionId);
+    }
+
+    private TemplateVersionViewDto preview(Owner owner, CurrentUser caller, UUID templateId,
+                                           UUID versionId) {
+        TemplateRow template = requireReadableTemplate(owner, templateId.toString());
         VersionRow version;
         if (versionId != null) {
             version = findVersionForTemplate(template.id(), versionId.toString())
@@ -422,32 +546,43 @@ public class WorkshopTemplateService {
 
     @Transactional(readOnly = true)
     public List<TemplateVersionOptionDto> publishedVersions(CurrentUser caller) {
-        return publishedVersionsForWorkshop(requireWorkshopAdmin(caller));
+        return publishedVersions(requireWorkshopAdmin(caller));
     }
 
     @Transactional(readOnly = true)
-    public List<TemplateVersionOptionDto> publishedVersionsForWorkshop(UUID workshopId) {
+    public List<TemplateVersionOptionDto> publishedVersionsForOrg(CurrentUser caller) {
+        return publishedVersions(requireOrgTemplateReader(caller));
+    }
+
+    /**
+     * TPL2-01: one availability rule for the version picker - visible
+     * ownership plus the current PUBLISHED version of an ACTIVE template.
+     */
+    private List<TemplateVersionOptionDto> publishedVersions(Owner owner) {
         return jdbc.query("""
                 SELECT v.id AS version_id, v.template_id, t.scope, t.name, v.version_no,
                        t.service_type, t.vehicle_type
                 FROM platform_template_versions v
                 JOIN platform_templates t ON t.id = v.template_id
-                WHERE v.status = 'PUBLISHED' AND t.status = 'ACTIVE'
-                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
-                  AND (t.current_published_version_id IS NULL OR t.current_published_version_id = v.id)
-                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0 ELSE 1 END, v.published_at DESC, t.name
-                """, (rs, i) -> new TemplateVersionOptionDto(
-                UUID.fromString(rs.getString("version_id")),
-                UUID.fromString(rs.getString("template_id")),
-                rs.getString("scope"),
-                rs.getString("name"),
-                rs.getInt("version_no"),
-                defaultServiceType(rs.getString("service_type")),
-                rs.getString("vehicle_type")), workshopId.toString());
+                WHERE %s
+                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0
+                              WHEN t.scope = 'ORGANISATION' THEN 1 ELSE 2 END,
+                         v.published_at DESC, t.name
+                """.formatted(TemplateAvailability.AVAILABLE_SQL),
+                (rs, i) -> new TemplateVersionOptionDto(
+                        UUID.fromString(rs.getString("version_id")),
+                        UUID.fromString(rs.getString("template_id")),
+                        rs.getString("scope"),
+                        rs.getString("name"),
+                        rs.getInt("version_no"),
+                        defaultServiceType(rs.getString("service_type")),
+                        rs.getString("vehicle_type")),
+                withOwner(owner));
     }
 
-    public TemplateVersionInfo requirePublishedVersionInfo(UUID workshopId, UUID versionId) {
-        return loadVersionInfo(workshopId, versionId, true);
+    public TemplateVersionInfo requirePublishedVersionInfo(UUID workshopId, UUID organisationId,
+                                                           UUID versionId) {
+        return loadVersionInfo(workshopId, organisationId, versionId, true);
     }
 
     // REQUIRES_NEW: callers such as the legacy job DTO mapper catch the
@@ -455,11 +590,12 @@ public class WorkshopTemplateService {
     // transaction would mark it rollback-only and turn the read into a 500.
     @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW,
             readOnly = true)
-    public TemplateVersionInfo versionInfo(UUID workshopId, UUID versionId) {
-        return loadVersionInfo(workshopId, versionId, false);
+    public TemplateVersionInfo versionInfo(UUID workshopId, UUID organisationId, UUID versionId) {
+        return loadVersionInfo(workshopId, organisationId, versionId, false);
     }
 
-    private TemplateVersionInfo loadVersionInfo(UUID workshopId, UUID versionId, boolean activeOnly) {
+    private TemplateVersionInfo loadVersionInfo(UUID workshopId, UUID organisationId,
+                                                UUID versionId, boolean activeOnly) {
         return jdbc.query("""
                 SELECT v.id AS version_id, v.template_id, t.name, v.version_no,
                        t.service_type, t.vehicle_type, t.status AS template_status,
@@ -467,8 +603,9 @@ public class WorkshopTemplateService {
                 FROM platform_template_versions v
                 JOIN platform_templates t ON t.id = v.template_id
                 WHERE v.id = ?
-                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
-                """, (rs, i) -> {
+                  AND %s
+                """.formatted(TemplateAvailability.OWNER_SQL),
+                (rs, i) -> {
             String tStatus = rs.getString("template_status");
             String vStatus = rs.getString("version_status");
             if (activeOnly && (!"PUBLISHED".equals(vStatus) || !"ACTIVE".equals(tStatus))) {
@@ -481,7 +618,9 @@ public class WorkshopTemplateService {
                     rs.getInt("version_no"),
                     defaultServiceType(rs.getString("service_type")),
                     rs.getString("vehicle_type"));
-        }, versionId.toString(), workshopId.toString()).stream()
+        }, versionId.toString(),
+                TemplateAvailability.orgArg(organisationId),
+                TemplateAvailability.workshopArg(workshopId)).stream()
                 .filter(java.util.Objects::nonNull)
                 .findFirst()
                 .orElseThrow(ApiException::notFound);
@@ -489,11 +628,12 @@ public class WorkshopTemplateService {
 
     // ----------------------------------------------------------------- helpers
 
-    private TemplateDetailDto buildDetail(TemplateRow template, UUID viewerOrganisationId) {
+    private TemplateDetailDto buildDetail(Owner owner, TemplateRow template,
+                                          UUID viewerOrganisationId) {
         List<VersionRow> vList = versions(template.id());
         Map<String, Integer> itemCounts = itemCountsByVersionIds(
                 vList.stream().map(VersionRow::id).toList());
-        VersionRow draft = SCOPE_WORKSHOP.equals(template.scope())
+        VersionRow draft = owner.scope().equals(template.scope())
                 ? vList.stream().filter(v -> "DRAFT".equals(v.status())).findFirst().orElse(null)
                 : null;
         return new TemplateDetailDto(
@@ -608,46 +748,57 @@ public class WorkshopTemplateService {
                 """, toVersionId, fromVersionId);
     }
 
-    private TemplateRow requireOwnedTemplate(String workshopId, String templateId) {
-        TemplateRow row = requireReadableTemplate(workshopId, templateId);
-        if (!SCOPE_WORKSHOP.equals(row.scope())) {
+    private TemplateRow requireOwnedTemplate(Owner owner, String templateId) {
+        TemplateRow row = requireReadableTemplate(owner, templateId);
+        if (!owner.scope().equals(row.scope())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "PLATFORM_TEMPLATE_READ_ONLY",
-                    "error.template.readOnly", "Standard platform templates cannot be edited by a workshop");
+                    "error.template.readOnly", "This template is read-only for the caller's scope");
         }
         return row;
     }
 
-    private TemplateRow requireReadableTemplate(String workshopId, String templateId) {
+    /**
+     * TPL2-01 readable set: visible ownership ({@link TemplateAvailability#OWNER_SQL})
+     * and, for PLATFORM rows only, a current published version - own
+     * WORKSHOP/ORGANISATION rows stay readable in draft so their owners can
+     * manage them.
+     */
+    private TemplateRow requireReadableTemplate(Owner owner, String templateId) {
         return jdbc.query("""
-                SELECT id, code, scope, workshop_id, name, description,
-                       service_type, vehicle_type, status, current_published_version_id, updated_at
-                FROM platform_templates
-                WHERE id = ?
-                  AND ((scope = 'WORKSHOP' AND workshop_id = ?)
-                       OR (scope = 'PLATFORM' AND status = 'ACTIVE'
-                           AND current_published_version_id IS NOT NULL))
-                """, TEMPLATE_MAPPER, templateId, workshopId).stream()
+                SELECT t.id, t.code, t.scope, t.workshop_id, t.name, t.description,
+                       t.service_type, t.vehicle_type, t.status, t.current_published_version_id,
+                       t.updated_at
+                FROM platform_templates t
+                WHERE t.id = ?
+                  AND %s
+                  AND (t.scope <> 'PLATFORM' OR %s)
+                """.formatted(TemplateAvailability.OWNER_SQL,
+                        TemplateAvailability.AVAILABLE_TEMPLATE_SQL),
+                TEMPLATE_MAPPER, templateId,
+                TemplateAvailability.orgArg(owner.organisationId()),
+                TemplateAvailability.workshopArg(owner.workshopId())).stream()
                 .findFirst()
                 .orElseThrow(ApiException::notFound);
     }
 
-    private void assertUniqueWorkshopName(String workshopId, String name, String excludeTemplateId) {
+    private void assertUniqueName(Owner owner, String name, String excludeTemplateId) {
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM platform_templates
-                WHERE scope = 'WORKSHOP' AND workshop_id = ? AND LOWER(name) = LOWER(?)
+                WHERE %s AND LOWER(name) = LOWER(?)
                   AND (? IS NULL OR id <> ?)
-                """, Integer.class, workshopId, name, excludeTemplateId, excludeTemplateId);
+                """.formatted(ownerMatch(owner)), Integer.class, ownerArg(owner), name,
+                excludeTemplateId, excludeTemplateId);
         if (count != null && count > 0) {
             throw ApiException.conflict("TEMPLATE_NAME_EXISTS", "Template name already exists");
         }
     }
 
-    private String uniqueWorkshopName(String workshopId, String baseName) {
+    private String uniqueName(Owner owner, String baseName) {
         String candidate = baseName.length() > 200 ? baseName.substring(0, 200) : baseName;
         Integer count = jdbc.queryForObject("""
                 SELECT COUNT(*) FROM platform_templates
-                WHERE scope = 'WORKSHOP' AND workshop_id = ? AND LOWER(name) = LOWER(?)
-                """, Integer.class, workshopId, candidate);
+                WHERE %s AND LOWER(name) = LOWER(?)
+                """.formatted(ownerMatch(owner)), Integer.class, ownerArg(owner), candidate);
         if (count == null || count == 0) {
             return candidate;
         }
@@ -658,8 +809,8 @@ public class WorkshopTemplateService {
             candidate = trimmed + suffix;
             Integer existing = jdbc.queryForObject("""
                     SELECT COUNT(*) FROM platform_templates
-                    WHERE scope = 'WORKSHOP' AND workshop_id = ? AND LOWER(name) = LOWER(?)
-                    """, Integer.class, workshopId, candidate);
+                    WHERE %s AND LOWER(name) = LOWER(?)
+                    """.formatted(ownerMatch(owner)), Integer.class, ownerArg(owner), candidate);
             if (existing == null || existing == 0) {
                 return candidate;
             }
@@ -744,6 +895,10 @@ public class WorkshopTemplateService {
         return "WS-" + uuid.replace("-", "").toUpperCase();
     }
 
+    private static String templateCode(Owner owner, String uuid) {
+        return (owner.isWorkshop() ? "WS-" : "ORG-") + uuid.replace("-", "").toUpperCase();
+    }
+
     private static String apiStatus(String dbStatus) {
         return "ACTIVE".equals(dbStatus) ? "PUBLISHED" : dbStatus;
     }
@@ -752,21 +907,65 @@ public class WorkshopTemplateService {
         return value == null || value.isBlank() ? "FULL" : value;
     }
 
-    private UUID requireWorkshopAdmin(CurrentUser caller) {
+    private Owner requireWorkshopAdmin(CurrentUser caller) {
         if (!caller.isWorkshopAdmin() || caller.workshopId() == null) {
             throw ApiException.notFound();
         }
-        return caller.workshopId();
+        return new Owner(SCOPE_WORKSHOP, caller.organisationId(), caller.workshopId());
+    }
+
+    /** ORG template management: ORG_OWNER/ORG_ADMIN only (TPL1-02 governance row). */
+    private Owner requireOrgTemplateManager(CurrentUser caller) {
+        if (!caller.hasOrgPermission(OrgPermission.ORG_TEMPLATES)) {
+            throw ApiException.forbidden();
+        }
+        return new Owner(SCOPE_ORGANISATION, caller.requireOrg(), null);
+    }
+
+    /** ORG template read: every organisation role (Q142 keeps AREA_MANAGER read-only). */
+    private Owner requireOrgTemplateReader(CurrentUser caller) {
+        if (caller.effectiveOrgRole() == null) {
+            throw ApiException.forbidden();
+        }
+        return new Owner(SCOPE_ORGANISATION, caller.requireOrg(), null);
+    }
+
+    private static Object[] withOwner(Owner owner, Object... extra) {
+        Object[] ownerArgs = TemplateAvailability.ownerArgs(owner.organisationId(), owner.workshopId());
+        Object[] all = java.util.Arrays.copyOf(ownerArgs, ownerArgs.length + extra.length);
+        System.arraycopy(extra, 0, all, ownerArgs.length, extra.length);
+        return all;
+    }
+
+    private static String ownerMatch(Owner owner) {
+        return owner.isWorkshop()
+                ? "scope = 'WORKSHOP' AND workshop_id = ?"
+                : "scope = 'ORGANISATION' AND organisation_id = ?";
+    }
+
+    private static Object ownerArg(Owner owner) {
+        return owner.isWorkshop()
+                ? owner.workshopId().toString()
+                : UuidBinaryConverter.toBytes(owner.organisationId());
+    }
+
+    private static Object ownerOrganisation(Owner owner) {
+        return owner.organisationId() == null ? null
+                : UuidBinaryConverter.toBytes(owner.organisationId());
+    }
+
+    private static String eligibilityScope(Owner owner) {
+        return owner.isWorkshop() ? TemplateItemEligibility.WORKSHOP : TemplateItemEligibility.ORG;
     }
 
     private String trimToNull(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
-    private void audit(CurrentUser actor, UUID workshopId, String action, UUID entityId,
+    private void audit(CurrentUser actor, Owner owner, String action, UUID entityId,
                        Map<String, String> metadata) {
         auditService.record(actor, action, "TEMPLATE", entityId.toString(), null, metadata,
-                null, null, actor.organisationId(), workshopId);
+                null, null, owner.organisationId(), owner.workshopId());
     }
 
     private static final RowMapper<TemplateRow> TEMPLATE_MAPPER = (rs, i) -> {
@@ -794,6 +993,20 @@ public class WorkshopTemplateService {
                 rs.getString("status"),
                 published == null ? null : published.toString());
     };
+
+    private record Owner(String scope, UUID organisationId, UUID workshopId) {
+        String workshopIdString() {
+            return workshopId == null ? null : workshopId.toString();
+        }
+
+        boolean isWorkshop() {
+            return SCOPE_WORKSHOP.equals(scope);
+        }
+
+        boolean isOrganisation() {
+            return SCOPE_ORGANISATION.equals(scope);
+        }
+    }
 
     private record TemplateRow(
             String id,

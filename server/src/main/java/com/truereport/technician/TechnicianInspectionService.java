@@ -240,7 +240,7 @@ public class TechnicianInspectionService {
         String workshopId = requireWorkshop(caller);
         jobCreation.assertTechnicianCreateAllowed(caller);
         String lang = languageContext.activeLanguage();
-        return jobStore.availableSelfServiceTemplates(workshopId).stream()
+        return jobStore.availableSelfServiceTemplates(workshopId, caller.organisationId()).stream()
                 .map(version -> new SelfServiceTemplateDto(
                         version.versionId(),
                         version.templateId(),

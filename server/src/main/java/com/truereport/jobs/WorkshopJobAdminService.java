@@ -270,7 +270,7 @@ public class WorkshopJobAdminService {
     public List<AvailableTemplateDto> availableTemplates(CurrentUser caller) {
         String workshopId = requireWorkshop(caller);
         String lang = languageContext.activeLanguage();
-        return store.availableTemplates(workshopId).stream()
+        return store.availableTemplates(workshopId, caller.organisationId()).stream()
                 .map(row ->
                         new AvailableTemplateDto(
                                 row.versionId(),
@@ -288,7 +288,8 @@ public class WorkshopJobAdminService {
     public TemplateVersionDetailDto templateVersion(CurrentUser caller, String versionId) {
         String workshopId = requireWorkshop(caller);
         String lang = languageContext.activeLanguage();
-        TemplateVersionRow version = store.templateVersion(versionId, workshopId)
+        TemplateVersionRow version = store.templateVersion(versionId, workshopId,
+                        caller.organisationId())
                 .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
                         "Template not found"));
         List<TemplateItemDto> items = store.templateItems(versionId).stream()
@@ -326,7 +327,7 @@ public class WorkshopJobAdminService {
                         rows.stream()
                                 .map(JobRow::templateVersionId)
                                 .collect(java.util.stream.Collectors.toSet()),
-                        workshopId);
+                        workshopId, caller.organisationId());
         var staffIds =
                 rows.stream()
                         .flatMap(row -> java.util.stream.Stream.of(
@@ -1859,7 +1860,7 @@ public class WorkshopJobAdminService {
 
     private JobDto jobDto(JobRow job, CurrentUser caller) {
         TemplateVersionRow template = store.templateVersion(job.templateVersionId(),
-                job.workshopId()).orElse(null);
+                job.workshopId(), caller.organisationId()).orElse(null);
         String technicianName = displayName(job.assignedTechnicianId());
         String lang = languageContext.activeLanguage();
         String templateName =
@@ -2240,7 +2241,7 @@ public class WorkshopJobAdminService {
         Map<String, Object> inspection = new LinkedHashMap<>();
         inspection.put("scope", jobContext == null ? null : jobContext.scope());
         inspection.put("templateVersionNo", store.templateVersion(job.templateVersionId(),
-                        job.workshopId())
+                        job.workshopId(), organisationOf(job.workshopId()))
                 .map(TemplateVersionRow::versionNo).orElse(null));
         inspection.put("dateTime", str(job.completedAt()));
 

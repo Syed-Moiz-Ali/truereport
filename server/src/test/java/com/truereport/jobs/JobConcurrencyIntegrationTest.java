@@ -80,7 +80,8 @@ class JobConcurrencyIntegrationTest {
                         "WORKSHOP_ADMIN",
                         UUID.fromString(workshop),
                         null);
-        String template = jobs.availableTemplates(workshop).getFirst().versionId();
+        String template = jobs.availableTemplates(workshop, caller.organisationId())
+                .getFirst().versionId();
         // Keep this fixture clear of bookings left by interrupted earlier runs.
         var lastBooking = jdbc.queryForObject(
                 "SELECT MAX(DATE_ADD(scheduled_at, INTERVAL COALESCE(duration_minutes, 0) MINUTE)) FROM platform_jobs WHERE workshop_id=? AND assigned_technician_id=?",

@@ -21,9 +21,9 @@ import com.truereport.shared.security.OrgPermission;
  *       stay approvable/rejectable); {@code publish} no longer creates them.</li>
  *   <li><b>ORGANISATION</b>: {@code ORG_OWNER} / {@code ORG_ADMIN} publish via
  *       {@link OrgPermission#ORG_TEMPLATES}; {@code AREA_MANAGER} never (Q142
- *       default read-only). No ORG template scope exists yet (V146 CHECK is
- *       PLATFORM/WORKSHOP, TPL2-01 adds it), so this row is encoded and tested
- *       here but has no endpoint to guard until TPL2-01 wires it.</li>
+ *       default read-only). Wired by TPL2-01 through
+ *       {@code WorkshopTemplateService.publishForOrg} and the tenant-facing
+ *       {@code OrgTemplateController} ({@code /api/v1/org/templates}).</li>
  *   <li><b>BRANCH</b>: {@code WORKSHOP_ADMIN} publishes (already enforced by
  *       {@code WorkshopTemplateController}'s {@code hasRole('WORKSHOP_ADMIN')}
  *       matcher and {@code WorkshopTemplateService.requireWorkshopAdmin});

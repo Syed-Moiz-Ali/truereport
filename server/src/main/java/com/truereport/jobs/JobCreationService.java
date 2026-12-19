@@ -351,7 +351,8 @@ public class JobCreationService {
             throw ApiException.validation("TEMPLATE_REQUIRED", "Template is required",
                     List.of(field("templateVersionId", "REQUIRED")));
         }
-        TemplateVersionRow template = store.templateVersion(versionId, workshopId)
+        TemplateVersionRow template = store.templateVersion(versionId, workshopId,
+                        organisationId(workshopId))
                 .orElseThrow(() -> notFound("TEMPLATE_NOT_FOUND", "error.template.notFound",
                         "Template not found"));
         if (!"PUBLISHED".equals(template.status()) || !"ACTIVE".equals(template.templateStatus())) {

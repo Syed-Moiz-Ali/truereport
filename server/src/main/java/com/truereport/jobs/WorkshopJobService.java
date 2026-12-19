@@ -54,7 +54,7 @@ public class WorkshopJobService {
         return jobs.findByWorkshopIdOrderByCreatedAtDesc(workshopId).stream()
                 .filter(job -> filter.isEmpty() || job.getStatus().equals(filter))
                 .filter(job -> matches(job, query))
-                .map(this::dto)
+                .map(job -> dto(job, caller))
                 .toList();
     }
 
@@ -144,13 +144,14 @@ public class WorkshopJobService {
         return formatted == null ? "" : formatted;
     }
 
-    public JobDto dto(InspectionJob job) {
+    public JobDto dto(InspectionJob job, CurrentUser caller) {
         String technicianName = job.getAssignedTechnicianId() == null ? null
                 : users.findById(job.getAssignedTechnicianId())
                         .map(User::getDisplayName).orElse(null);
         TemplateVersionInfo template = null;
         try {
-            template = templates.versionInfo(job.getWorkshopId(), job.getTemplateVersionId());
+            template = templates.versionInfo(job.getWorkshopId(), caller.organisationId(),
+                    job.getTemplateVersionId());
         } catch (ApiException ignored) {
             // The job remains readable even if its template version is later retired.
         }

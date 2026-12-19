@@ -3,6 +3,7 @@ package com.truereport.jobs;
 import com.truereport.shared.jdbc.JdbcTime;
 import com.truereport.shared.security.PiiCipher;
 import com.truereport.shared.uuid.UuidV7;
+import com.truereport.templates.TemplateAvailability;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
@@ -1333,38 +1334,40 @@ public class PlatformJobStore {
 
     // -------------------------------------------------------------- templates
 
-    public List<TemplateVersionRow> availableTemplates(String workshopId) {
+    public List<TemplateVersionRow> availableTemplates(String workshopId, UUID organisationId) {
         return jdbc.query("""
                 SELECT v.id AS version_id, v.template_id, t.code, t.scope,
                        t.name, v.version_no, v.status, t.status AS template_status
                 FROM platform_template_versions v
                 JOIN platform_templates t ON t.id = v.template_id
-                WHERE v.status = 'PUBLISHED' AND t.status = 'ACTIVE'
-                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
-                  AND (t.current_published_version_id IS NULL
-                       OR t.current_published_version_id = v.id)
-                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0 ELSE 1 END, t.code, v.version_no DESC
-                """, TEMPLATE_VERSION_MAPPER, workshopId);
+                WHERE %s
+                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0
+                              WHEN t.scope = 'ORGANISATION' THEN 1 ELSE 2 END,
+                         t.code, v.version_no DESC
+                """.formatted(TemplateAvailability.AVAILABLE_SQL), TEMPLATE_VERSION_MAPPER,
+                TemplateAvailability.orgArg(organisationId),
+                TemplateAvailability.workshopArg(workshopId));
     }
 
     /**
-     * JC-03: the self-service subset of {@link #availableTemplates(String)} -
-     * same branch/platform scoping and current-published-version rule, plus
-     * the admin opt-in flag.
+     * JC-03: the self-service subset of {@link #availableTemplates(String, UUID)}
+     * - same availability rule plus the admin opt-in flag.
      */
-    public List<TemplateVersionRow> availableSelfServiceTemplates(String workshopId) {
+    public List<TemplateVersionRow> availableSelfServiceTemplates(String workshopId,
+                                                                  UUID organisationId) {
         return jdbc.query("""
                 SELECT v.id AS version_id, v.template_id, t.code, t.scope,
                        t.name, v.version_no, v.status, t.status AS template_status
                 FROM platform_template_versions v
                 JOIN platform_templates t ON t.id = v.template_id
-                WHERE v.status = 'PUBLISHED' AND t.status = 'ACTIVE'
+                WHERE %s
                   AND v.self_service_enabled = TRUE
-                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
-                  AND (t.current_published_version_id IS NULL
-                       OR t.current_published_version_id = v.id)
-                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0 ELSE 1 END, t.code, v.version_no DESC
-                """, TEMPLATE_VERSION_MAPPER, workshopId);
+                ORDER BY CASE WHEN t.scope = 'PLATFORM' THEN 0
+                              WHEN t.scope = 'ORGANISATION' THEN 1 ELSE 2 END,
+                         t.code, v.version_no DESC
+                """.formatted(TemplateAvailability.AVAILABLE_SQL), TEMPLATE_VERSION_MAPPER,
+                TemplateAvailability.orgArg(organisationId),
+                TemplateAvailability.workshopArg(workshopId));
     }
 
     public boolean isSelfServiceEnabled(String versionId) {
@@ -1376,15 +1379,16 @@ public class PlatformJobStore {
     }
 
     public java.util.Map<String, TemplateVersionRow> templateVersions(
-            java.util.Set<String> ids, String workshopId) {
+            java.util.Set<String> ids, String workshopId, UUID organisationId) {
         if (ids.isEmpty()) return java.util.Map.of();
         var args = new ArrayList<Object>(ids);
-        args.add(workshopId);
+        args.add(TemplateAvailability.orgArg(organisationId));
+        args.add(TemplateAvailability.workshopArg(workshopId));
         return jdbc
                 .query(
                         "SELECT v.id AS version_id,v.template_id,t.code,t.scope,t.name,v.version_no,v.status,t.status AS template_status FROM platform_template_versions v JOIN platform_templates t ON t.id=v.template_id WHERE v.id IN ("
                                 + String.join(",", java.util.Collections.nCopies(ids.size(), "?"))
-                                + ") AND (t.scope='PLATFORM' OR (t.scope='WORKSHOP' AND t.workshop_id=?))",
+                                + ") AND " + TemplateAvailability.OWNER_SQL,
                         TEMPLATE_VERSION_MAPPER,
                         args.toArray())
                 .stream()
@@ -1394,15 +1398,18 @@ public class PlatformJobStore {
                                 java.util.function.Function.identity()));
     }
 
-    public Optional<TemplateVersionRow> templateVersion(String versionId, String workshopId) {
+    public Optional<TemplateVersionRow> templateVersion(String versionId, String workshopId,
+                                                        UUID organisationId) {
         return jdbc.query("""
                 SELECT v.id AS version_id, v.template_id, t.code, t.scope,
                        t.name, v.version_no, v.status, t.status AS template_status
                 FROM platform_template_versions v
                 JOIN platform_templates t ON t.id = v.template_id
                 WHERE v.id = ?
-                  AND (t.scope = 'PLATFORM' OR (t.scope = 'WORKSHOP' AND t.workshop_id = ?))
-                """, TEMPLATE_VERSION_MAPPER, versionId, workshopId).stream().findFirst();
+                  AND %s
+                """.formatted(TemplateAvailability.OWNER_SQL), TEMPLATE_VERSION_MAPPER, versionId,
+                TemplateAvailability.orgArg(organisationId),
+                TemplateAvailability.workshopArg(workshopId)).stream().findFirst();
     }
 
     public int templateItemCount(String versionId) {

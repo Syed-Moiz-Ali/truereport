@@ -20,7 +20,8 @@ import java.util.UUID;
  * <p>Published-version eligibility (a PUBLISHED version of a PUBLISHED item)
  * stays with {@code MasterContentService.publishedItem}; this class decides
  * only the ownership dimension, so both checks together are the full
- * inclusion rule. TPL2-01 reuses it once ORG templates exist.</p>
+ * inclusion rule. TPL2-01 reuses it for ORGANISATION templates
+ * ({@code WorkshopTemplateService} maps the stored scope to {@link #ORG}).</p>
  */
 public final class TemplateItemEligibility {
 
