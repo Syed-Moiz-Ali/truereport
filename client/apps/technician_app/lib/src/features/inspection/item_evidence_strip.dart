@@ -2,12 +2,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'item_evidence_tile.dart';
 
+/// The thumbnail strip for one item's captured evidence, rendered through the
+/// shared T-09 tile/state vocabulary.
 class ItemEvidenceStrip extends StatelessWidget {
   const ItemEvidenceStrip({
     required this.items,
@@ -33,7 +36,7 @@ class ItemEvidenceStrip extends StatelessWidget {
   final ValueChanged<Evidence> onDelete;
   final Future<Uint8List?> Function(Evidence item) loadBytes;
 
-  /// Retry affordance for the failed tile's chip (null = plain chip).
+  /// Retry affordance for a retryable failed tile (null = plain chip).
   final ValueChanged<Evidence>? onRetryFailed;
 
   /// Long-press menu "Retake" action (null hides the menu entry).
@@ -42,33 +45,39 @@ class ItemEvidenceStrip extends StatelessWidget {
   /// Long-press menu "Annotate" action for photos (null hides entry).
   final ValueChanged<Evidence>? onAnnotate;
 
+  Widget _tile(BuildContext context, Evidence item) {
+    final reason = evidenceProblemReason(
+      UiStrings.of(context),
+      upload,
+      Localizations.localeOf(context).languageCode,
+    );
+    final state = evidenceStateFor(
+      item: item,
+      upload: upload,
+      uploadingSha: uploadingSha,
+      failedSha: failedSha,
+    );
+    return EvidenceTile(
+      key: ValueKey<String>('evidence-tile-${item.id}'),
+      item: item,
+      state: state,
+      reason: state.isProblem ? reason : null,
+      interactive: interactive,
+      onOpen: () => onOpen(item),
+      onDelete: () => onDelete(item),
+      loadBytes: loadBytes,
+      onRetryFailed: onRetryFailed == null ? null : () => onRetryFailed!(item),
+      onRetake: onRetake == null ? null : () => onRetake!(item),
+      onAnnotate: onAnnotate == null ? null : () => onAnnotate!(item),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Wrap(
       spacing: TorqueTokens.s8,
       runSpacing: TorqueTokens.s8,
-      children: [
-        for (final item in items)
-          EvidenceTile(
-            key: ValueKey<String>('evidence-tile-${item.id}'),
-            item: item,
-            state: tileStateFor(
-              item: item,
-              upload: upload,
-              uploadingSha: uploadingSha,
-              failedSha: failedSha,
-            ),
-            interactive: interactive,
-            onOpen: () => onOpen(item),
-            onDelete: () => onDelete(item),
-            loadBytes: loadBytes,
-            onRetryFailed: onRetryFailed == null
-                ? null
-                : () => onRetryFailed!(item),
-            onRetake: onRetake == null ? null : () => onRetake!(item),
-            onAnnotate: onAnnotate == null ? null : () => onAnnotate!(item),
-          ),
-      ],
+      children: [for (final item in items) _tile(context, item)],
     );
   }
 }

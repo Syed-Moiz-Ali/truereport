@@ -4,6 +4,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +22,14 @@ const Map<String, String> _bundle = <String, String>{
   'technicianEvidenceStateUploading': 'Uploading',
   'technicianEvidenceStateQueued': 'Queued',
   'technicianEvidenceStateFailed': 'Failed',
+  'technicianEvidenceStateRequired': 'Required',
+  'technicianEvidenceStateComplete': 'Complete',
+  'technicianEvidenceQueued':
+      'Saved on this phone. It uploads when you are back online.',
+  'rejected': 'Rejected',
+  'technicianEvidencePhotoCount': '{count} / {required} photos',
+  'technicianEvidenceVideoCount': '{count} / {required} videos',
+  'technicianEvidenceDocumentCount': '{count} / {required} documents',
   'technicianDeleteEvidence': 'Delete evidence',
   'technicianItemEvidenceTitle': 'Photos & video',
   'technicianItemEvidenceCount': '{have} of {need} required',
@@ -46,13 +55,14 @@ Evidence _evidence({
   String id = 'ev-1',
   String? sha,
   int? durationMs,
+  String? mime,
 }) => Evidence(
   id: id,
   jobId: 'job-1001',
   itemCode: 'brake_pads_front',
   type: type,
   status: 'RECEIVED',
-  mime: type == 'PHOTO' ? 'image/jpeg' : 'video/mp4',
+  mime: mime ?? (type == 'PHOTO' ? 'image/jpeg' : 'video/mp4'),
   bytes: 42,
   sha256: sha ?? 'sha-$id',
   capturedAt: '2026-03-12T09:31:00',
@@ -78,6 +88,7 @@ Future<void> _pumpStrip(
   bool interactive = true,
   ValueChanged<Evidence>? onOpen,
   ValueChanged<Evidence>? onDelete,
+  ValueChanged<Evidence>? onRetryFailed,
   ValueChanged<Evidence>? onRetake,
   ValueChanged<Evidence>? onAnnotate,
   Future<Uint8List?> Function(Evidence item)? loadBytes,
@@ -98,6 +109,7 @@ Future<void> _pumpStrip(
               onOpen: onOpen ?? (_) {},
               onDelete: onDelete ?? (_) {},
               loadBytes: loadBytes ?? (_) async => null,
+              onRetryFailed: onRetryFailed,
               onRetake: onRetake,
               onAnnotate: onAnnotate,
             ),
@@ -178,6 +190,63 @@ void main() {
       );
 
       expect(find.text('Failed'), findsOneWidget);
+    });
+
+    testWidgets(
+      'retryable failure retries; a rejection shows the reason only',
+      (tester) async {
+        Evidence? retried;
+        await _pumpStrip(
+          tester,
+          items: [_evidence(type: 'PHOTO', id: 'ev-1', sha: 'sha-a')],
+          upload: const EvidenceUploadState(
+            stage: EvidenceUploadStage.failed,
+            error: AppFailure(code: 'SENDTIMEOUT', messageKey: 'error.timeout'),
+          ),
+          failedSha: 'sha-a',
+          onRetryFailed: (item) => retried = item,
+        );
+
+        expect(find.text('Failed'), findsOneWidget);
+        expect(find.byIcon(Icons.refresh), findsOneWidget);
+        await tester.tap(find.text('Failed'));
+        await tester.pump();
+        expect(retried?.id, 'ev-1');
+
+        // 422: the same bytes can never pass, so the reason is surfaced and
+        // the retry chip is not offered (replace or delete instead).
+        await _pumpStrip(
+          tester,
+          items: [_evidence(type: 'PHOTO', id: 'ev-2', sha: 'sha-b')],
+          upload: const EvidenceUploadState(
+            stage: EvidenceUploadStage.failed,
+            error: AppFailure(
+              code: 'EVIDENCE_INVALID',
+              messageKey: 'error.evidence.invalid',
+              statusCode: 422,
+            ),
+          ),
+          failedSha: 'sha-b',
+          onRetryFailed: (_) {},
+        );
+
+        expect(find.text('Rejected'), findsOneWidget);
+        expect(find.byIcon(Icons.refresh), findsNothing);
+        expect(
+          find.bySemanticsLabel(RegExp(r'Photo, Rejected, Upload failed')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('document tile shows its file subtype', (tester) async {
+      await _pumpStrip(
+        tester,
+        items: [_evidence(type: 'DOCUMENT', mime: 'application/pdf')],
+      );
+
+      expect(find.text('PDF'), findsOneWidget);
+      expect(find.byIcon(Icons.description_outlined), findsOneWidget);
     });
 
     testWidgets('tile tap opens, × deletes without opening', (tester) async {
@@ -466,7 +535,9 @@ void main() {
           onCaptureDocument: () {},
         );
 
-        expect(find.text('1 of 3 required'), findsOneWidget);
+        expect(find.text('1 / 1 photos'), findsOneWidget);
+        expect(find.text('0 / 1 videos'), findsOneWidget);
+        expect(find.text('0 / 1 documents'), findsOneWidget);
         expect(
           find.byKey(const Key('item-evidence-add-photo')),
           findsOneWidget,
@@ -496,9 +567,15 @@ void main() {
           minDocuments: 0,
         );
         // FIX.3/D-FF-03: an explicit all-zero rule is honored exactly —
-        // nothing is required, so the count hides entirely.
-        expect(find.text('0 of 2 required'), findsNothing);
-        expect(find.textContaining('of 0 required'), findsNothing);
+        // nothing is required, so no requirement chip exists at all.
+        expect(
+          find.byKey(const ValueKey<String>('evidence-requirement-PHOTO')),
+          findsNothing,
+        );
+        expect(
+          find.byKey(const ValueKey<String>('evidence-requirement-VIDEO')),
+          findsNothing,
+        );
         expect(
           find.byKey(const Key('item-evidence-add-document')),
           findsNothing,
@@ -531,7 +608,12 @@ void main() {
           queued: true,
         );
         expect(find.text('Upload timed out'), findsOneWidget);
-        expect(find.text('Queued'), findsOneWidget);
+        expect(
+          find.text(
+            'Saved on this phone. It uploads when you are back online.',
+          ),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const Key('item-evidence-retry')));
         await tester.pump();
         expect(retried, isTrue);

@@ -17,6 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Reference-key debt frozen at T0 (server bundles are no-touch in T0;
 /// these sets must only shrink as later waves translate).
+///
+/// T-09 exception (documented): the unified evidence vocabulary now
+/// references the per-type count keys and `rejected`. The AR/ES/FR bundles
+/// already carried those untranslated, so they appear here until the next
+/// bundle re-freeze translates them.
 const Map<String, Set<String>> _knownMissingByLang = <String, Set<String>>{
   'ar': <String>{
     'maxTyreAge',
@@ -42,11 +47,15 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
     <String, Set<String>>{
       'ar': <String>{
         'noIssueObserved',
+        'rejected',
         'retry',
         'retryAction',
         'technicianDocumentGuide',
+        'technicianEvidenceDocumentCount',
+        'technicianEvidencePhotoCount',
         'technicianEvidenceStateCapturing',
         'technicianEvidenceStateQueued',
+        'technicianEvidenceVideoCount',
         'technicianItemsAssessed',
         'technicianQueued',
         'technicianSyncOffline',
@@ -59,6 +68,7 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
         'refresh',
         'technicianEvidenceStateFailed',
         'technicianEvidenceStateQueued',
+        'technicianEvidenceVideoCount',
         'technicianQueued',
         'technicianSyncStateFailed',
         'technicianSyncTitle',
@@ -67,6 +77,7 @@ const Map<String, Set<String>> _knownIdenticalDebtByLang =
       },
       'fr': <String>{
         'jobsNotificationsTab',
+        'technicianEvidenceDocumentCount',
         'technicianIssuePhotoCountMany',
         'technicianIssuePhotoCountOne',
         'technicianMarkupRectangle',

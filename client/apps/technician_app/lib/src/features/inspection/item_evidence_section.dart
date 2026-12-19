@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
+import 'package:technician_app/src/features/inspection/evidence_state_widgets.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -70,11 +72,12 @@ class ItemEvidenceSection extends StatelessWidget {
     final c = controller;
     final requirement = c.evidenceRequirement;
     final satisfied = c.evidenceSatisfied;
-    final totalCaptured = c.photoCount + c.videoCount + c.documentCount;
-    final totalRequired =
-        requirement.minPhotos +
-        requirement.minVideos +
-        (requirement.requiresDocument ? 1 : 0);
+    final slots = evidenceSlotsFor(
+      requirement: requirement,
+      photos: c.photoCount,
+      videos: c.videoCount,
+      documents: c.documentCount,
+    );
 
     final tiles = <Widget>[
       if (c.evidence.isNotEmpty)
@@ -101,6 +104,14 @@ class ItemEvidenceSection extends StatelessWidget {
                         ?.call(),
           onAnnotate: interactive ? onAnnotate : null,
         ),
+      // Read-only keeps the requirement visible: a missing capture has no
+      // add tile there, so it renders as the shared required placeholder.
+      if (!interactive)
+        for (final slot in slots.where((slot) => !slot.met))
+          EvidenceRequiredTile(
+            key: ValueKey<String>('evidence-required-${slot.type}'),
+            type: slot.type,
+          ),
       if (interactive && !busy) ...[
         _CaptureTile(
           key: const Key('item-evidence-add-photo'),
@@ -161,14 +172,11 @@ class ItemEvidenceSection extends StatelessWidget {
       children: [
         TorqueSectionHeader(
           title: t(TechnicianKeys.technicianItemEvidenceTitle),
-          countText: totalRequired > 0
-              ? t(TechnicianKeys.technicianItemEvidenceCount, {
-                  'have': totalCaptured,
-                  'need': totalRequired,
-                })
-              : null,
-          countColor: satisfied ? TorquePalette.done : TorquePalette.warning,
         ),
+        if (slots.isNotEmpty) ...[
+          const SizedBox(height: TorqueTokens.s8),
+          EvidenceRequirementChips(slots: slots),
+        ],
         const SizedBox(height: TorqueTokens.s12),
         if (tiles.isNotEmpty)
           Wrap(
@@ -231,7 +239,7 @@ class ItemEvidenceSection extends StatelessWidget {
           TorqueBanner(
             tone: TorqueBannerTone.info,
             icon: Icons.cloud_queue_outlined,
-            message: t(TechnicianKeys.technicianEvidenceStateQueued),
+            message: t(TechnicianKeys.technicianEvidenceQueued),
           ),
         ],
         if (interactive && !satisfied && missingParts.isNotEmpty) ...[

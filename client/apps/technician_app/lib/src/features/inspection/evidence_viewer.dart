@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
 import 'package:technician_app/src/features/jobs/bay_format.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -84,11 +85,7 @@ class _EvidenceViewerSheetState extends State<EvidenceViewerSheet> {
         : '${bayDateLabel(captured, language)} · '
               '${captured.hour.toString().padLeft(2, '0')}:'
               '${captured.minute.toString().padLeft(2, '0')}';
-    final typeLabel = widget.item.isPhoto
-        ? t(TechnicianKeys.technicianPhoto)
-        : widget.item.isVideo
-        ? t(TechnicianKeys.technicianVideo)
-        : t(TechnicianKeys.technicianDocument);
+    final typeLabel = t(EvidenceTypeVisual.of(widget.item.type).labelKey);
     final parts = [
       if (when.trim().isNotEmpty) when,
       typeLabel,
@@ -102,11 +99,7 @@ class _EvidenceViewerSheetState extends State<EvidenceViewerSheet> {
     final t = UiStrings.of(context);
     final type = context.torque.type;
     final language = Localizations.localeOf(context).languageCode;
-    final title = widget.item.isPhoto
-        ? t(TechnicianKeys.technicianPhoto)
-        : widget.item.isVideo
-        ? t(TechnicianKeys.technicianVideo)
-        : t(TechnicianKeys.technicianDocument);
+    final title = t(EvidenceTypeVisual.of(widget.item.type).labelKey);
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height,

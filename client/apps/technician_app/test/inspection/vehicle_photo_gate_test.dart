@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:api_client/api_client.dart';
+import 'package:core/core.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,6 +74,12 @@ const Map<String, String> _bundle = <String, String>{
   'technicianCapturePhoto': 'Take photo',
   'photoSourceGallery': 'Choose from gallery',
   'technicianRetryUpload': 'Retry upload',
+  'technicianEvidenceStateRequired': 'Required',
+  'technicianEvidenceStateUploading': 'Uploading',
+  'technicianEvidenceStateFailed': 'Failed',
+  'technicianEvidenceStateQueued': 'Queued',
+  'rejected': 'Rejected',
+  'technicianEvidenceFailed': 'Upload failed',
   'technicianItemOf': 'Item {number} of {total}',
   'startInspection': 'Start inspection',
   'genericError': 'Something went wrong.',
@@ -318,6 +325,7 @@ void main() {
     await tester.tap(find.byKey(const Key('vehicle-photo-banner-add')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('vehicle-photo-gate')), findsOneWidget);
+    expect(find.text('Required'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('vehicle-photo-add')));
     await tester.pumpAndSettle();
@@ -416,11 +424,13 @@ void main() {
 
     expect(find.byType(TorqueProgress), findsOneWidget);
     expect(find.text('Uploading…'), findsOneWidget);
+    expect(find.text('Uploading'), findsOneWidget);
 
     api.uploadGate.completeError(Exception('offline'));
     await tester.pumpAndSettle();
 
     expect(find.byType(TorqueBanner), findsOneWidget);
+    expect(find.text('Failed'), findsOneWidget);
     final retry = find.byKey(const Key('vehicle-photo-retry'));
     expect(retry, findsOneWidget);
     expect(tester.getSize(retry).height, greaterThanOrEqualTo(48));
@@ -430,6 +440,64 @@ void main() {
     expect(done, 1);
     expect(api.completes, 1);
   });
+
+  testWidgets('a server rejection shows its reason and the rejected state', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          technicianApiProvider.overrideWith((ref) => _RejectingApi()),
+          evidenceCaptureServiceProvider.overrideWith(
+            (ref) => _StillCaptureService(),
+          ),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: VehiclePhotoGate(
+              jobId: 'job-1',
+              onDone: () {},
+              onContinueWithoutPhoto: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('vehicle-photo-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('evidence-capture-camera')));
+    await tester.pumpAndSettle();
+
+    // 422: retrying these bytes cannot succeed - the state is rejected,
+    // not a generic failure, and the server reason is shown.
+    expect(find.text('Rejected'), findsOneWidget);
+    expect(find.text('Failed'), findsNothing);
+    expect(find.byType(TorqueBanner), findsOneWidget);
+    expect(find.text('Upload failed'), findsOneWidget);
+    expect(find.byKey(const Key('vehicle-photo-retry')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
+
+class _RejectingApi extends _PhotoFakeApi {
+  _RejectingApi() : super(_Uploaded());
+
+  @override
+  Future<VehiclePhoto> initVehiclePhoto(
+    String jobId,
+    VehiclePhotoInitRequest request, {
+    String? idempotencyKey,
+  }) async {
+    throw const AppFailure(
+      code: 'EVIDENCE_INVALID',
+      messageKey: 'error.evidence.invalid',
+      statusCode: 422,
+    );
+  }
 }
 
 class _FailingThenSucceedingApi extends _PhotoFakeApi {

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
 import 'package:technician_app/src/features/inspection/evidence_viewer.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -150,17 +151,10 @@ class _SummaryEvidenceList extends StatelessWidget {
   /// here after the sheet pops (the sheet's own context is gone).
   final BuildContext hostContext;
 
-  String _typeLabel(UiStrings t, Evidence item) => item.isPhoto
-      ? t(TechnicianKeys.technicianPhoto)
-      : item.isVideo
-      ? t(TechnicianKeys.technicianVideo)
-      : t(TechnicianKeys.technicianDocument);
+  String _typeLabel(UiStrings t, Evidence item) =>
+      t(EvidenceTypeVisual.of(item.type).labelKey);
 
-  IconData _typeIcon(Evidence item) => item.isPhoto
-      ? Icons.photo_outlined
-      : item.isVideo
-      ? Icons.videocam_outlined
-      : Icons.description_outlined;
+  IconData _typeIcon(Evidence item) => EvidenceTypeVisual.of(item.type).icon;
 
   String _formatBytes(int bytes) {
     if (bytes < 1024) {

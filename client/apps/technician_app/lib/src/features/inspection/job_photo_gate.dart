@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
@@ -28,7 +29,7 @@ class TorqueVehiclePhotoBanner extends StatelessWidget {
       child: Row(
         children: [
           const Icon(
-            Icons.add_a_photo_outlined,
+            Icons.photo_outlined,
             size: 20,
             color: TorquePalette.warning,
           ),
@@ -81,6 +82,9 @@ class TorqueVehiclePhotoThumb extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = UiStrings.of(context);
     final bytes = ref.watch(vehiclePhotoContentProvider(jobId)).asData?.value;
+    final state = (bytes == null || bytes.isEmpty)
+        ? EvidenceState.required
+        : EvidenceState.uploaded;
     final thumb = SizedBox(
       width: 56,
       height: 56,
@@ -90,15 +94,19 @@ class TorqueVehiclePhotoThumb extends ConsumerWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
-                border: Border.all(color: TorquePalette.border),
+                border: Border.all(
+                  color: state == EvidenceState.required
+                      ? TorquePalette.warning
+                      : TorquePalette.border,
+                ),
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(TorqueTokens.radiusField),
                 child: (bytes == null || bytes.isEmpty)
-                    ? const ColoredBox(
+                    ? ColoredBox(
                         color: TorquePalette.sunken,
                         child: Icon(
-                          Icons.photo_camera_front_outlined,
+                          EvidenceTypeVisual.photo.icon,
                           size: 22,
                           color: TorquePalette.muted,
                         ),

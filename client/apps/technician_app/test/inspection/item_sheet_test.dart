@@ -93,6 +93,14 @@ const _bundle = <String, String>{
   'technicianEvidenceStateUploading': 'Uploading',
   'technicianEvidenceStateQueued': 'Queued',
   'technicianEvidenceStateFailed': 'Failed',
+  'technicianEvidenceStateRequired': 'Required',
+  'technicianEvidenceStateComplete': 'Complete',
+  'technicianEvidenceQueued':
+      'Saved on this phone. It uploads when you are back online.',
+  'rejected': 'Rejected',
+  'technicianEvidencePhotoCount': '{count} / {required} photos',
+  'technicianEvidenceVideoCount': '{count} / {required} videos',
+  'technicianEvidenceDocumentCount': '{count} / {required} documents',
   'technicianEvidenceStateCapturing': 'Capturing',
   'technicianEvidenceUploading': 'Uploading {type}',
   'technicianEvidenceFailed': 'Upload failed',
@@ -1476,7 +1484,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('1 of 3 required'), findsOneWidget);
+      expect(find.text('1 / 2 photos'), findsOneWidget);
+      expect(find.text('0 / 1 videos'), findsOneWidget);
       expect(find.text('Add photo'), findsOneWidget);
       expect(find.text('Add video'), findsOneWidget);
       // Shown in the evidence hint and the footer validation line.
@@ -2024,7 +2033,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('3 of 4 required'), findsOneWidget);
+      expect(find.text('2 / 2 photos'), findsOneWidget);
+      expect(find.text('1 / 1 videos'), findsOneWidget);
+      expect(find.text('0 / 1 documents'), findsOneWidget);
       expect(
         find.byKey(const Key('item-evidence-add-document')),
         findsOneWidget,
@@ -2063,7 +2074,7 @@ void main() {
       await tester.pump();
       await tester.pumpAndSettle();
 
-      expect(find.text('4 of 4 required'), findsOneWidget);
+      expect(find.text('1 / 1 documents'), findsOneWidget);
       expect(api.saves, hasLength(1));
     },
   );

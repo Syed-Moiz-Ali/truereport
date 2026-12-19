@@ -1,3 +1,4 @@
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/ui_strings.dart';
@@ -5,7 +6,10 @@ import 'package:reference_data/reference_data.dart';
 import 'package:technician_app/src/features/inspection/clean_shared.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_service.dart';
 import 'package:technician_app/src/features/inspection/evidence_capture_sheet.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
+import 'package:technician_app/src/features/inspection/evidence_state_widgets.dart';
 import 'package:technician_app/src/features/inspection/evidence_validation.dart';
+import 'package:technician_app/src/features/inspection/item_validation.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/technician_providers.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -40,7 +44,18 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
   bool _busy = false;
   double? _progress;
   String? _error;
+  bool _rejected = false;
   CapturedEvidence? _pending;
+
+  EvidenceState get _state {
+    if (_busy) {
+      return EvidenceState.uploading;
+    }
+    if (_error == null) {
+      return EvidenceState.required;
+    }
+    return _rejected ? EvidenceState.rejected : EvidenceState.failed;
+  }
 
   Future<void> _openCaptureSheet() async {
     if (_busy) return;
@@ -62,6 +77,7 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
     setState(() {
       _busy = true;
       _error = null;
+      _rejected = false;
       _progress = null;
     });
     try {
@@ -79,18 +95,30 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
       if (mounted) {
         setState(() {
           _busy = false;
+          _rejected = true;
           _error = _captureError(UiStrings.of(context), error.failure);
         });
       }
-    } on Object {
+    } on Object catch (error) {
       if (mounted) {
+        final t = UiStrings.of(context);
         setState(() {
           _busy = false;
-          _error = UiStrings.of(context)(TechnicianKeys.vehiclePhotoFailed);
+          _rejected = _isPermanent(error);
+          _error = _rejected
+              ? serverEvidenceErrorCopy(
+                  t,
+                  error,
+                  Localizations.localeOf(context).languageCode,
+                )
+              : t(TechnicianKeys.vehiclePhotoFailed);
         });
       }
     }
   }
+
+  bool _isPermanent(Object error) =>
+      error is AppFailure && isPermanentEvidenceStatus(error.statusCode);
 
   String _captureError(UiStrings t, EvidenceValidationFailure failure) {
     return switch (failure) {
@@ -144,15 +172,25 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
         _busy = false;
         _progress = null;
         _error = null;
+        _rejected = false;
         _pending = null;
       });
       widget.onDone();
-    } on Object {
+    } on Object catch (error) {
       if (mounted) {
+        final t = UiStrings.of(context);
+        final rejected = _isPermanent(error);
         setState(() {
           _busy = false;
           _progress = null;
-          _error = UiStrings.of(context)(TechnicianKeys.vehiclePhotoFailed);
+          _rejected = rejected;
+          _error = rejected
+              ? serverEvidenceErrorCopy(
+                  t,
+                  error,
+                  Localizations.localeOf(context).languageCode,
+                )
+              : t(TechnicianKeys.vehiclePhotoFailed);
         });
       }
     }
@@ -181,17 +219,31 @@ class _VehiclePhotoGateState extends ConsumerState<VehiclePhotoGate> {
                         child: Container(
                           width: 64,
                           height: 64,
+                          padding: const EdgeInsetsDirectional.all(
+                            TorqueTokens.s4,
+                          ),
                           decoration: BoxDecoration(
                             color: TorquePalette.sunken,
                             borderRadius: BorderRadius.circular(
                               TorqueTokens.radiusCard,
                             ),
-                            border: Border.all(color: TorquePalette.border),
+                            border: Border.all(
+                              color: _state == EvidenceState.required
+                                  ? TorquePalette.border
+                                  : _state.colors.foreground,
+                            ),
                           ),
-                          child: const Icon(
-                            Icons.photo_camera_front_outlined,
-                            size: 32,
-                            color: TorquePalette.muted,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                EvidenceTypeVisual.photo.icon,
+                                size: 24,
+                                color: TorquePalette.muted,
+                              ),
+                              const SizedBox(height: 2),
+                              EvidenceStateBadge(state: _state),
+                            ],
                           ),
                         ),
                       ),

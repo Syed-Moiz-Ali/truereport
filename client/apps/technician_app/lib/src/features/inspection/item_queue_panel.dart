@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
 import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
@@ -93,33 +94,7 @@ class ItemUploadQueuePanelState extends State<ItemUploadQueuePanel> {
               child: Container(
                 constraints: const BoxConstraints(minHeight: 48),
                 alignment: Alignment.centerLeft,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t(TechnicianKeys.technicianEvidenceQueue),
-                        style: type.panelTitle,
-                      ),
-                    ),
-                    Text(
-                      countText,
-                      style: type.meta
-                          .copyWith(
-                            color: failedCount > 0
-                                ? TorquePalette.danger
-                                : TorquePalette.warning,
-                            fontWeight: FontWeight.w600,
-                          )
-                          .tabular(),
-                    ),
-                    const SizedBox(width: TorqueTokens.s8),
-                    Icon(
-                      _expanded ? Icons.expand_less : Icons.expand_more,
-                      size: 20,
-                      color: TorquePalette.muted,
-                    ),
-                  ],
-                ),
+                child: _headerRow(context, t, countText, failedCount),
               ),
             ),
             if (_expanded) ...[
@@ -171,11 +146,7 @@ class ItemUploadQueuePanelState extends State<ItemUploadQueuePanel> {
                   child: Row(
                     children: [
                       Icon(
-                        item.isPhoto
-                            ? Icons.photo_outlined
-                            : item.isVideo
-                            ? Icons.videocam_outlined
-                            : Icons.description_outlined,
+                        EvidenceTypeVisual.of(item.type).icon,
                         size: 18,
                         color: TorquePalette.warning,
                       ),
@@ -237,6 +208,65 @@ class ItemUploadQueuePanelState extends State<ItemUploadQueuePanel> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Panel header: title, counts and expander. At high text scale the
+  /// counts move under the title so nothing is squeezed into a column
+  /// of single letters.
+  Widget _headerRow(
+    BuildContext context,
+    UiStrings t,
+    String countText,
+    int failedCount,
+  ) {
+    final type = context.torque.type;
+    final count = Text(
+      countText,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: type.meta
+          .copyWith(
+            color: failedCount > 0
+                ? TorquePalette.danger
+                : TorquePalette.warning,
+            fontWeight: FontWeight.w600,
+          )
+          .tabular(),
+    );
+    final chevron = Icon(
+      _expanded ? Icons.expand_less : Icons.expand_more,
+      size: 20,
+      color: TorquePalette.muted,
+    );
+    final title = Text(
+      t(TechnicianKeys.technicianEvidenceQueue),
+      style: type.panelTitle,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(child: title),
+              chevron,
+            ],
+          ),
+          count,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: title),
+        count,
+        const SizedBox(width: TorqueTokens.s8),
+        chevron,
+      ],
     );
   }
 }

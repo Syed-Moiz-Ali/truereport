@@ -2,37 +2,16 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:l10n/ui_strings.dart';
-import 'package:technician_app/src/features/inspection/evidence_upload_queue.dart';
+import 'package:technician_app/src/features/inspection/evidence_state.dart';
+import 'package:technician_app/src/features/inspection/evidence_state_widgets.dart';
 import 'package:technician_app/src/inspection_models.dart';
 import 'package:technician_app/src/ui/torque/torque.dart';
 
 import 'item_evidence_strip.dart';
 
-enum EvidenceTileState { uploading, queued, failed, ready }
-
-EvidenceTileState tileStateFor({
-  required Evidence item,
-  required EvidenceUploadState upload,
-  required String? uploadingSha,
-  required String? failedSha,
-}) {
-  final sha = item.sha256;
-  if (uploadingSha != null &&
-      sha != null &&
-      uploadingSha == sha &&
-      (upload.stage == EvidenceUploadStage.capturing ||
-          upload.stage == EvidenceUploadStage.uploading)) {
-    return EvidenceTileState.uploading;
-  }
-  if (failedSha != null && sha != null && failedSha == sha) {
-    return EvidenceTileState.failed;
-  }
-  if (item.id.startsWith('local-')) {
-    return EvidenceTileState.queued;
-  }
-  return EvidenceTileState.ready;
-}
-
+/// One captured evidence artifact in the shared T-09 state vocabulary.
+/// Photo bytes preview, video/document show their type glyph; the state
+/// badge and the retry affordance come from [EvidenceState].
 class EvidenceTile extends StatefulWidget {
   const EvidenceTile({
     required this.item,
@@ -41,6 +20,7 @@ class EvidenceTile extends StatefulWidget {
     required this.onOpen,
     required this.onDelete,
     required this.loadBytes,
+    this.reason,
     this.onRetryFailed,
     this.onRetake,
     this.onAnnotate,
@@ -48,11 +28,15 @@ class EvidenceTile extends StatefulWidget {
   });
 
   final Evidence item;
-  final EvidenceTileState state;
+  final EvidenceState state;
   final bool interactive;
   final VoidCallback onOpen;
   final VoidCallback onDelete;
   final Future<Uint8List?> Function(Evidence item) loadBytes;
+
+  /// Why the upload failed/was rejected (shown to the screen reader and
+  /// carried by the section banner).
+  final String? reason;
   final VoidCallback? onRetryFailed;
   final VoidCallback? onRetake;
   final VoidCallback? onAnnotate;
@@ -72,28 +56,6 @@ class _EvidenceTileState extends State<EvidenceTile> {
     }
   }
 
-  String _badgeLabel(UiStrings t, EvidenceTileState state) {
-    return switch (state) {
-      EvidenceTileState.uploading => t(
-        TechnicianKeys.technicianEvidenceStateUploading,
-      ),
-      EvidenceTileState.queued => t(
-        TechnicianKeys.technicianEvidenceStateQueued,
-      ),
-      EvidenceTileState.failed => t(
-        TechnicianKeys.technicianEvidenceStateFailed,
-      ),
-      EvidenceTileState.ready => '',
-    };
-  }
-
-  String _documentShortName(Evidence item) {
-    final mime = (item.mime ?? '').trim();
-    final parts = mime.split('/');
-    final subtype = parts.length > 1 ? parts.last.trim() : mime;
-    return subtype.isEmpty ? 'FILE' : subtype.toUpperCase();
-  }
-
   String _formatDuration(int ms) {
     final totalSeconds = (ms / 1000).round();
     final minutes = totalSeconds ~/ 60;
@@ -105,27 +67,31 @@ class _EvidenceTileState extends State<EvidenceTile> {
   Widget build(BuildContext context) {
     final t = UiStrings.of(context);
     final type = context.torque.type;
-    final badge = _badgeLabel(t, widget.state);
-    final IconData typeIcon = widget.item.isPhoto
-        ? Icons.photo_outlined
-        : widget.item.isVideo
-        ? Icons.videocam_outlined
-        : Icons.description_outlined;
-    final String typeLabel = widget.item.isPhoto
-        ? t(TechnicianKeys.technicianPhoto)
-        : widget.item.isVideo
-        ? t(TechnicianKeys.technicianVideo)
-        : t(TechnicianKeys.technicianDocument);
+    final visual = EvidenceTypeVisual.of(widget.item.type);
+    final stateLabelKey = widget.state.labelKey;
+    final stateLabel = stateLabelKey == null ? '' : t(stateLabelKey);
+    final badgeLabelKey = widget.state.badgeLabelKey;
+    final badgeLabel = badgeLabelKey == null ? '' : t(badgeLabelKey);
+    final typeLabel = t(visual.labelKey);
+    final reason = widget.reason;
+    final semantics = [
+      typeLabel,
+      if (stateLabel.isNotEmpty && widget.state != EvidenceState.uploaded)
+        stateLabel,
+      if (widget.state == EvidenceState.rejected && reason != null) reason,
+    ].join(', ');
     final durationLabel = widget.item.isVideo && widget.item.durationMs != null
         ? _formatDuration(widget.item.durationMs!)
         : '';
-    final bottomBadge = badge.isNotEmpty ? badge : durationLabel;
     final borderColor = switch (widget.state) {
-      EvidenceTileState.queued => TorquePalette.warning,
-      EvidenceTileState.failed => TorquePalette.danger,
-      _ => TorquePalette.border,
+      EvidenceState.captured ||
+      EvidenceState.uploading ||
+      EvidenceState.failed ||
+      EvidenceState.required => TorquePalette.warning,
+      EvidenceState.rejected => TorquePalette.danger,
+      EvidenceState.uploaded => TorquePalette.border,
     };
-    final borderWidth = widget.state == EvidenceTileState.ready ? 1.0 : 2.0;
+    final borderWidth = widget.state == EvidenceState.uploaded ? 1.0 : 2.0;
 
     return SizedBox(
       width: 72,
@@ -136,7 +102,7 @@ class _EvidenceTileState extends State<EvidenceTile> {
           Positioned.fill(
             child: Semantics(
               button: true,
-              label: badge.isEmpty ? typeLabel : '$typeLabel, $badge',
+              label: semantics,
               child: Material(
                 color: TorquePalette.surfaceMuted,
                 borderRadius: BorderRadius.circular(TorqueTokens.radiusControl),
@@ -169,40 +135,48 @@ class _EvidenceTileState extends State<EvidenceTile> {
                           ? widget.item.isDocument
                                 ? ExcludeSemantics(
                                     child: Padding(
-                                      padding:
-                                          const EdgeInsetsDirectional.symmetric(
-                                            horizontal: TorqueTokens.s4,
-                                          ),
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: TorqueTokens.s4,
+                                        end: TorqueTokens.s4,
+                                        bottom: 14,
+                                      ),
                                       child: Column(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
                                           Icon(
-                                            typeIcon,
+                                            visual.icon,
                                             size: 24,
                                             color: TorquePalette.ink2,
                                           ),
-                                          const SizedBox(height: 2),
-                                          Directionality(
-                                            textDirection: TextDirection.ltr,
-                                            child: Text(
-                                              _documentShortName(widget.item),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              textAlign: TextAlign.center,
-                                              style: type.micro.copyWith(
-                                                color: TorquePalette.ink,
-                                                fontWeight: FontWeight.w600,
+                                          // A state badge owns the bottom
+                                          // band; the subtype is then only
+                                          // announced, not drawn.
+                                          if (badgeLabel.isEmpty) ...[
+                                            const SizedBox(height: 2),
+                                            Directionality(
+                                              textDirection: TextDirection.ltr,
+                                              child: Text(
+                                                evidenceFileShortName(
+                                                  widget.item.mime,
+                                                ),
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                textAlign: TextAlign.center,
+                                                style: type.micro.copyWith(
+                                                  color: TorquePalette.ink,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ],
                                       ),
                                     ),
                                   )
                                 : Center(
                                     child: Icon(
-                                      typeIcon,
+                                      visual.icon,
                                       size: 24,
                                       color: TorquePalette.ink2,
                                     ),
@@ -214,7 +188,7 @@ class _EvidenceTileState extends State<EvidenceTile> {
                                 if (bytes == null || bytes.isEmpty) {
                                   return Center(
                                     child: Icon(
-                                      typeIcon,
+                                      visual.icon,
                                       size: 24,
                                       color: TorquePalette.ink2,
                                     ),
@@ -267,25 +241,25 @@ class _EvidenceTileState extends State<EvidenceTile> {
                 ),
               ),
             ),
-          if (durationLabel.isNotEmpty && badge.isNotEmpty)
+          if (durationLabel.isNotEmpty && badgeLabel.isNotEmpty)
             PositionedDirectional(
               start: 4,
               top: 4,
-              child: _MiniBadge(text: durationLabel, danger: false),
+              child: _DurationBadge(text: durationLabel),
             ),
-          if (bottomBadge.isNotEmpty)
+          if (badgeLabel.isNotEmpty || durationLabel.isNotEmpty)
             PositionedDirectional(
               start: 4,
               end: 4,
               bottom: 4,
-              child: _MiniBadge(
-                text: bottomBadge,
-                danger: widget.state == EvidenceTileState.failed,
-                queued: widget.state == EvidenceTileState.queued,
-                onTap: widget.state == EvidenceTileState.failed
-                    ? widget.onRetryFailed
-                    : null,
-              ),
+              child: badgeLabel.isEmpty
+                  ? _DurationBadge(text: durationLabel)
+                  : EvidenceStateBadge(
+                      state: widget.state,
+                      onTap: widget.state.canRetry
+                          ? widget.onRetryFailed
+                          : null,
+                    ),
             ),
         ],
       ),
@@ -293,77 +267,30 @@ class _EvidenceTileState extends State<EvidenceTile> {
   }
 }
 
-class _MiniBadge extends StatelessWidget {
-  const _MiniBadge({
-    required this.text,
-    required this.danger,
-    this.queued = false,
-    this.onTap,
-  });
+/// Neutral dark chip for non-state metadata (video length).
+class _DurationBadge extends StatelessWidget {
+  const _DurationBadge({required this.text});
 
   final String text;
-  final bool danger;
-  final bool queued;
-  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final type = context.torque.type;
-    final chip = Container(
+    return Container(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: BoxDecoration(
-        color: danger
-            ? TorquePalette.dangerSoft
-            : queued
-            ? TorquePalette.warningSoft
-            : TorquePalette.ink.withValues(alpha: 0.84),
+        color: TorquePalette.ink.withValues(alpha: 0.84),
         borderRadius: BorderRadius.circular(TorqueTokens.radiusPlate),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (onTap != null) ...[
-            Icon(
-              Icons.refresh,
-              size: 10,
-              color: danger ? TorquePalette.danger : TorquePalette.surface,
-            ),
-            const SizedBox(width: 2),
-          ],
-          Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                text,
-                maxLines: 1,
-                textAlign: TextAlign.center,
-                style: type.micro.copyWith(
-                  color: danger
-                      ? TorquePalette.danger
-                      : queued
-                      ? TorquePalette.ink
-                      : TorquePalette.surface,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          text,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: context.torque.type.micro.copyWith(
+            color: TorquePalette.surface,
+            fontWeight: FontWeight.w700,
           ),
-        ],
-      ),
-    );
-    if (onTap == null) {
-      return chip;
-    }
-    // Retry chip: >=44px hit area with button semantics.
-    return Semantics(
-      button: true,
-      label: text,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Align(alignment: Alignment.center, child: chip),
         ),
       ),
     );
