@@ -93,6 +93,12 @@ class _RecordingReviewApi implements AdminApi {
   }
 
   @override
+  Future<List<int>> reviewEvidenceBytes(
+    String jobId,
+    String evidenceId,
+  ) async => const <int>[37, 80, 68, 70];
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
     'AdminApi.${invocation.memberName} must not be called in this test',
   );
@@ -180,6 +186,9 @@ const Map<String, String> _messages = <String, String>{
   'statusCancelled': 'Cancelled',
   'findingPass': 'Pass',
   'findingFail': 'Fail',
+  'technicianPhoto': 'Photo',
+  'technicianVideo': 'Video',
+  'technicianDocument': 'Document',
 };
 
 const JobReview _defaultReview = JobReview(
@@ -668,6 +677,62 @@ void main() {
       fixturePendingJobs.items.first.copyWith(status: 'APPROVED'),
     );
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('DOCUMENT evidence renders and opens the document dialog', (
+    tester,
+  ) async {
+    const review = JobReview(
+      jobId: 'job-1',
+      status: 'PENDING_REVIEW',
+      itemsAssessed: 10,
+      itemsTotal: 12,
+      scorePreview: 84,
+      gradePreview: 'B',
+      safetyCapPreview: null,
+      findings: <ReviewFinding>[
+        ReviewFinding(
+          itemVersionId: 'iv-1',
+          stableCode: 'BRAKE_PAD_FRONT',
+          label: 'Front brake pads',
+          resultCode: 'FAIL',
+          score: 40,
+          evidencePhotos: <dynamic>[],
+          evidenceVideos: <dynamic>[],
+          evidenceDocuments: <dynamic>[
+            <String, dynamic>{
+              'id': 'ev-doc-1234',
+              'type': 'DOCUMENT',
+              'mime': 'application/pdf',
+            },
+          ],
+          signaturePresent: true,
+          completedAt: '2026-12-08T09:30:00Z',
+          issueValues: <String, dynamic>{},
+        ),
+      ],
+    );
+    await pumpShot(
+      tester,
+      size: const Size(1440, 900),
+      overrides: _reviewOverrides(
+        job: fixturePendingJobs.items.first,
+        review: review,
+        api: _RecordingReviewApi(),
+      ),
+      messages: _messages,
+      child: const Scaffold(body: JobReviewPage(jobId: 'job-1')),
+    );
+
+    expect(find.text('Documents'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('review-finding-BRAKE_PAD_FRONT')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('ev-doc-1'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.description_outlined), findsWidgets);
+    expect(find.textContaining('application/pdf'), findsOneWidget);
   });
 
   testWidgets('findings open ReviewFindingDetails sheet', (tester) async {

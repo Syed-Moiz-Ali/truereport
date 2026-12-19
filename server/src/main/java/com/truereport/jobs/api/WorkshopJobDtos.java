@@ -292,6 +292,7 @@ public final class WorkshopJobDtos {
             Integer score,
             int evidencePhotos,
             int evidenceVideos,
+            int evidenceDocuments,
             boolean signaturePresent,
             String completedAt,
             String issueValuesJson,

@@ -62,77 +62,105 @@ class ReviewFindingDetails extends ConsumerWidget {
             for (final raw in [
               ...finding.evidencePhotos,
               ...finding.evidenceVideos,
+              ...finding.evidenceDocuments,
             ])
               if (raw is Map && raw['id'] is String)
                 TextButton.icon(
-                  icon: Icon(
-                    raw['type'] == 'VIDEO'
-                        ? Icons.video_library_outlined
-                        : Icons.photo_outlined,
-                  ),
+                  icon: Icon(_evidenceIcon(raw['type'])),
                   label: Text(
-                    '${t(raw['type'] == 'VIDEO' ? WorkshopAdminKeys.technicianVideo : WorkshopAdminKeys.technicianPhoto)} · ${raw['id'].toString().substring(0, 8)}',
+                    '${t(_evidenceLabelKey(raw['type']))} · ${raw['id'].toString().substring(0, 8)}',
                   ),
-                  onPressed: () async {
-                    try {
-                      final bytes = await ref
-                          .read(adminApiProvider)
-                          .reviewEvidenceBytes(jobId, raw['id'] as String);
-                      if (!context.mounted) return;
-                      if (raw['type'] == 'PHOTO') {
-                        await showDialog<void>(
-                          context: context,
-                          builder: (dialogContext) => Dialog(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Flexible(
-                                  child: InteractiveViewer(
-                                    child: Image.memory(
-                                      Uint8List.fromList(bytes),
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialogContext),
-                                  child: Text(t(WorkshopAdminKeys.commonBack)),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      } else {
-                        final mime = raw['mime']?.toString() ?? 'video/mp4';
-                        final ext = mime == 'video/webm'
-                            ? 'webm'
-                            : mime == 'video/quicktime'
-                            ? 'mov'
-                            : 'mp4';
-                        await showDialog<void>(
-                          context: context,
-                          builder: (_) => ReviewVideoDialog(
-                            bytes: Uint8List.fromList(bytes),
-                            mime: mime,
-                            filename: '${raw['id']}.$ext',
-                          ),
-                        );
-                      }
-                    } on Object {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              t(WorkshopAdminKeys.commonLoadFailed),
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  },
+                  onPressed: () => _openEvidence(context, ref, raw),
                 ),
           ],
         ),
       ],
     );
+  }
+
+  static IconData _evidenceIcon(Object? type) => switch (type) {
+    'VIDEO' => Icons.video_library_outlined,
+    'DOCUMENT' => Icons.description_outlined,
+    _ => Icons.photo_outlined,
+  };
+
+  static UiMessageKey _evidenceLabelKey(Object? type) => switch (type) {
+    'VIDEO' => WorkshopAdminKeys.technicianVideo,
+    'DOCUMENT' => WorkshopAdminKeys.technicianDocument,
+    _ => WorkshopAdminKeys.technicianPhoto,
+  };
+
+  Future<void> _openEvidence(
+    BuildContext context,
+    WidgetRef ref,
+    Map raw,
+  ) async {
+    final t = UiStrings.of(context);
+    try {
+      final bytes = await ref
+          .read(adminApiProvider)
+          .reviewEvidenceBytes(jobId, raw['id'] as String);
+      if (!context.mounted) return;
+      final mime = raw['mime']?.toString() ?? '';
+      final type = raw['type'];
+      if (type == 'VIDEO') {
+        final ext = mime == 'video/webm'
+            ? 'webm'
+            : mime == 'video/quicktime'
+            ? 'mov'
+            : 'mp4';
+        await showDialog<void>(
+          context: context,
+          builder: (_) => ReviewVideoDialog(
+            bytes: Uint8List.fromList(bytes),
+            mime: mime,
+            filename: '${raw['id']}.$ext',
+          ),
+        );
+      } else if (type == 'DOCUMENT' && !mime.startsWith('image/')) {
+        // PDFs and other document formats have no in-app renderer: show the
+        // document identity instead of feeding bytes to Image.memory.
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            icon: const Icon(Icons.description_outlined),
+            title: Text(t(WorkshopAdminKeys.technicianDocument)),
+            content: SelectableText('$mime\n${raw['id']}'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(t(WorkshopAdminKeys.commonBack)),
+              ),
+            ],
+          ),
+        );
+      } else {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => Dialog(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: InteractiveViewer(
+                    child: Image.memory(Uint8List.fromList(bytes)),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(t(WorkshopAdminKeys.commonBack)),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+    } on Object {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(t(WorkshopAdminKeys.commonLoadFailed))),
+        );
+      }
+    }
   }
 }

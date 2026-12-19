@@ -1479,6 +1479,88 @@ class JobSecurityIntegrationTest {
                 "the pinned snapshot hash is unchanged");
     }
 
+    /**
+     * R2-01: DOCUMENT evidence follows the publication pass but stays
+     * workshop-visible only - Q135 keeps the customer view hidden until R2-02
+     * adds per-document sharing, so no public copy or derivative exists. The
+     * workshop review listing and content endpoint still serve it, tenant-scoped,
+     * and a document whose object is missing never blocks publication.
+     */
+    @Test
+    void documentEvidenceStaysWorkshopVisibleAndOutOfThePublicReport() {
+        prepareSubmission();
+        List<String> documents = jdbc.queryForList(
+                "SELECT id FROM platform_evidence_assets WHERE job_id=? AND type='DOCUMENT' ORDER BY captured_at, id",
+                String.class, jobId);
+        assertFalse(documents.isEmpty(), "the fixture attaches DOCUMENT evidence");
+        String documentId = documents.getFirst();
+        String itemCode = jdbc.queryForObject(
+                "SELECT item_code FROM platform_evidence_assets WHERE id=?",
+                String.class, documentId);
+
+        // A document whose object is missing must not block publication (§5).
+        String orphan = UUID.randomUUID().toString();
+        jdbc.update(
+                """
+                INSERT INTO platform_evidence_assets
+                (id, job_id, item_version_id, item_code, type, status, storage_key, mime, bytes,
+                 sha256, captured_at, capture_source, quality_status, created_at, updated_at)
+                VALUES (?, ?, ?, 'TEST', 'DOCUMENT', 'VERIFIED', ?, 'application/pdf', 5, ?,
+                        UTC_TIMESTAMP(6), 'FILE', 'PENDING', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+                """,
+                orphan, jobId, itemId, "test/missing-" + orphan, "b".repeat(64));
+
+        publicEvidence.prepare(jobId);
+
+        for (String id : documents) {
+            assertEquals(
+                    0,
+                    jdbc.queryForObject(
+                            "SELECT COUNT(*) FROM platform_evidence_assets WHERE id=? AND normalized_key IS NOT NULL",
+                            Integer.class,
+                            id),
+                    "documents never get a public copy");
+        }
+        var publicRows = reader.publicEvidence(jobId, UUID.randomUUID(), UUID.randomUUID());
+        assertFalse(publicRows.isEmpty(), "photos still publish");
+        assertTrue(
+                publicRows.stream()
+                        .noneMatch(row -> documents.contains(row.getEvidenceAssetId().toString())
+                                || orphan.equals(row.getEvidenceAssetId().toString())),
+                "no document enters the public report evidence set");
+
+        var review = admin.review(workshopAdmin, jobId);
+        var listed = review.findings().stream()
+                .flatMap(finding -> finding.evidence().stream())
+                .filter(evidence -> evidence.id().equals(documentId))
+                .findFirst().orElseThrow();
+        assertEquals("DOCUMENT", listed.type());
+        assertEquals("image/jpeg", listed.mime());
+        assertEquals("/api/v1/workshop/jobs/" + jobId + "/evidence/" + documentId + "/content",
+                listed.contentUrl());
+        // The result projection carries the document count (V106 column).
+        evidence.insertResult(jobId, itemId, itemCode, null, "NO_ISSUE_OBSERVED", 100, 100,
+                1, 1, 2, false, null);
+        assertEquals(
+                2,
+                admin.review(workshopAdmin, jobId).findings().stream()
+                        .filter(finding -> itemCode.equals(finding.stableCode()))
+                        .findFirst().orElseThrow().evidenceDocuments(),
+                "the listing DTO counts documents");
+
+        var content = admin.reviewEvidenceContent(workshopAdmin, jobId, documentId);
+        assertEquals("image/jpeg", content.mime());
+        assertArrayEquals(new byte[]{1}, content.bytes());
+
+        var foreign = new CurrentUser(UUID.randomUUID(), "intruder@test", "WORKSHOP_ADMIN",
+                UUID.randomUUID(), null);
+        assertEquals(
+                "JOB_NOT_FOUND",
+                assertThrows(
+                        ApiException.class,
+                        () -> admin.reviewEvidenceContent(foreign, jobId, documentId)).code());
+    }
+
     private String contentHash(String storageKey) throws Exception {
         byte[] stored = storage.get(storageKey);
         return java.util.HexFormat.of()

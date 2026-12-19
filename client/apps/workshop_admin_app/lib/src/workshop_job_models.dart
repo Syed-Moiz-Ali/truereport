@@ -637,6 +637,7 @@ class ReviewFinding {
     required this.score,
     required this.evidencePhotos,
     required this.evidenceVideos,
+    this.evidenceDocuments = const <dynamic>[],
     required this.signaturePresent,
     required this.completedAt,
     required this.issueValues,
@@ -653,6 +654,10 @@ class ReviewFinding {
   final int? score;
   final List<dynamic> evidencePhotos;
   final List<dynamic> evidenceVideos;
+
+  /// DOCUMENT evidence (PDFs, scanned images). Workshop-visible supporting
+  /// evidence; the customer report only lists shared documents (R2-02).
+  final List<dynamic> evidenceDocuments;
   final bool signaturePresent;
   final String? completedAt;
   final Map<String, dynamic> issueValues;
@@ -675,6 +680,11 @@ class ReviewFinding {
               .where((e) => e is Map && e['type'] == 'VIDEO')
               .toList()
         : _list(json['evidenceVideos']),
+    evidenceDocuments: json['evidence'] is List
+        ? _list(json['evidence'])
+              .where((e) => e is Map && e['type'] == 'DOCUMENT')
+              .toList()
+        : _list(json['evidenceDocuments']),
     signaturePresent: _bool(json['signaturePresent']),
     completedAt: _stringOrNull(json['completedAt']),
     issueValues: _reviewIssueValues(

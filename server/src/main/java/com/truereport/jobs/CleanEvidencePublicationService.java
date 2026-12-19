@@ -22,6 +22,12 @@ import java.util.Locale;
  * Creates public-safe derivatives for verified clean evidence. Photos are
  * resized to JPEG; videos are copied to a public key because the report viewer
  * streams them through the authorized public-report endpoint.
+ *
+ * <p>DOCUMENT evidence goes through the same publication pass but never gets a
+ * public derivative or normalized key: Q135 keeps it workshop-visible only
+ * until R2-02 adds per-document customer sharing. Documents are optional
+ * supporting evidence, so a missing or unreadable object is logged and never
+ * blocks publication (reports redesign §5).
  */
 @Service
 public class CleanEvidencePublicationService {
@@ -43,7 +49,7 @@ public class CleanEvidencePublicationService {
                 SELECT id, type, storage_key, normalized_key, mime
                 FROM platform_evidence_assets
                 WHERE job_id = ? AND status = 'VERIFIED'
-                  AND type IN ('PHOTO', 'VIDEO')
+                  AND type IN ('PHOTO', 'VIDEO', 'DOCUMENT')
                   AND deleted_at IS NULL
                 ORDER BY captured_at, id
                 """, (rs, i) -> new EvidenceRow(
@@ -51,6 +57,10 @@ public class CleanEvidencePublicationService {
                 rs.getString("normalized_key"), rs.getString("mime")), jobId);
 
         for (EvidenceRow asset : assets) {
+            if ("DOCUMENT".equals(asset.type())) {
+                verifyDocument(asset);
+                continue;
+            }
             if (asset.normalizedKey() != null && !asset.normalizedKey().isBlank()) {
                 continue;
             }
@@ -93,6 +103,30 @@ public class CleanEvidencePublicationService {
                         exception.getMessage(), exception);
                 throw publicationFailure(asset, exception);
             }
+        }
+    }
+
+    /**
+     * Documents are supporting evidence, workshop-visible only in R2-01: no
+     * public copy exists, so the publication gate only proves the bytes are
+     * still retrievable. A failure is logged, never thrown (design §5:
+     * optional documents never block publication).
+     */
+    private void verifyDocument(EvidenceRow asset) {
+        if (asset.storageKey() == null || asset.storageKey().isBlank()) {
+            log.warn("Document evidence {} has no storage key; it stays workshop-only",
+                    asset.id());
+            return;
+        }
+        try {
+            byte[] bytes = storage.get(asset.storageKey());
+            if (bytes == null || bytes.length == 0) {
+                log.warn("Document evidence {} is empty in storage; it stays workshop-only",
+                        asset.id());
+            }
+        } catch (Exception exception) {
+            log.warn("Document evidence {} could not be read at publication: {}",
+                    asset.id(), exception.getMessage());
         }
     }
 

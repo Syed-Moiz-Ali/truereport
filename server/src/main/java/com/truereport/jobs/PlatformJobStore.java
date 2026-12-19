@@ -92,7 +92,8 @@ public class PlatformJobStore {
 
     public record ResultRow(
             String id, String jobId, String itemVersionId, String resultCode, Integer score,
-            int evidencePhotoCount, int evidenceVideoCount, boolean signaturePresent,
+            int evidencePhotoCount, int evidenceVideoCount, int evidenceDocumentCount,
+            boolean signaturePresent,
             LocalDateTime completedAt, String issueValuesJson) {
     }
 
@@ -1188,6 +1189,7 @@ public class PlatformJobStore {
                 rs.getString("id"), rs.getString("job_id"), rs.getString("item_version_id"),
                 rs.getString("result_code"), nullableInt(rs, "score"),
                 rs.getInt("evidence_photo_count"), rs.getInt("evidence_video_count"),
+                rs.getInt("evidence_document_count"),
                 rs.getBoolean("signature_present"), dateTime(rs, "completed_at"),
                 rs.getString("issue_values_json")), jobId);
     }

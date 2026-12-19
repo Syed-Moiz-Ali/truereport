@@ -990,6 +990,7 @@ public class WorkshopJobAdminService {
                             result == null ? null : result.score(),
                             result == null ? 0 : result.evidencePhotoCount(),
                             result == null ? 0 : result.evidenceVideoCount(),
+                            result == null ? 0 : result.evidenceDocumentCount(),
                             result != null && result.signaturePresent(),
                             result == null || result.completedAt() == null
                                     ? null

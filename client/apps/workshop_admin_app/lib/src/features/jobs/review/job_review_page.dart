@@ -756,6 +756,7 @@ class _ReviewFindingRow extends StatelessWidget {
     final resultInfo = _resolveStatus(t, resultStatuses, resultCode);
     final photos = finding.evidencePhotos.length;
     final videos = finding.evidenceVideos.length;
+    final documents = finding.evidenceDocuments.length;
     final photoLabel = t(
       photos == 1
           ? WorkshopAdminKeys.jobsRecordPhotoOne
@@ -795,6 +796,11 @@ class _ReviewFindingRow extends StatelessWidget {
             _EvidenceCount(icon: Icons.photo_outlined, label: photoLabel),
           if (videos > 0)
             _EvidenceCount(icon: Icons.videocam_outlined, label: videoLabel),
+          if (documents > 0)
+            _EvidenceCount(
+              icon: Icons.description_outlined,
+              label: t(WorkshopAdminKeys.jobsRecordDocuments),
+            ),
         ],
       ),
       trailing: resultCode.isEmpty

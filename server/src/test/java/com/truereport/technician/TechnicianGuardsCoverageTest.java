@@ -594,6 +594,16 @@ class TechnicianGuardsCoverageTest {
                 evidenceInitBody(jpeg, "image/jpeg", "PHOTO", 100, 100, null), "RESOLUTION_TOO_LOW"));
         assertTrue(invalidInitContains(code,
                 evidenceInitBody(jpeg, "video/mp4", "VIDEO", 320, 240, 1000), "DURATION_INVALID"));
+        // DOCUMENT evidence: PDF is the displayable type; a non-document mime or
+        // a body over the 20 MB document cap is rejected before any upload.
+        byte[] pdf = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
+                .getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        assertTrue(invalidInitContains(code,
+                evidenceInitBody(pdf, "text/plain", "DOCUMENT", 0, 0, null), "MIME_NOT_ALLOWED"));
+        Map<String, Object> oversizedDocument =
+                evidenceInitBody(pdf, "application/pdf", "DOCUMENT", 0, 0, null);
+        oversizedDocument.put("bytes", 20L * 1024 * 1024 + 1);
+        assertTrue(invalidInitContains(code, oversizedDocument, "BYTES_INVALID"));
 
         // Valid init -> PENDING; re-init with same sha returns the same row.
         JsonNode inited = initEvidence(code, evidenceInitBody(jpeg, "image/jpeg", "PHOTO", 640, 480, null));
@@ -635,6 +645,22 @@ class TechnicianGuardsCoverageTest {
                 .header("Authorization", "Bearer " + techTok)
                 .retrieve().toEntity(byte[].class);
         assertTrue(java.util.Arrays.equals(jpeg, content.getBody()));
+
+        // DOCUMENT evidence: a real PDF uploads, completes, and reads back byte-identical.
+        JsonNode docInit = initEvidence(code,
+                evidenceInitBody(pdf, "application/pdf", "DOCUMENT", 0, 0, null));
+        String docId = docInit.get("id").asText();
+        uploadEvidence(code, docId, pdf);
+        JsonNode docCompleted = json("POST",
+                "/api/v1/technician/jobs/" + jobId + "/items/" + code + "/evidence/" + docId
+                        + "/complete", techTok, Map.of(), null);
+        assertEquals("VERIFIED", docCompleted.path("status").asText());
+        ResponseEntity<byte[]> docContent = client().get()
+                .uri("/api/v1/technician/jobs/" + jobId + "/items/" + code + "/evidence/" + docId
+                        + "/content")
+                .header("Authorization", "Bearer " + techTok)
+                .retrieve().toEntity(byte[].class);
+        assertTrue(java.util.Arrays.equals(pdf, docContent.getBody()));
 
         // Verified sha cannot be re-inited on same or another item.
         expectFail("DUPLICATE_EVIDENCE", 409, () -> raw("POST",
