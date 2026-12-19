@@ -4,6 +4,7 @@ library;
 
 import 'dart:typed_data';
 
+import 'package:domain/domain.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -288,6 +289,71 @@ void main() {
       await container.read(technicianSignOutCleanupProvider)();
 
       expect(await _count(store.db, 'local_store'), 0);
+    });
+  });
+
+  group('fromSession', () {
+    const user = User(
+      id: 'tech-1',
+      email: 'tech@truereport.test',
+      displayName: 'Tech',
+      platformAdmin: false,
+      totpEnabled: false,
+    );
+    Session session({
+      String? activeOrganisationId,
+      String? activeWorkshopId,
+      List<Membership> memberships = const <Membership>[],
+    }) => Session(
+      accessToken: 'a',
+      refreshToken: 'r',
+      user: user,
+      memberships: memberships,
+      activeOrganisationId: activeOrganisationId,
+      activeWorkshopId: activeWorkshopId,
+    );
+
+    test('maps the active branch, its organisation and the user', () {
+      final scope = OfflineScope.fromSession(
+        session(activeOrganisationId: 'org-1', activeWorkshopId: 'ws-1'),
+      );
+      expect(scope, _scopeA);
+    });
+
+    test('falls back to the branch membership organisation', () {
+      final scope = OfflineScope.fromSession(
+        session(
+          activeWorkshopId: 'ws-1',
+          memberships: const <Membership>[
+            Membership(
+              workshopId: 'ws-1',
+              workshopName: 'Branch',
+              role: Role.technician,
+              organisationId: 'org-1',
+            ),
+          ],
+        ),
+      );
+      expect(scope?.organisationId, 'org-1');
+    });
+
+    test('signed out or missing branch/user binds nothing', () {
+      expect(OfflineScope.fromSession(null), isNull);
+      expect(OfflineScope.fromSession(session()), isNull);
+    });
+
+    test('branch switch keeps the account key; account change does not', () {
+      final atA = OfflineScope.fromSession(
+        session(activeOrganisationId: 'org-1', activeWorkshopId: 'ws-1'),
+      )!;
+      final otherBranch = OfflineScope.fromSession(
+        session(activeOrganisationId: 'org-1', activeWorkshopId: 'ws-9'),
+      )!;
+      final otherAccount = OfflineScope.fromSession(
+        session(activeOrganisationId: 'org-2', activeWorkshopId: 'ws-2'),
+      )!;
+      expect(otherBranch.accountKey, atA.accountKey);
+      expect(otherAccount.accountKey, isNot(atA.accountKey));
     });
   });
 
